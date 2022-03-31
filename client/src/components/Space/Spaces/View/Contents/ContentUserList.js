@@ -31,7 +31,7 @@ const ContentUserList = props => {
                 element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc'
             );
             const usersUnable = spaces.space.users.filter(
-                element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc'
+                element=>element.module_name !== 'zinnoVIEW_ipad' && element.module_name !== 'zinnoVIEW_pc'
             );
 
             if (spaces.space.users.length !== 0) {

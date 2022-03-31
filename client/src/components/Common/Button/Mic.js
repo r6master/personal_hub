@@ -35,7 +35,7 @@ const Mic = props => {
                     <MicrophoneDisabled color={iconColor} diagonalColor={ColorTypes.RED} size={20} />
                 )}
             </IconButton>
-            <ChevronDownButton iconColor={iconColor} />
+            {/* <ChevronDownButton iconColor={iconColor} /> */}
         </>
     );
 };

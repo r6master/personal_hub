@@ -103,7 +103,6 @@ const rootReducer = combineReducers({
   selected_task: selectedTaskReducer,
   selected_toolbar: selectedToolbarReducer,
   system_usage: systemUsageReducer,
-  monthly_usage: monthlyUsageReducer,
   personal_usage: personalUsageReducer,
   tools: toolsReducer,
   user: userReducer,
