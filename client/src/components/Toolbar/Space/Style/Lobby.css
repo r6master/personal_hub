@@ -258,7 +258,7 @@
   display: block;
   margin-top: 50px;
   margin-left: 46px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: bold;
   font-size: 20px;
@@ -272,7 +272,7 @@
   margin-left: 46px;
   width: 300px;
   height: 108px;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -288,7 +288,7 @@
 }
 
 .SpaceInfo .TopContent #RightContent label {
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -319,7 +319,7 @@
 
 .SpaceInfo .BottomContent label {
   display: block;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -576,7 +576,7 @@ input[type=radio]+label>img {
 
 .CreateCreator label {
   margin-left: 0.5rem;
-  font-family: Noto Sans;
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
