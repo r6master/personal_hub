@@ -257,6 +257,16 @@ io.on("connection", (socket) => {
           onlineUser[idx].user_id
         );
 
+        const content = await query.update_last_use_content_camera(
+          onlineUser[idx].space_id,
+          onlineUser[idx].user_id,
+        );
+
+        if(content.rows.length > 0){
+          closeContent(onlineUser[idx].address, content.rows[0].id);
+        }
+        
+
         io.in(socket.id).socketsLeave(onlineUser[idx].address);
         io.sockets.in(onlineUser[idx].address).emit("command", {
           type: "exit",
@@ -310,10 +320,7 @@ exports.activateContents = (address, id, markups) => {
 };
 
 exports.closeContents = (address, id) => {
-  io.sockets.in(address).emit("control_content", {
-    type: "close_content",
-    id: id,
-  });
+  closeContent(address, id);
 };
 
 exports.closeRoom = (address) => {
@@ -361,6 +368,13 @@ exports.takeControlUser = (address, giver, receiver) => {
     receiver: receiver,
   });
 };
+
+const closeContent = (address, id) =>{
+  io.sockets.in(address).emit("control_content", {
+    type: "close_content",
+    id: id,
+  });
+}
 
 httpServer.listen(4000, () => {
   logger.info(`Socket server listening on port: 4000`);

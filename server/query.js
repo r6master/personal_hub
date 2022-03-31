@@ -3140,6 +3140,19 @@ const query = {
             [space_content_id]
         ),
 
+    update_last_use_content_camera: (space_id, user_id) =>
+        pool.query(
+            `UPDATE content_history
+            SET    time_finish = now()
+            WHERE  space_content_id in (select ct.id
+                FROM space_contents as sc
+                inner join content_type as ct
+                on sc.type = ct.id
+                where (ct."name"='camera' or ct."name"='model') and user_id = $2 and space_id = $1)
+            returning space_content_id`,
+            [space_id, user_id]
+        ),
+
     get_qr_data: (user_id) =>
         pool.query(
             `
