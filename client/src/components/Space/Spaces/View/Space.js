@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../utils/token';
 import {
@@ -46,6 +47,7 @@ import InfoNotification from '../../../Common/ETC/InfoNotification';
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
+    const location = useLocation();
     const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
@@ -66,6 +68,7 @@ const Space = props => {
     });
     const ref = createRef(null);
     const [image, takeScreenshot] = useScreenshot();
+
     const getImage = async (content, screenRef) => {
         var canvas = document.createElement('canvas');
         canvas.width = 1280;
@@ -79,10 +82,12 @@ const Space = props => {
     };
 
     useEffect(() => {
+        const spacePassword = location.state.password;
+
         if (address === null) {
             history.push(`/space/lobby`);
         }
-        joinSpace(address, currentUser.data.id);
+        joinSpace(address, currentUser.data.id, spacePassword);
 
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(
@@ -145,10 +150,10 @@ const Space = props => {
         });
     };
 
-    const joinSpace = async (address, user_id) => {
+    const joinSpace = async (address, user_id, password) => {
         const request = await axios.put(
             '/api/space_join',
-            { address: address, password: null },
+            { address: address, password },
             authorizeRequest(),
         );
         const { is_success, space_id } = request.data;
