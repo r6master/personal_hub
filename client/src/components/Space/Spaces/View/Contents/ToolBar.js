@@ -173,7 +173,7 @@ const ToolBar = props => {
                     mode: prop,
                     option: {
                         align: result.align,
-                        color: result.color.colorCode
+                        color: result.color.colorCode,
                     },
                 }),
             );
@@ -905,7 +905,11 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={contentMarkups.future.length <= 0}
+                        disabled={
+                            contentMarkups.future.length <= 0 ||
+                            toolType === types.AR_CAM_TOOL ||
+                            toolType === types.MODEL_TOOL
+                        }
                         onClick={handleClickRedo}
                     />
                 </div>
@@ -919,7 +923,11 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={contentMarkups.present.content_markups.length === 0}
+                        disabled={
+                            contentMarkups.present.content_markups.length === 0 ||
+                            toolType === types.AR_CAM_TOOL ||
+                            toolType === types.MODEL_TOOL
+                        }
                         onClick={handleClickReset}
                     />
                 </div>

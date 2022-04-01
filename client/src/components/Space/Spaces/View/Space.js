@@ -72,15 +72,21 @@ const Space = props => {
     const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
-        var canvas = document.createElement('canvas');
-        canvas.width = 1280;
-        canvas.height = 720;
-        var context = canvas.getContext('2d');
-
-        context.drawImage(screenRef.current, 0, 0, 1280, 720);
-        var data_uri = canvas.toDataURL('image/jpeg', 1.0);
-
-        dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
+        try{
+            var canvas = document.createElement('canvas');
+            canvas.width = 1280;
+            canvas.height = 720;
+            var context = canvas.getContext('2d');
+    
+            context.drawImage(screenRef.current, 0, 0, 1280, 720);
+            var data_uri = canvas.toDataURL('image/jpeg', 1.0);
+    
+            dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
+        }
+        catch(e){
+            console.log(e)
+        }
+        
     };
 
     useEffect(() => {

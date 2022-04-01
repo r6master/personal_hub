@@ -58,7 +58,7 @@ const RemoteVideo = props => {
         });
 
         if (isOpen) {
-            if (content.activate && !content.screenShot) {
+            if (videoStream && content.activate && !content.screenShot) {
                 setTimeout(() => {
                     getImage(content, videoStream);
                 }, 2000);
