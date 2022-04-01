@@ -315,7 +315,7 @@ const ToolBar = props => {
                 mode: openTool.tool,
                 option: {
                     weight: result.size,
-                    color: openTool.color,
+                    color: openTool.color.colorCode,
                 },
             }),
         );

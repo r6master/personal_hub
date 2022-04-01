@@ -191,7 +191,7 @@ const ImageViewer = props => {
                     type: toolBarOption.mode,
                     points: [pos.x, pos.y],
                     movePoint: { x: null, y: null },
-                    option: toolBarOption.option,
+                    option: {color: toolBarOption.option.color, weight: toolBarOption.option.weight * 2},
                 },
             ]);
         }
