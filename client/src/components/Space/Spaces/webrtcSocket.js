@@ -28,7 +28,6 @@ const iceServers = {
 
 export const subscribeConnection = (space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
-
     connect.on('connect', () => {
         console.log('connected');
     });
