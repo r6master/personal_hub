@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeConnection, sendDataDataChannel } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
-import { addContentMarkUp} from '../../../../../actions';
+import { setContentMarkUp} from '../../../../../actions';
 import * as types from '../../type';
 
 const LocalVideo = props => {
@@ -138,7 +138,7 @@ const LocalVideo = props => {
         };
         sendDataDataChannel(JSON.stringify(data));
         dispatch(
-            addContentMarkUp({
+            setContentMarkUp({
                 option: toolBarOption,
                 pointing: data,
             }),
@@ -165,7 +165,7 @@ const LocalVideo = props => {
         setIsDragMove(true);
         sendDataDataChannel(JSON.stringify(data));
         dispatch(
-            addContentMarkUp({
+            setContentMarkUp({
                 option: toolBarOption,
                 pointing: data,
             }),

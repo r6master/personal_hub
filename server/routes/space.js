@@ -30,6 +30,7 @@ const {
 } = require("../utils/crypto_rsa.js");
 const keys = require('../../config/keys');
 const url = require('url');
+const getExtension = require("../utils/get_extension");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -325,7 +326,8 @@ module.exports = (app) => {
 
             const {
                 space_id,
-                resource_id
+                resource_id,
+                option
             } = req.body;
 
             // 1. address에 해당하는 space 호출
@@ -335,7 +337,25 @@ module.exports = (app) => {
             const space_content = await query.add_space_content(
                 space.rows[0].id,
                 id,
-                resource_id
+                resource_id,
+                option
+            );
+
+            const space_content_markups = await query.get_space_content_markups(
+                space_content.rows[0].id
+            );
+
+            await Promise.all(
+                space_content.rows.map(async (element) => {
+                    if (element.url !== null) {
+                        element.extension = getExtension(element.url);
+                        element.url = await storage.convertResourceAddress(
+                            element.url
+                        );
+                    }
+
+                    element.markups = space_content_markups.rows;
+                })
             );
 
             // 3. 화면 동기화
@@ -411,8 +431,12 @@ module.exports = (app) => {
             // 1. address에 해당하는 space 호출
             const space = await query.get_space_by_space_id(space_id);
 
+            const space_content_markups = await query.get_space_content_markups(
+                id
+            );
+
             //2. 화면 동기화
-            activateContents(space.rows[0].address, id);
+            activateContents(space.rows[0].address, id, space_content_markups.rows);
 
             //3. 마지막 사용시간 저장
             await query.update_last_use_content(id);

@@ -225,7 +225,7 @@
 
 .PageLoading label {
   margin-top: 2.125rem;
-  font-family: 'Noto Sans';
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 700;
   font-size: 2.25rem;
@@ -249,7 +249,7 @@
   backdrop-filter: blur(13px);
   border-radius: 16px;
 
-  font-family: 'Noto Sans';
+  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
   font-weight: 700;
   font-size: 13px;

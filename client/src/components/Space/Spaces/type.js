@@ -4,6 +4,7 @@ export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
+export const MODEL_TOOL = 'model';
 
 export const WAND_TOOL = 'laser';
 export const HAND_TOOL = 'hand';
@@ -12,6 +13,7 @@ export const HIGHLIGHT_TOOL = 'highlighter';
 export const ERASER_TOOL = 'eraser';
 export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
+export const ZOOM_TOOL = 'zoom';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;

@@ -16,6 +16,14 @@ const ContentsSearchModal = props => {
     const [selectedUser, setSelectedUser] = React.useState({});
     const [modelContentId, setModelContentId] = React.useState('');
 
+    React.useEffect(() => {
+        return () => {
+            setIsContentUser(false);
+            setSelectedUser({});
+            setModelContentId('');
+        };
+    }, []);
+
     const handleCloseModal = () => {
         onClose();
         setIsContentUser(false);
@@ -67,7 +75,7 @@ const ContentsSearchModal = props => {
     return (
         <BaseFrame
             title={'Contents'}
-            isHeader={isContentUser ? false : null}
+            isHeader={!isContentUser}
             icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
             isOpen={isOpen}
             onClick={handleCloseModal}

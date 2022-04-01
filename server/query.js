@@ -1361,9 +1361,11 @@ const query = {
     delete_company_role_by_company_id: (company_id) =>
         pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
     get_module_id: (module_name) =>
-        pool.query(`SELECT id FROM "module"
+        pool.query(
+            `SELECT id FROM "module"
         WHERE UPPER(name) = UPPER($1);`,
-    [module_name]),
+            [module_name]
+        ),
     get_company_feature_based_on_module: (company_id) =>
         pool.query(
             `
@@ -2500,7 +2502,14 @@ const query = {
                 thumbnail_url,
             ]
         ),
-    insert_user_space: (space_id, user_id, time_entry, is_owner, has_control, module_id) =>
+    insert_user_space: (
+            space_id,
+            user_id,
+            time_entry,
+            is_owner,
+            has_control,
+            module_id
+        ) =>
         pool.query(
             `INSERT INTO space_users
                         (
@@ -2753,30 +2762,51 @@ const query = {
             [space_id]
         ),
 
-get_space_contents: (user_id, space_id) =>
+    get_space_contents: (space_id) =>
         pool.query(
             `SELECT sc.id,
                     sc.space_id,
                     sc.user_id,
-                    cl.first_name,
-                    cl.last_name,
-                    cl.id AS resource_id,
-                    cl.title,
-                    cl.description,
-                    cl.privacy_level,
-                    cl.url,
-                    cl.type,
+                    sc.option,
+                    u.first_name,
+                    u.last_name,
+                    rl.id AS resource_id,
+                    rl.title,
+                    rl.description,
+                    rl.privacy_level,
+                    rl.url,
+                    rl.thumbnail_url,
+                    ct.name as type,
                     sc.time_last_use
             FROM   space_contents AS sc
-                    INNER JOIN Get_accessible_content_list(
-                            $1)
-                            AS cl
-                            ON sc.resource_id = cl.id
+                    LEFT OUTER JOIN get_resource_list()
+                            AS rl
+                            ON sc.resource_id = rl.id
                     INNER JOIN content_history ch
                             ON sc.id = ch.space_content_id
-            WHERE  sc.space_id = $2
-                    AND ch.time_finish IS NULL `,
-            [user_id, space_id]
+                    INNER JOIN users as u
+                    ON sc.user_id = u.id
+                    INNER JOIN content_type ct
+                    ON sc.type = ct.id
+            WHERE  sc.space_id = $1
+                    AND ch.time_finish IS NULL`,
+            [space_id]
+        ),
+    get_space_contents_markup: (space_id) =>
+        pool.query(
+            `select cm.id, cm.space_content_id, cm."attribute", cm."data"
+            from content_markup as cm
+            INNER JOIN space_contents sc
+            ON sc.id = cm.space_content_id
+            where sc.space_id = $1`,
+            [space_id]
+        ),
+    get_space_content_markups: (space_content_id) =>
+        pool.query(
+            `select cm.id, cm.space_content_id, cm."attribute", cm."data"
+            from content_markup as cm
+            where cm.space_content_id = $1`,
+            [space_content_id]
         ),
 
     get_space_remain_user_count: (space_id) =>
@@ -2789,7 +2819,7 @@ get_space_contents: (user_id, space_id) =>
             [space_id]
         ),
 
-    add_space_content: (space_id, user_id, resource_id) => {
+    add_space_content: (space_id, user_id, resource_id, option) => {
         return pool.query(
             `
             WITH updated AS (
@@ -2799,13 +2829,15 @@ get_space_contents: (user_id, space_id) =>
                 user_id,
                 resource_id,
                 type,
-                time_last_use
+                time_last_use,
+                option
             )
             SELECT $1 as space_id,
                     $2 as user_id,
                     $3 as resource_id,
                     CT.id as type, 
-                    Now() as time_last_use
+                    Now() as time_last_use,
+                    $4 as option
              FROM (select * from get_accessible_content_list($2)) AS C
              INNER JOIN content_type AS CT
              ON CT.name = C.type
@@ -2823,12 +2855,13 @@ get_space_contents: (user_id, space_id) =>
                      C.thumbnail_url,
                      C.first_name,
                      C.last_name,
-                    updated.time_last_use
+                    updated.time_last_use,
+                    updated.option
                FROM updated
                INNER JOIN (select * from get_accessible_content_list($2)) AS C
                ON updated.resource_id = C.id
             `,
-            [space_id, user_id, resource_id]
+            [space_id, user_id, resource_id, option]
         );
     },
 
@@ -3020,14 +3053,7 @@ get_space_contents: (user_id, space_id) =>
         );
     },
 
-    upsert_content_markup: (
-        id,
-        space_content_id,
-        type,
-        attribute,
-        coord,
-        data
-    ) => {
+    upsert_content_markup: (id, space_content_id, attribute, data) => {
         let insertList = "";
         let insertData = ``;
 
@@ -3040,9 +3066,7 @@ get_space_contents: (user_id, space_id) =>
                     (
                         ${insertList}
                         space_content_id,
-                        type,
                         attribute,
-                        coord,
                         data
                     )
                     VALUES
@@ -3050,23 +3074,17 @@ get_space_contents: (user_id, space_id) =>
                         ${insertData}
                         $1,
                         $2,
-                        $3,
-                        $4,
-                        $5
+                        $3
                     )
                     on conflict
                     ON CONSTRAINT content_markup_pkey do UPDATE
-                    set    type = $2,
-                        attribute = $3,
-                        coord = $4,
-                        data = $5 
+                    set attribute = $2,
+                        data = $3 
                     returning id,
                         space_content_id,
-                        type,
                         attribute,
-                        coord,
                         data`,
-            [space_content_id, type, attribute, coord, data]
+            [space_content_id, attribute, data]
         );
     },
     remove_content_markup: (id) =>
@@ -3075,6 +3093,13 @@ get_space_contents: (user_id, space_id) =>
             WHERE  id = $1
             returning id`,
             [id]
+        ),
+
+    delete_content_markups: (space_content_id) =>
+        pool.query(
+            `DELETE FROM content_markup
+            WHERE  space_content_id = $1`,
+            [space_content_id]
         ),
 
     upsert_content_history: (id, time_start, time_finish) =>
@@ -3113,6 +3138,19 @@ get_space_contents: (user_id, space_id) =>
             SET    time_last_use = now()
             WHERE  id = $1`,
             [space_content_id]
+        ),
+
+    update_last_use_content_camera: (space_id, user_id) =>
+        pool.query(
+            `UPDATE content_history
+            SET    time_finish = now()
+            WHERE  space_content_id in (select ct.id
+                FROM space_contents as sc
+                inner join content_type as ct
+                on sc.type = ct.id
+                where (ct."name"='camera' or ct."name"='model') and user_id = $2 and space_id = $1)
+            returning space_content_id`,
+            [space_id, user_id]
         ),
 
     get_qr_data: (user_id) =>

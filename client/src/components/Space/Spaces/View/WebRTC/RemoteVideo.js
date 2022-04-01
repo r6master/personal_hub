@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../../Style/Spaces.css';
 import { useSelector, useDispatch } from 'react-redux';
-
+import * as types from '../../type'
 const RemoteVideo = props => {
     const { user, getImage } = props;
     const videoStream = useRef(null);
@@ -42,7 +42,7 @@ const RemoteVideo = props => {
 
         if (
             !content ||
-            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da')
+            (content.type !== types.AR_CAM_TOOL && content.type !== types.MODEL_TOOL && content.type !== '3da')
         ) {
             content = {
                 activate: false,

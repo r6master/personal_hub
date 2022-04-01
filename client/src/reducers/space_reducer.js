@@ -14,7 +14,9 @@ import {
     SET_SPACE_WEB_RTC_OPTION,
     RESET_SPACE_WEB_RTC_OPTION,
     SET_SPACE_TOOL_BAR_OPTION,
-    RESET_SPACE_TOOL_BAR_OPTION
+    RESET_SPACE_TOOL_BAR_OPTION,
+    SET_SPACE_CONTENT_ZOOM,
+    RESET_SPACE_CONTENT_ZOOM
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -31,6 +33,7 @@ const INITIAL_STATE = {
     },
     toolBarOption: {},
     current_page: 0,
+    zoom: 100,
     is_spaces_fetching: false,
     is_space_fetching: false,
     error_msg: null,
@@ -215,6 +218,18 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 toolBarOption: {},
+            };
+
+        case SET_SPACE_CONTENT_ZOOM:
+            return {
+                ...state,
+                zoom: payload,
+            };
+
+        case RESET_SPACE_CONTENT_ZOOM:
+            return {
+                ...state,
+                zoom: 100,
             };
         default:
             return state;

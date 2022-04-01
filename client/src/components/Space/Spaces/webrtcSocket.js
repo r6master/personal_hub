@@ -1,9 +1,11 @@
 import { io } from 'socket.io-client';
-import { updateSpaceUser } from '../../../actions';
+import { updateSpaceUser, setContentMarkUp } from '../../../actions';
+import { ActionCreators } from 'redux-undo';
 
 let connect = null;
 let peerConnections = {};
 let dataChannels = {};
+let globalDispatch = null;
 
 const iceServers = {
     iceServers: [
@@ -113,6 +115,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
     connect.on('request_pc', data => {
         console.log(data, 'request pc');
         let other = data.other;
+        globalDispatch = dispatch;
 
         const onicecandidate = event => {
             console.log('ice candidate');
@@ -263,18 +266,47 @@ export function sendDataDataChannel(data) {
     let channelIDs = Object.keys(dataChannels);
     for (let i = 0; i < channelIDs.length; i++) {
         let id = channelIDs[i];
-        const readyState = dataChannels[id].readyState;
-        if (readyState === 'open') {
-            dataChannels[id].send(data);
-        }
+        dataChannels[id].send(data);
     }
 }
 
 function onChannelMessageReceive(event, id) {
     try {
         if (event.data) {
-            console.log('message received');
-            console.log(event.data);
+            const data = JSON.parse(event.data);
+            const markup_data = data.markup_data;
+            switch (data.type) {
+                case 'add_markup':
+                    globalDispatch(setContentMarkUp(data));
+                    break;
+
+                case 'add_laser':
+                    globalDispatch(
+                        setContentMarkUp({
+                            type: data.type,
+                            markup_data: { type: 'laser', lines: markup_data },
+                        }),
+                    );
+                    break;
+
+                case 'move_markup':
+                    globalDispatch(setContentMarkUp(data));
+                    break;
+
+                case 'remove_markup':
+                    globalDispatch(setContentMarkUp(data));
+                    break;
+
+                case 'command':
+                    if (data.command === 'undo') {
+                        globalDispatch(setContentMarkUp({ type: 'undo' }));
+                    } else if (data.command === 'redo') {
+                        globalDispatch(setContentMarkUp({ type: 'redo' }));
+                    } else if (data.command === 'clean') {
+                        globalDispatch(setContentMarkUp({ type: 'clean' }));
+                    }
+                    break;
+            }
         }
     } catch (e) {
         console.log('(ERROR)' + e.message);

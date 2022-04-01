@@ -28,7 +28,9 @@ const ContentSubScreen = props => {
                 handleNotificationOpen(message, 'error');
             }
         }
-        dispatch(updateSpaceContent({ ...content, activate: true }));
+        else{
+            dispatch(updateSpaceContent({ id: content.id, activate: true }));
+        }
     };
 
     return (

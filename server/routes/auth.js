@@ -111,7 +111,7 @@ module.exports = app => {
                     device_token
                 },
                 serviceAccount.private_key, {
-                    expiresIn: '1h'
+                    expiresIn: '2h'
                 }
             );
 

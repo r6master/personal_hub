@@ -6,10 +6,18 @@ import styles from '../Style/Common.module.css';
 const BaseFrame = props => {
     const { title, icon, contents, isOpen, onClick, width, height, isHeader } = props;
     const handleClose = () => {};
-    let isModalHeader = true;
-    if (isHeader === false) {
-        isModalHeader = isHeader;
-    }
+    let [isModalHeader, setIsModalHeader] = React.useState(true);
+
+    React.useEffect(() => {
+        if(isHeader !== undefined){
+            setIsModalHeader(isHeader);
+        }
+        
+        return () => {
+            setIsModalHeader(true);
+        };
+    }, [isHeader]);
+
     return (
         <Modal open={isOpen} onClose={handleClose}>
             <div style={{ width: width, height: height }} className={styles.modalFrame}>

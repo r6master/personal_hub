@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../utils/token';
 import {
@@ -38,6 +39,7 @@ import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
+import ImageViewer from './Contents/Viewer/ImageViewer';
 
 import * as types from '../type';
 import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
@@ -46,6 +48,7 @@ import InfoNotification from '../../../Common/ETC/InfoNotification';
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
+    const location = useLocation();
     const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
@@ -55,6 +58,7 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
+    const [content, setContent] = React.useState(null);
     const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -66,6 +70,7 @@ const Space = props => {
     });
     const ref = createRef(null);
     const [image, takeScreenshot] = useScreenshot();
+
     const getImage = async (content, screenRef) => {
         var canvas = document.createElement('canvas');
         canvas.width = 1280;
@@ -79,10 +84,12 @@ const Space = props => {
     };
 
     useEffect(() => {
+        const spacePassword = location.state.password;
+
         if (address === null) {
             history.push(`/space/lobby`);
         }
-        joinSpace(address, currentUser.data.id);
+        joinSpace(address, currentUser.data.id, spacePassword);
 
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(
@@ -95,6 +102,7 @@ const Space = props => {
             unsubscribeConnection();
             dispatch(resetSpace());
             dispatch(resetWebRTCOption());
+            dispatch(resetSpaceChat());
         };
     }, []);
 
@@ -117,8 +125,12 @@ const Space = props => {
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
+                setContent(contents[i]);
+                return;
             }
         }
+        setIsContents(false);
+        setContent(null);
     }, [space.contents]);
 
     useEffect(() => {
@@ -145,10 +157,10 @@ const Space = props => {
         });
     };
 
-    const joinSpace = async (address, user_id) => {
+    const joinSpace = async (address, user_id, password) => {
         const request = await axios.put(
             '/api/space_join',
-            { address: address, password: null },
+            { address: address, password },
             authorizeRequest(),
         );
         const { is_success, space_id } = request.data;
@@ -433,7 +445,7 @@ const Space = props => {
                             {isControl ? (
                                 <div className="ContentsMasterButtonContainer">
                                     <div className="TitleFrame">
-                                        <label>You are a</label>
+                                        <label>You are the</label>
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
@@ -453,7 +465,7 @@ const Space = props => {
                                         <button
                                             className="ShareCameraButton"
                                             onClick={handleArCAMClick}
-                                            disabled={true}
+                                            disabled={false}
                                         >
                                             <CameraIcon color={ColorTypes.WHITE} size={18} />
                                             &nbsp; AR Cam
@@ -483,13 +495,25 @@ const Space = props => {
                                 ))}
                         </div>
                     )}
-                    {isControl && <ContentTouchScreen />}
+                    {content &&
+                        content.activate &&
+                        (content.type === types.AR_CAM_TOOL ||
+                        content.type === types.MODEL_TOOL) &&
+                        isControl && <ContentTouchScreen />}
                     <div ref={ref} className="ContentsScreen">
+                        {content && content.activate && content.type === types.IMAGE_TOOL && (
+                            <ImageViewer content={content} isControl={isControl}/>
+                        )}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
-                                isContents={isContents}
+                                isContents={
+                                    content &&
+                                    content.activate &&
+                                    (content.type === types.MODEL_TOOL ||
+                                    content.type === types.AR_CAM_TOOL)
+                                }
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}
                                 currentUser={currentUser.data.id}
