@@ -1645,7 +1645,6 @@ input[type=radio]+label>img {
 }
 
 .ToolBarContainer .VerticalLine {
-  margin-left: 8px;
   border-left: 1px solid #C4C4C4;
   opacity: 0.3;
   height: 24px;
@@ -1656,7 +1655,6 @@ input[type=radio]+label>img {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  margin-left: 8px;
   width: 46px;
   height: 30px;
   background: rgba(196, 196, 196, 0.3);
