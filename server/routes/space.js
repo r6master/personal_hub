@@ -423,6 +423,7 @@ module.exports = (app) => {
 
     app.put("/api/space_content_activate", AUTHENTICATE, async (req, res) => {
         try {
+            const user_id = req.user.id;
             const {
                 space_id,
                 id
@@ -436,7 +437,7 @@ module.exports = (app) => {
             );
 
             //2. 화면 동기화
-            activateContents(space.rows[0].address, id, space_content_markups.rows);
+            activateContents(space.rows[0].address,user_id, id, space_content_markups.rows);
 
             //3. 마지막 사용시간 저장
             await query.update_last_use_content(id);
