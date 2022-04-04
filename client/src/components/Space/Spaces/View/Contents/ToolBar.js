@@ -92,6 +92,10 @@ const ToolBar = props => {
         if (pageInputRef.current) pageInputRef.current.focus();
     }, [isEditPage]);
 
+    React.useEffect(() => {
+        console.log(content)
+    }, [content]);
+
     const onOpenDrawToolClick = prop => {
         let result = openTool;
 
