@@ -20,7 +20,7 @@ const Wand = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <WandIcon size={20} color={ColorTypes.WHITE} />
+                <WandIcon size={22} color={ColorTypes.WHITE} />
             </IconButton>
         </ThemeProvider>
     );

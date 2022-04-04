@@ -19,6 +19,7 @@ import TextAlignLeftButton from '../../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../../../Common/Button/TextAlignRight';
 import StampButton from '../../../../Common/Button/Stamp';
+import PlayButton from '../../../../Common/Button/Play';
 import MarkUpArrowDownButton from '../../../../Common/Button/MarkUpArrowDown';
 import MarkUpCautionButton from '../../../../Common/Button/MarkUpCaution';
 import MarkUpThumbUpButton from '../../../../Common/Button/MarkUpThumbUp';
@@ -173,7 +174,7 @@ const ToolBar = props => {
                     mode: prop,
                     option: {
                         align: result.align,
-                        color: result.color.colorCode
+                        color: result.color.colorCode,
                     },
                 }),
             );
@@ -860,6 +861,12 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
+                <div className="ToolBarButton">
+                    <PlayButton
+                        onClick={onOpenDrawToolClick}
+                    />
+                </div>
+
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}

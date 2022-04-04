@@ -54,7 +54,8 @@
   font-size: 1.875rem;
   line-height: 2.125rem;
   color: #535353;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   letter-spacing: 0em;
@@ -70,7 +71,8 @@
   line-height: 0.875rem;
   color: #969696;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
 
   font-style: normal;
 
@@ -156,7 +158,8 @@
   display: flex;
   align-items: center;
   color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: .75rem;
   font-style: normal;
   font-weight: 300;
@@ -210,7 +213,8 @@
   text-align: center;
   color: #3E7BFA;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 600;
   font-size: 18px;
@@ -231,7 +235,8 @@
 }
 
 .DetailSearchBox input::placeholder {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: 18px;
   font-style: normal;
   font-weight: 500;
@@ -277,7 +282,8 @@
 }
 
 .DetailSearchCheckBox span {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -288,7 +294,8 @@
 }
 
 .MenuItem {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -317,7 +324,8 @@
   display: block;
   margin-top: 50px;
   margin-left: 46px;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: bold;
   font-size: 20px;
@@ -349,7 +357,8 @@
 }
 
 .SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -380,7 +389,8 @@
   display: flex;
   flex-direction: column;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -417,7 +427,8 @@
   border: none;
   background-color: transparent;
   text-align: left;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: .625rem;
@@ -465,6 +476,7 @@
   height: 100%;
   padding-top: 30px;
 }
+
 /*END Space Info Modal*/
 
 /*LobbyCard*/
@@ -528,7 +540,8 @@
 
 .SpaceCardContainer .InvitationContainer .InvitationButton label {
   margin-left: 8px;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: normal;
   font-size: 10px;
@@ -547,7 +560,8 @@
   line-height: 22px;
   color: #393939;
   text-overflow: ellipsis;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-weight: 500;
   font-size: 1.125rem;
   line-height: 1.5rem;
@@ -562,7 +576,8 @@
   color: #393939;
   text-overflow: ellipsis;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: normal;
   font-size: .875rem;
@@ -727,7 +742,8 @@ input[type=radio]+label>img {
 
 .CreateCreator label {
   margin-left: 0.5rem;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
@@ -822,7 +838,8 @@ input[type=radio]+label>img {
 #ContentsButton label {
   margin-left: 0.5rem;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: 14px;
   font-style: normal;
   font-weight: 600;
@@ -884,7 +901,8 @@ input[type=radio]+label>img {
   display: flex;
   align-items: center;
   color: #535353;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   letter-spacing: 0em;
@@ -904,7 +922,8 @@ input[type=radio]+label>img {
   align-items: center;
   color: #535353;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-size: 1.31rem;
   font-style: normal;
   font-weight: 700;
@@ -986,7 +1005,8 @@ input[type=radio]+label>img {
   display: flex;
   flex-direction: row;
   width: 100%;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
@@ -1018,7 +1038,8 @@ input[type=radio]+label>img {
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
@@ -1037,7 +1058,8 @@ input[type=radio]+label>img {
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
@@ -1080,7 +1102,8 @@ input[type=radio]+label>img {
   align-items: flex-end;
   border: none;
 
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 1.125rem;
@@ -1148,7 +1171,8 @@ input[type=radio]+label>img {
 .ContentsSelect .ContentScreenTitleContainer label {
   display: flex;
   flex: 1;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
@@ -1181,7 +1205,8 @@ input[type=radio]+label>img {
 }
 
 .SpaceChat .TitleContainer label {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: bold;
   font-size: 1rem;
@@ -1190,7 +1215,8 @@ input[type=radio]+label>img {
 }
 
 .SpaceChat .TitleContainer #ParticipantsCount {
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: bold;
   font-size: 1rem;
@@ -1534,7 +1560,8 @@ input[type=radio]+label>img {
   padding: 1rem;
   background: #00CFDE;
   border-radius: 1.25rem;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 13px;
@@ -1599,22 +1626,22 @@ input[type=radio]+label>img {
   display: flex;
   align-items: center;
   width: auto;
-  height: 44px;
+  height: 3rem;
   background: #12273D;
-  border-radius: 8px;
-  padding: 8px 8px 8px 8px;
-  bottom: 40px;
+  border-radius: 0.5rem 0.5rem 0rem 0rem;
+  padding: 0rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 300;
+  bottom:0;
 }
 
 .ToolBarContainer .ToolBarButton {
-  margin-left: 8px;
-}
-
-.ToolBarContainer .ToolBarButton:last-child {
-  margin-right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
 }
 
 .ToolBarContainer .VerticalLine {
@@ -1841,7 +1868,8 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
   margin-left: 8px;
   padding: 0rem;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 18px;
@@ -1937,7 +1965,8 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
   margin-left: 8px;
   padding: 0rem;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 18px;
@@ -2049,7 +2078,8 @@ button.PenSizeFrame:nth-last-child {
   width: 100%;
   height: 19px;
   margin-top: 16px;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 14px;
@@ -2066,7 +2096,8 @@ button.PenSizeFrame:nth-last-child {
 .ContentBoxFrame .ContentCreator {
   width: 100%;
   height: 19px;
-  font-family: Noto Sans, Inter, Arial;;
+  font-family: Noto Sans, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 12px;
@@ -2118,13 +2149,14 @@ button.PenSizeFrame:nth-last-child {
   line-height: 1;
 }
 
-.PdfPage__textLayer > span {
+.PdfPage__textLayer>span {
   color: transparent;
   position: absolute;
   white-space: pre;
   cursor: text;
   transform-origin: 0% 0%;
 }
+
 /*End PDF Viewer Style*/
 
 /*Image Viewer Style*/
@@ -2134,11 +2166,13 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
   z-index: 0;
 }
-.ImageViewer div{
+
+.ImageViewer div {
   display: flex;
   justify-content: center;
 }
-.ImageViewer .inputLayout{
+
+.ImageViewer .inputLayout {
   position: absolute;
   bottom: 100px;
   display: flex;
@@ -2147,7 +2181,7 @@ button.PenSizeFrame:nth-last-child {
   height: 3.375rem;
 }
 
-.ImageViewer .inputContainer{
+.ImageViewer .inputContainer {
   display: flex;
   width: 24.688rem;
   height: 3.375rem;
@@ -2160,7 +2194,7 @@ button.PenSizeFrame:nth-last-child {
   z-index: 10;
 }
 
-.ImageViewer .inputContainer input{
+.ImageViewer .inputContainer input {
   display: flex;
   flex: 1;
   height: 100%;
@@ -2174,10 +2208,11 @@ button.PenSizeFrame:nth-last-child {
   border-radius: 0.5rem;
   margin-right: 0.5rem;
 }
+
 /*END Image Viewer Style*/
 
 /* 3D contents requesting Style*/
-.SelectedUser{
+.SelectedUser {
   position: absolute;
   text-align: center;
   bottom: 29%;
@@ -2186,12 +2221,12 @@ button.PenSizeFrame:nth-last-child {
 }
 
 
-.ContentRequestTitle{
+.ContentRequestTitle {
   display: flex;
   flex-direction: column;
 }
 
-.TitleTop{
+.TitleTop {
   display: flex;
 }
 
@@ -2200,11 +2235,11 @@ button.PenSizeFrame:nth-last-child {
   padding-right: 0.8rem;
 }
 
-.ContentRequestTitle .Lead{
+.ContentRequestTitle .Lead {
   color: #3E7BFA;
 }
 
-.ContentRequestHeader{
+.ContentRequestHeader {
   position: relative;
   display: flex;
   width: 100%;
@@ -2215,7 +2250,7 @@ button.PenSizeFrame:nth-last-child {
   border-bottom: 1px solid #EBEBEB;
 }
 
-.UserListContainer .Avatar{
+.UserListContainer .Avatar {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2226,15 +2261,15 @@ button.PenSizeFrame:nth-last-child {
   /* margin-bottom: 1rem; */
 }
 
-.UserListContainer .Avatar:hover{
+.UserListContainer .Avatar:hover {
   cursor: pointer;
 }
 
-.ContentRequestUserList{
+.ContentRequestUserList {
   display: flex;
 }
 
-.UserListContainer .UserList{
+.UserListContainer .UserList {
   display: flex;
   flex-direction: column;
 }
@@ -2246,12 +2281,12 @@ button.PenSizeFrame:nth-last-child {
   flex-direction: column;
 }
 
-.UnableToRequest{
+.UnableToRequest {
   opacity: .5;
 
 }
 
-.UnableToRequest .Avatar{
+.UnableToRequest .Avatar {
   pointer-events: none;
   cursor: unset;
 }
@@ -2268,34 +2303,35 @@ button.PenSizeFrame:nth-last-child {
   margin-bottom: .8rem;
 }
 
-.OpenRequestButton{
-align-items: center;
-justify-content: center;
-width: 166px;
-height: 32px;
-background: #3E7BFA;
-border-radius: 8px;
-font-family: 'Noto Sans, Inter, Arial;';
-font-style: normal;
-font-weight: 500;
-font-size: 12px;
-line-height: 16px;
-display: flex;
-align-items: center;
-text-align: center;
+.OpenRequestButton {
+  align-items: center;
+  justify-content: center;
+  width: 166px;
+  height: 32px;
+  background: #3E7BFA;
+  border-radius: 8px;
+  font-family: 'Noto Sans, Inter, Arial;';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  text-align: center;
 
-color: #FCFCFC;
+  color: #FCFCFC;
 }
 
-.OpenRequestButton:hover{
+.OpenRequestButton:hover {
   box-shadow: 0px 2px 4px -1px rgb(0 0 0 / 20%), 0px 4px 5px 0px rgb(0 0 0 / 14%), 0px 1px 10px 0px rgb(0 0 0 / 12%);
   cursor: pointer;
 }
 
-.InviteFooter .Disabled{
-	color: rgba(0, 0, 0, 0.26);
-box-shadow: none;
+.InviteFooter .Disabled {
+  color: rgba(0, 0, 0, 0.26);
+  box-shadow: none;
   background-color: rgba(0, 0, 0, 0.12);
   pointer-events: none;
 }
+
 /* End 3D contents requesting Style*/

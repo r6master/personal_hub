@@ -1,20 +1,34 @@
 import React from 'react';
 
 function Pause(props) {
+    const { color, size } = props;
+
+    //default data
+    let iconColor = '#12273D';
+    let iconSize = 32;
+
+    if (color) {
+        iconColor = color;
+    }
+
+    if (size) {
+        iconSize = size;
+    }
+
     return (
         <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 32 32"
             fill="none"
-            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                stroke={props.color}
+                d="M12 8V24M20 8V24"
+                stroke={iconColor}
+                stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M9 6v12m6-12v12"
             />
         </svg>
     );

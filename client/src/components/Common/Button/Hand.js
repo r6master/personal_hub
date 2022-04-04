@@ -20,7 +20,7 @@ const Hand = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span" disabled={disabled}>
-                <HandIcon size={20} color={color} />
+                <HandIcon size={22} color={color} />
             </IconButton>
         </ThemeProvider>
     );
