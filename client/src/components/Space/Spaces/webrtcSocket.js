@@ -304,12 +304,12 @@ function onChannelMessageReceive(event, id) {
 
                 case 'command':
                     if (data.command === 'undo') {
-                        globalDispatch(setContentMarkUp({ type: 'undo' }));
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'undo' }));
                     } else if (data.command === 'redo') {
-                        globalDispatch(setContentMarkUp({ type: 'redo' }));
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id ,type: 'redo' }));
                     } else if (data.command === 'clean') {
-                        globalDispatch(setContentMarkUp({ type: 'clean' }));
-                    }
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'clean' }));
+                    } 
                     break;
             }
         }

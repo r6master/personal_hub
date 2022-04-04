@@ -3054,37 +3054,32 @@ const query = {
     },
 
     upsert_content_markup: (id, space_content_id, attribute, data) => {
-        let insertList = "";
         let insertData = ``;
 
-        if (id) {
-            insertList = "id,";
-            insertData = `'${id}',`;
-        }
         return pool.query(
             `INSERT INTO content_markup
                     (
-                        ${insertList}
+                        id,
                         space_content_id,
                         attribute,
                         data
                     )
                     VALUES
                     (
-                        ${insertData}
                         $1,
                         $2,
-                        $3
+                        $3,
+                        $4
                     )
                     on conflict
                     ON CONSTRAINT content_markup_pkey do UPDATE
-                    set attribute = $2,
-                        data = $3 
+                    set attribute = $3,
+                        data = $4 
                     returning id,
                         space_content_id,
                         attribute,
                         data`,
-            [space_content_id, attribute, data]
+            [id, space_content_id, attribute, data]
         );
     },
     remove_content_markup: (id) =>

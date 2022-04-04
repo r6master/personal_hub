@@ -35,7 +35,6 @@ const ImageViewer = props => {
     const [isDisable, setIsDisable] = React.useState(false);
     const [line, setLine] = React.useState([]);
     const [tempLine, setTempLine] = React.useState([]);
-    const [deleteObject, setDeleteObject] = React.useState([]);
     const [zoom, setZoom] = React.useState(100);
 
     React.useEffect(() => {
@@ -48,36 +47,43 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (contentMarkup.content_markup.type === 'clean') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
             dispatch(resetContentMarkUps());
             return;
         }
 
         if (contentMarkup.content_markup.type === 'undo') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
             dispatch(ActionCreators.undo());
             return;
         }
 
         if (contentMarkup.content_markup.type === 'redo') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
             dispatch(ActionCreators.redo());
             return;
         }
 
         if (contentMarkup.content_markup.type === 'remove_markup') {
-            dispatch(removeContentMarkUps(contentMarkup.content_markup.markup_id));
+            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
+            dispatch(removeContentMarkUps(contentMarkup.content_markup.markup_data.markup_id));
             return;
         }
 
         if (contentMarkup.content_markup.type === 'move_markup') {
+            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
             dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
             return;
         }
 
         if (contentMarkup.content_markup.type === 'add_markup') {
+            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
             dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
             return;
         }
 
         if (contentMarkup.content_markup.type === 'add_laser') {
+            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
             setLine(contentMarkup.content_markup.markup_data.lines);
             return;
         }
@@ -131,11 +137,11 @@ const ImageViewer = props => {
         if (content.markups.length !== 0) {
             content.markups.map(element => {
                 let markup_data = {
+                    content_id: content.id,
                     markup_id: element.id,
                     attribute: element.attribute,
                     data: element.data,
                 };
-
                 dispatch(addContentMarkUps(markup_data));
             });
         }
@@ -191,7 +197,10 @@ const ImageViewer = props => {
                     type: toolBarOption.mode,
                     points: [pos.x, pos.y],
                     movePoint: { x: null, y: null },
-                    option: {color: toolBarOption.option.color, weight: toolBarOption.option.weight * 2},
+                    option: {
+                        color: toolBarOption.option.color,
+                        weight: toolBarOption.option.weight * 2,
+                    },
                 },
             ]);
         }
@@ -243,6 +252,7 @@ const ImageViewer = props => {
         if (toolBarOption.mode !== types.WAND_TOOL && toolBarOption.mode !== types.ERASER_TOOL) {
             let lastLine = tempLine[tempLine.length - 1];
             let markup_data = {
+                content_id: content.id,
                 markup_id: lastLine.markup_id,
                 attribute: {
                     type: lastLine.type,
@@ -267,6 +277,7 @@ const ImageViewer = props => {
         if (inputText === '') return;
         const pos = getRelativePointerPosition(e.target);
         let markup_data = {
+            content_id: content.id,
             markup_id: uuid(),
             attribute: {
                 type: toolBarOption.mode,
@@ -297,6 +308,7 @@ const ImageViewer = props => {
             let markup_data = markup;
             if (markup.attribute.type !== types.TEXT_TOOL) {
                 markup_data = {
+                    content_id: content.id,
                     markup_id: markup.markup_id,
                     attribute: markup.attribute,
                     data: {
@@ -323,28 +335,24 @@ const ImageViewer = props => {
         }
     };
 
-    const handleObjectMouseMove = e => {
+    const handleObjectMouseMove = (markup_id) => {
         if (!isDrawing.current) {
             return;
         }
-        if (toolBarOption.mode === types.ERASER_TOOL) {
-            // if (e.currentTarget.attrs.id) {
-            //     let result = deleteObject;
-            //     e.currentTarget.to({
-            //         opacity: 0.5
-            //     });
-            //     result.push(e.currentTarget.attrs.id);
-            //     setDeleteObject(result.concat());
-            // }
-            // return;
 
+        if (toolBarOption.mode === types.ERASER_TOOL) {
             if (toolBarOption.mode === types.ERASER_TOOL) {
-                dispatch(removeContentMarkUps(e.currentTarget.attrs.id));
-                removeMarkup(e.currentTarget.attrs.id);
+                dispatch(removeContentMarkUps(markup_id));
+                removeMarkup(markup_id);
                 sendDataDataChannel(
-                    JSON.stringify({ type: 'remove_markup', markup_id: e.currentTarget.attrs.id }),
+                    JSON.stringify({
+                        type: 'remove_markup',
+                        markup_data: {
+                            content_id: content.id,
+                            markup_id: markup_id,
+                        },
+                    }),
                 );
-                // setDeleteObject([]);
             }
         }
     };
@@ -361,7 +369,6 @@ const ImageViewer = props => {
                     <>
                         <Line
                             id={markupArr[i].markup_id}
-                            name={markupArr[i].markup_id}
                             points={markupArr[i].data.points}
                             stroke={markupArr[i].attribute.color}
                             strokeWidth={markupArr[i].attribute.weight}
@@ -370,7 +377,7 @@ const ImageViewer = props => {
                             lineCap="round"
                             draggable={isDrag}
                             onDragEnd={handleDragEnd}
-                            onMousemove={isControl && handleObjectMouseMove}
+                            onMousemove={()=>{isControl && handleObjectMouseMove(markupArr[i].markup_id)}}
                         />
                     </>,
                 );
@@ -382,7 +389,6 @@ const ImageViewer = props => {
                         <>
                             <Text
                                 id={markupArr[i].markup_id}
-                                name={markupArr[i].markup_id}
                                 text={markupArr[i].data.text}
                                 x={markupArr[i].data.points[0]}
                                 y={markupArr[i].data.points[1]}
@@ -390,7 +396,7 @@ const ImageViewer = props => {
                                 fontSize={30}
                                 draggable={isDrag}
                                 onDragEnd={handleDragEnd}
-                                onMousemove={isControl && handleObjectMouseMove}
+                                onMousemove={()=>{isControl && handleObjectMouseMove(markupArr[i].markup_id)}}
                             />
                         </>,
                     );
