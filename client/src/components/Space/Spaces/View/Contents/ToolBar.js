@@ -469,6 +469,27 @@ const ToolBar = props => {
         onZoom(result);
     };
 
+    const handleClickPlay = (isPlay) => {
+        if(isPlay){
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'pause',
+                }),
+            )
+        }
+        else{
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'resume',
+                }),
+            )
+        }
+    };
+
     const renderIcon = prop => {
         switch (prop) {
             case types.MARK_UP_ARROW_DOWN:
@@ -864,11 +885,11 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
-                <div className="ToolBarButton">
+                {content.module_name === 'zinnoGLASS' &&<div className="ToolBarButton">
                     <PlayButton
-                        onClick={onOpenDrawToolClick}
+                        onClick={handleClickPlay}
                     />
-                </div>
+                </div>}
 
                 <div className="ToolBarButton">
                     <WandButton

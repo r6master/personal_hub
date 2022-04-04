@@ -18,7 +18,7 @@ const Play = props => {
             result = true;
         }
         setIsPlay(result);
-        onClick();
+        onClick(result);
     };
 
     return (
