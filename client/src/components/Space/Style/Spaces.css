@@ -595,6 +595,10 @@
   padding-bottom: 2em;
 }
 
+.CreateModal label{
+  margin-bottom: .5rem;
+}
+
 .CreateLeftLayout {
   width: 50%;
 }
@@ -602,6 +606,10 @@
 .CreateRightLayout {
   width: 50%;
   height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-left: 1.7rem;
 }
 
 .CreateModal label {
@@ -623,10 +631,26 @@
   letter-spacing: 0.013rem;
   color: #555770;
 }
+/* .CreatePublicSpace span {
+  font-family: Inter, Arial;;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: right;
+}
+
+.CreatePublicSpace label{
+margin-left: unset;
+margin-right: unset;
+margin-top: .5rem;
+margin-bottom: 1.5rem;
+} */
 
 .CreateName {
   display: flex;
   flex-direction: column;
+  margin-bottom: 3rem;
 }
 
 .CreateName input {
@@ -658,7 +682,7 @@
 
 .CreateDescription textarea {
   width: 17.625rem;
-  height: 9.25rem;
+  height: 11.5rem;
   resize: none;
 
   margin-top: 0.125rem;
@@ -681,7 +705,7 @@
 .CreateThumbnail {
   display: flex;
   flex-direction: column;
-  margin-top: 0.625rem;
+  /* margin-top: 0.625rem; */
 }
 
 .CreateThumbnail div {
@@ -738,6 +762,7 @@ input[type=radio]+label>img {
 .PasswordLayout {
   display: flex;
   align-items: center;
+  margin-top: 1rem;
 }
 
 .PasswordLabel {

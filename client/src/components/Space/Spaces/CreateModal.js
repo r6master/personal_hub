@@ -2,12 +2,13 @@ import * as React from 'react';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import BasicSwitch from '../../Common/Button/BasicSwitch';
-import { Avatar, colors, Stack } from '@mui/material';
 import PlusRoundIcon from '../../Common/Icon/PlusRound';
 import { useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import Notification from '../../Common/ETC/Notification';
+// import { Checkbox } from '@mui/material';
+// import { FormControlLabel } from '@mui/material';
 
 const CreateModal = props => {
     const { isOpen, user, onCreate, onClose } = props;
@@ -22,11 +23,18 @@ const CreateModal = props => {
         thumbnail_url: null,
     });
     const [isPassword, setIsPassword] = React.useState(false);
+    const [isPublic, setIsPublic] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
         type: null,
     });
+
+    React.useEffect(() => {
+        if (isOpen) {
+            setIsPassword(false);
+        }
+    }, [isOpen]);
 
     React.useEffect(() => {
         fetchThumbnails();
@@ -60,6 +68,10 @@ const CreateModal = props => {
 
         return is_success;
     };
+
+    // const handleCheckBox = () => {
+    //     setIsPublic(!isPublic);
+    // };
 
     const handleCrateSpace = async () => {
         if (values.title === null || values.title === '') {
@@ -126,35 +138,6 @@ const CreateModal = props => {
         }
     };
 
-    const renderingUser = () => {
-        if (user.profile_url === null) {
-            return (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        'font-size': '12px',
-                        bgcolor: user.profile_color,
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        }
-        return (
-            <Avatar
-                alt={user.first_name[0] + user.last_name[0]}
-                src={user.profile_url}
-                sx={{
-                    width: '32px',
-                    height: '32px',
-                }}
-            />
-        );
-    };
-
     const renderContents = (
         <>
             <div className="CreateModal">
@@ -163,12 +146,28 @@ const CreateModal = props => {
                         <label>Space Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
+                    {/* <div className="CreatePublicSpace">
+                        <FormControlLabel
+                            label="Use as a public space"
+                        
+                            control={
+                                <Checkbox
+                                    sx={{ color: '#1876D2', padding: 'unset' }}
+                                    onChange={handleCheckBox}
+                                    checked={isPublic}
+                                    size="small"
+                                />
+                            }
+                        />
+                    </div> */}
                     <div className="CreateDescription">
                         <label>Space Description</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>
                     </div>
+                </div>
+                <div className="CreateRightLayout">
                     <div className="CreateThumbnail">
                         <label>Thumbnail</label>
                         <div>
@@ -192,32 +191,30 @@ const CreateModal = props => {
                                 ))}
                         </div>
                     </div>
-                </div>
-                <div className="CreateRightLayout">
-                    <div>
-                        <label>Creator</label>
-                        <div className="CreateCreator">
-                            {renderingUser()}
-                            <label>{user.first_name + user.last_name}</label>
-                        </div>
-                    </div>
-                    <div className="PasswordLayout">
-                        <div className="PasswordLabel">
-                            <label>Use P/W</label>
-                        </div>
+                    <div className="PasswordContainer">
+                        {isPassword && (
+                            <>
+                                <div className="PasswordLabel">
+                                    <label>Password</label>
+                                </div>
+                                <div className="CreatePassword">
+                                    <input
+                                        type="password"
+                                        onChange={e => handleChange('password')(e.target.value)}
+                                    ></input>
+                                </div>
+                            </>
+                        )}
+                        <div className="PasswordLayout">
+                            <div className="PasswordLabel">
+                                <label>비밀번호 생성</label>
+                            </div>
 
-                        <div className="PasswordSwitch">
-                            <BasicSwitch onChange={handleChangeVisiblePassword} />
+                            <div className="PasswordSwitch">
+                                <BasicSwitch onChange={handleChangeVisiblePassword} />
+                            </div>
                         </div>
                     </div>
-                    {isPassword && (
-                        <div className="CreatePassword">
-                            <input
-                                type="password"
-                                onChange={e => handleChange('password')(e.target.value)}
-                            ></input>
-                        </div>
-                    )}
                 </div>
             </div>
             <div className="CreateButtonLayout">
