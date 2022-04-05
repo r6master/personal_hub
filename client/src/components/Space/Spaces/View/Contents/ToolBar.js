@@ -54,6 +54,7 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
+        isPlay: true
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -92,6 +93,26 @@ const ToolBar = props => {
     React.useEffect(() => {
         if (pageInputRef.current) pageInputRef.current.focus();
     }, [isEditPage]);
+
+    React.useEffect(() => {
+        if (contentMarkup.content_markup.type === 'pause') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: false,
+            });
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'resume') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: true,
+            });
+            return;
+        }
+    }, [contentMarkup]);
 
     const onOpenDrawToolClick = prop => {
         let result = openTool;
@@ -469,24 +490,27 @@ const ToolBar = props => {
         onZoom(result);
     };
 
-    const handleClickPlay = (isPlay) => {
-        if(isPlay){
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: 'pause',
-                }),
-            )
-        }
-        else{
+    const handleClickPlay = isPlay => {
+        setTool({
+            ...openTool,
+            isPlay: isPlay,
+        });
+        if (isPlay) {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
                     type: 'command',
                     command: 'resume',
                 }),
-            )
+            );
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'pause',
+                }),
+            );
         }
     };
 
@@ -885,11 +909,11 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
-                {content.module_name === 'zinnoGLASS' &&<div className="ToolBarButton">
-                    <PlayButton
-                        onClick={handleClickPlay}
-                    />
-                </div>}
+                {content.module_name === 'HoloLens' && (
+                    <div className="ToolBarButton">
+                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay}/>
+                    </div>
+                )}
 
                 <div className="ToolBarButton">
                     <WandButton

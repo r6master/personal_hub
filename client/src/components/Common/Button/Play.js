@@ -7,8 +7,7 @@ import { PlayButtonStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
 
 const Play = props => {
-    const { onClick } = props;
-    const [isPlay, setIsPlay] = React.useState(true);
+    const { onClick, isPlay } = props;
     
     const handleClick = event => {
         let result = isPlay;
@@ -17,7 +16,6 @@ const Play = props => {
         } else {
             result = true;
         }
-        setIsPlay(result);
         onClick(result);
     };
 
