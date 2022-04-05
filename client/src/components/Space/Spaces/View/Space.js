@@ -505,7 +505,7 @@ const Space = props => {
                         content.activate &&
                         (content.type === types.AR_CAM_TOOL ||
                         content.type === types.MODEL_TOOL) &&
-                        isControl && <ContentTouchScreen />}
+                        isControl && <ContentTouchScreen content={content}/>}
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl}/>

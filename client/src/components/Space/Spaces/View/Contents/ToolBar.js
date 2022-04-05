@@ -19,6 +19,7 @@ import TextAlignLeftButton from '../../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../../../Common/Button/TextAlignRight';
 import StampButton from '../../../../Common/Button/Stamp';
+import PlayButton from '../../../../Common/Button/Play';
 import MarkUpArrowDownButton from '../../../../Common/Button/MarkUpArrowDown';
 import MarkUpCautionButton from '../../../../Common/Button/MarkUpCaution';
 import MarkUpThumbUpButton from '../../../../Common/Button/MarkUpThumbUp';
@@ -53,6 +54,7 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
+        isPlay: true
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -93,8 +95,24 @@ const ToolBar = props => {
     }, [isEditPage]);
 
     React.useEffect(() => {
-        console.log(content)
-    }, [content]);
+        if (contentMarkup.content_markup.type === 'pause') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: false,
+            });
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'resume') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: true,
+            });
+            return;
+        }
+    }, [contentMarkup]);
 
     const onOpenDrawToolClick = prop => {
         let result = openTool;
@@ -470,6 +488,30 @@ const ToolBar = props => {
         });
         dispatch(setSpaceContentZoom(openTool.zoom));
         onZoom(result);
+    };
+
+    const handleClickPlay = isPlay => {
+        setTool({
+            ...openTool,
+            isPlay: isPlay,
+        });
+        if (isPlay) {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'resume',
+                }),
+            );
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'pause',
+                }),
+            );
+        }
     };
 
     const renderIcon = prop => {
@@ -867,6 +909,12 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
+                {content.module_name === 'HoloLens' && (
+                    <div className="ToolBarButton">
+                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay}/>
+                    </div>
+                )}
+
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}

@@ -309,6 +309,10 @@ function onChannelMessageReceive(event, id) {
                         globalDispatch(setContentMarkUp({ content_id: data.content_id ,type: 'redo' }));
                     } else if (data.command === 'clean') {
                         globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'clean' }));
+                    }  else if (data.command === 'pause') {
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'pause' }));
+                    } else if (data.command === 'resume') {
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'resume' }));
                     } 
                     break;
             }

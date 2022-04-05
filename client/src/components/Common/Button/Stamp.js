@@ -27,7 +27,7 @@ const Stamp = props => {
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                     badgeContent={badgeIcon}
                 >
-                    <StampIcon size={25} color={iconColor} BGColor={BGColor} />
+                    <StampIcon size={27} color={iconColor} BGColor={BGColor} />
                 </Badge>
             </IconButton>
         </ThemeProvider>

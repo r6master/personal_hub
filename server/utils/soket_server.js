@@ -271,8 +271,9 @@ io.on("connection", (socket) => {
             // space 나가기
             socket.on("disconnect", async (reason) => {
                 const idx = onlineUser.findIndex(
-                    (element) => element.socket_id == socket.id
+                    (element) => element.socket_id === socket.id
                 );
+
                 // 2. 나가기 시간 DB 데이터 저장
                 await query.exit_user_space(
                     onlineUser[idx].space_id,
@@ -285,8 +286,14 @@ io.on("connection", (socket) => {
                 );
 
                 if (content.rows.length > 0) {
-                    closeContent(onlineUser[idx].address, content.rows[0].id);
+                    content.rows.map(element => {
+                        io.sockets.in(onlineUser[idx].address).emit("control_content", {
+                            type: "close_content",
+                            id: element.space_content_id,
+                        });
+                    })
                 }
+
 
 
                 io.in(socket.id).socketsLeave(onlineUser[idx].address);
@@ -352,7 +359,10 @@ exports.activateContents = (address, user_id, id, markups) => {
 };
 
 exports.closeContents = (address, id) => {
-    closeContent(address, id);
+    io.sockets.in(address).emit("control_content", {
+        type: "close_content",
+        id: id,
+    });
 };
 
 exports.closeRoom = (address) => {
@@ -394,34 +404,47 @@ exports.transferControlUser = (address, giver, receiver) => {
 };
 
 exports.takeControlUser = (address, giver, receiver) => {
-    const giverUser = onlineUser.find((element) => element.user_id === giver.user_id);
-    const receiverUser = onlineUser.find((element) => element.user_id === receiver.user_id);
-    const giverIdx = onlineUser.findIndex(
-        (element) => element.user_id === giver.user_id
-    );
-    const reciverIdx = onlineUser.findIndex(
-        (element) => element.user_id === receiver.user_id
-    );
+    try {
+        let giverUser = null;
+        let receiverUser = null;
+        if (giver) {
+            giverUser = onlineUser.find((element) => element.user_id === giver.user_id && element.address === address);
 
-    giverUser.has_control = giver.has_control;
-    receiverUser.has_control = receiverUser.has_control;
+            if(giverUser) {
+                const giverIdx = onlineUser.findIndex(
+                    (element) => element.user_id === giver.user_id
+                );
+                if (giver.has_control) {
+                    giverUser.has_control = giver.has_control;
+                }
+                onlineUser.splice(giverIdx, 1, giverUser);
+            }
+            
+        }
 
-    onlineUser.splice(giverIdx, 1, giverUser);
-    onlineUser.splice(reciverIdx, 1, receiverUser);
+        if (receiver) {
+            receiverUser = onlineUser.find((element) => element.user_id === receiver.user_id && element.address === address);
+            if(receiverUser){
+                const receiverIdx = onlineUser.findIndex(
+                    (element) => element.user_id === receiver.user_id
+                );
+    
+                if (receiver.has_control) {
+                    receiverUser.has_control = receiver.has_control;
+                }
+                onlineUser.splice(receiverIdx, 1, receiverUser);
+            }
+        }
 
-    io.sockets.in(address).emit("command", {
-        type: "take_control",
-        giver: giver,
-        receiver: receiver,
-    });
+        io.sockets.in(address).emit("command", {
+            type: "take_control",
+            giver: giver,
+            receiver: receiver,
+        });
+    } catch (e) {
+        console.log(e)
+    }
 };
-
-const closeContent = (address, id) => {
-    io.sockets.in(address).emit("control_content", {
-        type: "close_content",
-        id: id,
-    });
-}
 
 httpServer.listen(4000, () => {
     logger.info(`Socket server listening on port: 4000`);
