@@ -2803,8 +2803,14 @@ const query = {
         ),
     get_space_content_markups: (space_content_id) =>
         pool.query(
-            `select cm.id, cm.space_content_id, cm."attribute", cm."data"
+            `select cm.id, cm.space_content_id, cm."attribute", cm."data", m."name" as module_name
             from content_markup as cm
+            right outer join space_contents as sc
+            on cm.space_content_id = sc.id
+            inner join space_users as su
+            on su.user_id = sc.user_id
+            inner join module as m
+            on su.module_id = m.id
             where cm.space_content_id = $1`,
             [space_content_id]
         ),
@@ -3054,37 +3060,32 @@ const query = {
     },
 
     upsert_content_markup: (id, space_content_id, attribute, data) => {
-        let insertList = "";
         let insertData = ``;
 
-        if (id) {
-            insertList = "id,";
-            insertData = `'${id}',`;
-        }
         return pool.query(
             `INSERT INTO content_markup
                     (
-                        ${insertList}
+                        id,
                         space_content_id,
                         attribute,
                         data
                     )
                     VALUES
                     (
-                        ${insertData}
                         $1,
                         $2,
-                        $3
+                        $3,
+                        $4
                     )
                     on conflict
                     ON CONSTRAINT content_markup_pkey do UPDATE
-                    set attribute = $2,
-                        data = $3 
+                    set attribute = $3,
+                        data = $4 
                     returning id,
                         space_content_id,
                         attribute,
                         data`,
-            [space_content_id, attribute, data]
+            [id, space_content_id, attribute, data]
         );
     },
     remove_content_markup: (id) =>
@@ -3140,18 +3141,20 @@ const query = {
             [space_content_id]
         ),
 
-    update_last_use_content_camera: (space_id, user_id) =>
-        pool.query(
-            `UPDATE content_history
+    update_last_use_content_camera: (space_id, user_id) =>{
+        return pool.query(
+            `
+            UPDATE content_history
             SET    time_finish = now()
-            WHERE  space_content_id in (select ct.id
+            WHERE  space_content_id in (select sc.id
                 FROM space_contents as sc
                 inner join content_type as ct
                 on sc.type = ct.id
                 where (ct."name"='camera' or ct."name"='model') and user_id = $2 and space_id = $1)
-            returning space_content_id`,
+                RETURNING *
+            `,
             [space_id, user_id]
-        ),
+        )},
 
     get_qr_data: (user_id) =>
         pool.query(

@@ -28,7 +28,6 @@ const iceServers = {
 
 export const subscribeConnection = (space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
-
     connect.on('connect', () => {
         console.log('connected');
     });
@@ -69,7 +68,7 @@ export const subscribeConnection = (space_id, currentUser) => {
                 console.log(`join data channel with user : ${other}`);
                 dataChannels[other] = event.channel;
 
-                registerDataChannelCallback(other, dataChannels);
+                registerDataChannelCallback(target, other, dataChannels);
             };
 
             // answer : cross from and to
@@ -263,11 +262,17 @@ function createAnswer(spaceID, other, target, peerConnections) {
 }
 
 export function sendDataDataChannel(data) {
-    let channelIDs = Object.keys(dataChannels);
-    for (let i = 0; i < channelIDs.length; i++) {
-        let id = channelIDs[i];
-        dataChannels[id].send(data);
+    try{
+        let channelIDs = Object.keys(dataChannels);
+        for (let i = 0; i < channelIDs.length; i++) {
+            let id = channelIDs[i];
+            dataChannels[id].send(data);
+        }
     }
+    catch(e){
+        console.log('(ERROR)' + e.message);
+    }
+    
 }
 
 function onChannelMessageReceive(event, id) {
@@ -299,12 +304,16 @@ function onChannelMessageReceive(event, id) {
 
                 case 'command':
                     if (data.command === 'undo') {
-                        globalDispatch(setContentMarkUp({ type: 'undo' }));
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'undo' }));
                     } else if (data.command === 'redo') {
-                        globalDispatch(setContentMarkUp({ type: 'redo' }));
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id ,type: 'redo' }));
                     } else if (data.command === 'clean') {
-                        globalDispatch(setContentMarkUp({ type: 'clean' }));
-                    }
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'clean' }));
+                    }  else if (data.command === 'pause') {
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'pause' }));
+                    } else if (data.command === 'resume') {
+                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'resume' }));
+                    } 
                     break;
             }
         }
@@ -321,32 +330,36 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
 
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('message');
 
-            registerDataChannelCallback(targetUser, dataChannels);
+            registerDataChannelCallback(currentUser, targetUser, dataChannels);
         } catch (e) {
             console.log('(ERROR)' + e.message);
         }
     }
 }
 
-function registerDataChannelCallback(id, dataChannels) {
+function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
     // add event handlers
-    dataChannels[id].onopen = event => onChannelStateChange(event, id, dataChannels);
-    dataChannels[id].onclose = event => onChannelStateChange(event, id, dataChannels);
-    dataChannels[id].onmessage = event => onChannelMessageReceive(event, id);
+    dataChannels[targetUser].onopen = event => onChannelStateChange(event, currentUser, targetUser, dataChannels);
+    dataChannels[targetUser].onclose = event => onChannelStateChange(event, currentUser, targetUser, dataChannels);
+    dataChannels[targetUser].onmessage = event => onChannelMessageReceive(event, targetUser);
 }
 
-function onChannelStateChange(event, id, dataChannels) {
-    if (dataChannels[id]) {
-        const readyState = dataChannels[id].readyState;
+function onChannelStateChange(event,currentUser, targetUser, dataChannels) {
+    if (dataChannels[targetUser]) {
+        const readyState = dataChannels[targetUser].readyState;
         console.log('Send channel state is: ' + readyState);
         if (readyState === 'open') {
-            console.log(`Channel opened with user : ${id}`);
+            console.log(`Channel opened with user : ${targetUser}`);
             // do enable buttons if needed
         } else {
-            console.log(`Channel closed with user : ${id}`);
+            console.log(`Channel closed with user : ${targetUser}`);
             // do disable buttons if needed
-            dataChannels[id].close();
-            delete dataChannels[id];
+            dataChannels[targetUser].close();
+            delete dataChannels[targetUser];
+
+            if(peerConnections[targetUser]){
+                createDataChannel(targetUser, currentUser, peerConnections, dataChannels)
+            }
         }
     }
 }

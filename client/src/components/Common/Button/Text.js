@@ -20,7 +20,7 @@ const Text = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <TextIcon size={20} color={iconColor} BGColor={BGColor} />
+                <TextIcon size={22} color={iconColor} BGColor={BGColor} />
             </IconButton>
         </ThemeProvider>
     );

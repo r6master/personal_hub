@@ -210,14 +210,14 @@ export const ToolBarButtonStyle = BGColor =>
                 styleOverrides: {
                     root: {
                         background: BGColor,
-                        width: '28px',
-                        height: '28px',
+                        width: '32px',
+                        height: '32px',
                         padding: '0px',
                         'border-radius': '4px',
                         '&:hover': {
                             background: 'rgba(255, 255, 255, 0.2)',
-                            width: '28px',
-                            height: '28px',
+                            width: '32px',
+                            height: '32px',
                             padding: '0px',
                             'border-radius': '4px',
                         },
@@ -234,14 +234,14 @@ export const ToolBarButtonActivateStyle = () =>
                 styleOverrides: {
                     root: {
                         background: 'rgba(255, 255, 255, 0.2)',
-                        width: '28px',
-                        height: '28px',
+                        width: '32px',
+                        height: '32px',
                         padding: '0px',
                         'border-radius': '4px',
                         '&:hover': {
                             background: 'rgba(255, 255, 255, 0.2)',
-                            width: '28px',
-                            height: '28px',
+                            width: '32px',
+                            height: '32px',
                             padding: '0px',
                             'border-radius': '4px',
                         },
@@ -251,10 +251,17 @@ export const ToolBarButtonActivateStyle = () =>
         },
     });
 
-    export const BaseButtonBorderNoneButtonStyle = (color) => ({
-        'background-color' : 'transparent',
-        border: 'none',
-        'box-shadow': 'none',
-        'color':color,
-        'text-transform': 'none',
-    });
+export const BaseButtonBorderNoneButtonStyle = color => ({
+    'background-color': 'transparent',
+    border: 'none',
+    'box-shadow': 'none',
+    color: color,
+    'text-transform': 'none',
+});
+
+export const PlayButtonStyle = () => ({
+    width: '3rem',
+    height: '3rem',
+    background: '#FFFFFF',
+    'border-radius': '8px 0px 0px 0px',
+});

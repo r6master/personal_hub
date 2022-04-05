@@ -20,7 +20,7 @@ const LocalVideo = props => {
     useEffect(async () => {
         try{
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'success');
+                handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'error');
                 return;
             }
     
@@ -30,14 +30,11 @@ const LocalVideo = props => {
                 .enumerateDevices()
                 .then(function (devices) {
                     devices.forEach(function (device) {
-                        handleNotificationOpen(
-                            device.kind + ': ' + device.label + ' id = ' + device.deviceId,
-                            'success',
-                        );
+                        
                     });
                 })
                 .catch(function (err) {
-                    handleNotificationOpen(err.name + ': ' + err.message, 'success');
+                    handleNotificationOpen(err.name + ': ' + err.message, 'error');
                 });
     
             let localStream = await getLocalStream();
