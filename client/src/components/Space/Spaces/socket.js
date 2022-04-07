@@ -78,7 +78,6 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 dispatch(removeSpaceContent(data.id));
                 break;
         }
-        console.log(data);
     });
 
     socket.on('error', error => {

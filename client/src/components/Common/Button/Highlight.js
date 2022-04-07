@@ -20,7 +20,7 @@ const Highlight = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <HighlightIcon size={20} color={iconColor} BGColor={BGColor} />
+                <HighlightIcon size={22} color={iconColor} BGColor={BGColor} />
             </IconButton>
         </ThemeProvider>
     );

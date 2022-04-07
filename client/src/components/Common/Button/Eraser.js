@@ -20,7 +20,7 @@ const Eraser = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <EraserIcon size={20} color={ColorTypes.WHITE} />
+                <EraserIcon size={22} color={ColorTypes.WHITE} />
             </IconButton>
         </ThemeProvider>
     );

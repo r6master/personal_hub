@@ -19,6 +19,7 @@ import TextAlignLeftButton from '../../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../../../Common/Button/TextAlignRight';
 import StampButton from '../../../../Common/Button/Stamp';
+import PlayButton from '../../../../Common/Button/Play';
 import MarkUpArrowDownButton from '../../../../Common/Button/MarkUpArrowDown';
 import MarkUpCautionButton from '../../../../Common/Button/MarkUpCaution';
 import MarkUpThumbUpButton from '../../../../Common/Button/MarkUpThumbUp';
@@ -53,6 +54,7 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
+        isPlay: true
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -91,6 +93,26 @@ const ToolBar = props => {
     React.useEffect(() => {
         if (pageInputRef.current) pageInputRef.current.focus();
     }, [isEditPage]);
+
+    React.useEffect(() => {
+        if (contentMarkup.content_markup.type === 'pause') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: false,
+            });
+            return;
+        }
+
+        if (contentMarkup.content_markup.type === 'resume') {
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            setTool({
+                ...openTool,
+                isPlay: true,
+            });
+            return;
+        }
+    }, [contentMarkup]);
 
     const onOpenDrawToolClick = prop => {
         let result = openTool;
@@ -173,7 +195,7 @@ const ToolBar = props => {
                     mode: prop,
                     option: {
                         align: result.align,
-                        color: result.color.colorCode
+                        color: result.color.colorCode,
                     },
                 }),
             );
@@ -315,7 +337,7 @@ const ToolBar = props => {
                 mode: openTool.tool,
                 option: {
                     weight: result.size,
-                    color: openTool.color,
+                    color: openTool.color.colorCode,
                 },
             }),
         );
@@ -371,6 +393,7 @@ const ToolBar = props => {
         }
         sendDataDataChannel(
             JSON.stringify({
+                content_id: content.id,
                 type: 'command',
                 command: 'undo',
             }),
@@ -399,6 +422,7 @@ const ToolBar = props => {
         }
         sendDataDataChannel(
             JSON.stringify({
+                content_id: content.id,
                 type: 'command',
                 command: 'redo',
             }),
@@ -411,6 +435,7 @@ const ToolBar = props => {
             clearMarkups(content.id);
         sendDataDataChannel(
             JSON.stringify({
+                content_id: content.id,
                 type: 'command',
                 command: 'clean',
             }),
@@ -463,6 +488,30 @@ const ToolBar = props => {
         });
         dispatch(setSpaceContentZoom(openTool.zoom));
         onZoom(result);
+    };
+
+    const handleClickPlay = isPlay => {
+        setTool({
+            ...openTool,
+            isPlay: isPlay,
+        });
+        if (isPlay) {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'resume',
+                }),
+            );
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: 'pause',
+                }),
+            );
+        }
     };
 
     const renderIcon = prop => {
@@ -860,6 +909,12 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
+                {content.module_name === 'HoloLens' && (
+                    <div className="ToolBarButton">
+                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay}/>
+                    </div>
+                )}
+
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}
@@ -892,7 +947,11 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={contentMarkups.past.length <= 0}
+                        disabled={
+                            contentMarkups.past.length <= 0 &&
+                            toolType !== types.AR_CAM_TOOL &&
+                            toolType !== types.MODEL_TOOL
+                        }
                         onClick={handleClickUndo}
                     />
                 </div>
@@ -905,7 +964,11 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={contentMarkups.future.length <= 0}
+                        disabled={
+                            contentMarkups.future.length <= 0 &&
+                            toolType !== types.AR_CAM_TOOL &&
+                            toolType !== types.MODEL_TOOL
+                        }
                         onClick={handleClickRedo}
                     />
                 </div>
@@ -919,7 +982,11 @@ const ToolBar = props => {
                                 ? ColorTypes.WHITE
                                 : 'rgba(255, 255, 255, 0.5)'
                         }
-                        disabled={contentMarkups.present.content_markups.length === 0}
+                        disabled={
+                            contentMarkups.present.content_markups.length === 0 &&
+                            toolType !== types.AR_CAM_TOOL &&
+                            toolType !== types.MODEL_TOOL
+                        }
                         onClick={handleClickReset}
                     />
                 </div>

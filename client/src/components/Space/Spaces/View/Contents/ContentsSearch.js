@@ -30,9 +30,13 @@ function ContentsSearch(props) {
         privacy_level: null,
         sort_key: 'time_created',
         sort_order: 'DESC',
-        page: null,
+        page: 0,
         limit: 10,
     });
+
+    // useEffect(() => {
+    //     console.log(page);
+    // }, [query]);
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
@@ -103,8 +107,8 @@ function ContentsSearch(props) {
     };
 
     const handleSearchClick = () => {
-        setContents([]);
         setPage(0);
+        setContents([]);
         setQuery({
             ...query,
             keyword: keyword,
@@ -133,6 +137,7 @@ function ContentsSearch(props) {
 
     const handleObserver = useCallback((entries, observer) => {
         const target = entries[0];
+
         if (target.isIntersecting) {
             setPage(prev => prev + 1);
             observer.observe(target.target);
@@ -151,13 +156,30 @@ function ContentsSearch(props) {
             observer.observe(loader.current);
         }
         return () => observer && observer.disconnect();
-    }, [loader]);
+    }, [loader.current]);
+
+    const renderContentBoxes = () => {
+        if (contentBoxes.length !== 0) {
+            return (
+                <>
+                    {contentBoxes}
+                    <div style={{ height: '10px' }} ref={loader} />
+                </>
+            );
+        }
+    };
+
+    const contentBoxes = contents.map(element => (
+        <ContentBox
+            content={element}
+            onClick={onClick3dContent}
+            onDoubleClick={handleOpenContent}
+        />
+    ));
 
     return (
         <>
             <div className="ContentsSearchContainer">
-                {/* {contents.length !== 0 && ( */}
-
                 <div id="ContentsSearchBox">
                     <SearchIcon size={20} color={ColorTypes.ICON_GRAY} />
                     <input
@@ -182,16 +204,7 @@ function ContentsSearch(props) {
                     <div className="Space" />
                 </div>
 
-                <div className="ContentList">
-                    {contents.map(element => (
-                        <ContentBox
-                            content={element}
-                            onClick={onClick3dContent}
-                            onDoubleClick={handleOpenContent}
-                        />
-                    ))}
-                    <div style={{ height: '10px' }} ref={loader} />
-                </div>
+                <div className="ContentList">{renderContentBoxes()}</div>
             </div>
             <div className="ContentsSearchLayout">
                 <ButtonBaseFrame

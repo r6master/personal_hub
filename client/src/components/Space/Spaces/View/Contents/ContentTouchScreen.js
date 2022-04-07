@@ -8,6 +8,7 @@ import { setContentMarkUp } from '../../../../../actions';
 import html2canvas from 'html2canvas';
 
 const ContentTouchScreen = props => {
+    const {content} = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -83,7 +84,7 @@ const ContentTouchScreen = props => {
                 onMouseUp={e => !isClick && handelMouseUp(e)}
                 onMouseDown={e => !isClick && handelMouseDown(e)}
             ></div>
-            <ToolBar toolType={types.AR_CAM_TOOL} />
+            <ToolBar toolType={types.AR_CAM_TOOL} content={content}/>
         </>
     );
 };

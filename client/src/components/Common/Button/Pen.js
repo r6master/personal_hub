@@ -20,7 +20,7 @@ const Pen = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <PenIcon size={20} color={iconColor} BGColor={BGColor} />
+                <PenIcon size={22} color={iconColor} BGColor={BGColor} />
             </IconButton>
         </ThemeProvider>
     );

@@ -22,19 +22,15 @@ const ContentSubScreen = props => {
     const space = useSelector(state => state.spaces.space);
 
     const handleActivateContent = async () => {
-        if (space.users.find(element => element.user_id === currentUser).has_control) {
-            const request = await axios.put(
-                '/api/space_content_activate',
-                { space_id: space.id, id: content.id },
-                authorizeRequest(),
-            );
-            const { is_success, message } = request.data;
+        const request = await axios.put(
+            '/api/space_content_activate',
+            { space_id: space.id, id: content.id },
+            authorizeRequest(),
+        );
+        const { is_success, message } = request.data;
 
-            if (!is_success) {
-                handleNotificationOpen(message, 'error');
-            }
-        } else {
-            dispatch(updateSpaceContent({ id: content.id, activate: true }));
+        if (!is_success) {
+            handleNotificationOpen(message, 'error');
         }
     };
 
