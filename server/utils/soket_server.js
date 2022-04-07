@@ -213,57 +213,29 @@ io.on("connection", (socket) => {
                 switch (type) {
                     case "add_markup":
                         markup = await query.upsert_content_markup(
-                            markup_data.markup_id,
+                            markup_data.id,
                             space_content_id,
+                            markup_data.mode,
                             markup_data.attribute,
                             markup_data.data
                         );
-
-                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
-                        //     type: type,
-                        //     space_content_id: markup.rows[0].space_content_id,
-                        //     markup_id: markup.rows[0].id,
-                        //     markup_data: {
-                        //         attribute: markup.rows[0].attribute,
-                        //         data: markup.rows[0].data,
-                        //     },
-                        // });
                         break;
 
                     case "update_markup":
                         markup = await query.upsert_content_markup(
-                            markup_data.markup_id,
+                            markup_data.id,
                             space_content_id,
+                            markup_data.mode,
                             markup_data.attribute,
                             markup_data.data
                         );
-
-                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
-                        //     type: type,
-                        //     space_content_id: markup.rows[0].space_content_id,
-                        //     markup_id: markup.rows[0].id,
-                        //     markup_data: {
-                        //         attribute: markup.rows[0].attribute,
-                        //         data: markup.rows[0].data,
-                        //     },
-                        // });
                         break;
 
                     case "remove_markup":
                         markup = await query.remove_content_markup(markup_id);
-
-                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
-                        //     type: type,
-                        //     markup_id: markup.rows[0].id,
-                        // });
                         break;
                     case "markup_clear":
                         markup = await query.delete_content_markups(space_content_id);
-
-                        // io.sockets.in(space.rows[0].address).emit("markup_content", {
-                        //     type: type,
-                        //     markup_id: markup.rows[0].id,
-                        // });
                         break;
                 }
             });
@@ -410,7 +382,7 @@ exports.takeControlUser = (address, giver, receiver) => {
         if (giver) {
             giverUser = onlineUser.find((element) => element.user_id === giver.user_id && element.address === address);
 
-            if(giverUser) {
+            if (giverUser) {
                 const giverIdx = onlineUser.findIndex(
                     (element) => element.user_id === giver.user_id
                 );
@@ -419,16 +391,16 @@ exports.takeControlUser = (address, giver, receiver) => {
                 }
                 onlineUser.splice(giverIdx, 1, giverUser);
             }
-            
+
         }
 
         if (receiver) {
             receiverUser = onlineUser.find((element) => element.user_id === receiver.user_id && element.address === address);
-            if(receiverUser){
+            if (receiverUser) {
                 const receiverIdx = onlineUser.findIndex(
                     (element) => element.user_id === receiver.user_id
                 );
-    
+
                 if (receiver.has_control) {
                     receiverUser.has_control = receiver.has_control;
                 }

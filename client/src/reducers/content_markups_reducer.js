@@ -5,6 +5,7 @@ import {
     RESET_CONTENT_MARK_UPS,
     REMOVE_CONTENT_MARK_UPS
 } from '../actions/types';
+import * as types from '../components/Space/Spaces/type'
 
 const INITIAL_STATE = {
     content_markups: [],
@@ -20,14 +21,18 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_CONTENT_MARK_UPS: {
-            let content_markup = state.content_markups.find(element => element.markup_id === payload.markup_id);
+            let content_markup = state.content_markups.find(element => element.id === payload.id);
 
             if (!content_markup) {
                 content_markup = {};
             }
 
+            if(payload.mode === types.CURSOR_TOOL){
+                payload.mode = content_markup.mode;
+            }
+
             let content_markups = state.content_markups.filter(
-                element => element.markup_id !== payload.markup_id,
+                element => element.id !== payload.id,
             );
 
             content_markups.push(payload);
@@ -40,7 +45,7 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_CONTENT_MARK_UPS: {
             let content_markups = state.content_markups.filter(
-                element => element.markup_id !== payload,
+                element => element.id !== payload,
             );
 
             return {
