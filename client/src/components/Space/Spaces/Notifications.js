@@ -46,8 +46,8 @@ function Notifications(props) {
         <div className="NotificationLayout">
             <div className=" NotificationTitle">
                 <div>
-                    <label className="Title">Notifications</label>
-                    <label className="SubTitle">지노버스에서 일어나는 다양한 알림과 소식.</label>
+                    <label className="H4">Notifications</label>
+                    <label className="Small">지노버스에서 일어나는 다양한 알림과 소식.</label>
                 </div>
 
                 <IconButton onClick={handleChevronClick} disableRipple>
@@ -68,7 +68,7 @@ function Notifications(props) {
                             renderNotificationCard()
                         ) : (
                             <div className="NotificationEmpty H8">
-                                <span>모든 Notification을 확인 했습니다.</span>
+                                <span className="H8">모든 Notification을 확인 했습니다.</span>
                             </div>
                         )}
                     </div>
