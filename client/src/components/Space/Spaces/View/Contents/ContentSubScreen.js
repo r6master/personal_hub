@@ -8,7 +8,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
-import FileIcon from '../../../../Common/Icon/File';
+import PDF from '../../../../Common/Icon/PDFContent';
+// import Model from '../../../../Common/Icon/3DContent';
+// import NoContent from '../../../../Common/Icon/NoContent';
+// import GIF from '../../../../Common/Icon/GIFContent';
+// import PNG from '../../../../Common/Icon/PNGContent';
+// import JPG from '../../../../Common/Icon/JPGContent';
+// import ZIP from '../../../../Common/Icon/ZIPContent';
 
 const ContentSubScreen = props => {
     const dispatch = useDispatch();
@@ -27,11 +33,31 @@ const ContentSubScreen = props => {
             if (!is_success) {
                 handleNotificationOpen(message, 'error');
             }
-        }
-        else{
+        } else {
             dispatch(updateSpaceContent({ id: content.id, activate: true }));
         }
     };
+
+    // const renderContentIcon = content => {
+    //     if (content.type === 'model') {
+    //         return <Model size={60} />;
+    //     }
+
+    //     switch (content.extension) {
+    //         case 'pdf':
+    //             return <PDF size={60} />;
+    //         case 'gif':
+    //             return <GIF size={60} />;
+    //         case 'png':
+    //             return <PNG size={60} />;
+    //         case 'jpg':
+    //             return <JPG size={60} />;
+    //         case 'zip':
+    //             return <ZIP size={60} />;
+    //         default:
+    //             return <NoContent size={60} />;
+    //     }
+    // };
 
     return (
         <div
@@ -43,7 +69,8 @@ const ContentSubScreen = props => {
                 {content.screenShot && <img src={content.screenShot} alt={'Screenshot'} />}
             </div>
             <div className="ContentScreenTitleContainer">
-                <FileIcon size={24} />
+                {/* <FileIcon size={24} /> */}
+                {/* {renderContentIcon(content)} */}
                 <label>
                     {content.type !== types.AR_CAM_TOOL
                         ? content.title

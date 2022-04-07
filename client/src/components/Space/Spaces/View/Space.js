@@ -18,8 +18,7 @@ import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
 import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-import CloudIcon from '../../../Common/Icon/Cloud';
-import LogoutIcon from '../../../Common/Icon/Logout';
+
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import CopyButton from '../../../Common/Button/Copy';
@@ -40,10 +39,13 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
-
+import EmptyCrown from '../../../Common/Icon/EmptyCrown';
+import ListIcon from '../../../Common/Icon/ListIcon';
+import LogoutIcon from '../../../Common/Icon/Logout';
+import CrownIcon from '../../../Common/Icon/Crown';
 import * as types from '../type';
-import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
+// import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
+// import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -374,7 +376,8 @@ const Space = props => {
                             {isContentsOption ? (
                                 <LogoutIcon color={ColorTypes.CLOSE_GRAY} size={18} />
                             ) : (
-                                <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                                // <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                                <ListIcon color={ColorTypes.MAINBLUE} size={18} />
                             )}
                             <label className="LargeLabel">
                                 {isContentsOption ? 'Close' : 'Contents'}
@@ -453,7 +456,8 @@ const Space = props => {
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
-                                        <img src="/icon/crown2.png" />
+                                        {/* <img src="/icon/crown2.png" /> */}
+                                        <CrownIcon className={'CrownIcon'} />
                                     </div>
                                     <div className="ButtonFrame">
                                         <button
@@ -478,14 +482,14 @@ const Space = props => {
                                 </div>
                             ) : (
                                 <button
-                                    className="GetMasterButtonContainer"
+                                    className="GetMasterButtonContainer H8"
                                     onClick={handleTakeControlClick}
                                 >
                                     <label>Get the Master Control</label>
                                     <div className="CrownFrame">
-                                        <ArrowRightIcon size={18} color={ColorTypes.WHITE} />
+                                        <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
                                     </div>
-                                    <img src="/icon/crown.png" />
+                                    {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
                             {space.contents &&
