@@ -142,7 +142,7 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="CreateLeftLayout">
-                    <div className="CreateName">
+                    <div className="CreateName MediumLabel">
                         <label>Space Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
@@ -161,7 +161,7 @@ const CreateModal = props => {
                         />
                     </div> */}
                     <div className="CreateDescription">
-                        <label>Space Description</label>
+                        <label className="MediumLabel">Space Description</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>
@@ -169,7 +169,7 @@ const CreateModal = props => {
                 </div>
                 <div className="CreateRightLayout">
                     <div className="CreateThumbnail">
-                        <label>Thumbnail</label>
+                        <label className="MediumLabel">Thumbnail</label>
                         <div>
                             {thumbnails.length > 0 &&
                                 thumbnails.map((element, index) => (
@@ -207,7 +207,7 @@ const CreateModal = props => {
                         )}
                         <div className="PasswordLayout">
                             <div className="PasswordLabel">
-                                <label>비밀번호 생성</label>
+                                <label className="MediumLabel">비밀번호 생성</label>
                             </div>
 
                             <div className="PasswordSwitch">

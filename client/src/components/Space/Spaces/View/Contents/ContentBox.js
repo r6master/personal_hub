@@ -10,7 +10,6 @@ const ContentBox = props => {
             className="ContentBoxFrame"
             onClick={() => {
                 onClick(content.type, content.id);
-                console.log(content);
             }}
             onDoubleClick={() => onDoubleClick(content.id)}
         >
@@ -20,8 +19,8 @@ const ContentBox = props => {
                     {content.extension && content.extension.toUpperCase()}
                 </div>
             </div>
-            <div className="ContentTitle">{content.title}</div>
-            <div className="ContentCreator">{`${content.first_name} ${content.last_name}`}</div>
+            <div className="ContentTitle Body14">{content.title}</div>
+            <div className="ContentCreator MediumLabel">{`${content.first_name} ${content.last_name}`}</div>
         </div>
     );
 };

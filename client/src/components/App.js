@@ -60,7 +60,8 @@ const Lobby = lazy(() => import('./Space'));
 const Space = lazy(() => import('./Space/Spaces/View/Space'));
 
 const styles = {
-    layout: { height: '100vh' },
+    layout: { height: '100%' },
+    // layout: { height: '100vh' },
     result: {
         height: '80vh',
         display: 'flex',

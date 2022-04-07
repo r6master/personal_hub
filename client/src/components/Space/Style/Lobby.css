@@ -10,7 +10,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  /* height: 100%; */
+  height: 98vh;
 }
 
 .LobbyLayout .dataLayout{
@@ -51,11 +52,7 @@
   margin-left: 32px;
   border: none;
   background-color: transparent;
-  font-family: Noto Sans, Inter, Arial;
   font-style: normal;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 19px;
   color: #555770;
   cursor: pointer;
 }

@@ -9,10 +9,10 @@ const BaseFrame = props => {
     let [isModalHeader, setIsModalHeader] = React.useState(true);
 
     React.useEffect(() => {
-        if(isHeader !== undefined){
+        if (isHeader !== undefined) {
             setIsModalHeader(isHeader);
         }
-        
+
         return () => {
             setIsModalHeader(true);
         };
@@ -28,7 +28,7 @@ const BaseFrame = props => {
                         </div>
                         <div className={styles.modalTitle}>
                             {icon}
-                            <label>{title}</label>
+                            <label className="H4">{title}</label>
                         </div>
                     </div>
                 )}

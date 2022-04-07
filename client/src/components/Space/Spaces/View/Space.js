@@ -376,11 +376,13 @@ const Space = props => {
                             ) : (
                                 <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
                             )}
-                            <label>{isContentsOption ? 'Close' : 'Contents'}</label>
+                            <label className="LargeLabel">
+                                {isContentsOption ? 'Close' : 'Contents'}
+                            </label>
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label>{space.title}</label>
+                                <label className="H6">{space.title}</label>
                                 <CopyToClipboard
                                     // text={`${window.location.href.split('=')[0]}=${
                                     //     spaces.space.address
@@ -394,7 +396,9 @@ const Space = props => {
                                     />
                                 </CopyToClipboard>
                             </div>
-                            <label>{space.users && space.users.length} Participants</label>
+                            <label className="MediumLabel">
+                                {space.users && space.users.length} Participants
+                            </label>
                         </div>
                         <div className="AvatarList">
                             {renderingAvatar()}
@@ -453,7 +457,7 @@ const Space = props => {
                                     </div>
                                     <div className="ButtonFrame">
                                         <button
-                                            className="ImportContentButton"
+                                            className="ImportContentButton MediumLabel"
                                             onClick={handleContentOpen}
                                         >
                                             <ContentDownloadIcon
@@ -463,7 +467,7 @@ const Space = props => {
                                             &nbsp; Contents
                                         </button>
                                         <button
-                                            className="ShareCameraButton"
+                                            className="ShareCameraButton MediumLabel"
                                             onClick={handleArCAMClick}
                                             disabled={false}
                                         >
@@ -497,12 +501,11 @@ const Space = props => {
                     )}
                     {content &&
                         content.activate &&
-                        (content.type === types.AR_CAM_TOOL ||
-                        content.type === types.MODEL_TOOL) &&
+                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
                         isControl && <ContentTouchScreen />}
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
-                            <ImageViewer content={content} isControl={isControl}/>
+                            <ImageViewer content={content} isControl={isControl} />
                         )}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
@@ -512,7 +515,7 @@ const Space = props => {
                                     content &&
                                     content.activate &&
                                     (content.type === types.MODEL_TOOL ||
-                                    content.type === types.AR_CAM_TOOL)
+                                        content.type === types.AR_CAM_TOOL)
                                 }
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}
