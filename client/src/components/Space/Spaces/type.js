@@ -6,14 +6,18 @@ export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
 
-export const WAND_TOOL = 'laser';
+export const WAND_TOOL = 'pointer';
 export const HAND_TOOL = 'hand';
+export const CURSOR_TOOL = 'cursor';
 export const PEN_TOOL = 'pen';
 export const HIGHLIGHT_TOOL = 'highlighter';
 export const ERASER_TOOL = 'eraser';
 export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
 export const ZOOM_TOOL = 'zoom';
+export const CLEAN_TOOL = 'clean';
+export const UNDO_TOOL = 'undo';
+export const REDO_TOOL = 'redo';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;

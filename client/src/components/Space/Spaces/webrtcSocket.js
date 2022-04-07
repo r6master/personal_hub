@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { updateSpaceUser, setContentMarkUp } from '../../../actions';
-import { ActionCreators } from 'redux-undo';
+import * as types from './type';
 
 let connect = null;
 let peerConnections = {};
@@ -279,43 +279,7 @@ function onChannelMessageReceive(event, id) {
     try {
         if (event.data) {
             const data = JSON.parse(event.data);
-            const markup_data = data.markup_data;
-            switch (data.type) {
-                case 'add_markup':
-                    globalDispatch(setContentMarkUp(data));
-                    break;
-
-                case 'add_laser':
-                    globalDispatch(
-                        setContentMarkUp({
-                            type: data.type,
-                            markup_data: { type: 'laser', lines: markup_data },
-                        }),
-                    );
-                    break;
-
-                case 'move_markup':
-                    globalDispatch(setContentMarkUp(data));
-                    break;
-
-                case 'remove_markup':
-                    globalDispatch(setContentMarkUp(data));
-                    break;
-
-                case 'command':
-                    if (data.command === 'undo') {
-                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'undo' }));
-                    } else if (data.command === 'redo') {
-                        globalDispatch(setContentMarkUp({ content_id: data.content_id ,type: 'redo' }));
-                    } else if (data.command === 'clean') {
-                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'clean' }));
-                    }  else if (data.command === 'pause') {
-                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'pause' }));
-                    } else if (data.command === 'resume') {
-                        globalDispatch(setContentMarkUp({ content_id: data.content_id, type: 'resume' }));
-                    } 
-                    break;
-            }
+            globalDispatch(setContentMarkUp(data));
         }
     } catch (e) {
         console.log('(ERROR)' + e.message);

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
-import { Stage, Layer, Line, Text, Image } from 'react-konva';
+import { Stage, Layer, Line, Text, Image, Transformer, Rect } from 'react-konva';
 import useImage from 'use-image';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar';
@@ -19,9 +19,76 @@ import { uuid } from 'uuidv4';
 import Konva from 'konva';
 import { convertHexToRGBA } from '../../../../../../utils/convertColor';
 
+function ResizableText({
+    id,
+    x,
+    y,
+    text,
+    width,
+    fill,
+    fontSize,
+    onDragEnd,
+    onTextTransform,
+    draggable,
+    align,
+    onMousemove,
+    scaleX,
+    scaleY,
+    rotation
+}) {
+    const textRef = React.useRef(null);
+    const transformerRef = React.useRef(null);
+
+    React.useEffect(() => {
+        if (draggable && transformerRef.current !== null) {
+            transformerRef.current.nodes([textRef.current]);
+            transformerRef.current.getLayer().batchDraw();
+        }
+    }, [draggable]);
+
+    const transformer = draggable ? (
+        <Transformer
+            ref={transformerRef}
+            rotateEnabled={true}
+            flipEnabled={false}
+            boundBoxFunc={(oldBox, newBox) => {
+                return newBox;
+            }}
+        />
+    ) : null;
+
+    return (
+        <>
+            <Text
+                id={id}
+                x={x}
+                y={y}
+                ref={textRef}
+                text={text}
+                fill={fill}
+                fontSize={fontSize}
+                perfectDrawEnabled={false}
+                width={width}
+                onTransform={onTextTransform}
+                onDragEnd={onDragEnd}
+                draggable={draggable}
+                wrap="char"
+                align={align}
+                onMousemove={onMousemove}
+                scaleX={scaleX}
+                scaleY={scaleY}
+                rotation={rotation}
+            />
+            {transformer}
+        </>
+    );
+}
+
 const ImageViewer = props => {
     const { content, isControl } = props;
     const dispatch = useDispatch();
+    const shapeRef = React.useRef();
+    const trRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
@@ -36,9 +103,13 @@ const ImageViewer = props => {
     const [line, setLine] = React.useState([]);
     const [tempLine, setTempLine] = React.useState([]);
     const [zoom, setZoom] = React.useState(100);
+    const [width, setWidth] = React.useState(0);
+    const [height, setHeight] = React.useState(0);
 
     React.useEffect(() => {
+        window.addEventListener('resize', handleResize);
         return () => {
+            window.removeEventListener('resize', handleResize);
             dispatch(resetContentMarkUps());
             dispatch(resetSpaceContentZoom());
             dispatch(ActionCreators.jumpToPast(0));
@@ -46,58 +117,69 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (contentMarkup.content_markup.type === 'clean') {
-            if (contentMarkup.content_markup.content_id !== content.id) return;
+        setWidth(imageViewerRef.current.clientWidth);
+        setHeight(imageViewerRef.current.clientHeight);
+    }, [stageRef]);
+
+    React.useEffect(() => {
+        if (contentMarkup.content_markup.content_id !== content.id) return;
+
+        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             dispatch(resetContentMarkUps());
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'undo') {
-            if (contentMarkup.content_markup.content_id !== content.id) return;
+        if (contentMarkup.content_markup.mode === types.UNDO_TOOL) {
             dispatch(ActionCreators.undo());
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'redo') {
-            if (contentMarkup.content_markup.content_id !== content.id) return;
+        if (contentMarkup.content_markup.mode === types.REDO_TOOL) {
             dispatch(ActionCreators.redo());
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'remove_markup') {
-            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
-            dispatch(removeContentMarkUps(contentMarkup.content_markup.markup_data.markup_id));
+        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
+            dispatch(removeContentMarkUps(contentMarkup.content_markup.id));
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'move_markup') {
-            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
-            dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
+        if (contentMarkup.content_markup.mode === types.CURSOR_TOOL) {
+            dispatch(updateContentMarkUps(contentMarkup.content_markup));
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'add_markup') {
-            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
-            dispatch(updateContentMarkUps(contentMarkup.content_markup.markup_data));
+        if (
+            contentMarkup.content_markup.mode === types.PEN_TOOL ||
+            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
+            contentMarkup.content_markup.mode === types.TEXT_TOOL
+        ) {
+            dispatch(updateContentMarkUps(contentMarkup.content_markup));
             return;
         }
 
-        if (contentMarkup.content_markup.type === 'add_laser') {
-            if (contentMarkup.content_markup.markup_data.content_id !== content.id) return;
-            setLine(contentMarkup.content_markup.markup_data.lines);
+        if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
+            setLine(contentMarkup.content_markup.data.line);
+            setTimeout(() => {
+                if (lineRefs === null) return;
+                lineRefs.to({
+                    opacity: 0,
+                    duration: 0.5,
+                });
+            }, 2000);
+
             return;
         }
     }, [contentMarkup]);
 
     React.useEffect(() => {
-        setIsDrag(toolBarOption.mode === types.HAND_TOOL);
+        setIsDrag(toolBarOption.mode === types.CURSOR_TOOL);
     }, [toolBarOption]);
 
     React.useEffect(() => {
         if (lineRefs === null) return;
         lineRefs.to({
             opacity: 0,
-            easing: Konva.Easings.EaseIn,
             duration: 0.5,
         });
     }, [line]);
@@ -138,7 +220,8 @@ const ImageViewer = props => {
             content.markups.map(element => {
                 let markup_data = {
                     content_id: content.id,
-                    markup_id: element.id,
+                    id: element.id,
+                    mode: element.mode,
                     attribute: element.attribute,
                     data: element.data,
                 };
@@ -147,6 +230,11 @@ const ImageViewer = props => {
         }
         dispatch(ActionCreators.clearHistory());
     }, [content.markups]);
+
+    const handleResize = () => {
+        setWidth(imageViewerRef.current.clientWidth);
+        setHeight(imageViewerRef.current.clientHeight);
+    };
 
     const handleChangeText = event => {
         setInputText(event.target.value);
@@ -178,7 +266,11 @@ const ImageViewer = props => {
     }
 
     const handleMouseDown = e => {
-        if (toolBarOption.mode === types.HAND_TOOL || toolBarOption.mode === types.TEXT_TOOL)
+        if (
+            toolBarOption.mode === types.CURSOR_TOOL ||
+            toolBarOption.mode === types.HAND_TOOL ||
+            toolBarOption.mode === types.TEXT_TOOL
+        )
             return;
         // const pos = e.target.getStage().getPointerPosition();
         const pos = getRelativePointerPosition(e.target);
@@ -193,7 +285,7 @@ const ImageViewer = props => {
             setTempLine([
                 ...tempLine,
                 {
-                    markup_id: uuid(),
+                    id: uuid(),
                     type: toolBarOption.mode,
                     points: [pos.x, pos.y],
                     movePoint: { x: null, y: null },
@@ -208,6 +300,7 @@ const ImageViewer = props => {
 
     const handleMouseMove = async e => {
         if (
+            toolBarOption.mode === types.CURSOR_TOOL ||
             toolBarOption.mode === types.HAND_TOOL ||
             toolBarOption.mode === types.TEXT_TOOL ||
             toolBarOption.mode === types.ERASER_TOOL
@@ -229,7 +322,15 @@ const ImageViewer = props => {
             line.splice(line.length - 1, 1, lastLine);
             setLine(line.concat());
             setTimeout(
-                sendDataDataChannel(JSON.stringify({ type: 'add_laser', markup_data: line })),
+                sendDataDataChannel(
+                    JSON.stringify({
+                        content_id: content.id,
+                        id: null,
+                        mode: toolBarOption.mode,
+                        attribute: null,
+                        data: { points: lastLine.points, line },
+                    }),
+                ),
                 2000,
             );
         } else {
@@ -245,7 +346,11 @@ const ImageViewer = props => {
     };
 
     const handleMouseUp = async e => {
-        if (toolBarOption.mode === types.HAND_TOOL || toolBarOption.mode === types.TEXT_TOOL)
+        if (
+            toolBarOption.mode === types.CURSOR_TOOL ||
+            toolBarOption.mode === types.HAND_TOOL ||
+            toolBarOption.mode === types.TEXT_TOOL
+        )
             return;
         isDrawing.current = false;
 
@@ -253,11 +358,9 @@ const ImageViewer = props => {
             let lastLine = tempLine[tempLine.length - 1];
             let markup_data = {
                 content_id: content.id,
-                markup_id: lastLine.markup_id,
-                attribute: {
-                    type: lastLine.type,
-                    ...lastLine.option,
-                },
+                id: lastLine.id,
+                mode: toolBarOption.mode,
+                attribute: lastLine.option,
                 data: {
                     points: lastLine.points,
                     movePoint: { x: 0, y: 0 },
@@ -265,36 +368,39 @@ const ImageViewer = props => {
             };
 
             addMarkup(content.id, markup_data);
-            sendDataDataChannel(JSON.stringify({ type: 'add_markup', markup_data: markup_data }));
+            sendDataDataChannel(JSON.stringify(markup_data));
             dispatch(addContentMarkUps(markup_data));
             setTempLine([]);
         }
     };
 
     const handleMouseClick = e => {
-        if (toolBarOption.mode !== types.WAND_TOOL && toolBarOption.mode !== types.TEXT_TOOL)
+        if (toolBarOption.mode !== types.WAND_TOOL && toolBarOption.mode !== types.TEXT_TOOL) {
             return;
+        }
+
         if (inputText === '') return;
         const pos = getRelativePointerPosition(e.target);
         let markup_data = {
             content_id: content.id,
-            markup_id: uuid(),
-            attribute: {
-                type: toolBarOption.mode,
-                ...toolBarOption.option,
+            id: uuid(),
+            mode: toolBarOption.mode,
+            attribute: toolBarOption.option,
+            data: {
+                points: [pos.x, pos.y],
+                text: inputText,
+                size: 30,
+                width: 300,
+                scaleX: 1,
+                scaleY: 1,
+                rotation: 0,
             },
-            data: { points: [pos.x, pos.y], text: inputText },
         };
 
         dispatch(addContentMarkUps(markup_data));
 
         addMarkup(content.id, markup_data);
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'add_markup',
-                markup_data: markup_data,
-            }),
-        );
+        sendDataDataChannel(JSON.stringify(markup_data));
         setInputText('');
         setIsDisable(false);
     };
@@ -302,14 +408,15 @@ const ImageViewer = props => {
     const handleDragEnd = e => {
         if (isDrag) {
             let markup = contentMarkups.present.content_markups.find(
-                element => element.markup_id === e.target.attrs.id,
+                element => element.id === e.target.attrs.id,
             );
 
             let markup_data = markup;
-            if (markup.attribute.type !== types.TEXT_TOOL) {
+            if (markup.mode !== types.TEXT_TOOL) {
                 markup_data = {
                     content_id: content.id,
-                    markup_id: markup.markup_id,
+                    id: markup.id,
+                    mode: toolBarOption.mode,
                     attribute: markup.attribute,
                     data: {
                         points: markup.data.points,
@@ -318,43 +425,63 @@ const ImageViewer = props => {
                 };
             } else {
                 markup_data = {
-                    markup_id: markup.markup_id,
+                    content_id: content.id,
+                    id: markup.id,
+                    mode: toolBarOption.mode,
                     attribute: markup.attribute,
-                    data: { points: [e.target.attrs.x, e.target.attrs.y], text: markup.data.text },
+                    data: { ...markup.data, points: [e.target.attrs.x, e.target.attrs.y] },
                 };
             }
 
+            sendDataDataChannel(JSON.stringify(markup_data));
             dispatch(updateContentMarkUps(markup_data));
-            updateMarkup(content.id, markup_data);
-            sendDataDataChannel(
-                JSON.stringify({
-                    type: 'move_markup',
-                    markup_data: markup_data,
-                }),
-            );
+            updateMarkup(content.id, { ...markup_data, mode: markup.mode });
         }
     };
 
-    const handleObjectMouseMove = (markup_id) => {
+    const handleObjectMouseMove = id => {
         if (!isDrawing.current) {
             return;
         }
 
         if (toolBarOption.mode === types.ERASER_TOOL) {
             if (toolBarOption.mode === types.ERASER_TOOL) {
-                dispatch(removeContentMarkUps(markup_id));
-                removeMarkup(markup_id);
-                sendDataDataChannel(
-                    JSON.stringify({
-                        type: 'remove_markup',
-                        markup_data: {
-                            content_id: content.id,
-                            markup_id: markup_id,
-                        },
-                    }),
-                );
+                const markup_data = {
+                    content_id: content.id,
+                    id: id,
+                    mode: toolBarOption.mode,
+                    attribute: null,
+                    data: null,
+                };
+                dispatch(removeContentMarkUps(id));
+                removeMarkup(id);
+                sendDataDataChannel(JSON.stringify(markup_data));
             }
         }
+    };
+
+    const handleTextTransform = e => {
+        let markup = contentMarkups.present.content_markups.find(
+            element => element.id === e.target.attrs.id,
+        );
+
+        let markup_data = {
+            content_id: content.id,
+            id: markup.id,
+            mode: toolBarOption.mode,
+            attribute: markup.attribute,
+            data: {
+                ...markup.data,
+                points: [e.target.attrs.x, e.target.attrs.y],
+                scaleX: e.target.attrs.scaleX,
+                scaleY: e.target.attrs.scaleY,
+                rotation: e.target.attrs.rotation,
+            },
+        };
+
+        sendDataDataChannel(JSON.stringify(markup_data));
+        dispatch(updateContentMarkUps(markup_data));
+        updateMarkup(content.id, { ...markup_data, mode: markup.mode });
     };
 
     const renderMarkup = () => {
@@ -362,13 +489,13 @@ const ImageViewer = props => {
         let result = [];
         for (let i = 0; i < markupArr.length; i++) {
             if (
-                markupArr[i].attribute.type === types.PEN_TOOL ||
-                markupArr[i].attribute.type === types.HIGHLIGHT_TOOL
+                markupArr[i].mode === types.PEN_TOOL ||
+                markupArr[i].mode === types.HIGHLIGHT_TOOL
             ) {
                 result.push(
                     <>
                         <Line
-                            id={markupArr[i].markup_id}
+                            id={markupArr[i].id}
                             points={markupArr[i].data.points}
                             stroke={markupArr[i].attribute.color}
                             strokeWidth={markupArr[i].attribute.weight}
@@ -377,26 +504,36 @@ const ImageViewer = props => {
                             lineCap="round"
                             draggable={isDrag}
                             onDragEnd={handleDragEnd}
-                            onMousemove={()=>{isControl && handleObjectMouseMove(markupArr[i].markup_id)}}
+                            onMousemove={() => {
+                                isControl && handleObjectMouseMove(markupArr[i].id);
+                            }}
                         />
                     </>,
                 );
             }
 
-            if (markupArr[i].attribute.type === types.TEXT_TOOL) {
+            if (markupArr[i].mode === types.TEXT_TOOL) {
                 if (markupArr[i].data.text) {
                     result.push(
                         <>
-                            <Text
-                                id={markupArr[i].markup_id}
-                                text={markupArr[i].data.text}
+                            <ResizableText
+                                id={markupArr[i].id}
                                 x={markupArr[i].data.points[0]}
                                 y={markupArr[i].data.points[1]}
+                                text={markupArr[i].data.text}
+                                width={markupArr[i].data.width}
                                 fill={markupArr[i].attribute.color}
-                                fontSize={30}
-                                draggable={isDrag}
+                                fontSize={markupArr[i].data.size}
                                 onDragEnd={handleDragEnd}
-                                onMousemove={()=>{isControl && handleObjectMouseMove(markupArr[i].markup_id)}}
+                                onTextTransform={handleTextTransform}
+                                draggable={isDrag}
+                                align={markupArr[i].attribute.align}
+                                onMousemove={() => {
+                                    isControl && handleObjectMouseMove(markupArr[i].id);
+                                }}
+                                scaleX={markupArr[i].data.scaleX}
+                                scaleY={markupArr[i].data.scaleY}
+                                rotation={markupArr[i].data.rotation}
                             />
                         </>,
                     );
@@ -411,8 +548,8 @@ const ImageViewer = props => {
             {image && (
                 <>
                     <Stage
-                        width={image.naturalWidth}
-                        height={image.naturalHeight}
+                        width={width}
+                        height={height}
                         onMouseDown={isControl && handleMouseDown}
                         onMousemove={isControl && handleMouseMove}
                         onMouseup={isControl && handleMouseUp}
@@ -425,18 +562,19 @@ const ImageViewer = props => {
                         ref={node => {
                             setStageRef(node);
                         }}
+                        draggable={toolBarOption.mode === types.HAND_TOOL}
                     >
                         <Layer>
                             <Image
                                 width={image.naturalWidth}
                                 height={image.naturalHeight}
                                 image={image}
-                                on
+                                x={0}
+                                y={0}
                             />
                             {contentMarkups.present.content_markups.length !== 0 && renderMarkup()}
                             {line.map((line, i) => (
                                 <Line
-                                    key={i}
                                     points={line.points}
                                     stroke="red"
                                     strokeWidth={5}
