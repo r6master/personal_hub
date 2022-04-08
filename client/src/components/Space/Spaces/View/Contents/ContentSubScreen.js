@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import '../../../Style/Spaces.css';
-import { updateSpaceContent } from '../../../../../actions';
 import CamIcon from '../../../../Common/Icon/Cam';
 import TrashIcon from '../../../../Common/Button/Trash';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
@@ -9,12 +8,12 @@ import axios from 'axios';
 import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
 import PDF from '../../../../Common/Icon/PDFContent';
-// import Model from '../../../../Common/Icon/3DContent';
-// import NoContent from '../../../../Common/Icon/NoContent';
-// import GIF from '../../../../Common/Icon/GIFContent';
-// import PNG from '../../../../Common/Icon/PNGContent';
-// import JPG from '../../../../Common/Icon/JPGContent';
-// import ZIP from '../../../../Common/Icon/ZIPContent';
+import Model from '../../../../Common/Icon/3DContent';
+import NoContent from '../../../../Common/Icon/NoContent';
+import GIF from '../../../../Common/Icon/GIFContent';
+import PNG from '../../../../Common/Icon/PNGContent';
+import JPG from '../../../../Common/Icon/JPGContent';
+import ZIP from '../../../../Common/Icon/ZIPContent';
 
 const ContentSubScreen = props => {
     const dispatch = useDispatch();
@@ -34,26 +33,29 @@ const ContentSubScreen = props => {
         }
     };
 
-    // const renderContentIcon = content => {
-    //     if (content.type === 'model') {
-    //         return <Model size={60} />;
-    //     }
+    const renderContentIcon = content => {
+        if (content.type === 'model') {
+            return <Model size={40} />;
+        }
+        if (content.type === 'camera') {
+            return <CamIcon size={24} />;
+        }
 
-    //     switch (content.extension) {
-    //         case 'pdf':
-    //             return <PDF size={60} />;
-    //         case 'gif':
-    //             return <GIF size={60} />;
-    //         case 'png':
-    //             return <PNG size={60} />;
-    //         case 'jpg':
-    //             return <JPG size={60} />;
-    //         case 'zip':
-    //             return <ZIP size={60} />;
-    //         default:
-    //             return <NoContent size={60} />;
-    //     }
-    // };
+        switch (content.extension) {
+            case 'pdf':
+                return <PDF size={40} />;
+            case 'gif':
+                return <GIF size={40} />;
+            case 'png':
+                return <PNG size={40} />;
+            case 'jpg':
+                return <JPG size={40} />;
+            case 'zip':
+                return <ZIP size={40} />;
+            default:
+                return <NoContent size={40} />;
+        }
+    };
 
     return (
         <div
@@ -65,9 +67,8 @@ const ContentSubScreen = props => {
                 {content.screenShot && <img src={content.screenShot} alt={'Screenshot'} />}
             </div>
             <div className="ContentScreenTitleContainer">
-                {/* <FileIcon size={24} /> */}
-                {/* {renderContentIcon(content)} */}
-                <label>
+                {renderContentIcon(content)}
+                <label className="Body14">
                     {content.type !== types.AR_CAM_TOOL
                         ? content.title
                         : `${content.first_name} ${content.last_name}`}

@@ -47,10 +47,10 @@ export const CONTENT_TYPE = [
 
 export const DURATION = [
     { type: 'null', name: 'All' },
-    { type: 'Minutes30', name: '30 Minutes' },
-    { type: 'Hour1', name: '1 Hour' },
-    { type: 'Hours3', name: '3 Hours' },
-    { type: 'Hours6', name: '6 Hours' },
+    { type: '30', name: '30 Minutes' },
+    { type: '60', name: '1 Hour' },
+    { type: '180', name: '3 Hours' },
+    { type: '360', name: '6 Hours' },
 ];
 
 export const POINTING = [

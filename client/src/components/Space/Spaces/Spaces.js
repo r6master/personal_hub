@@ -239,13 +239,13 @@ const Spaces = props => {
             }
         } else if (option === 'duration')
             switch (value) {
-                case 30:
+                case '30':
                     return '30 Minutes';
-                case 60:
+                case '60':
                     return '1 Hour';
-                case 180:
+                case '180':
                     return '3 Hours';
-                case 360:
+                case '360':
                     return '6 Hours';
             }
         else if (option === 'creator_name') {

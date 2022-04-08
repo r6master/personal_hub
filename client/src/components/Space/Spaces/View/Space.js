@@ -90,8 +90,7 @@ const Space = props => {
     };
 
     useEffect(() => {
-        const spacePassword = location.state.password;
-
+        const spacePassword = location.state?.password;
         if (address === null) {
             history.push(`/space/lobby`);
         }
@@ -297,6 +296,7 @@ const Space = props => {
     };
 
     const handleArCAMClick = async () => {
+        console.log({ space: space.id });
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },

@@ -20,6 +20,7 @@ import Loading from '../../Common/Icon/Loading1';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import '../Style/Lobby.css';
 import { SelectStackStyle, DetailSearchCheckBoxStyle, resetButtonStyle } from '../Style/SpaceStyle';
+import Search from '../../Common/Icon/Search';
 
 function DetailSearchModal(props) {
     const { isOpen, onClose, onDetailSearchSubmit } = props;
@@ -113,17 +114,16 @@ function DetailSearchModal(props) {
                     fullWidth
                     value={keyword || ''}
                     onChange={handleKeyword}
-                    InputProps={
-                        creatorName
-                            ? {
-                                  startAdornment: (
-                                      <InputAdornment position="start">
-                                          <span className="CreatorName">{`@${creatorName}`}</span>
-                                      </InputAdornment>
-                                  ),
-                              }
-                            : null
-                    }
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search size={20} color={ColorTypes.ICON_GRAY} />
+                                {creatorName ? (
+                                    <span className="CreatorName">{`@${creatorName}`}</span>
+                                ) : null}
+                            </InputAdornment>
+                        ),
+                    }}
                 />
                 <FormControlLabel
                     style={DetailSearchCheckBoxStyle}

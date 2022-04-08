@@ -1,36 +1,44 @@
 import {
     Button,
     Checkbox,
-    FormControl,
     FormControlLabel,
-    FormGroup,
-    FormLabel,
     InputAdornment,
-    MenuItem,
-    Select,
     Stack,
     TextField,
 } from '@mui/material';
 import React, { useEffect } from 'react';
 import { useState } from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import Filter from '../../Common/Icon/Filter2';
 import Loading from '../../Common/Icon/Loading1';
-import * as ColorTypes from '../../Common/Style/ColorType';
 import '../Style/Spaces.css';
 import { SelectStackStyle, DetailSearchCheckBoxStyle, resetButtonStyle } from '../Style/SpaceStyle';
+import Search from '../../Common/Icon/Search';
+import AttachmentIcon from '../../Common/Icon/Attachment';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import * as types from '../Spaces/type';
+import Duration from '../../Common/Icon/Duration';
 
 function DetailSearchModal(props) {
     const { isOpen, onClose, onDetailSearchSubmit } = props;
-    const [searchOptions, setSearchOptions] = useState({
+    const [options, setOptions] = useState({
         keyword: null,
         contentType: null,
         duration: null,
         isPublic: null,
         creatorName: null,
     });
-    const { keyword, isPublic, creatorName, duration, contentType } = searchOptions;
+    const { keyword, isPublic, creatorName, duration, contentType } = options;
+    const [searchOptions, setSearchOptions] = useState({
+        contentType: types.CONTENT_TYPE[0].type,
+        duration: types.DURATION[0].type,
+    });
+
+    useEffect(() => {
+        console.log(options);
+    }, [options]);
 
     const handleClose = () => {
         resetOptions();
@@ -45,30 +53,40 @@ function DetailSearchModal(props) {
     };
 
     const handleKeyword = event => {
-        setSearchOptions({
-            ...searchOptions,
+        setOptions({
+            ...options,
             keyword: event.target.value,
         });
     };
 
     const handleIsPublic = () => {
-        setSearchOptions({
-            ...searchOptions,
-            isPublic: !searchOptions.isPublic,
+        setOptions({
+            ...options,
+            isPublic: !options.isPublic,
         });
     };
 
-    const handleDuration = event => {
+    const handleDuration = (optionType, value) => {
         setSearchOptions({
             ...searchOptions,
-            duration: event.target.value,
+            [optionType]: value,
+        });
+
+        setOptions({
+            ...options,
+            duration: value,
         });
     };
 
-    const handleContentType = event => {
+    const handleType = (optionType, value) => {
         setSearchOptions({
             ...searchOptions,
-            contentType: event.target.value,
+            [optionType]: value,
+        });
+
+        setOptions({
+            ...options,
+            contentType: value,
         });
     };
 
@@ -76,25 +94,28 @@ function DetailSearchModal(props) {
         if (!keyword && !contentType && !duration && !isPublic && !creatorName) {
             onClose();
         } else {
-            onDetailSearchSubmit(searchOptions);
-
+            onDetailSearchSubmit(options);
             resetOptions();
             onClose();
         }
     };
 
     const handleKeyPress = event => {
-        if (validateName(searchOptions.keyword) && event.key === 'Enter') {
-            setSearchOptions({
-                ...searchOptions,
+        if (validateName(options.keyword) && event.key === 'Enter') {
+            setOptions({
+                ...options,
                 keyword: null,
-                creatorName: searchOptions.keyword.slice(1),
+                creatorName: options.keyword.slice(1),
             });
         }
     };
 
     const resetOptions = () => {
         setSearchOptions({
+            contentType: types.CONTENT_TYPE[0].type,
+            duration: types.DURATION[0].type,
+        });
+        setOptions({
             keyword: null,
             creatorName: null,
             contentType: null,
@@ -108,21 +129,43 @@ function DetailSearchModal(props) {
             <div className="DetailSearchBox">
                 <TextField
                     placeholder={'File name, Creator name, etc'}
+                    className={'DetailSearchInputField'}
                     size="small"
                     fullWidth
                     value={keyword || ''}
                     onChange={handleKeyword}
-                    InputProps={
-                        creatorName
-                            ? {
-                                  startAdornment: (
-                                      <InputAdornment position="start">
-                                          <span className="CreatorName">{`@${creatorName}`}</span>
-                                      </InputAdornment>
-                                  ),
-                              }
-                            : null
-                    }
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search size={20} color={ColorTypes.ICON_GRAY} />
+                                {creatorName ? (
+                                    <span className="CreatorName">{`@${creatorName}`}</span>
+                                ) : null}
+                            </InputAdornment>
+                        ),
+                    }}
+                />
+            </div>
+            <Stack style={SelectStackStyle}>
+                <SelectBaseFrame
+                    title="Content Type"
+                    width="160px"
+                    height="2.25rem"
+                    item={types.CONTENT_TYPE}
+                    icon={<AttachmentIcon size={20} color={ColorTypes.SELECT_GRAY} />}
+                    onClick={handleType}
+                    optionType="contentType"
+                    activateOption={searchOptions.contentType}
+                />
+                <SelectBaseFrame
+                    title="Duration"
+                    width="160px"
+                    height="2.25rem"
+                    item={types.DURATION}
+                    icon={<Duration size={20} color={ColorTypes.SELECT_GRAY} />}
+                    onClick={handleDuration}
+                    optionType="duration"
+                    activateOption={searchOptions.duration}
                 />
                 <FormControlLabel
                     style={DetailSearchCheckBoxStyle}
@@ -137,45 +180,6 @@ function DetailSearchModal(props) {
                     }
                     label="Include Public Space"
                 />
-            </div>
-            <Stack style={SelectStackStyle}>
-                <div className="ContentType OptionSelect">
-                    <FormGroup>
-                        <FormLabel sx={{ marginBottom: '.3rem' }}>Content Type</FormLabel>
-                        <FormControl fullWidth size="small">
-                            <Select
-                                onChange={handleContentType}
-                                value={contentType || ''}
-                                displayEmpty
-                            >
-                                <MenuItem value={''}>
-                                    <em className="MenuItem">None</em>
-                                </MenuItem>
-                                <MenuItem value={'pdf'}>PDF</MenuItem>
-                                <MenuItem value={'image'}>Image</MenuItem>
-                                <MenuItem value={'3da'}>3D Model</MenuItem>
-                                <MenuItem value={'video'}>Video</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </FormGroup>
-                </div>
-                <div className="Duration OptionSelect">
-                    <FormGroup>
-                        <FormLabel sx={{ marginBottom: '.3rem' }}>Duration</FormLabel>
-                        <FormControl fullWidth size="small">
-                            <Select onChange={handleDuration} value={duration || ''} displayEmpty>
-                                {/* Time value in minitues */}
-                                <MenuItem value={''}>
-                                    <em className="MenuItem">None</em>
-                                </MenuItem>
-                                <MenuItem value={30}>30 Minutes</MenuItem>
-                                <MenuItem value={60}>1 Hour</MenuItem>
-                                <MenuItem value={180}>3 Hours</MenuItem>
-                                <MenuItem value={360}>6 Hours</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </FormGroup>
-                </div>
             </Stack>
             <div className="DetailSearchButtons">
                 <Button
