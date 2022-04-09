@@ -174,14 +174,10 @@ const InfoModal = props => {
 
                         <div className="SpaceCode">
                             <CopyToClipboard
-                                text={`${
-                                    window.location.href.split('space')[0]
-                                }space/view/address=${space.address}&user_id=${currentUser}`}
+                                text={`${qr}`}
                             >
                                 <button className="CopyButton">
-                                    {`${window.location.href.split('space')[0]}space/view/address=${
-                                        space.address
-                                    }&user_id=${currentUser}`}
+                                    {`${qr}`}
                                 </button>
                             </CopyToClipboard>
                             {qr && (

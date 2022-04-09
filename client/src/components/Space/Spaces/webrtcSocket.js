@@ -267,6 +267,7 @@ export function sendDataDataChannel(data) {
         for (let i = 0; i < channelIDs.length; i++) {
             let id = channelIDs[i];
             dataChannels[id].send(data);
+            console.log(data)
         }
     }
     catch(e){
@@ -279,6 +280,7 @@ function onChannelMessageReceive(event, id) {
     try {
         if (event.data) {
             const data = JSON.parse(event.data);
+            console.log(data)
             globalDispatch(setContentMarkUp(data));
         }
     } catch (e) {
@@ -292,7 +294,7 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
         try {
             console.log(`data channel created with user : ${targetUser}`);
 
-            dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('message');
+            dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
 
             registerDataChannelCallback(currentUser, targetUser, dataChannels);
         } catch (e) {

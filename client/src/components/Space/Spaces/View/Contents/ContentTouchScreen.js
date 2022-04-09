@@ -23,7 +23,7 @@ const ContentTouchScreen = props => {
     }, [webRTCOption]);
 
     React.useEffect(() => {
-        if (toolBarOption.mode === types.STAMP_TOOL) setIsClick(true);
+        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL) setIsClick(true);
         else setIsClick(false);
         sendDataDataChannel(JSON.stringify(toolBarOption));
     }, [toolBarOption]);

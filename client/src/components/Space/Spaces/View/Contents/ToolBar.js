@@ -138,33 +138,40 @@ const ToolBar = props => {
                 ...openTool,
                 isColorTool: true,
                 tool: prop,
-                size:
-                    toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                        ? types.SIZE_MIDDLE
-                        : prop === types.PEN_TOOL
-                        ? types.SIZE_MIDDLE + 3
-                        : types.SIZE_MIDDLE * 2 + 10,
-                color:
-                    toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                        ? types.MARK_UP_COLOR_GREEN
-                        : prop !== types.HIGHLIGHT_TOOL
-                        ? types.MARK_UP_COLOR_GREEN
-                        : {
-                              type: types.MARK_UP_COLOR_GREEN.type,
-                              colorCode: convertHexToRGBA(types.MARK_UP_COLOR_GREEN.colorCode, 0.5),
-                          },
+                size: prop === types.PEN_TOOL
+                ? types.SIZE_MIDDLE + 3
+                : types.SIZE_MIDDLE * 2 + 10,
+                color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: {
-                        weight: result.size,
-                        color: result.color.colorCode,
-                    },
-                }),
-            );
+            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: prop,
+                        option: {
+                            weight: types.SIZE_MIDDLE,
+                            color: result.color.type,
+                        },
+                    }),
+                );
+            }
+            else{
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: prop,
+                        option: {
+                            weight: result.size,
+                            color: prop === types.PEN_TOOL ? result.color.colorCode : convertHexToRGBA(
+                                result.color.colorCode,
+                                0.5,
+                            )
+                        },
+                    }),
+                );
+            }
+            
         }
 
         if (prop === types.ERASER_TOOL) {
@@ -190,16 +197,31 @@ const ToolBar = props => {
                 color: types.MARK_UP_COLOR_GREEN,
                 tool: prop,
             };
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: {
-                        align: result.align,
-                        color: result.color.colorCode,
-                    },
-                }),
-            );
+
+            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: prop,
+                        option: {
+                            align: result.align,
+                            color: result.color.type,
+                        },
+                    }),
+                );
+            }
+            else{
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: prop,
+                        option: {
+                            align: result.align,
+                            color: result.color.colorCode,
+                        },
+                    }),
+                );
+            }
         }
 
         if (prop === types.STAMP_TOOL) {
@@ -275,29 +297,58 @@ const ToolBar = props => {
         };
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        weight: openTool.size,
-                        color: result.color.colorCode,
-                    },
-                }),
-            );
+
+            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: openTool.tool,
+                        option: {
+                            weight: openTool.size,
+                            color: result.color.type,
+                        },
+                    }),
+                );
+            }
+            else{
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: openTool.tool,
+                        option: {
+                            weight: openTool.size,
+                            color: result.color.colorCode,
+                        },
+                    }),
+                );
+            }
         }
 
         if (openTool.tool === types.TEXT_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        align: openTool.align,
-                        color: result.color.colorCode,
-                    },
-                }),
-            );
+            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: openTool.tool,
+                        option: {
+                            align: openTool.align,
+                            color: result.color.type,
+                        },
+                    }),
+                );
+            }
+            else{
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: openTool.tool,
+                        option: {
+                            align: openTool.align,
+                            color: result.color.colorCode,
+                        },
+                    }),
+                );
+            }
         }
         setTool(result);
     };
@@ -324,24 +375,36 @@ const ToolBar = props => {
     const handleSizeClick = prop => {
         let result = {
             ...openTool,
-            size:
-                toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                    ? prop
-                    : openTool.tool === types.PEN_TOOL
-                    ? prop + 3
-                    : prop * 2 + 10,
+            size: openTool.tool === types.PEN_TOOL
+            ? prop + 3
+            : prop * 2 + 10,
         };
         setToolSize(prop);
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: openTool.tool,
-                option: {
-                    weight: result.size,
-                    color: openTool.color.colorCode,
-                },
-            }),
-        );
+        if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: openTool.tool,
+                    option: {
+                        weight: prop,
+                        color: openTool.color.type,
+                    },
+                }),
+            );
+        }
+        else{
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: openTool.tool,
+                    option: {
+                        weight: result.size,
+                        color: openTool.color.colorCode,
+                    },
+                }),
+            );
+        }
+        
 
         setTool(result);
     };

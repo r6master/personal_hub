@@ -40,7 +40,7 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
-
+// import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
 import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
@@ -72,44 +72,51 @@ const Space = props => {
     const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
-        try{
+        try {
             var canvas = document.createElement('canvas');
             canvas.width = 1280;
             canvas.height = 720;
             var context = canvas.getContext('2d');
-    
+
             context.drawImage(screenRef.current, 0, 0, 1280, 720);
             var data_uri = canvas.toDataURL('image/jpeg', 1.0);
-    
+
             dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
+        } catch (e) {
+            console.log(e);
         }
-        catch(e){
-            console.log(e)
-        }
-        
     };
 
     useEffect(() => {
-        const spacePassword = location.state.password;
+        try {
+            const spacePassword = location.state.password;
 
-        if (address === null) {
+            if (address === null) {
+                history.push(`/space/lobby`);
+            }
+            joinSpace(address, currentUser.data.id, spacePassword);
+
+            if (
+                space.users &&
+                space.users.find(element => element.user_id === currentUser.data.id)
+            ) {
+                setIsControl(
+                    space.users.find(element => element.user_id === currentUser.data.id)
+                        .has_control,
+                );
+            }
+
+            return () => {
+                unsubscribeSocket();
+                unsubscribeConnection();
+                dispatch(resetSpace());
+                dispatch(resetWebRTCOption());
+                dispatch(resetSpaceChat());
+            };
+        } catch (e) {
+            console.log(e.message);
             history.push(`/space/lobby`);
         }
-        joinSpace(address, currentUser.data.id, spacePassword);
-
-        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
-            setIsControl(
-                space.users.find(element => element.user_id === currentUser.data.id).has_control,
-            );
-        }
-
-        return () => {
-            unsubscribeSocket();
-            unsubscribeConnection();
-            dispatch(resetSpace());
-            dispatch(resetWebRTCOption());
-            dispatch(resetSpaceChat());
-        };
     }, []);
 
     useEffect(() => {
@@ -503,13 +510,15 @@ const Space = props => {
                     )}
                     {content &&
                         content.activate &&
-                        (content.type === types.AR_CAM_TOOL ||
-                        content.type === types.MODEL_TOOL) &&
-                        isControl && <ContentTouchScreen content={content}/>}
+                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
+                        isControl && <ContentTouchScreen content={content} />}
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
-                            <ImageViewer content={content} isControl={isControl}/>
+                            <ImageViewer content={content} isControl={isControl} />
                         )}
+                        {/* {content && content.activate && content.type === types.PDF_TOOL && (
+                            <PDFViewer content={content} isControl={isControl} />
+                        )} */}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC
@@ -518,7 +527,7 @@ const Space = props => {
                                     content &&
                                     content.activate &&
                                     (content.type === types.MODEL_TOOL ||
-                                    content.type === types.AR_CAM_TOOL)
+                                        content.type === types.AR_CAM_TOOL)
                                 }
                                 webRTCOption={webRTCOption}
                                 spaceID={space.id}

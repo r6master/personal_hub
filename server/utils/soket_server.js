@@ -387,7 +387,7 @@ exports.takeControlUser = (address, giver, receiver) => {
                     (element) => element.user_id === giver.user_id
                 );
                 if (giver.has_control) {
-                    giverUser.has_control = giver.has_control;
+                    giverUser.has_control = false;
                 }
                 onlineUser.splice(giverIdx, 1, giverUser);
             }
@@ -402,7 +402,7 @@ exports.takeControlUser = (address, giver, receiver) => {
                 );
 
                 if (receiver.has_control) {
-                    receiverUser.has_control = receiver.has_control;
+                    receiverUser.has_control = true;
                 }
                 onlineUser.splice(receiverIdx, 1, receiverUser);
             }

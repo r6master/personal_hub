@@ -6,7 +6,7 @@ export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
 
-export const WAND_TOOL = 'pointer';
+export const WAND_TOOL = 'laser';
 export const HAND_TOOL = 'hand';
 export const CURSOR_TOOL = 'cursor';
 export const PEN_TOOL = 'pen';

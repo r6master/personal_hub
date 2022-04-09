@@ -30,7 +30,7 @@ const LocalVideo = props => {
                 .enumerateDevices()
                 .then(function (devices) {
                     devices.forEach(function (device) {
-                        
+                        console.log(device)
                     });
                 })
                 .catch(function (err) {
