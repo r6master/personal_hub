@@ -18,7 +18,7 @@ const RemoteVideo = props => {
                 track.enabled = webRTCOption.isSound;
             }
         });
-    }, [webRTCOption]);
+    }, [webRTCOption.isSound]);
 
     useEffect(() => {
         if (user.remoteStream) {
