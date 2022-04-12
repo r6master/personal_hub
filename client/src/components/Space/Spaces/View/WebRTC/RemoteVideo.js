@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../../Style/Spaces.css';
 import { useSelector, useDispatch } from 'react-redux';
-import * as types from '../../type'
+import * as types from '../../type';
 const RemoteVideo = props => {
     const { user, getImage } = props;
     const videoStream = useRef(null);
+    const [zinnoViewStream, setZinnoViewStream] = useState(new MediaStream());
     const ref = useRef(null);
     const [isArCAM, setIsArCAM] = useState(false);
     const contents = useSelector(state => state.spaces.space.contents);
@@ -21,11 +22,34 @@ const RemoteVideo = props => {
     }, [webRTCOption.isSound]);
 
     useEffect(() => {
-        if (user.remoteStream) {
-            user.remoteStream.map(element => (videoStream.current.srcObject = element.stream));
+        if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
+            if (user.remoteStream.audio) {
+                let tempStream = zinnoViewStream;
+                tempStream.addTrack(user.remoteStream.audio.getTracks()[0]);
+                setZinnoViewStream(tempStream);
+                videoStream.current.srcObject = zinnoViewStream;
+            }
+        } else {
+            if (user.remoteStream.audio) {
+                videoStream.current.srcObject = user.remoteStream.audio;
+            }
+
+            if (user.remoteStream.video) {
+                videoStream.current.srcObject = user.remoteStream.video;
+                updateVideoTrack();
+            }
+        }
+    }, [user]);
+
+    useEffect(() => {
+        if (user.remoteStream.video) {
+            let tempStream = zinnoViewStream;
+            tempStream.addTrack(user.remoteStream.video.getTracks()[0]);
+            setZinnoViewStream(tempStream);
+            videoStream.current.srcObject = zinnoViewStream;
             updateVideoTrack();
         }
-    }, [user, contents]);
+    }, [contents]);
 
     const updateVideoTrack = () => {
         let content = null;
@@ -42,7 +66,9 @@ const RemoteVideo = props => {
 
         if (
             !content ||
-            (content.type !== types.AR_CAM_TOOL && content.type !== types.MODEL_TOOL && content.type !== '3da')
+            (content.type !== types.AR_CAM_TOOL &&
+                content.type !== types.MODEL_TOOL &&
+                content.type !== '3da')
         ) {
             content = {
                 activate: false,
@@ -61,7 +87,7 @@ const RemoteVideo = props => {
             if (videoStream && content.activate && !content.screenShot) {
                 setTimeout(() => {
                     getImage(content, videoStream);
-                }, 2000);
+                }, 3000);
             }
         }
     };

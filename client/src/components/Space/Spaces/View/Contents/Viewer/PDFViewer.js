@@ -1,276 +1,158 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
-import { Document, Page, pdfjs } from 'react-pdf';
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+import { fabric } from 'fabric';
 
 const PDFViewer = props => {
     const { content } = props;
+    const [numPages, setNumPages] = React.useState({});
+    const ref = React.useRef();
+    const testRef = React.useRef();
 
-    var pdf = new PDFAnnotate(
-        'pdf-container',
-        'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf',
-        {
-            onLoading(message) {
-                console.log(`loading statate updated : ${message}`);
-                $('body').loading({
-                    message,
-                    stoppable: false,
+    React.useEffect(() => {
+        if (!ref) return;
+        ref.current = new fabric.Canvas('c');
+        const text = new fabric.Text('Upload PDF');
+        ref.current.add(new fabric.Circle({ radius: 100, fill: 'green' }), text);
+        printPDF();
+    }, [ref]);
+
+    const onDocumentLoadSuccess = ({ numPages }) => {
+        setNumPages(numPages);
+    };
+
+    const Base64Prefix = 'data:application/pdf;base64,';
+    function getPdfHandler() {
+        return window['pdfjs-dist/build/pdf'];
+    }
+
+    function readBlob(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.addEventListener('load', () => resolve(reader.result));
+            reader.addEventListener('error', reject);
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    let textContents = [];
+    let pages_rendered = 0;
+    let number_of_pages = 0;
+    async function printPDF() {
+        const pdfjsLib = await getPdfHandler();
+        const loadingTask = pdfjsLib.getDocument(content.url);
+        return loadingTask.promise.then(pdf => {
+            let scale = 1;
+            for (let i = 1; i <= pdf.numPages; i++) {
+                pdf.getPage(i).then(function (page) {
+                    let viewport = page.getViewport({ scale: scale });
+                    let canvas = document.createElement('canvas');
+                    testRef.current.appendChild(canvas);
+
+                    canvas.className = 'pdf-canvas';
+                    canvas.id = 'page-' + i + '-canvas';
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+
+                    console.log(canvas.ref)
+                    let context = canvas.getContext('2d');
+
+                    let renderContext = {
+                        canvasContext: context,
+                        viewport: viewport,
+                    };
+
+                    //get text contents
+                    page.getTextContent().then(textContent => {
+                        let tempContent = {};
+
+                        tempContent.page = i;
+                        tempContent.content = textContent;
+                        tempContent.viewport = viewport;
+                        tempContent.canvas = canvas;
+                        tempContent.scale = scale;
+
+                        textContents.push(tempContent);
+                    });
+
+                    let renderTask = page.render(renderContext);
+                    renderTask.promise.then(function () {
+                        pages_rendered++;
+                        console.log(`render page : ${i}`);
+
+                        // if (pages_rendered == number_of_pages) {
+                        //     initFabric();
+                        // }
+                    });
                 });
-            },
-            onPageUpdated(page, oldData, newData) {
-                console.log(page, oldData, newData);
-            },
-            ready() {
-                console.log('Plugin initialized successfully');
-                pdf.loadFromJSON(sampleOutput);
-                pdf.toggleHighlight(false);
-                pdf.setPage(1);
-                displayPage();
-
-                $('body').loading('stop');
-            },
-            scale: 1.5,
-            pageImageCompression: 'MEDIUM', // FAST, MEDIUM, SLOW(Helps to control the new PDF file size)
-        },
-    );
-
-    function displayPage() {
-        $('#lb-page').html(`${pdf.active_canvas} of ${pdf.number_of_pages} page`);
-      }
-
-    function scrollToPage(pageNum) {
-        $('html, body').animate({
-            scrollTop: $(`#page-${pageNum}-canvas`).offset().top,
+            }
         });
     }
 
-    function prevPage() {
-        let pageNum = pdf.active_canvas;
-        console.log(pageNum);
+    // const initFabric = function () {
+    //     var inst = this;
+    //     let canvases = $('#' + inst.container_id + ' canvas');
+    
+    //     canvases.each(function (index, el) {
+    //       var background = el.toDataURL('image/png');
+    
+    //       //draw objects
+    //       var fabricObj = new fabric.Canvas(el.id, {
+    //         freeDrawingBrush: {
+    //           width: 1,
+    //           color: inst.color,
+    //         },
+    //       });
+    //       inst.fabricObjects.push(fabricObj);
+    //       if (typeof options.onPageUpdated == 'function') {
+    //         fabricObj.on('object:added', function () {
+    //           console.log('object added to canvas')
+    //           var oldValue = Object.assign({}, inst.fabricObjectsData[index]);
+    //           inst.fabricObjectsData[index] = fabricObj.toJSON();
+    //           options.onPageUpdated(
+    //             index + 1,
+    //             oldValue,
+    //             inst.fabricObjectsData[index]
+    //           );
+    //         });
+    //       }
+    //       fabricObj.setBackgroundImage(
+    //         background,
+    //         fabricObj.renderAll.bind(fabricObj)
+    //       );
+    //       $(fabricObj.upperCanvasEl).click(function (event) {
+    //         inst.active_canvas = index;
+    //         inst.fabricClickHandler(event, fabricObj);
+    //         console.log(event.clientX, event.clientY);
+    //       });
+    
+    //       fabricObj.on('mouse:move', function(options) {
+    //         inst.fabricMoveHandler(options.e, fabricObj);
+    //       });
+    //       fabricObj.on('after:render', function () {
+    //         inst.fabricObjectsData[index] = fabricObj.toJSON();
+    //         fabricObj.off('after:render');
+    //       });
+    
+    //       //display text
+    //       inst.displayTextLayer(el, index);
+    
+    //       if (index === canvases.length - 1 && typeof options.ready === 'function') {
+    //         options.onLoading(`pdf rendering completed`);
+    //         options.ready();
+    //       }
+    //     });
+    //   };
 
-        if (pageNum <= 1) {
-            return;
-        }
-        pageNum--;
-        pdf.setPage(pageNum);
-
-        scrollToPage(pageNum);
-        displayPage();
-    }
-
-    function nextPage() {
-        let pageNum = pdf.active_canvas;
-
-        if (pageNum >= pdf.number_of_pages) {
-            return;
-        }
-        pageNum++;
-        pdf.setPage(pageNum);
-
-        scrollToPage(pageNum);
-        displayPage();
-    }
-
-    function enableHighlight(event) {
-        event.preventDefault();
-        changeActiveTool(event);
-        pdf.enableHighlight();
-    }
-
-    function enablePointer(event) {
-        event.preventDefault();
-        changeActiveTool(event);
-        pdf.enablePointer();
-    }
-
-    function enablePencil(event) {
-        event.preventDefault();
-        changeActiveTool(event);
-        pdf.enablePencil();
-    }
-
-    function enableAddText(event) {
-        event.preventDefault();
-        changeActiveTool(event);
-        pdf.enableAddText();
-    }
-
-    function deleteSelectedObject(event) {
-        event.preventDefault();
-        pdf.deleteSelectedObject();
-    }
-
-    function clearPage() {
-        pdf.clearActivePage();
-    }
-
-    function showPdfData() {
-        pdf.serializePdf(function (string) {
-            $('#dataModal .modal-body pre')
-                .first()
-                .text(JSON.stringify(JSON.parse(string), null, 4));
-            PR.prettyPrint();
-            $('#dataModal').modal('show');
-        });
-    }
-    function savePDF() {
-        // pdf.savePdf();
-        pdf.savePdf('output.pdf'); // save with given file name
-    }
     return (
         <>
-            <div class="toolbar">
-                <div class="tool">
-                    <button class="tool-button active" onclick={prevPage}>
-                        prev
-                    </button>
-                    <label id="lb-page"></label>
-                    <button class="tool-button active" onclick={nextPage}>
-                        next
-                    </button>
-                </div>
-                <div class="tool">
-                    <label for="">Brush size</label>
-                    <input
-                        type="number"
-                        class="form-control text-right"
-                        value="1"
-                        id="brush-size"
-                        max="50"
-                    />
-                </div>
-                <div class="tool">
-                    <label for="">Font size</label>
-                    <select id="font-size" class="form-control">
-                        <option value="10">10</option>
-                        <option value="12">12</option>
-                        <option value="16" selected>
-                            16
-                        </option>
-                        <option value="18">18</option>
-                        <option value="24">24</option>
-                        <option value="32">32</option>
-                        <option value="48">48</option>
-                        <option value="64">64</option>
-                        <option value="72">72</option>
-                        <option value="108">108</option>
-                    </select>
-                </div>
-                <div class="tool">
-                    <button class="color-tool active" style="background-color: #212121;"></button>
-                    <button class="color-tool" style="background-color: red;"></button>
-                    <button class="color-tool" style="background-color: blue;"></button>
-                    <button class="color-tool" style="background-color: green;"></button>
-                    <button class="color-tool" style="background-color: yellow;"></button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button active">
-                        <i
-                            class="fa fa-hand-paper-o"
-                            title="Free Hand"
-                            onclick="enableSelector(event)"
-                        ></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button active" onclick={enableHighlight}>
-                        highlight
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button active" onclick={enablePointer}>
-                        pointer
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button">
-                        <i class="fa fa-pencil" title="Pencil" onclick={enablePencil}></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button">
-                        <i class="fa fa-font" title="Add Text" onclick={enableAddText}></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button">
-                        <i
-                            class="fa fa-long-arrow-right"
-                            title="Add Arrow"
-                            onclick="enableAddArrow(event)"
-                        ></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button">
-                        <i
-                            class="fa fa-square-o"
-                            title="Add rectangle"
-                            onclick="enableRectangle(event)"
-                        ></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="tool-button">
-                        <i
-                            class="fa fa-picture-o"
-                            title="Add an Image"
-                            onclick="addImage(event)"
-                        ></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="btn btn-danger btn-sm" onclick={deleteSelectedObject}>
-                        <i class="fa fa-trash"></i>
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="btn btn-danger btn-sm" onclick={clearPage}>
-                        Clear Page
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="btn btn-info btn-sm" onclick={showPdfData}>
-                        {}
-                    </button>
-                </div>
-                <div class="tool">
-                    <button class="btn btn-light btn-sm" onclick={savePDF}>
-                        <i class="fa fa-save"></i> Save
-                    </button>
-                </div>
-            </div>
-            <div id="pdf-container"></div>
+            <div ref={testRef}></div>
 
-            <div
-                class="modal fade"
-                id="dataModal"
-                tabindex="-1"
-                role="dialog"
-                aria-labelledby="dataModalLabel"
-                aria-hidden="true"
-            >
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="dataModalLabel">
-                                PDF annotation data
-                            </h5>
-                            <button
-                                type="button"
-                                class="close"
-                                data-dismiss="modal"
-                                aria-label="Close"
-                            >
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <pre class="prettyprint lang-json linenums"></pre>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* <canvas id="c" className='PDFViewer'  />
+            <Document file={`${content.url}`} onLoadSuccess={onDocumentLoadSuccess}>
+                {Array.from(new Array(numPages), (el, index) => (
+                    <Page key={`page_${index + 1}`} pageNumber={index + 1} />
+                ))}
+            </Document> */}
         </>
     );
 };

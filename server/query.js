@@ -2762,36 +2762,41 @@ const query = {
             [space_id]
         ),
 
-    get_space_contents: (space_id) =>
-        pool.query(
+    get_space_contents: (space_id) =>{
+        return pool.query(
             `SELECT sc.id,
-                    sc.space_id,
-                    sc.user_id,
-                    sc.option,
-                    u.first_name,
-                    u.last_name,
-                    rl.id AS resource_id,
-                    rl.title,
-                    rl.description,
-                    rl.privacy_level,
-                    rl.url,
-                    rl.thumbnail_url,
-                    ct.name as type,
-                    sc.time_last_use
-            FROM   space_contents AS sc
-                    LEFT OUTER JOIN get_resource_list()
-                            AS rl
-                            ON sc.resource_id = rl.id
-                    INNER JOIN content_history ch
-                            ON sc.id = ch.space_content_id
-                    INNER JOIN users as u
-                    ON sc.user_id = u.id
-                    INNER JOIN content_type ct
-                    ON sc.type = ct.id
-            WHERE  sc.space_id = $1
-                    AND ch.time_finish IS NULL`,
+            sc.space_id,
+            sc.user_id,
+            sc.option,
+            u.first_name,
+            u.last_name,
+            rl.id AS resource_id,
+            rl.title,
+            rl.description,
+            rl.privacy_level,
+            rl.url,
+            rl.thumbnail_url,
+            ct.name as type,
+            sc.time_last_use,
+            m."name" as module_name
+    FROM   space_contents AS sc
+            LEFT OUTER JOIN get_resource_list()
+                    AS rl
+                    ON sc.resource_id = rl.id
+            INNER JOIN content_history ch
+                    ON sc.id = ch.space_content_id
+            INNER JOIN users as u
+            ON sc.user_id = u.id
+            INNER JOIN content_type ct
+            ON sc.type = ct.id
+            INNER JOIN space_users AS su
+            ON sc.space_id = su.space_id and sc.user_id = su.user_id
+            INNER JOIN module AS m
+            ON su.module_id = m.id
+    WHERE  sc.space_id = $1
+            AND ch.time_finish IS NULL`,
             [space_id]
-        ),
+        )},
     get_space_contents_markup: (space_id) =>
         pool.query(
             `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data"

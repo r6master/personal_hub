@@ -138,9 +138,7 @@ const ToolBar = props => {
                 ...openTool,
                 isColorTool: true,
                 tool: prop,
-                size: prop === types.PEN_TOOL
-                ? types.SIZE_MIDDLE + 3
-                : types.SIZE_MIDDLE * 2 + 10,
+                size: types.SIZE_MIDDLE,
                 color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
@@ -150,7 +148,7 @@ const ToolBar = props => {
                         type: 'mode',
                         mode: prop,
                         option: {
-                            weight: types.SIZE_MIDDLE,
+                            weight: result.size,
                             color: result.color.type,
                         },
                     }),
@@ -162,7 +160,9 @@ const ToolBar = props => {
                         type: 'mode',
                         mode: prop,
                         option: {
-                            weight: result.size,
+                            weight: prop === types.PEN_TOOL
+                            ? result.size + 3
+                            : result.size * 2 + 10,
                             color: prop === types.PEN_TOOL ? result.color.colorCode : convertHexToRGBA(
                                 result.color.colorCode,
                                 0.5,
@@ -375,9 +375,7 @@ const ToolBar = props => {
     const handleSizeClick = prop => {
         let result = {
             ...openTool,
-            size: openTool.tool === types.PEN_TOOL
-            ? prop + 3
-            : prop * 2 + 10,
+            size: prop
         };
         setToolSize(prop);
         if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
@@ -386,7 +384,7 @@ const ToolBar = props => {
                     type: 'mode',
                     mode: openTool.tool,
                     option: {
-                        weight: prop,
+                        weight: result.size,
                         color: openTool.color.type,
                     },
                 }),
@@ -398,13 +396,14 @@ const ToolBar = props => {
                     type: 'mode',
                     mode: openTool.tool,
                     option: {
-                        weight: result.size,
+                        weight: openTool.tool === types.PEN_TOOL
+                        ? result.size + 3
+                        : result.size * 2 + 10,
                         color: openTool.color.colorCode,
                     },
                 }),
             );
         }
-        
 
         setTool(result);
     };

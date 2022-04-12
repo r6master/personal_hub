@@ -310,8 +310,8 @@ exports.requestOpenContents = (resource_id, target_user_id) => {
 
 exports.activateContents = (address, user_id, id, markups) => {
     const user = onlineUser.find((element) => element.user_id === user_id);
-
-    if (user.has_control) {
+    console.log(JSON.stringify(user))
+    if (user.hasOwnProperty("has_control") && user.has_control) {
         io.sockets.in(address).emit("control_content", {
             type: "activate_content",
             id: id,
@@ -386,9 +386,7 @@ exports.takeControlUser = (address, giver, receiver) => {
                 const giverIdx = onlineUser.findIndex(
                     (element) => element.user_id === giver.user_id
                 );
-                if (giver.has_control) {
-                    giverUser.has_control = false;
-                }
+                giverUser.has_control = false;
                 onlineUser.splice(giverIdx, 1, giverUser);
             }
 
@@ -401,12 +399,13 @@ exports.takeControlUser = (address, giver, receiver) => {
                     (element) => element.user_id === receiver.user_id
                 );
 
-                if (receiver.has_control) {
-                    receiverUser.has_control = true;
-                }
+                receiverUser.has_control = true;
+
                 onlineUser.splice(receiverIdx, 1, receiverUser);
             }
         }
+
+        console.log(JSON.stringify(onlineUser))
 
         io.sockets.in(address).emit("command", {
             type: "take_control",
@@ -416,6 +415,14 @@ exports.takeControlUser = (address, giver, receiver) => {
     } catch (e) {
         console.log(e)
     }
+};
+
+exports.joinConfirm = (space_id, user_id) => {
+    const user = onlineUser.find(element=>element.space_id===space_id && element.user_id === user_id);
+    if(user){
+        return true;
+    }
+    return false;
 };
 
 httpServer.listen(4000, () => {

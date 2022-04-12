@@ -10,6 +10,7 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     updateSpaceContent,
+
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
@@ -40,7 +41,7 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
-// import PDFViewer from './Contents/Viewer/PDFViewer';
+import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
 import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
@@ -108,7 +109,7 @@ const Space = props => {
 
             return () => {
                 unsubscribeSocket();
-                unsubscribeConnection();
+                unsubscribeConnection(currentUser.data.id);
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -176,7 +177,7 @@ const Space = props => {
             { address: address, password },
             authorizeRequest(),
         );
-        const { is_success, space_id } = request.data;
+        const { is_success, space_id, message } = request.data;
         if (is_success) {
             subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
@@ -358,7 +359,7 @@ const Space = props => {
             authorizeRequest(),
         );
         dispatch(resetSpaceChat());
-        leaveConnectSokcet(space.id, currentUser.data.id);
+        unsubscribeConnection(currentUser.data.id);
         history.push(`/space/lobby`);
     };
 
@@ -516,9 +517,9 @@ const Space = props => {
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl} />
                         )}
-                        {/* {content && content.activate && content.type === types.PDF_TOOL && (
+                        {content && content.activate && content.type === types.PDF_TOOL && (
                             <PDFViewer content={content} isControl={isControl} />
-                        )} */}
+                        )}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (
                             <WebRTC

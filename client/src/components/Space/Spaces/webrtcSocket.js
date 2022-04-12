@@ -6,6 +6,7 @@ let connect = null;
 let peerConnections = {};
 let dataChannels = {};
 let globalDispatch = null;
+let remoteSteams = [];
 
 const iceServers = {
     iceServers: [
@@ -106,7 +107,8 @@ export const joinWebRTC = (spaceID, userID) => {
     connect.emit('join', { spaceID: spaceID, userID: userID });
 };
 
-export const unsubscribeConnection = () => {
+export const unsubscribeConnection = currentUser => {
+    disconnectWebrtc(currentUser, currentUser, peerConnections, dataChannels);
     if (connect) connect.disconnect();
 };
 
@@ -133,28 +135,36 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            let user = users.find(element => element.user_id === targetID);
+            let remoteStream = remoteSteams.find(element=>element.user_id);
 
-            if (!user) {
-                user = {};
+            if (!remoteStream) {
+                remoteStream = {
+                    user_id: targetID,
+                    audio: null,
+                    video: null
+                };
             }
 
-            let remoteStream = user.remoteStream;
-            if (!user.remoteStream) {
-                remoteStream = [];
-            }
-
-            user = {
-                ...user,
-                user_id: targetID,
-                remoteStream: [
+            if(event.track.kind === 'audio'){
+                remoteStream = {
                     ...remoteStream,
-                    {
-                        kind: event.track.kind,
-                        stream: event.streams[0],
-                    },
-                ],
+                    audio:event.streams[0]
+                };
+            }
+
+            if(event.track.kind === 'video'){
+                remoteStream = {
+                    ...remoteStream,
+                    video:event.streams[0]
+                };
+            }
+
+            let user = {
+                user_id: targetID,
+                remoteStream: remoteStream,
             };
+
+            remoteSteams.push(user);
             dispatch(updateSpaceUser(user));
         };
 
@@ -166,8 +176,35 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                 }
 
                 peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
-                peerConnections[targetUser].ontrack = async event =>
+                peerConnections[targetUser].ontrack = async event => {
                     onRemoteStreamReceived(event, targetUser, dispatch);
+                    window.setInterval(() => {
+                        if (!peerConnections[targetUser]) {
+                            return;
+                        }
+
+                        const receiver = peerConnections[targetUser]
+                            .getReceivers()
+                            .find(r => r.track.kind === 'audio');
+                        const sources = receiver.getSynchronizationSources();
+                        sources.forEach(source => {
+                            console.log('Remove sound' + JSON.stringify(source));
+                        });
+
+                        window.setInterval(() => {
+                            if (!peerConnections[targetUser]) {
+                                return;
+                            }
+                            const receiver = peerConnections[targetUser]
+                                .getReceivers()
+                                .find(r => r.track.kind === 'audio');
+                            const sources = receiver.getSynchronizationSources();
+                            sources.forEach(source => {
+                                console.log('Remote sound' + JSON.stringify(source));
+                            });
+                        }, 10000);
+                    }, 10000);
+                };
                 localStream.getTracks().forEach(track => {
                     peerConnections[targetUser].addTrack(track, localStream);
                 });
@@ -262,25 +299,25 @@ function createAnswer(spaceID, other, target, peerConnections) {
 }
 
 export function sendDataDataChannel(data) {
-    try{
+    try {
         let channelIDs = Object.keys(dataChannels);
         for (let i = 0; i < channelIDs.length; i++) {
             let id = channelIDs[i];
-            dataChannels[id].send(data);
-            console.log(data)
+            if (dataChannels[id]) {
+                dataChannels[id].send(data);
+                console.log(data);
+            }
         }
-    }
-    catch(e){
+    } catch (e) {
         console.log('(ERROR)' + e.message);
     }
-    
 }
 
 function onChannelMessageReceive(event, id) {
     try {
         if (event.data) {
             const data = JSON.parse(event.data);
-            console.log(data)
+            console.log(data);
             globalDispatch(setContentMarkUp(data));
         }
     } catch (e) {
@@ -305,12 +342,14 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
 
 function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
     // add event handlers
-    dataChannels[targetUser].onopen = event => onChannelStateChange(event, currentUser, targetUser, dataChannels);
-    dataChannels[targetUser].onclose = event => onChannelStateChange(event, currentUser, targetUser, dataChannels);
+    dataChannels[targetUser].onopen = event =>
+        onChannelStateChange(event, currentUser, targetUser, dataChannels);
+    dataChannels[targetUser].onclose = event =>
+        onChannelStateChange(event, currentUser, targetUser, dataChannels);
     dataChannels[targetUser].onmessage = event => onChannelMessageReceive(event, targetUser);
 }
 
-function onChannelStateChange(event,currentUser, targetUser, dataChannels) {
+function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
     if (dataChannels[targetUser]) {
         const readyState = dataChannels[targetUser].readyState;
         console.log('Send channel state is: ' + readyState);
@@ -323,36 +362,40 @@ function onChannelStateChange(event,currentUser, targetUser, dataChannels) {
             dataChannels[targetUser].close();
             delete dataChannels[targetUser];
 
-            if(peerConnections[targetUser]){
-                createDataChannel(targetUser, currentUser, peerConnections, dataChannels)
+            if (peerConnections[targetUser]) {
+                createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
             }
         }
     }
 }
 
 export const disconnectWebrtc = (userID, currentUser, peerConnections, dataChannels) => {
-    //check who left the room
-    if (userID === currentUser || (currentUser && !userID)) {
-        let pcIDs = Object.keys(peerConnections);
-        for (let i = 0; i < pcIDs.length; i++) {
-            peerConnections[pcIDs[i]].close();
-            peerConnections[pcIDs[i]] = null;
-        }
-        peerConnections = {};
+    try {
+        //check who left the room
+        if (userID === currentUser || (currentUser && !userID)) {
+            let pcIDs = Object.keys(peerConnections);
+            for (let i = 0; i < pcIDs.length; i++) {
+                peerConnections[pcIDs[i]].close();
+                peerConnections[pcIDs[i]] = null;
+            }
+            peerConnections = {};
 
-        // detele all data channels because user(self) left the page
-        let dcIDs = Object.keys(dataChannels);
-        for (let i = 0; i < dcIDs.length; i++) {
-            dataChannels[dcIDs[i]].close();
-            dataChannels[dcIDs[i]] = null;
+            // detele all data channels because user(self) left the page
+            let dcIDs = Object.keys(dataChannels);
+            for (let i = 0; i < dcIDs.length; i++) {
+                dataChannels[dcIDs[i]].close();
+                dataChannels[dcIDs[i]] = null;
+            }
+            dataChannels = {};
+        } else {
+            // peer connection
+            if (peerConnections[userID]) {
+                peerConnections[userID].close();
+                peerConnections[userID] = null;
+                delete peerConnections[userID];
+            }
         }
-        dataChannels = {};
-    } else {
-        // peer connection
-        if (peerConnections[userID]) {
-            peerConnections[userID].close();
-            peerConnections[userID] = null;
-            delete peerConnections[userID];
-        }
+    } catch (e) {
+        console.log('(ERROR)' + e.message);
     }
 };
