@@ -413,10 +413,14 @@ const ImageViewer = props => {
         setIsDisable(false);
     };
 
-    const handleDragEnd = e => {
+    const handleDragEnd = (id, e) => {
         if (isDrag) {
+            console.log(id);
+            console.log(e);
+
+
             let markup = contentMarkups.present.content_markups.find(
-                element => element.id === e.target.attrs.id,
+                element => element.id === id,
             );
 
             let markup_data = markup;
@@ -510,8 +514,8 @@ const ImageViewer = props => {
                             x={markupArr[i].data.movePoint.x}
                             y={markupArr[i].data.movePoint.y}
                             lineCap="round"
-                            draggable={isDrag}
-                            onDragEnd={handleDragEnd}
+                            draggable={toolBarOption.mode === types.CURSOR_TOOL}
+                            onDragEnd={(e)=>handleDragEnd(markupArr[i].id, e)}
                             onMousemove={() => {
                                 isControl && handleObjectMouseMove(markupArr[i].id);
                             }}
@@ -532,9 +536,9 @@ const ImageViewer = props => {
                                 width={markupArr[i].data.width}
                                 fill={markupArr[i].attribute.color}
                                 fontSize={markupArr[i].data.size}
-                                onDragEnd={handleDragEnd}
+                                onDragEnd={()=>handleDragEnd(markupArr[i].id)}
                                 onTextTransform={handleTextTransform}
-                                draggable={isDrag}
+                                draggable={toolBarOption.mode === types.CURSOR_TOOL}
                                 align={markupArr[i].attribute.align}
                                 onMousemove={() => {
                                     isControl && handleObjectMouseMove(markupArr[i].id);

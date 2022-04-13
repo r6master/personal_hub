@@ -142,7 +142,7 @@ const ToolBar = props => {
                 color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -153,23 +153,21 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
                         mode: prop,
                         option: {
                             weight: result.size,
-                            color: prop === types.PEN_TOOL ? result.color.colorCode : convertHexToRGBA(
-                                result.color.colorCode,
-                                0.5,
-                            )
+                            color:
+                                prop === types.PEN_TOOL
+                                    ? result.color.colorCode
+                                    : convertHexToRGBA(result.color.colorCode, 0.5),
                         },
                     }),
                 );
             }
-            
         }
 
         if (prop === types.ERASER_TOOL) {
@@ -196,7 +194,7 @@ const ToolBar = props => {
                 tool: prop,
             };
 
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -207,8 +205,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -295,8 +292,7 @@ const ToolBar = props => {
         };
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
-
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -307,8 +303,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -323,7 +318,7 @@ const ToolBar = props => {
         }
 
         if (openTool.tool === types.TEXT_TOOL) {
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -334,8 +329,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -373,10 +367,10 @@ const ToolBar = props => {
     const handleSizeClick = prop => {
         let result = {
             ...openTool,
-            size: prop
+            size: prop,
         };
         setToolSize(prop);
-        if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+        if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -387,15 +381,17 @@ const ToolBar = props => {
                     },
                 }),
             );
-        }
-        else{
+        } else {
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
                     mode: openTool.tool,
                     option: {
                         weight: result.size,
-                        color: openTool.color.colorCode,
+                        color:
+                            openTool.tool !== types.HIGHLIGHT_TOOL
+                                ? openTool.color.colorCode
+                                : convertHexToRGBA(openTool.color.colorCode, 0.5),
                     },
                 }),
             );
@@ -1004,13 +1000,13 @@ const ToolBar = props => {
                         <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
                     </div>
                 )}
-                <div className="ToolBarButton">
+                {/* <div className="ToolBarButton">
                     <CursorButton
                         onClick={onOpenDrawToolClick}
                         type={types.CURSOR_TOOL}
                         isActivate={openTool.tool === types.CURSOR_TOOL}
                     />
-                </div>
+                </div> */}
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}
