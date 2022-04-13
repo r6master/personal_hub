@@ -87,8 +87,6 @@ function ResizableText({
 const ImageViewer = props => {
     const { content, isControl } = props;
     const dispatch = useDispatch();
-    const shapeRef = React.useRef();
-    const trRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);

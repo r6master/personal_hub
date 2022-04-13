@@ -1,12 +1,15 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
 import { fabric } from 'fabric';
+import { useDispatch, useSelector } from 'react-redux';
+import * as types from '../../../type';
 
 const PDFViewer = props => {
     const { content } = props;
     const [numPages, setNumPages] = React.useState({});
     const ref = React.useRef();
     const testRef = React.useRef();
+    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
 
     React.useEffect(() => {
         if (!ref) return;
@@ -37,6 +40,9 @@ const PDFViewer = props => {
     let textContents = [];
     let pages_rendered = 0;
     let number_of_pages = 0;
+    let fabricObjects = [];
+    let fabricObjectsData = [];
+
     async function printPDF() {
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.url);
@@ -53,7 +59,6 @@ const PDFViewer = props => {
                     canvas.height = viewport.height;
                     canvas.width = viewport.width;
 
-                    console.log(canvas.ref)
                     let context = canvas.getContext('2d');
 
                     let renderContext = {
@@ -79,80 +84,66 @@ const PDFViewer = props => {
                         pages_rendered++;
                         console.log(`render page : ${i}`);
 
-                        // if (pages_rendered == number_of_pages) {
-                        //     initFabric();
-                        // }
+                        if (pdf.numPages == i) {
+                            initFabric();
+                        }
                     });
                 });
             }
         });
     }
 
-    // const initFabric = function () {
-    //     var inst = this;
-    //     let canvases = $('#' + inst.container_id + ' canvas');
-    
-    //     canvases.each(function (index, el) {
-    //       var background = el.toDataURL('image/png');
-    
-    //       //draw objects
-    //       var fabricObj = new fabric.Canvas(el.id, {
-    //         freeDrawingBrush: {
-    //           width: 1,
-    //           color: inst.color,
-    //         },
-    //       });
-    //       inst.fabricObjects.push(fabricObj);
-    //       if (typeof options.onPageUpdated == 'function') {
-    //         fabricObj.on('object:added', function () {
-    //           console.log('object added to canvas')
-    //           var oldValue = Object.assign({}, inst.fabricObjectsData[index]);
-    //           inst.fabricObjectsData[index] = fabricObj.toJSON();
-    //           options.onPageUpdated(
-    //             index + 1,
-    //             oldValue,
-    //             inst.fabricObjectsData[index]
-    //           );
-    //         });
-    //       }
-    //       fabricObj.setBackgroundImage(
-    //         background,
-    //         fabricObj.renderAll.bind(fabricObj)
-    //       );
-    //       $(fabricObj.upperCanvasEl).click(function (event) {
-    //         inst.active_canvas = index;
-    //         inst.fabricClickHandler(event, fabricObj);
-    //         console.log(event.clientX, event.clientY);
-    //       });
-    
-    //       fabricObj.on('mouse:move', function(options) {
-    //         inst.fabricMoveHandler(options.e, fabricObj);
-    //       });
-    //       fabricObj.on('after:render', function () {
-    //         inst.fabricObjectsData[index] = fabricObj.toJSON();
-    //         fabricObj.off('after:render');
-    //       });
-    
-    //       //display text
-    //       inst.displayTextLayer(el, index);
-    
-    //       if (index === canvases.length - 1 && typeof options.ready === 'function') {
-    //         options.onLoading(`pdf rendering completed`);
-    //         options.ready();
-    //       }
-    //     });
-    //   };
+    const initFabric = function () {
+        // console.log(testRef.current.childNodes);
+        // const canvases = testRef.current.childNodes;
+        // canvases.forEach(function (el, index) {
+        //     var background = el.toDataURL('image/png');
+
+        //     //draw objects
+        //     var fabricObj = new fabric.Canvas(el.id, {
+        //         freeDrawingBrush: {
+        //             width: 1,
+        //             color: 'red',
+        //         },
+        //     });
+        //     fabricObjects.push(fabricObj);
+
+        //     if (typeof options.onPageUpdated == 'function') {
+        //         fabricObj.on('object:added', function () {
+        //             console.log('object added to canvas');
+        //             var oldValue = Object.assign({}, fabricObjectsData[index]);
+        //             fabricObjectsData[index] = fabricObj.toJSON();
+        //             options.onPageUpdated(index + 1, oldValue, fabricObjectsData[index]);
+        //         });
+        //     }
+        //     fabricObj.setBackgroundImage(background, fabricObj.renderAll.bind(fabricObj));
+        //     $(fabricObj.upperCanvasEl).click(function (event) {
+        //         active_canvas = index;
+        //         fabricClickHandler(event, fabricObj);
+        //         console.log(event.clientX, event.clientY);
+        //     });
+
+        //     fabricObj.on('mouse:move', function (options) {
+        //         fabricMoveHandler(options.e, fabricObj);
+        //     });
+        //     fabricObj.on('after:render', function () {
+        //         fabricObjectsData[index] = fabricObj.toJSON();
+        //         fabricObj.off('after:render');
+        //     });
+
+        //     //display text
+        //     inst.displayTextLayer(el, index);
+
+        //     if (index === canvases.length - 1 && typeof options.ready === 'function') {
+        //         options.onLoading(`pdf rendering completed`);
+        //         options.ready();
+        //     }
+        // });
+    };
 
     return (
         <>
             <div ref={testRef}></div>
-
-            {/* <canvas id="c" className='PDFViewer'  />
-            <Document file={`${content.url}`} onLoadSuccess={onDocumentLoadSuccess}>
-                {Array.from(new Array(numPages), (el, index) => (
-                    <Page key={`page_${index + 1}`} pageNumber={index + 1} />
-                ))}
-            </Document> */}
         </>
     );
 };
