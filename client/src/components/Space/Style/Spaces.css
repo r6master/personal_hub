@@ -851,7 +851,7 @@ input[type=radio]+label>img {
 /*Space Main Style*/
 .SpaceContainer {
   width: 100%;
-  /* height: 80vh; */
+  height: 80vh;
 }
 
 .TopBarContainer {
