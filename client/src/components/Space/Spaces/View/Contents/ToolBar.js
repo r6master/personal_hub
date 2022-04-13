@@ -8,6 +8,7 @@ import UndoButton from '../../../../Common/Button/Undo';
 import RedoButton from '../../../../Common/Button/Redo';
 import AllRemoveButton from '../../../../Common/Button/AllRemove';
 import PenButton from '../../../../Common/Button/Pen';
+import CursorButton from '../../../../Common/Button/Cursor';
 import HighlightButton from '../../../../Common/Button/Highlight';
 import EraserButton from '../../../../Common/Button/Eraser';
 import TextButton from '../../../../Common/Button/Text';
@@ -54,7 +55,7 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
-        isPlay: true
+        isPlay: true,
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -117,7 +118,7 @@ const ToolBar = props => {
     const onOpenDrawToolClick = prop => {
         let result = openTool;
 
-        if (prop === types.WAND_TOOL || prop === types.HAND_TOOL) {
+        if (prop === types.WAND_TOOL || prop === types.HAND_TOOL || prop === types.CURSOR_TOOL) {
             result = {
                 ...openTool,
                 isColorTool: false,
@@ -390,14 +391,24 @@ const ToolBar = props => {
             } else if (PresentMarkups.length === PastMarkups.length) {
                 updateMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
             }
-        }
-        sendDataDataChannel(
-            JSON.stringify({
+            let markup_data = {
                 content_id: content.id,
-                type: 'command',
-                command: 'undo',
-            }),
-        );
+                id: null,
+                mode: types.UNDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+
+            sendDataDataChannel(JSON.stringify(markup_data));
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: types.UNDO_TOOL,
+                }),
+            );
+        }
     };
 
     const handleClickRedo = () => {
@@ -419,33 +430,54 @@ const ToolBar = props => {
             } else if (PresentMarkups.length === FutureMarkups.length) {
                 updateMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
             }
-        }
-        sendDataDataChannel(
-            JSON.stringify({
+            let markup_data = {
                 content_id: content.id,
-                type: 'command',
-                command: 'redo',
-            }),
-        );
+                id: null,
+                mode: types.REDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+
+            sendDataDataChannel(JSON.stringify(markup_data));
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: types.REDO_TOOL,
+                }),
+            );
+        }
     };
 
     const handleClickReset = () => {
         dispatch(resetContentMarkUps());
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL)
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             clearMarkups(content.id);
-        sendDataDataChannel(
-            JSON.stringify({
+            let markup_data = {
                 content_id: content.id,
-                type: 'command',
-                command: 'clean',
-            }),
-        );
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            };
+
+            sendDataDataChannel(JSON.stringify(markup_data));
+        } else {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    type: 'command',
+                    command: types.CLEAN_TOOL,
+                }),
+            );
+        }
     };
 
     const handleClickZoomChange = event => {
         let onlyNumber = event.target.value.replace(/[^0-9]/g, '');
-        if (onlyNumber > 100) {
-            onlyNumber = 100;
+        if (onlyNumber >= 200) {
+            onlyNumber = 200;
         }
         if (onlyNumber < 10) {
             onlyNumber = 10;
@@ -476,8 +508,8 @@ const ToolBar = props => {
             result -= 10;
         }
 
-        if (result > 100) {
-            result = 100;
+        if (result >= 200) {
+            result = 200;
         }
         if (result < 10) {
             result = 10;
@@ -911,10 +943,16 @@ const ToolBar = props => {
             <>
                 {content.module_name === 'HoloLens' && (
                     <div className="ToolBarButton">
-                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay}/>
+                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
                     </div>
                 )}
-
+                <div className="ToolBarButton">
+                    <CursorButton
+                        onClick={onOpenDrawToolClick}
+                        type={types.CURSOR_TOOL}
+                        isActivate={openTool.tool === types.CURSOR_TOOL}
+                    />
+                </div>
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}
