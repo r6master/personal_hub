@@ -34,7 +34,7 @@ function ResizableText({
     onMousemove,
     scaleX,
     scaleY,
-    rotation
+    rotation,
 }) {
     const textRef = React.useRef(null);
     const transformerRef = React.useRef(null);
@@ -291,7 +291,10 @@ const ImageViewer = props => {
                     movePoint: { x: null, y: null },
                     option: {
                         color: toolBarOption.option.color,
-                        weight: toolBarOption.option.weight * 2,
+                        weight:
+                            toolBarOption.mode === types.PEN_TOOL
+                                ? toolBarOption.option.weight * 10 + 5
+                                : toolBarOption.option.weight * 10 + 10,
                     },
                 },
             ]);
@@ -356,6 +359,11 @@ const ImageViewer = props => {
 
         if (toolBarOption.mode !== types.WAND_TOOL && toolBarOption.mode !== types.ERASER_TOOL) {
             let lastLine = tempLine[tempLine.length - 1];
+
+            if (!lastLine) {
+                return;
+            }
+
             let markup_data = {
                 content_id: content.id,
                 id: lastLine.id,

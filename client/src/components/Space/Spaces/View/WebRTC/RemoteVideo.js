@@ -33,22 +33,26 @@ const RemoteVideo = props => {
             if (user.remoteStream.audio) {
                 videoStream.current.srcObject = user.remoteStream.audio;
             }
+        }
+    }, [user]);
 
+    useEffect(() => {
+        if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
+            if (user.remoteStream.video) {
+                let tempStream = zinnoViewStream;
+                tempStream.addTrack(user.remoteStream.video.getTracks()[0]);
+                setZinnoViewStream(tempStream);
+                videoStream.current.srcObject = zinnoViewStream;
+                updateVideoTrack();
+            }
+        } else {
             if (user.remoteStream.video) {
                 videoStream.current.srcObject = user.remoteStream.video;
                 updateVideoTrack();
             }
         }
-    }, [user]);
 
-    useEffect(() => {
-        if (user.remoteStream.video) {
-            let tempStream = zinnoViewStream;
-            tempStream.addTrack(user.remoteStream.video.getTracks()[0]);
-            setZinnoViewStream(tempStream);
-            videoStream.current.srcObject = zinnoViewStream;
-            updateVideoTrack();
-        }
+        
     }, [contents]);
 
     const updateVideoTrack = () => {

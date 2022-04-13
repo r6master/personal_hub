@@ -160,9 +160,7 @@ const ToolBar = props => {
                         type: 'mode',
                         mode: prop,
                         option: {
-                            weight: prop === types.PEN_TOOL
-                            ? result.size + 3
-                            : result.size * 2 + 10,
+                            weight: result.size,
                             color: prop === types.PEN_TOOL ? result.color.colorCode : convertHexToRGBA(
                                 result.color.colorCode,
                                 0.5,
@@ -396,9 +394,7 @@ const ToolBar = props => {
                     type: 'mode',
                     mode: openTool.tool,
                     option: {
-                        weight: openTool.tool === types.PEN_TOOL
-                        ? result.size + 3
-                        : result.size * 2 + 10,
+                        weight: result.size,
                         color: openTool.color.colorCode,
                     },
                 }),
