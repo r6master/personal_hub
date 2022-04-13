@@ -20,6 +20,10 @@ const InfoModal = props => {
     const [isQr, setIsQr] = React.useState(false);
     const [password, setPassword] = React.useState('');
 
+    const qrURL = `${window.location.href.split('space')[0]}space/view/address=${
+        space.address
+    }&user_id=${currentUser}`;
+
     React.useEffect(() => {
         if (space.id) {
             fetchQR(space.id);
@@ -174,14 +178,10 @@ const InfoModal = props => {
 
                         <div className="SpaceCode">
                             <CopyToClipboard
-                                text={`${
-                                    window.location.href.split('space')[0]
-                                }space/view/address=${space.address}&user_id=${currentUser}`}
+                                text={`${qr}`}
                             >
                                 <button className="CopyButton">
-                                    {`${window.location.href.split('space')[0]}space/view/address=${
-                                        space.address
-                                    }&user_id=${currentUser}`}
+                                    {`${qrURL.slice(0, 90)} ...`}
                                 </button>
                             </CopyToClipboard>
                             {qr && (

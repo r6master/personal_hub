@@ -7,7 +7,7 @@ import { soundButtonStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
 
 const Sound = props => {
-    const { BGColor, iconColor, isOption } = props;
+    const { BGColor, iconColor, isOption, onClick } = props;
     const [isSpeaker, setIsSpeaker] = React.useState(true);
 
     const handleClick = event => {
@@ -16,6 +16,7 @@ const Sound = props => {
         } else {
             setIsSpeaker(true);
         }
+        onClick();
     };
 
     return (
