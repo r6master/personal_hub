@@ -37,10 +37,13 @@
 .TopMenu .LogoContainer {
   width: auto;
   height: auto;
-  margin-top: 30px;
-  margin-bottom: 10px;
-  margin-left: 121px;
-  margin-right: 54px;
+  /* margin-top: 30px;
+  margin-bottom: 10px; */
+  /* margin-left: 121px;
+  margin-right: 54px; */
+  margin-left: 7.5%;
+  margin-right: 3.3%;
+  align-self: center;
 }
 
 .TopMenu .MenuContainer {
@@ -64,7 +67,7 @@
 .TopMenu .UserTool {
   display: flex;
   justify-content: flex-end;
-  width: 300px;
+  /* width: 300px; */
 }
 
 .TopMenu .UserTool .UserData {

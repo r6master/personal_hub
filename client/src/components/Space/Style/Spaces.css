@@ -2266,11 +2266,6 @@ button.PenSizeFrame:nth-last-child {
   height: 32px;
   background: #3E7BFA;
   border-radius: 8px;
-  font-family: 'Noto Sans, Inter, Arial;';
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
   display: flex;
   align-items: center;
   text-align: center;
