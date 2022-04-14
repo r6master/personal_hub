@@ -13,6 +13,7 @@ export const ICON_BORDER_GRAY = '#D8D8D8';
 export const SEARCH_CROSS_GRAY = '#8F90A6';
 export const CLOSE_GRAY = '#656565';
 export const SETTING_GRAY = '#555770';
+export const ICON_YELLOW = '#EFCC5D';
 
 export const SELECT_GRAY = '#282828';
 

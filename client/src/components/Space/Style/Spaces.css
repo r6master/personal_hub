@@ -21,9 +21,11 @@
 
 .NotificationLayout {
   width: 100%;
+  display: flex;
+  flex-direction: column;
   /* height: 20.063rem; */
   padding-top: 3.688rem;
-  padding-bottom: 4.375rem;
+  /* padding-bottom: 4.375rem; */
   padding-left: 7.875rem;
   padding-right: 7.875rem;
   border-bottom: #C4C4C4 solid 0.031rem;
@@ -40,9 +42,13 @@
   padding-right: 7.875rem;
 }
 
-.TitleLayout {
+/* .TitleLayout {
   width: 100%;
-}
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+} */
+
 
 .SpacesLayout .TitleLayout {
   height: 8rem;
@@ -50,34 +56,17 @@
   padding: 0rem;
 }
 
-.Title {
-  font-size: 1.875rem;
-  line-height: 2.125rem;
+/* .Title {
+  
   color: #535353;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0em;
-
-
-}
+} */
 
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-  font-weight: 300;
-  font-size: 0.75rem;
+  /* font-weight: 300;
   line-height: 0.875rem;
-  color: #969696;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-
-  font-style: normal;
-
-
-
+  color: #969696; */
 }
 
 .Search {
@@ -96,7 +85,8 @@
 }
 
 .SearchOptionContainer {
-  margin-left: 20px;
+  margin-left: 1.25rem;
+  margin-bottom: .5rem;
 }
 
 .SearchOption {
@@ -120,6 +110,69 @@
   width: 0;
 }
 
+.NotificationTitle{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.NotificationContents{
+  display: flex;
+  margin-bottom: 1.5rem;
+}
+
+.NotifCard{
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  width: 427px;
+height: 135px;
+margin-right: 1.875rem;
+padding:1.25rem;
+background: #FFFFFF;
+box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
+border-radius: 1rem;
+}
+
+.NotifCard .Company{
+  margin-bottom:1.5rem ;
+  text-align: unset;
+}
+
+.NotifCard .CardCloseButton {
+  position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+}
+
+.CardCloseButton :hover{
+  cursor: pointer;
+}
+
+.NotificationEmpty{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 135px;
+  width: 427px;
+background: #F8F8F8;
+border-radius: 16px;
+color: #969696;
+
+}
+
+.NumberOfNotifications {
+  color: #3E7BFA;
+  margin-right: 1rem;
+}
+
+.NotificationFooter {
+  color: #3E7BFA;
+  text-align: right;
+  margin-bottom: 1.5rem;
+}
+
 /*END Lobby*/
 
 /*Space SearchBox*/
@@ -139,6 +192,19 @@
   margin-top: 5px;
   margin-left: 10px;
   margin-right: 8px;
+}
+
+
+.SpaceType {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+
+
+}
+.SpaceType .Space {
+  margin-left: 18px;
 }
 
 .SearchContainer .SearchInput {
@@ -208,17 +274,9 @@
 .CreateSpaceLabel {
   height: 34.13px;
   margin-top: 10%;
-  font-size: 14px;
   line-height: 24px;
   text-align: center;
   color: #3E7BFA;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 24px;
 }
 
 /*END Space Create Button*/
@@ -230,8 +288,13 @@
 }
 
 .DetailSearchBox {
-  width: 60%;
-  margin: 2rem auto 3rem auto;
+  width: 90%;
+  margin: 2rem auto 1.68rem auto;
+}
+
+.DetailSearchInputField div {
+  border-radius: 1.5rem;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.13);
 }
 
 .DetailSearchBox input::placeholder {
@@ -324,12 +387,6 @@
   display: block;
   margin-top: 50px;
   margin-left: 46px;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: bold;
-  font-size: 20px;
-  line-height: 28px;
   color: #1C1C28;
 }
 
@@ -338,9 +395,9 @@
   margin-top: 8px;
   margin-left: 46px;
   height: 108px;
-  font-family: Noto Sans, Inter, Arial;
-  font-size: 14px;
-  line-height: 19px;
+  /* font-family: Noto Sans, Inter, Arial; */
+  /* font-size: 14px; */
+  /* line-height: 19px; */
   color: #393939;
 
   width: 260px;
@@ -356,15 +413,14 @@
   width: 100%;
 }
 
-.SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans, Inter, Arial;
-  ;
+/* .SpaceInfo .Content .LeftContent #ParticipantContent label {
+  font-family: Noto Sans, Inter, Arial;;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
   line-height: 22px;
   color: #393939;
-}
+} */
 
 .SpaceInfo .Content .LeftContent #IconContent {
   display: flex;
@@ -389,14 +445,12 @@
   display: flex;
   flex-direction: column;
 
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 19px;
+  /* font-family: Noto Sans, Inter, Arial;; */
+  /* font-style: normal; */
+  /* font-weight: 500; */
+  /* font-size: 14px; */
+  /* line-height: 19px; */
   color: #393939;
-
 }
 
 .SpaceInfo .Content .RightContentWithPW {
@@ -556,15 +610,8 @@
   padding-left: 1.25rem;
   padding-right: 1.25rem;
   width: 100%;
-
-  line-height: 22px;
   color: #393939;
   text-overflow: ellipsis;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-weight: 500;
-  font-size: 1.125rem;
-  line-height: 1.5rem;
 }
 
 .SpaceCardContainer .SpaceOwner {
@@ -575,13 +622,6 @@
   padding-right: 1.25rem;
   color: #393939;
   text-overflow: ellipsis;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: normal;
-  font-size: .875rem;
-  line-height: 1.18rem;
 }
 
 .SpaceCardContainer .SpaceUsers {
@@ -610,6 +650,11 @@
   padding-bottom: 2em;
 }
 
+.CreateModal label{
+  margin-bottom: .5rem;
+  color: #555770;
+}
+
 .CreateLeftLayout {
   width: 50%;
 }
@@ -617,31 +662,32 @@
 .CreateRightLayout {
   width: 50%;
   height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-left: 1.7rem;
 }
 
-.CreateModal label {
-  font-family: Inter;
+/* .CreatePublicSpace span {
+  font-family: Inter, Arial;;
   font-style: normal;
   font-weight: 500;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.013rem;
-  color: #555770;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: right;
 }
 
-.CreateModal label {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.013rem;
-  color: #555770;
-}
+.CreatePublicSpace label{
+margin-left: unset;
+margin-right: unset;
+margin-top: .5rem;
+margin-bottom: 1.5rem;
+} */
 
 .CreateName {
   display: flex;
   flex-direction: column;
+  margin-bottom: 3rem;
 }
 
 .CreateName input {
@@ -657,11 +703,11 @@
   box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
   border-radius: 0.5rem;
 
-  font-family: Inter;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
+  /* font-family: Inter; */
+  /* font-style: normal; */
+  /* font-weight: normal; */
+  /* font-size: 0.875rem; */
+  /* line-height: 1.5rem; */
   color: #28293D;
 }
 
@@ -673,7 +719,7 @@
 
 .CreateDescription textarea {
   width: 17.625rem;
-  height: 9.25rem;
+  height: 11.5rem;
   resize: none;
 
   margin-top: 0.125rem;
@@ -696,7 +742,7 @@
 .CreateThumbnail {
   display: flex;
   flex-direction: column;
-  margin-top: 0.625rem;
+  /* margin-top: 0.625rem; */
 }
 
 .CreateThumbnail div {
@@ -754,6 +800,7 @@ input[type=radio]+label>img {
 .PasswordLayout {
   display: flex;
   align-items: center;
+  margin-top: 1rem;
 }
 
 .PasswordLabel {
@@ -837,16 +884,8 @@ input[type=radio]+label>img {
 
 #ContentsButton label {
   margin-left: 0.5rem;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 19px;
-  letter-spacing: 0em;
+  color: #282828;
   text-align: left;
-
 }
 
 .ContentsContainer {
@@ -896,41 +935,18 @@ input[type=radio]+label>img {
 
 .SpaceInfoLayout label {
   margin-top: 0.438rem;
-  font-size: 0.75rem;
-  line-height: 0.938rem;
   display: flex;
   align-items: center;
   color: #535353;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0em;
   text-align: left;
-
 }
+
+
 
 .SpaceTitle {
   display: flex;
   flex-direction: row;
   padding: 0rem;
-}
-
-.SpaceTitle label {
-  line-height: 1.5rem;
-  display: flex;
-  align-items: center;
-  color: #535353;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: 1.31rem;
-  font-style: normal;
-  font-weight: 700;
-
-  letter-spacing: 0em;
-  text-align: left;
-
 }
 
 .ContentsContainer img {
@@ -1005,8 +1021,7 @@ input[type=radio]+label>img {
   display: flex;
   flex-direction: row;
   width: 100%;
-  font-family: Noto Sans, Inter, Arial;
-  ;
+  font-family: Montserrat, Inter, Arial;;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
@@ -1038,12 +1053,6 @@ input[type=radio]+label>img {
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
   color: #FFFFFF;
   cursor: pointer;
 }
@@ -1058,12 +1067,6 @@ input[type=radio]+label>img {
   padding: 8px 16px;
   background: rgba(255, 255, 255, 0.2);
   border: none;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
   color: #FFFFFF;
   margin-left: 16px;
   cursor: pointer;
@@ -1093,21 +1096,17 @@ input[type=radio]+label>img {
 .GetMasterButtonContainer {
   display: flex;
   flex-direction: row;
-  width: auto;
-  height: auto;
-  background: #3E7BFA;
+  /* width: auto;
+  height: auto; */
+  /* background: #3E7BFA; */
+  width: 273px;
+height: 64px;
+background: #185AE1;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
-  border-radius: 5rem;
+  border-radius: .5rem;
   justify-content: flex-start;
-  align-items: flex-end;
+  align-items: center;
   border: none;
-
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 1.125rem;
-  line-height: 1.625rem;
   color: #FFFFFF;
 
   padding-top: 1rem;
@@ -1127,6 +1126,13 @@ input[type=radio]+label>img {
   align-items: center;
   width: 1.5rem;
   height: 1.5rem;
+  margin-left: 0.8rem;
+}
+
+.CrownIcon{
+  position: absolute;
+  top: .5rem;
+  right: 1.2rem;
 }
 
 .ContentsContainer .ContentsSelect .ContentScreenContainer {
@@ -1866,12 +1872,6 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
   margin-left: 8px;
   padding: 0rem;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 25px;
   color: #282828;
   border: none;
 }
@@ -1958,24 +1958,9 @@ button.PenSizeFrame:nth-last-child {
   padding-bottom: 8px;
 }
 
-.ContentsSearchContainer #ContentsSearchBox input {
-  width: 100%;
-  height: 100%;
-  margin-left: 8px;
-  padding: 0rem;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 25px;
-  color: #282828;
-  border: none;
-}
 
-.ContentsSearchContainer #ContentsSearchBox input:focus {
-  outline: none;
-}
+
+
 
 .ContentsSearchLayout {
   position: relative;
@@ -1994,21 +1979,6 @@ button.PenSizeFrame:nth-last-child {
   margin-left: 115px;
 }
 
-.ContentType {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-  padding-top: 16px;
-  padding-bottom: 16px;
-  padding-left: 32px;
-  padding-right: 32px;
-  border-bottom: 1px solid #EBEBEB;
-}
-
-.ContentType .Space {
-  margin-left: 18px;
-}
 
 .ContentList {
   padding-top: 16px;
@@ -2076,12 +2046,6 @@ button.PenSizeFrame:nth-last-child {
   width: 100%;
   height: 19px;
   margin-top: 16px;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 19px;
   text-align: center;
   color: #535353;
   cursor: pointer;
@@ -2094,12 +2058,6 @@ button.PenSizeFrame:nth-last-child {
 .ContentBoxFrame .ContentCreator {
   width: 100%;
   height: 19px;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
   display: block;
   white-space: nowrap;
   text-align: center;
@@ -2308,11 +2266,6 @@ button.PenSizeFrame:nth-last-child {
   height: 32px;
   background: #3E7BFA;
   border-radius: 8px;
-  font-family: 'Noto Sans, Inter, Arial;';
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
   display: flex;
   align-items: center;
   text-align: center;
