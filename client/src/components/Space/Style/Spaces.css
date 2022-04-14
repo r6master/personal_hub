@@ -2336,8 +2336,12 @@ button.PenSizeFrame:nth-last-child {
 
 /*PDF Viewer Style*/
 .PDFViewer{
+  display: flex;
+  justify-content: center;
   width: 100%;
   height:100%;
-  background-color: #00CFDE;
+}
+.pdf-canvas{
+  display: none;
 }
 /*End PDF Viewer Style*/

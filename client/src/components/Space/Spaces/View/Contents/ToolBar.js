@@ -45,7 +45,7 @@ import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socke
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom } = props;
+    const { toolType, content, onZoom, totalPage, currentPage, onPage } = props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
         isStampTool: false,
@@ -59,6 +59,7 @@ const ToolBar = props => {
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
+    const [page, setPage] = React.useState(0);
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
@@ -115,6 +116,10 @@ const ToolBar = props => {
         }
     }, [contentMarkup]);
 
+    const handlePageChange = event => {
+        setPage(event.target.value);
+    };
+
     const onOpenDrawToolClick = prop => {
         let result = openTool;
 
@@ -142,7 +147,7 @@ const ToolBar = props => {
                 color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -153,23 +158,21 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
                         mode: prop,
                         option: {
                             weight: result.size,
-                            color: prop === types.PEN_TOOL ? result.color.colorCode : convertHexToRGBA(
-                                result.color.colorCode,
-                                0.5,
-                            )
+                            color:
+                                prop === types.PEN_TOOL
+                                    ? result.color.colorCode
+                                    : convertHexToRGBA(result.color.colorCode, 0.5),
                         },
                     }),
                 );
             }
-            
         }
 
         if (prop === types.ERASER_TOOL) {
@@ -196,7 +199,7 @@ const ToolBar = props => {
                 tool: prop,
             };
 
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -207,8 +210,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -295,8 +297,7 @@ const ToolBar = props => {
         };
 
         if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
-
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -307,8 +308,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -323,7 +323,7 @@ const ToolBar = props => {
         }
 
         if (openTool.tool === types.TEXT_TOOL) {
-            if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -334,8 +334,7 @@ const ToolBar = props => {
                         },
                     }),
                 );
-            }
-            else{
+            } else {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -373,10 +372,10 @@ const ToolBar = props => {
     const handleSizeClick = prop => {
         let result = {
             ...openTool,
-            size: prop
+            size: prop,
         };
         setToolSize(prop);
-        if(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL){
+        if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -387,8 +386,7 @@ const ToolBar = props => {
                     },
                 }),
             );
-        }
-        else{
+        } else {
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -424,10 +422,6 @@ const ToolBar = props => {
 
     const handlePageEditClick = () => {
         setIsEditPage(true);
-    };
-
-    const handlePageEditBlur = () => {
-        setIsEditPage(false);
     };
 
     const handleClickUndo = () => {
@@ -602,6 +596,58 @@ const ToolBar = props => {
                 }),
             );
         }
+    };
+
+    const handleControlPage = prop => e => {
+        let result = currentPage;
+
+        if (prop === 'Next') {
+            ++result;
+            if (currentPage >= totalPage) {
+                result = totalPage;
+            }
+        }
+
+        if (prop === 'Prev') {
+            --result;
+            if (currentPage <= 1) {
+                result = 1;
+            }
+        }
+
+        if (prop === 'InputEnter') {
+            if (e.key !== 'Enter') return;
+
+            result = page;
+
+            if (page === '' || page === null) result = currentPage;
+
+            if (page >= totalPage) {
+                result = totalPage;
+            }
+
+            if (page <= 1) {
+                result = 1;
+            }
+            setIsEditPage(false);
+        }
+
+        if (prop === 'Input') {
+            result = page;
+
+            if (page === '' || page === null) result = currentPage;
+
+            if (page >= totalPage) {
+                result = totalPage;
+            }
+
+            if (page <= 1) {
+                result = 1;
+            }
+            setIsEditPage(false);
+        }
+
+        onPage(result);
     };
 
     const renderIcon = prop => {
@@ -932,7 +978,7 @@ const ToolBar = props => {
                         <div class="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <ChevronBoldLeftButton
-                                onClick={onCloseDrawToolClick}
+                                onClick={handleControlPage('Prev')}
                                 iconColor={ColorTypes.WHITE}
                                 width={'1.75rem'}
                                 height={'1.75rem'}
@@ -943,26 +989,28 @@ const ToolBar = props => {
                             <div className="PageFrameActivate">
                                 <input
                                     ref={pageInputRef}
-                                    onBlur={handlePageEditBlur}
+                                    onKeyPress={handleControlPage('InputEnter')}
+                                    onBlur={handleControlPage('Input')}
+                                    onChange={handlePageChange}
                                     className="CurrentPageInput"
-                                    defaultValue={12}
+                                    defaultValue={currentPage}
                                 ></input>
                                 <label>&nbsp;/</label>
                                 <input
                                     disabled
                                     className="TotalPageInput"
-                                    defaultValue={300}
+                                    defaultValue={totalPage}
                                 ></input>
                             </div>
                         ) : (
                             <div className="PageFrame" onClick={handlePageEditClick}>
-                                <label className="CurrentPageInput">300</label>
-                                <label className="TotalPageInput">&nbsp;/300</label>
+                                <label className="CurrentPageInput">{currentPage}</label>
+                                <label className="TotalPageInput">&nbsp;/{totalPage}</label>
                             </div>
                         )}
                         <div className="ToolBarButton">
                             <ChevronBoldRightButton
-                                onClick={onCloseDrawToolClick}
+                                onClick={handleControlPage('Next')}
                                 iconColor={ColorTypes.WHITE}
                                 width={'1.75rem'}
                                 height={'1.75rem'}

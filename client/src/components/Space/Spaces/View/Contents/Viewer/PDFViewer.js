@@ -12,8 +12,13 @@ const PDFViewer = props => {
     const testRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [zoom, setZoom] = React.useState(100);
+    const [page, setPage] = React.useState({
+        totalPage: 0,
+        currentPage:1
+    });
     let textContents = [];
     let canvases = [];
+    let totalPageCount =0;
 
     React.useEffect(() => {
         if (!ref) return;
@@ -23,114 +28,88 @@ const PDFViewer = props => {
         printPDF();
     }, [ref]);
 
-    const handleZoom = zoom => {
-        setZoom(zoom);
+    const handleControlPage = value => {
+        document.getElementById('page-' + page.currentPage + '-canvas').style.display = 'none';
+        document.getElementById('page-' + value + '-canvas').style.display = 'block';
+
+        setPage({
+            ...page,
+            currentPage:value
+        })
     };
+
 
     function getPdfHandler() {
         return window['pdfjs-dist/build/pdf'];
     }
-
 
     let pages_rendered = 0;
     let number_of_pages = 0;
     let fabricObjects = [];
     let fabricObjectsData = [];
 
-    const renderCanvas = (index, page) => {
-        let canvas = document.createElement('canvas');
-        canvas.className = 'pdf-canvas';
-        canvas.id = 'page-' + index + '-canvas';
-
-        let scale = zoom * 0.01;
-        let viewport = page.getViewport({ scale: scale });
-        let context = canvas.getContext('2d');
-        let renderContext = {
-            canvasContext: context,
-            viewport: viewport,
-        };
-
-        page.getTextContent().then(textContent => {
-            let tempContent = {};
-
-            tempContent.page = index;
-            tempContent.content = textContent;
-            tempContent.viewport = viewport;
-            tempContent.canvas = canvas;
-            tempContent.scale = 1;
-
-            textContents.push(tempContent);
-        });
-
-        let renderTask = page.render(renderContext);
-        renderTask.promise.then(function () {
-            pages_rendered++;
-        });
-        canvases.push({page:index, data: canvas})
-        if(canvases.length === 1)
-        testRef.current.appendChild(canvases[0].data);
-        console.log(canvases)
-    };
-
-    
-
     async function printPDF() {
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.url);
         return loadingTask.promise.then(pdf => {
             let scale = 1;
+            setPage({
+                ...page,
+                totalPage: pdf.numPages
+            })
             for (let i = 1; i <= pdf.numPages; i++) {
                 pdf.getPage(i).then(function (page) {
-                    renderCanvas(i, page);
-                    // let viewport = page.getViewport({ scale: scale });
-                    // let canvas = document.createElement('canvas');
-                    // testRef.current.appendChild(canvas);
+                    let viewport = page.getViewport({ scale: scale });
+                    let canvas = document.createElement('canvas');
+                    testRef.current.appendChild(canvas);
 
-                    // canvas.className = 'pdf-canvas';
-                    // canvas.id = 'page-' + i + '-canvas';
-                    // canvas.height = viewport.height;
-                    // canvas.width = viewport.width;
+                    canvas.className = 'pdf-canvas';
+                    canvas.id = 'page-' + i + '-canvas';
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
 
-                    // let context = canvas.getContext('2d');
+                    let context = canvas.getContext('2d');
 
-                    // let renderContext = {
-                    //     canvasContext: context,
-                    //     viewport: viewport,
-                    // };
+                    let renderContext = {
+                        canvasContext: context,
+                        viewport: viewport,
+                    };
 
-                    // //get text contents
-                    // page.getTextContent().then(textContent => {
-                    //     let tempContent = {};
+                    //get text contents
+                    page.getTextContent().then(textContent => {
+                        let tempContent = {};
 
-                    //     tempContent.page = i;
-                    //     tempContent.content = textContent;
-                    //     tempContent.viewport = viewport;
-                    //     tempContent.canvas = canvas;
-                    //     tempContent.scale = scale;
+                        tempContent.page = i;
+                        tempContent.content = textContent;
+                        tempContent.viewport = viewport;
+                        tempContent.canvas = canvas;
+                        tempContent.scale = scale;
 
-                    //     textContents.push(tempContent);
-                    // });
+                        textContents.push(tempContent);
+                    });
 
-                    // let renderTask = page.render(renderContext);
-                    // renderTask.promise.then(function () {
-                    //     pages_rendered++;
-                    //     console.log(`render page : ${i}`);
+                    let renderTask = page.render(renderContext);
+                    renderTask.promise.then(function () {
+                        pages_rendered++;
+                        console.log(`render page : ${i}`);
 
-                    //     if (pdf.numPages == i) {
-                    //         initFabric();
-                    //     }
-                    // });
+                        if (pdf.numPages == i) {
+                            initFabric();
+                        }
+                    });
                 });
             }
         });
     }
 
     const initFabric = function () {
-        console.log(testRef.current.childNodes);
         const canvases = testRef.current.childNodes;
         canvases.forEach(function (el, index) {
+            if (index === 0) {
+                console.log(document.getElementById('page-1-canvas'));
+                el.style.display = 'block';
+            }
             var background = el.toDataURL('image/png');
-            //draw objects
             var canvas = new fabric.Canvas(el.id);
             canvas.setBackgroundImage(background, canvas.renderAll.bind(canvas));
         });
@@ -138,8 +117,8 @@ const PDFViewer = props => {
 
     return (
         <>
-        <div ref={testRef}></div>
-            <ToolBar toolType={types.PDF_TOOL} content={content} onZoom={handleZoom} />
+            <div className="PDFViewer" ref={testRef}></div>
+            <ToolBar toolType={types.PDF_TOOL} content={content}  totalPage={page.totalPage} currentPage={page.currentPage} onPage={handleControlPage}/>
         </>
     );
 };
