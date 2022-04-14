@@ -62,26 +62,6 @@ module.exports = (app) => {
             limit
         } = req.query;
 
-        if (!type) {
-            logger.info(
-                '`Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`'
-            );
-            return res.status(200).send({
-                is_success: false,
-                message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
-            });
-        }
-
-        if (!privacy_level) {
-            logger.info(
-                `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`
-            );
-            return res.status(200).send({
-                is_success: false,
-                message: `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`,
-            });
-        }
-
         try {
             let total_count;
             let guide_list;
