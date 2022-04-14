@@ -28,6 +28,15 @@ const ContentSubScreen = props => {
         }
     };
 
+    const titleEllipsis = () => {
+        let title = content.title;
+        if (title.length > 20) {
+            title = `${title.slice(0, 23)}...`;
+            return title;
+        }
+        return title;
+    };
+
     return (
         <div
             className={
@@ -41,8 +50,9 @@ const ContentSubScreen = props => {
                 <FileIcon size={24} />
                 <label>
                     {content.type !== types.AR_CAM_TOOL
-                        ? content.title
-                        : `${content.first_name} ${content.last_name}`}
+                        ? titleEllipsis()
+                        : // ? `${content.title.slice(0, 23)}...`
+                          `${content.first_name} ${content.last_name}`}
                 </label>
                 {content.user_id === currentUser && (
                     <TrashIcon
