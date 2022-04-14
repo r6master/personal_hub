@@ -16,6 +16,7 @@ const {
     activateContents,
     closeContents,
     requestOpenContents,
+    joinConfirm
 } = require("../utils/soket_server");
 const bcrypt = require("bcryptjs");
 const {
@@ -600,6 +601,15 @@ module.exports = (app) => {
                         message: "Password is incorrect",
                     });
                 }
+            }
+
+            if(joinConfirm(passwordResult.rows[0].id, id)){
+                // return res.status(200).send({
+                //     is_success: false,
+                //     message: "User is already joined",
+                // });
+                console.log(passwordResult.rows[0].id);
+                console.log(id)
             }
 
             // 3. 유저 입장정보 저장

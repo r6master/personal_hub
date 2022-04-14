@@ -43,6 +43,7 @@ import EmptyCrown from '../../../Common/Icon/EmptyCrown';
 import ListIcon from '../../../Common/Icon/ListIcon';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import CrownIcon from '../../../Common/Icon/Crown';
+import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
 // import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
 // import InfoNotification from '../../../Common/ETC/InfoNotification';
@@ -90,25 +91,35 @@ const Space = props => {
     };
 
     useEffect(() => {
-        const spacePassword = location.state?.password;
-        if (address === null) {
+        try {
+            const spacePassword = location.state.password;
+
+            if (address === null) {
+                history.push(`/space/lobby`);
+            }
+            joinSpace(address, currentUser.data.id, spacePassword);
+
+            if (
+                space.users &&
+                space.users.find(element => element.user_id === currentUser.data.id)
+            ) {
+                setIsControl(
+                    space.users.find(element => element.user_id === currentUser.data.id)
+                        .has_control,
+                );
+            }
+
+            return () => {
+                unsubscribeSocket();
+                unsubscribeConnection(currentUser.data.id);
+                dispatch(resetSpace());
+                dispatch(resetWebRTCOption());
+                dispatch(resetSpaceChat());
+            };
+        } catch (e) {
+            console.log(e.message);
             history.push(`/space/lobby`);
         }
-        joinSpace(address, currentUser.data.id, spacePassword);
-
-        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
-            setIsControl(
-                space.users.find(element => element.user_id === currentUser.data.id).has_control,
-            );
-        }
-
-        return () => {
-            unsubscribeSocket();
-            unsubscribeConnection();
-            dispatch(resetSpace());
-            dispatch(resetWebRTCOption());
-            dispatch(resetSpaceChat());
-        };
     }, []);
 
     useEffect(() => {
@@ -168,7 +179,7 @@ const Space = props => {
             { address: address, password },
             authorizeRequest(),
         );
-        const { is_success, space_id } = request.data;
+        const { is_success, space_id, message } = request.data;
         if (is_success) {
             subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
@@ -351,7 +362,7 @@ const Space = props => {
             authorizeRequest(),
         );
         dispatch(resetSpaceChat());
-        leaveConnectSokcet(space.id, currentUser.data.id);
+        unsubscribeConnection(currentUser.data.id);
         history.push(`/space/lobby`);
     };
 
@@ -514,6 +525,9 @@ const Space = props => {
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl} />
+                        )}
+                        {content && content.activate && content.type === types.PDF_TOOL && (
+                            <PDFViewer content={content} isControl={isControl} />
                         )}
                         {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
                         {space.users && (

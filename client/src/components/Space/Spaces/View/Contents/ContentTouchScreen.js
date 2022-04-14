@@ -19,13 +19,13 @@ const ContentTouchScreen = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {}) return;
-        sendDataDataChannel(JSON.stringify(toolBarOption));
+        sendDataDataChannel(JSON.stringify({...toolBarOption, content_id:content.id}));
     }, [webRTCOption]);
 
     React.useEffect(() => {
-        if (toolBarOption.mode === types.STAMP_TOOL) setIsClick(true);
+        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL) setIsClick(true);
         else setIsClick(false);
-        sendDataDataChannel(JSON.stringify(toolBarOption));
+        sendDataDataChannel(JSON.stringify({...toolBarOption, content_id:content.id}));
     }, [toolBarOption]);
 
     const getCoordinates = e => {
@@ -37,6 +37,7 @@ const ContentTouchScreen = props => {
     const convertArCamEvent = e => {
         let eventType = types.POINTING.find(element => element.type === e.type);
         let data = {
+            content_id: content.id,
             type: 'pointing',
             pointing: eventType.value,
             position: getCoordinates(e),

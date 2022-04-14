@@ -1,104 +1,159 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
-import { Document, Page, pdfjs } from 'react-pdf';
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+import { fabric } from 'fabric';
 
 const PDFViewer = props => {
     const { content } = props;
-    const [numPages, setNumPages] = React.useState(null);
-    const [canvasRef, setCanvasRef] = React.useState([]);
-    const [contextRef, setContextRef] = React.useState([]);
-    const [isDrawing, setIsDrawing] = React.useState(false);
-    const [ctx, setCtx] = React.useState();
+    const [numPages, setNumPages] = React.useState({});
+    const ref = React.useRef();
+    const testRef = React.useRef();
 
     React.useEffect(() => {
-        if (canvasRef.length === numPages) {
-            Array.from(new Array(numPages), (el, index) => {
-                // const canvas = canvasRef[el].current;
-                // const context = canvas.getContext('2d');
-                // context.strokeStyle="black";
-                // context.lineWidth=2.5;
-                // contextRef.current[el] = context;
-            });
-        }
-    }, [canvasRef.length]);
+        if (!ref) return;
+        ref.current = new fabric.Canvas('c');
+        const text = new fabric.Text('Upload PDF');
+        ref.current.add(new fabric.Circle({ radius: 100, fill: 'green' }), text);
+        printPDF();
+    }, [ref]);
 
-    function onDocumentLoadSuccess({ numPages }) {
+    const onDocumentLoadSuccess = ({ numPages }) => {
         setNumPages(numPages);
+    };
+
+    const Base64Prefix = 'data:application/pdf;base64,';
+    function getPdfHandler() {
+        return window['pdfjs-dist/build/pdf'];
     }
 
-    const getCoordinates = e => {
-        let x = e.nativeEvent.offsetX / canvasRef[e.target.pageNum].current.offsetWidth;
-        let y = e.nativeEvent.offsetY / canvasRef[e.target.pageNum].current.offsetHeight;
-        return { x: x, y: y };
-    };
+    function readBlob(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.addEventListener('load', () => resolve(reader.result));
+            reader.addEventListener('error', reject);
+            reader.readAsDataURL(blob);
+        });
+    }
 
-    const startDrawing = e => {
-        const context = canvasRef[e.target.getAttribute('pageNum')].getContext('2d');
-        context.strokeStyle = 'black';
-        context.lineWidth = 2.5;
+    let textContents = [];
+    let pages_rendered = 0;
+    let number_of_pages = 0;
+    async function printPDF() {
+        const pdfjsLib = await getPdfHandler();
+        const loadingTask = pdfjsLib.getDocument(content.url);
+        return loadingTask.promise.then(pdf => {
+            let scale = 1;
+            for (let i = 1; i <= pdf.numPages; i++) {
+                pdf.getPage(i).then(function (page) {
+                    let viewport = page.getViewport({ scale: scale });
+                    let canvas = document.createElement('canvas');
+                    testRef.current.appendChild(canvas);
 
-        setCtx(context);
-        setIsDrawing(true);
-    };
+                    canvas.className = 'pdf-canvas';
+                    canvas.id = 'page-' + i + '-canvas';
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
 
-    const finishDrawing = e => {
-        setIsDrawing(false);
-        setCtx(null);
-    };
+                    console.log(canvas.ref)
+                    let context = canvas.getContext('2d');
 
-    const drawing = ({ nativeEvent }) => {
-        const { offsetX, offsetY } = nativeEvent;
-        if (ctx) {
-            if (!isDrawing) {
-                ctx.beginPath();
-                ctx.moveTo(offsetX, offsetY);
-            } else {
-                ctx.lineTo(offsetX, offsetY);
-                ctx.stroke();
+                    let renderContext = {
+                        canvasContext: context,
+                        viewport: viewport,
+                    };
+
+                    //get text contents
+                    page.getTextContent().then(textContent => {
+                        let tempContent = {};
+
+                        tempContent.page = i;
+                        tempContent.content = textContent;
+                        tempContent.viewport = viewport;
+                        tempContent.canvas = canvas;
+                        tempContent.scale = scale;
+
+                        textContents.push(tempContent);
+                    });
+
+                    let renderTask = page.render(renderContext);
+                    renderTask.promise.then(function () {
+                        pages_rendered++;
+                        console.log(`render page : ${i}`);
+
+                        // if (pages_rendered == number_of_pages) {
+                        //     initFabric();
+                        // }
+                    });
+                });
             }
-        }
-    };
+        });
+    }
 
-    const renderPage = () => {
-        let result = [];
-        for (let i = 0; i < numPages; i++) {
-            result.push(
-                <>
-                    <canvas
-                        ref={ref => {
-                            let canvasRefs = canvasRef;
-                            canvasRefs.push(ref);
-                            setCanvasRef(canvasRefs);
-                            return ref;
-                        }}
-                        onMouseMove={drawing}
-                        onMouseUp={finishDrawing}
-                        onMouseDown={startDrawing}
-                        onMouseLeave={finishDrawing}
-                        pageNum={i}
-                    ></canvas>
-                    {/* <canvas
-                    ref={ref => (canvasRef.current[el] = ref)}
-                    onMouseMove={drawing}
-                    onMouseUp={finishDrawing}
-                    onMouseDown={startDrawing}
-                    onMouseLeave={finishDrawing}
-                    pageNum={el}
-                ></canvas> */}
-                    <Page key={`page_${i + 1}`} pageNumber={i + 1} />
-                </>,
-            );
-        }
-        return result;
-    };
+    // const initFabric = function () {
+    //     var inst = this;
+    //     let canvases = $('#' + inst.container_id + ' canvas');
+    
+    //     canvases.each(function (index, el) {
+    //       var background = el.toDataURL('image/png');
+    
+    //       //draw objects
+    //       var fabricObj = new fabric.Canvas(el.id, {
+    //         freeDrawingBrush: {
+    //           width: 1,
+    //           color: inst.color,
+    //         },
+    //       });
+    //       inst.fabricObjects.push(fabricObj);
+    //       if (typeof options.onPageUpdated == 'function') {
+    //         fabricObj.on('object:added', function () {
+    //           console.log('object added to canvas')
+    //           var oldValue = Object.assign({}, inst.fabricObjectsData[index]);
+    //           inst.fabricObjectsData[index] = fabricObj.toJSON();
+    //           options.onPageUpdated(
+    //             index + 1,
+    //             oldValue,
+    //             inst.fabricObjectsData[index]
+    //           );
+    //         });
+    //       }
+    //       fabricObj.setBackgroundImage(
+    //         background,
+    //         fabricObj.renderAll.bind(fabricObj)
+    //       );
+    //       $(fabricObj.upperCanvasEl).click(function (event) {
+    //         inst.active_canvas = index;
+    //         inst.fabricClickHandler(event, fabricObj);
+    //         console.log(event.clientX, event.clientY);
+    //       });
+    
+    //       fabricObj.on('mouse:move', function(options) {
+    //         inst.fabricMoveHandler(options.e, fabricObj);
+    //       });
+    //       fabricObj.on('after:render', function () {
+    //         inst.fabricObjectsData[index] = fabricObj.toJSON();
+    //         fabricObj.off('after:render');
+    //       });
+    
+    //       //display text
+    //       inst.displayTextLayer(el, index);
+    
+    //       if (index === canvases.length - 1 && typeof options.ready === 'function') {
+    //         options.onLoading(`pdf rendering completed`);
+    //         options.ready();
+    //       }
+    //     });
+    //   };
 
     return (
-        <div className="PDFViewerLayout">
-            <Document file={content.url} onLoadSuccess={onDocumentLoadSuccess}>
-                {numPages && renderPage()}
-            </Document>
-        </div>
+        <>
+            <div ref={testRef}></div>
+
+            {/* <canvas id="c" className='PDFViewer'  />
+            <Document file={`${content.url}`} onLoadSuccess={onDocumentLoadSuccess}>
+                {Array.from(new Array(numPages), (el, index) => (
+                    <Page key={`page_${index + 1}`} pageNumber={index + 1} />
+                ))}
+            </Document> */}
+        </>
     );
 };
 
