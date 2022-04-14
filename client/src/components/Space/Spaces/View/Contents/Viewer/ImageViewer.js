@@ -16,8 +16,6 @@ import {
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { uuid } from 'uuidv4';
-import Konva from 'konva';
-import { convertHexToRGBA } from '../../../../../../utils/convertColor';
 
 function ResizableText({
     id,

@@ -3,6 +3,7 @@ import '../../../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
+import ToolBar from '../ToolBar';
 
 const PDFViewer = props => {
     const { content } = props;
@@ -10,6 +11,9 @@ const PDFViewer = props => {
     const ref = React.useRef();
     const testRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    const [zoom, setZoom] = React.useState(100);
+    let textContents = [];
+    let canvases = [];
 
     React.useEffect(() => {
         if (!ref) return;
@@ -19,29 +23,56 @@ const PDFViewer = props => {
         printPDF();
     }, [ref]);
 
-    const onDocumentLoadSuccess = ({ numPages }) => {
-        setNumPages(numPages);
+    const handleZoom = zoom => {
+        setZoom(zoom);
     };
 
-    const Base64Prefix = 'data:application/pdf;base64,';
     function getPdfHandler() {
         return window['pdfjs-dist/build/pdf'];
     }
 
-    function readBlob(blob) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.addEventListener('load', () => resolve(reader.result));
-            reader.addEventListener('error', reject);
-            reader.readAsDataURL(blob);
-        });
-    }
 
-    let textContents = [];
     let pages_rendered = 0;
     let number_of_pages = 0;
     let fabricObjects = [];
     let fabricObjectsData = [];
+
+    const renderCanvas = (index, page) => {
+        let canvas = document.createElement('canvas');
+        canvas.className = 'pdf-canvas';
+        canvas.id = 'page-' + index + '-canvas';
+
+        let scale = zoom * 0.01;
+        let viewport = page.getViewport({ scale: scale });
+        let context = canvas.getContext('2d');
+        let renderContext = {
+            canvasContext: context,
+            viewport: viewport,
+        };
+
+        page.getTextContent().then(textContent => {
+            let tempContent = {};
+
+            tempContent.page = index;
+            tempContent.content = textContent;
+            tempContent.viewport = viewport;
+            tempContent.canvas = canvas;
+            tempContent.scale = 1;
+
+            textContents.push(tempContent);
+        });
+
+        let renderTask = page.render(renderContext);
+        renderTask.promise.then(function () {
+            pages_rendered++;
+        });
+        canvases.push({page:index, data: canvas})
+        if(canvases.length === 1)
+        testRef.current.appendChild(canvases[0].data);
+        console.log(canvases)
+    };
+
+    
 
     async function printPDF() {
         const pdfjsLib = await getPdfHandler();
@@ -50,100 +81,65 @@ const PDFViewer = props => {
             let scale = 1;
             for (let i = 1; i <= pdf.numPages; i++) {
                 pdf.getPage(i).then(function (page) {
-                    let viewport = page.getViewport({ scale: scale });
-                    let canvas = document.createElement('canvas');
-                    testRef.current.appendChild(canvas);
+                    renderCanvas(i, page);
+                    // let viewport = page.getViewport({ scale: scale });
+                    // let canvas = document.createElement('canvas');
+                    // testRef.current.appendChild(canvas);
 
-                    canvas.className = 'pdf-canvas';
-                    canvas.id = 'page-' + i + '-canvas';
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
+                    // canvas.className = 'pdf-canvas';
+                    // canvas.id = 'page-' + i + '-canvas';
+                    // canvas.height = viewport.height;
+                    // canvas.width = viewport.width;
 
-                    let context = canvas.getContext('2d');
+                    // let context = canvas.getContext('2d');
 
-                    let renderContext = {
-                        canvasContext: context,
-                        viewport: viewport,
-                    };
+                    // let renderContext = {
+                    //     canvasContext: context,
+                    //     viewport: viewport,
+                    // };
 
-                    //get text contents
-                    page.getTextContent().then(textContent => {
-                        let tempContent = {};
+                    // //get text contents
+                    // page.getTextContent().then(textContent => {
+                    //     let tempContent = {};
 
-                        tempContent.page = i;
-                        tempContent.content = textContent;
-                        tempContent.viewport = viewport;
-                        tempContent.canvas = canvas;
-                        tempContent.scale = scale;
+                    //     tempContent.page = i;
+                    //     tempContent.content = textContent;
+                    //     tempContent.viewport = viewport;
+                    //     tempContent.canvas = canvas;
+                    //     tempContent.scale = scale;
 
-                        textContents.push(tempContent);
-                    });
+                    //     textContents.push(tempContent);
+                    // });
 
-                    let renderTask = page.render(renderContext);
-                    renderTask.promise.then(function () {
-                        pages_rendered++;
-                        console.log(`render page : ${i}`);
+                    // let renderTask = page.render(renderContext);
+                    // renderTask.promise.then(function () {
+                    //     pages_rendered++;
+                    //     console.log(`render page : ${i}`);
 
-                        if (pdf.numPages == i) {
-                            initFabric();
-                        }
-                    });
+                    //     if (pdf.numPages == i) {
+                    //         initFabric();
+                    //     }
+                    // });
                 });
             }
         });
     }
 
     const initFabric = function () {
-        // console.log(testRef.current.childNodes);
-        // const canvases = testRef.current.childNodes;
-        // canvases.forEach(function (el, index) {
-        //     var background = el.toDataURL('image/png');
-
-        //     //draw objects
-        //     var fabricObj = new fabric.Canvas(el.id, {
-        //         freeDrawingBrush: {
-        //             width: 1,
-        //             color: 'red',
-        //         },
-        //     });
-        //     fabricObjects.push(fabricObj);
-
-        //     if (typeof options.onPageUpdated == 'function') {
-        //         fabricObj.on('object:added', function () {
-        //             console.log('object added to canvas');
-        //             var oldValue = Object.assign({}, fabricObjectsData[index]);
-        //             fabricObjectsData[index] = fabricObj.toJSON();
-        //             options.onPageUpdated(index + 1, oldValue, fabricObjectsData[index]);
-        //         });
-        //     }
-        //     fabricObj.setBackgroundImage(background, fabricObj.renderAll.bind(fabricObj));
-        //     $(fabricObj.upperCanvasEl).click(function (event) {
-        //         active_canvas = index;
-        //         fabricClickHandler(event, fabricObj);
-        //         console.log(event.clientX, event.clientY);
-        //     });
-
-        //     fabricObj.on('mouse:move', function (options) {
-        //         fabricMoveHandler(options.e, fabricObj);
-        //     });
-        //     fabricObj.on('after:render', function () {
-        //         fabricObjectsData[index] = fabricObj.toJSON();
-        //         fabricObj.off('after:render');
-        //     });
-
-        //     //display text
-        //     inst.displayTextLayer(el, index);
-
-        //     if (index === canvases.length - 1 && typeof options.ready === 'function') {
-        //         options.onLoading(`pdf rendering completed`);
-        //         options.ready();
-        //     }
-        // });
+        console.log(testRef.current.childNodes);
+        const canvases = testRef.current.childNodes;
+        canvases.forEach(function (el, index) {
+            var background = el.toDataURL('image/png');
+            //draw objects
+            var canvas = new fabric.Canvas(el.id);
+            canvas.setBackgroundImage(background, canvas.renderAll.bind(canvas));
+        });
     };
 
     return (
         <>
-            <div ref={testRef}></div>
+        <div ref={testRef}></div>
+            <ToolBar toolType={types.PDF_TOOL} content={content} onZoom={handleZoom} />
         </>
     );
 };
