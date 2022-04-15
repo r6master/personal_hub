@@ -11,9 +11,9 @@ function Info(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M12 19V8m0-2.99V5"
             />
         </svg>

@@ -762,7 +762,7 @@ const ToolBar = props => {
                                     onClick={() => handleSizeClick(types.SIZE_BIG)}
                                 ></div>
                             </div>
-                            <div class="VerticalLine"></div>
+                            <div className="VerticalLine"></div>
                         </>
                     )}
                 {openTool.isColorTool && openTool.tool === types.TEXT_TOOL && (
@@ -782,7 +782,7 @@ const ToolBar = props => {
                             isActivate={openTool.align === types.ALIGN_RIGHT}
                             onClick={handleAlignClick}
                         />
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                     </>
                 )}
                 <div className="PenSizeFrame">
@@ -925,7 +925,7 @@ const ToolBar = props => {
                 {openTool.isColorTool && renderColorTools()}
                 {toolType === types.PDF_TOOL && (
                     <>
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <ChevronBoldLeftButton
                                 onClick={onCloseDrawToolClick}
@@ -970,7 +970,7 @@ const ToolBar = props => {
 
                 {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
                     <>
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <MinusCircleButton onClick={handleClickZoom('out')} />
                         </div>
@@ -1027,9 +1027,9 @@ const ToolBar = props => {
                         disabled={toolType === types.AR_CAM_TOOL}
                     />
                 </div>
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 {renderDrawTools()}
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 <div className="ToolBarButton">
                     <UndoButton
                         color={
@@ -1064,7 +1064,7 @@ const ToolBar = props => {
                         onClick={handleClickRedo}
                     />
                 </div>
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 <div className="ToolBarButton">
                     <AllRemoveButton
                         color={

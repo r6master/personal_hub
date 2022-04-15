@@ -11,9 +11,9 @@ function camDisabled(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M10 5.5h5a1 1 0 011 1v5m-13-4v10a1 1 0 001 1h10M16 9l5-2v9.5M3 3l18 18"
             />
         </svg>

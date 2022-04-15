@@ -9,10 +9,10 @@ const BaseFrame = props => {
     let [isModalHeader, setIsModalHeader] = React.useState(true);
 
     React.useEffect(() => {
-        if(isHeader !== undefined){
+        if (isHeader !== undefined) {
             setIsModalHeader(isHeader);
         }
-        
+
         return () => {
             setIsModalHeader(true);
         };

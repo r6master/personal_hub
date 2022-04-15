@@ -26,9 +26,9 @@ function Pause(props) {
             <path
                 d="M12 8V24M20 8V24"
                 stroke={iconColor}
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

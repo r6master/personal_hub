@@ -11,9 +11,9 @@ function Filter3(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M4 4l5 8v6l6 3v-9l5-8H4z"
             />
         </svg>

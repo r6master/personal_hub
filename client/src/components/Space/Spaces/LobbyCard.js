@@ -9,7 +9,7 @@ import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 
 const LobbyCard = props => {
-    const { space, onClick, isInvited } = props;
+    const { space, onClick, isInvited, key } = props;
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -36,14 +36,18 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: '#9DBDCC',
                             }}
                         >
                             ...
                         </Avatar>
                     );
-                    tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                    tempAvatar = (
+                        <div key={space.users[i].user_id} className="Avatar">
+                            {tempAvatar}
+                        </div>
+                    );
 
                     result.push(tempAvatar);
                     break;
@@ -55,7 +59,7 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -86,7 +90,11 @@ const LobbyCard = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div key={space.users[i].user_id} className="Avatar">
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }
@@ -95,7 +103,7 @@ const LobbyCard = props => {
     };
 
     return (
-        <button className="SpaceCardContainer" onClick={handleClick}>
+        <button className="SpaceCardContainer" onClick={handleClick} key={key}>
             {space !== null && <img src={space.thumbnail_url}></img>}
             <div className="LockIcon">
                 {!space.is_public && (
@@ -108,11 +116,8 @@ const LobbyCard = props => {
             </div>
             <div className="InvitationContainer">
                 {isInvited && (
-                    <button className='InvitationButton'>
-                        <InvitationIcon
-                            color={ColorTypes.WHITE}
-                            size={18}
-                        />
+                    <button className="InvitationButton">
+                        <InvitationIcon color={ColorTypes.WHITE} size={18} />
                         <label>Invited</label>
                     </button>
                 )}

@@ -11,9 +11,9 @@ function Link(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M8 12h8M9 8H7a4 4 0 100 8h2m6 0h2a4 4 0 000-8h-2"
             />
         </svg>

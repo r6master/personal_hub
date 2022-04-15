@@ -11,9 +11,9 @@ function Download(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M20 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4m8 1V3m0 12l-4-4m4 4l4-4"
             />
         </svg>

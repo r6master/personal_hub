@@ -11,9 +11,9 @@ function ChevronLeft(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M15 4l-8 8 8 8"
             />
         </svg>

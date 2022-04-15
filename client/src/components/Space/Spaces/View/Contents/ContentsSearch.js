@@ -190,7 +190,7 @@ function ContentsSearch(props) {
                         placeholder="File name, Creator name, etc"
                     ></input>
                 </div>
-                <div class="ContentType">
+                <div className="ContentType">
                     <BaseFrameSelect
                         title="Content Type"
                         width="auto"

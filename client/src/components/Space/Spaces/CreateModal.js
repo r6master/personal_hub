@@ -134,7 +134,7 @@ const CreateModal = props => {
                     sx={{
                         width: '32px',
                         height: '32px',
-                        'font-size': '12px',
+                        fontSize: '12px',
                         bgcolor: user.profile_color,
                     }}
                 >
@@ -174,7 +174,7 @@ const CreateModal = props => {
                         <div>
                             {thumbnails.length > 0 &&
                                 thumbnails.map((element, index) => (
-                                    <>
+                                    <div key={element.id}>
                                         <input
                                             type="radio"
                                             name="thumbnail"
@@ -188,7 +188,7 @@ const CreateModal = props => {
                                         <label for={element.id}>
                                             <img src={element.url} />
                                         </label>
-                                    </>
+                                    </div>
                                 ))}
                         </div>
                     </div>

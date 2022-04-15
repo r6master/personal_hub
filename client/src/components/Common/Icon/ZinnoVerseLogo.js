@@ -22,15 +22,15 @@ function ZinnoVerseLogo(props) {
                 <path
                     d="M26.5834 25.9868C26.8303 25.859 27.1237 25.858 27.3715 25.9841L39.4321 32.1225C40.0608 32.4424 40.0608 33.3406 39.4321 33.6606L27.3715 39.7989C27.1237 39.925 26.8303 39.924 26.5834 39.7962L14.7255 33.6578C14.1039 33.3361 14.1039 32.447 14.7255 32.1252L26.5834 25.9868Z"
                     fill="black"
-                    fill-opacity="0.01"
+                    fillOpacity="0.01"
                 />
             </g>
             <path
                 d="M26.6946 15.9919C26.8378 15.9083 27.0147 15.9076 27.1585 15.9902L45.6865 26.6261C45.9964 26.804 45.9964 27.2511 45.6865 27.429L27.1585 38.065C27.0147 38.1475 26.8378 38.1468 26.6946 38.0633L8.47802 27.4273C8.17201 27.2487 8.17201 26.8065 8.47802 26.6278L26.6946 15.9919Z"
                 stroke="#3E7BFA"
-                stroke-width="0.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="0.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
             <path
                 d="M11.8877 10.6352C11.8877 9.41706 12.5298 8.28909 13.5773 7.66721L25.3164 0.697746C26.4111 0.0478354 27.7746 0.053252 28.8641 0.711838L40.3636 7.66319C41.3977 8.28832 42.0297 9.40872 42.0297 10.6171V24.4753C42.0297 25.7003 41.3804 26.8336 40.3235 27.4531L28.8244 34.1936C27.7548 34.8205 26.4311 34.8257 25.3567 34.2071L13.6172 27.4487C12.5472 26.8326 11.8877 25.692 11.8877 24.4573V10.6352Z"
@@ -56,9 +56,9 @@ function ZinnoVerseLogo(props) {
                     width="53.6444"
                     height="42.0024"
                     filterUnits="userSpaceOnUse"
-                    color-interpolation-filters="sRGB"
+                    colorInterpolationFilters="sRGB"
                 >
-                    <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                    <feFlood floodOpacity="0" result="BackgroundImageFix" />
                     <feColorMatrix
                         in="SourceAlpha"
                         type="matrix"

@@ -83,7 +83,7 @@ const InfoModal = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: '#9DBDCC',
                             }}
                         >
@@ -103,7 +103,7 @@ const InfoModal = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -177,9 +177,7 @@ const InfoModal = props => {
                         <label>Space Code</label>
 
                         <div className="SpaceCode">
-                            <CopyToClipboard
-                                text={`${qr}`}
-                            >
+                            <CopyToClipboard text={`${qr}`}>
                                 <button className="CopyButton">
                                     {`${qrURL.slice(0, 90)} ...`}
                                 </button>

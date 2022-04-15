@@ -4,6 +4,7 @@ import { FilterButtonStyle } from '../Style/CommonComponentStyle';
 import FilterIcon from '../../Common/Icon/Filter';
 import Sort from '../../Common/Icon/Sort';
 import '../Style/Common.css';
+import { useEffect } from 'react';
 
 const Filter = props => {
     const {
@@ -16,7 +17,7 @@ const Filter = props => {
         disabledColor,
         contents,
         sortKey,
-        sortOrder
+        sortOrder,
     } = props;
 
     const sortType = {
@@ -43,12 +44,12 @@ const Filter = props => {
     };
 
     const handleFilterClick = event => {
-        if(sortKey === event.target.dataset.value){
+        if (sortKey === event.target.dataset.value) {
             onFilterClick(false, null, null);
             return;
         }
 
-        onFilterClick(false, event.target.dataset.value,sortType.ASC);
+        onFilterClick(false, event.target.dataset.value, sortType.ASC);
     };
 
     return (
@@ -68,12 +69,17 @@ const Filter = props => {
                         size={24}
                     />
                 </IconButton>
-                <div class={isOpenFilter ? 'FilterDropDown' : 'FilterDropDownNone'}>
-                    <div class="DropBox">
+                <div className={isOpenFilter ? 'FilterDropDown' : 'FilterDropDownNone'}>
+                    <div className="DropBox">
                         {contents &&
                             contents.map(element => {
                                 return (
-                                    <a onClick={handleFilterClick} data-value={element.id} id={sortKey === element.id && 'SortKeyActivate'}>
+                                    <a
+                                        key={element.id}
+                                        onClick={handleFilterClick}
+                                        data-value={element.id}
+                                        id={sortKey === element.id && 'SortKeyActivate'}
+                                    >
                                         {element.name}
                                     </a>
                                 );

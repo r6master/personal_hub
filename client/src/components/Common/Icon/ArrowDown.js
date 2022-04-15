@@ -4,22 +4,22 @@ import * as ColorTypes from '../Style/ColorType';
 function ArrowDown(props) {
     const { color, size, fill } = props;
 
-     //default data
-     let iconColor = ColorTypes.BLACK;
-     let iconSize = 24;
-     let iconFill = 'none';
- 
-     if (color) {
-         iconColor = color;
-     }
- 
-     if (size) {
-         iconSize = size;
-     }
- 
-     if (fill) {
-         iconFill = fill;
-     }
+    //default data
+    let iconColor = ColorTypes.BLACK;
+    let iconSize = 24;
+    let iconFill = 'none';
+
+    if (color) {
+        iconColor = color;
+    }
+
+    if (size) {
+        iconSize = size;
+    }
+
+    if (fill) {
+        iconFill = fill;
+    }
 
     return (
         <svg
@@ -31,9 +31,9 @@ function ArrowDown(props) {
         >
             <path
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M12 20V4m0 16l-6-6m6 6l6-6"
             />
         </svg>

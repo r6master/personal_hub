@@ -13,15 +13,15 @@ const SpaceLogo = props => {
                 <path
                     d="M31.0765 34.3667C31.3235 34.2389 31.6168 34.2379 31.8646 34.364L48.4643 42.8126C49.093 43.1325 49.093 44.0307 48.4643 44.3506L31.8646 52.7992C31.6168 52.9253 31.3235 52.9243 31.0765 52.7965L14.7558 44.3479C14.1342 44.0261 14.1342 43.1371 14.7558 42.8153L31.0765 34.3667Z"
                     fill="black"
-                    fill-opacity="0.01"
+                    fillOpacity="0.01"
                 />
             </g>
             <path
                 d="M31.17 20.9948C31.3132 20.9112 31.4901 20.9105 31.6339 20.9931L56.748 35.4097C57.0579 35.5877 57.0579 36.0348 56.748 36.2127L31.6339 50.6294C31.4901 50.7119 31.3132 50.7112 31.17 50.6277L6.47802 36.211C6.17201 36.0323 6.17201 35.5901 6.47802 35.4115L31.17 20.9948Z"
                 stroke="#3E7BFA"
-                stroke-width="0.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="0.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
             <path
                 d="M11.4765 13.4531C11.4765 12.2349 12.1186 11.1069 13.1661 10.4851L29.8474 0.581431C30.9421 -0.0684797 32.3056 -0.063064 33.3951 0.595522L49.7486 10.481C50.7827 11.1062 51.4146 12.2266 51.4146 13.435V33.0725C51.4146 34.2975 50.7653 35.4308 49.7084 36.0503L33.3554 45.636C32.2858 46.263 30.9621 46.2682 29.8877 45.6496L13.206 36.0459C12.136 35.4298 11.4765 34.2892 11.4765 33.0545V13.4531Z"
@@ -51,9 +51,9 @@ const SpaceLogo = props => {
                     width="62.6462"
                     height="46.623"
                     filterUnits="userSpaceOnUse"
-                    color-interpolation-filters="sRGB"
+                    colorInterpolationFilters="sRGB"
                 >
-                    <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                    <feFlood floodOpacity="0" result="BackgroundImageFix" />
                     <feColorMatrix
                         in="SourceAlpha"
                         type="matrix"

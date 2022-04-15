@@ -25,7 +25,7 @@ const TopMenu = props => {
                         sx={{
                             width: '32px',
                             height: '32px',
-                            'font-size': '12px',
+                            fontSize: '12px',
                             bgcolor: data.profile_color,
                         }}
                     >
@@ -57,6 +57,7 @@ const TopMenu = props => {
             <div className="MenuContainer">
                 {menu.map(element => (
                     <button
+                        key={element.name}
                         style={activateMenu === element.type ? { color: '#3E7BFA' } : null}
                         onClick={handleMenuClick}
                         value={element.type}

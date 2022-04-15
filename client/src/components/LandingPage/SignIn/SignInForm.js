@@ -11,6 +11,7 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import ResetPasswordForm from '../../ResetPasswordForm/ResetPasswordForm';
+import Loading1 from '../../Common/Icon/Loading1';
 
 function SignInForm(props) {
     const [isVerificationModalVisible, setIsVerificationModalVisible] = useState(false);
@@ -204,7 +205,8 @@ function SignInForm(props) {
             />
             <ButtonBaseFrame
                 title="Sign in"
-                loadingPosition="start"
+                // loadingPosition="start"
+                // startIcon={<Loading1 size={20}/>}
                 isLoading={false}
                 onClick={handleSubmit}
                 baseColor={ColorTypes.MAINBLUE}

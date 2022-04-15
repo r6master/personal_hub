@@ -11,8 +11,8 @@ function Play(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M8 6v12l10-6L8 6z"
             />
         </svg>

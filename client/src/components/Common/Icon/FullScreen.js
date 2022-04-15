@@ -11,9 +11,9 @@ function FullScreen(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M20 10V4h-6M4 14v6h6m0-16H4v6m10 10h6v-6"
             />
         </svg>

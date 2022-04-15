@@ -11,9 +11,9 @@ function Upload(props) {
         >
             <path
                 stroke={props.color}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M7 9V8a5 5 0 0110 0v1a4 4 0 012 7.465M7 9a4 4 0 00-2 7.465M7 9c.433 0 .85.069 1.24.196M12 11v10m0-10l4 4m-4-4l-4 4"
             />
         </svg>
