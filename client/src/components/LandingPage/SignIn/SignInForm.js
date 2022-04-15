@@ -1,4 +1,10 @@
-import { FormControl, IconButton, InputAdornment, InputLabel } from '@material-ui/core';
+import {
+    FormControl,
+    IconButton,
+    InputAdornment,
+    InputLabel,
+    StylesProvider,
+} from '@material-ui/core';
 import { Checkbox, FormControlLabel, FormLabel, TextField, Typography } from '@mui/material';
 import React from 'react';
 import { useState, useEffect } from 'react';
@@ -11,6 +17,7 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import ResetPasswordForm from '../../ResetPasswordForm/ResetPasswordForm';
+import { StyledEngineProvider } from '@mui/material';
 
 function SignInForm(props) {
     const [isVerificationModalVisible, setIsVerificationModalVisible] = useState(false);
@@ -149,7 +156,13 @@ function SignInForm(props) {
             }}
         >
             <FormControl fullWidth required>
-                <FormLabel style={FormLabelStyle}>Email address</FormLabel>
+                {/* <FormLabel className="Body16" style={FormLabelStyle}>
+                        Email address
+                    </FormLabel> */}
+                <label htmlFor="" className="Body16">
+                    Email address
+                </label>
+
                 <TextField
                     placeholder="Enter email address"
                     className="InputPlaceholder"
@@ -168,7 +181,12 @@ function SignInForm(props) {
                 />
             </FormControl>
             <FormControl fullWidth required>
-                <FormLabel style={FormLabelStyle}>Password</FormLabel>
+                {/* <FormLabel className="Body16" style={FormLabelStyle}>
+                    Password
+                </FormLabel> */}
+                <label htmlFor="" className="Body16">
+                    Password
+                </label>
                 <TextField
                     placeholder="Enter password"
                     className="InputPlaceholder"

@@ -18,13 +18,9 @@ export const EntryButtonStyle = {
 
 export const FormLabelStyle = {
     marginBottom: '.5rem',
-    fontSize: '1rem',
-    fontFamily: 'Noto Sans, Inter, Arial',
-
-    //styleName: Body_16;
-
-    fontWeight: '500',
-    lineHeight: '22px',
-    letterSpacing: '0em',
-    textAlign: 'left',
+    // //styleName: Body_16;
+    // fontWeight: '500',
+    // lineHeight: '22px',
+    // letterSpacing: '0em',
+    // textAlign: 'left',
 };

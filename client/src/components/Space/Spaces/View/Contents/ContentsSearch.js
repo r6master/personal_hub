@@ -48,7 +48,6 @@ function ContentsSearch(props) {
         if (is_success) {
             setTotalCount(result.total_count);
             setContents(prev => [...prev, ...result.contents]);
-            // setContents(result.contents);
         }
         return is_success;
     };
@@ -187,6 +186,7 @@ function ContentsSearch(props) {
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
+                        className="H8"
                         placeholder="File name, Creator name, etc"
                     ></input>
                 </div>
@@ -208,7 +208,7 @@ function ContentsSearch(props) {
             </div>
             <div className="ContentsSearchLayout">
                 <ButtonBaseFrame
-                    title="ResetOption"
+                    title="Reset Option"
                     width={'166px'}
                     height={'32px'}
                     isLoading={false}
