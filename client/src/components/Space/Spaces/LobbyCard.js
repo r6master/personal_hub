@@ -9,7 +9,7 @@ import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 
 const LobbyCard = props => {
-    const { space, onClick, isInvited, key } = props;
+    const { space, onClick, isInvited } = props;
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -103,7 +103,7 @@ const LobbyCard = props => {
     };
 
     return (
-        <button className="SpaceCardContainer" onClick={handleClick} key={key}>
+        <button className="SpaceCardContainer" onClick={handleClick}>
             {space !== null && <img src={space.thumbnail_url}></img>}
             <div className="LockIcon">
                 {!space.is_public && (

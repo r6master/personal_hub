@@ -172,6 +172,7 @@ function ContentsSearch(props) {
 
     const contentBoxes = contents.map(element => (
         <ContentBox
+            key={element.id}
             content={element}
             onClick={onClick3dContent}
             onDoubleClick={handleOpenContent}

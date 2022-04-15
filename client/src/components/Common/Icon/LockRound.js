@@ -31,7 +31,7 @@ function LockRound(props) {
             width={iconSize}
             height={iconSize}
             viewBox="0 0 28 28"
-            fill="none"
+            fill={iconFill}
             xmlns="http://www.w3.org/2000/svg"
         >
             <circle cx="14" cy="14" r="14" fill={BGColor} />

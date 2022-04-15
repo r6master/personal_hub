@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, createRef } from 'react';
+import React, { useEffect, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 import axios from 'axios';
@@ -10,7 +10,6 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     updateSpaceContent,
-
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
@@ -37,14 +36,14 @@ import Notification from '../../../Common/ETC/Notification';
 import ContentSubScreen from './Contents/ContentSubScreen';
 import ContentTouchScreen from './Contents/ContentTouchScreen';
 import WebRTC from './WebRTC/WebRTC';
-import { useScreenshot } from 'use-react-screenshot';
+// import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
-import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
+// import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
+// import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -70,7 +69,7 @@ const Space = props => {
         type: null,
     });
     const ref = createRef(null);
-    const [image, takeScreenshot] = useScreenshot();
+    // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
         try {
@@ -223,7 +222,7 @@ const Space = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -254,7 +253,11 @@ const Space = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div key={space.users[i].user_id} className="Avatar">
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }
@@ -501,6 +504,7 @@ const Space = props => {
                             {space.contents &&
                                 space.contents.map(element => (
                                     <ContentSubScreen
+                                        key={element.id}
                                         content={element}
                                         currentUser={currentUser.data.id}
                                         onClick={handleArCAMCloseClick}

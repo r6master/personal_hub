@@ -7,7 +7,7 @@ function UsersMore(props) {
     //default data
     let iconColor = ColorTypes.BLACK;
     let iconSize = 24;
-    let iconFill = 'none';
+    // let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -17,14 +17,14 @@ function UsersMore(props) {
         iconSize = size;
     }
 
-    if (fill) {
-        iconFill = fill;
-    }
+    // if (fill) {
+    //     iconFill = fill;
+    // }
 
     return (
         <svg
-        width={iconSize}
-        height={iconSize}
+            width={iconSize}
+            height={iconSize}
             viewBox="0 0 20 14"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"

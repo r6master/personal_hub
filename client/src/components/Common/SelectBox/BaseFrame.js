@@ -64,6 +64,7 @@ const BaseFrame = props => {
                 <ul className="option-list">
                     {item.map(element => (
                         <li
+                            key={element.type}
                             className={
                                 activateOption === element.type ? 'optionActivate' : 'option'
                             }

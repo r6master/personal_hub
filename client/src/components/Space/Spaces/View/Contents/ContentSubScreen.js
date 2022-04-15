@@ -30,6 +30,7 @@ const ContentSubScreen = props => {
 
     return (
         <div
+            key={content.id}
             className={
                 content.activate ? 'ContentScreenContainerActivate' : 'ContentScreenContainer'
             }

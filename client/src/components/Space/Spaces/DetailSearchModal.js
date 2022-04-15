@@ -11,7 +11,7 @@ import {
     Stack,
     TextField,
 } from '@mui/material';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useState } from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import BaseFrame from '../../Common/Modal/BaseFrame';

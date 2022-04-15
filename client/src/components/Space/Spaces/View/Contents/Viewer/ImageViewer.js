@@ -18,6 +18,7 @@ import { ActionCreators } from 'redux-undo';
 import { uuid } from 'uuidv4';
 import Konva from 'konva';
 import { convertHexToRGBA } from '../../../../../../utils/convertColor';
+import { stringify } from 'uuid';
 
 function ResizableText({
     id,
@@ -418,10 +419,7 @@ const ImageViewer = props => {
             console.log(id);
             console.log(e);
 
-
-            let markup = contentMarkups.present.content_markups.find(
-                element => element.id === id,
-            );
+            let markup = contentMarkups.present.content_markups.find(element => element.id === id);
 
             let markup_data = markup;
             if (markup.mode !== types.TEXT_TOOL) {
@@ -505,49 +503,47 @@ const ImageViewer = props => {
                 markupArr[i].mode === types.HIGHLIGHT_TOOL
             ) {
                 result.push(
-                    <>
-                        <Line
-                            id={markupArr[i].id}
-                            points={markupArr[i].data.points}
-                            stroke={markupArr[i].attribute.color}
-                            strokeWidth={markupArr[i].attribute.weight}
-                            x={markupArr[i].data.movePoint.x}
-                            y={markupArr[i].data.movePoint.y}
-                            lineCap="round"
-                            draggable={toolBarOption.mode === types.CURSOR_TOOL}
-                            onDragEnd={(e)=>handleDragEnd(markupArr[i].id, e)}
-                            onMousemove={() => {
-                                isControl && handleObjectMouseMove(markupArr[i].id);
-                            }}
-                        />
-                    </>,
+                    <Line
+                        key={i}
+                        id={markupArr[i].id}
+                        points={markupArr[i].data.points}
+                        stroke={markupArr[i].attribute.color}
+                        strokeWidth={markupArr[i].attribute.weight}
+                        x={markupArr[i].data.movePoint.x}
+                        y={markupArr[i].data.movePoint.y}
+                        lineCap="round"
+                        draggable={toolBarOption.mode === types.CURSOR_TOOL}
+                        onDragEnd={e => handleDragEnd(markupArr[i].id, e)}
+                        onMousemove={() => {
+                            isControl && handleObjectMouseMove(markupArr[i].id);
+                        }}
+                    />,
                 );
             }
 
             if (markupArr[i].mode === types.TEXT_TOOL) {
                 if (markupArr[i].data.text) {
                     result.push(
-                        <>
-                            <ResizableText
-                                id={markupArr[i].id}
-                                x={markupArr[i].data.points[0]}
-                                y={markupArr[i].data.points[1]}
-                                text={markupArr[i].data.text}
-                                width={markupArr[i].data.width}
-                                fill={markupArr[i].attribute.color}
-                                fontSize={markupArr[i].data.size}
-                                onDragEnd={()=>handleDragEnd(markupArr[i].id)}
-                                onTextTransform={handleTextTransform}
-                                draggable={toolBarOption.mode === types.CURSOR_TOOL}
-                                align={markupArr[i].attribute.align}
-                                onMousemove={() => {
-                                    isControl && handleObjectMouseMove(markupArr[i].id);
-                                }}
-                                scaleX={markupArr[i].data.scaleX}
-                                scaleY={markupArr[i].data.scaleY}
-                                rotation={markupArr[i].data.rotation}
-                            />
-                        </>,
+                        <ResizableText
+                            key={i}
+                            id={markupArr[i].id}
+                            x={markupArr[i].data.points[0]}
+                            y={markupArr[i].data.points[1]}
+                            text={markupArr[i].data.text}
+                            width={markupArr[i].data.width}
+                            fill={markupArr[i].attribute.color}
+                            fontSize={markupArr[i].data.size}
+                            onDragEnd={() => handleDragEnd(markupArr[i].id)}
+                            onTextTransform={handleTextTransform}
+                            draggable={toolBarOption.mode === types.CURSOR_TOOL}
+                            align={markupArr[i].attribute.align}
+                            onMousemove={() => {
+                                isControl && handleObjectMouseMove(markupArr[i].id);
+                            }}
+                            scaleX={markupArr[i].data.scaleX}
+                            scaleY={markupArr[i].data.scaleY}
+                            rotation={markupArr[i].data.rotation}
+                        />,
                     );
                 }
             }
@@ -587,6 +583,7 @@ const ImageViewer = props => {
                             {contentMarkups.present.content_markups.length !== 0 && renderMarkup()}
                             {line.map((line, i) => (
                                 <Line
+                                    key={i}
                                     points={line.points}
                                     stroke="red"
                                     strokeWidth={5}
@@ -598,6 +595,7 @@ const ImageViewer = props => {
                             ))}
                             {tempLine.map((line, i) => (
                                 <Line
+                                    key={i}
                                     points={line.points}
                                     stroke={line.option.color}
                                     strokeWidth={line.option.weight}

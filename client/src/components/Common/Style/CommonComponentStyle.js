@@ -122,9 +122,9 @@ export const DetailSearchButtonStyle = {
     color: ColorTypes.WHITE,
     width: '20px',
     height: '20px',
-    background: '#C4C4C4',
     borderRadius: '4px',
     padding: '0px',
+    // background: '#C4C4C4',
 };
 
 export const InviteButtonStyle = (BGColor, borderColor) => ({
@@ -180,7 +180,7 @@ export const arrowUpButtonStyle = (width, height) => ({
     width: width,
     height: height,
     border: 'none',
-    'background-color': 'transparent',
+    backgroundColor: 'transparent',
     padding: '0',
 });
 
@@ -193,13 +193,13 @@ export const addUserButtonStyle = (BGColor, borderColor) => ({
 
 export const chatButtonStyle = BGColor => ({
     background: BGColor,
-    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    boxShadow: '0px 0px 13px rgba(0, 0, 0, 0.13)',
     borderRadius: '8px 0px 0px 8px',
 });
 
 export const chevronRightButtonStyle = BGColor => ({
     background: BGColor,
-    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    boxShadow: '0px 0px 13px rgba(0, 0, 0, 0.13)',
     borderRadius: '8px',
 });
 
@@ -252,9 +252,9 @@ export const ToolBarButtonActivateStyle = () =>
     });
 
 export const BaseButtonBorderNoneButtonStyle = color => ({
-    'background-color': 'transparent',
+    backgroundColor: 'transparent',
     border: 'none',
-    'box-shadow': 'none',
+    boxShadow: 'none',
     color: color,
     textTransform: 'none',
 });

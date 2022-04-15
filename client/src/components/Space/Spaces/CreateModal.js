@@ -2,16 +2,14 @@ import * as React from 'react';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import BasicSwitch from '../../Common/Button/BasicSwitch';
-import { Avatar, colors, Stack } from '@mui/material';
+import { Avatar } from '@mui/material';
 import PlusRoundIcon from '../../Common/Icon/PlusRound';
-import { useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import Notification from '../../Common/ETC/Notification';
 
 const CreateModal = props => {
     const { isOpen, user, onCreate, onClose } = props;
-    const history = useHistory();
     const [thumbnails, setThumbnails] = React.useState([]);
     const [values, setValues] = React.useState({
         title: null,
@@ -186,7 +184,7 @@ const CreateModal = props => {
                                             }
                                         />
                                         <label for={element.id}>
-                                            <img src={element.url} />
+                                            <img alt="space-thumbnail" src={element.url} />
                                         </label>
                                     </div>
                                 ))}

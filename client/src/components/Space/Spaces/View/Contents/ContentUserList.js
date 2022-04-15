@@ -28,10 +28,14 @@ const ContentUserList = props => {
     React.useEffect(() => {
         if (spaces.space.users) {
             const usersAble = spaces.space.users.filter(
-                element=>element.module_name === 'zinnoVIEW_ipad' || element.module_name === 'zinnoVIEW_pc'
+                element =>
+                    element.module_name === 'zinnoVIEW_ipad' ||
+                    element.module_name === 'zinnoVIEW_pc',
             );
             const usersUnable = spaces.space.users.filter(
-                element=>element.module_name !== 'zinnoVIEW_ipad' && element.module_name !== 'zinnoVIEW_pc'
+                element =>
+                    element.module_name !== 'zinnoVIEW_ipad' &&
+                    element.module_name !== 'zinnoVIEW_pc',
             );
 
             if (spaces.space.users.length !== 0) {
@@ -90,6 +94,7 @@ const ContentUserList = props => {
 
             tempAvatar = (
                 <div
+                    key={users[i].user_id}
                     className={
                         Object.entries(selectedUser).length > 0 &&
                         selectedUser.user_id === users[i].user_id

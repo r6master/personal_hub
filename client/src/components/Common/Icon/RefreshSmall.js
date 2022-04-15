@@ -26,7 +26,7 @@ function RefreshSmall(props) {
             width={iconSize}
             height={iconSize}
             viewBox="0 0 18 18"
-            fill="none"
+            fill={iconFill}
             xmlns="http://www.w3.org/2000/svg"
         >
             <path

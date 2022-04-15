@@ -4,7 +4,6 @@ import { FilterButtonStyle } from '../Style/CommonComponentStyle';
 import FilterIcon from '../../Common/Icon/Filter';
 import Sort from '../../Common/Icon/Sort';
 import '../Style/Common.css';
-import { useEffect } from 'react';
 
 const Filter = props => {
     const {
@@ -54,7 +53,7 @@ const Filter = props => {
 
     return (
         <>
-            <content className="FilterBox">
+            <div className="FilterBox">
                 <IconButton
                     style={FilterButtonStyle}
                     onClick={handleFilterOpenClick}
@@ -78,7 +77,7 @@ const Filter = props => {
                                         key={element.id}
                                         onClick={handleFilterClick}
                                         data-value={element.id}
-                                        id={sortKey === element.id && 'SortKeyActivate'}
+                                        id={sortKey === element.id ? 'SortKeyActivate' : undefined}
                                     >
                                         {element.name}
                                     </a>
@@ -86,7 +85,7 @@ const Filter = props => {
                             })}
                     </div>
                 </div>
-            </content>
+            </div>
         </>
     );
 };
