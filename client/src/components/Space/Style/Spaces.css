@@ -2336,12 +2336,27 @@ button.PenSizeFrame:nth-last-child {
 
 /*PDF Viewer Style*/
 .PDFViewer{
+  position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: row;
   width: 100%;
   height:100%;
+  overflow: hidden;
 }
+
 .pdf-canvas{
   display: none;
+  position: absolute;
+  /* width: 100%;
+  height: 100%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); */
+}
+
+.textLayer{
+  position:absolute;
+  left: 0;
+  top:0;
 }
 /*End PDF Viewer Style*/
