@@ -92,12 +92,11 @@ const Space = props => {
 
     useEffect(() => {
         try {
-            const spacePassword = location.state.password;
-
             if (address === null) {
                 history.push(`/space/lobby`);
             }
-            joinSpace(address, currentUser.data.id, spacePassword);
+            joinSpace(currentUser.data.id);
+            // joinSpace(address, currentUser.data.id, spacePassword);
 
             if (
                 space.users &&
@@ -173,17 +172,17 @@ const Space = props => {
         });
     };
 
-    const joinSpace = async (address, user_id, password) => {
-        const request = await axios.put(
-            '/api/space_join',
-            { address: address, password },
-            authorizeRequest(),
-        );
-        const { is_success, space_id, message } = request.data;
-        if (is_success) {
-            subscribeSocket(dispatch, closeSpace);
-            joinSocket(space_id, user_id);
-        } else {
+    // const joinSpace = async (address, user_id, password) => {
+    const joinSpace = async user_id => {
+        try {
+            const spaceId = location.state.space_id;
+
+            if (spaceId) {
+                subscribeSocket(dispatch, closeSpace);
+                joinSocket(spaceId, user_id);
+            }
+        } catch (e) {
+            console.log(e.message);
             history.push(`/space/lobby`);
         }
     };

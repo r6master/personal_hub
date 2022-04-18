@@ -15,6 +15,7 @@ import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
 import Cross from '../../Common/Icon/Cross';
 import Notifications from './Notifications';
+import Notification from '../../Common/ETC/Notification';
 
 const Spaces = props => {
     const { onLoad } = props;
@@ -28,6 +29,12 @@ const Spaces = props => {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [isFilter, setIsFilter] = useState(false);
     const [isInviteFilter, setIsInviteFilter] = useState(false);
+
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     //infinite scroll
     const [page, setPage] = useState(0);
@@ -86,7 +93,6 @@ const Spaces = props => {
         if (loader.current) {
             observer = new IntersectionObserver(handleObserver, options);
             observer.observe(loader.current);
-            console.log(observer, 'page', page);
         }
         return () => observer && observer.disconnect();
     }, [loader]);
@@ -262,16 +268,20 @@ const Spaces = props => {
         });
     };
 
+    const handleNotificationOpen = (message, type) => {
+        setNotification({
+            open: true,
+            message: message,
+            type: type,
+        });
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
     return (
         <div className="SpacesMainLayout">
-            {/* <div className="NotificationLayout">
-                <div className="TitleLayout">
-                    <label className="H4">Notifications</label>
-                    <label className="Small SubTitle">
-                        지노버스에서 일어나는 다양한 알림과 소식.
-                    </label>
-                </div>
-            </div> */}
             <Notifications />
             <div className="SpacesLayout">
                 <div className="TitleLayout">
@@ -323,6 +333,7 @@ const Spaces = props => {
                         space={spaces.space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
+                        onNotificationOpen={handleNotificationOpen}
                         onLoad={onLoad}
                     />
                 )}
@@ -338,6 +349,12 @@ const Spaces = props => {
                     onClose={handleDetailSearchVisibility}
                 />
             </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </div>
     );
 };
