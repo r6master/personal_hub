@@ -33,6 +33,14 @@ const ContentSubScreen = props => {
         }
     };
 
+    const titleEllipsis = () => {
+        let title = content.title;
+        if (title.length > 18) {
+            title = `${title.slice(0, 20)}...`;
+            return title;
+        }
+        return title;
+    };
     const renderContentIcon = content => {
         if (content.type === 'model') {
             return <Model size={40} />;
@@ -70,7 +78,7 @@ const ContentSubScreen = props => {
                 {renderContentIcon(content)}
                 <label className="Body14">
                     {content.type !== types.AR_CAM_TOOL
-                        ? content.title
+                        ? titleEllipsis()
                         : `${content.first_name} ${content.last_name}`}
                 </label>
                 {content.user_id === currentUser && (

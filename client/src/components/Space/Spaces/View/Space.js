@@ -125,7 +125,7 @@ const Space = props => {
     useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
-
+        console.log(space.contents);
         let contents = space.contents;
         setIsContents(false);
 
@@ -507,15 +507,17 @@ const Space = props => {
                                     {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
-                            {space.contents &&
-                                space.contents.map(element => (
-                                    <ContentSubScreen
-                                        content={element}
-                                        currentUser={currentUser.data.id}
-                                        onClick={handleArCAMCloseClick}
-                                        handleNotificationOpen={handleNotificationOpen}
-                                    />
-                                ))}
+                            <div className="SubScreenBox">
+                                {space.contents &&
+                                    space.contents.map(element => (
+                                        <ContentSubScreen
+                                            content={element}
+                                            currentUser={currentUser.data.id}
+                                            onClick={handleArCAMCloseClick}
+                                            handleNotificationOpen={handleNotificationOpen}
+                                        />
+                                    ))}
+                            </div>
                         </div>
                     )}
                     {content &&
