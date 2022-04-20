@@ -5,27 +5,43 @@ import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';
 
 const WebRTC = props => {
-    const {spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen, getImage} = props;
+    const { spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen, getImage } =
+        props;
     const space = useSelector(state => state.spaces.space);
 
-    const renderingRemoteVideo = () =>{
-        if(!space.users)
-        return;
+    const renderingRemoteVideo = () => {
+        if (!space.users) return;
 
-        let result=[];
+        let result = [];
 
-        for(let i=0; i<space.users.length; i++){
-            if(space.users[i].id !== currentUser && space.users[i].remoteStream ){
-                result.push(<RemoteVideo isSound={webRTCOption.isSound} user={space.users[i]} spaceID={spaceID} getImage={getImage}/>)
+        for (let i = 0; i < space.users.length; i++) {
+            console.log('asdasdasdasd', space.users[i].id);
+            if (space.users[i].user_id !== currentUser && space.users[i].remoteStream) {
+                result.push(
+                    <RemoteVideo
+                        key={space.users[i].user_id}
+                        isSound={webRTCOption.isSound}
+                        user={space.users[i]}
+                        spaceID={spaceID}
+                        getImage={getImage}
+                    />,
+                );
             }
         }
 
         return result;
-    }
+    };
 
     return (
-        <div className={isContents ? "WebRTCContainer" : "VideoNone"}>
-            <LocalVideo handleNotificationOpen={handleNotificationOpen} muted currentUser={currentUser} spaceID={spaceID} isSound={false} getImage={getImage}/>
+        <div className={isContents ? 'WebRTCContainer' : 'VideoNone'}>
+            <LocalVideo
+                handleNotificationOpen={handleNotificationOpen}
+                muted
+                currentUser={currentUser}
+                spaceID={spaceID}
+                isSound={false}
+                getImage={getImage}
+            />
             {renderingRemoteVideo()}
         </div>
     );
