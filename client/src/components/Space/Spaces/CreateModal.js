@@ -172,7 +172,7 @@ const CreateModal = props => {
                         <div>
                             {thumbnails.length > 0 &&
                                 thumbnails.map((element, index) => (
-                                    <div key={element.id}>
+                                    <React.Fragment key={element.id}>
                                         <input
                                             type="radio"
                                             name="thumbnail"
@@ -183,10 +183,10 @@ const CreateModal = props => {
                                                 handleChange('thumbnail_url')(e.target.value)
                                             }
                                         />
-                                        <label for={element.id}>
+                                        <label htmlFor={element.id}>
                                             <img alt="space-thumbnail" src={element.url} />
                                         </label>
-                                    </div>
+                                    </React.Fragment>
                                 ))}
                         </div>
                     </div>

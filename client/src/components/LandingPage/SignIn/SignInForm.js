@@ -228,7 +228,7 @@ function SignInForm(props) {
                 contents={renderContents}
                 width={'550px'}
             />
-            <BaseFrame title="Terms of use" />
+
             {/* <Modal
                     title="Permission Denied"
                     onOk={this.handleNoModuleModalClose}

@@ -163,7 +163,7 @@ const CreateModal = props => {
                                                 handleChange('thumbnail_url')(e.target.value)
                                             }
                                         />
-                                        <label for={element.id}>
+                                        <label htmlFor={element.id}>
                                             <img src={element.url} />
                                         </label>
                                     </>

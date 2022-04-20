@@ -14,9 +14,9 @@ import BaseFrame from '../../Common/Button/BaseFrame';
 import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import { useHistory } from 'react-router';
-// import { sendMessageToCSharp } from '../../../utils/vuplex';
 import { Snackbar } from '@material-ui/core';
 import { FormLabelStyle } from '../Style/LandingStyle';
+// import { sendMessageToCSharp } from '../../../utils/vuplex';
 // import EyeOpenIcon from '../../Common/Icon/EyeOpen';
 // import EyeClosedIcon from '../../Common/Icon/EyeClosed';
 
@@ -25,13 +25,13 @@ function SignUpForm(props) {
 
     const [password, setPassword] = useState('');
     const [repeatPassword, setRepeatPassword] = useState('');
-    const [email, setEmail] = useState(null);
-    const [firstName, setFirstName] = useState(null);
-    const [lastName, setLastName] = useState(null);
+    const [email, setEmail] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
     const [agreement, setAgreement] = useState(false);
     const [verificationModalVisible, setVerificationModalVisible] = useState(null);
     const [unVerifiedEmail, setUnVerifiedEmail] = useState(null);
-    const [showPassword, setShowPassword] = useState(false);
+    // const [showPassword, setShowPassword] = useState(false);
 
     const [errorMsg, setErrorMsg] = useState(null);
     const [firstNameError, setFirstNameError] = useState(null);
@@ -218,7 +218,8 @@ function SignUpForm(props) {
                             helperText={generatePasswordHelper()}
                             value={password}
                             onChange={handlePassword}
-                            type={showPassword ? 'text' : 'password'}
+                            type="password"
+                            // type={showPassword ? 'text' : 'password'}
                             // InputProps={{ endAdornment: renderAdornment }}
                         />
                         <TextField
@@ -229,7 +230,8 @@ function SignUpForm(props) {
                             helperText={generateRepeatPasswordHelper()}
                             value={repeatPassword}
                             onChange={handleRepeatPassword}
-                            type={showPassword ? 'text' : 'password'}
+                            type="password"
+                            // type={showPassword ? 'text' : 'password'}
                             // InputProps={{ endAdornment: renderAdornment }}
                         />
                     </FormGroup>
@@ -245,13 +247,13 @@ function SignUpForm(props) {
                 </FormControl>
                 <BaseFrame
                     title="Register Account"
-                    loadingPosition="start"
                     isLoading={false}
                     onClick={handleFormSubmit}
                     baseColor={ColorTypes.MAINBLUE}
                     width="100%"
                     height="56px"
                     fontSize="1rem"
+                    // loadingPosition="start"
                 />
             </div>
             {

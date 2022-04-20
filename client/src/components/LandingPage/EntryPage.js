@@ -41,7 +41,7 @@ function EntryPage(props) {
                     <img src="/icon/Light.svg" alt="z-verse-icon" />
                     <img src="/icon/ZINNO_VERSE.svg" alt="ZINNO_VERSE" />
                 </div>
-                <img className="Img" alt="front-image" src={props.imgSrc} />
+                <img className="Img" alt="front" src={props.imgSrc} />
             </div>
             <div className="EntryRight">
                 {props.isSignIn ? SignInTop : SignUpTop}

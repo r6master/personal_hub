@@ -134,7 +134,11 @@ const InfoModal = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div className="Avatar" key={space.users[i].user_id}>
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }
