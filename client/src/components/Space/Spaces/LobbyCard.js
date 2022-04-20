@@ -123,8 +123,10 @@ const LobbyCard = props => {
                 )}
             </div>
             <div className="SpaceSummary">
-                <label className="SpaceTitle">{space.title}</label>
-                <label className="SpaceOwner">@{`${space.first_name} ${space.last_name}`}</label>
+                <label className="SpaceTitle H8">{space.title}</label>
+                <label className="SpaceOwner Lead">
+                    @{`${space.first_name} ${space.last_name}`}
+                </label>
                 <AvatarGroup max={4} className="SpaceUsers">
                     {renderingAvatar()}
                 </AvatarGroup>

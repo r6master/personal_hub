@@ -1,4 +1,3 @@
-
 export const UserListStyle = {
     width: '100%',
 };
@@ -6,13 +5,18 @@ export const UserListStyle = {
 export const SelectStackStyle = {
     flexDirection: 'row',
     gap: '1rem',
-    width: '90%',
-    margin: '0 auto 15rem auto',
+    width: '100%',
+    marginBottom: '15rem',
+    borderTop: '1px solid #EBEBEB',
+    borderBottom: '1px solid #EBEBEB',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    padding: '1rem 0',
 };
 
 export const DetailSearchCheckBoxStyle = {
-    width: '100%',
-    marginLeft: 'unset',
+    // width: '100%',
+    marginLeft: '6rem',
     marginTop: '.4rem',
 };
 

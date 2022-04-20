@@ -29,7 +29,7 @@ const BaseFrame = props => {
                         </div>
                         <div className={styles.modalTitle}>
                             {icon}
-                            <label>{title}</label>
+                            <label className="H4">{title}</label>
                         </div>
                     </div>
                 )}

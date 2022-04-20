@@ -2,6 +2,9 @@
     font-family: Noto Sans, Inter, Arial;
 } */
 
+
+
+
 .EntryPageContainer{
     display: flex;
     flex-direction: row;
@@ -107,6 +110,7 @@ letter-spacing: 0em;
 text-align: left;
 
 }
+
 
 .InputPlaceholder input::placeholder{
 

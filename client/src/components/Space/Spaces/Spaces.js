@@ -14,6 +14,7 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
 import Cross from '../../Common/Icon/Cross';
+import Notifications from './Notifications';
 
 const Spaces = props => {
     const { onLoad } = props;
@@ -238,13 +239,13 @@ const Spaces = props => {
             }
         } else if (option === 'duration')
             switch (value) {
-                case 30:
+                case '30':
                     return '30 Minutes';
-                case 60:
+                case '60':
                     return '1 Hour';
-                case 180:
+                case '180':
                     return '3 Hours';
-                case 360:
+                case '360':
                     return '6 Hours';
             }
         else if (option === 'creator_name') {
@@ -263,16 +264,19 @@ const Spaces = props => {
 
     return (
         <div className="SpacesMainLayout">
-            <div className="NotificationLayout">
+            {/* <div className="NotificationLayout">
                 <div className="TitleLayout">
-                    <label className="Title">Notifications</label>
-                    <label className="SubTitle">지노버스에서 일어나는 다양한 알림과 소식.</label>
+                    <label className="H4">Notifications</label>
+                    <label className="Small SubTitle">
+                        지노버스에서 일어나는 다양한 알림과 소식.
+                    </label>
                 </div>
-            </div>
+            </div> */}
+            <Notifications />
             <div className="SpacesLayout">
                 <div className="TitleLayout">
-                    <label className="Title">Spaces</label>
-                    <label className="SubTitle">
+                    <label className="H4">Spaces</label>
+                    <label className="Small SubTitle">
                         메타버스 공간에서 다양한 유저와 함께 컨텐츠를 공유할 수 있는 공간.
                     </label>
                     <div className="Search">

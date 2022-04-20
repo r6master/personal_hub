@@ -158,7 +158,11 @@ const ContentUserList = props => {
                 </div>
                 <div className="InviteFooter">
                     <div
-                        className={isDisabled ? 'OpenRequestButton Disabled' : 'OpenRequestButton'}
+                        className={
+                            isDisabled
+                                ? 'OpenRequestButton MediumLabel Disabled'
+                                : 'OpenRequestButton MediumLabel'
+                        }
                         onClick={handleClick}
                     >
                         Open Request

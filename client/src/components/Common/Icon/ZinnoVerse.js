@@ -19,7 +19,7 @@ function ZinnoVerse(props) {
         <svg
             width={iconWidth}
             height={iconHeight}
-            viewBox="0 0 139 54"
+            viewBox="0 0 139 37"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >

@@ -1,3 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&display=swap');
+
+#root{
+  height: 100%;
+}
+
 /* GLOBAL CSS FILE */
 html,
 body {
@@ -180,6 +186,7 @@ body {
 /* Typography */
 
 .H2{
+
   font-family: Noto Sans, Inter, Arial ;
   font-size: 2rem;
   font-weight: 700;
@@ -188,7 +195,7 @@ body {
 .H4{
  
   font-family: Noto Sans, Inter, Arial;
-  font-size: 30px;
+  font-size: 1.875rem;
   font-style: normal;
   font-weight: 500;
   line-height: 41px;
@@ -234,8 +241,8 @@ letter-spacing: 0em;
   font-family: Noto Sans, Inter, Arial;
 font-style: normal;
 font-weight: 500;
-font-size: 14px;
-line-height: 19px;
+font-size: 0.875rem;
+line-height: 1.188rem;
 text-align: left;
 }
 
@@ -249,7 +256,7 @@ line-height: 18px;
 
 .Small {
 font-family: Noto Sans, Inter, Arial;
-font-size: 12px;
+font-size: 0.75rem;
 font-style: normal;
 font-weight: 300;
 line-height: 16px;
@@ -269,21 +276,21 @@ letter-spacing: 0em;
 }
 
 .MediumLabel{
-  font-family: Noto Sans, Inter, Arial;
+  font-family: Montserrat, Inter, Arial;
   font-style: normal;
   font-weight: 500;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
 
   color: #3E7BFA;
 }
 
-.LargeLabe{
-  font-family: Noto Sans, Inter, Arial;
+.LargeLabel{
+  font-family: Montserrat, Inter, Arial;
   font-style: normal;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 19px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.188rem;
 
   color: #3E7BFA;
 }
