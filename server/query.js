@@ -1917,6 +1917,12 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
+        get_content_type_id: (name) =>
+        pool.query(`
+        SELECT id
+        FROM content_type
+        WHERE lower(name) = lower($1)
+        `, [name]),
     get_accessible_user_list: (guide_id) =>
         pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
     set_user_as_company_admin: (id) =>

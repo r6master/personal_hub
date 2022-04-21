@@ -289,7 +289,19 @@ module.exports = (app) => {
 
     app.post("/api/guide", AUTHENTICATE, async (req, res) => {
         try {
-            const new_guide = await query.create_guide(req.body);
+            //get type id
+            const type_result = await query.get_content_type_id(req.body.type);
+
+            if (type_result.rowCount == 0) {
+                const message = 'Guide type error';
+                logger.error(message);
+                return res.status(200).send({
+                    is_success: false,
+                    message
+                });
+            }
+
+            const new_guide = await query.create_guide({...req.body, type:type_result.rows[0].id});
             const guide_history = await query.create_guide_history({
                 title: new_guide.rows[0].title,
                 guide_id: new_guide.rows[0].id,

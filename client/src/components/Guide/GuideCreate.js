@@ -238,6 +238,9 @@ class GuideCreate extends Component {
                 this.setState({ isSubmitting: false });
                 notification.success({ message: 'Guide created successfully' });
                 return this.props.history.push('/guide/list');
+            } else {
+                this.setState({ isSubmitting: false });
+                return notification.warning({ message: request.data.message || 'Error occured while createing guide' });
             }
         }
     }
