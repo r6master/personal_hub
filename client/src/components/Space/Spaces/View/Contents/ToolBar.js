@@ -45,7 +45,8 @@ import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socke
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom, totalPage, currentPage, onPage } = props;
+    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset } =
+        props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
         isStampTool: false,
@@ -60,6 +61,8 @@ const ToolBar = props => {
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
     const [page, setPage] = React.useState(0);
+    const [inputText, setInputText] = React.useState('');
+    const [isDisable, setIsDisable] = React.useState(false);
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
@@ -115,6 +118,18 @@ const ToolBar = props => {
             return;
         }
     }, [contentMarkup]);
+
+    const handleChangeText = event => {
+        dispatch(
+            setSpaceToolBarOption({
+                ...toolBarOption,
+                option: {
+                    ...toolBarOption.option,
+                    text: event.target.value,
+                },
+            }),
+        );
+    };
 
     const handlePageChange = event => {
         setPage(event.target.value);
@@ -426,7 +441,11 @@ const ToolBar = props => {
 
     const handleClickUndo = () => {
         dispatch(ActionCreators.undo());
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
+        if (
+            toolType !== types.AR_CAM_TOOL &&
+            toolType !== types.MODEL_TOOL &&
+            toolType !== types.PDF_TOOL
+        ) {
             const PresentMarkups = contentMarkups.present.content_markups;
             const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
 
@@ -452,6 +471,8 @@ const ToolBar = props => {
             };
 
             sendDataDataChannel(JSON.stringify(markup_data));
+        } else if (toolType === types.PDF_TOOL) {
+            onUndo();
         } else {
             sendDataDataChannel(
                 JSON.stringify({
@@ -465,7 +486,11 @@ const ToolBar = props => {
 
     const handleClickRedo = () => {
         dispatch(ActionCreators.redo());
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
+        if (
+            toolType !== types.AR_CAM_TOOL &&
+            toolType !== types.MODEL_TOOL &&
+            toolType !== types.PDF_TOOL
+        ) {
             const PresentMarkups = contentMarkups.present.content_markups;
             const FutureMarkups = contentMarkups.future[0].content_markups;
 
@@ -491,6 +516,8 @@ const ToolBar = props => {
             };
 
             sendDataDataChannel(JSON.stringify(markup_data));
+        } else if (toolType === types.PDF_TOOL) {
+            onRedo();
         } else {
             sendDataDataChannel(
                 JSON.stringify({
@@ -504,7 +531,11 @@ const ToolBar = props => {
 
     const handleClickReset = () => {
         dispatch(resetContentMarkUps());
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
+        if (
+            toolType !== types.AR_CAM_TOOL &&
+            toolType !== types.MODEL_TOOL &&
+            toolType !== types.PDF_TOOL
+        ) {
             clearMarkups(content.id);
             let markup_data = {
                 content_id: content.id,
@@ -515,6 +546,8 @@ const ToolBar = props => {
             };
 
             sendDataDataChannel(JSON.stringify(markup_data));
+        } else if (toolType === types.PDF_TOOL) {
+            onReset();
         } else {
             sendDataDataChannel(
                 JSON.stringify({
@@ -1137,7 +1170,22 @@ const ToolBar = props => {
             </>
         );
     };
-    return <div className="ToolBarContainer">{renderDefaultTools()}</div>;
+    return (
+        <>
+            <div className="ToolBarContainer">{renderDefaultTools()}</div>
+            {openTool.tool === types.TEXT_TOOL && (
+                <div className="inputLayout">
+                    <div className="inputContainer">
+                        <input
+                            disabled={isDisable}
+                            value={toolBarOption.option.text}
+                            onChange={handleChangeText}
+                        ></input>
+                    </div>
+                </div>
+            )}
+        </>
+    );
 };
 
 export default ToolBar;
