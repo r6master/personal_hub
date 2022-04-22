@@ -408,10 +408,7 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         weight: result.size,
-                        color:
-                            openTool.tool !== types.HIGHLIGHT_TOOL
-                                ? openTool.color.colorCode
-                                : convertHexToRGBA(openTool.color.colorCode, 0.5),
+                        color: openTool.color.colorCode,
                     },
                 }),
             );
@@ -1088,13 +1085,13 @@ const ToolBar = props => {
                         <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
                     </div>
                 )}
-                {/* <div className="ToolBarButton">
+                <div className="ToolBarButton">
                     <CursorButton
                         onClick={onOpenDrawToolClick}
                         type={types.CURSOR_TOOL}
                         isActivate={openTool.tool === types.CURSOR_TOOL}
                     />
-                </div> */}
+                </div>
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}
