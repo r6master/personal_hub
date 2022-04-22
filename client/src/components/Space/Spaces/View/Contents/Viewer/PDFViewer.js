@@ -668,9 +668,6 @@ const PDFViewer = props => {
                 top: markup.data.top,
                 left: markup.data.left,
                 selectable: false,
-                scaleX: markup.data.scaleX,
-                scaleY: markup.data.scaleY,
-                angle: markup.data.angle,
             });
         }
 
@@ -772,14 +769,6 @@ const PDFViewer = props => {
                 PastMarkups[PastMarkups.length - 1].attribute.page,
             );
         }
-        let markup_data = {
-            content_id: content.id,
-            id: null,
-            mode: types.UNDO_TOOL,
-            attribute: null,
-            data: null,
-        };
-        sendDataDataChannel(JSON.stringify(markup_data));
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
     };
 
@@ -816,29 +805,14 @@ const PDFViewer = props => {
                 FutureMarkups[FutureMarkups.length - 1].attribute.page,
             );
         }
-        let markup_data = {
-            content_id: content.id,
-            id: null,
-            mode: types.REDO_TOOL,
-            attribute: null,
-            data: null,
-        };
-
-        sendDataDataChannel(JSON.stringify(markup_data));
+        
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
     };
 
     const handleReset = () => {
         clearMarkups(content.id);
         cleanObject(page.currentPage);
-        let markup_data = {
-            content_id: content.id,
-            id: null,
-            mode: types.CLEAN_TOOL,
-            attribute: null,
-            data: null,
-        };
-        sendDataDataChannel(JSON.stringify(markup_data));
+        
     };
     /** End undo, redo, clean */
 

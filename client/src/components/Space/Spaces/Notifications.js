@@ -9,7 +9,7 @@ function Notifications(props) {
     // 테스트용 임시 Notifications
     const [notifications, setNotifications] = useState([]);
 
-    const [showNotifications, setShowNotifications] = useState(true);
+    const [showNotifications, setShowNotifications] = useState(false);
 
     const handleChevronClick = () => {
         setShowNotifications(!showNotifications);

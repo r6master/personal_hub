@@ -473,6 +473,14 @@ const ToolBar = props => {
             sendDataDataChannel(JSON.stringify(markup_data));
         } else if (toolType === types.PDF_TOOL) {
             onUndo();
+            let markup_data = {
+                content_id: content.id,
+                id: null,
+                mode: types.UNDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
                 JSON.stringify({
@@ -518,6 +526,15 @@ const ToolBar = props => {
             sendDataDataChannel(JSON.stringify(markup_data));
         } else if (toolType === types.PDF_TOOL) {
             onRedo();
+            let markup_data = {
+                content_id: content.id,
+                id: null,
+                mode: types.REDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+    
+            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
                 JSON.stringify({
@@ -548,6 +565,14 @@ const ToolBar = props => {
             sendDataDataChannel(JSON.stringify(markup_data));
         } else if (toolType === types.PDF_TOOL) {
             onReset();
+            let markup_data = {
+                content_id: content.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            };
+            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
                 JSON.stringify({
