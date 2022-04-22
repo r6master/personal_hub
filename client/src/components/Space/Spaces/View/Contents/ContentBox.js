@@ -41,8 +41,8 @@ const ContentBox = props => {
             onDoubleClick={() => onDoubleClick(content.id)}
         >
             <div className="ContentBox">{renderContentIcon(content)}</div>
-            <div className="ContentTitle">{content.title}</div>
-            <div className="ContentCreator">{`${content.first_name} ${content.last_name}`}</div>
+            <div className="ContentTitle Body14">{content.title}</div>
+            <div className="ContentCreator MediumLabel">{`${content.first_name} ${content.last_name}`}</div>
         </div>
     );
 };

@@ -10,7 +10,6 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     updateSpaceContent,
-
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
 import { useParams, useHistory } from 'react-router-dom';
@@ -19,8 +18,7 @@ import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
 import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-import CloudIcon from '../../../Common/Icon/Cloud';
-import LogoutIcon from '../../../Common/Icon/Logout';
+
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import CopyButton from '../../../Common/Button/Copy';
@@ -41,10 +39,14 @@ import { useScreenshot } from 'use-react-screenshot';
 import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
+import EmptyCrown from '../../../Common/Icon/EmptyCrown';
+import ListIcon from '../../../Common/Icon/ListIcon';
+import LogoutIcon from '../../../Common/Icon/Logout';
+import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
-import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
+// import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
+// import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -123,7 +125,7 @@ const Space = props => {
     useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
-
+        console.log(space.contents);
         let contents = space.contents;
         setIsContents(false);
 
@@ -305,6 +307,7 @@ const Space = props => {
     };
 
     const handleArCAMClick = async () => {
+        console.log({ space: space.id });
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },
@@ -388,13 +391,16 @@ const Space = props => {
                             {isContentsOption ? (
                                 <LogoutIcon color={ColorTypes.CLOSE_GRAY} size={18} />
                             ) : (
-                                <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                                // <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
+                                <ListIcon color={ColorTypes.MAINBLUE} size={18} />
                             )}
-                            <label>{isContentsOption ? 'Close' : 'Contents'}</label>
+                            <label className="LargeLabel">
+                                {isContentsOption ? 'Close' : 'Contents'}
+                            </label>
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label>{space.title}</label>
+                                <label className="H6">{space.title}</label>
                                 <CopyToClipboard
                                     // text={`${window.location.href.split('=')[0]}=${
                                     //     spaces.space.address
@@ -408,7 +414,9 @@ const Space = props => {
                                     />
                                 </CopyToClipboard>
                             </div>
-                            <label>{space.users && space.users.length} Participants</label>
+                            <label className="MediumLabel">
+                                {space.users && space.users.length} Participants
+                            </label>
                         </div>
                         <div className="AvatarList">
                             {renderingAvatar()}
@@ -463,11 +471,12 @@ const Space = props => {
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
-                                        <img src="/icon/crown2.png" />
+                                        {/* <img src="/icon/crown2.png" /> */}
+                                        <CrownIcon className={'CrownIcon'} />
                                     </div>
                                     <div className="ButtonFrame">
                                         <button
-                                            className="ImportContentButton"
+                                            className="ImportContentButton MediumLabel"
                                             onClick={handleContentOpen}
                                         >
                                             <ContentDownloadIcon
@@ -477,7 +486,7 @@ const Space = props => {
                                             &nbsp; Contents
                                         </button>
                                         <button
-                                            className="ShareCameraButton"
+                                            className="ShareCameraButton MediumLabel"
                                             onClick={handleArCAMClick}
                                             disabled={false}
                                         >
@@ -488,25 +497,27 @@ const Space = props => {
                                 </div>
                             ) : (
                                 <button
-                                    className="GetMasterButtonContainer"
+                                    className="GetMasterButtonContainer H8"
                                     onClick={handleTakeControlClick}
                                 >
                                     <label>Get the Master Control</label>
                                     <div className="CrownFrame">
-                                        <ArrowRightIcon size={18} color={ColorTypes.WHITE} />
+                                        <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
                                     </div>
-                                    <img src="/icon/crown.png" />
+                                    {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
-                            {space.contents &&
-                                space.contents.map(element => (
-                                    <ContentSubScreen
-                                        content={element}
-                                        currentUser={currentUser.data.id}
-                                        onClick={handleArCAMCloseClick}
-                                        handleNotificationOpen={handleNotificationOpen}
-                                    />
-                                ))}
+                            <div className="SubScreenBox">
+                                {space.contents &&
+                                    space.contents.map(element => (
+                                        <ContentSubScreen
+                                            content={element}
+                                            currentUser={currentUser.data.id}
+                                            onClick={handleArCAMCloseClick}
+                                            handleNotificationOpen={handleNotificationOpen}
+                                        />
+                                    ))}
+                            </div>
                         </div>
                     )}
                     {content &&

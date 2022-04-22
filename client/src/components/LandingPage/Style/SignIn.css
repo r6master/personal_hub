@@ -6,6 +6,10 @@
   
 }
 
+.SignInForm label {
+    margin-bottom: .8rem;
+}
+
 .SignInForm button{
     font-family: Inter;
     font-size: 16px;
