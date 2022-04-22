@@ -1,5 +1,5 @@
 import React from 'react';
-import * as ColorTypes from '../Style/ColorType';
+// import * as ColorTypes from '../Style/ColorType';
 
 function PDFContent(props) {
     const { size } = props;

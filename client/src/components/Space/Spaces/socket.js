@@ -5,7 +5,7 @@ import {
     addSpaceChat,
     updateSpaceUser,
     updateSpaceContent,
-    removeSpaceContent
+    removeSpaceContent,
 } from '../../../actions';
 
 let socket = null;
@@ -50,6 +50,8 @@ export const subscribeSocket = (dispatch, closeSpace) => {
             case 'exit':
                 dispatch(removeSpaceUser(data.id));
                 break;
+            default:
+                break;
         }
         console.log(data);
     });
@@ -77,6 +79,8 @@ export const subscribeSocket = (dispatch, closeSpace) => {
             case 'close_content':
                 dispatch(removeSpaceContent(data.id));
                 break;
+            default:
+                break;
         }
     });
 
@@ -101,12 +105,12 @@ export const updateMarkup = (space_content_id, markup_data) => {
     socket.emit('markup_content', { type: 'update_markup', space_content_id, markup_data });
 };
 
-export const removeMarkup = (markup_id) => {
+export const removeMarkup = markup_id => {
     socket.emit('markup_content', { type: 'remove_markup', markup_id });
 };
 
-export const clearMarkups = (space_content_id) => {
-    socket.emit('markup_content', {type:'markup_clear', space_content_id });
+export const clearMarkups = space_content_id => {
+    socket.emit('markup_content', { type: 'markup_clear', space_content_id });
 };
 
 export const unsubscribeSocket = () => {

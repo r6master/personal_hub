@@ -1,7 +1,6 @@
 import * as React from 'react';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
-import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
@@ -12,6 +11,7 @@ import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+// import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad } = props;

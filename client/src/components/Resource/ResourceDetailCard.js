@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Form, Input, Select, Typography, notification, Upload, Icon } from 'antd';
+import { Button, Card, Form, Input, Select, Typography, notification } from 'antd';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import Loader from '../Loader';
@@ -162,7 +162,7 @@ class ResourceDetailCard extends Component {
                     this.props.updateResource();
                     notification.success({ message: 'Resource successfully updated' });
                     this.props.resetUpdateResource();
-                    this.props.fetchResourceData(id,privacy_level);
+                    this.props.fetchResourceData(id, privacy_level);
                 } else {
                     notification.error({ message: 'Resource could not be modified' });
                 }
@@ -272,12 +272,12 @@ class ResourceDetailCard extends Component {
             }
         };
 
-        const uploadButton = (
-            <div>
-                <Icon type="plus" />
-                <div className="ant-upload-text">Upload</div>
-            </div>
-        );
+        // const uploadButton = (
+        //     <div>
+        //         <Icon type="plus" />
+        //         <div className="ant-upload-text">Upload</div>
+        //     </div>
+        // );
 
         return (
             <div>
@@ -296,6 +296,7 @@ class ResourceDetailCard extends Component {
                         {this.state.isModifying ? (
                             <Stack style={StackImage}>
                                 <img
+                                    alt="resource-thumbnail"
                                     src={this.state.thumbnail_url}
                                     className={styles.ThumbnailImage}
                                 />

@@ -1,7 +1,7 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { BrowserRouter, Route, Switch, Redirect, useParams } from 'react-router-dom';
+import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Button, Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';

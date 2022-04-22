@@ -2,7 +2,7 @@ import React from 'react';
 import * as ColorTypes from '../Style/ColorType';
 
 function UsersMore(props) {
-    const { color, size, fill } = props;
+    const { color, size } = props;
 
     //default data
     let iconColor = ColorTypes.BLACK;

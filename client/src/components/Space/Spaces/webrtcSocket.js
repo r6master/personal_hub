@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { updateSpaceUser, setContentMarkUp } from '../../../actions';
-import * as types from './type';
+// import * as types from './type';
 
 let connect = null;
 let peerConnections = {};
@@ -135,27 +135,27 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            let remoteStream = remoteSteams.find(element=>element.user_id);
+            let remoteStream = remoteSteams.find(element => element.user_id);
 
             if (!remoteStream) {
                 remoteStream = {
                     user_id: targetID,
                     audio: null,
-                    video: null
+                    video: null,
                 };
             }
 
-            if(event.track.kind === 'audio'){
+            if (event.track.kind === 'audio') {
                 remoteStream = {
                     ...remoteStream,
-                    audio:event.streams[0]
+                    audio: event.streams[0],
                 };
             }
 
-            if(event.track.kind === 'video'){
+            if (event.track.kind === 'video') {
                 remoteStream = {
                     ...remoteStream,
-                    video:event.streams[0]
+                    video: event.streams[0],
                 };
             }
 
@@ -259,7 +259,6 @@ function createOffer(spaceID, target, other, peerConnections) {
                 connect.emit('offer', {
                     type: 'offer',
                     sdp: sessionDescription.sdp,
-                    type: sessionDescription.type,
                     spaceID: spaceID,
                     target,
                     other,
@@ -284,7 +283,6 @@ function createAnswer(spaceID, other, target, peerConnections) {
                 connect.emit('answer', {
                     type: 'answer',
                     sdp: sessionDescription.sdp,
-                    type: sessionDescription.type,
                     spaceID: spaceID,
                     other,
                     target,

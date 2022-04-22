@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
 import * as ColorTypes from '../../Common/Style/ColorType';
-import { Avatar, AvatarGroup, Stack } from '@mui/material';
+import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 
@@ -104,7 +104,7 @@ const LobbyCard = props => {
 
     return (
         <button className="SpaceCardContainer" onClick={handleClick}>
-            {space !== null && <img src={space.thumbnail_url}></img>}
+            {space !== null && <img alt="space-thumbnail" src={space.thumbnail_url}></img>}
             <div className="LockIcon">
                 {!space.is_public && (
                     <LockRoundIcon

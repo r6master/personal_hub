@@ -8,7 +8,6 @@ import UndoButton from '../../../../Common/Button/Undo';
 import RedoButton from '../../../../Common/Button/Redo';
 import AllRemoveButton from '../../../../Common/Button/AllRemove';
 import PenButton from '../../../../Common/Button/Pen';
-import CursorButton from '../../../../Common/Button/Cursor';
 import HighlightButton from '../../../../Common/Button/Highlight';
 import EraserButton from '../../../../Common/Button/Eraser';
 import TextButton from '../../../../Common/Button/Text';
@@ -32,6 +31,7 @@ import MarkUpThumbUpIcon from '../../../../Common/Icon/MarkUpThumbUp';
 import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
+// import CursorButton from '../../../../Common/Button/Cursor';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     setSpaceToolBarOption,
@@ -62,7 +62,7 @@ const ToolBar = props => {
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    // const toolBarOption = useSelector(state => state.spaces.toolBarOption);
 
     React.useEffect(() => {
         setTool({
@@ -603,7 +603,13 @@ const ToolBar = props => {
     const renderIcon = prop => {
         switch (prop) {
             case types.MARK_UP_ARROW_DOWN:
-                return <img style={{ width: 12, height: 12 }} src="/icon/MarkUpArrowDown.png" />;
+                return (
+                    <img
+                        alt="arrow-down"
+                        style={{ width: 12, height: 12 }}
+                        src="/icon/MarkUpArrowDown.png"
+                    />
+                );
 
             case types.MARK_UP_CAUTION:
                 return <MarkUpCautionIcon size={12} />;
@@ -619,6 +625,8 @@ const ToolBar = props => {
 
             case types.MARK_UP_X:
                 return <MarkUpXIcon size={12} />;
+            default:
+                break;
         }
     };
 

@@ -1,13 +1,14 @@
-import * as React from 'react';
 import Speaker from '../Icon/Speaker2';
 import SpeakerDisabled from '../Icon/SpeakerDisabled';
-import ChevronDownButton from './ChevronDown';
+import * as React from 'react';
 import { IconButton } from '@mui/material';
 import { soundButtonStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
+// import ChevronDownButton from './ChevronDown';
 
 const Sound = props => {
-    const { BGColor, iconColor, isOption, onClick } = props;
+    const { BGColor, iconColor, onClick } = props;
+    // const { BGColor, iconColor, isOption, onClick } = props;
     const [isSpeaker, setIsSpeaker] = React.useState(true);
 
     const handleClick = event => {

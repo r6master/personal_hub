@@ -3,7 +3,7 @@ import '../../../Style/Spaces.css';
 import CamIcon from '../../../../Common/Icon/Cam';
 import TrashIcon from '../../../../Common/Button/Trash';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
@@ -16,7 +16,7 @@ import JPG from '../../../../Common/Icon/JPGContent';
 import ZIP from '../../../../Common/Icon/ZIPContent';
 
 const ContentSubScreen = props => {
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
     const { content, onClick, currentUser, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
 

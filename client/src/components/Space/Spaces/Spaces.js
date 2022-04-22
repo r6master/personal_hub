@@ -36,7 +36,6 @@ const Spaces = props => {
         keyword: null,
         creator_name: null,
         is_public: null,
-        is_invited: null,
         duration: null,
         sort_key: 'time_create',
         sort_order: 'DESC',
@@ -66,7 +65,8 @@ const Spaces = props => {
         return is_success;
     };
 
-    const { loading, error } = useFetch(query, page, fetchList);
+    useFetch(query, page, fetchList);
+    // const { loading, error } = useFetch(query, page, fetchList);
 
     const handleObserver = useCallback((entries, observer) => {
         const target = entries[0];
@@ -164,7 +164,6 @@ const Spaces = props => {
             keyword: null,
             creator_name: null,
             is_public: null,
-            is_invited: null,
             duration: null,
             sort_key: null,
             sort_order: null,
@@ -183,7 +182,6 @@ const Spaces = props => {
             keyword: null,
             creator_name: null,
             is_public: null,
-            is_invited: null,
             duration: null,
             sort_key: null,
             sort_order: null,
@@ -236,6 +234,8 @@ const Spaces = props => {
                     return '3D Model';
                 case 'video':
                     return 'Video';
+                default:
+                    break;
             }
         } else if (option === 'duration')
             switch (value) {
@@ -247,6 +247,8 @@ const Spaces = props => {
                     return '3 Hours';
                 case '360':
                     return '6 Hours';
+                default:
+                    break;
             }
         else if (option === 'creator_name') {
             return `@${value}`;
@@ -328,7 +330,7 @@ const Spaces = props => {
                 )}
                 <CreateModal
                     isOpen={isCreateSpace}
-                    user={current_user.data}
+                    // user={current_user.data}
                     onCreate={handleCreateSpaceClick}
                     onClose={handleCloseCreateSpaceClick}
                 />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import '../Style/Lobby.css';
 import ZinnoVerseIcon from '../../Common/Icon/ZinnoVerse';
 import SettingButton from '../../Common/Button/Setting';

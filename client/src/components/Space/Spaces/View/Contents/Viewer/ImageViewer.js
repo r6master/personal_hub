@@ -1,11 +1,11 @@
 import * as React from 'react';
 import '../../../../Style/Spaces.css';
-import { Stage, Layer, Line, Text, Image, Transformer, Rect } from 'react-konva';
+import { Stage, Layer, Line, Text, Image, Transformer } from 'react-konva';
 import useImage from 'use-image';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar';
 import { useDispatch, useSelector } from 'react-redux';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
+import { addMarkup, updateMarkup, removeMarkup } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import {
     addContentMarkUps,
@@ -16,9 +16,7 @@ import {
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { uuid } from 'uuidv4';
-import Konva from 'konva';
-import { convertHexToRGBA } from '../../../../../../utils/convertColor';
-import { stringify } from 'uuid';
+// import { stringify } from 'uuid';
 
 function ResizableText({
     id,
@@ -88,8 +86,6 @@ function ResizableText({
 const ImageViewer = props => {
     const { content, isControl } = props;
     const dispatch = useDispatch();
-    const shapeRef = React.useRef();
-    const trRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
@@ -106,7 +102,8 @@ const ImageViewer = props => {
     const [zoom, setZoom] = React.useState(100);
     const [width, setWidth] = React.useState(0);
     const [height, setHeight] = React.useState(0);
-
+    // const shapeRef = React.useRef();
+    // const trRef = React.useRef();
     React.useEffect(() => {
         window.addEventListener('resize', handleResize);
         return () => {

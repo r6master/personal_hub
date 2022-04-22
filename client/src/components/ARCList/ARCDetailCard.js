@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
-import { Button, Card, Form, Typography, Select, Input, notification, Upload, Icon } from 'antd';
+import { Button, Card, Form, Typography, Select, Input, notification } from 'antd';
 import Loader from '../Loader';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
@@ -18,8 +18,8 @@ import styles from './ARCList.module.css';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
-import { IconButton,Stack } from '@mui/material';
-import { InputDisplayNone, StackImage, DeleteButton} from './ARCStyle';
+import { IconButton, Stack } from '@mui/material';
+import { InputDisplayNone, StackImage, DeleteButton } from './ARCStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 
 const { Text } = Typography;
@@ -325,7 +325,7 @@ class ARCDetailCard extends Component {
         this.setState({
             [prop]: URL.createObjectURL(event.target.files[0]),
             thumbnail: await getBase64Async(event.target.files[0]),
-            isGuideGroupChanged:true
+            isGuideGroupChanged: true,
         });
     };
 
@@ -333,7 +333,7 @@ class ARCDetailCard extends Component {
         this.setState({
             [prop]: null,
             thumbnail: null,
-            isGuideGroupChanged:true
+            isGuideGroupChanged: true,
         });
     };
 
@@ -363,18 +363,18 @@ class ARCDetailCard extends Component {
 
     renderGuideDetail(data) {
         const { getFieldDecorator } = this.props.form;
-        const uploadButton = (
-            <div>
-                <Icon type="plus" />
-                <div className="ant-upload-text">Upload</div>
-            </div>
-        );
+        // const uploadButton = (
+        //     <div>
+        //         <Icon type="plus" />
+        //         <div className="ant-upload-text">Upload</div>
+        //     </div>
+        // );
         return (
             <Form onSubmit={this.handleSubmit}>
                 <div className={styles.UploadBox}>
                     {this.state.isModifying ? (
                         <Stack style={StackImage}>
-                            <img src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                            <img alt='item-thumbnail' src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
                             <span>
                                 <label htmlFor="icon-button-file">
                                     <Input
