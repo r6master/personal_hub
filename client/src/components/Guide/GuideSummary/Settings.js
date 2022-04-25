@@ -31,22 +31,35 @@ class Settings extends Component {
     }
 
     componentDidMount() {
-        const getDefaultPrivacyLevel = () => {
-            if (this.props.guide_mode === 'VIEW') {
-                return this.props.guide_privacy_level;
-            } else {
-                if (this.props.current_user.data.company_id) {
-                    return this.props.privacy_level.company;
-                } else {
-                    return this.props.privacy_level.public;
-                }
-            }
-        };
-        this.props.setDefaultGuidePrivacyLevel(getDefaultPrivacyLevel());
+        console.log(this.props.privacy_level.public);
+
+        if (this.props.privacy_level.public !== '') {
+            this.props.setDefaultGuidePrivacyLevel(this.getDefaultPrivacyLevel());
+        }
+    }
+
+    componentDidUpdate(prevProps) {
+        if (this.props.privacy_level.public !== prevProps.privacy_level.public) {
+            this.props.setDefaultGuidePrivacyLevel(this.getDefaultPrivacyLevel());
+        }
     }
 
     componentWillUnmount() {
         this.props.resetGuideGroup();
+    }
+
+    getDefaultPrivacyLevel() {
+        if (this.props.guide_mode === 'VIEW') {
+            return this.props.guide_privacy_level;
+        } else {
+            if (this.props.current_user.data.company_id) {
+                console.log('company', this.props.privacy_level.company);
+                return this.props.privacy_level.company;
+            } else {
+                console.log('public', this.props.privacy_level.public);
+                return this.props.privacy_level.public;
+            }
+        }
     }
 
     onGuideGroupModalOpen() {
