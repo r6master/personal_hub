@@ -31,8 +31,6 @@ class Settings extends Component {
     }
 
     componentDidMount() {
-        console.log(this.props.privacy_level.public);
-
         if (this.props.privacy_level.public !== '') {
             this.props.setDefaultGuidePrivacyLevel(this.getDefaultPrivacyLevel());
         }
@@ -53,10 +51,8 @@ class Settings extends Component {
             return this.props.guide_privacy_level;
         } else {
             if (this.props.current_user.data.company_id) {
-                console.log('company', this.props.privacy_level.company);
                 return this.props.privacy_level.company;
             } else {
-                console.log('public', this.props.privacy_level.public);
                 return this.props.privacy_level.public;
             }
         }
