@@ -533,7 +533,7 @@ const ToolBar = props => {
                 attribute: null,
                 data: null,
             };
-    
+
             sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
@@ -819,8 +819,8 @@ const ToolBar = props => {
                 </div>
 
                 {openTool.isColorTool &&
-                    (openTool.tool === types.PEN_TOOL ||
-                        openTool.tool === types.HIGHLIGHT_TOOL) && (
+                    openTool.tool === types.PEN_TOOL &&
+                    (toolType !== types.PDF_TOOL && toolType !== types.IMAGE_TOOL) && (
                         <>
                             <div
                                 className="PenSizeFrame"

@@ -64,6 +64,7 @@ const PDFViewer = props => {
         if (isControl) {
             fabricObjects[page.currentPage].isDrawingMode = true;
             fabricObjects[page.currentPage].defaultCursor = 'crosshair';
+            fabricObjects[page.currentPage].freeDrawingBrush = new fabric.BaseBrush();
             let brush = fabricObjects[page.currentPage].freeDrawingBrush;
             brush.color = 'red';
             brush.width = 5;
@@ -117,15 +118,7 @@ const PDFViewer = props => {
         }
 
         if (contentMarkup.content_markup.mode === types.CURSOR_TOOL) {
-            moveObject(
-                contentMarkup.content_markup.id,
-                contentMarkup.content_markup.data.top,
-                contentMarkup.content_markup.data.left,
-                contentMarkup.content_markup.data.scaleX,
-                contentMarkup.content_markup.data.scaleY,
-                contentMarkup.content_markup.data.angle,
-                contentMarkup.content_markup.attribute.page,
-            );
+            addObject(contentMarkup.content_markup);
             dispatch(updateContentMarkUps(contentMarkup.content_markup));
         }
 
@@ -156,6 +149,7 @@ const PDFViewer = props => {
             if (toolBarOption.mode === types.WAND_TOOL) {
                 fabricObjects[page.currentPage].isDrawingMode = true;
                 fabricObjects[page.currentPage].defaultCursor = 'crosshair';
+                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[page.currentPage]);
                 let brush = fabricObjects[page.currentPage].freeDrawingBrush;
                 brush.color = 'red';
                 brush.width = 5;
@@ -202,6 +196,7 @@ const PDFViewer = props => {
     
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObjects[page.currentPage].isDrawingMode = true;
+                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[page.currentPage]);
                 var brush = fabricObjects[page.currentPage].freeDrawingBrush;
                 brush.color = toolBarOption.option.color;
                 brush.width = toolBarOption.option.weight * 4 + 5;
@@ -224,8 +219,8 @@ const PDFViewer = props => {
                         defaultCursor : 'move',
                         selectable : true
                     });
-                    o.on('mouseup', handleObjectTransform);
                 });
+                fabricObjects[page.currentPage].on('object:modified', handleObjectTransform);
             }
     
             if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -301,8 +296,9 @@ const PDFViewer = props => {
                     renderTask.promise.then(function () {
                         console.log(`render page : ${i}`);
                         initFabric(pdfjsLib, i, canvas);
+                        setIsLoading(false);
+                        dispatch(ActionCreators.clearHistory());
                     });
-                    setIsLoading(false)
                 });
             }
         });
@@ -320,6 +316,7 @@ const PDFViewer = props => {
             originX: 'center',
             originY: 'center',
         });
+        canvas.selection = false;
         canvas.renderAll();
         result[index] = canvas;
 
@@ -337,8 +334,6 @@ const PDFViewer = props => {
             addObject(markup_data);
             dispatch(addContentMarkUps(markup_data));
         });
-
-        if (index === page.totalPage) dispatch(ActionCreators.clearHistory());
         setFabricObjects({ ...result });
     };
     /**End pdf render logic */
@@ -619,68 +614,82 @@ const PDFViewer = props => {
     /** remote object control */
     const addObject = markup => {
         let object = null;
-        if (markup.mode === types.WAND_TOOL) {
-            object = new fabric.Path(pathToCoordinate(markup.data.points), {
-                id: markup.id,
-                type: markup.mode,
-                strokeWidth: 5,
-                stroke: 'red',
-                strokeLineCap: 'round',
-                strokeLineJoin: 'round',
-                top: markup.data.top,
-                left: markup.data.left,
-                fill: null,
-                selectable: false,
-            });
-            object.animate('opacity', '0', {
-                duration: 1000,
-                onChange: fabricObjects[page.currentPage].renderAll.bind(
-                    fabricObjects[page.currentPage],
-                ),
-                onComplete: function () {
-                    fabricObjects[page.currentPage].remove(object);
-                },
-            });
-        }
+        fabricObjects[markup.attribute.page].getObjects().forEach(function (o) {
+            if (o.id === markup.id) {
+                object = o;
+                object.set({
+                    top: markup.data.top,
+                    left: markup.data.left
+                })
+            }
+        });
 
-        if (markup.mode === types.PEN_TOOL) {
-            object = new fabric.Path(pathToCoordinate(markup.data.points), {
-                id: markup.id,
-                type: markup.mode,
-                strokeWidth: markup.attribute.weight,
-                stroke: markup.attribute.color,
-                strokeLineCap: 'round',
-                strokeLineJoin: 'round',
-                top: markup.data.top,
-                left: markup.data.left,
-                fill: null,
-                selectable: false,
-            });
+        if(object === null){
+            if (markup.mode === types.WAND_TOOL) {
+                object = new fabric.Path(pathToCoordinate(markup.data.points), {
+                    id: markup.id,
+                    type: markup.mode,
+                    strokeWidth: 5,
+                    stroke: 'red',
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    top: markup.data.top,
+                    left: markup.data.left,
+                    fill: null,
+                    selectable: false,
+                });
+                object.animate('opacity', '0', {
+                    duration: 1000,
+                    onChange: fabricObjects[page.currentPage].renderAll.bind(
+                        fabricObjects[page.currentPage],
+                    ),
+                    onComplete: function () {
+                        fabricObjects[page.currentPage].remove(object);
+                    },
+                });
+            }
+    
+            if (markup.mode === types.PEN_TOOL) {
+                object = new fabric.Path(pathToCoordinate(markup.data.points), {
+                    id: markup.id,
+                    type: markup.mode,
+                    strokeWidth: markup.attribute.weight,
+                    stroke: markup.attribute.color,
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    top: markup.data.top,
+                    left: markup.data.left,
+                    fill: null,
+                    selectable: false,
+                });
+            }
+    
+            if (markup.mode === types.HIGHLIGHT_TOOL) {
+                object = new fabric.Rect({
+                    id: markup.id,
+                    type: markup.mode,
+                    width: markup.data.width,
+                    height: markup.data.height,
+                    fill: markup.attribute.color,
+                    top: markup.data.top,
+                    left: markup.data.left,
+                    selectable: false,
+                });
+            }
+    
+            if (markup.mode === types.TEXT_TOOL) {
+                object = new fabric.Text(markup.data.text, {
+                    id: markup.id,
+                    type: markup.mode,
+                    fill: markup.attribute.color,
+                    top: markup.data.top,
+                    left: markup.data.left,
+                    selectable: false,
+                });
+            }
+            fabricObjects[markup.attribute.page].add(object);
         }
-
-        if (markup.mode === types.HIGHLIGHT_TOOL) {
-            object = new fabric.Rect({
-                id: markup.id,
-                type: markup.mode,
-                width: markup.data.width,
-                height: markup.data.height,
-                fill: markup.attribute.color,
-                top: markup.data.top,
-                left: markup.data.left,
-                selectable: false,
-            });
-        }
-
-        if (markup.mode === types.TEXT_TOOL) {
-            object = new fabric.Text(markup.data.text, {
-                id: markup.id,
-                type: markup.mode,
-                fill: markup.attribute.color,
-                top: markup.data.top,
-                left: markup.data.left,
-                selectable: false,
-            });
-        }
+        
 
         if (markup.data.scaleX) {
             object.set({
@@ -700,28 +709,10 @@ const PDFViewer = props => {
             });
         }
 
-        fabricObjects[markup.attribute.page].add(object);
         fabricObjects[markup.attribute.page].renderAll();
     };
 
-    const moveObject = (id, top, left, scaleX, scaleY, angle, page) => {
-        if (fabricObjects[page].getObjects() === undefined) return;
-        fabricObjects[page].getObjects().forEach(function (o) {
-            if (o.id === id) {
-                o.set({
-                    top: top,
-                    left: left,
-                    scaleX: scaleX,
-                    scaleY: scaleY,
-                    angle: angle,
-                });
-                fabricObjects[page].renderAll();
-            }
-        });
-    };
-
     const removeObject = (id, page) => {
-        console.log(SelectObject(fabricObjects[page], id));
         fabricObjects[page].getObjects().forEach(function (o) {
             if (o.id === id) {
                 fabricObjects[page].remove(o);
@@ -760,14 +751,7 @@ const PDFViewer = props => {
             addObject(PastMarkups[PastMarkups.length - 1]);
         } else if (PresentMarkups.length === PastMarkups.length) {
             updateMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            moveObject(
-                PastMarkups[PastMarkups.length - 1].id,
-                PastMarkups[PastMarkups.length - 1].data.top,
-                PastMarkups[PastMarkups.length - 1].data.left,
-                PastMarkups[PastMarkups.length - 1].data.scaleX,
-                PastMarkups[PastMarkups.length - 1].data.scaleY,
-                PastMarkups[PastMarkups.length - 1].attribute.page,
-            );
+            addObject(PastMarkups[PastMarkups.length - 1]);
         }
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
     };
@@ -796,14 +780,7 @@ const PDFViewer = props => {
             addObject(FutureMarkups[FutureMarkups.length - 1]);
         } else if (PresentMarkups.length === FutureMarkups.length) {
             updateMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            moveObject(
-                FutureMarkups[FutureMarkups.length - 1].id,
-                FutureMarkups[FutureMarkups.length - 1].data.top,
-                FutureMarkups[FutureMarkups.length - 1].data.left,
-                FutureMarkups[FutureMarkups.length - 1].data.scaleX,
-                FutureMarkups[FutureMarkups.length - 1].data.scaleY,
-                FutureMarkups[FutureMarkups.length - 1].attribute.page,
-            );
+            addObject(FutureMarkups[FutureMarkups.length - 1]);
         }
         
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
@@ -818,15 +795,6 @@ const PDFViewer = props => {
 
     const handleZoom = zoom => {
         setZoom(zoom);
-    };
-
-    const SelectObject = (canvas, ObjectName) => {
-        canvas.getObjects().forEach(function (o) {
-            if (o.id === ObjectName) {
-                console.log(o);
-                return o;
-            }
-        });
     };
 
     return (
