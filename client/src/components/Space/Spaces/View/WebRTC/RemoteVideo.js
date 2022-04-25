@@ -34,6 +34,12 @@ const RemoteVideo = props => {
                 videoStream.current.srcObject = user.remoteStream.audio;
             }
         }
+        
+        videoStream.current.srcObject.getTracks().forEach(track => {
+            if (track.kind == 'audio') {
+                track.enabled = webRTCOption.isSound;
+            }
+        });
     }, [user]);
 
     useEffect(() => {
@@ -51,8 +57,6 @@ const RemoteVideo = props => {
                 updateVideoTrack();
             }
         }
-
-        
     }, [contents]);
 
     const updateVideoTrack = () => {
