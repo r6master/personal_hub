@@ -162,7 +162,7 @@ class ResourceDetailCard extends Component {
                     this.props.updateResource();
                     notification.success({ message: 'Resource successfully updated' });
                     this.props.resetUpdateResource();
-                    this.props.fetchResourceData(id,privacy_level);
+                    this.props.fetchResourceData(id, privacy_level);
                 } else {
                     notification.error({ message: 'Resource could not be modified' });
                 }
@@ -181,7 +181,8 @@ class ResourceDetailCard extends Component {
     }
 
     handleSelectChange(value) {
-        this.handleModalView();
+        if (value === this.props.privacy_level.group) this.handleModalView();
+
         this.setState({ selectedPrivacyLevel: value });
     }
 
