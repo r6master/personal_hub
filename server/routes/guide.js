@@ -62,26 +62,6 @@ module.exports = (app) => {
             limit
         } = req.query;
 
-        if (!type) {
-            logger.info(
-                '`Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`'
-            );
-            return res.status(200).send({
-                is_success: false,
-                message: `Guide type must be one of the following: "NULL", "CHECKLIST", "PROCEDURE", "AR"`,
-            });
-        }
-
-        if (!privacy_level) {
-            logger.info(
-                `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`
-            );
-            return res.status(200).send({
-                is_success: false,
-                message: `Privacy level must be one of the following: "NULL", "COMPANY", "PUBLIC", "PRIVATE", "GROUP"`,
-            });
-        }
-
         try {
             let total_count;
             let guide_list;
@@ -309,7 +289,19 @@ module.exports = (app) => {
 
     app.post("/api/guide", AUTHENTICATE, async (req, res) => {
         try {
-            const new_guide = await query.create_guide(req.body);
+            //get type id
+            const type_result = await query.get_content_type_id(req.body.type);
+
+            if (type_result.rowCount == 0) {
+                const message = 'Guide type error';
+                logger.error(message);
+                return res.status(200).send({
+                    is_success: false,
+                    message
+                });
+            }
+
+            const new_guide = await query.create_guide({...req.body, type:type_result.rows[0].id});
             const guide_history = await query.create_guide_history({
                 title: new_guide.rows[0].title,
                 guide_id: new_guide.rows[0].id,

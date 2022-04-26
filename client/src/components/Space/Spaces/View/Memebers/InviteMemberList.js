@@ -23,24 +23,28 @@ const InviteMemberList = props => {
     }, [isOpen]);
 
     const fetchUserList = async (companyID, email) => {
-        if (/\S+@\S+\.\S+/.test(email)) {
-            const request = await axios.get(
-                `/api/assign_user_domain_user?email=` + email,
-                authorizeRequest(),
-            );
-            const { is_success, users } = request.data;
-            if (is_success) {
-                setUserList(users);
+        try {
+            if (/\S+@\S+\.\S+/.test(email)) {
+                const request = await axios.get(
+                    `/api/assign_user_domain_user?email=` + email,
+                    authorizeRequest(),
+                );
+                const { is_success, users } = request.data;
+                if (is_success) {
+                    setUserList(users);
+                }
+            } else {
+                const request = await axios.get(
+                    `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
+                    authorizeRequest(),
+                );
+                const { is_success, users } = request.data;
+                if (is_success) {
+                    setUserList(users);
+                }
             }
-        } else {
-            const request = await axios.get(
-                `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
-                authorizeRequest(),
-            );
-            const { is_success, users } = request.data;
-            if (is_success) {
-                setUserList(users);
-            }
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
         }
     };
 
@@ -53,29 +57,32 @@ const InviteMemberList = props => {
     };
 
     const handleClick = async () => {
-        setIsSaving(true);
-        if (inviteUser.length > 0) {
-            const request = await axios.put(
-                '/api/space_invite_user',
-                {
-                    users: inviteUser,
-                    space_id: space_id,
-                    address: address,
-                    password: null,
-                },
-                authorizeRequest(),
-            );
-            const { is_success } = request.data;
-            if (is_success) {
-                onOpenNotification('Space invite user', 'success')
+        try {
+            setIsSaving(true);
+            if (inviteUser.length > 0) {
+                const request = await axios.put(
+                    '/api/space_invite_user',
+                    {
+                        users: inviteUser,
+                        space_id: space_id,
+                        address: address,
+                        password: null,
+                    },
+                    authorizeRequest(),
+                );
+                const { is_success } = request.data;
+                if (is_success) {
+                    onOpenNotification('Space invite user', 'success');
+                }
+                onClose();
+            } else {
+                fetchUserList(companyID, searchText);
+                setSearchText('');
             }
-            onClose();
+            setIsSaving(false);
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
         }
-        else{
-            fetchUserList(companyID, searchText);
-            setSearchText('');
-        }
-        setIsSaving(false);
     };
 
     const handleTextKeyPress = e => {
