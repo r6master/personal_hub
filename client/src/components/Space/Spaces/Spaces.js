@@ -232,7 +232,7 @@ const Spaces = props => {
                     return 'PDF';
                 case 'image':
                     return 'Image';
-                case '3da':
+                case 'model':
                     return '3D Model';
                 case 'video':
                     return 'Video';
