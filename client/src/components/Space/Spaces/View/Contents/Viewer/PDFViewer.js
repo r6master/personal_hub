@@ -82,6 +82,16 @@ const PDFViewer = props => {
         fabricObjects[page.currentPage].off('object:added');
         fabricObjects[page.currentPage].off('object:removed');
 
+        if (contentMarkup.content_markup.mode === types.PAGE_TOOL) {
+            let value = contentMarkup.content_markup.attribute.page;
+            document.getElementById('page' + page.currentPage).style.display = 'none';
+            document.getElementById('page' + value).style.display = 'flex';
+            setPage({
+                ...page,
+                currentPage: value,
+            });
+        }
+
         if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
             addObject(contentMarkup.content_markup);
         }
@@ -359,8 +369,8 @@ const PDFViewer = props => {
             },
             data: {
                 points: coordinateToPath(e.target.path),
-                top: e.target.top,
-                left: e.target.left,
+                y: e.target.top,
+                x: e.target.left,
             },
         };
 
@@ -409,11 +419,19 @@ const PDFViewer = props => {
     const handleControlPage = value => {
         document.getElementById('page' + page.currentPage).style.display = 'none';
         document.getElementById('page' + value).style.display = 'flex';
-
         setPage({
             ...page,
             currentPage: value,
         });
+
+        let markup_data = {
+            content_id: content.id,
+            id: null,
+            mode: types.PAGE_TOOL,
+            attribute: { page: value },
+            data: null,
+        };
+        sendDataDataChannel(JSON.stringify(markup_data));
     };
 
     /**local object add function */
@@ -425,8 +443,8 @@ const PDFViewer = props => {
                 ...markup_data,
                 data: {
                     ...markup_data.data,
-                    top: e.target.top,
-                    left: e.target.left,
+                    x: e.target.left,
+                    y: e.target.top,
                     scaleX: e.target.scaleX,
                     scaleY: e.target.scaleY,
                     angle: e.target.angle,
@@ -452,8 +470,8 @@ const PDFViewer = props => {
                 },
                 data: {
                     points: coordinateToPath(e.target.path),
-                    top: e.target.top,
-                    left: e.target.left,
+                    x: e.target.left,
+                    y: e.target.top,
                 },
             };
         }
@@ -467,8 +485,8 @@ const PDFViewer = props => {
                     color: e.target.fill,
                 },
                 data: {
-                    top: e.target.top,
-                    left: e.target.left,
+                    x: e.target.left,
+                    y: e.target.top,
                     width: e.target.width,
                     height: e.target.height,
                 },
@@ -484,8 +502,8 @@ const PDFViewer = props => {
                     color: e.target.fill,
                 },
                 data: {
-                    top: e.target.top,
-                    left: e.target.left,
+                    x: e.target.left,
+                    y: e.target.top,
                     text: e.target.text,
                 },
             };
@@ -644,8 +662,8 @@ const PDFViewer = props => {
                     stroke: 'red',
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
-                    top: markup.data.top,
-                    left: markup.data.left,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     fill: null,
                     selectable: false,
                 });
@@ -668,8 +686,8 @@ const PDFViewer = props => {
                     stroke: markup.attribute.color,
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
-                    top: markup.data.top,
-                    left: markup.data.left,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     fill: null,
                     selectable: false,
                 });
@@ -682,8 +700,8 @@ const PDFViewer = props => {
                     width: markup.data.width,
                     height: markup.data.height,
                     fill: markup.attribute.color,
-                    top: markup.data.top,
-                    left: markup.data.left,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     selectable: false,
                 });
             }
@@ -693,16 +711,16 @@ const PDFViewer = props => {
                     id: markup.id,
                     type: markup.mode,
                     fill: markup.attribute.color,
-                    top: markup.data.top,
-                    left: markup.data.left,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     selectable: false,
                 });
             }
             fabricObjects[markup.attribute.page].add(object);
         }
 
-        object.set('left', markup.data.left);
-        object.set('top', markup.data.top);
+        object.set('left', markup.data.x);
+        object.set('top', markup.data.y);
         object.setCoords();
 
         object.set({
