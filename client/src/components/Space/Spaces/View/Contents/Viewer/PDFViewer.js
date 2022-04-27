@@ -406,7 +406,7 @@ const PDFViewer = props => {
                 content_id: content.id,
                 id: e.target.id,
                 mode: toolBarOption.mode,
-                attribute: null,
+                attribute: {page: page.currentPage},
                 data: null,
             };
             dispatch(removeContentMarkUps(e.target.id));
