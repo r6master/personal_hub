@@ -69,6 +69,7 @@ const PDFViewer = props => {
             let brush = fabricObjects[page.currentPage].freeDrawingBrush;
             brush.color = 'red';
             brush.width = 5;
+            fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
         } else {
             fabricObjects[page.currentPage].defaultCursor = 'default';
             fabricObjects[page.currentPage].selection = false;
@@ -137,7 +138,6 @@ const PDFViewer = props => {
             fabricObjects[page.currentPage].off('erasing:end');
             fabricObjects[page.currentPage].off('object:added');
             fabricObjects[page.currentPage].off('object:removed');
-            fabricObjects[page.currentPage].off('mouse:out');
             fabricObjects[page.currentPage].discardActiveObject();
             fabricObjects[page.currentPage].requestRenderAll();
             fabricObjects[page.currentPage].isDrawingMode = false;
@@ -170,24 +170,7 @@ const PDFViewer = props => {
                 fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
             } else {
                 fabricObjects[page.currentPage].on('object:added', handleAddedObject);
-
-                fabricObjects[page.currentPage].on('object:removed', function (e) {
-                    let markup_data = null;
-                    if (toolBarOption.mode === types.ERASER_TOOL) {
-                        markup_data = {
-                            content_id: content.id,
-                            id: e.target.id,
-                            mode: toolBarOption.mode,
-                            attribute: {
-                                page: page.currentPage,
-                            },
-                            data: null,
-                        };
-                        dispatch(removeContentMarkUps(e.target.id));
-                        removeMarkup(e.target.id);
-                        sendDataDataChannel(JSON.stringify(markup_data));
-                    }
-                });
+                fabricObjects[page.currentPage].on('object:removed', hadleRemoveObject);
             }
 
             if (toolBarOption.mode === types.HAND_TOOL) {
@@ -230,20 +213,19 @@ const PDFViewer = props => {
                     });
                     o.on('mouseup', handleObjectTransform);
                 });
-                fabricObjects[page.currentPage].on('mouse:out', () => {
-                    fabricObjects[page.currentPage].discardActiveObject();
-                    fabricObjects[page.currentPage].requestRenderAll();
-                });
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
                 fabricObjects[page.currentPage].freeDrawingBrush = new fabric.EraserBrush(
                     fabricObjects[page.currentPage],
                 );
-                fabricObjects[page.currentPage].freeDrawingBrush.width = 10;
+                fabricObjects[page.currentPage].freeDrawingBrush.width = 5;
                 fabricObjects[page.currentPage].freeDrawingBrush.inverted = true;
                 fabricObjects[page.currentPage].isDrawingMode = true;
+                fabricObjects[page.currentPage].freeDrawingBrush.globalCompositeOperation =
+                    'destination-out';
                 fabricObjects[page.currentPage].on('erasing:end', ({ targets, drawables }) => {
+                    console.log(targets);
                     targets.forEach(obj => fabricObjects[page.currentPage].remove(obj));
                 });
             }
@@ -397,6 +379,7 @@ const PDFViewer = props => {
         e.target.type = toolBarOption.mode;
         e.target.selectable = false;
         e.target.defaultCursor = 'default';
+
         fabricObjects[page.currentPage].renderAll();
 
         let markup_data = eventConvertData(e);
@@ -404,6 +387,22 @@ const PDFViewer = props => {
         dispatch(addContentMarkUps(markup_data));
         addMarkup(content.id, markup_data);
         sendDataDataChannel(JSON.stringify(markup_data));
+    };
+
+    const hadleRemoveObject = e => {
+        let markup_data = null;
+        if (toolBarOption.mode === types.ERASER_TOOL) {
+            markup_data = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: null,
+                data: null,
+            };
+            dispatch(removeContentMarkUps(e.target.id));
+            removeMarkup(e.target.id);
+            sendDataDataChannel(JSON.stringify(markup_data));
+        }
     };
 
     //page move event
@@ -739,11 +738,9 @@ const PDFViewer = props => {
 
     const handleUndo = () => {
         fabricObjects[page.currentPage].off('object:added');
+        fabricObjects[page.currentPage].off('object:removed');
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
-
-        console.log(PresentMarkups);
-        console.log(PastMarkups);
 
         if (PresentMarkups.length === 0 && PresentMarkups.length < PastMarkups.length) {
             PastMarkups.forEach(element => {
@@ -754,25 +751,27 @@ const PDFViewer = props => {
             clearMarkups(content.id);
             cleanObject(PresentMarkups[PresentMarkups.length - 1].attribute.page);
         } else if (PresentMarkups.length > PastMarkups.length) {
-            removeMarkup(PresentMarkups[PresentMarkups.length - 1].id);
-            removeObject(
-                PresentMarkups[PresentMarkups.length - 1].id,
-                PresentMarkups[PresentMarkups.length - 1].attribute.page,
-            );
-        } else if (PresentMarkups.length < PastMarkups.length) {
-            addMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            addObject(PastMarkups[PastMarkups.length - 1]);
-        } else if (PresentMarkups.length === PastMarkups.length) {
+            const removeArray = PresentMarkups.filter(x => !PastMarkups.includes(x));
+            removeArray.forEach(element => {
+                removeMarkup(element.id);
+                removeObject(element.id, element.attribute.page);
+            });
+        } else if (
+            PresentMarkups.length < PastMarkups.length ||
+            PresentMarkups.length === PastMarkups.length
+        ) {
             PastMarkups.forEach(element => {
-                updateMarkup(content.id, element);
+                addMarkup(content.id, element);
                 addObject(element);
             });
         }
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
+        fabricObjects[page.currentPage].on('object:removed', hadleRemoveObject);
     };
 
     const handleRedo = () => {
         fabricObjects[page.currentPage].off('object:added');
+        fabricObjects[page.currentPage].off('object:removed');
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
 
@@ -785,15 +784,15 @@ const PDFViewer = props => {
             clearMarkups(content.id);
             cleanObject(PresentMarkups[PresentMarkups.length - 1].attribute.page);
         } else if (PresentMarkups.length > FutureMarkups.length) {
-            removeMarkup(PresentMarkups[PresentMarkups.length - 1].id);
-            removeObject(
-                PresentMarkups[PresentMarkups.length - 1].id,
-                PresentMarkups[PresentMarkups.length - 1].attribute.page,
-            );
-        } else if (PresentMarkups.length < FutureMarkups.length) {
-            addMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            addObject(FutureMarkups[FutureMarkups.length - 1]);
-        } else if (PresentMarkups.length === FutureMarkups.length) {
+            const removeArray = PresentMarkups.filter(x => !FutureMarkups.includes(x));
+            removeArray.forEach(element => {
+                removeMarkup(element.id);
+                removeObject(element.id, element.attribute.page);
+            });
+        } else if (
+            PresentMarkups.length < FutureMarkups.length ||
+            PresentMarkups.length === FutureMarkups.length
+        ) {
             FutureMarkups.forEach(element => {
                 updateMarkup(content.id, element);
                 addObject(element);
@@ -801,6 +800,7 @@ const PDFViewer = props => {
         }
 
         fabricObjects[page.currentPage].on('object:added', handleAddedObject);
+        fabricObjects[page.currentPage].on('object:removed', hadleRemoveObject);
     };
 
     const handleReset = () => {
