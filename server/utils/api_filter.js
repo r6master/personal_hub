@@ -115,7 +115,7 @@ function validateJSON(input) {
   let result = null;
 
   try {
-    let result = null;
+    result = null;
 
     if (input !== "null" && input !== undefined) {
       result = input;

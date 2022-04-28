@@ -306,7 +306,6 @@ export function sendDataDataChannel(data) {
             let id = channelIDs[i];
             if (dataChannels[id]) {
                 dataChannels[id].send(data);
-                console.log(data);
             }
         }
     } catch (e) {

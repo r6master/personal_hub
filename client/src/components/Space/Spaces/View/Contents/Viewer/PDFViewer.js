@@ -71,13 +71,13 @@ const PDFViewer = props => {
             brush.width = 5;
             fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
         } else {
-            fabricObjects[page.currentPage].defaultCursor = 'default';
-            fabricObjects[page.currentPage].selection = false;
+            eventOff(fabricObjects[page.currentPage]);
         }
     }, [fabricObjects, isControl]);
 
     // markup 동기화 logic
     React.useEffect(() => {
+        if (Object.keys(fabricObjects).length === 0) return;
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObjects[page.currentPage].off('object:added');
         fabricObjects[page.currentPage].off('object:removed');
@@ -141,24 +141,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0 || !isControl) return;
         try {
-            fabricObjects[page.currentPage].defaultCursor = 'default';
-            fabricObjects[page.currentPage].off('mouse:up');
-            fabricObjects[page.currentPage].off('mouse:down');
-            fabricObjects[page.currentPage].off('mouse:move');
-            fabricObjects[page.currentPage].off('erasing:end');
-            fabricObjects[page.currentPage].off('object:added');
-            fabricObjects[page.currentPage].off('object:removed');
-            fabricObjects[page.currentPage].discardActiveObject();
-            fabricObjects[page.currentPage].requestRenderAll();
-            fabricObjects[page.currentPage].isDrawingMode = false;
-            fabricObjects[page.currentPage].selection = false;
-            fabricObjects[page.currentPage].getObjects().forEach(function (o) {
-                o.set({
-                    defaultCursor: 'default',
-                    selectable: false,
-                });
-                o.off('mouseup');
-            });
+            eventOff(fabricObjects[page.currentPage]);
 
             if (toolBarOption.mode === types.WAND_TOOL) {
                 fabricObjects[page.currentPage].isDrawingMode = true;
@@ -235,7 +218,6 @@ const PDFViewer = props => {
                 fabricObjects[page.currentPage].freeDrawingBrush.globalCompositeOperation =
                     'destination-out';
                 fabricObjects[page.currentPage].on('erasing:end', ({ targets, drawables }) => {
-                    console.log(targets);
                     targets.forEach(obj => fabricObjects[page.currentPage].remove(obj));
                 });
             }
@@ -257,6 +239,28 @@ const PDFViewer = props => {
 
         fabricObjects[page.currentPage].renderAll.bind(fabricObjects[page.currentPage]);
     }, [zoom, page.currentPage]);
+
+    //eventOff
+    const eventOff = canvas => {
+        canvas.defaultCursor = 'default';
+        canvas.off('mouse:up');
+        canvas.off('mouse:down');
+        canvas.off('mouse:move');
+        canvas.off('erasing:end');
+        canvas.off('object:added');
+        canvas.off('object:removed');
+        canvas.discardActiveObject();
+        canvas.requestRenderAll();
+        canvas.isDrawingMode = false;
+        canvas.selection = false;
+        canvas.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
+            });
+            o.off('mouseup');
+        });
+    };
 
     /** pdf render logic */
     const getPdfHandler = () => {
@@ -362,7 +366,7 @@ const PDFViewer = props => {
 
         let markup_data = {
             content_id: content.id,
-            id: e.target.id,
+            id: uuid_v4(),
             mode: types.WAND_TOOL,
             attribute: {
                 page: page.currentPage,
@@ -373,7 +377,6 @@ const PDFViewer = props => {
                 x: e.target.left,
             },
         };
-
         sendDataDataChannel(JSON.stringify(markup_data));
     };
 
@@ -406,7 +409,7 @@ const PDFViewer = props => {
                 content_id: content.id,
                 id: e.target.id,
                 mode: toolBarOption.mode,
-                attribute: {page: page.currentPage},
+                attribute: { page: page.currentPage },
                 data: null,
             };
             dispatch(removeContentMarkUps(e.target.id));
@@ -448,6 +451,8 @@ const PDFViewer = props => {
                     scaleX: e.target.scaleX,
                     scaleY: e.target.scaleY,
                     angle: e.target.angle,
+                    flipX: e.target.flipX,
+                    flipY: e.target.flipY,
                 },
             };
             sendDataDataChannel(JSON.stringify(markup_data));
@@ -575,7 +580,7 @@ const PDFViewer = props => {
     };
 
     const handlePDFAddText = event => {
-        if (toolBarOption.option.text === '') return;
+        if (toolBarOption.option.text === '' || toolBarOption.option.text === undefined) return;
 
         let text = new fabric.Text(toolBarOption.option.text, {
             left: event.absolutePointer.x,
@@ -606,8 +611,6 @@ const PDFViewer = props => {
 
     const handleLaser = event => {
         if (!isDrag) return;
-        console.log(event.absolutePointer.x);
-        console.log(event.absolutePointer.y);
         laser.push(event.absolutePointer.x);
         laser.push(event.absolutePointer.y);
         let path = null;
@@ -735,6 +738,14 @@ const PDFViewer = props => {
             angle: markup.data.angle === undefined ? 0 : markup.data.angle,
         });
 
+        object.set({
+            flipX: markup.data.flipX,
+        });
+
+        object.set({
+            flipY: markup.data.flipY,
+        });
+
         fabricObjects[markup.attribute.page].renderAll();
     };
 
@@ -755,8 +766,10 @@ const PDFViewer = props => {
     };
 
     const handleUndo = () => {
-        fabricObjects[page.currentPage].off('object:added');
-        fabricObjects[page.currentPage].off('object:removed');
+        for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
+            fabricObjects[i].off('object:added');
+            fabricObjects[i].off('object:removed');
+        }
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
 
@@ -788,8 +801,13 @@ const PDFViewer = props => {
     };
 
     const handleRedo = () => {
-        fabricObjects[page.currentPage].off('object:added');
-        fabricObjects[page.currentPage].off('object:removed');
+        for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
+            fabricObjects[i].off('object:added');
+            fabricObjects[i].off('object:removed');
+        }
+
+        // fabricObjects[page.currentPage].off('object:added');
+        // fabricObjects[page.currentPage].off('object:removed');
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
 

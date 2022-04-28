@@ -68,8 +68,7 @@ const PDFViewer = props => {
             brush.width = 5;
             fabricObject.on('object:added', handleAddedLaserObject);
         } else {
-            fabricObject.defaultCursor = 'default';
-            fabricObject.selection = false;
+            eventOff();
         }
     }, [fabricObject, isControl]);
 
@@ -125,26 +124,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (fabricObject === null || !isControl) return;
         try {
-            fabricObject.defaultCursor = 'default';
-            fabricObject.off('mouse:up');
-            fabricObject.off('mouse:down');
-            fabricObject.off('mouse:move');
-            fabricObject.off('erasing:end');
-            fabricObject.off('object:added');
-            fabricObject.off('object:removed');
-            fabricObject.discardActiveObject();
-            fabricObject.requestRenderAll();
-            fabricObject.isDrawingMode = false;
-            fabricObject.selection = false;
-            fabricObject.getObjects().forEach(function (o) {
-                o.set({
-                    defaultCursor: 'default',
-                    selectable: false,
-                });
-                o.off('mouseup');
-                o.set('erasable', false);
-            });
-
+            eventOff();
             if (toolBarOption.mode === types.WAND_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.defaultCursor = 'crosshair';
@@ -227,6 +207,29 @@ const PDFViewer = props => {
         fabricObject.renderAll.bind(fabricObject);
     }, [zoom]);
 
+    //eventOff
+    const eventOff = () =>{
+        fabricObject.defaultCursor = 'default';
+            fabricObject.off('mouse:up');
+            fabricObject.off('mouse:down');
+            fabricObject.off('mouse:move');
+            fabricObject.off('erasing:end');
+            fabricObject.off('object:added');
+            fabricObject.off('object:removed');
+            fabricObject.discardActiveObject();
+            fabricObject.requestRenderAll();
+            fabricObject.isDrawingMode = false;
+            fabricObject.selection = false;
+            fabricObject.getObjects().forEach(function (o) {
+                o.set({
+                    defaultCursor: 'default',
+                    selectable: false,
+                });
+                o.off('mouseup');
+                o.set('erasable', false);
+            });
+    }
+
     /** pdf render logic */
     // fabric canvas render
     const initFabric = () => {
@@ -276,7 +279,7 @@ const PDFViewer = props => {
 
         let markup_data = {
             content_id: content.id,
-            id: e.target.id,
+            id: uuid_v4(),
             mode: types.WAND_TOOL,
             attribute: null,
             data: {
@@ -324,6 +327,8 @@ const PDFViewer = props => {
                     scaleX: e.target.scaleX,
                     scaleY: e.target.scaleY,
                     angle: e.target.angle,
+                    flipX: e.target.flipX,
+                    flipY: e.target.flipY,
                 },
             };
             sendDataDataChannel(JSON.stringify(markup_data));
@@ -464,7 +469,7 @@ const PDFViewer = props => {
     };
 
     const handlePDFAddText = event => {
-        if (toolBarOption.option.text === '') return;
+        if (toolBarOption.option.text === '' || toolBarOption.option.text === undefined) return;
 
         let text = new fabric.Text(toolBarOption.option.text, {
             left: event.absolutePointer.x,
@@ -574,6 +579,14 @@ const PDFViewer = props => {
             angle: markup.data.angle === undefined ? 0 : markup.data.angle,
         });
 
+        object.set({
+            flipX: markup.data.flipX,
+        });
+
+        object.set({
+            flipY: markup.data.flipY,
+        });
+
         canvas.renderAll();
     };
 
@@ -618,7 +631,7 @@ const PDFViewer = props => {
         ) {
             PastMarkups.forEach(element => {
                 addMarkup(content.id, element);
-                addObject(element);
+                addObject(fabricObject, element);
             });
         }
         fabricObject.on('object:added', handleAddedObject);
