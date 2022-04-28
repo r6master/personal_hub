@@ -185,7 +185,8 @@ const PDFViewer = props => {
                 fabricObject.freeDrawingBrush.inverted = true;
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => fabricObject.remove(obj));
+                    
+                    targets.forEach(obj => {console.log(obj); fabricObject.remove(obj)});
                 });
             }
         } catch (e) {
@@ -226,7 +227,6 @@ const PDFViewer = props => {
                     selectable: false,
                 });
                 o.off('mouseup');
-                o.set('erasable', false);
             });
     }
 
