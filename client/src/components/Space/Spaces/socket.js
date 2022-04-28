@@ -109,6 +109,14 @@ export const clearMarkups = (space_content_id) => {
     socket.emit('markup_content', {type:'markup_clear', space_content_id });
 };
 
+export const addControl = (space_content_id, control_data) => {
+    socket.emit('control_content', { type: 'add_control', space_content_id, control_data });
+};
+
+export const updateControl = (space_content_id, control_data) => {
+    socket.emit('control_content', { type: 'update_control', space_content_id, control_data });
+};
+
 export const unsubscribeSocket = () => {
     if (socket) socket.disconnect();
 };

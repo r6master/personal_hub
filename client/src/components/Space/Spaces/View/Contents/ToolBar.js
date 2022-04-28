@@ -443,35 +443,8 @@ const ToolBar = props => {
         dispatch(ActionCreators.undo());
         if (
             toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL &&
-            toolType !== types.PDF_TOOL
+            toolType !== types.MODEL_TOOL
         ) {
-            const PresentMarkups = contentMarkups.present.content_markups;
-            const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
-
-            if (PresentMarkups.length === 0 && PresentMarkups.length < PastMarkups.length) {
-                PastMarkups.forEach(element => {
-                    addMarkup(content.id, element);
-                });
-            } else if (PresentMarkups.length > PastMarkups.length && PastMarkups.length === 0) {
-                clearMarkups(content.id);
-            } else if (PresentMarkups.length > PastMarkups.length) {
-                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
-            } else if (PresentMarkups.length < PastMarkups.length) {
-                addMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            } else if (PresentMarkups.length === PastMarkups.length) {
-                updateMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            }
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.UNDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-
-            sendDataDataChannel(JSON.stringify(markup_data));
-        } else if (toolType === types.PDF_TOOL) {
             onUndo();
             let markup_data = {
                 content_id: content.id,
@@ -496,35 +469,8 @@ const ToolBar = props => {
         dispatch(ActionCreators.redo());
         if (
             toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL &&
-            toolType !== types.PDF_TOOL
+            toolType !== types.MODEL_TOOL
         ) {
-            const PresentMarkups = contentMarkups.present.content_markups;
-            const FutureMarkups = contentMarkups.future[0].content_markups;
-
-            if (PresentMarkups.length === 0 && PresentMarkups.length < FutureMarkups.length) {
-                FutureMarkups.forEach(element => {
-                    addMarkup(content.id, element);
-                });
-            } else if (PresentMarkups.length > FutureMarkups.length && FutureMarkups.length === 0) {
-                clearMarkups(content.id);
-            } else if (PresentMarkups.length > FutureMarkups.length) {
-                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
-            } else if (PresentMarkups.length < FutureMarkups.length) {
-                addMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            } else if (PresentMarkups.length === FutureMarkups.length) {
-                updateMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            }
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.REDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-
-            sendDataDataChannel(JSON.stringify(markup_data));
-        } else if (toolType === types.PDF_TOOL) {
             onRedo();
             let markup_data = {
                 content_id: content.id,
@@ -550,20 +496,8 @@ const ToolBar = props => {
         dispatch(resetContentMarkUps());
         if (
             toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL &&
-            toolType !== types.PDF_TOOL
+            toolType !== types.MODEL_TOOL
         ) {
-            clearMarkups(content.id);
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.CLEAN_TOOL,
-                attribute: null,
-                data: null,
-            };
-
-            sendDataDataChannel(JSON.stringify(markup_data));
-        } else if (toolType === types.PDF_TOOL) {
             onReset();
             let markup_data = {
                 content_id: content.id,

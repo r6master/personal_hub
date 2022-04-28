@@ -2511,29 +2511,30 @@ const query = {
     insert_user_space: (
             space_id,
             user_id,
-            time_entry,
             is_owner,
             has_control,
             module_id
-        ) =>
-        pool.query(
-            `INSERT INTO space_users
-                        (
-                            space_id,
-                            user_id,
-                            time_entry,
-                            is_owner,
-                            has_control, 
-                            module_id
-                        )
-                        VALUES
-                        (
-                            $1, $2, $3, $4, $5, $6
-                        )
-            ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = $3, module_id = $6
-            RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
-            [space_id, user_id, time_entry, is_owner, has_control, module_id]
-        ),
+        ) =>{
+            return pool.query(
+                `INSERT INTO space_users
+                            (
+                                space_id,
+                                user_id,
+                                time_entry,
+                                is_owner,
+                                has_control, 
+                                module_id
+                            )
+                            VALUES
+                            (
+                                $1, $2, now(), $3, $4, $5
+                            )
+                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5
+                RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
+                [space_id, user_id, is_owner, has_control, module_id]
+            )
+        }
+        ,
 
     invite_user_space: (space_id, user_id) =>
         pool.query(
@@ -2840,43 +2841,45 @@ const query = {
         return pool.query(
             `
             WITH updated AS (
-            INSERT INTO space_contents
-            (
-                space_id,
-                user_id,
-                resource_id,
-                type,
-                time_last_use,
-                option
-            )
-            SELECT $1 as space_id,
-                    $2 as user_id,
-                    $3 as resource_id,
-                    CT.id as type, 
-                    Now() as time_last_use,
-                    $4 as option
-             FROM (select * from get_accessible_content_list($2)) AS C
-             INNER JOIN content_type AS CT
-             ON CT.name = C.type
-             WHERE C.id = $3
-             Returning *
-            )
-               SELECT updated.id as id, 
-                    updated.space_id,
-                    updated.resource_id,
-                     C.type,
-                     C.title,
-                     C.description,
-                     C.privacy_level,
-                     C.url,
-                     C.thumbnail_url,
-                     C.first_name,
-                     C.last_name,
-                    updated.time_last_use,
-                    updated.option
-               FROM updated
-               INNER JOIN (select * from get_accessible_content_list($2)) AS C
-               ON updated.resource_id = C.id
+                INSERT INTO space_contents
+                (
+                    space_id,
+                    user_id,
+                    resource_id,
+                    type,
+                    time_last_use,
+                    option
+                )
+                SELECT $1 as space_id,
+                        $2 as user_id,
+                        $3 as resource_id,
+                        R.type as type, 
+                        Now() as time_last_use,
+                        $4 as option
+                 FROM resource AS R
+                 WHERE R.id = $3
+                 Returning *
+                )
+                   SELECT updated.id as id, 
+                        updated.space_id,
+                        updated.resource_id,
+                        CT.name as type,
+                        R.title,
+                        R.description,
+                        R.privacy_level,
+                        CONCAT(R.folder, '/', R.id, '/', R.file_name) AS url,
+                        CASE WHEN R.thumbnail_name IS NOT NULL THEN CONCAT(R.folder, '/', R.id, '/', R.thumbnail_name) ELSE NULL END AS thumbnail_url,
+                        U.first_name,
+                        U.last_name,
+                        updated.time_last_use,
+                        updated.option
+                   FROM updated
+                   INNER JOIN resource AS R
+                   ON updated.resource_id = R.id
+                   INNER JOIN users AS U
+                   ON updated.user_id = U.id
+                   INNER JOIN content_type AS CT
+                       ON updated.type = CT.id
             `,
             [space_id, user_id, resource_id, option]
         );
