@@ -9,35 +9,39 @@ const InviteMember = props => {
     };
 
     const renderingAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        bgcolor: user.profile_color,
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />
-            );
-        }
+        try {
+            let tempAvatar = null;
+            if (user.profile_url === null) {
+                tempAvatar = (
+                    <Avatar
+                        alt={user.first_name[0] + user.last_name[0]}
+                        sx={{
+                            width: '32px',
+                            height: '32px',
+                            bgcolor: user.profile_color,
+                        }}
+                    >
+                        {user.first_name[0].toUpperCase()}
+                        {user.last_name[0].toUpperCase()}
+                    </Avatar>
+                );
+            } else {
+                tempAvatar = (
+                    <Avatar
+                        alt={user.first_name[0] + user.last_name[0]}
+                        src={user.profile_url}
+                        sx={{
+                            width: '32px',
+                            height: '32px',
+                        }}
+                    />
+                );
+            }
 
-        return tempAvatar;
+            return tempAvatar;
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
     };
 
     return (

@@ -16,7 +16,6 @@ import {
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { uuid } from 'uuidv4';
-// import { stringify } from 'uuid';
 
 function ResizableText({
     id,

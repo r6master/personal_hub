@@ -181,7 +181,8 @@ class ResourceDetailCard extends Component {
     }
 
     handleSelectChange(value) {
-        this.handleModalView();
+        if (value === this.props.privacy_level.group) this.handleModalView();
+
         this.setState({ selectedPrivacyLevel: value });
     }
 

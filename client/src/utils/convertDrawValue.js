@@ -1,0 +1,28 @@
+export const coordinateToPath = coordinate => {
+    let result = [];
+
+    result.push(['M', coordinate[0], coordinate[1]]);
+    let tempValue = [];
+    for (let i = 2; i < coordinate.length - 2; i++) {
+        if (tempValue.length === 0) {
+            tempValue.push('Q');
+        }
+        tempValue.push(coordinate[i]);
+
+        if (tempValue.length === 5) {
+            result.push(tempValue);
+            tempValue = [];
+        }
+    }
+    result.push(['L', coordinate[coordinate.length - 2], coordinate[coordinate.length - 1]]);
+    return result;
+};
+
+export const pathToCoordinate = path => {
+    try{
+        return path.flat().filter(element => element !== 'M' && element !== 'Q' && element !== 'L');
+    }
+    catch (e) {
+        console.log('[ERROR] ' + e.message);
+    }
+};

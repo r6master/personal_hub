@@ -178,32 +178,33 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                 peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
                 peerConnections[targetUser].ontrack = async event => {
                     onRemoteStreamReceived(event, targetUser, dispatch);
-                    window.setInterval(() => {
-                        if (!peerConnections[targetUser]) {
-                            return;
-                        }
+                    /** sound test 용 */
+                    // window.setInterval(() => {
+                    //     if (!peerConnections[targetUser]) {
+                    //         return;
+                    //     }
 
-                        const receiver = peerConnections[targetUser]
-                            .getReceivers()
-                            .find(r => r.track.kind === 'audio');
-                        const sources = receiver.getSynchronizationSources();
-                        sources.forEach(source => {
-                            console.log('Remove sound' + JSON.stringify(source));
-                        });
+                    //     const receiver = peerConnections[targetUser]
+                    //         .getReceivers()
+                    //         .find(r => r.track.kind === 'audio');
+                    //     const sources = receiver.getSynchronizationSources();
+                    //     sources.forEach(source => {
+                    //         console.log('Remove sound' + JSON.stringify(source));
+                    //     });
 
-                        window.setInterval(() => {
-                            if (!peerConnections[targetUser]) {
-                                return;
-                            }
-                            const receiver = peerConnections[targetUser]
-                                .getReceivers()
-                                .find(r => r.track.kind === 'audio');
-                            const sources = receiver.getSynchronizationSources();
-                            sources.forEach(source => {
-                                console.log('Remote sound' + JSON.stringify(source));
-                            });
-                        }, 10000);
-                    }, 10000);
+                    //     window.setInterval(() => {
+                    //         if (!peerConnections[targetUser]) {
+                    //             return;
+                    //         }
+                    //         const receiver = peerConnections[targetUser]
+                    //             .getReceivers()
+                    //             .find(r => r.track.kind === 'audio');
+                    //         const sources = receiver.getSynchronizationSources();
+                    //         sources.forEach(source => {
+                    //             console.log('Remote sound' + JSON.stringify(source));
+                    //         });
+                    //     }, 10000);
+                    // }, 10000);
                 };
                 localStream.getTracks().forEach(track => {
                     peerConnections[targetUser].addTrack(track, localStream);

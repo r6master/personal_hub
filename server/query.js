@@ -978,76 +978,76 @@ const query = {
     get_guide_detail: (guide_id) =>
         pool.query(
             `
-      SELECT
-      GD.id, max(GD.type) AS type, GD.title, GD.description, GD.time_created, GD.privacy_level, GD.company_id, max(GD.thumbnail_url) AS thumbnail_url,
-        max(US.first_name) AS first_name, max(US.last_name) AS last_name, US.id AS creator_id,
-        max(GH.version) AS version, max(GH.time_updated) AS time_updated,
-        max(ST.guide_time) guide_time, max(ST.step_count) AS step_count,
-        CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-        CASE WHEN max(GL.like_count) IS NOT NULL THEN max(GL.like_count) ELSE 0 END AS like_count,
-        CASE WHEN max(GC.comment_count) IS NOT NULL THEN max(GC.comment_count) ELSE 0 END AS comment_count
-      FROM guide AS GD
-      JOIN users AS US
-        ON GD.creator_id = US.id
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS download_count
-        FROM guide_download
-        GROUP BY guide_id
-      ) AS DL
-      ON GD.id = DL.guide_id
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS like_count
-        FROM guide_like
-        GROUP BY guide_id
-      ) AS GL
-      ON GD.id = GL.guide_id
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS comment_count
-        FROM guide_comment
-        GROUP BY guide_id
-      ) AS GC
-      ON GD.id = GC.guide_id
-      LEFT OUTER JOIN guide_history AS GH
-        ON GD.id = GH.guide_id
-      LEFT OUTER JOIN guide_history AS GH2
-        ON GH2.guide_id = GH.guide_id AND GH.time_updated < GH2.time_updated
-      LEFT OUTER JOIN (
-        SELECT guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
-        FROM step
-        WHERE guide_id = $1
-        GROUP BY guide_id
-      ) AS ST
-        ON GD.id = ST.guide_id
-      WHERE GD.id = $1
-      AND GH2.id IS NULL
-      GROUP BY GD.id, US.id
+            SELECT
+            GD.id, MAX(CT.name) AS type, GD.title, GD.description, GD.time_created, GD.privacy_level, GD.company_id, max(GD.thumbnail_url) AS thumbnail_url,
+              max(US.first_name) AS first_name, max(US.last_name) AS last_name, US.id AS creator_id,
+              max(GH.version) AS version, max(GH.time_updated) AS time_updated,
+              max(ST.guide_time) guide_time, max(ST.step_count) AS step_count,
+              CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
+              CASE WHEN max(GL.like_count) IS NOT NULL THEN max(GL.like_count) ELSE 0 END AS like_count,
+              CASE WHEN max(GC.comment_count) IS NOT NULL THEN max(GC.comment_count) ELSE 0 END AS comment_count
+            FROM guide AS GD
+            JOIN users AS US
+              ON GD.creator_id = US.id
+            LEFT OUTER JOIN (
+              SELECT guide_id, count(id) AS download_count
+              FROM guide_download
+              GROUP BY guide_id
+            ) AS DL
+            ON GD.id = DL.guide_id
+            LEFT OUTER JOIN (
+              SELECT guide_id, count(id) AS like_count
+              FROM guide_like
+              GROUP BY guide_id
+            ) AS GL
+            ON GD.id = GL.guide_id
+            LEFT OUTER JOIN (
+              SELECT guide_id, count(id) AS comment_count
+              FROM guide_comment
+              GROUP BY guide_id
+            ) AS GC
+            ON GD.id = GC.guide_id
+            LEFT OUTER JOIN guide_history AS GH
+              ON GD.id = GH.guide_id
+            LEFT OUTER JOIN guide_history AS GH2
+              ON GH2.guide_id = GH.guide_id AND GH.time_updated < GH2.time_updated
+            LEFT OUTER JOIN (
+              SELECT guide_id, count(id) AS step_count, sum(expected_time) AS guide_time
+              FROM step
+              WHERE guide_id = $1
+              GROUP BY guide_id
+            ) AS ST
+              ON GD.id = ST.guide_id
+          JOIN content_type AS CT
+              ON GD.type = CT.id
+            WHERE GD.id = $1
+            AND GH2.id IS NULL
+            GROUP BY GD.id, US.id
 `,
             [guide_id]
         ),
     get_guide_attach: (guide_id) =>
         pool.query(
             `
-      SELECT
-      ATT.guide_id AS guide_id,
-      ATT.title,
-      CASE WHEN ATT.attached_guide_id IS NULL THEN CT.name ELSE GD.type END AS type,
-      CASE WHEN ATT.attached_guide_id IS NULL THEN RS.id ELSE ATT.attached_guide_id END AS resource_id,
-      CASE WHEN ATT.attached_guide_id IS NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) ELSE null END AS url,
-      CASE
-        WHEN (ATT.attached_guide_id IS NULL AND RS.thumbnail_name IS NOT NULL) THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name)
-        WHEN (ATT.attached_guide_id IS NOT NULL AND GD.thumbnail_url IS NOT NULL) THEN GD.thumbnail_url
-        ELSE null END AS thumbnail_url
-      FROM guide_attach AS ATT
-      LEFT OUTER JOIN resource AS RS
-        ON ATT.attached_resource_id = RS.id
-      LEFT OUTER JOIN guide AS GD
-        ON GD.id = ATT.attached_guide_id
-        LEFT OUTER JOIN (
-            SELECT id, name
-            FROM content_type
-          ) AS CT
-        ON RS.type = CT.id
-      WHERE ATT.guide_id = $1
+        SELECT
+            ATT.guide_id AS guide_id,
+            CASE WHEN ATT.attached_guide_id IS NULL THEN ATT.title ELSE GD.title END AS title,
+            CT.name AS type,
+            RS.id AS resource_id,
+            CASE WHEN ATT.attached_guide_id IS NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) ELSE null END AS url,
+            CASE
+                WHEN (ATT.attached_guide_id IS NULL AND RS.thumbnail_name IS NOT NULL) THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name)
+                WHEN (ATT.attached_guide_id IS NOT NULL AND GD.thumbnail_url IS NOT NULL) THEN GD.thumbnail_url
+                ELSE null END AS thumbnail_url,
+                GD.id AS sub_guide_id
+            FROM guide_attach AS ATT
+            LEFT OUTER JOIN resource AS RS
+                ON ATT.attached_resource_id = RS.id
+            LEFT OUTER JOIN guide AS GD
+                ON GD.id = ATT.attached_guide_id
+            JOIN content_type AS CT
+                ON RS.type = CT.id OR GD.type = CT.id
+            WHERE ATT.guide_id = $1
     `,
             [guide_id]
         ),
@@ -1129,7 +1129,7 @@ const query = {
       CASE WHEN SA.title IS NULL THEN
         CASE WHEN SA.attached_resource_id IS NOT NULL THEN RS.title ELSE GD.title END
       ELSE SA.title END AS title,
-      CASE WHEN SA.attached_guide_id IS NOT NULL THEN GD.type ELSE CT.name END AS type,
+      CASE WHEN SA.attached_guide_id IS NOT NULL THEN CT.name ELSE null END AS type,
       SA.attached_resource_id AS resource_id, 
       SA.attached_guide_id AS guide_id, SA.attach_option AS step_index,
       CASE WHEN SA.attached_resource_id IS NOT NULL THEN
@@ -1917,6 +1917,12 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
+        get_content_type_id: (name) =>
+        pool.query(`
+        SELECT id
+        FROM content_type
+        WHERE lower(name) = lower($1)
+        `, [name]),
     get_accessible_user_list: (guide_id) =>
         pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
     set_user_as_company_admin: (id) =>
@@ -3148,16 +3154,6 @@ const query = {
         ),
 
     update_last_use_content_camera: (space_id, user_id) => {
-        console.log(`
-        UPDATE content_history
-        SET    time_finish = now()
-        WHERE  space_content_id in (select sc.id
-            FROM space_contents as sc
-            inner join content_type as ct
-            on sc.type = ct.id
-            where (ct."name"='camera' or ct."name"='model') and user_id = '${user_id}' and space_id = '${space_id}')
-            RETURNING *
-        `)
         return pool.query(
             `
             UPDATE content_history

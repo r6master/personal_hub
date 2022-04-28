@@ -8,11 +8,6 @@ import * as ColorTypes from '../../../../Common/Style/ColorType';
 const MemberList = props => {
     const { users, onClick } = props;
 
-    React.useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {};
-    }, []);
-
     const renderingAvatar = () => {
         if (!users) return;
 

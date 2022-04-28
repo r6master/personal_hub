@@ -58,6 +58,7 @@ class GuideCreate extends Component {
             title,
             tools,
             type,
+            thumbnail_url,
             warning: { attaches: warning_attach, description: warning_description },
         } = this.props.guide.data;
 
@@ -107,6 +108,7 @@ class GuideCreate extends Component {
             title,
             tools,
             type,
+            thumbnail_url,
             warning_description,
             attaches: await Promise.all(
                 attaches.map(async attach =>
@@ -236,6 +238,9 @@ class GuideCreate extends Component {
                 this.setState({ isSubmitting: false });
                 notification.success({ message: 'Guide created successfully' });
                 return this.props.history.push('/guide/list');
+            } else {
+                this.setState({ isSubmitting: false });
+                return notification.warning({ message: request.data.message || 'Error occured while createing guide' });
             }
         }
     }
@@ -297,7 +302,7 @@ function mapStateToProps({ current_user, guide, guide_group, privacy_level }) {
         current_user,
         guide,
         guide_group,
-        privacy_level
+        privacy_level,
     };
 }
 
