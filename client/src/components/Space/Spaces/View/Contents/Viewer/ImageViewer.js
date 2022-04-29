@@ -185,8 +185,10 @@ const PDFViewer = props => {
                 fabricObject.freeDrawingBrush.inverted = true;
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    
-                    targets.forEach(obj => {console.log(obj); fabricObject.remove(obj)});
+                    targets.forEach(obj => {
+                        console.log(obj);
+                        fabricObject.remove(obj);
+                    });
                 });
             }
         } catch (e) {
@@ -209,26 +211,26 @@ const PDFViewer = props => {
     }, [zoom]);
 
     //eventOff
-    const eventOff = () =>{
+    const eventOff = () => {
         fabricObject.defaultCursor = 'default';
-            fabricObject.off('mouse:up');
-            fabricObject.off('mouse:down');
-            fabricObject.off('mouse:move');
-            fabricObject.off('erasing:end');
-            fabricObject.off('object:added');
-            fabricObject.off('object:removed');
-            fabricObject.discardActiveObject();
-            fabricObject.requestRenderAll();
-            fabricObject.isDrawingMode = false;
-            fabricObject.selection = false;
-            fabricObject.getObjects().forEach(function (o) {
-                o.set({
-                    defaultCursor: 'default',
-                    selectable: false,
-                });
-                o.off('mouseup');
+        fabricObject.off('mouse:up');
+        fabricObject.off('mouse:down');
+        fabricObject.off('mouse:move');
+        fabricObject.off('erasing:end');
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        fabricObject.discardActiveObject();
+        fabricObject.requestRenderAll();
+        fabricObject.isDrawingMode = false;
+        fabricObject.selection = false;
+        fabricObject.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
             });
-    }
+            o.off('mouseup');
+        });
+    };
 
     /** pdf render logic */
     // fabric canvas render
@@ -300,10 +302,12 @@ const PDFViewer = props => {
             toolBarOption.mode === types.CLEAN_TOOL
         )
             return;
-        e.target.id = uuid_v4();
-        e.target.type = toolBarOption.mode;
-        e.target.selectable = false;
-        e.target.defaultCursor = 'default';
+        e.target.set({
+            id: uuid_v4(),
+            type: toolBarOption.mode,
+            selectable: false,
+            defaultCursor: 'default',
+        });
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
@@ -453,15 +457,41 @@ const PDFViewer = props => {
 
     const handleHighlight = event => {
         if (!isDrag) return;
-        rect.width = event.absolutePointer.x - startPosition.x;
-        rect.height = event.absolutePointer.y - startPosition.y;
+        let width = 0;
+        let height = 0;
+        if (event.absolutePointer.x > startPosition.x) {
+            width = event.absolutePointer.x - startPosition.x;
+        } else {
+            width = startPosition.x - event.absolutePointer.x;
+        }
+
+        if (event.absolutePointer.y > startPosition.y) {
+            height = event.absolutePointer.y - startPosition.y;
+        } else {
+            height = startPosition.y - event.absolutePointer.y;
+        }
+
+        rect.width = width;
+        rect.height = height;
     };
 
-    const handleHighlightEnd = () => {
+    const handleHighlightEnd = event => {
         isDrag = false;
         if (rect.width === 0) {
             rect = null;
             return;
+        }
+
+        if (event.absolutePointer.x < startPosition.x) {
+            rect.set({
+                left: event.absolutePointer.x,
+            });
+        }
+
+        if (event.absolutePointer.y < startPosition.y) {
+            rect.set({
+                top: event.absolutePointer.y,
+            });
         }
 
         fabricObject.add(rect);
