@@ -45,7 +45,7 @@ import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socke
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset } =
+    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset, isCleanActivate } =
         props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
@@ -427,8 +427,8 @@ const ToolBar = props => {
                 type: 'mode',
                 mode: openTool.tool,
                 option: {
+                    ...toolBarOption.option,
                     align: result.align,
-                    color: result.color.type,
                 },
             }),
         );
@@ -487,7 +487,6 @@ const ToolBar = props => {
     };
 
     const handleClickReset = () => {
-        dispatch(resetContentMarkUps());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onReset();
             let markup_data = {
@@ -499,6 +498,7 @@ const ToolBar = props => {
             };
             sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(resetContentMarkUps());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -752,9 +752,9 @@ const ToolBar = props => {
                 </div>
 
                 {openTool.isColorTool &&
-                    openTool.tool === types.PEN_TOOL &&
-                    toolType !== types.PDF_TOOL &&
-                    toolType !== types.IMAGE_TOOL && (
+                    (openTool.tool === types.PEN_TOOL ||
+                        (openTool.tool === types.HIGHLIGHT_TOOL &&
+                            (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL))) && (
                         <>
                             <div
                                 className="PenSizeFrame"

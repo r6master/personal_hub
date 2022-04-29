@@ -302,10 +302,12 @@ const PDFViewer = props => {
             toolBarOption.mode === types.CLEAN_TOOL
         )
             return;
-        e.target.id = uuid_v4();
-        e.target.type = toolBarOption.mode;
-        e.target.selectable = false;
-        e.target.defaultCursor = 'default';
+        e.target.set({
+            id: uuid_v4(),
+            type: toolBarOption.mode,
+            selectable: false,
+            defaultCursor: 'default',
+        });
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
@@ -455,15 +457,41 @@ const PDFViewer = props => {
 
     const handleHighlight = event => {
         if (!isDrag) return;
-        rect.width = event.absolutePointer.x - startPosition.x;
-        rect.height = event.absolutePointer.y - startPosition.y;
+        let width = 0;
+        let height = 0;
+        if (event.absolutePointer.x > startPosition.x) {
+            width = event.absolutePointer.x - startPosition.x;
+        } else {
+            width = startPosition.x - event.absolutePointer.x;
+        }
+
+        if (event.absolutePointer.y > startPosition.y) {
+            height = event.absolutePointer.y - startPosition.y;
+        } else {
+            height = startPosition.y - event.absolutePointer.y;
+        }
+
+        rect.width = width;
+        rect.height = height;
     };
 
-    const handleHighlightEnd = () => {
+    const handleHighlightEnd = event => {
         isDrag = false;
         if (rect.width === 0) {
             rect = null;
             return;
+        }
+
+        if (event.absolutePointer.x < startPosition.x) {
+            rect.set({
+                left: event.absolutePointer.x,
+            });
+        }
+
+        if (event.absolutePointer.y < startPosition.y) {
+            rect.set({
+                top: event.absolutePointer.y,
+            });
         }
 
         fabricObject.add(rect);
