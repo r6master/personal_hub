@@ -2197,16 +2197,16 @@ export const resetContentMarkUps = () => ({
     type: types.RESET_CONTENT_MARK_UPS,
 });
 
-export const setSpaceContentZoom = zoom => ({
-    type: types.SET_SPACE_CONTENT_ZOOM,
-    payload: zoom,
-});
-
-export const resetSpaceContentZoom = () => ({
-    type: types.RESET_SPACE_CONTENT_ZOOM,
-});
-
 export const removeContentMarkUps = markup_id => ({
     type: types.REMOVE_CONTENT_MARK_UPS,
     payload: markup_id,
+});
+
+export const setContentControl = (controlData) => ({
+    type: types.SET_CONTENT_CONTROL,
+    payload: controlData,
+});
+
+export const resetContentControl = () => ({
+    type: types.RESET_CONTENT_CONTROL,
 });
