@@ -1,4 +1,3 @@
-import undoable from 'redux-undo';
 import {
     SET_CONTENT_MARK_UP,
     RESET_CONTENT_MARK_UP
@@ -25,7 +24,5 @@ const contentMarkupReducer = (state = INITIAL_STATE, { type, payload }) => {
             return state;
     }
 };
-
-const undoableContentMarkupReducer = undoable(contentMarkupReducer);
 
 export default contentMarkupReducer;

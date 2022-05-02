@@ -1917,7 +1917,7 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
-        get_content_type_id: (name) =>
+    get_content_type_id: (name) =>
         pool.query(`
         SELECT id
         FROM content_type
@@ -2509,14 +2509,14 @@ const query = {
             ]
         ),
     insert_user_space: (
-            space_id,
-            user_id,
-            is_owner,
-            has_control,
-            module_id
-        ) =>{
-            return pool.query(
-                `INSERT INTO space_users
+        space_id,
+        user_id,
+        is_owner,
+        has_control,
+        module_id
+    ) => {
+        return pool.query(
+            `INSERT INTO space_users
                             (
                                 space_id,
                                 user_id,
@@ -2531,10 +2531,9 @@ const query = {
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
-                [space_id, user_id, is_owner, has_control, module_id]
-            )
-        }
-        ,
+            [space_id, user_id, is_owner, has_control, module_id]
+        )
+    },
 
     invite_user_space: (space_id, user_id) =>
         pool.query(
@@ -2769,7 +2768,7 @@ const query = {
             [space_id]
         ),
 
-    get_space_contents: (space_id) =>{
+    get_space_contents: (space_id) => {
         return pool.query(
             `SELECT sc.id,
             sc.space_id,
@@ -2803,7 +2802,8 @@ const query = {
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL`,
             [space_id]
-        )},
+        )
+    },
     get_space_contents_markup: (space_id) =>
         pool.query(
             `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data"
@@ -2838,6 +2838,48 @@ const query = {
         ),
 
     add_space_content: (space_id, user_id, resource_id, option) => {
+        console.log(`
+        WITH updated AS (
+            INSERT INTO space_contents
+            (
+                space_id,
+                user_id,
+                resource_id,
+                type,
+                time_last_use,
+                option
+            )
+            SELECT '${space_id}' as space_id,
+            '${user_id}' as user_id,
+            '${resource_id}' as resource_id,
+                    R.type as type, 
+                    Now() as time_last_use,
+                    $4 as option
+             FROM resource AS R
+             WHERE R.id = '${resource_id}'
+             Returning *
+            )
+               SELECT updated.id as id, 
+                    updated.space_id,
+                    updated.resource_id,
+                    CT.name as type,
+                    R.title,
+                    R.description,
+                    R.privacy_level,
+                    CONCAT(R.folder, '/', R.id, '/', R.file_name) AS url,
+                    CASE WHEN R.thumbnail_name IS NOT NULL THEN CONCAT(R.folder, '/', R.id, '/', R.thumbnail_name) ELSE NULL END AS thumbnail_url,
+                    U.first_name,
+                    U.last_name,
+                    updated.time_last_use,
+                    updated.option
+               FROM updated
+               INNER JOIN resource AS R
+               ON updated.resource_id = R.id
+               INNER JOIN users AS U
+               ON updated.user_id = U.id
+               INNER JOIN content_type AS CT
+                   ON updated.type = CT.id
+        `)
         return pool.query(
             `
             WITH updated AS (
@@ -3041,35 +3083,25 @@ const query = {
             [company_id, level, name]
         ),
 
-    upsert_content_cotrol: (id, space_content_id, data) => {
-        let insertList = "";
-        let insertData = ``;
-
-        if (id) {
-            insertList = "id,";
-            insertData = `'${id}',`;
-        }
-
+    insert_content_cotrol: (space_content_id, mode, data) => {
         return pool.query(
             `INSERT INTO content_control
                 (
-                    ${insertList}
                     space_content_id,
+                    mode,
                     data
                 )
                 VALUES
                 (
-                    ${insertData}
                     $1,
-                    $2
+                    $2,
+                    $3
                 )
-                on conflict
-                ON CONSTRAINT content_control_pkey do UPDATE
-                set    data = $2
                 returning id,
                     space_content_id,
+                    mode,
                     data`,
-            [space_content_id, data]
+            [space_content_id, mode, data]
         );
     },
 

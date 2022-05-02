@@ -12,7 +12,7 @@ const {
     banUser,
     transferControlUser,
     takeControlUser,
-    openContents,
+    openContent,
     activateContents,
     closeContents,
     requestOpenContents,
@@ -364,7 +364,7 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, space_content.rows[0], id);
+            openContent(space.rows[0].address, space_content.rows[0], id);
 
             // 4. contents open history 저장
             await query.upsert_content_history(
@@ -411,7 +411,7 @@ module.exports = (app) => {
             ).name;
 
             // 3. 화면 동기화
-            openContents(
+            openContent(
                 space.rows[0].address, {
                     ...content.rows[0],
                     module_name: module
@@ -741,58 +741,6 @@ module.exports = (app) => {
             if (user.rows[0].has_control || id == user_id) {
                 const space = await query.get_space_by_space_id(space_id);
                 muteUser(space.rows[0].address, user_id, is_mute);
-                return res.status(201).send({
-                    is_success: true,
-                    message: "",
-                });
-            } else {
-                return res.status(200).send({
-                    is_success: false,
-                    message: "You do not have control.",
-                });
-            }
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
-
-    app.put("/api/space_transfer_control", AUTHENTICATE, async (req, res) => {
-        try {
-            //1. space_user 정보
-            const {
-                id
-            } = req.user;
-            const {
-                space_id,
-                user_id
-            } = req.body;
-
-            //2-1. 권한확인
-            const user = await query.get_space_user_by_space_id_user_id(space_id, id);
-
-            //2-2. space user ban
-            if (user.rows[0].has_control) {
-                //3. space user DB update
-                const giver = await query.update_space_user_by_has_control_user_id(
-                    false,
-                    id
-                );
-                const receiver = await query.update_space_user_by_has_control_user_id(
-                    true,
-                    user_id
-                );
-
-                // 4. space 주소가져오기
-                const space = await query.get_space_by_space_id(space_id);
-                transferControlUser(
-                    space.rows[0].address,
-                    giver.rows[0],
-                    receiver.rows[0]
-                );
-
                 return res.status(201).send({
                     is_success: true,
                     message: "",

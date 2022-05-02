@@ -11,10 +11,8 @@ import {
     addContentMarkUps,
     updateContentMarkUps,
     resetContentMarkUps,
-    resetSpaceContentZoom,
     removeContentMarkUps,
     setSpaceToolBarOption,
-    setContentMarkUp,
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { coordinateToPath, pathToCoordinate } from '../../../../../../utils/convertDrawValue';
@@ -51,7 +49,6 @@ const PDFViewer = props => {
         setIsLoading(false);
         return () => {
             dispatch(resetContentMarkUps());
-            dispatch(resetSpaceContentZoom());
             dispatch(ActionCreators.clearHistory());
         };
     }, []);
@@ -313,7 +310,7 @@ const PDFViewer = props => {
         let markup_data = eventConvertData(e);
 
         dispatch(addContentMarkUps(markup_data));
-        addMarkup(content.id, markup_data);
+        addMarkup(markup_data);
         sendDataDataChannel(JSON.stringify(markup_data));
     };
 
@@ -337,7 +334,7 @@ const PDFViewer = props => {
             };
             sendDataDataChannel(JSON.stringify(markup_data));
             dispatch(updateContentMarkUps(markup_data));
-            updateMarkup(content.id, { ...markup_data, mode: e.target.type });
+            updateMarkup({ ...markup_data, mode: e.target.type });
         }
     };
 
@@ -352,7 +349,7 @@ const PDFViewer = props => {
                 data: null,
             };
             dispatch(removeContentMarkUps(e.target.id));
-            removeMarkup(e.target.id);
+            removeMarkup(markup_data);
             sendDataDataChannel(JSON.stringify(markup_data));
         }
     };
@@ -643,16 +640,28 @@ const PDFViewer = props => {
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         if (PresentMarkups.length === 0 && PresentMarkups.length < PastMarkups.length) {
             PastMarkups.forEach(element => {
-                addMarkup(content.id, element);
+                addMarkup(element);
                 addObject(fabricObject, element);
             });
         } else if (PresentMarkups.length > PastMarkups.length && PastMarkups.length === 0) {
-            clearMarkups(content.id);
+            clearMarkups({
+                content_id: content.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            });
             cleanObject();
         } else if (PresentMarkups.length > PastMarkups.length) {
             const removeArray = PresentMarkups.filter(x => !PastMarkups.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(element.id);
+                removeMarkup({
+                    content_id: content.id,
+                    id: element.id,
+                    mode: types.ERASER_TOOL,
+                    attribute: null,
+                    data: null,
+                });
                 removeObject(element.id);
             });
         } else if (
@@ -660,7 +669,7 @@ const PDFViewer = props => {
             PresentMarkups.length === PastMarkups.length
         ) {
             PastMarkups.forEach(element => {
-                addMarkup(content.id, element);
+                updateMarkup(element);
                 addObject(fabricObject, element);
             });
         }
@@ -676,16 +685,28 @@ const PDFViewer = props => {
 
         if (PresentMarkups.length === 0 && PresentMarkups.length < FutureMarkups.length) {
             FutureMarkups.forEach(element => {
-                addMarkup(content.id, element);
+                addMarkup(element);
                 addObject(fabricObject, element);
             });
         } else if (PresentMarkups.length > FutureMarkups.length && FutureMarkups.length === 0) {
-            clearMarkups(content.id);
+            clearMarkups({
+                content_id: content.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            });
             cleanObject();
         } else if (PresentMarkups.length > FutureMarkups.length) {
             const removeArray = PresentMarkups.filter(x => !FutureMarkups.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(element.id);
+                removeMarkup({
+                    content_id: content.id,
+                    id: element.id,
+                    mode: types.ERASER_TOOL,
+                    attribute: null,
+                    data: null,
+                });
                 removeObject(element.id);
             });
         } else if (
@@ -693,7 +714,7 @@ const PDFViewer = props => {
             PresentMarkups.length === FutureMarkups.length
         ) {
             FutureMarkups.forEach(element => {
-                updateMarkup(content.id, element);
+                updateMarkup(element);
                 addObject(fabricObject, element);
             });
         }
@@ -703,7 +724,13 @@ const PDFViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups(content.id);
+        clearMarkups({
+            content_id: content.id,
+            id: null,
+            mode: types.CLEAN_TOOL,
+            attribute: null,
+            data: null,
+        });
         cleanObject();
     };
     /** End undo, redo, clean */

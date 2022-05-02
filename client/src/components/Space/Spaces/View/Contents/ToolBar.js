@@ -35,7 +35,6 @@ import CursorButton from '../../../../Common/Button/Cursor';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     setSpaceToolBarOption,
-    setSpaceContentZoom,
     resetContentMarkUps,
 } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
@@ -525,13 +524,11 @@ const ToolBar = props => {
 
     const handleKeyPress = e => {
         if (e.key === 'Enter') {
-            dispatch(setSpaceContentZoom(openTool.zoom));
             onZoom(openTool.zoom);
         }
     };
 
     const handleBlurZoom = () => {
-        dispatch(dispatch(setSpaceContentZoom(openTool.zoom)));
         onZoom(openTool.zoom);
     };
 
@@ -553,7 +550,6 @@ const ToolBar = props => {
             ...openTool,
             zoom: result,
         });
-        dispatch(setSpaceContentZoom(openTool.zoom));
         onZoom(result);
     };
 

@@ -38,11 +38,6 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 dispatch(updateSpaceUser(data.user));
                 break;
 
-            case 'take_control':
-                dispatch(updateSpaceUser(data.giver));
-                dispatch(updateSpaceUser(data.receiver));
-                break;
-
             case 'close_space':
                 closeSpace();
                 break;
@@ -64,7 +59,7 @@ export const subscribeSocket = (dispatch, closeSpace) => {
         console.log(data);
     });
 
-    socket.on('control_content', data => {
+    socket.on('content_control', data => {
         switch (data.type) {
             case 'open_content':
                 dispatch(updateSpaceContent({ ...data.content, activate: true }));
@@ -84,6 +79,14 @@ export const subscribeSocket = (dispatch, closeSpace) => {
         }
     });
 
+    socket.on('content_master', data => {
+        switch (data.type) {
+            case 'take_control':
+                dispatch(updateSpaceUser(data.target));
+                break;
+        }
+    });
+
     socket.on('error', error => {
         console.log(`에러 발생: ${error}`);
     });
@@ -97,28 +100,24 @@ export const joinSocket = (space_id, user_id) => {
     socket.emit('space_join', { space_id: space_id, user_id: user_id });
 };
 
-export const addMarkup = (space_content_id, markup_data) => {
-    socket.emit('markup_content', { type: 'add_markup', space_content_id, markup_data });
+export const addMarkup = (markup_data) => {
+    socket.emit('content_markup', { type: 'add_markup', markup_data });
 };
 
-export const updateMarkup = (space_content_id, markup_data) => {
-    socket.emit('markup_content', { type: 'update_markup', space_content_id, markup_data });
+export const updateMarkup = (markup_data) => {
+    socket.emit('content_markup', { type: 'update_markup', markup_data });
 };
 
-export const removeMarkup = markup_id => {
-    socket.emit('markup_content', { type: 'remove_markup', markup_id });
+export const removeMarkup = (markup_data) => {
+    socket.emit('content_markup', { type: 'remove_markup', markup_data });
 };
 
-export const clearMarkups = space_content_id => {
-    socket.emit('markup_content', { type: 'markup_clear', space_content_id });
+export const clearMarkups = (markup_data) => {
+    socket.emit('content_markup', { type: 'clean_markup', markup_data });
 };
 
-export const addControl = (space_content_id, control_data) => {
-    socket.emit('control_content', { type: 'add_control', space_content_id, control_data });
-};
-
-export const updateControl = (space_content_id, control_data) => {
-    socket.emit('control_content', { type: 'update_control', space_content_id, control_data });
+export const addControl = (control_data) => {
+    socket.emit('content_control', { type: 'add_control', control_data });
 };
 
 export const unsubscribeSocket = () => {
