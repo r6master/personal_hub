@@ -2,7 +2,7 @@ import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect, useParams } from 'react-router-dom';
-import { Button, Layout, Result } from 'antd';
+import { Button, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
@@ -94,7 +94,7 @@ class App extends Component {
     render() {
         return (
             <BrowserRouter>
-                <Layout style={styles.layout}>
+                <main className="AppLayout">
                     {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
                         <Sidebar />
                     )}
@@ -372,7 +372,7 @@ class App extends Component {
                             </Switch>
                         </Suspense>
                     </AppLayout>
-                </Layout>
+                </main>
             </BrowserRouter>
         );
     }
