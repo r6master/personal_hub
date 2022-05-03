@@ -15,7 +15,6 @@ const WebRTC = props => {
         let result = [];
 
         for (let i = 0; i < space.users.length; i++) {
-            console.log('asdasdasdasd', space.users[i].id);
             if (space.users[i].user_id !== currentUser && space.users[i].remoteStream) {
                 result.push(
                     <RemoteVideo

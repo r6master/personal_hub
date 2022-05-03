@@ -31,7 +31,7 @@ import MarkUpThumbUpIcon from '../../../../Common/Icon/MarkUpThumbUp';
 import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
-// import CursorButton from '../../../../Common/Button/Cursor';
+import CursorButton from '../../../../Common/Button/Cursor';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     setSpaceToolBarOption,
@@ -66,7 +66,7 @@ const ToolBar = props => {
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
-    // const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
 
     React.useEffect(() => {
         setTool({
@@ -441,10 +441,7 @@ const ToolBar = props => {
 
     const handleClickUndo = () => {
         dispatch(ActionCreators.undo());
-        if (
-            toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL
-        ) {
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onUndo();
             let markup_data = {
                 content_id: content.id,
@@ -467,10 +464,7 @@ const ToolBar = props => {
 
     const handleClickRedo = () => {
         dispatch(ActionCreators.redo());
-        if (
-            toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL
-        ) {
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onRedo();
             let markup_data = {
                 content_id: content.id,
@@ -494,10 +488,7 @@ const ToolBar = props => {
 
     const handleClickReset = () => {
         dispatch(resetContentMarkUps());
-        if (
-            toolType !== types.AR_CAM_TOOL &&
-            toolType !== types.MODEL_TOOL
-        ) {
+        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onReset();
             let markup_data = {
                 content_id: content.id,
@@ -762,7 +753,8 @@ const ToolBar = props => {
 
                 {openTool.isColorTool &&
                     openTool.tool === types.PEN_TOOL &&
-                    (toolType !== types.PDF_TOOL && toolType !== types.IMAGE_TOOL) && (
+                    toolType !== types.PDF_TOOL &&
+                    toolType !== types.IMAGE_TOOL && (
                         <>
                             <div
                                 className="PenSizeFrame"
