@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, createRef } from 'react';
+import React, { useEffect, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 import axios from 'axios';
@@ -16,7 +16,6 @@ import { useParams, useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
-import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 
 import * as ColorTypes from '../../../Common/Style/ColorType';
@@ -35,8 +34,7 @@ import Notification from '../../../Common/ETC/Notification';
 import ContentSubScreen from './Contents/ContentSubScreen';
 import ContentTouchScreen from './Contents/ContentTouchScreen';
 import WebRTC from './WebRTC/WebRTC';
-import { useScreenshot } from 'use-react-screenshot';
-import { leaveConnectSokcet, unsubscribeConnection } from '../webrtcSocket';
+import { unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
@@ -45,6 +43,8 @@ import LogoutIcon from '../../../Common/Icon/Logout';
 import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import * as types from '../type';
+// import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
+// import { useScreenshot } from 'use-react-screenshot';
 // import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
 // import InfoNotification from '../../../Common/ETC/InfoNotification';
 
@@ -72,7 +72,7 @@ const Space = props => {
         type: null,
     });
     const ref = createRef(null);
-    const [image, takeScreenshot] = useScreenshot();
+    // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
         try {
@@ -125,7 +125,6 @@ const Space = props => {
     useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
-        console.log(space.contents);
         let contents = space.contents;
         setIsContents(false);
 
@@ -179,7 +178,8 @@ const Space = props => {
             { address: address, password },
             authorizeRequest(),
         );
-        const { is_success, space_id, message } = request.data;
+        // const { is_success, space_id, message } = request.data;
+        const { is_success, space_id } = request.data;
         if (is_success) {
             subscribeSocket(dispatch, closeSpace);
             joinSocket(space_id, user_id);
@@ -225,7 +225,7 @@ const Space = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -256,7 +256,11 @@ const Space = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div key={space.users[i].user_id} className="Avatar">
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }
@@ -376,7 +380,7 @@ const Space = props => {
             { space_id: space.id },
             authorizeRequest(),
         );
-        const { is_success, message } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             history.push(`/space/lobby`);
         }
@@ -511,6 +515,7 @@ const Space = props => {
                                 {space.contents &&
                                     space.contents.map(element => (
                                         <ContentSubScreen
+                                            key={element.id}
                                             content={element}
                                             currentUser={currentUser.data.id}
                                             onClick={handleArCAMCloseClick}
@@ -531,7 +536,9 @@ const Space = props => {
                         {content && content.activate && content.type === types.PDF_TOOL && (
                             <PDFViewer content={content} isControl={isControl} />
                         )}
-                        {!isContents && <img id="tempScreen" src="/icon/EmptySpace.png" />}
+                        {!isContents && (
+                            <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
+                        )}
                         {space.users && (
                             <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}

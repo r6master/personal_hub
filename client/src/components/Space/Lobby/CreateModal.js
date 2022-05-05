@@ -113,7 +113,7 @@ const CreateModal = props => {
                     sx={{
                         width: '32px',
                         height: '32px',
-                        'font-size': '12px',
+                        fontSize: '12px',
                         bgcolor: user.profile_color,
                     }}
                 >
@@ -163,7 +163,7 @@ const CreateModal = props => {
                                                 handleChange('thumbnail_url')(e.target.value)
                                             }
                                         />
-                                        <label for={element.id}>
+                                        <label htmlFor={element.id}>
                                             <img src={element.url} />
                                         </label>
                                     </>

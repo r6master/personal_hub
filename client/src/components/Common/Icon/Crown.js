@@ -19,7 +19,7 @@ function Crown(props) {
                     width="20"
                     height="17"
                     fill="url(#pattern0)"
-                    shape-rendering="crispEdges"
+                    shapeRendering="crispEdges"
                 />
             </g>
             <defs>
@@ -30,9 +30,9 @@ function Crown(props) {
                     width="46"
                     height="46"
                     filterUnits="userSpaceOnUse"
-                    color-interpolation-filters="sRGB"
+                    colorInterpolationFilters="sRGB"
                 >
-                    <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                    <feFlood floodOpacity="0" result="BackgroundImageFix" />
                     <feColorMatrix
                         in="SourceAlpha"
                         type="matrix"

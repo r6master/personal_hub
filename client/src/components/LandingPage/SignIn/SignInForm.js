@@ -1,23 +1,15 @@
-import {
-    FormControl,
-    IconButton,
-    InputAdornment,
-    InputLabel,
-    StylesProvider,
-} from '@material-ui/core';
-import { Checkbox, FormControlLabel, FormLabel, TextField, Typography } from '@mui/material';
+import { FormControl, IconButton, InputAdornment } from '@material-ui/core';
+import { Checkbox, FormControlLabel, TextField, Typography } from '@mui/material';
 import React from 'react';
 import { useState, useEffect } from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
-import { FormLabelStyle, LinkStyle } from '../Style/LandingStyle';
 import EyeOpenIcon from '../../Common/Icon/EyeOpen';
 import EyeClosedIcon from '../../Common/Icon/EyeClosed';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import ResetPasswordForm from '../../ResetPasswordForm/ResetPasswordForm';
-import { StyledEngineProvider } from '@mui/material';
 
 function SignInForm(props) {
     const [isVerificationModalVisible, setIsVerificationModalVisible] = useState(false);
@@ -222,7 +214,8 @@ function SignInForm(props) {
             />
             <ButtonBaseFrame
                 title="Sign in"
-                loadingPosition="start"
+                // loadingPosition="start"
+                // startIcon={<Loading1 size={20}/>}
                 isLoading={false}
                 onClick={handleSubmit}
                 baseColor={ColorTypes.MAINBLUE}
@@ -244,7 +237,7 @@ function SignInForm(props) {
                 contents={renderContents}
                 width={'550px'}
             />
-            <BaseFrame title="Terms of use" />
+
             {/* <Modal
                     title="Permission Denied"
                     onOk={this.handleNoModuleModalClose}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import Typography from '@mui/material/Typography';
 import {
@@ -12,7 +12,7 @@ import styles from '../../Style/Organization.module.css';
 import 'chart.js/auto';
 
 function BarType(props) {
-    const { bar_type, chart_type } = props;
+    const { bar_type } = props;
 
     const getLabel = item => {
         switch (item) {
@@ -90,11 +90,18 @@ function BarType(props) {
                         </Typography>
 
                         {usagePercentage < 80 ? (
-                            <BorderLinearProgress variant="determinate" value={usagePercentage} />
+                            <BorderLinearProgress
+                                variant="determinate"
+                                value={parseInt(usagePercentage)}
+                            />
                         ) : (
                             <BorderLinearProgressRed
                                 variant="determinate"
-                                value={usagePercentage >= 100 ? 100 : usagePercentage}
+                                value={
+                                    parseInt(usagePercentage) >= 100
+                                        ? 100
+                                        : parseInt(usagePercentage)
+                                }
                             />
                         )}
                         <Typography variant="caption" style={UsagePercent}>

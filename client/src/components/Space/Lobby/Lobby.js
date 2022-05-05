@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useState } from 'react';
 import '../Style/Spaces.css';
 import Spaces from '../Spaces/Spaces';
 import TopMenu from './TopMenu';

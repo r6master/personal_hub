@@ -34,26 +34,26 @@ export const blueContainButtonStyle = {
 };
 
 export const BaseButtonContainButtonStyle = (BGColor, fontColor, width, height, fontSize) => ({
-    'margin-left': '0px',
+    marginLeft: '0px',
     width: width,
     height: height,
-    'font-size': fontSize,
-    'text-transform': 'none',
-    'margin-right': '0px',
-    'border-radius': '8px',
+    fontSize: fontSize,
+    textTransform: 'none',
+    marginRight: '0px',
+    borderRadius: '8px',
     border: `1px solid ${BGColor}`,
     background: `${BGColor}`,
     color: `${fontColor}`,
 });
 
 export const BaseButtonOutLineButtonStyle = (borderColor, width, height, fontSize) => ({
-    'margin-left': '0px',
+    marginLeft: '0px',
     width: width,
     height: height,
-    'font-size': fontSize,
-    'text-transform': 'none',
-    'margin-right': '0px',
-    'border-radius': '8px',
+    fontSize: fontSize,
+    textTransform: 'none',
+    marginRight: '0px',
+    borderRadius: '8px',
     border: `1px solid ${borderColor}`,
     color: `${borderColor}`,
 });
@@ -99,7 +99,7 @@ export const MessageTitleStyle = {
     'margin-bottom': '0.5em',
     color: 'rgba(0, 0, 0, 0.85)',
     'font-weight': '600',
-    'font-size': '20px',
+    fontSize: '20px',
     'line-height': '1.4',
     'text-align': 'center',
 };
@@ -113,7 +113,7 @@ export const CompanyListStyle = {
 export const SendButtonStyle = (size, BGColor) => ({
     width: size,
     height: size,
-    'border-radius': '0.5rem',
+    borderRadius: '0.5rem',
     background: BGColor,
 });
 
@@ -122,9 +122,9 @@ export const DetailSearchButtonStyle = {
     color: ColorTypes.WHITE,
     width: '20px',
     height: '20px',
-    background: '#C4C4C4',
-    'border-radius': '4px',
+    borderRadius: '4px',
     padding: '0px',
+    // background: '#C4C4C4',
 };
 
 export const InviteButtonStyle = (BGColor, borderColor) => ({
@@ -132,8 +132,8 @@ export const InviteButtonStyle = (BGColor, borderColor) => ({
     height: '2rem',
     background: BGColor,
     border: `0.063rem solid ${borderColor}`,
-    'box-sizing': 'border-box',
-    'border-radius': '0.25rem',
+    boxSizing: 'border-box',
+    borderRadius: '0.25rem',
     padding: '0.313rem',
 });
 
@@ -142,8 +142,8 @@ export const FilterButtonStyle = {
     height: '100%',
     background: ColorTypes.WHITE,
     border: `0.063rem solid ${ColorTypes.WHITE}`,
-    'box-sizing': 'border-box',
-    'border-radius': '0.25rem',
+    boxSizing: 'border-box',
+    borderRadius: '0.25rem',
     padding: '0rem',
 };
 
@@ -165,42 +165,42 @@ export const crossButtonStyle = {
     height: '100%',
     background: ColorTypes.WHITE,
     border: `0.063rem solid ${ColorTypes.WHITE}`,
-    'box-sizing': 'border-box',
-    'border-radius': '0.25rem',
+    boxSizing: 'border-box',
+    borderRadius: '0.25rem',
     padding: '0rem',
 };
 
 export const soundButtonStyle = borderColor => ({
     border: `1px solid ${borderColor}`,
-    'box-sizing': 'border-box',
-    'border-radius': '8px',
+    boxSizing: 'border-box',
+    borderRadius: '8px',
 });
 
 export const arrowUpButtonStyle = (width, height) => ({
     width: width,
     height: height,
     border: 'none',
-    'background-color': 'transparent',
+    backgroundColor: 'transparent',
     padding: '0',
 });
 
 export const addUserButtonStyle = (BGColor, borderColor) => ({
     background: BGColor,
     border: `1px solid ${borderColor}`,
-    'box-sizing': 'border-box',
-    'border-radius': '40px',
+    boxSizing: 'border-box',
+    borderRadius: '40px',
 });
 
 export const chatButtonStyle = BGColor => ({
     background: BGColor,
-    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
-    'border-radius': '8px 0px 0px 8px',
+    boxShadow: '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    borderRadius: '8px 0px 0px 8px',
 });
 
 export const chevronRightButtonStyle = BGColor => ({
     background: BGColor,
-    'box-shadow': '0px 0px 13px rgba(0, 0, 0, 0.13)',
-    'border-radius': '8px',
+    boxShadow: '0px 0px 13px rgba(0, 0, 0, 0.13)',
+    borderRadius: '8px',
 });
 
 export const ToolBarButtonStyle = BGColor =>
@@ -213,13 +213,13 @@ export const ToolBarButtonStyle = BGColor =>
                         width: '32px',
                         height: '32px',
                         padding: '0px',
-                        'border-radius': '4px',
+                        borderRadius: '4px',
                         '&:hover': {
                             background: 'rgba(255, 255, 255, 0.2)',
                             width: '32px',
                             height: '32px',
                             padding: '0px',
-                            'border-radius': '4px',
+                            borderRadius: '4px',
                         },
                     },
                 },
@@ -237,13 +237,13 @@ export const ToolBarButtonActivateStyle = () =>
                         width: '32px',
                         height: '32px',
                         padding: '0px',
-                        'border-radius': '4px',
+                        borderRadius: '4px',
                         '&:hover': {
                             background: 'rgba(255, 255, 255, 0.2)',
                             width: '32px',
                             height: '32px',
                             padding: '0px',
-                            'border-radius': '4px',
+                            borderRadius: '4px',
                         },
                     },
                 },
@@ -252,16 +252,16 @@ export const ToolBarButtonActivateStyle = () =>
     });
 
 export const BaseButtonBorderNoneButtonStyle = color => ({
-    'background-color': 'transparent',
+    backgroundColor: 'transparent',
     border: 'none',
-    'box-shadow': 'none',
+    boxShadow: 'none',
     color: color,
-    'text-transform': 'none',
+    textTransform: 'none',
 });
 
 export const PlayButtonStyle = () => ({
     width: '3rem',
     height: '3rem',
     background: '#FFFFFF',
-    'border-radius': '8px 0px 0px 0px',
+    borderRadius: '8px 0px 0px 0px',
 });

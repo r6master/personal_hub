@@ -36,7 +36,7 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: '#9DBDCC',
                             }}
                         >
@@ -55,7 +55,7 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -107,11 +107,13 @@ const LobbyCard = props => {
                 )}
             </div>
             <div className="InvitationIcon">
-                {isInvited && <InvitationCircleIcon
-                    bgColor={ColorTypes.MAINBLUE}
-                    color={ColorTypes.WHITE}
-                    size={34}
-                />}
+                {isInvited && (
+                    <InvitationCircleIcon
+                        bgColor={ColorTypes.MAINBLUE}
+                        color={ColorTypes.WHITE}
+                        size={34}
+                    />
+                )}
             </div>
             <div className="SpaceSummary">
                 <label className="SpaceTitle">{space.title}</label>

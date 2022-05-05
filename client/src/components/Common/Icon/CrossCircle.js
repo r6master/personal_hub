@@ -7,7 +7,7 @@ function CrossCircle(props) {
     //default data
     let iconColor = ColorTypes.GRAY;
     let iconSize = 24;
-    let iconFill = 'none';
+    // let iconFill = 'none';
 
     if (color) {
         iconColor = color;

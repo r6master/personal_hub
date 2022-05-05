@@ -7,7 +7,7 @@ function Cross(props) {
     //default data
     let iconColor = ColorTypes.GRAY;
     let iconSize = 24;
-    let iconFill = 'none';
+    // let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -28,8 +28,8 @@ function Cross(props) {
             <path
                 d="M1 1L7 6.99896L13 1L1 13L7.0005 7L13 13"
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

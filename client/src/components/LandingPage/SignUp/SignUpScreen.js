@@ -1,6 +1,4 @@
-import { Typography } from '@mui/material';
 import React from 'react';
-import { Link } from 'react-router-dom';
 import EntryPage from '../EntryPage';
 import SignUpForm from './SignUpForm';
 import '../Style/SignUp.css';

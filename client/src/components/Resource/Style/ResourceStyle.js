@@ -3,13 +3,13 @@ export const InputDisplayNone = {
 };
 
 export const StackImage = {
-    'align-items': 'center',
+    alignItems: 'center',
 };
 
 export const DeleteButton = {
-    'color': 'red',
+    color: 'red',
 };
 
 export const TableStack = {
-    'width': '70%',
+    width: '70%',
 };

@@ -185,8 +185,10 @@ const PDFViewer = props => {
                 fabricObject.freeDrawingBrush.inverted = true;
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    
-                    targets.forEach(obj => {console.log(obj); fabricObject.remove(obj)});
+                    targets.forEach(obj => {
+                        console.log(obj);
+                        fabricObject.remove(obj);
+                    });
                 });
             }
         } catch (e) {
@@ -209,26 +211,26 @@ const PDFViewer = props => {
     }, [zoom]);
 
     //eventOff
-    const eventOff = () =>{
+    const eventOff = () => {
         fabricObject.defaultCursor = 'default';
-            fabricObject.off('mouse:up');
-            fabricObject.off('mouse:down');
-            fabricObject.off('mouse:move');
-            fabricObject.off('erasing:end');
-            fabricObject.off('object:added');
-            fabricObject.off('object:removed');
-            fabricObject.discardActiveObject();
-            fabricObject.requestRenderAll();
-            fabricObject.isDrawingMode = false;
-            fabricObject.selection = false;
-            fabricObject.getObjects().forEach(function (o) {
-                o.set({
-                    defaultCursor: 'default',
-                    selectable: false,
-                });
-                o.off('mouseup');
+        fabricObject.off('mouse:up');
+        fabricObject.off('mouse:down');
+        fabricObject.off('mouse:move');
+        fabricObject.off('erasing:end');
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        fabricObject.discardActiveObject();
+        fabricObject.requestRenderAll();
+        fabricObject.isDrawingMode = false;
+        fabricObject.selection = false;
+        fabricObject.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
             });
-    }
+            o.off('mouseup');
+        });
+    };
 
     /** pdf render logic */
     // fabric canvas render

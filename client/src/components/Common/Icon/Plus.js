@@ -32,8 +32,8 @@ function Plus(props) {
             <path
                 d="M18.0005 7.44434L18.0013 17.399L27.956 17.3999H8.04492L18.0009 17.4003L18.0005 27.3554V7.44434Z"
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

@@ -3,9 +3,9 @@ export const InputDisplayNone = {
 };
 
 export const StackImage = {
-    'align-items': 'center',
+    alignItems: 'center',
 };
 
 export const DeleteButton = {
-    'color': 'red',
+    color: 'red',
 };
