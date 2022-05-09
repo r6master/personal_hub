@@ -953,7 +953,6 @@ module.exports = (app) => {
             await query.insert_user_space(
                 spaceId,
                 user_id,
-                new Date(Date.now()).toUTCString(),
                 false,
                 false,
                 apiFilter.validateFilter(module_id)
