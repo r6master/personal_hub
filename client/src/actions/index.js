@@ -260,7 +260,6 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
         request = await axios.get(`/api/guide?id=${guide_id}`, authorizeRequest());
         const { is_success, guide, message } = request.data;
         if (is_success) {
-            console.table(guide);
             payload = guide;
             dispatch({
                 type: types.FETCH_GUIDE_DATA_SUCCESS,

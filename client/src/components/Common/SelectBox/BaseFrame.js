@@ -35,6 +35,10 @@ const BaseFrame = props => {
         return () => {};
     }, []);
 
+    React.useEffect(() => {
+        console.log(text);
+    }, [text]);
+
     const handleClick = () => {
         let result = isOption;
         if (isOption) {
