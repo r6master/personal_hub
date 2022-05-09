@@ -30,8 +30,8 @@ function Filter2(props) {
         >
             <path
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeWidth="1.5"
                 d="M14 5a2 2 0 10-4 0m4 0a2 2 0 11-4 0m4 0h6M10 5H4m12 7a2 2 0 104 0 2 2 0 00-4 0zm0 0H4m4 7a2 2 0 10-4 0 2 2 0 004 0zm0 0h12"
             />
         </svg>

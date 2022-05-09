@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactLoading from 'react-loading';
-import Common from '../Style/Common.css';
 
 const PageLoading = ({ type, color }) => (
     <div className="PageLoading">

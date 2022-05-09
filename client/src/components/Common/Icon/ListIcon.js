@@ -26,16 +26,16 @@ function ListIcon(props) {
             <path
                 d="M1 17L1 10.4118L17 10.4118V17H1Z"
                 stroke={iconColor}
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
             <path
                 d="M1 7.58824L1 1L17 1V7.58823L1 7.58824Z"
                 stroke={iconColor}
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

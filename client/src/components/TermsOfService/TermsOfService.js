@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import styles from './TermsOfService.module.css';
-import { useHistory } from 'react-router-dom';
 import { sendMessageToCSharp } from '../../utils/vuplex';
 import { Button, Typography } from '@mui/material';
+// import { useHistory } from 'react-router-dom';
 
 const TermsOfService = props => {
-    const history = useHistory();
     const [senderType, setSenderType] = useState();
 
     function addMessageListener() {

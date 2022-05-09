@@ -110,7 +110,13 @@ const InviteMemberList = props => {
     const renderingUser = () => {
         const result = [];
         for (let i = 0; i < userList.length; i++) {
-            result.push(<InviteMember onClick={handleInviteUserClick} user={userList[i]} />);
+            result.push(
+                <InviteMember
+                    onClick={handleInviteUserClick}
+                    key={userList[i].id}
+                    user={userList[i]}
+                />,
+            );
         }
         return result;
     };
@@ -161,6 +167,7 @@ const InviteMemberList = props => {
                         <div className="InviteUserListContainer">
                             {inviteUser.map(element => (
                                 <AddInviteUser
+                                    key={element.id}
                                     user={element}
                                     isCompany={element.company_id === companyID ? true : false}
                                     onClick={handleRemoveInviteUserClick}
@@ -175,7 +182,7 @@ const InviteMemberList = props => {
                         icon={null}
                         isOutlined={false}
                         isLoading={isSaving}
-                        loadingPosition="start"
+                        // loadingPosition="start"
                         width="10.375rem"
                         height="2rem"
                         baseColor={

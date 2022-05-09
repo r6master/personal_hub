@@ -27,9 +27,9 @@ function ChevronBoldRight(props) {
             <path
                 d="M1.66663 12.8333L7.49996 7.00001L1.66663 1.16667"
                 stroke={iconColor}
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

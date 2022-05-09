@@ -94,6 +94,7 @@ const ContentUserList = props => {
 
             tempAvatar = (
                 <div
+                    key={users[i].user_id}
                     className={
                         Object.entries(selectedUser).length > 0 &&
                         selectedUser.user_id === users[i].user_id

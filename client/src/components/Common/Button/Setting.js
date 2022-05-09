@@ -1,22 +1,17 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
 import SettingIcon from '../Icon/Setting';
-import * as ColorTypes from '../Style/ColorType';
-import EffectBadge from '../ETC/EffectBadge';
+// import * as ColorTypes from '../Style/ColorType';
+// import EffectBadge from '../ETC/EffectBadge';
 
 const Setting = props => {
-    const { isNew, onClick, color, size } = props;
+    const { color, size } = props;
 
-    const handleClick = () => {
-        
-    };
+    const handleClick = () => {};
 
     return (
         <>
-            <IconButton
-                onClick={handleClick}
-                component="span"
-            >
+            <IconButton onClick={handleClick} component="span">
                 <SettingIcon color={color} size={size} />
             </IconButton>
         </>

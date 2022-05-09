@@ -114,7 +114,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
         case UPDATE_SPACE_CONTENT: {
             let space_content = state.space.contents.find(element => element.id === payload.id);
-            console.log({ payload });
             if (!space_content) {
                 space_content = {};
             }

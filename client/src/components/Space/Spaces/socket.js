@@ -47,6 +47,8 @@ export const subscribeSocket = (dispatch, closeSpace) => {
             case 'exit':
                 dispatch(removeSpaceUser(data.id));
                 break;
+            default:
+                break;
         }
         console.log(data);
     });

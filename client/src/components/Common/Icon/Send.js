@@ -27,9 +27,9 @@ function Send(props) {
             <path
                 d="M20 4L3 11L10 14M20 4L13 21L10 14M20 4L10 14"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

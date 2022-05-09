@@ -26,7 +26,6 @@ class AddCompanyModal extends Component {
             scale: 1,
             rotate: 0,
             borderRadius: 50,
-            preview: null,
             width: 330,
             height: 330,
             isSubmitting: false,

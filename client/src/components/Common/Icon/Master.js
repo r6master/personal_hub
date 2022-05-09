@@ -22,9 +22,9 @@ function Master(props) {
             <path
                 d="M4.66669 10.9166H11.3334M4.66669 5.08331V9.66665H11.3334V5.08331L9.66669 6.74998L8.00002 5.08331L6.33335 6.74998L4.66669 5.08331Z"
                 stroke="white"
-                stroke-width="0.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="0.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

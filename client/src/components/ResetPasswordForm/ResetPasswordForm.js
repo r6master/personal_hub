@@ -2,7 +2,8 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { Form, Input, Button, notification } from 'antd';
 import styles from './ResetPasswordForm.module.css';
-import { sendMessageToCSharp, addMessageTypeListener } from '../../utils/vuplex';
+import { sendMessageToCSharp } from '../../utils/vuplex';
+// import { sendMessageToCSharp, addMessageTypeListener } from '../../utils/vuplex';
 
 class ResetPasswordForm extends Component {
     constructor(props) {

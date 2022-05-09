@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../../Style/Spaces.css';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import * as types from '../../type';
 const RemoteVideo = props => {
     const { user, getImage } = props;

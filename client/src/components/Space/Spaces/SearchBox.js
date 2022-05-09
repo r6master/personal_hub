@@ -22,7 +22,7 @@ const SearchBox = props => {
         isInviteFilter,
         sortKey,
         sortOrder,
-        inviteCount
+        inviteCount,
     } = props;
     const [keyword, setKeyword] = useState('');
     const contents = [
@@ -71,12 +71,16 @@ const SearchBox = props => {
                         value={keyword}
                     ></input>
                     <DetailSearch
-                        BGColor={ColorTypes.DARKGRAY}
+                        // BGColor={ColorTypes.DARKGRAY}
                         IconColor={ColorTypes.WHITE}
                         onClick={onDetailSearchClick}
                     />
                 </Stack>
-                <Invite isNew={inviteCount > 0} isFilter={isInviteFilter} onClick={onFilterInviteClick}/>
+                <Invite
+                    isNew={inviteCount > 0}
+                    isFilter={isInviteFilter}
+                    onClick={onFilterInviteClick}
+                />
                 <Filter
                     filterColor={ColorTypes.DARKGRAY}
                     activateColor={ColorTypes.MAINBLUE}

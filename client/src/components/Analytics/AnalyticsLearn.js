@@ -285,7 +285,8 @@ class AnalyticsLearn extends Component {
             `/api/download_ai_template?guide_id=${this.state.selectedGuideData.id}`,
             authorizeRequest(),
         );
-        const { is_success, csv, message } = request.data;
+        // const { is_success, csv, message } = request.data;
+        const { is_success, csv } = request.data;
         if (is_success) {
             const exportedFilenmae = `${this.state.selectedGuideData.id}.csv`;
             const blob = new Blob([csv], {

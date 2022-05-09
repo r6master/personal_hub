@@ -26,10 +26,10 @@ function EmptyCrown(props) {
             <path
                 d="M1 13V1L5.5 5.36364L10 1L14.5 5.36364L19 1V13H1Z"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-dasharray="3 3"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="3 3"
             />
         </svg>
     );

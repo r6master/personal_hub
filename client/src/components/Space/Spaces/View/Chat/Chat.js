@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector, connect } from 'react-redux';
+import React from 'react';
+import { useSelector } from 'react-redux';
 import { chatSocket } from '../../socket';
 import '../../../Style/Spaces.css';
 import SendButton from '../../../../Common/Button/Send';
@@ -8,8 +8,8 @@ import ChatBoxOther from './ChatBoxOther';
 import ChatBoxMy from './ChatBoxMy';
 
 const Chat = props => {
-    const dispatch = useDispatch();
-    const [chatType, setChatType] = React.useState('all');
+    // const dispatch = useDispatch();
+    // const [chatType, setChatType] = React.useState('all');
     const [chatText, setChatText] = React.useState('');
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const current_user = useSelector(state => state.current_user);
