@@ -155,7 +155,7 @@ io.on("connection", (socket) => {
                 } = event;
 
                 await query.update_last_use_content(control_data.content_id);
-
+                let control = null;
                 switch (type) {
                     case "add_control":
                         control = await query.insert_content_cotrol(
@@ -167,8 +167,8 @@ io.on("connection", (socket) => {
                             type: type,
                             control_data: {
                                 content_id: control.rows[0].space_content_id,
-                                content_id: control.rows[0].mode,
-                                content_id: control.rows[0].data,
+                                mode: control.rows[0].mode,
+                                data: control.rows[0].data,
                             },
                         });
                         break;
@@ -213,6 +213,11 @@ io.on("connection", (socket) => {
                         markup = await query.delete_content_markups(markup_data.content_id);
                         break;
                 }
+
+                io.sockets.in(space.rows[0].address).emit("content_markup", {
+                    type: type,
+                    markup_data: markup_data,
+                });
             });
 
             // space 나가기

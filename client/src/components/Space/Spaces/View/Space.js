@@ -17,7 +17,6 @@ import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import CopyButton from '../../../Common/Button/Copy';
@@ -32,8 +31,8 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import ContentSubScreen from './Contents/ContentSubScreen';
-import ContentTouchScreen from './Contents/ContentTouchScreen';
 import WebRTC from './WebRTC/WebRTC';
+import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
@@ -42,6 +41,7 @@ import ListIcon from '../../../Common/Icon/ListIcon';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
+import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -526,7 +526,7 @@ const Space = props => {
                     {content &&
                         content.activate &&
                         (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
-                        isControl && <ContentTouchScreen content={content} />}
+                        isControl && <RemoveCamViewer content={content} />}
                     <div ref={ref} className="ContentsScreen">
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl} />

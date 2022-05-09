@@ -3139,14 +3139,15 @@ const query = {
         pool.query(
             `DELETE FROM content_markup
             WHERE  id = $1
-            returning id`,
+            returning id, space_content_id`,
             [id]
         ),
 
     delete_content_markups: (space_content_id) =>
         pool.query(
             `DELETE FROM content_markup
-            WHERE  space_content_id = $1`,
+            WHERE  space_content_id = $1
+            returning space_content_id`,
             [space_content_id]
         ),
 
