@@ -33,10 +33,7 @@ import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    setSpaceToolBarOption,
-    resetContentMarkUps,
-} from '../../../../../actions';
+import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../webrtcSocket';
 import { convertHexToRGBA } from '../../../../../utils/convertColor';
@@ -44,8 +41,19 @@ import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socke
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset, isCleanActivate } =
-        props;
+    const {
+        toolType,
+        content,
+        onZoom,
+        totalPage,
+        currentPage,
+        onPage,
+        onUndo,
+        onRedo,
+        onReset,
+        isCleanActivate,
+        onPlay
+    } = props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
         isStampTool: false,
@@ -63,8 +71,8 @@ const ToolBar = props => {
     const [inputText, setInputText] = React.useState('');
     const [isDisable, setIsDisable] = React.useState(false);
     const pageInputRef = React.useRef(null);
-    const contentMarkup = useSelector(state => state.content_markup_reducer);
-    const contentMarkups = useSelector(state => state.content_markups_reducer);
+    const contentMarkup = useSelector(state => state.content_markup);
+    const contentMarkups = useSelector(state => state.content_markups);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
 
     React.useEffect(() => {
@@ -119,6 +127,10 @@ const ToolBar = props => {
     }, [contentMarkup]);
 
     const handleChangeText = event => {
+        setInputText(event.target.value);
+    };
+
+    const handleBlurText = event => {
         dispatch(
             setSpaceToolBarOption({
                 ...toolBarOption,
@@ -389,29 +401,16 @@ const ToolBar = props => {
             size: prop,
         };
         setToolSize(prop);
-        if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        weight: result.size,
-                        color: openTool.color.type,
-                    },
-                }),
-            );
-        } else {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        weight: result.size,
-                        color: openTool.color.colorCode,
-                    },
-                }),
-            );
-        }
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    ...toolBarOption.option,
+                    weight: result.size,
+                },
+            }),
+        );
 
         setTool(result);
     };
@@ -439,18 +438,10 @@ const ToolBar = props => {
     };
 
     const handleClickUndo = () => {
-        dispatch(ActionCreators.undo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onUndo();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.UNDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(ActionCreators.undo());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -462,19 +453,10 @@ const ToolBar = props => {
     };
 
     const handleClickRedo = () => {
-        dispatch(ActionCreators.redo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onRedo();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.REDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(ActionCreators.redo());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -485,17 +467,9 @@ const ToolBar = props => {
         }
     };
 
-    const handleClickReset = () => {
+    const handleClickClean = () => {
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onReset();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.CLEAN_TOOL,
-                attribute: null,
-                data: null,
-            };
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             dispatch(resetContentMarkUps());
             sendDataDataChannel(
@@ -558,23 +532,7 @@ const ToolBar = props => {
             ...openTool,
             isPlay: isPlay,
         });
-        if (isPlay) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: 'resume',
-                }),
-            );
-        } else {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: 'pause',
-                }),
-            );
-        }
+        onPlay(isPlay);
     };
 
     const handleControlPage = prop => e => {
@@ -741,8 +699,7 @@ const ToolBar = props => {
 
                 {openTool.isColorTool &&
                     (openTool.tool === types.PEN_TOOL ||
-                        (openTool.tool === types.HIGHLIGHT_TOOL &&
-                            (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL))) && (
+                        openTool.tool === types.HIGHLIGHT_TOOL) && (
                         <>
                             <div
                                 className="PenSizeFrame"
@@ -1111,7 +1068,7 @@ const ToolBar = props => {
                             toolType !== types.AR_CAM_TOOL &&
                             toolType !== types.MODEL_TOOL
                         }
-                        onClick={handleClickReset}
+                        onClick={handleClickClean}
                     />
                 </div>
             </>
@@ -1127,6 +1084,7 @@ const ToolBar = props => {
                             disabled={isDisable}
                             value={toolBarOption.option.text}
                             onChange={handleChangeText}
+                            onBlur = {handleBlurText}
                         ></input>
                     </div>
                 </div>
