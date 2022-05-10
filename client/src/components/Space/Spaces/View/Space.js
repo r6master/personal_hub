@@ -174,7 +174,7 @@ const Space = props => {
     // const joinSpace = async (address, user_id, password) => {
     const joinSpace = async user_id => {
         try {
-            const spaceId = location.state.space_id;
+            const spaceId = props.space_id;
 
             if (spaceId) {
                 subscribeSocket(dispatch, closeSpace);

@@ -20,9 +20,7 @@ const InfoModal = props => {
     const [isQr, setIsQr] = React.useState(false);
     const [password, setPassword] = React.useState('');
 
-    const qrURL = `${window.location.href.split('space')[0]}space/view/address=${
-        space.address
-    }&user_id=${currentUser}`;
+    const qrURL = `${window.location.href.split('space')[0]}space/view?space_id=${space.id}`;
 
     React.useEffect(() => {
         if (space.id) {
@@ -55,8 +53,8 @@ const InfoModal = props => {
 
             if (is_success) {
                 history.push({
-                    pathname: `/space/view/address=${space.address}`,
-                    state: { space_id },
+                    pathname: `/space/view`,
+                    search:`?space_id=${space.id}`
                 });
             } else {
                 onLoad();
