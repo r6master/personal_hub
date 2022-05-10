@@ -13,6 +13,8 @@ import {
     fetchPrivacyLevelData,
 } from '../actions';
 
+import queryString from 'query-string';
+
 // 컴포넌트 import
 const AnalyticsLearn = lazy(() => import('./Analytics/AnalyticsLearn'));
 const AnalyticsPrediction = lazy(() => import('./Analytics/AnalyticsPrediction'));
@@ -362,11 +364,19 @@ class App extends Component {
                                     component={Lobby}
                                     featureID={9100}
                                 />
-                                <PrivateRouteWithModule
-                                    path="/space/view/address=:address"
+                                <Route
+                                    exact
+                                    path="/space/view"
+                                    render={e => {
+                                        const query = queryString.parse(e.location.search);
+                                        return <Space space_id={query.space_id} />;
+                                    }}
+                                />
+                                {/* <PrivateRouteWithModule
+                                    path="/space/view?space_id=:space_id"
                                     component={Space}
                                     featureID={9100}
-                                />
+                                /> */}
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />
                             </Switch>

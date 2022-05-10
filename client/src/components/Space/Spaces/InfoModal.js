@@ -14,15 +14,13 @@ import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 // import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 
 const InfoModal = props => {
-    const { isOpen, onClose, currentUser, space, onLoad } = props;
+    const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
     const [password, setPassword] = React.useState('');
 
-    const qrURL = `${window.location.href.split('space')[0]}space/view/address=${
-        space.address
-    }&user_id=${currentUser}`;
+    const qrURL = `${window.location.href.split('space')[0]}space/view?space_id=${space.id}`;
 
     React.useEffect(() => {
         if (space.id) {
@@ -44,15 +42,25 @@ const InfoModal = props => {
     };
 
     const handleClick = () => {
-        onClose();
         onLoad();
+        setTimeout(async function () {
+            const request = await axios.put(
+                '/api/space_join',
+                { address: space.address, password },
+                authorizeRequest(),
+            );
+            const { is_success, space_id, message } = request.data;
 
-        setTimeout(function () {
-            history.push({
-                pathname: `/space/view/address=${space.address}`,
-                state: { password },
-            });
-            onLoad();
+            if (is_success) {
+                history.push({
+                    pathname: `/space/view`,
+                    search:`?space_id=${space.id}`
+                });
+            } else {
+                onLoad();
+                onNotificationOpen('wrong password', 'error');
+                console.log('비밀번호가 일치하지 않습니다');
+            }
         }, 1000);
     };
 
@@ -254,6 +262,12 @@ const InfoModal = props => {
                 width="400px"
                 height="500px"
             />
+            {/* <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            /> */}
         </>
     );
 };
