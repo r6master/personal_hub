@@ -25,9 +25,9 @@ function UserPlus(props) {
         >
             <path
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
                 d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M20 8v6m-3-3h6m-7-4a4 4 0 11-8 0 4 4 0 018 0z"
             />
         </svg>

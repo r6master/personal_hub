@@ -3,7 +3,7 @@ import '../../../Style/Spaces.css';
 import CamIcon from '../../../../Common/Icon/Cam';
 import TrashIcon from '../../../../Common/Button/Trash';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../../utils/token';
 import * as types from '../../type';
@@ -16,7 +16,7 @@ import JPG from '../../../../Common/Icon/JPGContent';
 import ZIP from '../../../../Common/Icon/ZIPContent';
 
 const ContentSubScreen = props => {
-    const dispatch = useDispatch();
+    // const dispatch = useDispatch();
     const { content, onClick, currentUser, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
 
@@ -33,6 +33,14 @@ const ContentSubScreen = props => {
         }
     };
 
+    const titleEllipsis = () => {
+        let title = content.title;
+        if (title.length > 18) {
+            title = `${title.slice(0, 20)}...`;
+            return title;
+        }
+        return title;
+    };
     const renderContentIcon = content => {
         if (content.type === 'model') {
             return <Model size={40} />;
@@ -59,6 +67,7 @@ const ContentSubScreen = props => {
 
     return (
         <div
+            key={content.id}
             className={
                 content.activate ? 'ContentScreenContainerActivate' : 'ContentScreenContainer'
             }
@@ -70,7 +79,7 @@ const ContentSubScreen = props => {
                 {renderContentIcon(content)}
                 <label className="Body14">
                     {content.type !== types.AR_CAM_TOOL
-                        ? content.title
+                        ? titleEllipsis()
                         : `${content.first_name} ${content.last_name}`}
                 </label>
                 {content.user_id === currentUser && (

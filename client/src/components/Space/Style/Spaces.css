@@ -1003,8 +1003,16 @@ input[type=radio]+label>img {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   z-index: 100;
-  overflow-y: auto;
+  /* overflow: hidden; */
+  /* overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;  */
 }
+
+/* .ContentsContainer .ContentsSelect::-webkit-scrollbar { 
+  width: 0;
+  height: 0;
+} */
 
 .ContentsMasterButtonContainer {
   position: relative;
@@ -1015,6 +1023,19 @@ input[type=radio]+label>img {
   border-radius: 20px;
   height: 114px;
   width: 281px;
+}
+
+.SubScreenBox{
+  overflow: auto;
+  height: 80%;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+}
+
+/* invisible scrollbar */
+.SubScreenBox::-webkit-scrollbar { /* WebKit */
+  width: 0;
+  height: 0;
 }
 
 .ContentsMasterButtonContainer .TitleFrame {
@@ -1638,7 +1659,7 @@ background: #185AE1;
   padding: 0rem;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 300;
+  z-index: 10;
   bottom:0;
 }
 
@@ -2117,6 +2138,9 @@ button.PenSizeFrame:nth-last-child {
 
 /*Image Viewer Style*/
 .ImageViewer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   position: relative;
   width: 100%;
   height: 100%;
@@ -2289,8 +2313,62 @@ button.PenSizeFrame:nth-last-child {
 
 /*PDF Viewer Style*/
 .PDFViewer{
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
   width: 100%;
-  height:100%;
-  background-color: #00CFDE;
+  height: 100%;
+}
+
+.pdf-canvas{
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.textLayer{
+  position:absolute;
+  left: 0;
+  top:0;
+}
+
+.inputLayout {
+  position: absolute;
+  bottom: 100px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 3.375rem;
+}
+
+.inputContainer {
+  display: flex;
+  width: 24.688rem;
+  height: 3.375rem;
+  background: #FFFFFF;
+  border: 0.063rem solid #C4C4C4;
+  box-sizing: border-box;
+  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  z-index: 10;
+}
+
+.inputContainer input {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  font-family: Helvetica;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 1rem;
+  line-height: 1.125rem;
+  color: #000000;
+  border: none;
+  border-radius: 0.5rem;
+  margin-right: 0.5rem;
 }
 /*End PDF Viewer Style*/

@@ -1,116 +1,137 @@
-const logger = require('./logger')('api_filter.js');
+const logger = require("./logger")("api_filter.js");
 
 const sortKeys = {
-    content: ['type', 'title', 'time_create', 'first_name'],
-    resource: ['type', 'title', 'time_created', 'first_name'],
-    guide: ['type', 'title', 'time_created', 'first_name'],
-}
+  content: ["type", "title", "time_create", "first_name"],
+  resource: ["type", "title", "time_created", "first_name"],
+  guide: ["type", "title", "time_created", "first_name"],
+};
 
 function checkSortKey(table, key) {
-    let result = false;
+  let result = false;
 
-    let sortKey = sortKeys[table];
+  let sortKey = sortKeys[table];
 
-    if (sortKey.indexOf(key) > 0) {
-        result = true;
-    }
+  if (sortKey.indexOf(key) > 0) {
+    result = true;
+  }
 
-    return result;
+  return result;
 }
 
 function validateSortKey(table, key) {
-    let result = null;
+  let result = null;
 
-    if (checkSortKey(table, key)) {
-        result = key;
-    }
+  if (checkSortKey(table, key)) {
+    result = key;
+  }
 
-    return result;
+  return result;
 }
 
 function validateSortOrder(key) {
-    let result = null;
+  let result = null;
 
-    if (key !== 'null') {
-        result = key;
-    }
+  if (key !== "null") {
+    result = key;
+  }
 
-    return result;
+  return result;
 }
 
 function validateFilter(input, isUpperCase) {
-    let result = null;
+  let result = null;
 
-    try {
-        if (input != undefined && input != 'null' && input != 'NULL' && input != null) {
-            if (isUpperCase === true) {
-                result = input.toUpperCase();
-            } else if (isUpperCase === false) {
-                result = input.toLowerCase();
-            } else {
-                result = input
-            }
-        }
-    } catch (e) {
-        logger.error('api filter validation error', e.message);
+  try {
+    if (
+      input != undefined &&
+      input != "null" &&
+      input != "NULL" &&
+      input != null
+    ) {
+      if (isUpperCase === true) {
+        result = input.toUpperCase();
+      } else if (isUpperCase === false) {
+        result = input.toLowerCase();
+      } else {
+        result = input;
+      }
     }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
 
-    return result;
+  return result;
 }
 
 function validateBoolFilter(input, defaultValue) {
-    let result = null;
+  let result = null;
 
-    try {
-
-        if (input) {
-            if (typeof(input) === 'string') {
-                if (input.toLowerCase() == 'true') {
-                    result = true;
-                } else if (input.toLowerCase() == 'false') {
-                    result = false;
-                }
-            } else if (typeof(input) === 'boolean') {
-                result = input;
-            }
+  try {
+    if (input) {
+      if (typeof input === "string") {
+        if (input.toLowerCase() == "true") {
+          result = true;
+        } else if (input.toLowerCase() == "false") {
+          result = false;
         }
-
-        if (result == null && defaultValue != undefined) {
-            result = defaultValue;
-        }
-    } catch (e) {
-        logger.error('api filter validation error', e.message);
+      } else if (typeof input === "boolean") {
+        result = input;
+      }
     }
 
-    return result;
+    if (result == null && defaultValue != undefined) {
+      result = defaultValue;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
 }
 
 function validateTypeFilter(input) {
-    let result = null;
+  let result = null;
 
-    try {
-        if (input != undefined && input != 'null' && input != null) {
-            //FIXME : this logic should be removed after frontside
-            //Convertsion old type to new one
-            if (input) {
-                if (input.toUpperCase() === "AR" || input.toUpperCase() === "3DA") {
-                    result = '3da';
-                } else {
-                    result = input.toLowerCase();
-                }
-            }
+  try {
+    if (input != undefined && input != "null" && input != null) {
+      //FIXME : this logic should be removed after frontside
+      //Convertsion old type to new one
+      if (input) {
+        if (input.toUpperCase() === "AR" || input.toUpperCase() === "3DA") {
+          result = "3da";
+        } else {
+          result = input.toLowerCase();
         }
-    } catch (e) {
-        logger.error('api filter validation error', e.message);
+      }
     }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
 
-    return result;
+  return result;
+}
+
+function validateJSON(input) {
+  let result = null;
+
+  try {
+    result = null;
+
+    if (input !== "null" && input !== undefined) {
+      result = input;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
 }
 
 module.exports = {
-    validateFilter,
-    validateSortKey,
-    validateTypeFilter,
-    validateBoolFilter,
-    validateSortOrder
-}
+  validateFilter,
+  validateSortKey,
+  validateTypeFilter,
+  validateBoolFilter,
+  validateSortOrder,
+  validateJSON
+};

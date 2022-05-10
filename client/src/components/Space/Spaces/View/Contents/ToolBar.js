@@ -8,7 +8,6 @@ import UndoButton from '../../../../Common/Button/Undo';
 import RedoButton from '../../../../Common/Button/Redo';
 import AllRemoveButton from '../../../../Common/Button/AllRemove';
 import PenButton from '../../../../Common/Button/Pen';
-import CursorButton from '../../../../Common/Button/Cursor';
 import HighlightButton from '../../../../Common/Button/Highlight';
 import EraserButton from '../../../../Common/Button/Eraser';
 import TextButton from '../../../../Common/Button/Text';
@@ -32,6 +31,7 @@ import MarkUpThumbUpIcon from '../../../../Common/Icon/MarkUpThumbUp';
 import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
+import CursorButton from '../../../../Common/Button/Cursor';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     setSpaceToolBarOption,
@@ -45,7 +45,8 @@ import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socke
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom } = props;
+    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset } =
+        props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
         isStampTool: false,
@@ -59,6 +60,9 @@ const ToolBar = props => {
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
+    const [page, setPage] = React.useState(0);
+    const [inputText, setInputText] = React.useState('');
+    const [isDisable, setIsDisable] = React.useState(false);
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup_reducer);
     const contentMarkups = useSelector(state => state.content_markups_reducer);
@@ -114,6 +118,22 @@ const ToolBar = props => {
             return;
         }
     }, [contentMarkup]);
+
+    const handleChangeText = event => {
+        dispatch(
+            setSpaceToolBarOption({
+                ...toolBarOption,
+                option: {
+                    ...toolBarOption.option,
+                    text: event.target.value,
+                },
+            }),
+        );
+    };
+
+    const handlePageChange = event => {
+        setPage(event.target.value);
+    };
 
     const onOpenDrawToolClick = prop => {
         let result = openTool;
@@ -388,10 +408,7 @@ const ToolBar = props => {
                     mode: openTool.tool,
                     option: {
                         weight: result.size,
-                        color:
-                            openTool.tool !== types.HIGHLIGHT_TOOL
-                                ? openTool.color.colorCode
-                                : convertHexToRGBA(openTool.color.colorCode, 0.5),
+                        color: openTool.color.colorCode,
                     },
                 }),
             );
@@ -422,29 +439,10 @@ const ToolBar = props => {
         setIsEditPage(true);
     };
 
-    const handlePageEditBlur = () => {
-        setIsEditPage(false);
-    };
-
     const handleClickUndo = () => {
         dispatch(ActionCreators.undo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            const PresentMarkups = contentMarkups.present.content_markups;
-            const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
-
-            if (PresentMarkups.length === 0 && PresentMarkups.length < PastMarkups.length) {
-                PastMarkups.forEach(element => {
-                    addMarkup(content.id, element);
-                });
-            } else if (PresentMarkups.length > PastMarkups.length && PastMarkups.length === 0) {
-                clearMarkups(content.id);
-            } else if (PresentMarkups.length > PastMarkups.length) {
-                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
-            } else if (PresentMarkups.length < PastMarkups.length) {
-                addMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            } else if (PresentMarkups.length === PastMarkups.length) {
-                updateMarkup(content.id, PastMarkups[PastMarkups.length - 1]);
-            }
+            onUndo();
             let markup_data = {
                 content_id: content.id,
                 id: null,
@@ -452,7 +450,6 @@ const ToolBar = props => {
                 attribute: null,
                 data: null,
             };
-
             sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
@@ -468,22 +465,7 @@ const ToolBar = props => {
     const handleClickRedo = () => {
         dispatch(ActionCreators.redo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            const PresentMarkups = contentMarkups.present.content_markups;
-            const FutureMarkups = contentMarkups.future[0].content_markups;
-
-            if (PresentMarkups.length === 0 && PresentMarkups.length < FutureMarkups.length) {
-                FutureMarkups.forEach(element => {
-                    addMarkup(content.id, element);
-                });
-            } else if (PresentMarkups.length > FutureMarkups.length && FutureMarkups.length === 0) {
-                clearMarkups(content.id);
-            } else if (PresentMarkups.length > FutureMarkups.length) {
-                removeMarkup(PresentMarkups[PresentMarkups.length - 1].markup_id);
-            } else if (PresentMarkups.length < FutureMarkups.length) {
-                addMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            } else if (PresentMarkups.length === FutureMarkups.length) {
-                updateMarkup(content.id, FutureMarkups[FutureMarkups.length - 1]);
-            }
+            onRedo();
             let markup_data = {
                 content_id: content.id,
                 id: null,
@@ -507,7 +489,7 @@ const ToolBar = props => {
     const handleClickReset = () => {
         dispatch(resetContentMarkUps());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            clearMarkups(content.id);
+            onReset();
             let markup_data = {
                 content_id: content.id,
                 id: null,
@@ -515,7 +497,6 @@ const ToolBar = props => {
                 attribute: null,
                 data: null,
             };
-
             sendDataDataChannel(JSON.stringify(markup_data));
         } else {
             sendDataDataChannel(
@@ -600,10 +581,68 @@ const ToolBar = props => {
         }
     };
 
+    const handleControlPage = prop => e => {
+        let result = currentPage;
+
+        if (prop === 'Next') {
+            ++result;
+            if (currentPage >= totalPage) {
+                result = totalPage;
+            }
+        }
+
+        if (prop === 'Prev') {
+            --result;
+            if (currentPage <= 1) {
+                result = 1;
+            }
+        }
+
+        if (prop === 'InputEnter') {
+            if (e.key !== 'Enter') return;
+
+            result = page;
+
+            if (page === '' || page === null) result = currentPage;
+
+            if (page >= totalPage) {
+                result = totalPage;
+            }
+
+            if (page <= 1) {
+                result = 1;
+            }
+            setIsEditPage(false);
+        }
+
+        if (prop === 'Input') {
+            result = page;
+
+            if (page === '' || page === null) result = currentPage;
+
+            if (page >= totalPage) {
+                result = totalPage;
+            }
+
+            if (page <= 1) {
+                result = 1;
+            }
+            setIsEditPage(false);
+        }
+
+        onPage(result);
+    };
+
     const renderIcon = prop => {
         switch (prop) {
             case types.MARK_UP_ARROW_DOWN:
-                return <img style={{ width: 12, height: 12 }} src="/icon/MarkUpArrowDown.png" />;
+                return (
+                    <img
+                        alt="arrow-down"
+                        style={{ width: 12, height: 12 }}
+                        src="/icon/MarkUpArrowDown.png"
+                    />
+                );
 
             case types.MARK_UP_CAUTION:
                 return <MarkUpCautionIcon size={12} />;
@@ -619,6 +658,8 @@ const ToolBar = props => {
 
             case types.MARK_UP_X:
                 return <MarkUpXIcon size={12} />;
+            default:
+                break;
         }
     };
 
@@ -711,8 +752,9 @@ const ToolBar = props => {
                 </div>
 
                 {openTool.isColorTool &&
-                    (openTool.tool === types.PEN_TOOL ||
-                        openTool.tool === types.HIGHLIGHT_TOOL) && (
+                    openTool.tool === types.PEN_TOOL &&
+                    toolType !== types.PDF_TOOL &&
+                    toolType !== types.IMAGE_TOOL && (
                         <>
                             <div
                                 className="PenSizeFrame"
@@ -762,7 +804,7 @@ const ToolBar = props => {
                                     onClick={() => handleSizeClick(types.SIZE_BIG)}
                                 ></div>
                             </div>
-                            <div class="VerticalLine"></div>
+                            <div className="VerticalLine"></div>
                         </>
                     )}
                 {openTool.isColorTool && openTool.tool === types.TEXT_TOOL && (
@@ -782,7 +824,7 @@ const ToolBar = props => {
                             isActivate={openTool.align === types.ALIGN_RIGHT}
                             onClick={handleAlignClick}
                         />
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                     </>
                 )}
                 <div className="PenSizeFrame">
@@ -925,10 +967,10 @@ const ToolBar = props => {
                 {openTool.isColorTool && renderColorTools()}
                 {toolType === types.PDF_TOOL && (
                     <>
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <ChevronBoldLeftButton
-                                onClick={onCloseDrawToolClick}
+                                onClick={handleControlPage('Prev')}
                                 iconColor={ColorTypes.WHITE}
                                 width={'1.75rem'}
                                 height={'1.75rem'}
@@ -939,26 +981,28 @@ const ToolBar = props => {
                             <div className="PageFrameActivate">
                                 <input
                                     ref={pageInputRef}
-                                    onBlur={handlePageEditBlur}
+                                    onKeyPress={handleControlPage('InputEnter')}
+                                    onBlur={handleControlPage('Input')}
+                                    onChange={handlePageChange}
                                     className="CurrentPageInput"
-                                    defaultValue={12}
+                                    defaultValue={currentPage}
                                 ></input>
                                 <label>&nbsp;/</label>
                                 <input
                                     disabled
                                     className="TotalPageInput"
-                                    defaultValue={300}
+                                    defaultValue={totalPage}
                                 ></input>
                             </div>
                         ) : (
                             <div className="PageFrame" onClick={handlePageEditClick}>
-                                <label className="CurrentPageInput">300</label>
-                                <label className="TotalPageInput">&nbsp;/300</label>
+                                <label className="CurrentPageInput">{currentPage}</label>
+                                <label className="TotalPageInput">&nbsp;/{totalPage}</label>
                             </div>
                         )}
                         <div className="ToolBarButton">
                             <ChevronBoldRightButton
-                                onClick={onCloseDrawToolClick}
+                                onClick={handleControlPage('Next')}
                                 iconColor={ColorTypes.WHITE}
                                 width={'1.75rem'}
                                 height={'1.75rem'}
@@ -970,7 +1014,7 @@ const ToolBar = props => {
 
                 {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
                     <>
-                        <div class="VerticalLine"></div>
+                        <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <MinusCircleButton onClick={handleClickZoom('out')} />
                         </div>
@@ -1000,13 +1044,13 @@ const ToolBar = props => {
                         <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
                     </div>
                 )}
-                {/* <div className="ToolBarButton">
+                <div className="ToolBarButton">
                     <CursorButton
                         onClick={onOpenDrawToolClick}
                         type={types.CURSOR_TOOL}
                         isActivate={openTool.tool === types.CURSOR_TOOL}
                     />
-                </div> */}
+                </div>
                 <div className="ToolBarButton">
                     <WandButton
                         onClick={onOpenDrawToolClick}
@@ -1027,9 +1071,9 @@ const ToolBar = props => {
                         disabled={toolType === types.AR_CAM_TOOL}
                     />
                 </div>
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 {renderDrawTools()}
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 <div className="ToolBarButton">
                     <UndoButton
                         color={
@@ -1064,7 +1108,7 @@ const ToolBar = props => {
                         onClick={handleClickRedo}
                     />
                 </div>
-                <div class="VerticalLine"></div>
+                <div className="VerticalLine"></div>
                 <div className="ToolBarButton">
                     <AllRemoveButton
                         color={
@@ -1085,7 +1129,22 @@ const ToolBar = props => {
             </>
         );
     };
-    return <div className="ToolBarContainer">{renderDefaultTools()}</div>;
+    return (
+        <>
+            <div className="ToolBarContainer">{renderDefaultTools()}</div>
+            {openTool.tool === types.TEXT_TOOL && (
+                <div className="inputLayout">
+                    <div className="inputContainer">
+                        <input
+                            disabled={isDisable}
+                            value={toolBarOption.option.text}
+                            onChange={handleChangeText}
+                        ></input>
+                    </div>
+                </div>
+            )}
+        </>
+    );
 };
 
 export default ToolBar;

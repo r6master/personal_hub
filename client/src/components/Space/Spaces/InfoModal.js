@@ -1,7 +1,6 @@
 import * as React from 'react';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
-import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
@@ -12,6 +11,7 @@ import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+// import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
@@ -93,7 +93,7 @@ const InfoModal = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: '#9DBDCC',
                             }}
                         >
@@ -113,7 +113,7 @@ const InfoModal = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -144,7 +144,11 @@ const InfoModal = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div className="Avatar" key={space.users[i].user_id}>
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }

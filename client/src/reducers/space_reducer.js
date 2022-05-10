@@ -16,7 +16,7 @@ import {
     SET_SPACE_TOOL_BAR_OPTION,
     RESET_SPACE_TOOL_BAR_OPTION,
     SET_SPACE_CONTENT_ZOOM,
-    RESET_SPACE_CONTENT_ZOOM
+    RESET_SPACE_CONTENT_ZOOM,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -109,12 +109,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
         case UPDATE_SPACE_CONTENT: {
             let space_content = state.space.contents.find(element => element.id === payload.id);
-
             if (!space_content) {
                 space_content = {};
             }
 
-            let space_contents = state.space.contents.filter(element => {
+            space_content = {
+                ...space_content,
+                ...payload,
+            };
+
+            let space_contents = state.space.contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
@@ -122,14 +126,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     }
                     return element;
                 }
+                return (element = space_content);
             });
 
-            space_content = {
-                ...space_content,
-                ...payload,
-            };
+            const isNew = space_contents.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                space_contents.push(space_content);
+            }
 
-            space_contents.push(space_content);
             return {
                 ...state,
                 space: {

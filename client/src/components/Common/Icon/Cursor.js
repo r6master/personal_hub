@@ -27,9 +27,9 @@ function Cursor(props) {
             <path
                 d="M10.3125 10.3125L6.8125 16.875L1.125 1.125L16.875 6.8125L10.3125 10.3125ZM10.3125 10.3125L16.4375 16.4375"
                 stroke={iconColor}
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

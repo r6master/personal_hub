@@ -3,7 +3,7 @@ import { authorizeRequest } from '../../utils/token';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { Col, Row, Typography, notification, Menu, Button } from 'antd';
+import { Col, Row, Typography, notification, Menu } from 'antd';
 import {
     fetchResourceData,
     resetResourceCommentsList,
@@ -30,7 +30,7 @@ const ResourceView = () => {
     const handleMenuChange = ({ key }) => setMenu(key);
     const [pdf, setPdf] = useState(null);
     const [numPages, setNumPages] = useState(null);
-    const [pageNumber, setPageNumber] = useState(1);
+    // const [pageNumber, setPageNumber] = useState(1);
 
     function onDocumentLoadSuccess({ numPages }) {
         setNumPages(numPages);
@@ -123,7 +123,7 @@ const ResourceView = () => {
     }, [history]);
 
     useEffect(() => {
-        const fetchResource = async () => await dispatch(fetchResourceData(id,privacy_level));
+        const fetchResource = async () => await dispatch(fetchResourceData(id, privacy_level));
         fetchResource();
         resourceAccessibility(id);
 

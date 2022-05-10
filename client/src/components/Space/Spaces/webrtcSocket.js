@@ -1,6 +1,6 @@
 import { io } from 'socket.io-client';
 import { updateSpaceUser, setContentMarkUp } from '../../../actions';
-import * as types from './type';
+// import * as types from './type';
 
 let connect = null;
 let peerConnections = {};
@@ -135,27 +135,27 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            let remoteStream = remoteSteams.find(element=>element.user_id);
+            let remoteStream = remoteSteams.find(element => element.user_id);
 
             if (!remoteStream) {
                 remoteStream = {
                     user_id: targetID,
                     audio: null,
-                    video: null
+                    video: null,
                 };
             }
 
-            if(event.track.kind === 'audio'){
+            if (event.track.kind === 'audio') {
                 remoteStream = {
                     ...remoteStream,
-                    audio:event.streams[0]
+                    audio: event.streams[0],
                 };
             }
 
-            if(event.track.kind === 'video'){
+            if (event.track.kind === 'video') {
                 remoteStream = {
                     ...remoteStream,
-                    video:event.streams[0]
+                    video: event.streams[0],
                 };
             }
 
@@ -178,32 +178,33 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                 peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
                 peerConnections[targetUser].ontrack = async event => {
                     onRemoteStreamReceived(event, targetUser, dispatch);
-                    window.setInterval(() => {
-                        if (!peerConnections[targetUser]) {
-                            return;
-                        }
+                    /** sound test 용 */
+                    // window.setInterval(() => {
+                    //     if (!peerConnections[targetUser]) {
+                    //         return;
+                    //     }
 
-                        const receiver = peerConnections[targetUser]
-                            .getReceivers()
-                            .find(r => r.track.kind === 'audio');
-                        const sources = receiver.getSynchronizationSources();
-                        sources.forEach(source => {
-                            console.log('Remove sound' + JSON.stringify(source));
-                        });
+                    //     const receiver = peerConnections[targetUser]
+                    //         .getReceivers()
+                    //         .find(r => r.track.kind === 'audio');
+                    //     const sources = receiver.getSynchronizationSources();
+                    //     sources.forEach(source => {
+                    //         console.log('Remove sound' + JSON.stringify(source));
+                    //     });
 
-                        window.setInterval(() => {
-                            if (!peerConnections[targetUser]) {
-                                return;
-                            }
-                            const receiver = peerConnections[targetUser]
-                                .getReceivers()
-                                .find(r => r.track.kind === 'audio');
-                            const sources = receiver.getSynchronizationSources();
-                            sources.forEach(source => {
-                                console.log('Remote sound' + JSON.stringify(source));
-                            });
-                        }, 10000);
-                    }, 10000);
+                    //     window.setInterval(() => {
+                    //         if (!peerConnections[targetUser]) {
+                    //             return;
+                    //         }
+                    //         const receiver = peerConnections[targetUser]
+                    //             .getReceivers()
+                    //             .find(r => r.track.kind === 'audio');
+                    //         const sources = receiver.getSynchronizationSources();
+                    //         sources.forEach(source => {
+                    //             console.log('Remote sound' + JSON.stringify(source));
+                    //         });
+                    //     }, 10000);
+                    // }, 10000);
                 };
                 localStream.getTracks().forEach(track => {
                     peerConnections[targetUser].addTrack(track, localStream);
@@ -259,7 +260,6 @@ function createOffer(spaceID, target, other, peerConnections) {
                 connect.emit('offer', {
                     type: 'offer',
                     sdp: sessionDescription.sdp,
-                    type: sessionDescription.type,
                     spaceID: spaceID,
                     target,
                     other,
@@ -284,7 +284,6 @@ function createAnswer(spaceID, other, target, peerConnections) {
                 connect.emit('answer', {
                     type: 'answer',
                     sdp: sessionDescription.sdp,
-                    type: sessionDescription.type,
                     spaceID: spaceID,
                     other,
                     target,
@@ -305,7 +304,6 @@ export function sendDataDataChannel(data) {
             let id = channelIDs[i];
             if (dataChannels[id]) {
                 dataChannels[id].send(data);
-                console.log(data);
             }
         }
     } catch (e) {

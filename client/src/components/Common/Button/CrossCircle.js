@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
-import * as ColorTypes from '../Style/ColorType';
 import CrossIcon from '../Icon/CrossCircle';
+// import * as ColorTypes from '../Style/ColorType';
 
 const CrossCircle = props => {
     const { onClick, size, color } = props;
