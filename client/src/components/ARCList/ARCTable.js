@@ -13,7 +13,7 @@ import MenuIcon from './MenuIcon';
 import styles from './ARCList.module.css';
 import * as Type from './type';
 
-import Table from '../Common/ETC/Table';
+import Table from '../Common/Table/Table';
 import { Avatar } from '@mui/material';
 import { IconButton } from '@mui/material';
 import { FormatListBulleted, TableView } from '@mui/icons-material';

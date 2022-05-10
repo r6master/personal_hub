@@ -4,7 +4,7 @@ import ARCDetailCard from './ARCDetailCard';
 import styles from './ARCList.module.css';
 import { Stack } from '@mui/material';
 import { FormControl, MenuItem, Select, Tooltip } from '@material-ui/core';
-import Table from '../Common/ETC/Table';
+import Table from '../Common/Table/Table';
 import { MTableBody, MTableBodyRow, MTableToolbar } from 'material-table';
 import { Avatar, IconButton } from '@mui/material';
 import { FormatListBulleted, TableView } from '@mui/icons-material';
@@ -25,7 +25,7 @@ const ARCList = () => {
     const history = useHistory();
     const tableRef = useRef();
     const privacy_level = useSelector(state => state.privacy_level);
-    const [selectedRow, setSelectedRow] = useState(null);
+    const [selectedRow, setSelectedRow] = useState('');
     const [viewMode, setViewMode] = useState('unordered-list');
     const [privacyLevel, setPrivacyLevel] = useState('');
     const guides = useSelector(state => state.guides);
@@ -43,35 +43,38 @@ const ARCList = () => {
     //     handleRowSelect(null);
     // }, [guides.length]);
 
-    useEffect(() => {
-        if (tableRef.current) {
-            tableRef.current.onQueryChange();
-        }
-    }, [guides.is_deleted]);
+    // useEffect(() => {
+    //     if (tableRef.current) {
+    //         tableRef.current.onQueryChange();
+    //     }
+    // }, [guides.is_deleted]);
 
-    useEffect(() => {
-        tableRef.current.onQueryChange();
-    }, [guide.data.is_liked]);
+    // useEffect(() => {
+    //     tableRef.current.onQueryChange();
+    // }, [guide.data.is_liked]);
 
-    useEffect(() => {
-        resetGuideData();
-        handleRowSelect(null);
-    }, [privacyLevel]);
+    // useEffect(() => {
+    //     resetGuideData();
+    //     handleRowSelect(null);
+    // }, [privacyLevel]);
 
-    const handleTableDataFetch = async query => {
-        if (tableRef.current.state.data.length - 1 === 0) {
-            if (query.page !== 0) {
-                query.page = query.page - 1;
-            }
-        }
+    const handleTableDataFetch = async () => {
+        // if (tableRef.current.state.data.length - 1 === 0) {
+        //     if (query.page !== 0) {
+        //         query.page = query.page - 1;
+        //     }
+        // }
 
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
                 privacy_level: privacyLevel,
-                keyword: query.search,
-                page: query.page,
-                limit: query.pageSize,
+                keyword: null,
+                page: 0,
+                limit: 5,
+                // keyword: query.search,
+                // page: query.page,
+                // limit: query.pageSize,
             }),
         );
 
@@ -83,113 +86,117 @@ const ARCList = () => {
         };
     };
 
-    const handleViewMode = () => {
-        if (viewMode === 'unordered-list') {
-            setViewMode('table');
-        } else {
-            setViewMode('unordered-list');
-        }
-    };
+    // const handleViewMode = () => {
+    //     if (viewMode === 'unordered-list') {
+    //         setViewMode('table');
+    //     } else {
+    //         setViewMode('unordered-list');
+    //     }
+    // };
 
-    const handleRowClick = async (_e, data) => {
-        if (selectedRow === data.tableData.id) {
-            return;
-        }
-        await dispatch(fetchGuideData(data.id));
-        handleRowSelect(data.tableData.id);
-    };
+    // const handleRowClick = async (_e, data) => {
+    //     if (selectedRow === data.tableData.id) {
+    //         return;
+    //     }
+    //     await dispatch(fetchGuideData(data.id));
+    //     handleRowSelect(data.tableData.id);
+    // };
 
-    const handleRowSelect = index => {
-        setSelectedRow(index);
-    };
+    // const handleRowSelect = index => {
+    //     setSelectedRow(index);
+    // };
 
-    // const handlePrivacyLevel = (optionType, value) => {
-    //     setPrivacyLevel({ [optionType]: value });
+    // // const handlePrivacyLevel = (optionType, value) => {
+    // //     setPrivacyLevel({ [optionType]: value });
+    // //     tableRef.current.state.query.page = 0;
+    // //     tableRef.current.onQueryChange();
+    // // };
+
+    // const handlePrivacyLevel = event => {
+    //     setPrivacyLevel(event.target.value);
     //     tableRef.current.state.query.page = 0;
     //     tableRef.current.onQueryChange();
     // };
 
-    const handlePrivacyLevel = event => {
-        setPrivacyLevel(event.target.value);
-        tableRef.current.state.query.page = 0;
-        tableRef.current.onQueryChange();
-    };
+    // const getTableComponents = () => {
+    //     return {
+    //         OverlayLoading: props => <Loader {...props} delay={500} height="100%" />,
+    //         Row: props => (
+    //             <MTableBodyRow {...props} onDoubleClick={() => handleDoubleClick(props.data.id)} />
+    //         ),
+    //         Body: props => {
+    //             if (viewMode === 'unordered-list') {
+    //                 return <MTableBody {...props} />;
+    //             }
+    //             // if (this.props.guides.data.length === 0) {
+    //             //     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+    //             // }
+    //             return guides.data.map(data => (
+    //                 <ARCCard
+    //                     key={data.id}
+    //                     data={data}
+    //                     selectedRow={selectedRow}
+    //                     onRowClick={handleRowClick}
+    //                     onDoubleClick={handleDoubleClick}
+    //                 />
+    //             ));
+    //         },
+    //         Toolbar: props => (
+    //             <div className={styles.Toolbar}>
+    //                 <MTableToolbar {...props} />
+    //                 <div>
+    //                     <FormControl
+    //                         sx={{ m: 1, minWidth: 160, size: 'medium', variant: 'outlined' }}
+    //                     >
+    //                         <Select
+    //                             value={privacyLevel}
+    //                             onChange={handlePrivacyLevel}
+    //                             displayEmpty
+    //                             inputProps={{ 'aria-label': 'Without label' }}
+    //                         >
+    //                             <MenuItem value="">All</MenuItem>
+    //                             <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
+    //                             <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
+    //                             <MenuItem value={privacy_level.group}>GROUP</MenuItem>
+    //                             <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+    //                         </Select>
+    //                     </FormControl>
+    //                     {/* <SelectFrame
+    //                         title="ALL"
+    //                         width="160px"
+    //                         height="2.25rem"
+    //                         item={PRIVACY_LEVEL}
+    //                         onClick={handlePrivacyLevel}
+    //                         optionType="privacyLevel"
+    //                         activateOption={privacyLevel.privacyLevel}
+    //                     /> */}
 
-    const getTableComponents = () => {
-        return {
-            OverlayLoading: props => <Loader {...props} delay={500} height="100%" />,
-            Row: props => (
-                <MTableBodyRow {...props} onDoubleClick={() => handleDoubleClick(props.data.id)} />
-            ),
-            Body: props => {
-                if (viewMode === 'unordered-list') {
-                    return <MTableBody {...props} />;
-                }
-                // if (this.props.guides.data.length === 0) {
-                //     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
-                // }
-                return guides.data.map(data => (
-                    <ARCCard
-                        key={data.id}
-                        data={data}
-                        selectedRow={selectedRow}
-                        onRowClick={handleRowClick}
-                        onDoubleClick={handleDoubleClick}
-                    />
-                ));
-            },
-            Toolbar: props => (
-                <div className={styles.Toolbar}>
-                    <MTableToolbar {...props} />
-                    <div>
-                        <FormControl
-                            sx={{ m: 1, minWidth: 160, size: 'medium', variant: 'outlined' }}
-                        >
-                            <Select
-                                value={privacyLevel}
-                                onChange={handlePrivacyLevel}
-                                displayEmpty
-                                inputProps={{ 'aria-label': 'Without label' }}
-                            >
-                                <MenuItem value="">All</MenuItem>
-                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
-                            </Select>
-                        </FormControl>
-                        {/* <SelectFrame
-                            title="ALL"
-                            width="160px"
-                            height="2.25rem"
-                            item={PRIVACY_LEVEL}
-                            onClick={handlePrivacyLevel}
-                            optionType="privacyLevel"
-                            activateOption={privacyLevel.privacyLevel}
-                        /> */}
+    //                     <Tooltip title={viewMode === 'unordered-list' ? 'Card View' : 'List View'}>
+    //                         <IconButton
+    //                             className={styles.ViewModeBtn}
+    //                             size="large"
+    //                             icon={viewMode === 'unordered-list' ? 'table' : 'unordered-list'}
+    //                             onClick={handleViewMode}
+    //                         >
+    //                             {viewMode === 'unordered-list' ? (
+    //                                 <TableView />
+    //                             ) : (
+    //                                 <FormatListBulleted />
+    //                             )}
+    //                         </IconButton>
+    //                     </Tooltip>
+    //                 </div>
+    //             </div>
+    //         ),
+    //     };
+    // };
 
-                        <Tooltip title={viewMode === 'unordered-list' ? 'Card View' : 'List View'}>
-                            <IconButton
-                                className={styles.ViewModeBtn}
-                                size="large"
-                                icon={viewMode === 'unordered-list' ? 'table' : 'unordered-list'}
-                                onClick={handleViewMode}
-                            >
-                                {viewMode === 'unordered-list' ? (
-                                    <TableView />
-                                ) : (
-                                    <FormatListBulleted />
-                                )}
-                            </IconButton>
-                        </Tooltip>
-                    </div>
-                </div>
-            ),
-        };
-    };
+    // const handleDoubleClick = id => {
+    //     history.push(`/3da/view/${id}`);
+    // };
 
-    const handleDoubleClick = id => {
-        history.push(`/3da/view/${id}`);
+    const handleRowClick = (e, id) => {
+        setSelectedRow(id);
     };
 
     return (
@@ -197,12 +204,14 @@ const ARCList = () => {
             <div className={styles.TableContainer}>
                 <Table
                     data={handleTableDataFetch}
+                    // onRowClick={handleRowClick}
                     onRowClick={handleRowClick}
-                    tableRef={tableRef}
-                    components={getTableComponents()}
-                    viewMode={viewMode}
                     selectedRow={selectedRow}
-                    titles={titles}
+                    // tableRef={tableRef}
+                    // components={getTableComponents()}
+                    // viewMode={viewMode}
+                    // selectedRow={selectedRow}
+                    // titles={titles}
                 />
             </div>
             <div className={styles.DetailCardHeight}>
