@@ -3,111 +3,64 @@ import { TableHead, TableRow, TableCell } from '@mui/material';
 import { TableSortLabel } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { Box } from '@mui/material';
+import { useState } from 'react';
+import { useEffect } from 'react';
 
 function TableHeader(props) {
-    const { order, orderBy, onRequestSort } = props;
+    const { order, orderBy, onRequestSort, actions, columnNames } = props;
+
+    // const [columns, setColumns] = useState([]);
 
     const createSortHandler = property => event => {
         onRequestSort(event, property);
     };
 
-    const columns = [
-        {
+    // useEffect(() => {
+    //     setColumns(columnNames.map(name => columnList[name]));
+    // }, []);
+
+    const columnList = {
+        title: {
             id: 'title',
             label: 'TITLE',
-            // textOverflow: 'ellipsis',
-            // whiteSpace: 'nowrap',
-            // overflow: 'hidden',
-            minWidth: 250,
-            maxWidth: 250,
-            options: {
-                filter: true,
-                sort: true,
-            },
+            minWidth: 300,
+            maxWidth: 300,
+            width: '15%',
         },
-        {
+        description: {
             id: 'description',
             label: 'DESCRIPTION',
-            numeric: true,
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
             minWidth: 150,
             maxWidth: 150,
-            searchable: false,
-            options: {
-                filter: true,
-                sort: true,
-            },
+            width: '15%',
         },
-        {
+        creator: {
             id: 'creator',
             label: 'CREATOR',
-            numeric: true,
-            // render: ({ first_name, last_name, profile_url }) =>
-            //     profile_url ? (
-            //         <Tooltip title={`${first_name} ${last_name}`}>
-            //             <Avatar className={'Avatar'} src={`/${profile_url}`} size={24} />
-            //         </Tooltip>
-            //     ) : (
-            //         <Tooltip title={`${first_name} ${last_name}`}>
-            //             <Avatar className={'Avatar'} size={24}>
-            //                 {first_name[0].toUpperCase()}
-            //                 {last_name[0].toUpperCase()}
-            //             </Avatar>
-            //         </Tooltip>
-            //     ),
-            // headerStyle: { textAlign: 'center' },
-            textAlign: 'center',
-            maxWidth: 50,
-            minWidth: 50,
-            searchable: false,
-            options: {
-                filter: true,
-                sort: true,
-            },
+            maxWidth: 120,
+            minWidth: 120,
         },
-
-        {
+        downloads: {
             id: 'downloads',
             label: 'DOWNLOADS',
-            numeric: true,
-            // headerStyle: { textAlign: 'center' },
-            textAlign: 'center',
-            maxWidth: 50,
-            minWidth: 50,
-            searchable: false,
+            maxWidth: 150,
+            minWidth: 150,
         },
-        {
+        likes: {
             id: 'likes',
             label: 'LIKES',
-            numeric: true,
-            // headerStyle: { textAlign: 'center' },
-            textAlign: 'center',
-            maxWidth: 50,
-            minWidth: 50,
-            searchable: false,
-            options: {
-                filter: true,
-                sort: true,
-            },
+            maxWidth: 100,
+            minWidth: 100,
         },
-        {
+        comments: {
             id: 'comments',
             label: 'COMMENTS',
-            numeric: true,
-            // headerStyle: { textAlign: 'center' },
-            textAlign: 'center',
-            maxWidth: 50,
-            minWidth: 50,
-            searchable: false,
-            options: {
-                filter: true,
-                sort: true,
-            },
+            maxWidth: 100,
+            minWidth: 100,
         },
-    ];
+    };
 
+    const columns = columnNames.map(name => columnList[name]);
     return (
         <>
             <TableHead sx={{ backgroundColor: '#1890FF' }}>
@@ -115,7 +68,19 @@ function TableHeader(props) {
                     {columns.map(column => (
                         <TableCell
                             key={column.id}
-                            style={{ top: 57, minWidth: column.minWidth, color: 'white' }}
+                            align={column.id === 'title' ? 'left' : 'center'}
+                            style={{
+                                minWidth: column.minWidth,
+                                maxWidth: column.maxWidth,
+                                width: column.width,
+                                color: 'white',
+                            }}
+                            // style={{
+                            //     top: 57,
+                            //     minWidth: column.minWidth,
+                            //     maxWidth: column.maxWidth,
+                            //     color: 'white',
+                            // }}
                             sortDirection={orderBy === column.id ? order : false}
                         >
                             <TableSortLabel
@@ -134,6 +99,7 @@ function TableHeader(props) {
                             </TableSortLabel>
                         </TableCell>
                     ))}
+                    {actions ? <TableCell style={{ width: 10 }}></TableCell> : null}
                 </TableRow>
             </TableHead>
         </>

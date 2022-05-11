@@ -28,6 +28,7 @@ const ARCList = () => {
     const [selectedRow, setSelectedRow] = useState('');
     const [viewMode, setViewMode] = useState('unordered-list');
     const [privacyLevel, setPrivacyLevel] = useState('');
+    const [data, setData] = useState(null);
     const guides = useSelector(state => state.guides);
     const guide = useSelector(state => state.guide);
 
@@ -43,10 +44,8 @@ const ARCList = () => {
     //     handleRowSelect(null);
     // }, [guides.length]);
 
-    // useEffect(() => {
-    //     if (tableRef.current) {
-    //         tableRef.current.onQueryChange();
-    //     }
+    // useEffect(async () => {
+    //     await handleTableDataFetch();
     // }, [guides.is_deleted]);
 
     // useEffect(() => {
@@ -57,6 +56,10 @@ const ARCList = () => {
     //     resetGuideData();
     //     handleRowSelect(null);
     // }, [privacyLevel]);
+
+    useEffect(async () => {
+        await handleTableDataFetch();
+    }, [guides.data.length]);
 
     const handleTableDataFetch = async () => {
         // if (tableRef.current.state.data.length - 1 === 0) {
@@ -71,20 +74,48 @@ const ARCList = () => {
                 privacy_level: privacyLevel,
                 keyword: null,
                 page: 0,
-                limit: 5,
+                limit: 10,
                 // keyword: query.search,
                 // page: query.page,
                 // limit: query.pageSize,
             }),
         );
 
-        return {
+        setData({
             data: request.guides,
             page: parseInt(request.page),
             limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
-        };
+        });
     };
+
+    // const handleTableDataFetch = async () => {
+    //     // if (tableRef.current.state.data.length - 1 === 0) {
+    //     //     if (query.page !== 0) {
+    //     //         query.page = query.page - 1;
+    //     //     }
+    //     // }
+
+    //     const request = await dispatch(
+    //         fetchGuideList({
+    //             type: '3da',
+    //             privacy_level: privacyLevel,
+    //             keyword: null,
+    //             page: 0,
+    //             limit: 10,
+    //             // keyword: query.search,
+    //             // page: query.page,
+    //             // limit: query.pageSize,
+    //         }),
+    //     );
+
+    //     return {
+    //         data: request.guides,
+    //         page: parseInt(request.page),
+    //         limit: parseInt(request.limit),
+    //         totalCount: parseInt(request.total_count),
+    //     };
+    // };
 
     // const handleViewMode = () => {
     //     if (viewMode === 'unordered-list') {
@@ -195,24 +226,33 @@ const ARCList = () => {
     //     history.push(`/3da/view/${id}`);
     // };
 
-    const handleRowClick = (e, id) => {
-        setSelectedRow(id);
+    const handleRowClick = async (e, dataId) => {
+        await dispatch(fetchGuideData(dataId));
+        setSelectedRow(dataId);
     };
 
     return (
         <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
             <div className={styles.TableContainer}>
-                <Table
-                    data={handleTableDataFetch}
-                    // onRowClick={handleRowClick}
-                    onRowClick={handleRowClick}
-                    selectedRow={selectedRow}
-                    // tableRef={tableRef}
-                    // components={getTableComponents()}
-                    // viewMode={viewMode}
-                    // selectedRow={selectedRow}
-                    // titles={titles}
-                />
+                {data && (
+                    <Table
+                        // data={handleTableDataFetch}
+                        data={data.data}
+                        onRowClick={handleRowClick}
+                        selectedRow={selectedRow}
+                        columnNames={[
+                            'title',
+                            'description',
+                            'creator',
+                            'downloads',
+                            'likes',
+                            'comments',
+                        ]}
+                        // tableRef={tableRef}
+                        // viewMode={viewMode}
+                        // selectedRow={selectedRow}
+                    />
+                )}
             </div>
             <div className={styles.DetailCardHeight}>
                 <ARCDetailCard />
