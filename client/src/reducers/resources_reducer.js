@@ -64,7 +64,7 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
         case UNLIKE_RESOURCE_REQUEST:
             return {
                 ...state,
-                data: state.data.map(resource =>
+                data: state.data?.map(resource =>
                     resource.id === payload
                         ? {
                               ...resource,
@@ -76,7 +76,7 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
         case LIKE_RESOURCE_SUCCESS:
             return {
                 ...state,
-                data: state.data.map(resource =>
+                data: state.data?.map(resource =>
                     resource.id === payload.resource_id
                         ? {
                               ...resource,
@@ -90,7 +90,7 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
         case UNLIKE_RESOURCE_SUCCESS:
             return {
                 ...state,
-                data: state.data.map(resource =>
+                data: state.data?.map(resource =>
                     resource.id === payload.resource_id
                         ? {
                               ...resource,

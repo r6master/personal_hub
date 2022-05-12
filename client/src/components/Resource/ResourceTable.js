@@ -360,6 +360,7 @@ class ResourceTable extends Component {
     }
 
     async handleTableDataFetch(query) {
+        console.log('tableref data', this.tableRef.current.state.data);
         if (this.tableRef.current.state.data.length - 1 === 0) {
             if (query.page !== 0) {
                 query.page = query.page - 1;
@@ -372,7 +373,7 @@ class ResourceTable extends Component {
             page: query.page,
             limit: query.pageSize,
         });
-
+        console.log('data ', request);
         return {
             data: request.resources,
             page: parseInt(request.page),

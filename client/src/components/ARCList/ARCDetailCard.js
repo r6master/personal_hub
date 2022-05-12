@@ -18,8 +18,8 @@ import styles from './ARCList.module.css';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
-import { IconButton,Stack } from '@mui/material';
-import { InputDisplayNone, StackImage, DeleteButton} from './ARCStyle';
+import { IconButton, Stack } from '@mui/material';
+import { InputDisplayNone, StackImage, DeleteButton } from './ARCStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 
 const { Text } = Typography;
@@ -325,7 +325,7 @@ class ARCDetailCard extends Component {
         this.setState({
             [prop]: URL.createObjectURL(event.target.files[0]),
             thumbnail: await getBase64Async(event.target.files[0]),
-            isGuideGroupChanged:true
+            isGuideGroupChanged: true,
         });
     };
 
@@ -333,7 +333,7 @@ class ARCDetailCard extends Component {
         this.setState({
             [prop]: null,
             thumbnail: null,
-            isGuideGroupChanged:true
+            isGuideGroupChanged: true,
         });
     };
 
@@ -463,7 +463,7 @@ class ARCDetailCard extends Component {
                                 >
                                     GROUP
                                 </Option>
-                                <Option key="PRIVATE" value={this.props.privacy_level}>
+                                <Option key="PRIVATE" value={this.props.privacy_level.private}>
                                     PRIVATE
                                 </Option>
                             </Select>,

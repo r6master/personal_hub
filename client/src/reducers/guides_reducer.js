@@ -81,6 +81,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
                           }
                         : guide,
                 ),
+                is_liked: true,
             };
         case UNLIKE_ARC_SUCCESS:
             return {

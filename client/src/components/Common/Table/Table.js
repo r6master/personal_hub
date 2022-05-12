@@ -1,18 +1,14 @@
 import { Tooltip } from '@mui/material';
-import MaterialTable from '@material-table/core';
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar, IconButton } from '@mui/material';
 import { FormatListBulleted, TableView } from '@mui/icons-material';
 import numberFormatter from '../../../utils/numberFormatter';
 import '../Style/Common.css';
 import { TableContainer, Table as MUITable } from '@mui/material';
-import { TableHead } from '@mui/material';
 import { TableRow } from '@mui/material';
 import { TableCell } from '@mui/material';
 import TableHeader from './TableHeader';
-import { useState } from 'react';
 import { TableBody } from '@mui/material';
-import { useEffect } from 'react';
 import { TablePagination } from '@mui/material';
 import MenuIcon from '../../ARCList/MenuIcon';
 
@@ -40,15 +36,21 @@ function getComparator(order, orderBy) {
 }
 
 function Table(props) {
-    const { actions, components, data, onRowClick, tableRef, viewMode, selectedRow, columnNames } =
-        props;
+    const {
+        actions,
+        tableData,
+        onRowClick,
+        onDoubleClick,
+        selectedRow,
+        columnNames,
+        page,
+        onPageChange,
+        rowsPerPage,
+        onRowsPerPageChange,
+    } = props;
 
-    const [tableData, setTableData] = useState([]);
     const [order, setOrder] = useState('asc');
-    const [orderBy, setOrderBy] = useState('calories');
-    const [selected, setSelected] = useState('');
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [orderBy, setOrderBy] = useState('title');
 
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === 'asc';
@@ -56,59 +58,60 @@ function Table(props) {
         setOrderBy(property);
     };
 
-    const handleChangePage = (event, newPage) => {
-        setPage(newPage);
-    };
-
-    const handleChangeRowsPerPage = event => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-    };
-
-    // const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
-    const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - data.length) : 0;
-
-    // useEffect(async () => {
-    //     // const ARCData = await data();
-    //     // setTableData(ARCData.data);
-    //     // setTableData(data.data);
-    //     setTableData(data);
-    //     console.log(data);
-    // }, []);
-
-    // useEffect(() => {
-    //     console.log(tableData);
-    // }, [tableData]);
+    // Avoid a layout jump when reaching the last page with empty rows.
+    const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - tableData.data.length) : 0;
 
     const renderDataCell = (item, columnName) => {
         switch (columnName) {
             case 'title':
                 return (
-                    <TableCell component={'th'} id={item.id} scope="row" sx={columnEllipsis}>
+                    <TableCell
+                        component={'th'}
+                        id={item.id}
+                        key={columnName}
+                        scope="row"
+                        sx={columnEllipsis}
+                    >
                         {item.title}
                     </TableCell>
                 );
 
             case 'description':
-                return <TableCell sx={columnEllipsis}>{item.description}</TableCell>;
+                return (
+                    <TableCell key={columnName} sx={columnEllipsis}>
+                        {item.description}
+                    </TableCell>
+                );
 
             case 'creator':
-                return <TableCell align="center">{renderCreator(item)}</TableCell>;
+                return (
+                    <TableCell key={columnName} align="center">
+                        {renderCreator(item)}
+                    </TableCell>
+                );
 
             case 'downloads':
                 return (
-                    <TableCell align="center">{numberFormatter(item.download_count, 1)}</TableCell>
+                    <TableCell key={columnName} align="center">
+                        {numberFormatter(item.download_count, 1)}
+                    </TableCell>
                 );
             case 'likes':
-                return <TableCell align="center">{numberFormatter(item.like_count, 1)}</TableCell>;
+                return (
+                    <TableCell key={columnName} align="center">
+                        {numberFormatter(item.like_count, 1)}
+                    </TableCell>
+                );
 
             case 'comments':
                 return (
-                    <TableCell align="center">{numberFormatter(item.comment_count, 1)}</TableCell>
+                    <TableCell key={columnName} align="center">
+                        {numberFormatter(item.comment_count, 1)}
+                    </TableCell>
                 );
 
             default:
-                return <TableCell align="center"></TableCell>;
+                return <TableCell key={item.columnName} align="center"></TableCell>;
         }
     };
 
@@ -142,43 +145,42 @@ function Table(props) {
     return (
         <div>
             <TableContainer>
-                <MUITable>
+                <MUITable sx={{ maxHeight: '75vh' }}>
                     <TableHeader
                         order={order}
                         orderBy={orderBy}
                         onRequestSort={handleRequestSort}
-                        actions={true}
+                        actions={actions}
                         columnNames={columnNames}
                     />
                     <TableBody>
-                        {data
+                        {tableData.data
                             .slice()
                             .sort(getComparator(order, orderBy))
                             .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                             .map((item, index) => {
                                 const isItemSelected = isSelected(item.id);
-                                const labelId = index;
 
                                 return (
                                     <TableRow
-                                        key={labelId}
-                                        hover
-                                        onClick={event => onRowClick(event, item.id)}
-                                        // tabIndex={-1}
-                                        selected={isItemSelected}
+                                        key={item.title}
                                         sx={
                                             isItemSelected
                                                 ? {
-                                                      backgroundColor: '#e6f7ff',
                                                       borderLeft: '0.3em solid rgb(24, 144, 255)',
                                                   }
                                                 : null
                                         }
+                                        hover
+                                        onClick={event => onRowClick(event, item.id)}
+                                        onDoubleClick={() => onDoubleClick(item.id)}
+                                        // tabIndex={-1}
+                                        selected={isItemSelected}
                                     >
                                         {columnNames.map(name => {
                                             return renderDataCell(item, name);
                                         })}
-                                        <TableCell align="center">
+                                        <TableCell>
                                             {isItemSelected ? <MenuIcon /> : null}
                                         </TableCell>
                                     </TableRow>
@@ -197,13 +199,13 @@ function Table(props) {
                 </MUITable>
             </TableContainer>
             <TablePagination
-                rowsPerPageOptions={[5, 10, 25]}
+                rowsPerPageOptions={[10, 25]}
                 component="div"
-                count={data.length}
+                count={tableData.totalCount}
                 rowsPerPage={rowsPerPage}
                 page={page}
-                onPageChange={handleChangePage}
-                onRowsPerPageChange={handleChangeRowsPerPage}
+                onPageChange={onPageChange}
+                onRowsPerPageChange={onRowsPerPageChange}
             />
         </div>
     );
