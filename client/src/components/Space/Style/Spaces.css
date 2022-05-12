@@ -110,55 +110,55 @@
   width: 0;
 }
 
-.NotificationTitle{
+.NotificationTitle {
   width: 100%;
   display: flex;
   justify-content: space-between;
   margin-bottom: 1.5rem;
 }
 
-.NotificationContents{
+.NotificationContents {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
-.NotifCard{
+.NotifCard {
   display: flex;
   position: relative;
   flex-direction: column;
   width: 427px;
-height: 135px;
-margin-right: 1.875rem;
-padding:1.25rem;
-background: #FFFFFF;
-box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
-border-radius: 1rem;
+  height: 135px;
+  margin-right: 1.875rem;
+  padding: 1.25rem;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
+  border-radius: 1rem;
 }
 
-.NotifCard .Company{
-  margin-bottom:1.5rem ;
+.NotifCard .Company {
+  margin-bottom: 1.5rem;
   text-align: unset;
 }
 
 .NotifCard .CardCloseButton {
   position: absolute;
-    top: 1rem;
-    right: 1.2rem;
+  top: 1rem;
+  right: 1.2rem;
 }
 
-.CardCloseButton :hover{
+.CardCloseButton :hover {
   cursor: pointer;
 }
 
-.NotificationEmpty{
+.NotificationEmpty {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 135px;
   width: 427px;
-background: #F8F8F8;
-border-radius: 16px;
-color: #969696;
+  background: #F8F8F8;
+  border-radius: 16px;
+  color: #969696;
 
 }
 
@@ -203,6 +203,7 @@ color: #969696;
 
 
 }
+
 .SpaceType .Space {
   margin-left: 18px;
 }
@@ -650,7 +651,7 @@ color: #969696;
   padding-bottom: 2em;
 }
 
-.CreateModal label{
+.CreateModal label {
   margin-bottom: .5rem;
   color: #555770;
 }
@@ -1025,15 +1026,18 @@ input[type=radio]+label>img {
   width: 281px;
 }
 
-.SubScreenBox{
+.SubScreenBox {
   overflow: auto;
   height: 80%;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* Internet Explorer 10+ */
 }
 
 /* invisible scrollbar */
-.SubScreenBox::-webkit-scrollbar { /* WebKit */
+.SubScreenBox::-webkit-scrollbar {
+  /* WebKit */
   width: 0;
   height: 0;
 }
@@ -1042,7 +1046,8 @@ input[type=radio]+label>img {
   display: flex;
   flex-direction: row;
   width: 100%;
-  font-family: Montserrat, Inter, Arial;;
+  font-family: Montserrat, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
@@ -1121,8 +1126,8 @@ input[type=radio]+label>img {
   height: auto; */
   /* background: #3E7BFA; */
   width: 273px;
-height: 64px;
-background: #185AE1;
+  height: 64px;
+  background: #185AE1;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
   border-radius: .5rem;
   justify-content: flex-start;
@@ -1150,7 +1155,7 @@ background: #185AE1;
   margin-left: 0.8rem;
 }
 
-.CrownIcon{
+.CrownIcon {
   position: absolute;
   top: .5rem;
   right: 1.2rem;
@@ -1660,7 +1665,7 @@ background: #185AE1;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  bottom:0;
+  bottom: 0;
 }
 
 .ToolBarContainer .ToolBarButton {
@@ -2105,93 +2110,6 @@ button.PenSizeFrame:nth-last-child {
 
 /*End Content Touch Screen Style*/
 
-/*PDF Viewer Style*/
-.PDFViewerLayout {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.PdfPage {
-  position: relative;
-}
-
-.PdfPage__textLayer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  opacity: 0.2;
-  line-height: 1;
-}
-
-.PdfPage__textLayer>span {
-  color: transparent;
-  position: absolute;
-  white-space: pre;
-  cursor: text;
-  transform-origin: 0% 0%;
-}
-
-/*End PDF Viewer Style*/
-
-/*Image Viewer Style*/
-.ImageViewer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-
-.ImageViewer div {
-  display: flex;
-  justify-content: center;
-}
-
-.ImageViewer .inputLayout {
-  position: absolute;
-  bottom: 100px;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 3.375rem;
-}
-
-.ImageViewer .inputContainer {
-  display: flex;
-  width: 24.688rem;
-  height: 3.375rem;
-  background: #FFFFFF;
-  border: 0.063rem solid #C4C4C4;
-  box-sizing: border-box;
-  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  z-index: 10;
-}
-
-.ImageViewer .inputContainer input {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 1rem;
-  line-height: 1.125rem;
-  color: #000000;
-  border: none;
-  border-radius: 0.5rem;
-  margin-right: 0.5rem;
-}
-
-/*END Image Viewer Style*/
-
 /* 3D contents requesting Style*/
 .SelectedUser {
   position: absolute;
@@ -2313,7 +2231,7 @@ button.PenSizeFrame:nth-last-child {
 /* End 3D contents requesting Style*/
 
 /*PDF Viewer Style*/
-.PDFViewer{
+.PDFViewer {
   position: relative;
   display: flex;
   flex-direction: row;
@@ -2322,7 +2240,7 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
 }
 
-.pdf-canvas{
+.pdf-canvas {
   display: none;
   position: absolute;
   top: 50%;
@@ -2330,46 +2248,20 @@ button.PenSizeFrame:nth-last-child {
   transform: translate(-50%, -50%);
 }
 
-.textLayer{
-  position:absolute;
-  left: 0;
-  top:0;
-}
-
-.inputLayout {
-  position: absolute;
-  bottom: 100px;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 3.375rem;
-}
-
-.inputContainer {
-  display: flex;
-  width: 24.688rem;
-  height: 3.375rem;
-  background: #FFFFFF;
-  border: 0.063rem solid #C4C4C4;
-  box-sizing: border-box;
-  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  z-index: 10;
-}
-
-.inputContainer input {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 1rem;
-  line-height: 1.125rem;
-  color: #000000;
-  border: none;
-  border-radius: 0.5rem;
-  margin-right: 0.5rem;
-}
 /*End PDF Viewer Style*/
+
+/*Image Viewer Style*/
+.ImageViewer {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+.ImageViewer .canvas-container{
+  width: 100%;
+  height: 100%;
+}
+/*END Image Viewer Style*/

@@ -52,7 +52,8 @@ const ToolBar = props => {
         onRedo,
         onReset,
         isCleanActivate,
-        onPlay
+        onPlay,
+        zoom
     } = props;
     const [openTool, setTool] = React.useState({
         isColorTool: false,
@@ -98,9 +99,17 @@ const ToolBar = props => {
                 size: null,
                 align: null,
                 stamp: null,
+                zoom: 100
             });
         };
     }, []);
+
+    React.useEffect(() => {
+        setTool({
+            ...openTool,
+            zoom: zoom
+        });
+    }, [zoom]);
 
     React.useEffect(() => {
         if (pageInputRef.current) pageInputRef.current.focus();
