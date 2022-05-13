@@ -6,6 +6,12 @@ import Table from '../Common/Table/Table';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchGuideData, fetchGuideList, resetGuideData } from '../../actions';
 import { useHistory } from 'react-router';
+import SearchBox from '../Common/ETC/SearchBox';
+import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
+import ViewMode from '../Common/Button/ViewMode';
+import './style/ARC.css';
+import { useMemo } from 'react';
+
 // import Loader from '../Loader';
 // import ARCCard from './ARCCard';
 
@@ -17,7 +23,7 @@ const ARCList = () => {
             minWidth: 300,
             maxWidth: 300,
             width: '15%',
-            align: 'left'
+            align: 'left',
         },
         {
             id: 'description',
@@ -25,50 +31,81 @@ const ARCList = () => {
             minWidth: 150,
             maxWidth: 150,
             width: '15%',
-            align: 'center'
+            align: 'center',
         },
         {
             id: 'creator',
             label: 'CREATOR',
             maxWidth: 120,
             minWidth: 120,
-            align: 'center'
+            align: 'center',
         },
         {
             id: 'download_count',
             label: 'DOWNLOADS',
             maxWidth: 150,
             minWidth: 150,
-            align: 'center'
+            align: 'center',
         },
         {
             id: 'like_count',
             label: 'LIKES',
             maxWidth: 100,
             minWidth: 100,
-            align: 'center'
+            align: 'center',
         },
         {
             id: 'comment_count',
             label: 'COMMENTS',
             maxWidth: 100,
             minWidth: 100,
-            align: 'center'
+            align: 'center',
         },
     ];
+
     const dispatch = useDispatch();
     const history = useHistory();
-    const [selectedRow, setSelectedRow] = useState('');
-    const [privacyLevel, setPrivacyLevel] = useState('');
+    const guides = useSelector(state => state.guides);
+    const guide = useSelector(state => state.guide);
+    const privacy_level = useSelector(state => state.privacy_level);
+
+    const CONTENT_TYPE = [
+        { type: 'null', name: 'All' },
+        { type: privacy_level.public, name: 'PUBLIC' },
+        { type: privacy_level.company, name: 'COMPANY' },
+        { type: privacy_level.group, name: 'GROUP' },
+        { type: privacy_level.private, name: 'PRIVATE' },
+    ];
+
     const [data, setData] = useState(null);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-    const guides = useSelector(state => state.guides);
-    const guide = useSelector(state => state.guide);
+    const [selectedRow, setSelectedRow] = useState('');
+    const [privacyLevel, setPrivacyLevel] = useState(CONTENT_TYPE[0].type);
+    const [viewMode, setViewMode] = useState('cardView');
 
     useEffect(() => {
         handleTableDataFetch();
     }, []);
+
+    // const initialData = useMemo(async () => {
+    //     const request = await dispatch(
+    //         fetchGuideList({
+    //             type: '3da',
+    //             privacy_level: privacyLevel,
+    //             keyword: null,
+    //             page: 0,
+    //             limit: data ? data.totalCount : rowsPerPage,
+    //         }),
+    //     );
+
+    //     return {
+    //         data: request.guides,
+    //         page: parseInt(request.page),
+    //         limit: parseInt(request.limit),
+    //         totalCount: parseInt(request.total_count),
+    //     };
+    // }, []);
 
     useEffect(async () => {
         if (guides.is_deleted) {
@@ -77,9 +114,9 @@ const ARCList = () => {
     }, [guides.is_deleted]);
 
     useEffect(async () => {
-        if (guide.data.is_liked) {
-            handleTableDataFetch();
-        }
+        // if (guide.data.is_liked) {
+        handleTableDataFetch();
+        // }
     }, [guide.data.is_liked]);
 
     useEffect(async () => {
@@ -88,15 +125,14 @@ const ARCList = () => {
         }
     }, [page]);
 
-    const handleTableDataFetch = async () => {
+    const handleTableDataFetch = async (keyword = null) => {
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
                 privacy_level: privacyLevel,
-                keyword: null,
+                keyword: keyword,
                 page: 0,
                 limit: data ? data.totalCount : rowsPerPage,
-                // keyword: query.search,
             }),
         );
 
@@ -128,9 +164,63 @@ const ARCList = () => {
         history.push(`/3da/view/${id}`);
     };
 
+    const onKeyPress = async keyword => {
+        setPage(0);
+        handleTableDataFetch(keyword);
+    };
+
+    const handleCancel = async () => {
+        const request = await dispatch(
+            fetchGuideList({
+                type: '3da',
+                privacy_level: privacyLevel,
+                keyword: null,
+                page: 0,
+                limit: rowsPerPage,
+            }),
+        );
+
+        setData({
+            data: request.guides,
+            page: parseInt(request.page),
+            limit: parseInt(request.limit),
+            totalCount: parseInt(request.total_count),
+        });
+    };
+
+    const handlePrivacyLevel = (optionType, value) => {
+        setPrivacyLevel({
+            [optionType]: value,
+        });
+    };
+
+    const handleViewModeClick = () => {
+        if (viewMode === 'listView') {
+            setViewMode('cardView');
+        } else {
+            setViewMode('listView');
+        }
+    };
+
     return (
         <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
             <div className={styles.TableContainer}>
+                <div className="TableToolBar">
+                    <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />
+                    <div className="ToolBarRight">
+                        <SelectBaseFrame
+                            title="ALL"
+                            width="160px"
+                            height="2.25rem"
+                            item={CONTENT_TYPE}
+                            optionType={'privacy_level'}
+                            onClick={handlePrivacyLevel}
+                            activateOption={privacyLevel}
+                        />
+                        <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
+                    </div>
+                </div>
+
                 {data && (
                     <Table
                         tableData={data}

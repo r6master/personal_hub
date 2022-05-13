@@ -128,7 +128,9 @@ function Table(props) {
             default:
                 return (
                     <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
-                        {isNaN(item[column.id]) ? numberFormatter(item[column.id], 1):item[column.id]}
+                        {isNaN(item[column.id])
+                            ? numberFormatter(item[column.id], 1)
+                            : item[column.id]}
                     </TableCell>
                 );
         }
@@ -166,10 +168,10 @@ function Table(props) {
             <TableContainer>
                 <MUITable sx={{ maxHeight: '75vh' }}>
                     {renderTableHeader({
-                        order: { order },
-                        orderBy: { orderBy },
-                        onRequestSort: { handleRequestSort },
-                        actions: { actions },
+                        order: order,
+                        orderBy: orderBy,
+                        onRequestSort: handleRequestSort,
+                        actions: actions,
                     })}
                     <TableBody>
                         {tableData.data

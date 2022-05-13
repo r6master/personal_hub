@@ -1,0 +1,11 @@
+/* ARC TABLE */
+.TableToolBar{
+display: flex;
+justify-content: space-between;  
+margin: .5rem 0;
+}
+
+.ToolBarRight{
+    display: flex;
+}
+/* End ARC TABLE */

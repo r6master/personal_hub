@@ -1,2 +1,2 @@
-export const ASC = 'sorted ascending';
-export const DESC = 'sorted descending';
+export const ASC = 'asc';
+export const DESC = 'desc';
