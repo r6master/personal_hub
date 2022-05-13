@@ -630,7 +630,7 @@ module.exports = (app) => {
             const request = await query.get_arc_guide_like_count(guide_id);
             logger.info(`3DA like count requested ${guide_id}`);
             return res.status(200).send({
-                is_success: ture,
+                is_success: true,
                 like_count: request.rows[0].like_count,
                 message: "",
             });
@@ -768,7 +768,7 @@ module.exports = (app) => {
             await query.delete_guide_comment(req.body.id);
             logger.info(`3DA comment deleted ${req.body.id}`);
             return res.status(201).send({
-                is_success: ture,
+                is_success: true,
                 message: "Comment has been successfully deleted",
             });
         } catch (err) {

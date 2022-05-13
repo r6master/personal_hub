@@ -1,16 +1,22 @@
 import { Tooltip } from '@mui/material';
-import React, { useState } from 'react';
-import { Avatar, IconButton } from '@mui/material';
-import { FormatListBulleted, TableView } from '@mui/icons-material';
+import * as React from 'react';
+import { Avatar } from '@mui/material';
 import numberFormatter from '../../../utils/numberFormatter';
 import '../Style/Common.css';
-import { TableContainer, Table as MUITable } from '@mui/material';
-import { TableRow } from '@mui/material';
-import { TableCell } from '@mui/material';
-import TableHeader from './TableHeader';
-import { TableBody } from '@mui/material';
-import { TablePagination } from '@mui/material';
+import {
+    Box,
+    TablePagination,
+    TableBody,
+    TableHead,
+    TableRow,
+    TableCell,
+    TableSortLabel,
+    TableContainer,
+    Table as MUITable,
+} from '@mui/material';
 import MenuIcon from '../../ARCList/MenuIcon';
+import { visuallyHidden } from '@mui/utils';
+import * as types from './types';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -42,76 +48,89 @@ function Table(props) {
         onRowClick,
         onDoubleClick,
         selectedRow,
-        columnNames,
+        columnList,
         page,
         onPageChange,
         rowsPerPage,
         onRowsPerPageChange,
     } = props;
 
-    const [order, setOrder] = useState('asc');
-    const [orderBy, setOrderBy] = useState('title');
+    const [order, setOrder] = React.useState(types.ASC);
+    const [orderBy, setOrderBy] = React.useState(null);
+
+    React.useEffect(() => {
+        setOrder(types.ASC);
+        setOrderBy(columnList[0].id);
+    }, []);
 
     const handleRequestSort = (event, property) => {
-        const isAsc = orderBy === property && order === 'asc';
-        setOrder(isAsc ? 'desc' : 'asc');
+        const isAsc = orderBy === property && order === types.ASC;
+        setOrder(isAsc ? types.DESC : types.ASC);
         setOrderBy(property);
     };
 
     // Avoid a layout jump when reaching the last page with empty rows.
     const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - tableData.data.length) : 0;
 
-    const renderDataCell = (item, columnName) => {
-        switch (columnName) {
-            case 'title':
-                return (
-                    <TableCell
-                        component={'th'}
-                        id={item.id}
-                        key={columnName}
-                        scope="row"
-                        sx={columnEllipsis}
-                    >
-                        {item.title}
-                    </TableCell>
-                );
+    const renderTableHeader = props => {
+        const { order, orderBy, onRequestSort, actions } = props;
 
-            case 'description':
-                return (
-                    <TableCell key={columnName} sx={columnEllipsis}>
-                        {item.description}
-                    </TableCell>
-                );
+        const createSortHandler = property => event => {
+            onRequestSort(event, property);
+        };
 
+        return (
+            <>
+                <TableHead sx={{ backgroundColor: '#1890FF' }}>
+                    <TableRow>
+                        {columnList.map(column => (
+                            <TableCell
+                                key={column.id}
+                                align={column.align}
+                                style={{
+                                    minWidth: column.minWidth,
+                                    maxWidth: column.maxWidth,
+                                    width: column.width,
+                                    color: 'white',
+                                }}
+                                sortDirection={orderBy === column.id ? order : false}
+                            >
+                                <TableSortLabel
+                                    active={orderBy === column.id}
+                                    direction={orderBy === column.id ? order : types.ASC}
+                                    onClick={createSortHandler(column.id)}
+                                >
+                                    {column.label}
+                                    {orderBy === column.id ? (
+                                        <Box component="span" sx={visuallyHidden}>
+                                            {order === types.DESC ? types.DESC : types.ASC}
+                                        </Box>
+                                    ) : null}
+                                </TableSortLabel>
+                            </TableCell>
+                        ))}
+                        {actions ? <TableCell style={{ width: 10 }}></TableCell> : null}
+                    </TableRow>
+                </TableHead>
+            </>
+        );
+    };
+
+    const renderDataCell = (item, column) => {
+        switch (column.id) {
             case 'creator':
                 return (
-                    <TableCell key={columnName} align="center">
+                    <TableCell key={column.id} align="center">
                         {renderCreator(item)}
                     </TableCell>
                 );
 
-            case 'downloads':
-                return (
-                    <TableCell key={columnName} align="center">
-                        {numberFormatter(item.download_count, 1)}
-                    </TableCell>
-                );
-            case 'likes':
-                return (
-                    <TableCell key={columnName} align="center">
-                        {numberFormatter(item.like_count, 1)}
-                    </TableCell>
-                );
-
-            case 'comments':
-                return (
-                    <TableCell key={columnName} align="center">
-                        {numberFormatter(item.comment_count, 1)}
-                    </TableCell>
-                );
-
             default:
-                return <TableCell key={item.columnName} align="center"></TableCell>;
+                return (
+                    <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
+                        {isNaN(item[column.id]) ? numberFormatter(item[column.id], 1):item[column.id]}
+                    </TableCell>
+                );
         }
     };
 
@@ -146,13 +165,12 @@ function Table(props) {
         <div>
             <TableContainer>
                 <MUITable sx={{ maxHeight: '75vh' }}>
-                    <TableHeader
-                        order={order}
-                        orderBy={orderBy}
-                        onRequestSort={handleRequestSort}
-                        actions={actions}
-                        columnNames={columnNames}
-                    />
+                    {renderTableHeader({
+                        order: { order },
+                        orderBy: { orderBy },
+                        onRequestSort: { handleRequestSort },
+                        actions: { actions },
+                    })}
                     <TableBody>
                         {tableData.data
                             .slice()
@@ -177,8 +195,8 @@ function Table(props) {
                                         // tabIndex={-1}
                                         selected={isItemSelected}
                                     >
-                                        {columnNames.map(name => {
-                                            return renderDataCell(item, name);
+                                        {columnList.map(column => {
+                                            return renderDataCell(item, column);
                                         })}
                                         <TableCell>
                                             {isItemSelected ? <MenuIcon /> : null}
