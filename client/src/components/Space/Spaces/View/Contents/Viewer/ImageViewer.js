@@ -36,6 +36,14 @@ const PDFViewer = props => {
     let rect;
     let startPosition = {};
 
+    const windowResizeCanvas = canvas => {
+        if (!canvas) return;
+        canvas.set({
+            width: imageViewerRef.current.clientWidth,
+            height: imageViewerRef.current.clientHeight,
+        });
+    };
+
     // initialize
     React.useEffect(() => {
         if (!canvasRef) return;
@@ -54,6 +62,14 @@ const PDFViewer = props => {
             dispatch(ActionCreators.clearHistory());
         };
     }, []);
+
+    React.useEffect(() => {
+        if (!fabricObject) return;
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObject));
+        return () => {
+            window.removeEventListener('resize', windowResizeCanvas);
+        };
+    }, [fabricObject]);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -205,7 +221,6 @@ const PDFViewer = props => {
         });
     };
 
-    let image = null;
     // fabric canvas render
     const initFabric = () => {
         const canvas = new fabric.Canvas(canvasRef.current.id, {
@@ -218,13 +233,13 @@ const PDFViewer = props => {
             content.url,
             function (img) {
                 canvas.off('object:added');
-                image = img;
+                let image = img;
                 image.set('selectable', false);
                 image.set('evented', false);
                 image.set('erasable', false);
 
                 let ratio = 1;
-                if (image.width > image.height) {
+                if (image.width - canvas.getWidth() > image.height - canvas.getHeight()) {
                     ratio = canvas.getWidth() / image.width;
                 } else {
                     ratio = canvas.getHeight() / image.height;
@@ -233,7 +248,7 @@ const PDFViewer = props => {
                 setZoom(ratio * 100);
 
                 canvas.add(image);
-                
+                canvas.centerObject(image);
 
                 dispatch(resetContentMarkUps());
                 if (content.markups.length !== 0) {
@@ -252,14 +267,14 @@ const PDFViewer = props => {
 
                 canvas.zoomToPoint(
                     {
-                        x: 0,
-                        y: 0,
+                        x: canvas.getCenter().left,
+                        y: canvas.getCenter().top,
                     },
                     ratio,
                 );
                 canvas.renderAll();
-
                 dispatch(ActionCreators.clearHistory());
+                canvas.on('object:added', handleAddedLaserObject);
             },
             { crossOrigin: 'anonymous' },
         );
@@ -352,6 +367,15 @@ const PDFViewer = props => {
             cornerSize: 32,
         });
 
+        object.controls.textToolBar = new fabric.Control({
+            x: 0.5,
+            y: -0.5,
+            offsetY: 16,
+            cursorStyle: 'pointer',
+            mouseUpHandler: deleteObject,
+            render: renderToolBar,
+        });
+
         object.setControlsVisibility({
             tl: false, //top-left
             mt: false, // middle-top
@@ -384,6 +408,16 @@ const PDFViewer = props => {
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
         ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+    }
+
+    function renderToolBar(ctx, left, top, styleOverride, fabricObject) {
+        let img = document.createElement('img');
+        img.src = '/icon/img_Toolbar.png';
+        ctx.save();
+        ctx.translate(left, top);
+        ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
+        ctx.drawImage(img, -328 / 2, -200 / 2, 328, 48);
         ctx.restore();
     }
 
@@ -547,9 +581,7 @@ const PDFViewer = props => {
     };
 
     const handleAddText = event => {
-        if (toolBarOption.option.text === '' || toolBarOption.option.text === undefined) return;
-
-        let text = new fabric.Text(toolBarOption.option.text, {
+        let text = new fabric.IText('', {
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
             fill: toolBarOption.option.color,
@@ -557,22 +589,15 @@ const PDFViewer = props => {
             borderColor: '#ffffff',
             padding: 32,
         });
+
         renderObjectConrol(text);
         fabricObject.add(text);
-        dispatch(
-            setSpaceToolBarOption({
-                ...toolBarOption,
-                option: {
-                    ...toolBarOption.option,
-                    text: '',
-                },
-            }),
-        );
+        text.enterEditing();
     };
     /**End local object add function */
 
     /** remote object control */
-    const addObject = (canvas, markup, ratio) => {
+    const addObject = (canvas, markup) => {
         let object = null;
         canvas.getObjects().forEach(function (o) {
             if (o.id === markup.id) {
@@ -594,9 +619,9 @@ const PDFViewer = props => {
                 });
                 object.animate('opacity', '0', {
                     duration: 1000,
-                    onChange: fabricObject.renderAll.bind(fabricObject),
+                    onChange: canvas.renderAll.bind(canvas),
                     onComplete: function () {
-                        fabricObject.remove(object);
+                        canvas.remove(object);
                     },
                 });
             }
@@ -611,8 +636,6 @@ const PDFViewer = props => {
                     strokeLineJoin: 'round',
                     fill: null,
                     selectable: false,
-                    left: markup.data.points[0] * ratio,
-                    top: markup.data.points[1] * ratio,
                 });
             }
 
@@ -634,11 +657,12 @@ const PDFViewer = props => {
                     id: markup.id,
                     type: markup.mode,
                     fill: markup.attribute.color,
-                    top: markup.data.y * ratio,
-                    left: markup.data.x * ratio,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     selectable: false,
                     borderColor: '#ffffff',
                     padding: 32,
+                    editable: true,
                 });
                 renderObjectConrol(object);
             }
@@ -648,11 +672,11 @@ const PDFViewer = props => {
         object.setCoords();
 
         object.set({
-            scaleX: markup.data.ratio === undefined ? 1 : markup.data.ratio * ratio,
+            scaleX: markup.data.ratio === undefined ? 1 : markup.data.ratio,
         });
 
         object.set({
-            scaleY: markup.data.ratio === undefined ? 1 : markup.data.ratio * ratio,
+            scaleY: markup.data.ratio === undefined ? 1 : markup.data.ratio,
         });
 
         canvas.renderAll();

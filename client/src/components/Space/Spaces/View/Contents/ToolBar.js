@@ -69,7 +69,6 @@ const ToolBar = props => {
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
     const [page, setPage] = React.useState(0);
-    const [inputText, setInputText] = React.useState('');
     const [isDisable, setIsDisable] = React.useState(false);
     const pageInputRef = React.useRef(null);
     const contentMarkup = useSelector(state => state.content_markup);
@@ -134,22 +133,6 @@ const ToolBar = props => {
             return;
         }
     }, [contentMarkup]);
-
-    const handleChangeText = event => {
-        setInputText(event.target.value);
-    };
-
-    const handleBlurText = event => {
-        dispatch(
-            setSpaceToolBarOption({
-                ...toolBarOption,
-                option: {
-                    ...toolBarOption.option,
-                    text: event.target.value,
-                },
-            }),
-        );
-    };
 
     const handlePageChange = event => {
         setPage(event.target.value);
@@ -1094,18 +1077,6 @@ const ToolBar = props => {
     return (
         <>
             <div className="ToolBarContainer">{renderDefaultTools()}</div>
-            {openTool.tool === types.TEXT_TOOL && (
-                <div className="inputLayout">
-                    <div className="inputContainer">
-                        <input
-                            disabled={isDisable}
-                            value={toolBarOption.option.text}
-                            onChange={handleChangeText}
-                            onBlur = {handleBlurText}
-                        ></input>
-                    </div>
-                </div>
-            )}
         </>
     );
 };
