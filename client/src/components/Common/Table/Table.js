@@ -17,6 +17,7 @@ import {
 import MenuIcon from '../../ARCList/MenuIcon';
 import { visuallyHidden } from '@mui/utils';
 import * as types from './types';
+import ARCCard from '../../ARCList/ARCCard';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -53,6 +54,7 @@ function Table(props) {
         onPageChange,
         rowsPerPage,
         onRowsPerPageChange,
+        viewMode,
     } = props;
 
     const [order, setOrder] = React.useState(types.ASC);

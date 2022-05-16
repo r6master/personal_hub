@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import ARCDetailCard from './ARCDetailCard';
 import styles from './ARCList.module.css';
 import { Stack } from '@mui/material';
@@ -10,8 +10,12 @@ import SearchBox from '../Common/ETC/SearchBox';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import ViewMode from '../Common/Button/ViewMode';
 import './style/ARC.css';
-import { useMemo } from 'react';
-
+import CardView from '../Common/Card/CardView';
+import DownloadIcon from '@mui/icons-material/Download';
+import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
+import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
+import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
+import { Button } from '@mui/material';
 // import Loader from '../Loader';
 // import ARCCard from './ARCCard';
 
@@ -81,58 +85,43 @@ const ARCList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
-    const [privacyLevel, setPrivacyLevel] = useState(CONTENT_TYPE[0].type);
-    const [viewMode, setViewMode] = useState('cardView');
+    const [privacyLevel, setPrivacyLevel] = useState({ privacy_level: CONTENT_TYPE[0].type });
+    const [viewMode, setViewMode] = useState('listView');
 
     useEffect(() => {
         handleTableDataFetch();
     }, []);
 
-    // const initialData = useMemo(async () => {
-    //     const request = await dispatch(
-    //         fetchGuideList({
-    //             type: '3da',
-    //             privacy_level: privacyLevel,
-    //             keyword: null,
-    //             page: 0,
-    //             limit: data ? data.totalCount : rowsPerPage,
-    //         }),
-    //     );
-
-    //     return {
-    //         data: request.guides,
-    //         page: parseInt(request.page),
-    //         limit: parseInt(request.limit),
-    //         totalCount: parseInt(request.total_count),
-    //     };
-    // }, []);
-
-    useEffect(async () => {
+    useEffect(() => {
         if (guides.is_deleted) {
             handleTableDataFetch();
         }
     }, [guides.is_deleted]);
 
-    useEffect(async () => {
+    useEffect(() => {
         // if (guide.data.is_liked) {
         handleTableDataFetch();
         // }
     }, [guide.data.is_liked]);
 
-    useEffect(async () => {
+    useEffect(() => {
         if (page !== 0) {
             handleTableDataFetch();
         }
     }, [page]);
 
-    const handleTableDataFetch = async (keyword = null) => {
+    const handleTableDataFetch = async ({
+        privacy_level = privacyLevel.privacy_level,
+        keyword = null,
+        limit = data ? data.totalCount : rowsPerPage,
+    } = {}) => {
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
-                privacy_level: privacyLevel,
-                keyword: keyword,
                 page: 0,
-                limit: data ? data.totalCount : rowsPerPage,
+                privacy_level,
+                keyword,
+                limit,
             }),
         );
 
@@ -150,8 +139,8 @@ const ARCList = () => {
 
     const handleChangeRowsPerPage = async event => {
         setRowsPerPage(parseInt(event.target.value, 10));
-        await handleTableDataFetch();
         setPage(0);
+        // await handleTableDataFetch({keyword});
     };
 
     const handleRowClick = async (e, dataId) => {
@@ -166,32 +155,20 @@ const ARCList = () => {
 
     const onKeyPress = async keyword => {
         setPage(0);
-        handleTableDataFetch(keyword);
+        handleTableDataFetch({ keyword, limit: rowsPerPage });
     };
 
     const handleCancel = async () => {
-        const request = await dispatch(
-            fetchGuideList({
-                type: '3da',
-                privacy_level: privacyLevel,
-                keyword: null,
-                page: 0,
-                limit: rowsPerPage,
-            }),
-        );
-
-        setData({
-            data: request.guides,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
-            totalCount: parseInt(request.total_count),
-        });
+        handleTableDataFetch({ limit: rowsPerPage });
     };
 
     const handlePrivacyLevel = (optionType, value) => {
         setPrivacyLevel({
             [optionType]: value,
         });
+
+        handleTableDataFetch({ privacy_level: value, limit: rowsPerPage });
+        setPage(0);
     };
 
     const handleViewModeClick = () => {
@@ -202,6 +179,36 @@ const ARCList = () => {
         }
     };
 
+    const renderCardActions = cardData => {
+        const { download_count, like_count, comment_count } = cardData;
+
+        return (
+            <>
+                <Button variant="text" startIcon={<DownloadIcon />}>
+                    {download_count}
+                </Button>
+                <Button
+                    variant="text"
+                    startIcon={like_count === 0 ? <ThumbUpOffAltIcon /> : <ThumbUpAltIcon />}
+                >
+                    {like_count}
+                </Button>
+                <Button variant="text" startIcon={<ChatBubbleIcon />}>
+                    {comment_count}
+                </Button>
+            </>
+        );
+    };
+
+    const handleCardClick = async event => {
+        const dataId = event.target.parentNode.dataset.card_id;
+        console.log(event.target.parentNode.dataset.card_id);
+
+        if (selectedRow === dataId) return;
+        await dispatch(fetchGuideData(dataId));
+        setSelectedRow(dataId);
+    };
+
     return (
         <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
             <div className={styles.TableContainer}>
@@ -210,8 +217,7 @@ const ARCList = () => {
                     <div className="ToolBarRight">
                         <SelectBaseFrame
                             title="ALL"
-                            width="160px"
-                            height="2.25rem"
+                            width="130px"
                             item={CONTENT_TYPE}
                             optionType={'privacy_level'}
                             onClick={handlePrivacyLevel}
@@ -221,20 +227,28 @@ const ARCList = () => {
                     </div>
                 </div>
 
-                {data && (
-                    <Table
-                        tableData={data}
-                        onRowClick={handleRowClick}
-                        onDoubleClick={handleDoubleClick}
-                        selectedRow={selectedRow}
-                        columnList={columnList}
-                        actions={true}
-                        page={page}
-                        onPageChange={handleChangePage}
-                        rowsPerPage={rowsPerPage}
-                        onRowsPerPageChange={handleChangeRowsPerPage}
-                    />
-                )}
+                {data &&
+                    (viewMode === 'listView' ? (
+                        <Table
+                            tableData={data}
+                            onRowClick={handleRowClick}
+                            onDoubleClick={handleDoubleClick}
+                            selectedRow={selectedRow}
+                            columnList={columnList}
+                            actions={true}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            rowsPerPage={rowsPerPage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
+                            viewMode={viewMode}
+                        />
+                    ) : (
+                        <CardView
+                            cardData={data}
+                            actions={renderCardActions}
+                            onClick={handleCardClick}
+                        />
+                    ))}
             </div>
             <div className={styles.DetailCardHeight}>
                 <ARCDetailCard />

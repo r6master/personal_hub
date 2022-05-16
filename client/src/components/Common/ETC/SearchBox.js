@@ -26,7 +26,7 @@ const SearchBox = props => {
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
+        // if (keyword === '' || keyword === null) return;
 
         if (e.key === 'Enter') {
             onKeyPress(keyword);
