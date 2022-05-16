@@ -21,6 +21,19 @@ const jwt_options = {
     passReqToCallback: true,
 };
 
+const extractCompanyInfo = async function(userID) {
+    let company = null;
+
+    // get uesr company
+    const userCompany = await query.get_user_company(userID);
+    
+    if(userCompany.rowCount > 0) {
+        company = userCompany.rows;
+    }
+
+    return company;
+}
+
 passport.use(
     new JwtStrategy(jwt_options, async (req, payload, done) => {
         try {
@@ -68,6 +81,10 @@ passport.use(
                 const buttons = all_menus.rows.filter(({
                     type
                 }) => type === "BUTTON");
+
+                // get uesr company
+                const company = await extractCompanyInfo(req.user.id);
+
                 const user_data = {
                     ...req.user,
                     group_roles: group_roles.rows,
@@ -77,6 +94,7 @@ passport.use(
                         level_3_menus,
                         buttons,
                     },
+                    company 
                 };
                 const {
                     password,
@@ -114,11 +132,14 @@ passport.use(
 
                 // If correct email & password is given, login user
                 if (match) {
+                    // get uesr company
+                    const company = await extractCompanyInfo(user.rows[0].id);
+
                     const {
                         password,
                         ...rest
                     } = user.rows[0];
-                    return done(null, rest);
+                    return done(null, {...rest, company});
                 }
 
                 // Send error if password provided by user is incorrect

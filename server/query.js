@@ -13,8 +13,17 @@ const pool = new Pool({
 const query = {
     get_user_by_value: (key, value) =>
         pool.query(
-            `SELECT id, first_name, last_name, email, password, company_id, title, telephone, profile_url, is_support_remote, is_email_auth, is_company_admin, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
+            `SELECT id, first_name, last_name, email, password, title, telephone, profile_url, is_support_remote, is_email_auth, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
             [value]
+        ),
+    get_user_company: (user_id) =>
+        pool.query(
+            `
+            SELECT company_id, is_company_admin 
+            FROM user_company
+            WHERE user_id = $1;
+            `,
+            [user_id]
         ),
     get_company_id_by_domain: (domain) =>
         pool.query(
@@ -2183,7 +2192,7 @@ const query = {
             [company_id]
         ),
     check_module_accessibility: (user_id, module_id) =>
-        pool.query("SELECT * FROM check_module_accessibility($1, $2)", [
+        pool.query("SELECT check_module_accessibility($1, $2) AS is_accessible", [
             user_id,
             module_id,
         ]),

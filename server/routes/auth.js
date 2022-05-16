@@ -30,7 +30,7 @@ module.exports = app => {
                 last_name,
                 is_email_auth,
                 is_banned,
-                company_id
+                company
             } = req.user;
             let {
                 module_name,
@@ -81,13 +81,14 @@ module.exports = app => {
                 module_id
             );
 
-            if (company_id !== null && !module_accessibility.rows[0].check_module_accessibility) {
-                logger.info(`Account is suspended: ${email}`);
+            if (!module_accessibility.rows[0].is_accessible) {
+                const message = `email dosent have access to module ${module_name}`;
+                logger.info(message);
                 return res
                     .status(200)
                     .send({
                         is_success: false,
-                        message: 'Your role has been suspended'
+                        message
                     });
             }
 
