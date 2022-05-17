@@ -7,8 +7,8 @@ import { ThemeProvider } from '@mui/material/styles';
 
 const Wand = props => {
     const { onClick, isActivate, type } = props;
-    const handleClick = prop => () => {
-        onClick(prop);
+    const handleClick = prop => (e) => {
+        onClick(e, prop);
     };
 
     return (

@@ -1,4 +1,4 @@
-export const coordinateToPath = (coordinate) => {
+export const coordinateToPath = coordinate => {
     let result = [];
 
     result.push(['M', coordinate[0], coordinate[1]]);
@@ -18,13 +18,21 @@ export const coordinateToPath = (coordinate) => {
     return result;
 };
 
-export const pathToCoordinate = (path) => {
+export const pathToCoordinate = (path, offset) => {
     try {
         let result = [];
-        result = path
+        let data = path
             .flat()
             .filter(element => element !== 'M' && element !== 'Q' && element !== 'L');
 
+        for (let i = 0; i < data.length; i++) {
+            if (i % 2 === 0) {
+                result.push(data[i] - offset.x);
+            }
+            if (i % 2 === 1) {
+                result.push(data[i] - offset.y);
+            }
+        }
         return result;
     } catch (e) {
         console.log('[ERROR] ' + e.message);
