@@ -3,9 +3,11 @@ import { FormControl, InputAdornment } from '@mui/material';
 import React from 'react';
 import Cross from '../Button/Cross';
 import Search from '../Icon/Search';
+import { SearchBoxStyle } from '../Style/CommonComponentStyle';
 
 const SearchBox = props => {
     const { width, onKeyPress, onCancel } = props;
+    const [keyword, setKeyword] = React.useState('');
 
     let inputWidth = '250px';
 
@@ -13,21 +15,11 @@ const SearchBox = props => {
         inputWidth = width;
     }
 
-    const SearchBoxStyle = {
-        width: inputWidth,
-        marginBottom: '.5rem',
-        paddingLeft: '1rem',
-    };
-
-    const [keyword, setKeyword] = React.useState('');
-
     const handleChange = event => {
         setKeyword(event.target.value);
     };
 
     const handleKeyPress = e => {
-        // if (keyword === '' || keyword === null) return;
-
         if (e.key === 'Enter') {
             onKeyPress(keyword);
         }
@@ -39,7 +31,7 @@ const SearchBox = props => {
     };
 
     return (
-        <FormControl variant="standard" className={'SearchBox'} sx={SearchBoxStyle}>
+        <FormControl variant="standard" sx={SearchBoxStyle(inputWidth)}>
             <Input
                 placeholder="Search"
                 value={keyword}

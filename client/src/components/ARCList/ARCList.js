@@ -153,12 +153,12 @@ const ARCList = () => {
         history.push(`/3da/view/${id}`);
     };
 
-    const onKeyPress = async keyword => {
+    const onKeyPress = (keyword) => {
         setPage(0);
         handleTableDataFetch({ keyword, limit: rowsPerPage });
     };
 
-    const handleCancel = async () => {
+    const handleCancel = () => {
         handleTableDataFetch({ limit: rowsPerPage });
     };
 

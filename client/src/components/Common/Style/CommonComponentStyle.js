@@ -265,3 +265,9 @@ export const PlayButtonStyle = () => ({
     background: '#FFFFFF',
     'border-radius': '8px 0px 0px 0px',
 });
+
+export const SearchBoxStyle = (width) => ({
+    width: width,
+    marginBottom: '.5rem',
+    paddingLeft: '1rem',
+});
