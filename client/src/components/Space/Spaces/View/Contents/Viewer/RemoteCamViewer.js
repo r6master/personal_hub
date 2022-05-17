@@ -3,7 +3,7 @@ import '../../../../Style/Spaces.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import * as types from '../../../type';
-import ToolBar from '../ToolBar';
+import {ToolBar} from '../ToolBar';
 import { setContentMarkUp } from '../../../../../../actions';
 
 const RemoveCamViewer = props => {
