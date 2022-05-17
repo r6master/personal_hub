@@ -4,7 +4,14 @@ import styles from './ARCList.module.css';
 import { Stack } from '@mui/material';
 import Table from '../Common/Table/Table';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchGuideData, fetchGuideList, resetGuideData } from '../../actions';
+import {
+    fetchGuideData,
+    fetchGuideList,
+    likeArc,
+    resetGuideData,
+    resetGuideLike,
+    unlikeArc,
+} from '../../actions';
 import { useHistory } from 'react-router';
 import SearchBox from '../Common/ETC/SearchBox';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
@@ -72,6 +79,7 @@ const ARCList = () => {
     const guides = useSelector(state => state.guides);
     const guide = useSelector(state => state.guide);
     const privacy_level = useSelector(state => state.privacy_level);
+    const currentUserId = useSelector(state => state.current_user.data.id);
 
     const CONTENT_TYPE = [
         { type: 'null', name: 'All' },
@@ -85,8 +93,11 @@ const ARCList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
-    const [privacyLevel, setPrivacyLevel] = useState({ privacy_level: CONTENT_TYPE[0].type });
+    const [privacyLevel, setPrivacyLevel] = useState({
+        privacy_level: CONTENT_TYPE[0].type,
+    });
     const [viewMode, setViewMode] = useState('listView');
+    const [searchKeyword, setSearchKeyword] = useState('');
 
     useEffect(() => {
         handleTableDataFetch();
@@ -99,9 +110,7 @@ const ARCList = () => {
     }, [guides.is_deleted]);
 
     useEffect(() => {
-        // if (guide.data.is_liked) {
         handleTableDataFetch();
-        // }
     }, [guide.data.is_liked]);
 
     useEffect(() => {
@@ -140,7 +149,7 @@ const ARCList = () => {
     const handleChangeRowsPerPage = async event => {
         setRowsPerPage(parseInt(event.target.value, 10));
         setPage(0);
-        // await handleTableDataFetch({keyword});
+        await handleTableDataFetch({ keyword: searchKeyword });
     };
 
     const handleRowClick = async (e, dataId) => {
@@ -153,12 +162,13 @@ const ARCList = () => {
         history.push(`/3da/view/${id}`);
     };
 
-    const onKeyPress = (keyword) => {
+    const onKeyPress = async keyword => {
         setPage(0);
+        setSearchKeyword(keyword);
         handleTableDataFetch({ keyword, limit: rowsPerPage });
     };
 
-    const handleCancel = () => {
+    const handleCancel = async () => {
         handleTableDataFetch({ limit: rowsPerPage });
     };
 
@@ -179,34 +189,64 @@ const ARCList = () => {
         }
     };
 
+    const handleCardClick = async (_e, dataId) => {
+        if (selectedRow === dataId) return;
+        await dispatch(fetchGuideData(dataId));
+        setSelectedRow(dataId);
+    };
+
     const renderCardActions = cardData => {
-        const { download_count, like_count, comment_count } = cardData;
+        const { download_count, like_count, comment_count, id, is_liked } = cardData;
 
         return (
             <>
                 <Button variant="text" startIcon={<DownloadIcon />}>
                     {download_count}
                 </Button>
+                {is_liked ? (
+                    <Button
+                        variant="text"
+                        startIcon={<ThumbUpAltIcon />}
+                        onClick={async () => {
+                            await dispatch(
+                                unlikeArc({
+                                    guide_id: id,
+                                    user_id: currentUserId,
+                                }),
+                            );
+                            await dispatch(resetGuideLike());
+                            handleTableDataFetch();
+                        }}
+                    >
+                        {like_count}
+                    </Button>
+                ) : (
+                    <Button
+                        variant="text"
+                        startIcon={<ThumbUpOffAltIcon />}
+                        onClick={async () => {
+                            await dispatch(
+                                likeArc({
+                                    guide_id: id,
+                                    user_id: currentUserId,
+                                }),
+                            );
+                            await dispatch(resetGuideLike());
+                            handleTableDataFetch();
+                        }}
+                    >
+                        {like_count}
+                    </Button>
+                )}
                 <Button
                     variant="text"
-                    startIcon={like_count === 0 ? <ThumbUpOffAltIcon /> : <ThumbUpAltIcon />}
+                    startIcon={<ChatBubbleIcon />}
+                    onClick={() => history.push(`/3da/view/${id}?show_comments=true`)}
                 >
-                    {like_count}
-                </Button>
-                <Button variant="text" startIcon={<ChatBubbleIcon />}>
                     {comment_count}
                 </Button>
             </>
         );
-    };
-
-    const handleCardClick = async event => {
-        const dataId = event.target.parentNode.dataset.card_id;
-        console.log(event.target.parentNode.dataset.card_id);
-
-        if (selectedRow === dataId) return;
-        await dispatch(fetchGuideData(dataId));
-        setSelectedRow(dataId);
     };
 
     return (
@@ -247,6 +287,10 @@ const ARCList = () => {
                             cardData={data}
                             actions={renderCardActions}
                             onClick={handleCardClick}
+                            page={page}
+                            onPageChange={handleChangePage}
+                            rowsPerPage={rowsPerPage}
+                            onRowsPerPageChange={handleChangeRowsPerPage}
                         />
                     ))}
             </div>

@@ -130,9 +130,9 @@ function Table(props) {
             default:
                 return (
                     <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
-                        {isNaN(item[column.id])
-                            ? numberFormatter(item[column.id], 1)
-                            : item[column.id]}
+                        {isNaN(item[column.id]) || column.id === 'title'
+                            ? item[column.id]
+                            : numberFormatter(item[column.id], 1)}
                     </TableCell>
                 );
         }
@@ -221,7 +221,7 @@ function Table(props) {
                 </MUITable>
             </TableContainer>
             <TablePagination
-                rowsPerPageOptions={[10, 25]}
+                rowsPerPageOptions={[5, 10, 25]}
                 component="div"
                 count={tableData.totalCount}
                 rowsPerPage={rowsPerPage}

@@ -1,18 +1,33 @@
+import { TablePagination } from '@mui/material';
 import { Grid } from '@mui/material';
 import React from 'react';
 import BaseCard from './BaseCard';
 
 const CardView = props => {
-    const { cardData, actions, onClick } = props;
+    const { cardData, actions, onClick, page, onPageChange, rowsPerPage, onRowsPerPageChange } =
+        props;
 
     return (
-        <Grid container spacing={1}>
-            {cardData.data.map(data => (
-                <Grid item xs={6} sm={4} md={4} lg={3} key={data.id}>
-                    <BaseCard data={data} actions={actions} onClick={onClick} />
-                </Grid>
-            ))}
-        </Grid>
+        <div>
+            <Grid container spacing={1}>
+                {cardData.data
+                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                    .map(data => (
+                        <Grid item xs={6} sm={4} md={4} lg={3} key={data.id}>
+                            <BaseCard data={data} actions={actions} onClick={onClick} />
+                        </Grid>
+                    ))}
+            </Grid>
+            <TablePagination
+                rowsPerPageOptions={[10, 25]}
+                component="div"
+                count={cardData.totalCount}
+                rowsPerPage={rowsPerPage}
+                page={page}
+                onPageChange={onPageChange}
+                onRowsPerPageChange={onRowsPerPageChange}
+            />
+        </div>
     );
 };
 
