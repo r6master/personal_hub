@@ -3,12 +3,18 @@ import { CardActions } from '@mui/material';
 import { CardContent } from '@mui/material';
 import { Card } from '@mui/material';
 import React from 'react';
+import { BaseCardStyle } from '../Style/CommonComponentStyle';
 
 function BaseCard(props) {
-    const { data, actions, onClick } = props;
-
+    const { data, actions, onClick, selectedCard } = props;
+    const isActive = selectedCard === data.id;
     return (
-        <Card data-card_id={data.id} sx={{ maxWidth: 350 }} onClick={e => onClick(e, data.id)}>
+        // <Card data-card_id={data.id} sx={{ maxWidth: 350 }} onClick={e => onClick(e, data.id)}>
+        <Card
+            data-card_id={data.id}
+            sx={BaseCardStyle(isActive)}
+            onClick={e => onClick(e, data.id)}
+        >
             <CardMedia
                 sx={{ objectFit: 'scale-down' }}
                 component="img"

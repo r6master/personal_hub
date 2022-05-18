@@ -266,8 +266,20 @@ export const PlayButtonStyle = () => ({
     'border-radius': '8px 0px 0px 0px',
 });
 
-export const SearchBoxStyle = (width) => ({
+export const SearchBoxStyle = width => ({
     width: width,
     marginBottom: '.5rem',
     paddingLeft: '1rem',
 });
+
+export const BaseCardStyle = isActive => [
+    {
+        '&:hover': {
+            boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
+        },
+    },
+    { maxWidth: 350 },
+    isActive && {
+        border: '1px solid #1890ff',
+    },
+];

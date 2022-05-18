@@ -93,6 +93,7 @@ const ARCList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
+    const [selectedCard, setSelectedCard] = useState('');
     const [privacyLevel, setPrivacyLevel] = useState({
         privacy_level: CONTENT_TYPE[0].type,
     });
@@ -287,6 +288,7 @@ const ARCList = () => {
                             cardData={data}
                             actions={renderCardActions}
                             onClick={handleCardClick}
+                            selectedCard={selectedRow}
                             page={page}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}
