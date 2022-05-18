@@ -87,7 +87,14 @@ const ImageViewer = props => {
         fabricObject.off('object:removed');
 
         if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
-            addObject(fabricObject, contentMarkup.content_markup, 1);
+            addObject(
+                fabricObject,
+                contentMarkup.content_markup,
+                offset,
+                zoom * 0.01,
+                originImage.width,
+                originImage.height,
+            );
             return;
         }
 
@@ -99,6 +106,7 @@ const ImageViewer = props => {
             addObject(
                 fabricObject,
                 contentMarkup.content_markup,
+                offset,
                 zoom * 0.01,
                 originImage.width,
                 originImage.height,
@@ -111,10 +119,6 @@ const ImageViewer = props => {
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
             removeObject(contentMarkup.content_markup.id);
-        }
-
-        if (contentMarkup.content_markup.mode === types.CURSOR_TOOL) {
-            addObject(fabricObject, contentMarkup.content_markup);
         }
 
         fabricObject.on('object:added', handleAddedObject);
@@ -202,13 +206,16 @@ const ImageViewer = props => {
         if (textSubToolOption === null) return;
         try {
             if (toolBarOption.mode === types.TEXT_TOOL) {
-                if(textSubToolOption.object.fill !== toolBarOption.option.color || textSubToolOption.object.textAlign!==toolBarOption.option.align){
+                if (
+                    textSubToolOption.object.fill !== toolBarOption.option.color ||
+                    textSubToolOption.object.textAlign !== toolBarOption.option.align
+                ) {
                     textSubToolOption.object.set({
                         fill: toolBarOption.option.color,
                         textAlign: toolBarOption.option.align,
                     });
                     fabricObject.renderAll();
-                    handleObjectTransform({target: textSubToolOption.object})
+                    handleObjectTransform({ target: textSubToolOption.object });
                 }
             }
         } catch (e) {
@@ -273,8 +280,9 @@ const ImageViewer = props => {
 
                 canvas.add(image);
 
-                let x = (canvas.getWidth() - image.getWidth() * ratio) / 2;
-                let y = (canvas.getHeight() - image.getHeight() * ratio) / 2;
+                let x = (imageViewerRef.current.clientWidth - image.width * ratio) / 2;
+                let y = (imageViewerRef.current.clientHeight - image.height * ratio) / 2;
+
                 canvas.zoomToPoint(
                     {
                         x: x,
@@ -301,7 +309,14 @@ const ImageViewer = props => {
                             data: element.data,
                         };
                         dispatch(addContentMarkUps(markup_data));
-                        addObject(canvas, markup_data, ratio, image.width, image.height);
+                        addObject(
+                            canvas,
+                            markup_data,
+                            { x: x, y: y },
+                            ratio,
+                            image.width,
+                            image.height,
+                        );
                     });
                 }
 
@@ -656,30 +671,22 @@ const ImageViewer = props => {
     /**End local object add function */
 
     /** remote object control */
-    const addObject = (canvas, markup, ratio, originImageWidth, originImageHeight) => {
+    const addObject = (canvas, markup, offset, ratio, originImageWidth, originImageHeight) => {
         //canvas object position init
-        let x = (imageViewerRef.current.clientWidth - originImageWidth * ratio) / 2;
-        let y = (imageViewerRef.current.clientHeight - originImageHeight * ratio) / 2;
-
         canvas.forEachObject(function (obj) {
             if (obj.type === types.IMAGE_TOOL) {
                 canvas.zoomToPoint(
                     {
-                        x: x,
-                        y: y,
+                        x: offset.x,
+                        y: offset.y,
                     },
                     1,
                 );
                 obj.setWidth(originImageWidth);
                 obj.setHeight(originImageHeight);
                 obj.set({
-                    left: obj.left - x,
-                    top: obj.top - y,
-                });
-            } else {
-                obj.set({
-                    left: obj.left - x,
-                    top: obj.top - y,
+                    left: obj.left - offset.x,
+                    top: obj.top - offset.y,
                 });
             }
         });
@@ -693,7 +700,7 @@ const ImageViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: 5,
@@ -713,7 +720,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight,
@@ -726,7 +733,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight,
@@ -772,17 +779,19 @@ const ImageViewer = props => {
 
         canvas.zoomToPoint(
             {
-                x: x,
-                y: y,
+                x: offset.x,
+                y: offset.y,
             },
             ratio,
         );
 
         canvas.forEachObject(function (obj) {
-            obj.set({
-                left: obj.left + x,
-                top: obj.top + y,
-            });
+            if (obj.type === types.IMAGE_TOOL) {
+                obj.set({
+                    left: obj.left + offset.x,
+                    top: obj.top + offset.y,
+                });
+            }
         });
 
         canvas.renderAll();
@@ -817,6 +826,7 @@ const ImageViewer = props => {
                 addObject(
                     fabricObject,
                     element,
+                    offset,
                     zoom * 0.01,
                     originImage.width,
                     originImage.height,
@@ -852,6 +862,7 @@ const ImageViewer = props => {
                 addObject(
                     fabricObject,
                     element,
+                    offset,
                     zoom * 0.01,
                     originImage.width,
                     originImage.height,
@@ -894,12 +905,13 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = zoom => {
-        let x = (imageViewerRef.current.clientWidth - originImage.width * (zoom * 0.01)) / 2;
-        let y = (imageViewerRef.current.clientHeight - originImage.height * (zoom * 0.01)) / 2;
-        setOffset({
-            x: x,
-            y: y,
-        });
+        // let x = (imageViewerRef.current.clientWidth - window.originImageWidth * (zoom * 0.01)) / 2;
+        // let y =
+        //     (imageViewerRef.current.clientHeight - window.originImageHeight * (zoom * 0.01)) / 2;
+        // setOffset({
+        //     x: x,
+        //     y: y,
+        // });
         setZoom(zoom);
         fabricObject.zoomToPoint(
             {
