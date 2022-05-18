@@ -3,7 +3,7 @@ import '../../../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
-import {ToolBar} from '../ToolBar';
+import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
 import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';

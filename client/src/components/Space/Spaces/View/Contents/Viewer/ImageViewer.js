@@ -3,7 +3,8 @@ import '../../../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
-import { ToolBar, SubTextTool } from '../ToolBar';
+import ToolBar from '../ToolBar/ToolBar';
+import SubTextToolBar from '../ToolBar/SubTextToolBar';
 import { v4 as uuid_v4 } from 'uuid';
 import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
@@ -17,7 +18,6 @@ import {
 import { ActionCreators } from 'redux-undo';
 import { coordinateToPath, pathToCoordinate } from '../../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../../Common/ETC/PageLoading';
-import e from 'express';
 
 const ImageViewer = props => {
     const { content, isControl } = props;
@@ -32,10 +32,10 @@ const ImageViewer = props => {
     const [isLoading, setIsLoading] = React.useState(false);
     const [offset, setOffset] = React.useState({});
     const [originImage, setOriginImage] = React.useState(null);
+    const [textSubToolOption, setTextSubToolOption] = React.useState(null);
     let lastClientX;
     let lastClientY;
     let isDrag = false;
-    let isTextSelection = false;
 
     // initialize
     React.useEffect(() => {
@@ -167,29 +167,49 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.TEXT_TOOL) {
+                fabricObject.off('object:added');
+                fabricObject.off('object:removed');
                 fabricObject.getObjects().forEach(function (o) {
                     if (o.type === types.TEXT_TOOL) {
                         o.set({
                             defaultCursor: 'move',
                             selectable: true,
                         });
+                        fabricObject.renderAll(fabricObject);
                     }
                 });
-
-                fabricObject.on('mouse:down', handleTextOption);
-                fabricObject.renderAll();
+                fabricObject.on('mouse:up', handleAddText);
+                fabricObject.on('object:moving', handleTextTransform);
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
                 fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
                 fabricObject.freeDrawingBrush.width = 5;
-                fabricObject.freeDrawingBrush.inverted = true;
+                fabricObject.freeDrawingBrush.color = 'white';
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
                     targets.forEach(obj => {
                         fabricObject.remove(obj);
                     });
                 });
+            }
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
+    }, [toolBarOption]);
+
+    React.useEffect(() => {
+        if (textSubToolOption === null) return;
+        try {
+            if (toolBarOption.mode === types.TEXT_TOOL) {
+                if(textSubToolOption.object.fill !== toolBarOption.option.color || textSubToolOption.object.textAlign!==toolBarOption.option.align){
+                    textSubToolOption.object.set({
+                        fill: toolBarOption.option.color,
+                        textAlign: toolBarOption.option.align,
+                    });
+                    fabricObject.renderAll();
+                    handleObjectTransform({target: textSubToolOption.object})
+                }
             }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
@@ -214,7 +234,6 @@ const ImageViewer = props => {
                 defaultCursor: 'default',
                 selectable: false,
             });
-            o.off('mouseup');
         });
     };
 
@@ -400,22 +419,23 @@ const ImageViewer = props => {
 
     /**local object add function */
     const handleObjectTransform = e => {
+        let target = e.target;
         let markup_data = {
             content_id: content.id,
-            id: e.target.id,
+            id: target.id,
             mode: toolBarOption.mode,
             attribute: {
-                color: e.target.fill,
-                align: e.target.textAlign,
+                color: target.fill,
+                align: target.textAlign,
             },
             data: {
-                x: e.target.left - offset.x,
-                y: e.target.top - offset.y,
-                text: e.target.text.split(''),
-                pt: e.target.fontSize * e.target.scaleX,
+                x: target.left - offset.x,
+                y: target.top - offset.y,
+                text: target.text.split(''),
+                pt: target.fontSize * target.scaleX,
             },
         };
-        updateMarkup({ ...markup_data, mode: e.target.type });
+        updateMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -558,40 +578,48 @@ const ImageViewer = props => {
         isDrag = false;
     };
 
-    const handleTextOption = event => {
-        if (!isTextSelection) {
-            if (event.target == null) {
-                handleAddText(event);
-            } else {
-                handleTextTransform(event);
-            }
-            isTextSelection = true;
-        } else {
-            isTextSelection = false;
-        }
-    };
-
     const handleTextTransform = event => {
-        event.target.on('mouseup', handleObjectTransform);
+        console.log(event);
+        setTextSubToolOption({
+            ...textSubToolOption,
+            object: event.target,
+            optionToolX: event.target.left * zoom * 0.01,
+            optionToolY: event.target.top * zoom * 0.01,
+        });
     };
 
     const handleAddText = event => {
+        if (event.target !== null) {
+            handleTextTransform(event);
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: toolBarOption.mode,
+                    option: {
+                        align: event.target.textAlign,
+                        color: event.target.fill,
+                    },
+                }),
+            );
+            fabricObject.on('object:modified', e => handleObjectTransform(e.transform));
+            return;
+        }
+        fabricObject.off('object:modified');
+        setTextSubToolOption(null);
         let target = new fabric.IText('', {
             id: uuid_v4(),
             type: toolBarOption.mode,
-            selectable: false,
+            selectable: true,
             selectionLineWidth: 3,
             defaultCursor: 'default',
-            absolutePositioned: true,
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
             fill: toolBarOption.option.color,
             type: toolBarOption.mode,
             borderColor: '#ffffff',
-            padding: 32,
             textAlign: toolBarOption.option.align,
-            hasControls: true,
             editingBorderColor: '#ffffff',
+            lockScalingFlip: true,
         });
 
         renderObjectConrol(target);
@@ -600,7 +628,7 @@ const ImageViewer = props => {
         target.enterEditing();
 
         target.on('editing:exited', () => {
-            if (target.text !== '') {
+            if (target.text !== '' && target.text !== null) {
                 let markup_data = {
                     content_id: content.id,
                     id: target.id,
@@ -618,14 +646,11 @@ const ImageViewer = props => {
                 };
                 addMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
+                fabricObject.discardActiveObject();
+            } else {
+                fabricObject.remove(target);
             }
-
-            // target.set({
-            //     editable: false,
-            //     selectable: true
-            // })
-
-            fabricObject.discardActiveObject().renderAll();
+            fabricObject.renderAll();
         });
     };
     /**End local object add function */
@@ -662,7 +687,7 @@ const ImageViewer = props => {
         let object = null;
         canvas.getObjects().forEach(function (o) {
             if (o.id === markup.id) {
-                object = o;
+                fabricObject.remove(o);
             }
         });
 
@@ -720,14 +745,19 @@ const ImageViewer = props => {
                     fill: markup.attribute.color,
                     top: markup.data.y,
                     left: markup.data.x,
-                    selectable: toolBarOption.mode === types.TEXT_TOOL,
                     borderColor: '#ffffff',
-                    padding: 32,
                     textAlign: markup.attribute.align,
+                    lockScalingFlip: true,
+                    selectable: true,
                 });
                 renderObjectConrol(object);
             }
             canvas.add(object);
+        }
+
+        if (toolBarOption.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            canvas.setActiveObject(object);
         }
 
         object.setCoords();
@@ -837,6 +867,8 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
+        setTextSubToolOption(null);
+        fabricObject.discardActiveObject();
     };
 
     const handleRedo = () => {
@@ -844,6 +876,8 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
+        setTextSubToolOption(null);
+        fabricObject.discardActiveObject();
     };
 
     const handleReset = () => {
@@ -883,7 +917,12 @@ const ImageViewer = props => {
             <div className="ImageViewer" ref={imageViewerRef}>
                 <canvas id="fabricCanvas" ref={canvasRef}></canvas>
             </div>
-            {/* <SubTextTool /> */}
+            {textSubToolOption && (
+                <SubTextToolBar
+                    optionToolX={textSubToolOption.optionToolX}
+                    optionToolY={textSubToolOption.optionToolY}
+                />
+            )}
             {isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}

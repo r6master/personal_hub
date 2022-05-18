@@ -1,174 +1,41 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
-import * as types from '../../type';
-import WandButton from '../../../../Common/Button/Wand';
-import HandButton from '../../../../Common/Button/Hand';
-import UndoButton from '../../../../Common/Button/Undo';
-import RedoButton from '../../../../Common/Button/Redo';
-import AllRemoveButton from '../../../../Common/Button/AllRemove';
-import PenButton from '../../../../Common/Button/Pen';
-import HighlightButton from '../../../../Common/Button/Highlight';
-import EraserButton from '../../../../Common/Button/Eraser';
-import TextButton from '../../../../Common/Button/Text';
-import PlusCircleButton from '../../../../Common/Button/PlusCircle';
-import MinusCircleButton from '../../../../Common/Button/MinusCircle';
-import ChevronBoldLeftButton from '../../../../Common/Button/ChevronBoldLeft';
-import ChevronBoldRightButton from '../../../../Common/Button/ChevronBoldRight';
-import TextAlignLeftButton from '../../../../Common/Button/TextAlignLeft';
-import TextAlignCenterButton from '../../../../Common/Button/TextAlignCenter';
-import TextAlignRightButton from '../../../../Common/Button/TextAlignRight';
-import StampButton from '../../../../Common/Button/Stamp';
-import PlayButton from '../../../../Common/Button/Play';
-import MarkUpArrowDownButton from '../../../../Common/Button/MarkUpArrowDown';
-import MarkUpCautionButton from '../../../../Common/Button/MarkUpCaution';
-import MarkUpThumbUpButton from '../../../../Common/Button/MarkUpThumbUp';
-import MarkUpCheckButton from '../../../../Common/Button/MarkUpCheck';
-import MarkUpXButton from '../../../../Common/Button/MarkUpX';
-import MarkUpQuestionButton from '../../../../Common/Button/MarkUpQuestion';
-import MarkUpCautionIcon from '../../../../Common/Icon/MarkUpCaution';
-import MarkUpThumbUpIcon from '../../../../Common/Icon/MarkUpThumbUp';
-import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
-import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
-import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
+import '../../../../Style/Spaces.css';
+import * as ColorTypes from '../../../../../Common/Style/ColorType';
+import * as types from '../../../type';
+import WandButton from '../../../../../Common/Button/Wand';
+import HandButton from '../../../../../Common/Button/Hand';
+import UndoButton from '../../../../../Common/Button/Undo';
+import RedoButton from '../../../../../Common/Button/Redo';
+import AllRemoveButton from '../../../../../Common/Button/AllRemove';
+import PenButton from '../../../../../Common/Button/Pen';
+import HighlightButton from '../../../../../Common/Button/Highlight';
+import EraserButton from '../../../../../Common/Button/Eraser';
+import TextButton from '../../../../../Common/Button/Text';
+import PlusCircleButton from '../../../../../Common/Button/PlusCircle';
+import MinusCircleButton from '../../../../../Common/Button/MinusCircle';
+import ChevronBoldLeftButton from '../../../../../Common/Button/ChevronBoldLeft';
+import ChevronBoldRightButton from '../../../../../Common/Button/ChevronBoldRight';
+import TextAlignLeftButton from '../../../../../Common/Button/TextAlignLeft';
+import TextAlignCenterButton from '../../../../../Common/Button/TextAlignCenter';
+import TextAlignRightButton from '../../../../../Common/Button/TextAlignRight';
+import StampButton from '../../../../../Common/Button/Stamp';
+import PlayButton from '../../../../../Common/Button/Play';
+import MarkUpArrowDownButton from '../../../../../Common/Button/MarkUpArrowDown';
+import MarkUpCautionButton from '../../../../../Common/Button/MarkUpCaution';
+import MarkUpThumbUpButton from '../../../../../Common/Button/MarkUpThumbUp';
+import MarkUpCheckButton from '../../../../../Common/Button/MarkUpCheck';
+import MarkUpXButton from '../../../../../Common/Button/MarkUpX';
+import MarkUpQuestionButton from '../../../../../Common/Button/MarkUpQuestion';
+import MarkUpCautionIcon from '../../../../../Common/Icon/MarkUpCaution';
+import MarkUpThumbUpIcon from '../../../../../Common/Icon/MarkUpThumbUp';
+import MarkUpQuestionIcon from '../../../../../Common/Icon/MarkUpQuestion';
+import MarkUpCheckIcon from '../../../../../Common/Icon/MarkUpCheck';
+import MarkUpXIcon from '../../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../actions';
+import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
-import { sendDataDataChannel } from '../../webrtcSocket';
-import { convertHexToRGBA } from '../../../../../utils/convertColor';
-
-const SubTextTool = props => {
-    const dispatch = useDispatch();
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const [optionToolX, setOptionToolX] = React.useState(0);
-    const toolBarRef = React.useRef();
-
-    React.useEffect(() => {
-        return () => {};
-    }, []);
-
-    const handleAlignClick = prop => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    ...toolBarOption.option,
-                    align: prop,
-                },
-            }),
-        );
-    };
-
-    const classSelect = color => {
-        let result = 'Color';
-
-        if (toolBarOption.option.color.type === color.type) {
-            result = 'ColorActive';
-        } else {
-            result = 'Color';
-        }
-        return result;
-    };
-
-    const handleColorClick = event => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    align: toolBarOption.option.align,
-                    color: event.color.colorCode,
-                },
-            }),
-        );
-    };
-
-    const renderColorTools = () => {
-        return (
-            <>
-                <div className="ToolBarButton">
-                    <TextAlignLeftButton
-                        type={types.ALIGN_LEFT}
-                        isActivate={toolBarOption.option.align === types.ALIGN_LEFT}
-                        onClick={handleAlignClick}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <TextAlignCenterButton
-                        type={types.ALIGN_CENTER}
-                        isActivate={toolBarOption.option.align === types.ALIGN_CENTER}
-                        onClick={handleAlignClick}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <TextAlignRightButton
-                        type={types.ALIGN_RIGHT}
-                        isActivate={toolBarOption.option.align === types.ALIGN_RIGHT}
-                        onClick={handleAlignClick}
-                    />
-                </div>
-                <div className="VerticalLine"></div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_BLACK)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_BLACK)}
-                        style={{ background: types.MARK_UP_COLOR_BLACK.colorCode }}
-                    ></button>
-                </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_WHITE)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_WHITE)}
-                        style={{ background: types.MARK_UP_COLOR_WHITE.colorCode }}
-                    ></button>
-                </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_BLUE)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_BLUE)}
-                        style={{ background: types.MARK_UP_COLOR_BLUE.colorCode }}
-                    ></button>
-                </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_YELLOW)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_YELLOW)}
-                        style={{ background: types.MARK_UP_COLOR_YELLOW.colorCode }}
-                    ></button>
-                </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_GREEN)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_GREEN)}
-                        style={{ background: types.MARK_UP_COLOR_GREEN.colorCode }}
-                    ></button>
-                </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_RED)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_RED)}
-                        style={{ background: types.MARK_UP_COLOR_RED.colorCode }}
-                    ></button>
-                </div>
-            </>
-        );
-    };
-
-    return (
-        <>
-            <div className="ToolBarContainer" ref={toolBarRef}>
-                {renderColorTools()}
-            </div>
-        </>
-    );
-};
+import { sendDataDataChannel } from '../../../webrtcSocket';
+import { convertHexToRGBA } from '../../../../../../utils/convertColor';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -233,6 +100,47 @@ const ToolBar = props => {
             });
         };
     }, []);
+
+    React.useEffect(() => {
+        if (
+            (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
+            openTool.tool === types.TEXT_TOOL
+        ) {
+            if (toolBarOption.option.align !== openTool.align) {
+                handleAlignClick(toolBarOption.option.align);
+            }
+
+            if (toolBarOption.option.color !== openTool.color.colorCode) {
+                let color = null;
+                switch (toolBarOption.option.color) {
+                    case types.MARK_UP_COLOR_BLACK.colorCode:
+                        color = types.MARK_UP_COLOR_BLACK;
+                        break;
+
+                    case types.MARK_UP_COLOR_WHITE.colorCode:
+                        color = types.MARK_UP_COLOR_WHITE;
+                        break;
+
+                    case types.MARK_UP_COLOR_BLUE.colorCode:
+                        color = types.MARK_UP_COLOR_BLUE;
+                        break;
+
+                    case types.MARK_UP_COLOR_YELLOW.colorCode:
+                        color = types.MARK_UP_COLOR_YELLOW;
+                        break;
+
+                    case types.MARK_UP_COLOR_GREEN.colorCode:
+                        color = types.MARK_UP_COLOR_GREEN;
+                        break;
+
+                    case types.MARK_UP_COLOR_RED.colorCode:
+                        color = types.MARK_UP_COLOR_RED;
+                        break;
+                }
+                handleColorClick({ target: { value: JSON.stringify(color) } });
+            }
+        }
+    }, [toolBarOption]);
 
     React.useEffect(() => {
         setTool({
@@ -970,9 +878,9 @@ const ToolBar = props => {
                     className="ToolBarOptionContainer"
                     style={{
                         left:
-                            toolBarRef.current.clientLeft > -300 + optionToolX
+                            toolBarRef.current.clientLeft > -500 + optionToolX
                                 ? toolBarRef.current.clientLeft
-                                : -300 + optionToolX,
+                                : -500 + optionToolX,
                     }}
                 >
                     {renderColorTools()}
@@ -1221,4 +1129,4 @@ const ToolBar = props => {
     );
 };
 
-export { ToolBar, SubTextTool };
+export default ToolBar;
