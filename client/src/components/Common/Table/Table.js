@@ -56,6 +56,8 @@ function Table(props) {
         viewMode,
     } = props;
 
+    const data = tableData.data || tableData.resources;
+
     const [order, setOrder] = React.useState(types.ASC);
     const [orderBy, setOrderBy] = React.useState(null);
 
@@ -71,7 +73,7 @@ function Table(props) {
     };
 
     // Avoid a layout jump when reaching the last page with empty rows.
-    const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - tableData.data.length) : 0;
+    const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - data.length) : 0;
 
     const renderTableHeader = props => {
         const { order, orderBy, onRequestSort, actions } = props;
@@ -125,11 +127,17 @@ function Table(props) {
                         {renderCreator(item)}
                     </TableCell>
                 );
+            case 'size':
+                return (
+                    <TableCell key={column.id} align="center">
+                        {formatSize(item.size)}
+                    </TableCell>
+                );
 
             default:
                 return (
                     <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
-                        {isNaN(item[column.id]) || column.id === 'title' || item[column.id] !== null
+                        {isNaN(item[column.id]) || column.id === 'title' || !item[column.id]
                             ? item[column.id]
                             : numberFormatter(item[column.id], 1)}
                     </TableCell>
@@ -158,6 +166,16 @@ function Table(props) {
         );
     };
 
+    const formatSize = size => {
+        const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
+        const sizeInKb = (parseInt(size) / 1024).toFixed(2);
+        if (size) {
+            return <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>;
+        } else {
+            return <span>N/A</span>;
+        }
+    };
+
     const isSelected = id => {
         if (selectedRow === id) {
             return true;
@@ -175,7 +193,7 @@ function Table(props) {
                         actions: actions,
                     })}
                     <TableBody>
-                        {tableData.data
+                        {data
                             .slice()
                             .sort(getComparator(order, orderBy))
                             .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
@@ -202,7 +220,7 @@ function Table(props) {
                                             return renderDataCell(item, column);
                                         })}
                                         <TableCell>
-                                            {isItemSelected ? <MenuIcon /> : null}
+                                            {isItemSelected && actions ? <MenuIcon /> : null}
                                         </TableCell>
                                     </TableRow>
                                 );
