@@ -339,7 +339,7 @@ class ARCView extends Component {
             );
         }
 
-        if (this.props.guide.data.type !== 'AR' || this.state.guideNotFound) {
+        if (this.props.guide.data.type !== '3da' || this.state.guideNotFound) {
             return (
                 <Result
                     status="error"
@@ -414,7 +414,14 @@ class ARCView extends Component {
     }
 }
 
-function mapStateToProps({ comments, current_user, guide, guide_group, is_modifying, privacy_level }) {
+function mapStateToProps({
+    comments,
+    current_user,
+    guide,
+    guide_group,
+    is_modifying,
+    privacy_level,
+}) {
     return {
         comment_count: comments.total_count,
         buttons: current_user.data.menu.buttons,
@@ -422,7 +429,7 @@ function mapStateToProps({ comments, current_user, guide, guide_group, is_modify
         guide,
         guide_group,
         is_modifying,
-        privacy_level
+        privacy_level,
     };
 }
 

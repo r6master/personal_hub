@@ -278,7 +278,7 @@ export const BaseCardStyle = isActive => [
             boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
         },
     },
-    { maxWidth: 350 },
+    { maxWidth: 450 },
     isActive && {
         border: '1px solid #1890ff',
     },

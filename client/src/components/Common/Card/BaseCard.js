@@ -9,7 +9,6 @@ function BaseCard(props) {
     const { data, actions, onClick, selectedCard } = props;
     const isActive = selectedCard === data.id;
     return (
-        // <Card data-card_id={data.id} sx={{ maxWidth: 350 }} onClick={e => onClick(e, data.id)}>
         <Card
             data-card_id={data.id}
             sx={BaseCardStyle(isActive)}

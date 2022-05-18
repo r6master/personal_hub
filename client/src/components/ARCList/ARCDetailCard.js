@@ -134,12 +134,13 @@ class ARCDetailCard extends Component {
         this.setState({ isSubmitting: true });
         this.props.form.validateFields(async (err, value) => {
             const { company_id } = this.props.current_user.data;
-            const { type, id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
+            // const { type, id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
+            const { id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
             const formData = {
                 ...value,
                 creator_id,
                 company_id,
-                type,
+                type: '5c420b8c-6759-4dcd-ad0b-d82b16d08d77',
                 id: guide_id,
                 privacy_level: this.state.selectedPrivacyLevel,
                 thumbnail: this.state.thumbnail,

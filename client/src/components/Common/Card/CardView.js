@@ -21,7 +21,7 @@ const CardView = props => {
                 {cardData.data
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map(data => (
-                        <Grid item xs={6} sm={4} md={4} lg={3} key={data.id}>
+                        <Grid item xs={6} sm={4} md={4} lg={2.4} key={data.id}>
                             <BaseCard
                                 data={data}
                                 actions={actions}

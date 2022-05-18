@@ -17,7 +17,6 @@ import {
 import MenuIcon from '../../ARCList/MenuIcon';
 import { visuallyHidden } from '@mui/utils';
 import * as types from './types';
-import ARCCard from '../../ARCList/ARCCard';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -130,7 +129,7 @@ function Table(props) {
             default:
                 return (
                     <TableCell key={column.id} align={column.align} sx={columnEllipsis}>
-                        {isNaN(item[column.id]) || column.id === 'title'
+                        {isNaN(item[column.id]) || column.id === 'title' || item[column.id] !== null
                             ? item[column.id]
                             : numberFormatter(item[column.id], 1)}
                     </TableCell>
