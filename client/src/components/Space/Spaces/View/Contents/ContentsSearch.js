@@ -171,6 +171,7 @@ function ContentsSearch(props) {
 
     const contentBoxes = contents.map(element => (
         <ContentBox
+            key={element.id}
             content={element}
             onClick={onClick3dContent}
             onDoubleClick={handleOpenContent}
@@ -190,7 +191,7 @@ function ContentsSearch(props) {
                         placeholder="File name, Creator name, etc"
                     ></input>
                 </div>
-                <div class="ContentType">
+                <div className="ContentType">
                     <BaseFrameSelect
                         title="Content Type"
                         width="auto"

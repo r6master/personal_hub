@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
 import * as ColorTypes from '../../Common/Style/ColorType';
-import { Avatar, AvatarGroup, Stack } from '@mui/material';
+import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
 
@@ -36,14 +36,18 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: '#9DBDCC',
                             }}
                         >
                             ...
                         </Avatar>
                     );
-                    tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                    tempAvatar = (
+                        <div key={space.users[i].user_id} className="Avatar">
+                            {tempAvatar}
+                        </div>
+                    );
 
                     result.push(tempAvatar);
                     break;
@@ -55,7 +59,7 @@ const LobbyCard = props => {
                             sx={{
                                 width: '32px',
                                 height: '32px',
-                                'font-size': '12px',
+                                fontSize: '12px',
                                 bgcolor: space.users[i].profile_color,
                             }}
                         >
@@ -86,7 +90,11 @@ const LobbyCard = props => {
                     );
                 }
 
-                tempAvatar = <div className="Avatar">{tempAvatar}</div>;
+                tempAvatar = (
+                    <div key={space.users[i].user_id} className="Avatar">
+                        {tempAvatar}
+                    </div>
+                );
 
                 result.push(tempAvatar);
             }
@@ -96,7 +104,7 @@ const LobbyCard = props => {
 
     return (
         <button className="SpaceCardContainer" onClick={handleClick}>
-            {space !== null && <img src={space.thumbnail_url}></img>}
+            {space !== null && <img alt="space-thumbnail" src={space.thumbnail_url}></img>}
             <div className="LockIcon">
                 {!space.is_public && (
                     <LockRoundIcon

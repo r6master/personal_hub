@@ -2,7 +2,7 @@ import React from 'react';
 // import * as ColorTypes from '../Style/ColorType';
 
 function PDFContent(props) {
-    const { color, size } = props;
+    const { size } = props;
 
     //default data
     // let iconColor = ColorTypes.BLACK;

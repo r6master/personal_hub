@@ -26,8 +26,8 @@ function Resume(props) {
             <path
                 d="M10.667 8V24L24.0003 16L10.667 8Z"
                 stroke={iconColor}
-                stroke-width="2"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinejoin="round"
             />
         </svg>
     );

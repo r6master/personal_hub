@@ -221,7 +221,7 @@ module.exports = app => {
                     last_name
                 },
                 serviceAccount.private_key, {
-                    expiresIn: '1h'
+                    expiresIn: '1m'
                 }
             );
 
@@ -484,7 +484,7 @@ module.exports = app => {
                     device_token
                 },
                 serviceAccount.private_key, {
-                    expiresIn: '1h'
+                    expiresIn: '2h'
                 }
             );
 

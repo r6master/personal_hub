@@ -1,7 +1,6 @@
 import React from 'react';
-import { Divider, Stack, Typography } from '@mui/material';
+import { Divider } from '@mui/material';
 import SignInForm from './SignInForm';
-import { Link } from 'react-router-dom';
 import EntryPage from '../EntryPage';
 import '../Style/SignIn.css';
 

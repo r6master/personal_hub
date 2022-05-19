@@ -58,7 +58,7 @@ const ContentsSearchModal = props => {
             },
             authorizeRequest(),
         );
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
 
         if (is_success) {
             onNotificationOpen('open content', 'success');

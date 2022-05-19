@@ -147,7 +147,8 @@ module.exports = (app) => {
             // 1. user 접속 정보
             const {
                 id,
-                company_id
+                company_id,
+                module_id
             } = req.user;
 
             //2. 생성할 방 정보
@@ -192,28 +193,28 @@ module.exports = (app) => {
             );
 
             // 6. space 생성 user 정보 저장
-            await query.insert_user_space(space.rows[0].id, id, null, true, true);
+            await query.insert_user_space(space.rows[0].id, id, true, true, module_id);
 
             /*
-                              //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
-                              // 7. upload thumbnail
-                              let thumbnail_url = null;
-                              if (thumbnail_file) {
-                                  const extractedThumbnailFile = storage.extractPathData(
-                                      "image",
-                                      thumbnail_file,
-                                      space.rows[0].id,
-                                      null,
-                                      true
-                                  );
-                                  await storage.uploadFile(extractedThumbnailFile);
-                                  thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                              }
+                //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
+                // 7. upload thumbnail
+                let thumbnail_url = null;
+                if (thumbnail_file) {
+                    const extractedThumbnailFile = storage.extractPathData(
+                        "image",
+                        thumbnail_file,
+                        space.rows[0].id,
+                        null,
+                        true
+                    );
+                    await storage.uploadFile(extractedThumbnailFile);
+                    thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+                }
 
-                              // thumbnail url 저장
-                              if (thumbnail_url !== null)
-                                  await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
-                              */
+                // thumbnail url 저장
+                if (thumbnail_url !== null)
+                    await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+                */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -327,9 +328,14 @@ module.exports = (app) => {
 
             const {
                 space_id,
-                resource_id,
+                resource_id
+            } = req.body;
+
+            let {
                 option
             } = req.body;
+
+            option = apiFilter.validateJSON(option);
 
             // 1. address에 해당하는 space 호출
             const space = await query.get_space_by_space_id(space_id);
@@ -618,7 +624,6 @@ module.exports = (app) => {
             await query.insert_user_space(
                 spaceId,
                 id,
-                new Date(Date.now()).toUTCString(),
                 false,
                 false,
                 apiFilter.validateFilter(module_id)
@@ -1000,7 +1005,6 @@ module.exports = (app) => {
             await query.insert_user_space(
                 spaceId,
                 user_id,
-                new Date(Date.now()).toUTCString(),
                 false,
                 false,
                 apiFilter.validateFilter(module_id)
@@ -1009,7 +1013,10 @@ module.exports = (app) => {
             if (module_name === "zinnoHUB") {
                 return res.redirect(
                     url.format({
-                        pathname: `/space/view/address=${address}`,
+                        pathname: `/space/view`,
+                        query: {
+                            space_id: space_id
+                        }
                     })
                 );
             }

@@ -1,7 +1,6 @@
 import React from 'react';
 import * as ColorTypes from '../Style/ColorType';
 
-
 function WarningCircle(props) {
     const { color, size, fill } = props;
 
@@ -27,7 +26,7 @@ function WarningCircle(props) {
             xmlns="http://www.w3.org/2000/svg"
             width={iconSize}
             height={iconSize}
-            fill="none"
+            fill={iconFill}
             viewBox="0 0 24 24"
         >
             <path

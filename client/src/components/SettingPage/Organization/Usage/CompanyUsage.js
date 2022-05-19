@@ -26,13 +26,13 @@ const CompanyUsage = () => {
     const [date, setDate] = useState(new Date());
     const [companyId, setCompanyId] = useState('');
 
-    const year = new Date().getFullYear();
-    const month = new Date().getMonth() + 1;
-
     const bar_type = companyUsage.bar_type;
     const chart_type = companyUsage.chart_type;
 
     useEffect(() => {
+        const currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth() + 1;
+
         const fetchData = async () => {
             if (!currentUser) return;
 
@@ -40,11 +40,15 @@ const CompanyUsage = () => {
                 const request = await dispatch(fetchCompanyList());
 
                 if (request.length > 0) {
-                    await dispatch(fetchCompanyUsageData(request[0].id, null, year, month));
+                    await dispatch(
+                        fetchCompanyUsageData(request[0].id, null, currentYear, currentMonth),
+                    );
                     setCompanyId(request[0].id);
                 }
             } else {
-                await dispatch(fetchCompanyUsageData(currentUser.company_id, null, year, month));
+                await dispatch(
+                    fetchCompanyUsageData(currentUser.company_id, null, currentYear, currentMonth),
+                );
                 setCompanyId(currentUser.company_id);
             }
         };

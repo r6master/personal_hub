@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useState } from 'react';
 import '../Style/Spaces.css';
 import Spaces from '../Spaces/Spaces';
 import TopMenu from './TopMenu';
@@ -18,15 +18,8 @@ const Lobby = () => {
         setActivateMenu(menu);
     };
 
-    const handlePageLoad = menu => {
-        let result = isLoading;
-        if(isLoading){
-            result = false;
-        }
-        else{
-            result = true;
-        }
-        setIsLoading(result);
+    const handlePageLoad = () => {
+        setIsLoading(prev => !prev);
     };
 
     return (
@@ -34,10 +27,12 @@ const Lobby = () => {
             <div className="LobbyMainLayout">
                 <div className="LobbyLayout">
                     <TopMenu menu={menu} onClick={handleMenuClick} activateMenu={activateMenu} />
-                    <div className="dataLayout">{activateMenu === menu[0].type && <Spaces onLoad={handlePageLoad}/>}</div>
+                    <div className="dataLayout">
+                        {activateMenu === menu[0].type && <Spaces onLoad={handlePageLoad} />}
+                    </div>
                 </div>
             </div>
-            {isLoading && <PageLoading  />}
+            {isLoading && <PageLoading />}
         </>
     );
 };

@@ -15,6 +15,7 @@ import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
 import Cross from '../../Common/Icon/Cross';
 import Notifications from './Notifications';
+import Notification from '../../Common/ETC/Notification';
 
 const Spaces = props => {
     const { onLoad } = props;
@@ -29,6 +30,12 @@ const Spaces = props => {
     const [isFilter, setIsFilter] = useState(false);
     const [isInviteFilter, setIsInviteFilter] = useState(false);
 
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
+
     //infinite scroll
     const [page, setPage] = useState(0);
     const [query, setQuery] = useState({
@@ -36,7 +43,6 @@ const Spaces = props => {
         keyword: null,
         creator_name: null,
         is_public: null,
-        is_invited: null,
         duration: null,
         sort_key: 'time_create',
         sort_order: 'DESC',
@@ -66,7 +72,8 @@ const Spaces = props => {
         return is_success;
     };
 
-    const { loading, error } = useFetch(query, page, fetchList);
+    useFetch(query, page, fetchList);
+    // const { loading, error } = useFetch(query, page, fetchList);
 
     const handleObserver = useCallback((entries, observer) => {
         const target = entries[0];
@@ -86,7 +93,6 @@ const Spaces = props => {
         if (loader.current) {
             observer = new IntersectionObserver(handleObserver, options);
             observer.observe(loader.current);
-            console.log(observer, 'page', page);
         }
         return () => observer && observer.disconnect();
     }, [loader]);
@@ -104,6 +110,7 @@ const Spaces = props => {
         for (let i = 0; i < spaces.spaces.length; i++) {
             result.push(
                 <LobbyCard
+                    key={spaces.spaces[i].id}
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
@@ -164,7 +171,6 @@ const Spaces = props => {
             keyword: null,
             creator_name: null,
             is_public: null,
-            is_invited: null,
             duration: null,
             sort_key: null,
             sort_order: null,
@@ -183,7 +189,6 @@ const Spaces = props => {
             keyword: null,
             creator_name: null,
             is_public: null,
-            is_invited: null,
             duration: null,
             sort_key: null,
             sort_order: null,
@@ -236,6 +241,8 @@ const Spaces = props => {
                     return '3D Model';
                 case 'video':
                     return 'Video';
+                default:
+                    break;
             }
         } else if (option === 'duration')
             switch (value) {
@@ -247,6 +254,8 @@ const Spaces = props => {
                     return '3 Hours';
                 case '360':
                     return '6 Hours';
+                default:
+                    break;
             }
         else if (option === 'creator_name') {
             return `@${value}`;
@@ -262,16 +271,20 @@ const Spaces = props => {
         });
     };
 
+    const handleNotificationOpen = (message, type) => {
+        setNotification({
+            open: true,
+            message: message,
+            type: type,
+        });
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
     return (
         <div className="SpacesMainLayout">
-            {/* <div className="NotificationLayout">
-                <div className="TitleLayout">
-                    <label className="H4">Notifications</label>
-                    <label className="Small SubTitle">
-                        지노버스에서 일어나는 다양한 알림과 소식.
-                    </label>
-                </div>
-            </div> */}
             <Notifications />
             <div className="SpacesLayout">
                 <div className="TitleLayout">
@@ -300,7 +313,7 @@ const Spaces = props => {
                     {Object.entries(searchOptions).map(([option, value]) => {
                         if (value) {
                             return (
-                                <span className="SearchOption">
+                                <span className="SearchOption" key={option}>
                                     {createSearchOptionText(option, value)}
                                     <IconButton onClick={e => handleDeleteSearchOption(option)}>
                                         <Cross size={10} iconColor={ColorTypes.GRAY} />
@@ -323,12 +336,13 @@ const Spaces = props => {
                         space={spaces.space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
+                        onNotificationOpen={handleNotificationOpen}
                         onLoad={onLoad}
                     />
                 )}
                 <CreateModal
                     isOpen={isCreateSpace}
-                    user={current_user.data}
+                    // user={current_user.data}
                     onCreate={handleCreateSpaceClick}
                     onClose={handleCloseCreateSpaceClick}
                 />
@@ -338,6 +352,12 @@ const Spaces = props => {
                     onClose={handleDetailSearchVisibility}
                 />
             </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </div>
     );
 };

@@ -12,16 +12,16 @@ function EyeOpen(props) {
             >
                 <path
                     stroke={props.color}
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
                     d="M2 12s3.636-7 10-7 10 7 10 7-3.636 7-10 7-10-7-10-7z"
                 />
                 <path
                     stroke={props.color}
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
                     d="M12 15a3 3 0 100-6 3 3 0 000 6z"
                 />
             </svg>

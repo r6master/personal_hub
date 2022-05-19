@@ -52,7 +52,7 @@ const MemberList = props => {
             }
 
             tempAvatar = (
-                <div className="Avatar">
+                <div className="Avatar" key={users[i].user_id}>
                     {tempAvatar}
                     <label>{`${users[i].first_name}`}</label>
                     <label>{`${users[i].last_name}`}</label>

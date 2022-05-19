@@ -54,17 +54,20 @@ const BaseFrame = props => {
     return (
         <section id="ComboBaseFrame">
             <div
-                class={isOption ? 'selectActivate' : 'select'}
+                className={isOption ? 'selectActivate' : 'select'}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div class="text">{activateOption === item[0].type ? title : text}</div>
-                <ul class="option-list">
+                <div className="text">{activateOption === item[0].type ? title : text}</div>
+                <ul className="option-list">
                     {item.map(element => (
                         <li
-                            class={activateOption === element.type ? 'optionActivate' : 'option'}
+                            key={element.type}
+                            className={
+                                activateOption === element.type ? 'optionActivate' : 'option'
+                            }
                             value={element.type}
                             name={element.name}
                             onClick={handleClickOption(optionType)}

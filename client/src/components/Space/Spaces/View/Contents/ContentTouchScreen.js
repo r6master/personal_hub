@@ -5,10 +5,10 @@ import { sendDataDataChannel } from '../../webrtcSocket';
 import * as types from '../../type';
 import ToolBar from './ToolBar';
 import { setContentMarkUp } from '../../../../../actions';
-import html2canvas from 'html2canvas';
+// import html2canvas from 'html2canvas';
 
 const ContentTouchScreen = props => {
-    const {content} = props;
+    const { content } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -19,13 +19,14 @@ const ContentTouchScreen = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {}) return;
-        sendDataDataChannel(JSON.stringify({...toolBarOption, content_id:content.id}));
+        sendDataDataChannel(JSON.stringify({ ...toolBarOption, content_id: content.id }));
     }, [webRTCOption]);
 
     React.useEffect(() => {
-        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL) setIsClick(true);
+        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL)
+            setIsClick(true);
         else setIsClick(false);
-        sendDataDataChannel(JSON.stringify({...toolBarOption, content_id:content.id}));
+        sendDataDataChannel(JSON.stringify({ ...toolBarOption, content_id: content.id }));
     }, [toolBarOption]);
 
     const getCoordinates = e => {
@@ -85,7 +86,7 @@ const ContentTouchScreen = props => {
                 onMouseUp={e => !isClick && handelMouseUp(e)}
                 onMouseDown={e => !isClick && handelMouseDown(e)}
             ></div>
-            <ToolBar toolType={types.AR_CAM_TOOL} content={content}/>
+            <ToolBar toolType={types.AR_CAM_TOOL} content={content} />
         </>
     );
 };

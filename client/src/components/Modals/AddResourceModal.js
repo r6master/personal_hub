@@ -25,7 +25,7 @@ class AddResourceModal extends Component {
             previewUrl: null,
             selectedFileName: '',
             selectedPrivacyLevel: null,
-            thumbnail:null
+            thumbnail: null,
         };
         this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
         this.handleResourceGroupModalCancel = this.handleResourceGroupModalCancel.bind(this);
@@ -112,7 +112,7 @@ class AddResourceModal extends Component {
         });
     };
 
-    handleFormSubmit(){
+    handleFormSubmit() {
         this.props.onFormSubmit(this.state.thumbnail);
     }
 
@@ -214,35 +214,39 @@ class AddResourceModal extends Component {
                         )}
                     </Form.Item>
                     {this.props.resourceType === 'model' && (
-                    <Stack>
-                        <img src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
-                        <span>
-                            <label htmlFor="icon-button-file">
-                                <Input
-                                    accept="image/*"
-                                    id="icon-button-file"
-                                    type="file"
-                                    onChange={this.handleChangeThumbnail('thumbnail_url')}
-                                    style={InputDisplayNone}
-                                />
+                        <Stack>
+                            <img
+                                alt="thumbnail"
+                                src={this.state.thumbnail_url}
+                                className={styles.ThumbnailImage}
+                            />
+                            <span>
+                                <label htmlFor="icon-button-file">
+                                    <Input
+                                        accept="image/*"
+                                        id="icon-button-file"
+                                        type="file"
+                                        onChange={this.handleChangeThumbnail('thumbnail_url')}
+                                        style={InputDisplayNone}
+                                    />
+                                    <IconButton
+                                        color="primary"
+                                        aria-label="upload picture"
+                                        component="span"
+                                    >
+                                        <PhotoCameraIcon />
+                                    </IconButton>
+                                </label>
                                 <IconButton
-                                    color="primary"
-                                    aria-label="upload picture"
+                                    style={DeleteButton}
+                                    onClick={this.handleThumbnailDelete('thumbnail_url')}
                                     component="span"
                                 >
-                                    <PhotoCameraIcon />
+                                    <DeleteIcon />
                                 </IconButton>
-                            </label>
-                            <IconButton
-                                style={DeleteButton}
-                                onClick={this.handleThumbnailDelete('thumbnail_url')}
-                                component="span"
-                            >
-                                <DeleteIcon />
-                            </IconButton>
-                        </span>
-                    </Stack>
-                )}
+                            </span>
+                        </Stack>
+                    )}
                 </Form>
                 <AttachModal
                     handleOnCancel={this.handlePreviewModalCancel}

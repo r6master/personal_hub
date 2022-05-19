@@ -22,7 +22,8 @@ class ProfileSecurity extends Component {
             if (!err) {
                 this.setState({ isSubmitting: true });
                 const request = await axios.put('/api/update_password', value, authorizeRequest());
-                const { is_success, message } = request.data;
+                // const { is_success, message } = request.data;
+                const { is_success } = request.data;
                 if (is_success) {
                     if (request.data.message.includes('Error'))
                         return this.setState({ isIncorrect: true });

@@ -6,7 +6,7 @@ import {
     Stack,
     TextField,
 } from '@mui/material';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useState } from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
@@ -35,10 +35,6 @@ function DetailSearchModal(props) {
         contentType: types.CONTENT_TYPE[0].type,
         duration: types.DURATION[0].type,
     });
-
-    useEffect(() => {
-        console.log(options);
-    }, [options]);
 
     const handleClose = () => {
         resetOptions();

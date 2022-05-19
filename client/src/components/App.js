@@ -1,8 +1,8 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { BrowserRouter, Route, Switch, Redirect, useParams } from 'react-router-dom';
-import { Button, Result } from 'antd';
+import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
+import { Button, Layout, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
@@ -12,6 +12,8 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
+
+import queryString from 'query-string';
 
 // 컴포넌트 import
 const AnalyticsLearn = lazy(() => import('./Analytics/AnalyticsLearn'));
@@ -362,11 +364,19 @@ class App extends Component {
                                     component={Lobby}
                                     featureID={9100}
                                 />
-                                <PrivateRouteWithModule
-                                    path="/space/view/address=:address"
+                                <Route
+                                    exact
+                                    path="/space/view"
+                                    render={e => {
+                                        const query = queryString.parse(e.location.search);
+                                        return <Space space_id={query.space_id} />;
+                                    }}
+                                />
+                                {/* <PrivateRouteWithModule
+                                    path="/space/view?space_id=:space_id"
                                     component={Space}
                                     featureID={9100}
-                                />
+                                /> */}
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />
                             </Switch>

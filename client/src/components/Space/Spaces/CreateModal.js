@@ -3,7 +3,6 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import BasicSwitch from '../../Common/Button/BasicSwitch';
 import PlusRoundIcon from '../../Common/Icon/PlusRound';
-import { useHistory } from 'react-router-dom';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import Notification from '../../Common/ETC/Notification';
@@ -11,8 +10,7 @@ import Notification from '../../Common/ETC/Notification';
 // import { FormControlLabel } from '@mui/material';
 
 const CreateModal = props => {
-    const { isOpen, user, onCreate, onClose } = props;
-    const history = useHistory();
+    const { isOpen, onCreate, onClose } = props;
     const [thumbnails, setThumbnails] = React.useState([]);
     const [values, setValues] = React.useState({
         title: null,
@@ -23,7 +21,7 @@ const CreateModal = props => {
         thumbnail_url: null,
     });
     const [isPassword, setIsPassword] = React.useState(false);
-    const [isPublic, setIsPublic] = React.useState(false);
+    // const [isPublic, setIsPublic] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -61,7 +59,7 @@ const CreateModal = props => {
 
     const fetchThumbnails = async () => {
         const request = await axios.get(`/api/space_sample_thumbnail`, authorizeRequest());
-        const { is_success, thumbnails, message } = request.data;
+        const { is_success, thumbnails } = request.data;
         setThumbnails(thumbnails);
 
         initCheckedThumbnail(thumbnails);
@@ -109,7 +107,7 @@ const CreateModal = props => {
             },
             authorizeRequest(),
         );
-        const { is_success, address, message } = request.data;
+        const { is_success, message } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             initCheckedThumbnail(thumbnails);
@@ -173,7 +171,7 @@ const CreateModal = props => {
                         <div>
                             {thumbnails.length > 0 &&
                                 thumbnails.map((element, index) => (
-                                    <>
+                                    <React.Fragment key={element.id}>
                                         <input
                                             type="radio"
                                             name="thumbnail"
@@ -184,10 +182,10 @@ const CreateModal = props => {
                                                 handleChange('thumbnail_url')(e.target.value)
                                             }
                                         />
-                                        <label for={element.id}>
-                                            <img src={element.url} />
+                                        <label htmlFor={element.id}>
+                                            <img alt="space-thumbnail" src={element.url} />
                                         </label>
-                                    </>
+                                    </React.Fragment>
                                 ))}
                         </div>
                     </div>

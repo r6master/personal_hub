@@ -2,7 +2,7 @@
 
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Modal, Upload, Select, Button, Icon } from 'antd';
+import { Modal, Upload, Select, Button } from 'antd';
 import AttachModal from '../Modals/AttachModal';
 import AttachGuideModal from '../Modals/AttachGuideModal';
 import AttachableResourceTable from '../AttachableResourceTable';
@@ -117,15 +117,21 @@ class FileUploader extends Component {
                             onRemove={this.props.onRemove}
                             showUploadList={false}
                         >
-                            <Button type="link" className={styles.FileButton}>From Local</Button>
+                            <Button type="link" className={styles.FileButton}>
+                                From Local
+                            </Button>
                         </Upload>
                     </Option>
                     <Option value="2" onClick={this.handleResourceListModalOpen}>
-                        <Button type="link" className={styles.FileButton}>From Server</Button>
+                        <Button type="link" className={styles.FileButton}>
+                            From Server
+                        </Button>
                     </Option>
                     {this.props.className && (
                         <Option value="3" onClick={this.handleGuideListModalOpen}>
-                            <Button type="link" className={styles.FileButton}>Attach Guide</Button>
+                            <Button type="link" className={styles.FileButton}>
+                                Attach Guide
+                            </Button>
                         </Option>
                     )}
                 </Select>
