@@ -184,6 +184,7 @@ const ImageViewer = props => {
                 });
                 fabricObject.on('mouse:up', handleAddText);
                 fabricObject.on('object:moving', handleTextTransform);
+                fabricObject.on('object:modified', e => handleObjectTransform(e.transform));
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -232,7 +233,6 @@ const ImageViewer = props => {
         fabricObject.off('erasing:end');
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
-        fabricObject.discardActiveObject();
         fabricObject.requestRenderAll();
         fabricObject.isDrawingMode = false;
         fabricObject.selection = false;
@@ -332,37 +332,44 @@ const ImageViewer = props => {
 
     const windowResizeCanvas = (canvas, windowRef) => {
         if (!canvas) return;
+        let ratio = 1;
+        if (
+            window.originImageWidth - windowRef.current.clientWidth >
+            window.originImageHeight - windowRef.current.clientHeight
+        ) {
+            ratio = windowRef.current.clientWidth / window.originImageWidth;
+        } else {
+            ratio = windowRef.current.clientHeight / window.originImageHeight;
+        }
+
+        if (ratio * 100 < 10) return;
+
+        setZoom(ratio * 100);
+
         canvas.setWidth(windowRef.current.clientWidth);
         canvas.setHeight(windowRef.current.clientHeight);
 
-        let ratio = 1;
-        if (
-            window.originImageWidth - canvas.getWidth() >
-            window.originImageHeight - canvas.getHeight()
-        ) {
-            ratio = canvas.getWidth() / window.originImageWidth;
-        } else {
-            ratio = canvas.getHeight() / window.originImageHeight;
-        }
-
-        let x = (imageViewerRef.current.clientWidth - window.originImageWidth * ratio) / 2;
-        let y = (imageViewerRef.current.clientHeight - window.originImageHeight * ratio) / 2;
+        let x = 0;
+        let y = 0;
 
         canvas.forEachObject(function (obj) {
             if (obj.type === types.IMAGE_TOOL) {
+                x = obj.left;
+                y = obj.top;
+                obj.set({
+                    left: 0,
+                    top: 0,
+                });
+                obj.setWidth(window.originImageWidth);
+                obj.setHeight(window.originImageHeight);
                 canvas.zoomToPoint(
                     {
-                        x: x,
-                        y: y,
+                        x: 0,
+                        y: 0,
                     },
                     1,
                 );
-                obj.setWidth(window.originImageWidth);
-                obj.setHeight(window.originImageHeight);
-                obj.set({
-                    left: obj.left - x,
-                    top: obj.top - y,
-                });
+                canvas.renderAll(canvas);
             } else {
                 obj.set({
                     left: obj.left - x,
@@ -373,16 +380,20 @@ const ImageViewer = props => {
 
         canvas.zoomToPoint(
             {
-                x: x,
-                y: y,
+                x: 0,
+                y: 0,
             },
             ratio,
         );
 
         canvas.forEachObject(function (obj) {
             obj.set({
-                left: obj.left + x,
-                top: obj.top + y,
+                left:
+                    obj.left +
+                    (windowRef.current.clientWidth - window.originImageWidth * ratio) / 2,
+                top:
+                    obj.top +
+                    (windowRef.current.clientHeight - window.originImageHeight * ratio) / 2,
             });
         });
 
@@ -405,7 +416,7 @@ const ImageViewer = props => {
             mode: types.WAND_TOOL,
             attribute: null,
             data: {
-                points: pathToCoordinate(e.target.path),
+                points: pathToCoordinate(e.target.path, offset),
             },
         };
 
@@ -594,7 +605,6 @@ const ImageViewer = props => {
     };
 
     const handleTextTransform = event => {
-        console.log(event);
         setTextSubToolOption({
             ...textSubToolOption,
             object: event.target,
@@ -616,7 +626,7 @@ const ImageViewer = props => {
                     },
                 }),
             );
-            fabricObject.on('object:modified', e => handleObjectTransform(e.transform));
+
             return;
         }
         fabricObject.off('object:modified');
@@ -694,7 +704,7 @@ const ImageViewer = props => {
         let object = null;
         canvas.getObjects().forEach(function (o) {
             if (o.id === markup.id) {
-                fabricObject.remove(o);
+                canvas.remove(o);
             }
         });
 
@@ -786,12 +796,10 @@ const ImageViewer = props => {
         );
 
         canvas.forEachObject(function (obj) {
-            if (obj.type === types.IMAGE_TOOL) {
-                obj.set({
-                    left: obj.left + offset.x,
-                    top: obj.top + offset.y,
-                });
-            }
+            obj.set({
+                left: obj.left + offset.x,
+                top: obj.top + offset.y,
+            });
         });
 
         canvas.renderAll();
@@ -832,15 +840,6 @@ const ImageViewer = props => {
                     originImage.height,
                 );
             });
-        } else if (sourceArray.length > targetArray.length && targetArray.length === 0) {
-            clearMarkups({
-                content_id: content.id,
-                id: null,
-                mode: types.CLEAN_TOOL,
-                attribute: null,
-                data: null,
-            });
-            cleanObject();
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
@@ -905,13 +904,6 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = zoom => {
-        // let x = (imageViewerRef.current.clientWidth - window.originImageWidth * (zoom * 0.01)) / 2;
-        // let y =
-        //     (imageViewerRef.current.clientHeight - window.originImageHeight * (zoom * 0.01)) / 2;
-        // setOffset({
-        //     x: x,
-        //     y: y,
-        // });
         setZoom(zoom);
         fabricObject.zoomToPoint(
             {
