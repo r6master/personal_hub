@@ -31,7 +31,7 @@ const BaseFrame = props => {
                     setIsOption(false);
                 }
             } catch (ex) {
-                console.log('[ERROR]' + ex.message)
+                console.log('[ERROR]' + ex.message);
             }
         });
         return () => {};
@@ -50,6 +50,7 @@ const BaseFrame = props => {
     const handleClickOption = prop => event => {
         setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
+        console.log('dd', event.target);
         setIsOption(false);
     };
 

@@ -64,6 +64,7 @@ function Table(props) {
     React.useEffect(() => {
         setOrder(types.ASC);
         setOrderBy(columnList[0].id);
+        console.log(tableData.data || tableData.resources, 'table');
     }, []);
 
     const handleRequestSort = (event, property) => {

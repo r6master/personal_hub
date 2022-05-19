@@ -338,8 +338,8 @@ class ResourceTable extends Component {
         this.setState({ page: newPage });
     }
 
-    handleRowsPerPageChange(value) {
-        this.setState({ pageSize: value, page: 0 });
+    handleRowsPerPageChange(event) {
+        this.setState({ rowsPerPage: parseInt(event.target.value, 10), page: 0 });
     }
 
     handleImageError(e) {
@@ -381,28 +381,28 @@ class ResourceTable extends Component {
         // };
     }
 
-    getTableOptions() {
-        return {
-            actionsColumnIndex: -1,
-            debounceInterval: 500,
-            draggable: false,
-            emptyRowsWhenPaging: false,
-            headerStyle:
-                this.state.viewMode === 'unordered-list'
-                    ? tableStyles.header
-                    : tableStyles.hiddenHeader,
-            maxBodyHeight: this.props.height ? this.props.height : '60vh',
-            minBodyHeight: this.props.height ? this.props.height : '60vh',
-            pageSize: this.state.pageSize,
-            pageSizeOptions: [5, 10, 25],
-            paginationType: 'normal',
-            rowStyle: this.handleRowStyle,
-            selectedRow: null,
-            search: true,
-            searchFieldAlignment: 'left',
-            showTitle: false,
-        };
-    }
+    // getTableOptions() {
+    //     return {
+    //         actionsColumnIndex: -1,
+    //         debounceInterval: 500,
+    //         draggable: false,
+    //         emptyRowsWhenPaging: false,
+    //         headerStyle:
+    //             this.state.viewMode === 'unordered-list'
+    //                 ? tableStyles.header
+    //                 : tableStyles.hiddenHeader,
+    //         maxBodyHeight: this.props.height ? this.props.height : '60vh',
+    //         minBodyHeight: this.props.height ? this.props.height : '60vh',
+    //         pageSize: this.state.pageSize,
+    //         pageSizeOptions: [5, 10, 25],
+    //         paginationType: 'normal',
+    //         rowStyle: this.handleRowStyle,
+    //         selectedRow: null,
+    //         search: true,
+    //         searchFieldAlignment: 'left',
+    //         showTitle: false,
+    //     };
+    // }
 
     getTableLocalization() {
         return {
@@ -582,19 +582,6 @@ class ResourceTable extends Component {
                             rowsPerPage={this.state.rowsPerPage}
                         />
                     )}
-                    {/* <MaterialTable
-                        actions={this.renderActions()}
-                        columns={COLUMNS}
-                        components={this.getTableComponents()}
-                        data={this.handleTableDataFetch}
-                        localization={this.getTableLocalization()}
-                        options={this.getTableOptions()}
-                        onChangePage={this.handlePageChange}
-                        onChangeRowsPerPage={this.handleRowsPerPageChange}
-                        onRowClick={this.handleRowClick}
-                        style={tableStyles.table}
-                        tableRef={this.tableRef}
-                    /> */}
                 </div>
                 {this.state.isAddResourceModalVisible && (
                     <AddResourceModal
