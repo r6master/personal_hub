@@ -3,7 +3,8 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { IconButton, Tooltip } from '@material-ui/core';
 import AddIcon from '@material-ui/icons/Add';
-import MaterialTable, { MTableBody, MTableToolbar, MTableBodyRow } from 'material-table';
+import MaterialTable, { MTableBody, MTableToolbar, MTableBodyRow } from '@material-table/core';
+// import MaterialTable, { MTableBody, MTableToolbar, MTableBodyRow } from 'material-table';
 import { Button, Empty, Tabs, notification, Avatar } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
@@ -120,6 +121,7 @@ const { TabPane } = Tabs;
 
 class ResourceTable extends Component {
     constructor(props) {
+        console.count('counter');
         super(props);
         this.state = {
             attach: [],
@@ -358,6 +360,7 @@ class ResourceTable extends Component {
     }
 
     async handleTableDataFetch(query) {
+        console.log('tableref data', this.tableRef.current.state.data);
         if (this.tableRef.current.state.data.length - 1 === 0) {
             if (query.page !== 0) {
                 query.page = query.page - 1;
@@ -370,7 +373,7 @@ class ResourceTable extends Component {
             page: query.page,
             limit: query.pageSize,
         });
-
+        console.log('data ', request);
         return {
             data: request.resources,
             page: parseInt(request.page),

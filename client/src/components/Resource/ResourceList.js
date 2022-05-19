@@ -5,12 +5,12 @@ import ResourceDetailCard from './ResourceDetailCard';
 import styles from './Style/Resource.module.css';
 
 const ResourceList = () => (
-  <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
-    <ResourceTable height='69vh' />
-    <div className={styles.DetailCardHeight}>
-    <ResourceDetailCard />
+    <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
+        <ResourceTable height="69vh" />
+        <div className={styles.DetailCardHeight}>
+            <ResourceDetailCard />
         </div>
-  </Stack>
+    </Stack>
 );
 
 export default ResourceList;

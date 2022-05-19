@@ -207,6 +207,7 @@ class GuideTable extends Component {
 
     getTableOptions() {
         return {
+            actionsColumnIndex: -1,
             debounceInterval: 500,
             draggable: false,
             emptyRowsWhenPaging: false,

@@ -293,3 +293,28 @@
 }
 
 /*End Info Notification*/
+
+
+/* Table */
+.Avatar {
+  margin-left: 1em;
+  font-size: 0.7em !important;
+  margin: 0 auto;
+}
+
+
+/* End Table */
+
+
+
+/* CardView */
+.Ellipsis{
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-height: 1.5rem;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+
+/* ENd CardView */

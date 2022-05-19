@@ -31,7 +31,8 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
             return {
                 ...state,
                 is_fetching: false,
-                data: payload.results,
+                data: payload.guides,
+                // data: payload.results,
                 error_msg: null,
             };
         case FETCH_GUIDE_LIST_FAIL:
@@ -80,6 +81,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
                           }
                         : guide,
                 ),
+                is_liked: true,
             };
         case UNLIKE_ARC_SUCCESS:
             return {
