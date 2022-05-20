@@ -23,6 +23,8 @@ import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import { Button } from '@mui/material';
+import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import ARCDetailContent from './ARCDetailContent';
 // import Loader from '../Loader';
 // import ARCCard from './ARCCard';
 
@@ -297,7 +299,11 @@ const ARCList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <ARCDetailCard />
+                {/* <ARCDetailCard /> */}
+                <DetailCardContainer title={'Detail'} imgSrc={null} data={guide}>
+                    {/* <ARCDetailCard /> */}
+                    {guide && <ARCDetailContent data={guide.data} />}
+                </DetailCardContainer>
             </div>
         </Stack>
     );

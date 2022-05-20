@@ -31,7 +31,7 @@ const BaseFrame = props => {
                     setIsOption(false);
                 }
             } catch (ex) {
-                console.log('[ERROR]' + ex.message)
+                console.log('[ERROR]' + ex.message);
             }
         });
         return () => {};

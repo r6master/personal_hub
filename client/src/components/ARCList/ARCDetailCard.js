@@ -375,7 +375,15 @@ class ARCDetailCard extends Component {
                 <div className={styles.UploadBox}>
                     {this.state.isModifying ? (
                         <Stack style={StackImage}>
-                            <img alt='item-thumbnail' src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                            {/* <img
+                                alt="item-thumbnail"
+                                src={
+                                    this.state.thumbnail_url === null
+                                        ? '/icon/image.png'
+                                        : this.state.thumbnail_url
+                                }
+                                className={styles.ThumbnailImage}
+                            /> */}
                             <span>
                                 <label htmlFor="icon-button-file">
                                     <Input
@@ -402,17 +410,16 @@ class ARCDetailCard extends Component {
                                 </IconButton>
                             </span>
                         </Stack>
-                    ) : (
-                        <img
-                            alt="attachment"
-                            className={styles.ThumbnailImage}
-                            src={
-                                this.state.thumbnail_url === null
-                                    ? '/icon/image.png'
-                                    : this.state.thumbnail_url
-                            }
-                        />
-                    )}
+                    ) : // <img
+                    //     alt="attachment"
+                    //     className={styles.ThumbnailImage}
+                    //     src={
+                    //         this.state.thumbnail_url === null
+                    //             ? '/icon/image.png'
+                    //             : this.state.thumbnail_url
+                    //     }
+                    // />
+                    null}
                 </div>
                 <Form.Item label="Title">
                     {getFieldDecorator('title', {
@@ -533,27 +540,28 @@ class ARCDetailCard extends Component {
     render() {
         const { data, is_fetching } = this.props.guide;
         return (
-            <React.Fragment>
-                <Card bodyStyle={style} className={styles.DetailCard} title="Detail">
-                    {is_fetching && this.renderLoading()}
-                    {!is_fetching && !data.id && this.renderDefaultMessage()}
-                    <div className={styles.DetailContainer}>
-                        {!is_fetching && data.id && this.renderGuideDetail(data)}
-                        {!is_fetching && data.id && this.renderBtns()}
-                    </div>
-                </Card>
-                <DeleteGuideModal
-                    visible={this.state.deleteGuideModalVisible}
-                    onOk={this.handleOnOk}
-                    onCancel={this.handleOnCancel}
-                />
-                <AttachModal
-                    handleOnCancel={this.handlePreviewModalCancel}
-                    isVisible={this.state.previewModalVisible}
-                    type={this.state.previewType}
-                    url={this.state.previewUrl}
-                />
-            </React.Fragment>
+            <div>{!is_fetching && data.id && this.renderGuideDetail(data)}</div>
+            // <React.Fragment>
+            //     <Card bodyStyle={style} className={styles.DetailCard}>
+            //         {is_fetching && this.renderLoading()}
+            //         {!is_fetching && !data.id && this.renderDefaultMessage()}
+            //         <div className={styles.DetailContainer}>
+            //             {!is_fetching && data.id && this.renderGuideDetail(data)}
+            //             {!is_fetching && data.id && this.renderBtns()}
+            //         </div>
+            //     </Card>
+            //     <DeleteGuideModal
+            //         visible={this.state.deleteGuideModalVisible}
+            //         onOk={this.handleOnOk}
+            //         onCancel={this.handleOnCancel}
+            //     />
+            //     <AttachModal
+            //         handleOnCancel={this.handlePreviewModalCancel}
+            //         isVisible={this.state.previewModalVisible}
+            //         type={this.state.previewType}
+            //         url={this.state.previewUrl}
+            //     />
+            // </React.Fragment>
         );
     }
 }
