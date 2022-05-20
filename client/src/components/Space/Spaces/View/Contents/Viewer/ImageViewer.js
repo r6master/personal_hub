@@ -32,7 +32,12 @@ const ImageViewer = props => {
     const [isLoading, setIsLoading] = React.useState(false);
     const [offset, setOffset] = React.useState({});
     const [originImage, setOriginImage] = React.useState(null);
-    const [textSubToolOption, setTextSubToolOption] = React.useState(null);
+    const [textSubToolOption, setTextSubToolOption] = React.useState({
+        isView: false,
+        object: null,
+        optionToolX: 0,
+        optionToolY: 0,
+    });
     let lastClientX;
     let lastClientY;
     let isDrag = false;
@@ -526,6 +531,16 @@ const ImageViewer = props => {
         removeObject(target.id);
     }
 
+    const initTextSubToolOption = () => {
+        setTextSubToolOption({
+            ...textSubToolOption,
+            isView: false,
+            object: null,
+            optionToolX: 0,
+            optionToolY: 0,
+        });
+    };
+
     const hadleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
@@ -607,6 +622,7 @@ const ImageViewer = props => {
     const handleTextTransform = event => {
         setTextSubToolOption({
             ...textSubToolOption,
+            isView: true,
             object: event.target,
             optionToolX: event.target.left * zoom * 0.01,
             optionToolY: event.target.top * zoom * 0.01,
@@ -630,7 +646,7 @@ const ImageViewer = props => {
             return;
         }
         fabricObject.off('object:modified');
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         let target = new fabric.IText('', {
             id: uuid_v4(),
             type: toolBarOption.mode,
@@ -760,8 +776,8 @@ const ImageViewer = props => {
                     id: markup.id,
                     type: markup.mode,
                     fill: markup.attribute.color,
-                    top: markup.data.y,
-                    left: markup.data.x,
+                    top: markup.data.y + offset.y,
+                    left: markup.data.x + offset.x,
                     borderColor: '#ffffff',
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,
@@ -796,16 +812,19 @@ const ImageViewer = props => {
         );
 
         canvas.forEachObject(function (obj) {
-            obj.set({
-                left: obj.left + offset.x,
-                top: obj.top + offset.y,
-            });
+            if (obj.type === types.IMAGE_TOOL) {
+                obj.set({
+                    left: obj.left + offset.x,
+                    top: obj.top + offset.y,
+                });
+            }
         });
 
         canvas.renderAll();
     };
 
     const removeObject = id => {
+        initTextSubToolOption();
         fabricObject.getObjects().forEach(function (o) {
             if (o.id === id) {
                 fabricObject.remove(o);
@@ -877,7 +896,7 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         fabricObject.discardActiveObject();
     };
 
@@ -886,7 +905,7 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         fabricObject.discardActiveObject();
     };
 
@@ -921,7 +940,7 @@ const ImageViewer = props => {
             <div className="ImageViewer" ref={imageViewerRef}>
                 <canvas id="fabricCanvas" ref={canvasRef}></canvas>
             </div>
-            {textSubToolOption && (
+            {textSubToolOption.isView && (
                 <SubTextToolBar
                     optionToolX={textSubToolOption.optionToolX}
                     optionToolY={textSubToolOption.optionToolY}
