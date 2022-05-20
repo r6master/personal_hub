@@ -43,7 +43,12 @@ const PDFViewer = props => {
     let startPosition = {};
     const [lastScrollY, setLastScrollY] = React.useState(0);
     const [offset, setOffset] = React.useState({});
-    const [textSubToolOption, setTextSubToolOption] = React.useState(null);
+    const [textSubToolOption, setTextSubToolOption] = React.useState({
+        isView: false,
+        object: null,
+        optionToolX: 0,
+        optionToolY: 0,
+    });
 
     const windowResizeCanvas = (canvases, windowRef) => {
         if (!canvases) return;
@@ -692,10 +697,22 @@ const PDFViewer = props => {
     function deleteObject(eventData, transform) {
         const canvas = transform.target.canvas;
         const target = transform.target;
+        let page = Number(canvas.getElement().id.replace(/[^0-9]/g, ''));
         canvas.on('object:removed', hadleRemoveObject);
         target.off('mouseup');
-        removeObject(target.id);
+        removeObject(target.id, page);
+        
     }
+
+    const initTextSubToolOption = () => {
+        setTextSubToolOption({
+            ...textSubToolOption,
+            isView: false,
+            object: null,
+            optionToolX: 0,
+            optionToolY: 0,
+        });
+    };
 
     const eventConvertData = e => {
         let result = null;
@@ -770,6 +787,7 @@ const PDFViewer = props => {
     const handleTextTransform = event => {
         setTextSubToolOption({
             ...textSubToolOption,
+            isView: true,
             object: event.target,
             optionToolX: event.target.left * zoom * 0.01,
             optionToolY: event.target.top * zoom * 0.01,
@@ -796,7 +814,7 @@ const PDFViewer = props => {
             );
             return;
         }
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         let target = new fabric.IText('', {
             id: uuid_v4(),
             type: toolBarOption.mode,
@@ -975,6 +993,7 @@ const PDFViewer = props => {
     };
 
     const removeObject = (id, page) => {
+        initTextSubToolOption();
         fabricObjects[page].getObjects().forEach(function (o) {
             if (o.id === id) {
                 fabricObjects[page].remove(o);
@@ -1049,7 +1068,7 @@ const PDFViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         fabricObjects[page.currentPage].discardActiveObject();
     };
 
@@ -1058,7 +1077,7 @@ const PDFViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
-        setTextSubToolOption(null);
+        initTextSubToolOption();
         fabricObjects[page.currentPage].discardActiveObject();
     };
 
@@ -1102,7 +1121,7 @@ const PDFViewer = props => {
     return (
         <>
             <div className="PDFViewer" ref={pdfViewerRef} onScroll={scrollPage}></div>
-            {textSubToolOption && (
+            {textSubToolOption.isView && (
                 <SubTextToolBar
                     optionToolX={textSubToolOption.optionToolX}
                     optionToolY={textSubToolOption.optionToolY}
