@@ -49,7 +49,7 @@ const PDFViewer = props => {
     });
 
     const windowResizeCanvas = (canvases, windowRef) => {
-        if (!canvases) return;
+        if (!canvases || (pdfViewerRef.current === null)) return;
         for (let i = 1; i <= Object.keys(canvases).length; i++) {
             if (!canvases[i]) return;
             if (!originImages[i]) continue;
