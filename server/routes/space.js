@@ -596,38 +596,14 @@ module.exports = (app) => {
 
             let {
                 space_id,
-                address,
-                password
+                address
             } = req.body;
 
             space_id = apiFilter.validateFilter(space_id);
             address = apiFilter.validateFilter(address);
-            password = apiFilter.validateFilter(password);
 
             // 1. space password 확인
             const passwordResult = await query.get_space_password(space_id, address);
-
-            // 2. space password 비교
-            if (
-                passwordResult.rows[0].password !== "" &&
-                passwordResult.rows[0].password !== null &&
-                passwordResult.rows[0].password !== undefined
-            ) {
-                let match = null;
-
-                if (password != null) {
-                    match = await bcrypt.compare(
-                        password,
-                        passwordResult.rows[0].password
-                    );
-                }
-                if (!match) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "Password is incorrect",
-                    });
-                }
-            }
 
             if (joinConfirm(passwordResult.rows[0].id, id)) {
                 // return res.status(200).send({

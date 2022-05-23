@@ -175,10 +175,19 @@ const Space = props => {
     const joinSpace = async user_id => {
         try {
             const spaceId = props.space_id;
+            const request = await axios.put(
+                '/api/space_join',
+                {space_id:spaceId, address: space.address },
+                authorizeRequest(),
+            );
+            const { is_success, space_id } = request.data;
 
-            if (spaceId) {
+            if (is_success) {
                 subscribeSocket(dispatch, closeSpace);
-                joinSocket(spaceId, user_id);
+                joinSocket(space_id, user_id);
+            }
+            else{
+                history.push(`/space/lobby`);
             }
         } catch (e) {
             console.log(e.message);
