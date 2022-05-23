@@ -339,20 +339,20 @@ const ImageViewer = props => {
         if (!canvas) return;
         let ratio = 1;
         if (
-            window.originImageWidth - windowRef.current.clientWidth >
-            window.originImageHeight - windowRef.current.clientHeight
+            window.originImageWidth - imageViewerRef.current.clientWidth >
+            window.originImageHeight - imageViewerRef.current.clientHeight
         ) {
-            ratio = windowRef.current.clientWidth / window.originImageWidth;
+            ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
         } else {
-            ratio = windowRef.current.clientHeight / window.originImageHeight;
+            ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
         }
 
         if (ratio * 100 < 10) return;
 
         setZoom(ratio * 100);
 
-        canvas.setWidth(windowRef.current.clientWidth);
-        canvas.setHeight(windowRef.current.clientHeight);
+        canvas.setWidth(imageViewerRef.current.clientWidth);
+        canvas.setHeight(imageViewerRef.current.clientHeight);
 
         let x = 0;
         let y = 0;
@@ -395,10 +395,10 @@ const ImageViewer = props => {
             obj.set({
                 left:
                     obj.left +
-                    (windowRef.current.clientWidth - window.originImageWidth * ratio) / 2,
+                    (imageViewerRef.current.clientWidth - window.originImageWidth * ratio) / 2,
                 top:
                     obj.top +
-                    (windowRef.current.clientHeight - window.originImageHeight * ratio) / 2,
+                    (imageViewerRef.current.clientHeight - window.originImageHeight * ratio) / 2,
             });
         });
 
