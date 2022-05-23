@@ -2,11 +2,43 @@ import React from 'react';
 import { useState } from 'react';
 import './style/ARC.css';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
+import DeleteGuideModal from '../Modals/DeleteGuideModal';
+import { resetGuideData } from '../../actions';
+import { useEffect } from 'react';
 
 const ARCDetailContent = props => {
     const { data } = props;
 
+    const initialValues = {
+        title: data.title,
+        description: data.description,
+        privacy_level: data.privacy_level,
+    };
+
     const [isModifying, setIsModifying] = useState(false);
+    const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+    const [values, setValues] = useState(initialValues);
+
+    useEffect(() => {
+        console.log(values);
+    }, [values]);
+
+    const handleInputChange = event => {
+        const { id, value } = event.target;
+        setValues({
+            ...values,
+            [id]: value,
+        });
+    };
+
+    const onClickDelete = () => {
+        setIsDeleteModalVisible(!isDeleteModalVisible);
+    };
+
+    const handleOnOk = () => {
+        setIsDeleteModalVisible(!isDeleteModalVisible);
+        resetGuideData();
+    };
 
     const renderGuideDetail = data => {
         return (
@@ -16,7 +48,13 @@ const ARCDetailContent = props => {
                         <label className="H8" htmlFor="title">
                             Title:
                         </label>
-                        <input type="text" id="title" value={data.title} disabled={!isModifying} />
+                        <input
+                            type="text"
+                            id="title"
+                            value={values.title}
+                            disabled={!isModifying}
+                            onChange={handleInputChange}
+                        />
                     </div>
                     <div className="DetailInput">
                         <label className="H8" htmlFor="description">
@@ -25,8 +63,9 @@ const ARCDetailContent = props => {
                         <input
                             type="text"
                             id="description"
-                            value={data.description}
+                            value={values.description}
                             disabled={!isModifying}
+                            onChange={handleInputChange}
                         />
                     </div>
                     <div className="DetailInput">
@@ -36,8 +75,9 @@ const ARCDetailContent = props => {
                         <input
                             type="text"
                             id="privacy_level"
-                            value={data.privacy_level}
+                            value={values.privacy_level}
                             disabled={!isModifying}
+                            onChange={handleInputChange}
                         />
                     </div>
                 </form>
@@ -82,11 +122,39 @@ const ARCDetailContent = props => {
     const renderButtons = () => {
         return (
             <div>
-                {isModifying ? (
-                    <ButtonBaseFrame baseColor={'#3FA9FF'} title="Save" width={'100%'} />
-                ) : (
-                    <ButtonBaseFrame baseColor={'#3FA9FF'} title="Edit" width={'100%'} />
-                )}
+                <>
+                    {isModifying ? (
+                        <ButtonBaseFrame
+                            baseColor={'#3FA9FF'}
+                            title="Save"
+                            width={'100%'}
+                            height={'40px'}
+                        />
+                    ) : (
+                        <ButtonBaseFrame
+                            baseColor={'#3FA9FF'}
+                            fontColor={'#fff'}
+                            title="Edit"
+                            width={'100%'}
+                            height={'40px'}
+                            onClick={() => setIsModifying(!isModifying)}
+                        />
+                    )}
+                </>
+                <>
+                    {isModifying ? (
+                        <ButtonBaseFrame title="Cancel" width={'100%'} height={'40px'} />
+                    ) : (
+                        <ButtonBaseFrame
+                            baseColor={'#FF4d4f'}
+                            fontColor={'#fff'}
+                            title="Delete"
+                            width={'100%'}
+                            height={'40px'}
+                            onClick={onClickDelete}
+                        />
+                    )}
+                </>
             </div>
         );
     };
@@ -95,6 +163,11 @@ const ARCDetailContent = props => {
         <div>
             {renderGuideDetail(data)}
             {renderButtons()}
+            <DeleteGuideModal
+                visible={isDeleteModalVisible}
+                onOk={handleOnOk}
+                // onCancel={}
+            />
         </div>
     );
 };
