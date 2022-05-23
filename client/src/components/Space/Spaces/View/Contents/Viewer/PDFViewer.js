@@ -39,8 +39,6 @@ const PDFViewer = props => {
     let lastClientX;
     let lastClientY;
     var isDrag = false;
-    let rect;
-    let startPosition = {};
     const [lastScrollY, setLastScrollY] = React.useState(0);
     const [offset, setOffset] = React.useState({});
     const [textSubToolOption, setTextSubToolOption] = React.useState({
@@ -57,16 +55,16 @@ const PDFViewer = props => {
             if (!originImages[i]) continue;
 
             let ratio = 1;
-            if (originImages[i].width > windowRef.current.clientWidth) {
-                ratio = windowRef.current.clientWidth / originImages[i].width;
+            if (originImages[i].width > pdfViewerRef.current.clientWidth) {
+                ratio = pdfViewerRef.current.clientWidth / originImages[i].width;
             }
 
             if (ratio * 100 < 10) return;
 
             setZoom(ratio * 100);
 
-            canvases[i].setWidth(windowRef.current.clientWidth);
-            canvases[i].setHeight(windowRef.current.clientHeight);
+            canvases[i].setWidth(pdfViewerRef.current.clientWidth);
+            canvases[i].setHeight(pdfViewerRef.current.clientHeight);
 
             let x = 0;
             let y = 0;
