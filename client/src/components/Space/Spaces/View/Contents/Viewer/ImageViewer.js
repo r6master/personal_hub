@@ -336,7 +336,7 @@ const ImageViewer = props => {
     };
 
     const windowResizeCanvas = (canvas, windowRef) => {
-        if (!canvas) return;
+        if (!canvas|| (imageViewerRef.current === null)) return;
         let ratio = 1;
         if (
             window.originImageWidth - imageViewerRef.current.clientWidth >
