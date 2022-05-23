@@ -953,7 +953,10 @@ module.exports = (app) => {
             if (module_name === "zinnoHUB") {
                 return res.redirect(
                     url.format({
-                        pathname: `/space/view/address=${address}`,
+                        pathname: `/space/view`,
+                        query: {
+                            space_id: space_id
+                        }
                     })
                 );
             }

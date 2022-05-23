@@ -25,6 +25,9 @@ export const authorizeRequest = () => {
             return { headers: { Authorization: `Bearer ${token}` } };
         }
     } else {
+        if (window.location.pathname !== '/') {
+            window.location.href = '/';
+        }
         return null;
     }
 };
