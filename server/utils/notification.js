@@ -54,7 +54,7 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_na
                     html: `
                     <p>${user.sender.first_name} ${user.sender.last_name} sent an invitation.</p>
                     <p>Press this button to move to that space.</p>	
-                    <a href='${config.server_address}/api/space_join_qr?qr=${spaceAddress}' style='text-decoration: none;'>
+                    <a href='${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
                     <p>Address: ${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}</p>
