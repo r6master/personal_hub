@@ -84,10 +84,10 @@ const RemoveCamViewer = props => {
             id: null,
             mode: 'pointing',
             attribute: null,
-            data:{
+            data: {
                 event: eventType.value,
-                point: getCoordinates(e)
-            }
+                point: getCoordinates(e),
+            },
         };
         sendDataDataChannel(JSON.stringify(data));
         if (
@@ -163,9 +163,8 @@ const RemoveCamViewer = props => {
                 onMouseMove={e => isDragMove && handleMouseMove(e)}
                 onMouseUp={e => !isClick && handleMouseUp(e)}
                 onMouseDown={e => !isClick && handleMouseDown(e)}
-                onPlay={handlePlay}
             ></div>
-            <ToolBar toolType={types.AR_CAM_TOOL} content={content} />
+            <ToolBar toolType={types.AR_CAM_TOOL} onPlay={handlePlay} content={content} />
         </>
     );
 };
