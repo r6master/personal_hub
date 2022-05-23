@@ -2838,48 +2838,6 @@ const query = {
         ),
 
     add_space_content: (space_id, user_id, resource_id, option) => {
-        console.log(`
-        WITH updated AS (
-            INSERT INTO space_contents
-            (
-                space_id,
-                user_id,
-                resource_id,
-                type,
-                time_last_use,
-                option
-            )
-            SELECT '${space_id}' as space_id,
-            '${user_id}' as user_id,
-            '${resource_id}' as resource_id,
-                    R.type as type, 
-                    Now() as time_last_use,
-                    $4 as option
-             FROM resource AS R
-             WHERE R.id = '${resource_id}'
-             Returning *
-            )
-               SELECT updated.id as id, 
-                    updated.space_id,
-                    updated.resource_id,
-                    CT.name as type,
-                    R.title,
-                    R.description,
-                    R.privacy_level,
-                    CONCAT(R.folder, '/', R.id, '/', R.file_name) AS url,
-                    CASE WHEN R.thumbnail_name IS NOT NULL THEN CONCAT(R.folder, '/', R.id, '/', R.thumbnail_name) ELSE NULL END AS thumbnail_url,
-                    U.first_name,
-                    U.last_name,
-                    updated.time_last_use,
-                    updated.option
-               FROM updated
-               INNER JOIN resource AS R
-               ON updated.resource_id = R.id
-               INNER JOIN users AS U
-               ON updated.user_id = U.id
-               INNER JOIN content_type AS CT
-                   ON updated.type = CT.id
-        `)
         return pool.query(
             `
             WITH updated AS (
