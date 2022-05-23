@@ -1,4 +1,3 @@
-
 const config = require("../../config/keys");
 const query = require("../query");
 const email = require("../utils/email_transporter");
@@ -17,18 +16,18 @@ async function sendInApp(receiverID, notification) {
 }
 
 async function sendEmail(notification) {
-	try {
-		await email.sendMail(notification);
-	}catch (e) {
-		logger.error(e.message);
-	}
+    try {
+        await email.sendMail(notification);
+    } catch (e) {
+        logger.error(e.message);
+    }
 }
 
 async function getSenderReceiverInfo(senderID, receiverID) {
     const senderResult = await query.get_user_info(senderID);
     const receiverResult = await query.get_user_info(receiverID);
 
-    if(senderResult.rows.length > 0 && receiverResult.rows.length) {
+    if (senderResult.rows.length > 0 && receiverResult.rows.length) {
         return {
             sender: senderResult.rows[0],
             receiver: receiverResult.rows[0],
@@ -38,16 +37,16 @@ async function getSenderReceiverInfo(senderID, receiverID) {
     }
 }
 
-async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePassword) {
+async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_name) {
     const subject = 'zinnoVERSE Space invitation'
-    
+
     try {
         const user = await getSenderReceiverInfo(senderID, receiverID);
 
         // send email
         if (config.notification_email) {
             //requisites : email address
-            if(user) {
+            if (user) {
                 const emailNoti = {
                     subject,
                     from: defaultEmailAddress,
@@ -55,10 +54,10 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
                     html: `
                     <p>${user.sender.first_name} ${user.sender.last_name} sent an invitation.</p>
                     <p>Press this button to move to that space.</p>	
-                    <a href='${config.server_address}/api/space_join?address=${spaceAddress}' style='text-decoration: none;'>
+                    <a href='${config.server_address}/api/space_join_qr?qr=${spaceAddress}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
-                    <p>Address: ${spaceAddress}</p>
+                    <p>Address: ${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}</p>
                     <p>Thank you</p>
                     `
                 }
@@ -74,17 +73,17 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
             //requisites : user id
 
             const inappNoti = {
-                title: subject, 
-                desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`, 
+                title: subject,
+                desc: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`,
                 time_created: Date.now(),
                 time_read: null,
-                senderID, 
-                first_name:user.sender.first_name, 
-                last_name:user.sender.last_name, 
-                profile_url:user.sender.profile_url, 
-                url: `${config.server_address}/api/space_join?address=${spaceAddress}${spacePassword ? `&password=${spacePassword}`:''}`
+                senderID,
+                first_name: user.sender.first_name,
+                last_name: user.sender.last_name,
+                profile_url: user.sender.profile_url,
+                url: `${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}`
             }
-            
+
             await sendInApp(receiverID, inappNoti);
         }
 
@@ -94,14 +93,15 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
             //get user's device token
             let tokenResult = await query.get_user_token(receiverID);
 
-            for(let i=0; i<tokenResult.rowCount; i++) {
+            for (let i = 0; i < tokenResult.rowCount; i++) {
                 const token = tokenResult.rows[i].token;
 
-                const message = { 
-                    notification: { 
-                        title: subject, 
-                        body: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`}, 
-                    token 
+                const message = {
+                    notification: {
+                        title: subject,
+                        body: `${user.sender.first_name} ${user.sender.last_name} invited you a space(${spaceAddress})`
+                    },
+                    token
                 }
 
                 const pushResult = await sendPush(message);
@@ -115,7 +115,7 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, spacePass
 
 async function sendHUBInvitation(senderCompanyName, receiverEmail) {
     const subject = 'zinnoHUB invitation'
-    
+
     try {
         // send email
         if (config.notification_email) {
@@ -146,7 +146,7 @@ async function sendHUBInvitation(senderCompanyName, receiverEmail) {
 
 async function sendEmailVerification(receiverEmail, token) {
     const subject = 'Please verify your email for zinnoHUB'
-    
+
     try {
         // send email
         if (config.notification_email) {
@@ -177,7 +177,7 @@ async function sendEmailVerification(receiverEmail, token) {
 
 async function sendPasswordReset(receiverEmail, token) {
     const subject = 'Please verify your email for zinnoHUB'
-    
+
     try {
         // send email
         if (config.notification_email) {
@@ -207,14 +207,11 @@ async function sendPasswordReset(receiverEmail, token) {
 }
 
 
-function composeHubInvitation(sender) {
-}
+function composeHubInvitation(sender) {}
 
-function composeEmailVerification(token) {
-}
+function composeEmailVerification(token) {}
 
-function composePasswordReset(token) {
-}
+function composePasswordReset(token) {}
 
 module.exports = {
     sendHUBInvitation,

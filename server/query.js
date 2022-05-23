@@ -2737,7 +2737,7 @@ const query = {
     },
     get_space_password: (space_id, address) => {
         return pool.query(
-            `SELECT id, password
+            `SELECT id
             FROM space
             WHERE ${
               space_id != null ? `id = '${space_id}'` : `address = '${address}'`
