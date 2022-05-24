@@ -25,6 +25,7 @@ import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import { Button } from '@mui/material';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import ARCDetailContent from './ARCDetailContent';
+import { CONTENT_TYPE } from './type';
 // import Loader from '../Loader';
 // import ARCCard from './ARCCard';
 
@@ -83,34 +84,33 @@ const ARCList = () => {
     const privacy_level = useSelector(state => state.privacy_level);
     const currentUserId = useSelector(state => state.current_user.data.id);
 
-    const CONTENT_TYPE = [
-        { type: 'null', name: 'All' },
-        { type: privacy_level.public, name: 'PUBLIC' },
-        { type: privacy_level.company, name: 'COMPANY' },
-        { type: privacy_level.group, name: 'GROUP' },
-        { type: privacy_level.private, name: 'PRIVATE' },
-    ];
-
     const [data, setData] = useState(null);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
     const [selectedCard, setSelectedCard] = useState('');
     const [privacyLevel, setPrivacyLevel] = useState({
-        privacy_level: CONTENT_TYPE[0].type,
+        privacy_level: 'null',
     });
     const [viewMode, setViewMode] = useState('listView');
     const [searchKeyword, setSearchKeyword] = useState('');
 
     useEffect(() => {
         handleTableDataFetch();
-    }, []);
+    }, [dispatch]);
+    // useEffect(() => {
+    //     console.log(CONTENT_TYPE(privacy_level));
+    // }, [CONTENT_TYPE(privacy_level)]);
 
     useEffect(() => {
         if (guides.is_deleted) {
             handleTableDataFetch();
         }
     }, [guides.is_deleted]);
+
+    useEffect(() => {
+        handleTableDataFetch();
+    }, [guides.is_updated]);
 
     useEffect(() => {
         handleTableDataFetch();
@@ -258,14 +258,16 @@ const ARCList = () => {
                 <div className="TableToolBar">
                     <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />
                     <div className="ToolBarRight">
-                        <SelectBaseFrame
-                            title="ALL"
-                            width="130px"
-                            item={CONTENT_TYPE}
-                            optionType={'privacy_level'}
-                            onClick={handlePrivacyLevel}
-                            activateOption={privacyLevel}
-                        />
+                        {CONTENT_TYPE(privacy_level)[1].type && (
+                            <SelectBaseFrame
+                                title="ALL"
+                                width="130px"
+                                item={CONTENT_TYPE(privacy_level)}
+                                optionType={'privacy_level'}
+                                onClick={handlePrivacyLevel}
+                                activateOption={privacyLevel}
+                            />
+                        )}
                         <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
                     </div>
                 </div>

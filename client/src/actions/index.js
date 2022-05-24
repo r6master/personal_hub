@@ -62,6 +62,15 @@ export const resetUpdateResource = () => ({
     type: types.RESET_UPDATE_RESOURCE,
     payload: false,
 });
+export const updateGuideList = () => ({
+    type: types.UPDATE_GUIDE_LIST,
+    payload: true,
+});
+
+export const resetUpdateGuideList = () => ({
+    type: types.RESET_UPDATE_GUIDE_LIST,
+    payload: false,
+});
 
 export const resetResourceData = () => ({
     type: types.RESET_RESOURCE_DATA,
