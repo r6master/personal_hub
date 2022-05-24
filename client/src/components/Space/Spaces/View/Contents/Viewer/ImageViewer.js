@@ -72,6 +72,7 @@ const ImageViewer = props => {
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
         if (fabricObject === null) return;
+        dispatch(ActionCreators.clearHistory());
         if (isControl) {
             fabricObject.isDrawingMode = true;
             fabricObject.defaultCursor = 'crosshair';
@@ -87,6 +88,7 @@ const ImageViewer = props => {
 
     // markup 동기화 logic
     React.useEffect(() => {
+        if (fabricObject === null) return;
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
@@ -135,6 +137,10 @@ const ImageViewer = props => {
         if (fabricObject === null || !isControl) return;
         try {
             eventOff();
+            if (toolBarOption.mode !== types.TEXT_TOOL) {
+                initTextSubToolOption();
+                fabricObject.discardActiveObject();
+            }
             if (toolBarOption.mode === types.WAND_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.defaultCursor = 'crosshair';
@@ -275,9 +281,16 @@ const ImageViewer = props => {
                 image.set('erasable', false);
 
                 let ratio = 1;
-                if (image.width - canvas.getWidth() > image.height - canvas.getHeight()) {
+                if (
+                    image.width > imageViewerRef.current.clientWidth &&
+                    image.width > image.height
+                ) {
                     ratio = canvas.getWidth() / image.width;
-                } else {
+                }
+                if (
+                    image.height > imageViewerRef.current.clientHeight &&
+                    image.height > image.width
+                ) {
                     ratio = canvas.getHeight() / image.height;
                 }
 
@@ -336,7 +349,7 @@ const ImageViewer = props => {
     };
 
     const windowResizeCanvas = (canvas, windowRef) => {
-        if (!canvas|| (imageViewerRef.current === null)) return;
+        if (!canvas || imageViewerRef.current === null) return;
         let ratio = 1;
         if (
             window.originImageWidth - imageViewerRef.current.clientWidth >
@@ -631,6 +644,10 @@ const ImageViewer = props => {
 
     const handleAddText = event => {
         if (event.target !== null) {
+            if (event.target.type !== types.TEXT_TOOL) {
+                initTextSubToolOption();
+                return;
+            }
             handleTextTransform(event);
             dispatch(
                 setSpaceToolBarOption({
@@ -708,11 +725,12 @@ const ImageViewer = props => {
                     },
                     1,
                 );
-                obj.setWidth(originImageWidth);
-                obj.setHeight(originImageHeight);
+                
                 obj.set({
                     left: obj.left - offset.x,
                     top: obj.top - offset.y,
+                    width: originImageWidth,
+                    height: originImageHeight,
                 });
             }
         });
@@ -811,6 +829,8 @@ const ImageViewer = props => {
             ratio,
         );
 
+        
+
         canvas.forEachObject(function (obj) {
             if (obj.type === types.IMAGE_TOOL) {
                 obj.set({
@@ -862,13 +882,7 @@ const ImageViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup({
-                    content_id: content.id,
-                    id: element.id,
-                    mode: mode,
-                    attribute: null,
-                    data: null,
-                });
+                removeMarkup({ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id);
             });
         } else if (
@@ -940,7 +954,7 @@ const ImageViewer = props => {
             <div className="ImageViewer" ref={imageViewerRef}>
                 <canvas id="fabricCanvas" ref={canvasRef}></canvas>
             </div>
-            {textSubToolOption.isView && (
+            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
                     optionToolX={textSubToolOption.optionToolX}
                     optionToolY={textSubToolOption.optionToolY}

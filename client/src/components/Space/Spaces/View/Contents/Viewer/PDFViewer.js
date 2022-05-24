@@ -48,73 +48,6 @@ const PDFViewer = props => {
         optionToolY: 0,
     });
 
-    const windowResizeCanvas = (canvases, windowRef) => {
-        if (!canvases || (pdfViewerRef.current === null)) return;
-        for (let i = 1; i <= Object.keys(canvases).length; i++) {
-            if (!canvases[i]) return;
-            if (!originImages[i]) continue;
-
-            let ratio = 1;
-            if (originImages[i].width > pdfViewerRef.current.clientWidth) {
-                ratio = pdfViewerRef.current.clientWidth / originImages[i].width;
-            }
-
-            if (ratio * 100 < 10) return;
-
-            setZoom(ratio * 100);
-
-            canvases[i].setWidth(pdfViewerRef.current.clientWidth);
-            canvases[i].setHeight(pdfViewerRef.current.clientHeight);
-
-            let x = 0;
-            let y = 0;
-
-            document.getElementById('page' + i).style.height =
-                originImages[i].height * ratio + 10 + 'px';
-
-            canvases[i].forEachObject(function (obj) {
-                if (obj.type === types.IMAGE_TOOL) {
-                    x = obj.left;
-                    obj.set({
-                        left: 0,
-                        top: 0,
-                    });
-                    canvases[i].zoomToPoint(
-                        {
-                            x: 0,
-                            y: 0,
-                        },
-                        1,
-                    );
-                    canvases[i].renderAll(canvases[i]);
-                } else {
-                    obj.set({
-                        left: obj.left - x,
-                        top: obj.top - y,
-                    });
-                }
-            });
-
-            canvases[i].zoomToPoint(
-                {
-                    x: 0,
-                    y: 0,
-                },
-                ratio,
-            );
-
-            canvases[i].forEachObject(function (obj) {
-                obj.set({
-                    left:
-                        obj.left +
-                        (pdfViewerRef.current.clientWidth - originImages[i].width * ratio) / 2,
-                    top: obj.top + y,
-                });
-            });
-            canvases[i].renderAll(canvases[i]);
-        }
-    };
-
     // initialize
     React.useEffect(() => {
         if (!pdfViewerRef) return;
@@ -148,6 +81,7 @@ const PDFViewer = props => {
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0) return;
+        dispatch(ActionCreators.clearHistory());
         if (isControl) {
             fabricObjects[page.currentPage].isDrawingMode = true;
             fabricObjects[page.currentPage].defaultCursor = 'crosshair';
@@ -180,17 +114,17 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0) return;
         if (contentMarkup.content_markup.content_id !== content.id) return;
-        fabricObjects[page.currentPage].off('object:added');
-        fabricObjects[page.currentPage].off('object:removed');
+        fabricObjects[contentMarkup.content_markup.attribute.page].off('object:added');
+        fabricObjects[contentMarkup.content_markup.attribute.page].off('object:removed');
 
         if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
             addObject(
-                fabricObjects[page.currentPage],
+                fabricObjects[contentMarkup.content_markup.attribute.page],
                 contentMarkup.content_markup,
                 offset,
                 zoom * 0.01,
-                originImages[page.currentPage].width,
-                originImages[page.currentPage].height,
+                originImages[contentMarkup.content_markup.attribute.page].width,
+                originImages[contentMarkup.content_markup.attribute.page].height,
             );
             return;
         }
@@ -201,12 +135,12 @@ const PDFViewer = props => {
             contentMarkup.content_markup.mode === types.TEXT_TOOL
         ) {
             addObject(
-                fabricObjects[page.currentPage],
+                fabricObjects[contentMarkup.content_markup.attribute.page],
                 contentMarkup.content_markup,
                 offset,
                 zoom * 0.01,
-                originImages[page.currentPage].width,
-                originImages[page.currentPage].height,
+                originImages[contentMarkup.content_markup.attribute.page].width,
+                originImages[contentMarkup.content_markup.attribute.page].height,
             );
         }
 
@@ -221,8 +155,14 @@ const PDFViewer = props => {
             );
         }
 
-        fabricObjects[page.currentPage].on('object:added', handleAddedObject);
-        fabricObjects[page.currentPage].on('object:removed', hadleRemoveObject);
+        fabricObjects[contentMarkup.content_markup.attribute.page].on(
+            'object:added',
+            handleAddedObject,
+        );
+        fabricObjects[contentMarkup.content_markup.attribute.page].on(
+            'object:removed',
+            hadleRemoveObject,
+        );
     }, [contentMarkup]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
@@ -234,6 +174,11 @@ const PDFViewer = props => {
                 .scrollIntoView({ behavior: 'smooth' });
 
             eventOff(fabricObjects[page.currentPage]);
+
+            if (toolBarOption.mode !== types.TEXT_TOOL) {
+                initTextSubToolOption();
+                fabricObjects[page.currentPage].discardActiveObject();
+            }
 
             if (toolBarOption.mode === types.WAND_TOOL) {
                 fabricObjects[page.currentPage].isDrawingMode = true;
@@ -306,7 +251,10 @@ const PDFViewer = props => {
                 fabricObjects[page.currentPage].freeDrawingBrush.globalCompositeOperation =
                     'destination-out';
                 fabricObjects[page.currentPage].on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => fabricObjects[page.currentPage].remove(obj));
+                    targets.forEach(obj => {
+                        fabricObjects[page.currentPage].remove(obj);
+                        dispatch(removeContentMarkUps(obj.id));
+                    });
                 });
             }
         } catch (e) {
@@ -341,8 +289,80 @@ const PDFViewer = props => {
         }
     }, [toolBarOption]);
 
-    const scrollPage = e => {
+    const windowResizeCanvas = (canvases, windowRef) => {
+        if (!canvases || pdfViewerRef.current === null) return;
+        for (let i = 1; i <= Object.keys(canvases).length; i++) {
+            if (!canvases[i]) return;
+            if (!originImages[i]) continue;
+
+            let ratio = 1;
+            if (originImages[i].width > pdfViewerRef.current.clientWidth) {
+                ratio = pdfViewerRef.current.clientWidth / originImages[i].width;
+            }
+
+            if (ratio * 100 < 10) return;
+
+            setZoom(ratio * 100);
+
+            canvases[i].setWidth(pdfViewerRef.current.clientWidth);
+            canvases[i].setHeight(pdfViewerRef.current.clientHeight);
+
+            let x = 0;
+            let y = 0;
+
+            document.getElementById('page' + i).style.height =
+                originImages[i].height * ratio + 10 + 'px';
+
+            canvases[i].forEachObject(function (obj) {
+                if (obj.type === types.IMAGE_TOOL) {
+                    x = obj.left;
+                    obj.set({
+                        left: 0,
+                        top: 0,
+                    });
+                    canvases[i].zoomToPoint(
+                        {
+                            x: 0,
+                            y: 0,
+                        },
+                        1,
+                    );
+                    canvases[i].renderAll(canvases[i]);
+                } else {
+                    obj.set({
+                        left: obj.left - x,
+                        top: obj.top - y,
+                    });
+                }
+            });
+
+            canvases[i].zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
+                },
+                ratio,
+            );
+
+            canvases[i].forEachObject(function (obj) {
+                obj.set({
+                    left:
+                        obj.left +
+                        (pdfViewerRef.current.clientWidth - originImages[i].width * ratio) / 2,
+                    top: obj.top + y,
+                });
+            });
+            canvases[i].renderAll(canvases[i]);
+        }
+    };
+
+    const handleScrollPage = e => {
         const scrollY = pdfViewerRef.current.scrollTop;
+        if (
+            Math.abs(scrollY / (zoom * 0.01) - lastScrollY / (zoom * 0.01)) <
+            (pdfViewerRef.current.clientHeight * (zoom * 0.01)) / 2
+        )
+            return;
         // 이전의 스크롤 위치 비교
         const direction = scrollY > lastScrollY;
         setLastScrollY(scrollY);
@@ -699,7 +719,6 @@ const PDFViewer = props => {
         canvas.on('object:removed', hadleRemoveObject);
         target.off('mouseup');
         removeObject(target.id, page);
-        
     }
 
     const initTextSubToolOption = () => {
@@ -721,7 +740,7 @@ const PDFViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    page: page,
+                    page: parseInt(page),
                     weight: e.target.strokeWidth,
                     color: e.target.stroke,
                 },
@@ -796,6 +815,10 @@ const PDFViewer = props => {
         if (!event.absolutePointer) return;
         fabricObjects[page.currentPage].off('object:modified');
         if (event.target !== null) {
+            if (event.target.type !== types.TEXT_TOOL) {
+                initTextSubToolOption();
+                return;
+            }
             fabricObjects[page.currentPage].on('object:modified', e =>
                 handleObjectTransform(e.transform),
             );
@@ -844,7 +867,7 @@ const PDFViewer = props => {
                     attribute: {
                         color: target.fill,
                         align: target.textAlign,
-                        page: page,
+                        page: parseInt(page),
                     },
                     data: {
                         x: target.left - offset.x,
@@ -875,11 +898,11 @@ const PDFViewer = props => {
                     },
                     1,
                 );
-                obj.setWidth(originImageWidth);
-                obj.setHeight(originImageHeight);
                 obj.set({
                     left: obj.left - offset.x,
                     top: obj.top - offset.y,
+                    width: originImageWidth,
+                    height: originImageHeight,
                 });
             }
         });
@@ -1032,13 +1055,7 @@ const PDFViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup({
-                    content_id: content.id,
-                    id: element.id,
-                    mode: mode,
-                    attribute: null,
-                    data: null,
-                });
+                removeMarkup({ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id, element.attribute.page);
             });
         } else if (
@@ -1118,8 +1135,8 @@ const PDFViewer = props => {
 
     return (
         <>
-            <div className="PDFViewer" ref={pdfViewerRef} onScroll={scrollPage}></div>
-            {textSubToolOption.isView && (
+            <div className="PDFViewer" ref={pdfViewerRef} onScroll={handleScrollPage}></div>
+            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
                     optionToolX={textSubToolOption.optionToolX}
                     optionToolY={textSubToolOption.optionToolY}
