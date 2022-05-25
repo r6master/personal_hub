@@ -12,7 +12,6 @@ const BaseFrame = props => {
     const ref = React.useRef(null);
 
     React.useEffect(() => {
-        console.log(activateOption);
         setText(item[0].name);
 
         if (width) {
@@ -49,7 +48,6 @@ const BaseFrame = props => {
     };
 
     const handleClickOption = prop => event => {
-        console.log(event.target.getAttribute('value'));
         setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
         setIsOption(false);

@@ -184,7 +184,7 @@ function Table(props) {
 
                                 return (
                                     <TableRow
-                                        key={item.title}
+                                        key={item.id}
                                         sx={
                                             isItemSelected
                                                 ? {

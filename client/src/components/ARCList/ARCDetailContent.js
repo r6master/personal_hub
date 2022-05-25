@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useState } from 'react';
 import './style/ARC.css';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
+    changeGuideGroup,
     fetchGuideData,
+    fetchGuideGroup,
     fetchGuideList,
     resetGuideData,
     resetGuideGroup,
@@ -13,25 +15,29 @@ import {
     resetUpdateGuideList,
     updateGuideList,
 } from '../../actions';
-import { useEffect } from 'react';
-import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
-import { CONTENT_TYPE } from './type';
-import { FormControl } from '@mui/material';
-import { Select } from '@mui/material';
-import { MenuItem } from '@mui/material';
+import { FormControl, Select, MenuItem } from '@mui/material';
 import { formControlStyle, menuPropsStyle, selectStyle } from './style/ARCStyle';
 import axios from 'axios';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import Notification from '../Common/ETC/Notification';
+import AssignGroupModal from '../Modals/AssignGroupModal';
+import { IconButton } from '@mui/material';
+import { CameraAlt, Delete } from '@mui/icons-material';
+import { getBase64Async } from '../../utils/getBase64Async';
 
 const ARCDetailContent = props => {
     const { data } = props;
 
-    const initialValues = {
+    let initialValues = useRef({
         title: data.title,
         description: data.description,
         privacy_level: data.privacy_level,
-    };
+    });
+    // const initialValues = {
+    //     title: data.title,
+    //     description: data.description,
+    //     privacy_level: data.privacy_level,
+    // };
 
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level);
@@ -40,8 +46,13 @@ const ARCDetailContent = props => {
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+    const [isGuideGroupModalVisible, setIsGuideGroupModalVisible] = useState(false);
+    const [isGroupPath, setIsGroupPath] = useState(false);
+    const [isGuideGroupChanged, setIsGuideGroupChanged] = useState(false);
     const [groupPath, setGroupPath] = useState('');
-    const [values, setValues] = useState(initialValues);
+    const [thumbnail, setThumbnail] = useState(null);
+    const [thumbnail_url, setThumbnail_url] = useState(null);
+    const [values, setValues] = useState(initialValues.current);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -56,10 +67,19 @@ const ARCDetailContent = props => {
     ];
 
     useEffect(() => {
-        console.log(data);
-    }, [data]);
+        console.log(thumbnail_url);
+    }, [thumbnail_url]);
 
     useEffect(() => {
+        dispatch(resetGuideGroup());
+        data.id && dispatch(fetchGuideGroup(data.id));
+        setIsGuideGroupChanged(false);
+        setIsModifying(false);
+        setGroupPath('');
+    }, [data.id]);
+
+    useEffect(() => {
+        setThumbnail_url(data.thumbnail_url);
         setValues({
             title: data.title,
             description: data.description,
@@ -67,13 +87,34 @@ const ARCDetailContent = props => {
         });
     }, [data]);
 
+    useEffect(() => {
+        if (data.privacy_level === privacy_level.group) {
+            setIsGroupPath(true);
+        }
+    }, []);
+
     const handleInputChange = event => {
         setIsEditing(false);
         const { name, value } = event.target;
+
+        if (value === privacy_level.group) {
+            handleGuideGroupModalOpen();
+        }
+
         setValues({
             ...values,
             [name]: value,
         });
+    };
+
+    const handleEditClick = () => {
+        setIsModifying(!isModifying);
+        setIsEditing(true);
+    };
+
+    const handleCancelClick = () => {
+        setIsModifying(false);
+        setValues(initialValues.current);
     };
 
     const onClickDelete = () => {
@@ -88,6 +129,63 @@ const ARCDetailContent = props => {
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
+
+    // GROUP Asssignment related functions //
+    const handleGuideGroupModalOpen = () => {
+        setIsGuideGroupModalVisible(true);
+        setIsGroupPath(false);
+    };
+
+    const handleGuideGroupModalCancel = () => {
+        setIsGuideGroupModalVisible(false);
+        setIsGroupPath(true);
+    };
+
+    const handleGuideGroupChange = () => {
+        setIsGuideGroupChanged(true);
+    };
+
+    const handleGroupPath = async () => {
+        let path = '';
+        for (let i = 0; i < guide_group.data.length; i++) {
+            const request = await axios.get(
+                `/api/group_hierarchy?group_id=${guide_group.data[i]}`,
+                authorizeRequest(),
+            );
+            path = request.data.path + '\n' + path;
+            setGroupPath(path);
+        }
+    };
+
+    const renderGuideGroupList = () => {
+        if (groupPath === '') handleGroupPath();
+
+        return (
+            isGroupPath &&
+            groupPath !== '' && (
+                <div className="AssignedGroup">
+                    <label htmlFor="assignedGroup" className="H8">
+                        Assigned Group:
+                    </label>
+                    <span id="assignedGroup">
+                        {groupPath
+                            .split('\n')
+                            .sort()
+                            .map(line => {
+                                return (
+                                    <span>
+                                        {line}
+                                        <br />
+                                    </span>
+                                );
+                            })}
+                    </span>
+                </div>
+            )
+        );
+    };
+
+    ////////
 
     const handleSave = async e => {
         e.preventDefault();
@@ -104,7 +202,7 @@ const ARCDetailContent = props => {
             title,
             description,
             thumbnail_url,
-            thumbnail: null,
+            thumbnail,
         };
 
         if (values.privacy_level === privacy_level.group) {
@@ -145,6 +243,8 @@ const ARCDetailContent = props => {
                 message: '3DA successfully modified',
                 type: 'success',
             });
+            initialValues.current = values;
+
             dispatch(resetUpdateGuideList());
         } else {
             setIsModifying(false);
@@ -157,10 +257,59 @@ const ARCDetailContent = props => {
         }
     };
 
+    const handleChangeThumbnail = async event => {
+        setThumbnail_url(URL.createObjectURL(event.target.files[0]));
+        setThumbnail(await getBase64Async(event.target.files[0]));
+        setIsEditing(false);
+    };
+
+    const handleThumbnailDelete = event => {
+        setThumbnail_url(null);
+        setThumbnail(null);
+        setIsEditing(false);
+    };
+
+    const renderThumbnailBox = () => {
+        return (
+            <>
+                {data.thumbnail_url !== undefined && (
+                    <div className="ImgContainer">
+                        <div className="ThumbnailBox">
+                            <img
+                                alt="item-thumbnail"
+                                src={thumbnail_url === null ? '/icon/image.png' : thumbnail_url}
+                            />
+                        </div>
+                        {isModifying && (
+                            <div className="ThumbnailButtons">
+                                <label htmlFor="icon-button-file">
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        id="icon-button-file"
+                                        style={{ display: 'none' }}
+                                        onChange={handleChangeThumbnail}
+                                    />
+                                    <IconButton aria-label="upload picture" component="span">
+                                        <CameraAlt sx={{ color: 'blue' }} />
+                                    </IconButton>
+                                </label>
+                                <IconButton component="span" onClick={handleThumbnailDelete}>
+                                    <Delete sx={{ color: 'red' }} />
+                                </IconButton>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </>
+        );
+    };
+
     const renderGuideDetail = data => {
         return (
             <>
                 <form>
+                    {renderThumbnailBox()}
                     <div className="DetailInput">
                         <label className="H8" htmlFor="title">
                             Title:
@@ -210,6 +359,7 @@ const ARCDetailContent = props => {
                     </div>
                 </form>
                 <div className="DetailInfo">
+                    {guide_group.data.length > 0 && renderGuideGroupList()}
                     <span>
                         <strong>Type: </strong>
                         {data.type}
@@ -249,7 +399,7 @@ const ARCDetailContent = props => {
 
     const renderButtons = () => {
         return (
-            <div>
+            <div className="DetailButtonBox">
                 <>
                     {isModifying ? (
                         <ButtonBaseFrame
@@ -268,13 +418,18 @@ const ARCDetailContent = props => {
                             title="Edit"
                             width={'100%'}
                             height={'40px'}
-                            onClick={() => setIsModifying(!isModifying)}
+                            onClick={handleEditClick}
                         />
                     )}
                 </>
                 <>
                     {isModifying ? (
-                        <ButtonBaseFrame title="Cancel" width={'100%'} height={'40px'} />
+                        <ButtonBaseFrame
+                            title="Cancel"
+                            width={'100%'}
+                            height={'40px'}
+                            onClick={handleCancelClick}
+                        />
                     ) : (
                         <ButtonBaseFrame
                             baseColor={'#FF4d4f'}
@@ -305,6 +460,19 @@ const ARCDetailContent = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+            {guide_group.data && (
+                <AssignGroupModal
+                    visible={isGuideGroupModalVisible}
+                    onCancel={handleGuideGroupModalCancel}
+                    onGroupChange={handleGuideGroupChange}
+                    handleGroupPath={handleGroupPath}
+                    item={guide_group.data}
+                    onFetchGroup={fetchGuideGroup}
+                    onResetGroup={resetGuideGroup}
+                    onChangeGroup={changeGuideGroup}
+                    modalType="guide"
+                />
+            )}
         </div>
     );
 };

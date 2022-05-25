@@ -14,14 +14,14 @@ const DetailCardContainer = props => {
                     <span className="Body14">Select a row for detail</span>
                 ) : (
                     <>
-                        <div className="ThumbnailBox">
+                        {/* <div className="ThumbnailBox">
                             {imgSrc !== undefined && (
                                 <img
                                     src={imgSrc !== null ? imgSrc : '/icon/image.png'}
                                     alt="DetailThumbnail"
                                 />
                             )}
-                        </div>
+                        </div> */}
                         {children}
                     </>
                 )}
