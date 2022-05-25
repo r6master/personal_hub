@@ -35,6 +35,7 @@ const RemoveCamViewer = props => {
     }, [webRTCOption]);
 
     React.useEffect(() => {
+        if (toolBarOption === {}) return;
         if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL)
             setIsClick(true);
         else setIsClick(false);
@@ -47,20 +48,33 @@ const RemoveCamViewer = props => {
                     mode: toolBarOption.mode,
                     attribute: {
                         align: toolBarOption.option.align,
-                        color: toolBarOption.option.color,
+                        color: toolBarOption.option.color.type,
                     },
                     data: {
                         text: toolBarOption.option.text,
                     },
                 }),
             );
-        } else {
+        } else if (
+            toolBarOption.mode === types.PEN_TOOL ||
+            toolBarOption.mode === types.HIGHLIGHT_TOOL
+        ) {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
                     id: null,
                     mode: toolBarOption.mode,
-                    attribute: { ...toolBarOption.option },
+                    attribute: { ...toolBarOption.option, color: toolBarOption.option.color.type },
+                    data: null,
+                }),
+            );
+        }  else   {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    id: null,
+                    mode: toolBarOption.mode,
+                    attribute: toolBarOption.option,
                     data: null,
                 }),
             );

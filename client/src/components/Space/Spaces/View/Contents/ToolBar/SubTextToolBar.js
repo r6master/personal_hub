@@ -5,7 +5,7 @@ import TextAlignLeftButton from '../../../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../../../Common/Button/TextAlignCenter';
 import TextAlignRightButton from '../../../../../Common/Button/TextAlignRight';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
+import { setSpaceToolBarOption } from '../../../../../../actions';
 
 const SubTextTool = props => {
     const { optionToolX, optionToolY } = props;
@@ -14,8 +14,14 @@ const SubTextTool = props => {
     const toolBarRef = React.useRef();
 
     React.useEffect(() => {
-        return () => {};
-    }, []);
+        // if (toolBarOption.option.align !== openTool.align) {
+        //     handleAlignClick(toolBarOption.option.align);
+        // }
+
+        // if (toolBarOption.option.color !== openTool.color) {
+        //     handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
+        // }
+    }, [toolBarOption]);
 
     const handleAlignClick = prop => {
         dispatch(
@@ -31,9 +37,10 @@ const SubTextTool = props => {
     };
 
     const classSelect = color => {
+        
         let result = 'Color';
 
-        if (toolBarOption.option.color === color.colorCode) {
+        if (toolBarOption.option.color === color) {
             result = 'ColorActive';
         } else {
             result = 'Color';
@@ -48,7 +55,7 @@ const SubTextTool = props => {
                 mode: toolBarOption.mode,
                 option: {
                     align: toolBarOption.option.align,
-                    color: JSON.parse(event.target.value).colorCode,
+                    color: JSON.parse(event.target.value),
                 },
             }),
         );

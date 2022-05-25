@@ -16,8 +16,14 @@ import {
     setSpaceToolBarOption,
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
-import { coordinateToPath, pathToCoordinate } from '../../../../../../utils/convertDrawValue';
+import {
+    coordinateToPath,
+    pathToCoordinate,
+    colorCodeToColor,
+    colorTypeToColor,
+} from '../../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../../Common/ETC/PageLoading';
+import { convertHexToRGBA, convertRGBAToHex } from '../../../../../../utils/convertColor';
 
 const ImageViewer = props => {
     const { content, isControl } = props;
@@ -57,7 +63,10 @@ const ImageViewer = props => {
         setIsLoading(false);
         return () => {
             dispatch(resetContentMarkUps());
+            initTextSubToolOption();
+            dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
+            window.removeEventListener('resize', windowResizeCanvas);
         };
     }, []);
 
@@ -169,7 +178,7 @@ const ImageViewer = props => {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
                 var brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color;
+                brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
 
@@ -177,7 +186,7 @@ const ImageViewer = props => {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
                 var brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color;
+                brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }
 
@@ -215,15 +224,15 @@ const ImageViewer = props => {
     }, [toolBarOption]);
 
     React.useEffect(() => {
-        if (textSubToolOption === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null) return;
         try {
             if (toolBarOption.mode === types.TEXT_TOOL) {
                 if (
-                    textSubToolOption.object.fill !== toolBarOption.option.color ||
+                    textSubToolOption.object.fill !== toolBarOption.option.color.colorCode ||
                     textSubToolOption.object.textAlign !== toolBarOption.option.align
                 ) {
                     textSubToolOption.object.set({
-                        fill: toolBarOption.option.color,
+                        fill: toolBarOption.option.color.colorCode,
                         textAlign: toolBarOption.option.align,
                     });
                     fabricObject.renderAll();
@@ -282,16 +291,21 @@ const ImageViewer = props => {
 
                 let ratio = 1;
                 if (
-                    image.width > imageViewerRef.current.clientWidth &&
-                    image.width > image.height
+                    image.width > imageViewerRef.current.clientWidth ||
+                    image.height > imageViewerRef.current.clientHeight
                 ) {
-                    ratio = canvas.getWidth() / image.width;
-                }
-                if (
-                    image.height > imageViewerRef.current.clientHeight &&
-                    image.height > image.width
-                ) {
-                    ratio = canvas.getHeight() / image.height;
+                    if (image.width > image.height) {
+                        ratio = imageViewerRef.current.clientWidth / image.width;
+                        if (image.height * ratio > imageViewerRef.current.clientHeight) {
+                            ratio = imageViewerRef.current.clientHeight / image.height;
+                        }
+                    }
+                    if (image.height > image.width) {
+                        ratio = imageViewerRef.current.clientHeight / image.height;
+                        if (image.width * ratio > imageViewerRef.current.clientWidth) {
+                            ratio = imageViewerRef.current.clientWidth / image.width;
+                        }
+                    }
                 }
 
                 setZoom(ratio * 100);
@@ -349,73 +363,102 @@ const ImageViewer = props => {
     };
 
     const windowResizeCanvas = (canvas, windowRef) => {
-        if (!canvas || imageViewerRef.current === null) return;
-        let ratio = 1;
-        if (
-            window.originImageWidth - imageViewerRef.current.clientWidth >
-            window.originImageHeight - imageViewerRef.current.clientHeight
-        ) {
-            ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
-        } else {
-            ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
-        }
-
-        if (ratio * 100 < 10) return;
-
-        setZoom(ratio * 100);
-
-        canvas.setWidth(imageViewerRef.current.clientWidth);
-        canvas.setHeight(imageViewerRef.current.clientHeight);
-
-        let x = 0;
-        let y = 0;
-
-        canvas.forEachObject(function (obj) {
-            if (obj.type === types.IMAGE_TOOL) {
-                x = obj.left;
-                y = obj.top;
-                obj.set({
-                    left: 0,
-                    top: 0,
-                });
-                obj.setWidth(window.originImageWidth);
-                obj.setHeight(window.originImageHeight);
-                canvas.zoomToPoint(
-                    {
-                        x: 0,
-                        y: 0,
-                    },
-                    1,
-                );
-                canvas.renderAll(canvas);
-            } else {
-                obj.set({
-                    left: obj.left - x,
-                    top: obj.top - y,
+        try{
+            if (!canvas || imageViewerRef.current === null) return;
+            canvas.off('object:added');
+            let ratio = 1;
+            if (
+                window.originImageWidth > imageViewerRef.current.clientWidth ||
+                window.originImageHeight > imageViewerRef.current.clientHeight
+            ) {
+                if (window.originImageWidth > window.originImageHeight) {
+                    ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
+                    if (window.originImageHeight * ratio > imageViewerRef.current.clientHeight) {
+                        ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
+                    }
+                }
+                if (window.originImageHeight > window.originImageWidth) {
+                    ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
+                    if (window.originImageWidth * ratio > imageViewerRef.current.clientWidth) {
+                        ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
+                    }
+                }
+            }
+    
+            if (ratio * 100 < 10) return;
+    
+            setZoom(ratio * 100);
+    
+            let x = (imageViewerRef.current.clientWidth - window.originImageWidth * ratio) / 2;
+            let y = (imageViewerRef.current.clientHeight - window.originImageHeight * ratio) / 2;
+    
+            canvas.forEachObject(function (obj) {
+                if (obj.type === types.IMAGE_TOOL) {
+                    obj.set({
+                        left: 0,
+                        top: 0,
+                        width: window.originImageWidth,
+                        height: window.originImageHeight,
+                    });
+                    canvas.zoomToPoint(
+                        {
+                            x: 0,
+                            y: 0,
+                        },
+                        1,
+                    );
+                }
+            });
+    
+            canvas.zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
+                },
+                ratio,
+            );
+    
+            canvas.forEachObject(function (obj) {
+                if (obj.type === types.IMAGE_TOOL) {
+                    obj.set({
+                        left: obj.left + x,
+                        top: obj.top + y,
+                    });
+                }
+            });
+    
+            setOffset({
+                x: x,
+                y: y,
+            });
+    
+            if (content.markups.length !== 0) {
+                content.markups.map(element => {
+                    let markup_data = {
+                        content_id: content.id,
+                        id: element.id,
+                        mode: element.mode,
+                        attribute: element.attribute,
+                        data: element.data,
+                    };
+                    dispatch(addContentMarkUps(markup_data));
+                    addObject(
+                        canvas,
+                        markup_data,
+                        { x: x, y: y },
+                        ratio,
+                        window.originImageWidth,
+                        window.originImageHeight,
+                    );
                 });
             }
-        });
-
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            ratio,
-        );
-
-        canvas.forEachObject(function (obj) {
-            obj.set({
-                left:
-                    obj.left +
-                    (imageViewerRef.current.clientWidth - window.originImageWidth * ratio) / 2,
-                top:
-                    obj.top +
-                    (imageViewerRef.current.clientHeight - window.originImageHeight * ratio) / 2,
-            });
-        });
-
-        canvas.renderAll();
+    
+            canvas.renderAll();
+            canvas.on('object:added', handleAddedLaserObject);
+        }
+        catch(ex){
+            console.log('[ERROR] ' + ex.message)
+        }
     };
 
     //laser effect
@@ -469,7 +512,7 @@ const ImageViewer = props => {
             id: target.id,
             mode: toolBarOption.mode,
             attribute: {
-                color: target.fill,
+                color: colorCodeToColor(target.fill).type,
                 align: target.textAlign,
             },
             data: {
@@ -575,8 +618,8 @@ const ImageViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    weight: e.target.strokeWidth,
-                    color: e.target.stroke,
+                    weight: (e.target.strokeWidth - 5) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
                     points: pathToCoordinate(e.target.path, offset),
@@ -589,8 +632,8 @@ const ImageViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    weight: e.target.strokeWidth,
-                    color: e.target.stroke,
+                    weight: (e.target.strokeWidth - 15) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
                     points: pathToCoordinate(e.target.path, offset),
@@ -655,7 +698,7 @@ const ImageViewer = props => {
                     mode: toolBarOption.mode,
                     option: {
                         align: event.target.textAlign,
-                        color: event.target.fill,
+                        color: colorCodeToColor(event.target.fill),
                     },
                 }),
             );
@@ -672,7 +715,7 @@ const ImageViewer = props => {
             defaultCursor: 'default',
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
-            fill: toolBarOption.option.color,
+            fill: toolBarOption.option.color.colorCode,
             type: toolBarOption.mode,
             borderColor: '#ffffff',
             textAlign: toolBarOption.option.align,
@@ -692,7 +735,7 @@ const ImageViewer = props => {
                     id: target.id,
                     mode: toolBarOption.mode,
                     attribute: {
-                        color: target.fill,
+                        color: colorCodeToColor(target.fill).type,
                         align: target.textAlign,
                     },
                     data: {
@@ -725,10 +768,17 @@ const ImageViewer = props => {
                     },
                     1,
                 );
-                
+
+                if (
+                    imageViewerRef.current.clientWidth < originImageWidth ||
+                    imageViewerRef.current.clientHeight < originImageHeight
+                ) {
+                    obj.set({
+                        left: obj.left - offset.x,
+                        top: obj.top - offset.y,
+                    });
+                }
                 obj.set({
-                    left: obj.left - offset.x,
-                    top: obj.top - offset.y,
                     width: originImageWidth,
                     height: originImageHeight,
                 });
@@ -767,8 +817,8 @@ const ImageViewer = props => {
                 object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
-                    strokeWidth: markup.attribute.weight,
-                    stroke: markup.attribute.color,
+                    strokeWidth: markup.attribute.weight * 4 + 5,
+                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
                     fill: null,
@@ -780,8 +830,8 @@ const ImageViewer = props => {
                 object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
-                    strokeWidth: markup.attribute.weight,
-                    stroke: markup.attribute.color,
+                    strokeWidth: markup.attribute.weight * 4 + 15,
+                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
                     fill: null,
@@ -793,7 +843,7 @@ const ImageViewer = props => {
                 object = new fabric.Text(markup.data.text.join(''), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: markup.attribute.color,
+                    fill: colorTypeToColor(markup.attribute.color).colorCode,
                     top: markup.data.y + offset.y,
                     left: markup.data.x + offset.x,
                     borderColor: '#ffffff',
@@ -829,14 +879,17 @@ const ImageViewer = props => {
             ratio,
         );
 
-        
-
         canvas.forEachObject(function (obj) {
             if (obj.type === types.IMAGE_TOOL) {
-                obj.set({
-                    left: obj.left + offset.x,
-                    top: obj.top + offset.y,
-                });
+                if (
+                    imageViewerRef.current.clientWidth < originImageWidth ||
+                    imageViewerRef.current.clientHeight < originImageHeight
+                ) {
+                    obj.set({
+                        left: obj.left + offset.x,
+                        top: obj.top + offset.y,
+                    });
+                }
             }
         });
 
@@ -960,7 +1013,7 @@ const ImageViewer = props => {
                     optionToolY={textSubToolOption.optionToolY}
                 />
             )}
-            {isControl && (
+            {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}
                     content={content}

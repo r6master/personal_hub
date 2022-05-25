@@ -1,7 +1,8 @@
+import * as types from '../components/Space/Spaces/type';
 export const coordinateToPath = (coordinate, offset) => {
     let result = [];
 
-    let data = []
+    let data = [];
 
     for (let i = 0; i < coordinate.length; i++) {
         if (i % 2 === 0) {
@@ -48,4 +49,88 @@ export const pathToCoordinate = (path, offset) => {
     } catch (e) {
         console.log('[ERROR] ' + e.message);
     }
+};
+
+export const colorCodeToColor = colorCode => {
+    let color = null;
+    switch (colorCode) {
+        case types.MARK_UP_COLOR_BLACK.colorCode:
+            color = types.MARK_UP_COLOR_BLACK;
+            break;
+
+        case types.MARK_UP_COLOR_WHITE.colorCode:
+            color = types.MARK_UP_COLOR_WHITE;
+            break;
+
+        case types.MARK_UP_COLOR_BLUE.colorCode:
+            color = types.MARK_UP_COLOR_BLUE;
+            break;
+
+        case types.MARK_UP_COLOR_YELLOW.colorCode:
+            color = types.MARK_UP_COLOR_YELLOW;
+            break;
+
+        case types.MARK_UP_COLOR_GREEN.colorCode:
+            color = types.MARK_UP_COLOR_GREEN;
+            break;
+
+        case types.MARK_UP_COLOR_RED.colorCode:
+            color = types.MARK_UP_COLOR_RED;
+            break;
+
+        case types.MARK_UP_COLOR_BLACK.colorACode:
+            color = types.MARK_UP_COLOR_BLACK;
+            break;
+
+        case types.MARK_UP_COLOR_WHITE.colorACode:
+            color = types.MARK_UP_COLOR_WHITE;
+            break;
+
+        case types.MARK_UP_COLOR_BLUE.colorACode:
+            color = types.MARK_UP_COLOR_BLUE;
+            break;
+
+        case types.MARK_UP_COLOR_YELLOW.colorACode:
+            color = types.MARK_UP_COLOR_YELLOW;
+            break;
+
+        case types.MARK_UP_COLOR_GREEN.colorACode:
+            color = types.MARK_UP_COLOR_GREEN;
+            break;
+
+        case types.MARK_UP_COLOR_RED.colorACode:
+            color = types.MARK_UP_COLOR_RED;
+            break;
+    }
+    return color;
+};
+
+export const colorTypeToColor = colorType => {
+    let color = null;
+    switch (colorType) {
+        case types.MARK_UP_COLOR_BLACK.type:
+            color = types.MARK_UP_COLOR_BLACK;
+            break;
+
+        case types.MARK_UP_COLOR_WHITE.type:
+            color = types.MARK_UP_COLOR_WHITE;
+            break;
+
+        case types.MARK_UP_COLOR_BLUE.type:
+            color = types.MARK_UP_COLOR_BLUE;
+            break;
+
+        case types.MARK_UP_COLOR_YELLOW.type:
+            color = types.MARK_UP_COLOR_YELLOW;
+            break;
+
+        case types.MARK_UP_COLOR_GREEN.type:
+            color = types.MARK_UP_COLOR_GREEN;
+            break;
+
+        case types.MARK_UP_COLOR_RED.type:
+            color = types.MARK_UP_COLOR_RED;
+            break;
+    }
+    return color;
 };

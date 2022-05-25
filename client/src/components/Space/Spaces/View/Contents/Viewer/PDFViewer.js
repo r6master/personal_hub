@@ -17,7 +17,12 @@ import {
     setContentControl,
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
-import { coordinateToPath, pathToCoordinate } from '../../../../../../utils/convertDrawValue';
+import {
+    coordinateToPath,
+    pathToCoordinate,
+    colorCodeToColor,
+    colorTypeToColor,
+} from '../../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
@@ -62,6 +67,8 @@ const PDFViewer = props => {
         );
         window.addEventListener('resize', () => windowResizeCanvas(fabricObjects, pdfViewerRef));
         return () => {
+            dispatch(resetContentMarkUps())
+            initTextSubToolOption();
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
@@ -212,7 +219,7 @@ const PDFViewer = props => {
                     fabricObjects[page.currentPage],
                 );
                 var brush = fabricObjects[page.currentPage].freeDrawingBrush;
-                brush.color = toolBarOption.option.color;
+                brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
 
@@ -222,7 +229,7 @@ const PDFViewer = props => {
                     fabricObjects[page.currentPage],
                 );
                 var brush = fabricObjects[page.currentPage].freeDrawingBrush;
-                brush.color = toolBarOption.option.color;
+                brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }
 
@@ -263,15 +270,15 @@ const PDFViewer = props => {
     }, [toolBarOption, page.currentPage]);
 
     React.useEffect(() => {
-        if (textSubToolOption === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null) return;
         try {
             if (toolBarOption.mode === types.TEXT_TOOL) {
                 if (
-                    textSubToolOption.object.fill !== toolBarOption.option.color ||
+                    textSubToolOption.object.fill !== toolBarOption.option.color.colorCode ||
                     textSubToolOption.object.textAlign !== toolBarOption.option.align
                 ) {
                     textSubToolOption.object.set({
-                        fill: toolBarOption.option.color,
+                        fill: toolBarOption.option.color.colorCode,
                         textAlign: toolBarOption.option.align,
                     });
                     fabricObjects[page.currentPage].renderAll();
@@ -643,7 +650,7 @@ const PDFViewer = props => {
             id: target.id,
             mode: toolBarOption.mode,
             attribute: {
-                color: target.fill,
+                color: colorCodeToColor(target.fill).type,
                 align: target.textAlign,
                 page: page,
             },
@@ -741,8 +748,8 @@ const PDFViewer = props => {
                 mode: toolBarOption.mode,
                 attribute: {
                     page: parseInt(page),
-                    weight: e.target.strokeWidth,
-                    color: e.target.stroke,
+                    weight: (e.target.strokeWidth - 5) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
                     points: pathToCoordinate(e.target.path, offset),
@@ -756,8 +763,8 @@ const PDFViewer = props => {
                 mode: toolBarOption.mode,
                 attribute: {
                     page: page,
-                    weight: e.target.strokeWidth,
-                    color: e.target.stroke,
+                    weight: (e.target.strokeWidth - 15) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
                     points: pathToCoordinate(e.target.path, offset),
@@ -829,7 +836,7 @@ const PDFViewer = props => {
                     mode: toolBarOption.mode,
                     option: {
                         align: event.target.textAlign,
-                        color: event.target.fill,
+                        color: colorCodeToColor(event.target.fill),
                     },
                 }),
             );
@@ -844,7 +851,7 @@ const PDFViewer = props => {
             defaultCursor: 'default',
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
-            fill: toolBarOption.option.color,
+            fill: toolBarOption.option.color.colorCode,
             type: toolBarOption.mode,
             borderColor: '#ffffff',
             textAlign: toolBarOption.option.align,
@@ -865,7 +872,7 @@ const PDFViewer = props => {
                     id: target.id,
                     mode: toolBarOption.mode,
                     attribute: {
-                        color: target.fill,
+                        color: colorCodeToColor(target.fill).type,
                         align: target.textAlign,
                         page: parseInt(page),
                     },
@@ -939,8 +946,8 @@ const PDFViewer = props => {
                 object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
-                    strokeWidth: markup.attribute.weight,
-                    stroke: markup.attribute.color,
+                    strokeWidth: markup.attribute.weight * 4 + 5,
+                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
                     fill: null,
@@ -952,8 +959,8 @@ const PDFViewer = props => {
                 object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
                     id: markup.id,
                     type: markup.mode,
-                    strokeWidth: markup.attribute.weight,
-                    stroke: markup.attribute.color,
+                    strokeWidth: markup.attribute.weight * 4 + 15,
+                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
                     strokeLineCap: 'round',
                     strokeLineJoin: 'round',
                     fill: null,
@@ -965,7 +972,7 @@ const PDFViewer = props => {
                 object = new fabric.Text(markup.data.text.join(''), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: markup.attribute.color,
+                    fill: colorTypeToColor(markup.attribute.color).colorCode,
                     top: markup.data.y + offset.y,
                     left: markup.data.x + offset.x,
                     borderColor: '#ffffff',
@@ -1142,7 +1149,7 @@ const PDFViewer = props => {
                     optionToolY={textSubToolOption.optionToolY}
                 />
             )}
-            {isControl && (
+            {Object.keys(toolBarOption).length !== 0 &&isControl && (
                 <ToolBar
                     toolType={types.PDF_TOOL}
                     content={content}
