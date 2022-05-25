@@ -1,4 +1,5 @@
 import * as ColorTypes from '../../Common/Style/ColorType';
+import { convertHexToRGBA } from '../../../utils/convertColor';
 
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
@@ -35,12 +36,36 @@ export const MARK_UP_QUESTION = 'question';
 export const MARK_UP_THUMB_UP = 'thumbUp';
 export const MARK_UP_X = 'X';
 
-export const MARK_UP_COLOR_BLACK = { type: 'black', colorCode: ColorTypes.PEN_COLOR_BLACK };
-export const MARK_UP_COLOR_WHITE = { type: 'white', colorCode: ColorTypes.PEN_COLOR_WHITE };
-export const MARK_UP_COLOR_BLUE = { type: 'blue', colorCode: ColorTypes.PEN_COLOR_BLUE };
-export const MARK_UP_COLOR_YELLOW = { type: 'yellow', colorCode: ColorTypes.PEN_COLOR_YELLOW };
-export const MARK_UP_COLOR_GREEN = { type: 'green', colorCode: ColorTypes.PEN_COLOR_GREEN };
-export const MARK_UP_COLOR_RED = { type: 'red', colorCode: ColorTypes.PEN_COLOR_RED };
+export const MARK_UP_COLOR_BLACK = {
+    type: 'black',
+    colorCode: ColorTypes.PEN_COLOR_BLACK,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_BLACK, 0.5),
+};
+export const MARK_UP_COLOR_WHITE = {
+    type: 'white',
+    colorCode: ColorTypes.PEN_COLOR_WHITE,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_WHITE, 0.5),
+};
+export const MARK_UP_COLOR_BLUE = {
+    type: 'blue',
+    colorCode: ColorTypes.PEN_COLOR_BLUE,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_BLUE, 0.5),
+};
+export const MARK_UP_COLOR_YELLOW = {
+    type: 'yellow',
+    colorCode: ColorTypes.PEN_COLOR_YELLOW,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_YELLOW, 0.5),
+};
+export const MARK_UP_COLOR_GREEN = {
+    type: 'green',
+    colorCode: ColorTypes.PEN_COLOR_GREEN,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_GREEN, 0.5),
+};
+export const MARK_UP_COLOR_RED = {
+    type: 'red',
+    colorCode: ColorTypes.PEN_COLOR_RED,
+    colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_RED, 0.5),
+};
 
 export const CONTENT_TYPE = [
     { type: 'null', name: 'All' },

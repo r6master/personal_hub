@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeConnection, sendDataDataChannel } from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
 import { setContentMarkUp} from '../../../../../actions';
 import * as types from '../../type';
@@ -63,11 +63,6 @@ const LocalVideo = props => {
         if (videoStream.current.srcObject === null) return;
         updateVideoTrack();
     }, [contents]);
-
-    useEffect(() => {
-        if (toolBarOption === {}) return;
-        sendDataDataChannel(JSON.stringify(toolBarOption));
-    }, [toolBarOption]);
 
     const updateVideoTrack = () => {
         let content = null;
@@ -132,24 +127,10 @@ const LocalVideo = props => {
             pointing: 'Click',
             position: getCoordinates(e),
         };
-        sendDataDataChannel(JSON.stringify(data));
-        dispatch(
-            setContentMarkUp({
-                option: toolBarOption,
-                pointing: data,
-            }),
-        );
     };
 
     const handelMouseUp = e => {
         setIsDragMove(false);
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'pointing',
-                pointing: 'StartMove',
-                position: getCoordinates(e),
-            }),
-        );
     };
 
     const handelMouseDown = e => {
@@ -159,7 +140,6 @@ const LocalVideo = props => {
             position: getCoordinates(e),
         };
         setIsDragMove(true);
-        sendDataDataChannel(JSON.stringify(data));
         dispatch(
             setContentMarkUp({
                 option: toolBarOption,
@@ -169,13 +149,6 @@ const LocalVideo = props => {
     };
 
     const handelMouseMove = e => {
-        sendDataDataChannel(
-            JSON.stringify({
-                type: 'pointing',
-                pointing: 'Moving',
-                position: getCoordinates(e),
-            }),
-        );
     };
 
     return (

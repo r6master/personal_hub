@@ -35,7 +35,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../../webrtcSocket';
-import { convertHexToRGBA } from '../../../../../../utils/convertColor';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -102,6 +101,7 @@ const ToolBar = props => {
     }, []);
 
     React.useEffect(() => {
+        if(Object.keys(toolBarOption).length === 0) return
         if (
             (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
             openTool.tool === types.TEXT_TOOL
@@ -110,34 +110,8 @@ const ToolBar = props => {
                 handleAlignClick(toolBarOption.option.align);
             }
 
-            if (toolBarOption.option.color !== openTool.color.colorCode) {
-                let color = null;
-                switch (toolBarOption.option.color) {
-                    case types.MARK_UP_COLOR_BLACK.colorCode:
-                        color = types.MARK_UP_COLOR_BLACK;
-                        break;
-
-                    case types.MARK_UP_COLOR_WHITE.colorCode:
-                        color = types.MARK_UP_COLOR_WHITE;
-                        break;
-
-                    case types.MARK_UP_COLOR_BLUE.colorCode:
-                        color = types.MARK_UP_COLOR_BLUE;
-                        break;
-
-                    case types.MARK_UP_COLOR_YELLOW.colorCode:
-                        color = types.MARK_UP_COLOR_YELLOW;
-                        break;
-
-                    case types.MARK_UP_COLOR_GREEN.colorCode:
-                        color = types.MARK_UP_COLOR_GREEN;
-                        break;
-
-                    case types.MARK_UP_COLOR_RED.colorCode:
-                        color = types.MARK_UP_COLOR_RED;
-                        break;
-                }
-                handleColorClick({ target: { value: JSON.stringify(color) } });
+            if (toolBarOption.option.color !== openTool.color) {
+                handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
             }
         }
     }, [toolBarOption]);
@@ -224,32 +198,16 @@ const ToolBar = props => {
                 color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            weight: result.size,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            weight: result.size,
-                            color:
-                                prop === types.PEN_TOOL
-                                    ? result.color.colorCode
-                                    : convertHexToRGBA(result.color.colorCode, 0.5),
-                        },
-                    }),
-                );
-            }
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        weight: result.size,
+                        color: result.color,
+                    },
+                }),
+            );
         }
 
         if (prop === types.ERASER_TOOL) {
@@ -276,29 +234,16 @@ const ToolBar = props => {
                 tool: prop,
             };
 
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            align: result.align,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            align: result.align,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        align: result.align,
+                        color: result.color,
+                    },
+                }),
+            );
         }
 
         if (prop === types.STAMP_TOOL) {
@@ -351,71 +296,19 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color:
-                toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                    ? JSON.parse(event.target.value)
-                    : openTool.tool !== types.HIGHLIGHT_TOOL
-                    ? JSON.parse(event.target.value)
-                    : {
-                          type: JSON.parse(event.target.value).type,
-                          colorCode: convertHexToRGBA(
-                              JSON.parse(event.target.value).colorCode,
-                              0.5,
-                          ),
-                      },
+            color:JSON.parse(event.target.value)
         };
 
-        if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            weight: openTool.size,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            weight: openTool.size,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
-        }
-
-        if (openTool.tool === types.TEXT_TOOL) {
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            align: openTool.align,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            align: openTool.align,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
-        }
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    ...toolBarOption.option,
+                    color: result.color,
+                },
+            }),
+        );
         setTool(result);
     };
 
@@ -940,6 +833,7 @@ const ToolBar = props => {
                         <HighlightButton
                             onClick={onOpenDrawToolClick}
                             BGColor={
+                                openTool.color &&
                                 openTool.tool === types.HIGHLIGHT_TOOL
                                     ? openTool.color.colorCode
                                     : ColorTypes.TOOL_BAR_COLOR
@@ -961,6 +855,7 @@ const ToolBar = props => {
                     <TextButton
                         onClick={onOpenDrawToolClick}
                         BGColor={
+                            openTool.color &&
                             toolBarOption.mode === types.TEXT_TOOL
                                 ? openTool.color.colorCode
                                 : ColorTypes.TOOL_BAR_COLOR
