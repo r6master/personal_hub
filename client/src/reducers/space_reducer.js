@@ -15,6 +15,9 @@ import {
     RESET_SPACE_WEB_RTC_OPTION,
     SET_SPACE_TOOL_BAR_OPTION,
     RESET_SPACE_TOOL_BAR_OPTION,
+    UPDATE_SPACE_CONTENT_MARKUP,
+    REMOVE_SPACE_CONTENT_MARKUP,
+    RESET_SPACE_CONTENT_MARKUP,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -161,6 +164,63 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
+        case UPDATE_SPACE_CONTENT_MARKUP: {
+            let contents = state.space.contents.filter(
+                element => element.id !== payload.content_id,
+            );
+            let content = state.space.contents.find(element => element.id === payload.content_id);
+            let markups = content.markups.filter(element => element.id !== payload.id);
+            content = {
+                ...content,
+                markups: [...markups, payload],
+            };
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: [...contents, content],
+                },
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT_MARKUP: {
+            let contents = state.space.contents.filter(
+                element => element.id !== payload.content_id,
+            );
+            let content = state.space.contents.find(element => element.id === payload.content_id);
+            let markups = content.markups.filter(element => element.id !== payload.id);
+            content = {
+                ...content,
+                markups: markups,
+            };
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: [...contents, content],
+                },
+            };
+        }
+
+        case RESET_SPACE_CONTENT_MARKUP: {
+            let contents = state.space.contents.filter(
+                element => element.id !== payload,
+            );
+            let content = state.space.contents.find(element => element.id === payload);
+            content = {
+                ...content,
+                markups: [],
+            };
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: [...contents, content],
+                },
+            };
+        }
+
         case RESET_SPACE:
             return {
                 ...state,

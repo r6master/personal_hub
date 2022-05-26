@@ -2121,6 +2121,22 @@ export const removeSpaceContent = content_id => ({
     payload: content_id,
 });
 
+export const updateSpaceContentMarkup = markup => ({
+    type: types.UPDATE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const removeSpaceContentMarkup = markup => ({
+    type: types.REMOVE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const resetSpaceContentMarkup = (content_id) => ({
+    type: types.RESET_SPACE_CONTENT_MARKUP,
+    payload: content_id
+
+});
+
 export const resetSpace = () => ({
     type: types.RESET_SPACE,
 });

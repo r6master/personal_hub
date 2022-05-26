@@ -58,7 +58,7 @@ io.on("connection", (socket) => {
             await Promise.all(
                 contents.rows.map(async (element) => {
                     const markups = contents_markup.rows.filter(
-                        (item) => item.space_content_id === element.id
+                        (item) => item.content_id === element.id
                     );
                     if (element.url !== null) {
                         element.extension = getExtension(element.url);

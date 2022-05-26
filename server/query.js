@@ -2806,7 +2806,7 @@ const query = {
     },
     get_space_contents_markup: (space_id) =>
         pool.query(
-            `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data"
+            `select cm.id, cm.space_content_id as content_id, cm.mode, cm."attribute", cm."data"
             from content_markup as cm
             INNER JOIN space_contents sc
             ON sc.id = cm.space_content_id
