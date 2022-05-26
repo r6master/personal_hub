@@ -122,6 +122,12 @@ const ARCList = () => {
         }
     }, [page]);
 
+    useEffect(() => {
+        return () => {
+            dispatch(resetGuideData());
+        };
+    }, []);
+
     const handleTableDataFetch = async ({
         privacy_level = privacyLevel.privacy_level,
         keyword = null,
@@ -302,7 +308,7 @@ const ARCList = () => {
             </div>
             <div className={styles.DetailCardHeight}>
                 {/* <ARCDetailCard /> */}
-                <DetailCardContainer title={'Detail'} imgSrc={null} data={guide}>
+                <DetailCardContainer title={'Detail'} data={guide}>
                     {/* <ARCDetailCard /> */}
                     {guide && <ARCDetailContent data={guide.data} />}
                 </DetailCardContainer>

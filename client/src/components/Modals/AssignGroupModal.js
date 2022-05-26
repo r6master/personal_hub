@@ -13,9 +13,6 @@ const AssignGroupModal = props => {
         const { company_id } = current_user.data;
         dispatch(fetchGroupData(company_id));
     }, [current_user.data, dispatch]);
-    // useEffect(() => {
-    //     console.log(props.item, 'ddd');
-    // }, []);
 
     const handleModalCancel = () => {
         props.onCancel();
@@ -32,17 +29,14 @@ const AssignGroupModal = props => {
         info.checkedNodes
             .filter(element => element.props.children.length === 0)
             .forEach(element => {
-                console.log(element);
                 result.push(element.key);
             });
-        console.log(result);
+
         dispatch(props.onChangeGroup(result));
         setIsModifying(true);
     };
 
     const onSelect = (selectedKeys, info) => {
-        console.log({ selectedKeys });
-
         onCheck(selectedKeys);
     };
 

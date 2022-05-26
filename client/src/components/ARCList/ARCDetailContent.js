@@ -1,29 +1,30 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useState } from 'react';
 import './style/ARC.css';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
+import Notification from '../Common/ETC/Notification';
+import AssignGroupModal from '../Modals/AssignGroupModal';
+import { FormControl, Select, MenuItem, IconButton } from '@mui/material';
+import { CameraAlt, Delete, MoreVert } from '@mui/icons-material';
+import axios from 'axios';
+import { authorizeRequest, fetchToken } from '../../utils/token';
+import { getBase64Async } from '../../utils/getBase64Async';
 import {
     changeGuideGroup,
     fetchGuideData,
     fetchGuideGroup,
-    fetchGuideList,
     resetGuideData,
     resetGuideGroup,
-    resetGuideList,
     resetUpdateGuideList,
     updateGuideList,
 } from '../../actions';
-import { FormControl, Select, MenuItem } from '@mui/material';
-import { formControlStyle, menuPropsStyle, selectStyle } from './style/ARCStyle';
-import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
-import Notification from '../Common/ETC/Notification';
-import AssignGroupModal from '../Modals/AssignGroupModal';
-import { IconButton } from '@mui/material';
-import { CameraAlt, Delete } from '@mui/icons-material';
-import { getBase64Async } from '../../utils/getBase64Async';
+import {
+    formControlStyle,
+    guideGroupButtonStyle,
+    menuPropsStyle,
+    selectStyle,
+} from './style/ARCStyle';
 
 const ARCDetailContent = props => {
     const { data } = props;
@@ -33,11 +34,6 @@ const ARCDetailContent = props => {
         description: data.description,
         privacy_level: data.privacy_level,
     });
-    // const initialValues = {
-    //     title: data.title,
-    //     description: data.description,
-    //     privacy_level: data.privacy_level,
-    // };
 
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level);
@@ -59,20 +55,20 @@ const ARCDetailContent = props => {
         type: null,
     });
 
-    const CONTENT_TYPE = [
-        { type: privacy_level.public, name: 'PUBLIC' },
-        { type: privacy_level.company, name: 'COMPANY' },
-        { type: privacy_level.group, name: 'GROUP' },
-        { type: privacy_level.private, name: 'PRIVATE' },
-    ];
+    // const CONTENT_TYPE = [
+    //     { type: privacy_level.public, name: 'PUBLIC' },
+    //     { type: privacy_level.company, name: 'COMPANY' },
+    //     { type: privacy_level.group, name: 'GROUP' },
+    //     { type: privacy_level.private, name: 'PRIVATE' },
+    // ];
+
+    // useEffect(() => {
+    //     console.log(isGroupPath);
+    // }, [isGroupPath]);
 
     useEffect(() => {
-        console.log(thumbnail_url);
-    }, [thumbnail_url]);
-
-    useEffect(() => {
-        dispatch(resetGuideGroup());
         data.id && dispatch(fetchGuideGroup(data.id));
+        dispatch(resetGuideGroup());
         setIsGuideGroupChanged(false);
         setIsModifying(false);
         setGroupPath('');
@@ -91,11 +87,12 @@ const ARCDetailContent = props => {
         if (data.privacy_level === privacy_level.group) {
             setIsGroupPath(true);
         }
-    }, []);
+    }, [data.privacy_level]);
 
     const handleInputChange = event => {
-        setIsEditing(false);
         const { name, value } = event.target;
+
+        setIsEditing(true);
 
         if (value === privacy_level.group) {
             handleGuideGroupModalOpen();
@@ -109,7 +106,7 @@ const ARCDetailContent = props => {
 
     const handleEditClick = () => {
         setIsModifying(!isModifying);
-        setIsEditing(true);
+        setIsEditing(false);
     };
 
     const handleCancelClick = () => {
@@ -124,6 +121,10 @@ const ARCDetailContent = props => {
     const handleOnOk = () => {
         setIsDeleteModalVisible(!isDeleteModalVisible);
         resetGuideData();
+    };
+
+    const handleOnCancel = () => {
+        setIsDeleteModalVisible(false);
     };
 
     const handleNotificationClose = () => {
@@ -143,6 +144,7 @@ const ARCDetailContent = props => {
 
     const handleGuideGroupChange = () => {
         setIsGuideGroupChanged(true);
+        setIsEditing(true);
     };
 
     const handleGroupPath = async () => {
@@ -173,7 +175,7 @@ const ARCDetailContent = props => {
                             .sort()
                             .map(line => {
                                 return (
-                                    <span>
+                                    <span key={line}>
                                         {line}
                                         <br />
                                     </span>
@@ -184,10 +186,11 @@ const ARCDetailContent = props => {
             )
         );
     };
-
     ////////
 
     const handleSave = async e => {
+        const modelTypeId = '5c420b8c-6759-4dcd-ad0b-d82b16d08d77';
+
         e.preventDefault();
         const { title, description } = values;
         const { company_id } = current_user.data;
@@ -196,7 +199,7 @@ const ARCDetailContent = props => {
         const formData = {
             creator_id,
             company_id,
-            type: '5c420b8c-6759-4dcd-ad0b-d82b16d08d77',
+            type: modelTypeId,
             id,
             privacy_level: values.privacy_level,
             title,
@@ -214,7 +217,7 @@ const ARCDetailContent = props => {
                 );
             } else {
                 setIsModifying(false);
-                setIsEditing(false);
+                setIsEditing(true);
             }
         } else {
             const request = await axios.delete('/api/guide_group_info', {
@@ -235,9 +238,9 @@ const ARCDetailContent = props => {
         if (is_success) {
             dispatch(updateGuideList());
             setIsModifying(false);
-            setIsEditing(false);
-
+            setIsEditing(true);
             fetchGuideData(id);
+
             setNotification({
                 open: true,
                 message: '3DA successfully modified',
@@ -248,7 +251,7 @@ const ARCDetailContent = props => {
             dispatch(resetUpdateGuideList());
         } else {
             setIsModifying(false);
-            setIsEditing(false);
+            setIsEditing(true);
             setNotification({
                 open: true,
                 message: 'Changes to 3DA detail could not be saved',
@@ -260,13 +263,13 @@ const ARCDetailContent = props => {
     const handleChangeThumbnail = async event => {
         setThumbnail_url(URL.createObjectURL(event.target.files[0]));
         setThumbnail(await getBase64Async(event.target.files[0]));
-        setIsEditing(false);
+        setIsEditing(true);
     };
 
     const handleThumbnailDelete = event => {
         setThumbnail_url(null);
         setThumbnail(null);
-        setIsEditing(false);
+        setIsEditing(true);
     };
 
     const renderThumbnailBox = () => {
@@ -309,7 +312,6 @@ const ARCDetailContent = props => {
         return (
             <>
                 <form>
-                    {renderThumbnailBox()}
                     <div className="DetailInput">
                         <label className="H8" htmlFor="title">
                             Title:
@@ -340,22 +342,32 @@ const ARCDetailContent = props => {
                         <label className="H8" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
-                        {CONTENT_TYPE[1].type && (
-                            <FormControl size="small" disabled={!isModifying} sx={formControlStyle}>
-                                <Select
-                                    value={values.privacy_level}
-                                    onChange={handleInputChange}
-                                    sx={selectStyle}
-                                    MenuProps={menuPropsStyle}
-                                    name={'privacy_level'}
+
+                        <FormControl size="small" disabled={!isModifying} sx={formControlStyle}>
+                            <Select
+                                value={values.privacy_level}
+                                onChange={handleInputChange}
+                                sx={selectStyle}
+                                MenuProps={menuPropsStyle}
+                                name={'privacy_level'}
+                            >
+                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
+                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
+                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
+                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+                            </Select>
+                            {values.privacy_level === privacy_level.group && (
+                                <IconButton
+                                    onClick={handleGuideGroupModalOpen}
+                                    disabled={!isModifying}
+                                    sx={guideGroupButtonStyle}
+                                    component="div"
+                                    size="small"
                                 >
-                                    <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                    <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                    <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                    <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
-                                </Select>
-                            </FormControl>
-                        )}
+                                    <MoreVert />
+                                </IconButton>
+                            )}
+                        </FormControl>
                     </div>
                 </form>
                 <div className="DetailInfo">
@@ -408,7 +420,7 @@ const ARCDetailContent = props => {
                             title="Save"
                             width={'100%'}
                             height={'40px'}
-                            isDisabled={isEditing}
+                            isDisabled={!isEditing}
                             onClick={handleSave}
                         />
                     ) : (
@@ -447,12 +459,13 @@ const ARCDetailContent = props => {
 
     return (
         <div>
+            {renderThumbnailBox()}
             {renderGuideDetail(data)}
             {renderButtons()}
             <DeleteGuideModal
                 visible={isDeleteModalVisible}
                 onOk={handleOnOk}
-                // onCancel={}
+                onCancel={handleOnCancel}
             />
             <Notification
                 visible={notification.open}
