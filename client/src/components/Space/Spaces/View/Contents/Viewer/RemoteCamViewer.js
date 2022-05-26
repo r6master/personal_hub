@@ -36,7 +36,7 @@ const RemoveCamViewer = props => {
 
     React.useEffect(() => {
         if (toolBarOption === {}) return;
-        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL)
+        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL || toolBarOption.mode === types.PEN_TOOL)
             setIsClick(true);
         else setIsClick(false);
 
@@ -119,20 +119,33 @@ const RemoveCamViewer = props => {
     };
 
     const handleClick = e => {
-        convertArCamEvent(e);
+        if(content.module_name !== 'HoloLens' && toolBarOption.mode === types.PEN_TOOL && isClick){
+            convertArCamEvent(e);
+            setIsClick(false);
+        }
+        else if(content.module_name !== 'HoloLens' && toolBarOption.mode === types.PEN_TOOL && !isClick){
+            convertArCamEvent(e);
+            setIsClick(true);
+        }
+        else if(isClick){
+            convertArCamEvent(e);
+        }
     };
 
     const handleMouseUp = e => {
+        if(isClick) return
         setIsDragMove(false);
         convertArCamEvent(e);
     };
 
     const handleMouseDown = e => {
+        if(isClick) return
         setIsDragMove(true);
         convertArCamEvent(e);
     };
 
     const handleMouseMove = e => {
+        if(isClick) return
         convertArCamEvent(e);
     };
 
@@ -173,10 +186,10 @@ const RemoveCamViewer = props => {
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
-                onClick={e => isClick && handleClick(e)}
+                onClick={e => handleClick(e)}
                 onMouseMove={e => isDragMove && handleMouseMove(e)}
-                onMouseUp={e => !isClick && handleMouseUp(e)}
-                onMouseDown={e => !isClick && handleMouseDown(e)}
+                onMouseUp={e => handleMouseUp(e)}
+                onMouseDown={e => handleMouseDown(e)}
             ></div>
             <ToolBar toolType={types.AR_CAM_TOOL} onPlay={handlePlay} content={content} />
         </>

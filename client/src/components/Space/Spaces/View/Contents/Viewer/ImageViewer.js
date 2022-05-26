@@ -14,6 +14,9 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBarOption,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup,
+    resetSpaceContentMarkup,
 } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -23,7 +26,6 @@ import {
     colorTypeToColor,
 } from '../../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../../Common/ETC/PageLoading';
-import { convertHexToRGBA, convertRGBAToHex } from '../../../../../../utils/convertColor';
 
 const ImageViewer = props => {
     const { content, isControl } = props;
@@ -72,7 +74,7 @@ const ImageViewer = props => {
 
     React.useEffect(() => {
         if (!fabricObject) return;
-        window.addEventListener('resize', () => windowResizeCanvas(fabricObject, imageViewerRef));
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObject, offset));
         return () => {
             window.removeEventListener('resize', windowResizeCanvas);
         };
@@ -81,7 +83,6 @@ const ImageViewer = props => {
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
         if (fabricObject === null) return;
-        dispatch(ActionCreators.clearHistory());
         if (isControl) {
             fabricObject.isDrawingMode = true;
             fabricObject.defaultCursor = 'crosshair';
@@ -127,14 +128,17 @@ const ImageViewer = props => {
                 originImage.width,
                 originImage.height,
             );
+            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             cleanObject();
+            dispatch(resetSpaceContentMarkup(content.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
             removeObject(contentMarkup.content_markup.id);
+            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         fabricObject.on('object:added', handleAddedObject);
@@ -315,6 +319,11 @@ const ImageViewer = props => {
                 let x = (imageViewerRef.current.clientWidth - image.width * ratio) / 2;
                 let y = (imageViewerRef.current.clientHeight - image.height * ratio) / 2;
 
+                window.offset = {
+                    x: x,
+                    y: y,
+                };
+
                 canvas.zoomToPoint(
                     {
                         x: x,
@@ -362,8 +371,8 @@ const ImageViewer = props => {
         canvas.renderAll();
     };
 
-    const windowResizeCanvas = (canvas, windowRef) => {
-        try{
+    const windowResizeCanvas = (canvas, offset) => {
+        try {
             if (!canvas || imageViewerRef.current === null) return;
             canvas.off('object:added');
             let ratio = 1;
@@ -384,80 +393,28 @@ const ImageViewer = props => {
                     }
                 }
             }
-    
+
             if (ratio * 100 < 10) return;
-    
+
             setZoom(ratio * 100);
-    
-            let x = (imageViewerRef.current.clientWidth - window.originImageWidth * ratio) / 2;
-            let y = (imageViewerRef.current.clientHeight - window.originImageHeight * ratio) / 2;
-    
-            canvas.forEachObject(function (obj) {
-                if (obj.type === types.IMAGE_TOOL) {
-                    obj.set({
-                        left: 0,
-                        top: 0,
-                        width: window.originImageWidth,
-                        height: window.originImageHeight,
-                    });
-                    canvas.zoomToPoint(
-                        {
-                            x: 0,
-                            y: 0,
-                        },
-                        1,
-                    );
-                }
+
+            canvas.set({
+                width: imageViewerRef.current.clientWidth,
+                height: imageViewerRef.current.clientHeight,
             });
-    
+
             canvas.zoomToPoint(
                 {
-                    x: 0,
-                    y: 0,
+                    x: window.offset.x,
+                    y: window.offset.y,
                 },
                 ratio,
             );
-    
-            canvas.forEachObject(function (obj) {
-                if (obj.type === types.IMAGE_TOOL) {
-                    obj.set({
-                        left: obj.left + x,
-                        top: obj.top + y,
-                    });
-                }
-            });
-    
-            setOffset({
-                x: x,
-                y: y,
-            });
-    
-            if (content.markups.length !== 0) {
-                content.markups.map(element => {
-                    let markup_data = {
-                        content_id: content.id,
-                        id: element.id,
-                        mode: element.mode,
-                        attribute: element.attribute,
-                        data: element.data,
-                    };
-                    dispatch(addContentMarkUps(markup_data));
-                    addObject(
-                        canvas,
-                        markup_data,
-                        { x: x, y: y },
-                        ratio,
-                        window.originImageWidth,
-                        window.originImageHeight,
-                    );
-                });
-            }
-    
+
             canvas.renderAll();
             canvas.on('object:added', handleAddedLaserObject);
-        }
-        catch(ex){
-            console.log('[ERROR] ' + ex.message)
+        } catch (ex) {
+            console.log('[ERROR] ' + ex.message);
         }
     };
 
@@ -518,7 +475,7 @@ const ImageViewer = props => {
             data: {
                 x: target.left - offset.x,
                 y: target.top - offset.y,
-                text: target.text.split(''),
+                text: target.text.split('\n'),
                 pt: target.fontSize * target.scaleX,
             },
         };
@@ -741,7 +698,7 @@ const ImageViewer = props => {
                     data: {
                         x: target.left - offset.x,
                         y: target.top - offset.y,
-                        text: target.text.split(''),
+                        text: target.text.split('\n'),
                         pt: target.fontSize * target.scaleX,
                     },
                 };
@@ -840,7 +797,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join(''), {
+                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
@@ -985,6 +942,7 @@ const ImageViewer = props => {
             data: null,
         });
         dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
     };
     /** End undo, redo, clean */
 
