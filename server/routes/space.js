@@ -799,10 +799,6 @@ module.exports = (app) => {
     app.put("/api/space_request_content", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id
-            } = req.user;
-
-            const {
                 resource_id,
                 target_user_id
             } = req.body;

@@ -1653,6 +1653,7 @@ input[type=radio]+label>img {
 /*End Space WebRTC Style*/
 
 /*ToolBar Style*/
+
 .ToolBarContainer {
   position: absolute;
   display: flex;
@@ -1663,8 +1664,8 @@ input[type=radio]+label>img {
   border-radius: 0.5rem 0.5rem 0rem 0rem;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 10;
   bottom: 0;
+  z-index: 10;
 }
 
 .ToolBarOptionContainer {

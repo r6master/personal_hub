@@ -59,7 +59,10 @@ io.on("connection", (socket) => {
                 contents.rows.map(async (element) => {
                     const markups = contents_markup.rows.filter(
                         (item) => item.content_id === element.id
-                    );
+                    ).map(element=>{
+                        return JSON.stringify(element)
+                    });
+
                     if (element.url !== null) {
                         element.extension = getExtension(element.url);
                         element.url = await storage.convertResourceAddress(element.url);
@@ -288,12 +291,15 @@ exports.requestOpenContents = (resource_id, target_user_id) => {
 
 exports.activateContents = (address, user_id, id, markups) => {
     const user = onlineUser.find((element) => element.user_id === user_id);
+    const arrStrmarkups = markups.map(element=>{
+        return JSON.stringify(element)
+    });
     try {
         if (user.hasOwnProperty("has_control") && user.has_control) {
             io.sockets.in(address).emit("content_control", {
                 type: "activate_content",
                 id: id,
-                markups: markups,
+                markups: arrStrmarkups,
             });
             return;
         }
