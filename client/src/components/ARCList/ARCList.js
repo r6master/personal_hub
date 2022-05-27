@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import ARCDetailCard from './ARCDetailCard';
 import styles from './ARCList.module.css';
-import { Stack } from '@mui/material';
-import Table from '../Common/Table/Table';
+import { Stack, Button } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import Table from '../Common/Table/Table';
+import SearchBox from '../Common/ETC/SearchBox';
+import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
+import ViewMode from '../Common/Button/ViewMode';
+import CardView from '../Common/Card/CardView';
+import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import ARCDetailContent from './ARCDetailContent';
+import { CONTENT_TYPE } from './type';
 import {
     fetchGuideData,
     fetchGuideList,
@@ -12,22 +19,13 @@ import {
     resetGuideLike,
     unlikeArc,
 } from '../../actions';
-import { useHistory } from 'react-router';
-import SearchBox from '../Common/ETC/SearchBox';
-import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
-import ViewMode from '../Common/Button/ViewMode';
+import {
+    ThumbUpAlt as ThumbUpAltIcon,
+    ThumbUpOffAlt as ThumbUpOffAltIcon,
+    Download as DownloadIcon,
+    ChatBubble as ChatBubbleIcon,
+} from '@mui/icons-material';
 import './style/ARC.css';
-import CardView from '../Common/Card/CardView';
-import DownloadIcon from '@mui/icons-material/Download';
-import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
-import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
-import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
-import { Button } from '@mui/material';
-import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
-import ARCDetailContent from './ARCDetailContent';
-import { CONTENT_TYPE } from './type';
-// import Loader from '../Loader';
-// import ARCCard from './ARCCard';
 
 const ARCList = () => {
     const columnList = [
@@ -88,7 +86,6 @@ const ARCList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
-    const [selectedCard, setSelectedCard] = useState('');
     const [privacyLevel, setPrivacyLevel] = useState({
         privacy_level: 'null',
     });
@@ -98,9 +95,6 @@ const ARCList = () => {
     useEffect(() => {
         handleTableDataFetch();
     }, [dispatch]);
-    // useEffect(() => {
-    //     console.log(CONTENT_TYPE(privacy_level));
-    // }, [CONTENT_TYPE(privacy_level)]);
 
     useEffect(() => {
         if (guides.is_deleted) {
@@ -109,11 +103,15 @@ const ARCList = () => {
     }, [guides.is_deleted]);
 
     useEffect(() => {
-        handleTableDataFetch();
+        if (guides.is_updated) {
+            handleTableDataFetch();
+        }
     }, [guides.is_updated]);
 
     useEffect(() => {
-        handleTableDataFetch();
+        if (guide) {
+            handleTableDataFetch();
+        }
     }, [guide.data.is_liked]);
 
     useEffect(() => {
@@ -307,9 +305,7 @@ const ARCList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                {/* <ARCDetailCard /> */}
                 <DetailCardContainer title={'Detail'} data={guide}>
-                    {/* <ARCDetailCard /> */}
                     {guide && <ARCDetailContent data={guide.data} />}
                 </DetailCardContainer>
             </div>

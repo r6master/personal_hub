@@ -38,13 +38,13 @@ const ARCDetailContent = props => {
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level);
     const current_user = useSelector(state => state.current_user);
+    const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const guide_group = useSelector(state => state.guide_group);
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
     const [isGuideGroupModalVisible, setIsGuideGroupModalVisible] = useState(false);
     const [isGroupPath, setIsGroupPath] = useState(false);
-    const [isGuideGroupChanged, setIsGuideGroupChanged] = useState(false);
     const [groupPath, setGroupPath] = useState('');
     const [thumbnail, setThumbnail] = useState(null);
     const [thumbnail_url, setThumbnail_url] = useState(null);
@@ -55,21 +55,9 @@ const ARCDetailContent = props => {
         type: null,
     });
 
-    // const CONTENT_TYPE = [
-    //     { type: privacy_level.public, name: 'PUBLIC' },
-    //     { type: privacy_level.company, name: 'COMPANY' },
-    //     { type: privacy_level.group, name: 'GROUP' },
-    //     { type: privacy_level.private, name: 'PRIVATE' },
-    // ];
-
-    // useEffect(() => {
-    //     console.log(isGroupPath);
-    // }, [isGroupPath]);
-
     useEffect(() => {
         data.id && dispatch(fetchGuideGroup(data.id));
         dispatch(resetGuideGroup());
-        setIsGuideGroupChanged(false);
         setIsModifying(false);
         setGroupPath('');
     }, [data.id]);
@@ -84,14 +72,11 @@ const ARCDetailContent = props => {
     }, [data]);
 
     useEffect(() => {
-        if (data.privacy_level === privacy_level.group) {
-            setIsGroupPath(true);
-        }
+        if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
     }, [data.privacy_level]);
 
     const handleInputChange = event => {
         const { name, value } = event.target;
-
         setIsEditing(true);
 
         if (value === privacy_level.group) {
@@ -143,20 +128,21 @@ const ARCDetailContent = props => {
     };
 
     const handleGuideGroupChange = () => {
-        setIsGuideGroupChanged(true);
         setIsEditing(true);
     };
 
-    const handleGroupPath = async () => {
+    const handleGroupPath = () => {
         let path = '';
-        for (let i = 0; i < guide_group.data.length; i++) {
+
+        guide_group.data.forEach(async group => {
             const request = await axios.get(
-                `/api/group_hierarchy?group_id=${guide_group.data[i]}`,
+                `/api/group_hierarchy?group_id=${group}`,
                 authorizeRequest(),
             );
-            path = request.data.path + '\n' + path;
+
+            path = `${request.data.path} \n ${path}`;
             setGroupPath(path);
-        }
+        });
     };
 
     const renderGuideGroupList = () => {
@@ -186,12 +172,40 @@ const ARCDetailContent = props => {
             )
         );
     };
+
+    const editGroupInfo = async () => {
+        const { id } = data;
+
+        if (values.privacy_level !== privacy_level.group) {
+            const request = await axios.delete('/api/guide_group_info', {
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { id },
+            });
+            const { is_success } = request.data;
+
+            if (!is_success) return;
+
+            setGroupPath('');
+            resetGuideGroup();
+        }
+
+        if (guide_group.data.length > 0) {
+            await axios.post(
+                '/api/guide_group_info',
+                { guide_id: id, groups: guide_group.data },
+                authorizeRequest(),
+            );
+        } else {
+            setIsModifying(false);
+            setIsEditing(true);
+        }
+    };
     ////////
 
-    const handleSave = async e => {
+    const handleSave = async () => {
         const modelTypeId = '5c420b8c-6759-4dcd-ad0b-d82b16d08d77';
 
-        e.preventDefault();
+        // e.preventDefault();
         const { title, description } = values;
         const { company_id } = current_user.data;
         const { id, creator_id, thumbnail_url } = data;
@@ -208,29 +222,7 @@ const ARCDetailContent = props => {
             thumbnail,
         };
 
-        if (values.privacy_level === privacy_level.group) {
-            if (guide_group.data.length > 0) {
-                await axios.post(
-                    '/api/guide_group_info',
-                    { guide_id: id, groups: guide_group.data },
-                    authorizeRequest(),
-                );
-            } else {
-                setIsModifying(false);
-                setIsEditing(true);
-            }
-        } else {
-            const request = await axios.delete('/api/guide_group_info', {
-                headers: { Authorization: `Bearer ${fetchToken()}` },
-                data: { id },
-            });
-
-            const { is_success } = request.data;
-            if (is_success) {
-                setGroupPath('');
-                resetGuideGroup();
-            }
-        }
+        editGroupInfo();
 
         const request = await axios.put('/api/arc', formData, authorizeRequest());
         const { is_success } = request.data;
@@ -260,7 +252,7 @@ const ARCDetailContent = props => {
         }
     };
 
-    const handleChangeThumbnail = async event => {
+    const handleThumbnailChange = async event => {
         setThumbnail_url(URL.createObjectURL(event.target.files[0]));
         setThumbnail(await getBase64Async(event.target.files[0]));
         setIsEditing(true);
@@ -276,7 +268,7 @@ const ARCDetailContent = props => {
         return (
             <>
                 {data.thumbnail_url !== undefined && (
-                    <div className="ImgContainer">
+                    <div className="ThumbnailContainer">
                         <div className="ThumbnailBox">
                             <img
                                 alt="item-thumbnail"
@@ -291,7 +283,7 @@ const ARCDetailContent = props => {
                                         accept="image/*"
                                         id="icon-button-file"
                                         style={{ display: 'none' }}
-                                        onChange={handleChangeThumbnail}
+                                        onChange={handleThumbnailChange}
                                     />
                                     <IconButton aria-label="upload picture" component="span">
                                         <CameraAlt sx={{ color: 'blue' }} />
@@ -430,6 +422,12 @@ const ARCDetailContent = props => {
                             title="Edit"
                             width={'100%'}
                             height={'40px'}
+                            isDisabled={
+                                buttons.find(({ feature_id }) => feature_id === 1001) ||
+                                current_user.data.id === data.creator_id
+                                    ? false
+                                    : true
+                            }
                             onClick={handleEditClick}
                         />
                     )}
@@ -449,6 +447,12 @@ const ARCDetailContent = props => {
                             title="Delete"
                             width={'100%'}
                             height={'40px'}
+                            isDisabled={
+                                buttons.find(({ feature_id }) => feature_id === 1002) ||
+                                current_user.data.id === data.creator_id
+                                    ? false
+                                    : true
+                            }
                             onClick={onClickDelete}
                         />
                     )}
@@ -458,7 +462,7 @@ const ARCDetailContent = props => {
     };
 
     return (
-        <div>
+        <>
             {renderThumbnailBox()}
             {renderGuideDetail(data)}
             {renderButtons()}
@@ -486,7 +490,7 @@ const ARCDetailContent = props => {
                     modalType="guide"
                 />
             )}
-        </div>
+        </>
     );
 };
 

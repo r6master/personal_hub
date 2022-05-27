@@ -2,7 +2,7 @@ import React from 'react';
 import '../Style/Common.css';
 
 const DetailCardContainer = props => {
-    const { title, children, imgSrc, data } = props;
+    const { title, children, data } = props;
 
     return (
         <article className="DetailContainer">
@@ -13,17 +13,7 @@ const DetailCardContainer = props => {
                 {!data.data.id ? (
                     <span className="Body14">Select a row for detail</span>
                 ) : (
-                    <>
-                        {/* <div className="ThumbnailBox">
-                            {imgSrc !== undefined && (
-                                <img
-                                    src={imgSrc !== null ? imgSrc : '/icon/image.png'}
-                                    alt="DetailThumbnail"
-                                />
-                            )}
-                        </div> */}
-                        {children}
-                    </>
+                    <>{children}</>
                 )}
             </div>
         </article>
