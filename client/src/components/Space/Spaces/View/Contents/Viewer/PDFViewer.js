@@ -103,6 +103,7 @@ const PDFViewer = props => {
             fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
         } else {
             eventOff(fabricObjects[page.currentPage]);
+            fabricObjects[page.currentPage].discardActiveObject();
         }
     }, [fabricObjects, isControl]);
 
@@ -181,89 +182,82 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0 || !isControl) return;
         try {
-            eventOff(fabricObjects[page.currentPage]);
+            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
+                eventOff(fabricObjects[i]);
 
-            if (toolBarOption.mode !== types.TEXT_TOOL) {
-                initTextSubToolOption();
-                fabricObjects[page.currentPage].discardActiveObject();
-            }
+                if (toolBarOption.mode !== types.TEXT_TOOL) {
+                    initTextSubToolOption();
+                    fabricObjects[i].discardActiveObject();
+                }
 
-            if (toolBarOption.mode === types.WAND_TOOL) {
-                fabricObjects[page.currentPage].isDrawingMode = true;
-                fabricObjects[page.currentPage].defaultCursor = 'crosshair';
-                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(
-                    fabricObjects[page.currentPage],
-                );
-                let brush = fabricObjects[page.currentPage].freeDrawingBrush;
-                brush.color = 'red';
-                brush.width = 5;
-                fabricObjects[page.currentPage].isDrawingMode = true;
-                fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
-            } else {
-                fabricObjects[page.currentPage].on('object:added', handleAddedObject);
-                fabricObjects[page.currentPage].on('object:removed', hadleRemoveObject);
-            }
+                if (toolBarOption.mode === types.WAND_TOOL) {
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].defaultCursor = 'crosshair';
+                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
+                    let brush = fabricObjects[i].freeDrawingBrush;
+                    brush.color = 'red';
+                    brush.width = 5;
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].on('object:added', handleAddedLaserObject);
+                } else {
+                    fabricObjects[i].on('object:added', handleAddedObject);
+                    fabricObjects[i].on('object:removed', hadleRemoveObject);
+                }
 
-            if (toolBarOption.mode === types.HAND_TOOL) {
-                fabricObjects[page.currentPage].discardActiveObject();
-                fabricObjects[page.currentPage].defaultCursor = 'move';
-                fabricObjects[page.currentPage].selection = false;
+                if (toolBarOption.mode === types.HAND_TOOL) {
+                    fabricObjects[i].discardActiveObject();
+                    fabricObjects[i].defaultCursor = 'move';
+                    fabricObjects[i].selection = false;
 
-                fabricObjects[page.currentPage].on('mouse:up', handlePanEnd);
-                fabricObjects[page.currentPage].on('mouse:down', handlePanStart);
-                fabricObjects[page.currentPage].on('mouse:move', handlePan);
-            }
+                    fabricObjects[i].on('mouse:up', handlePanEnd);
+                    fabricObjects[i].on('mouse:down', handlePanStart);
+                    fabricObjects[i].on('mouse:move', handlePan);
+                }
 
-            if (toolBarOption.mode === types.PEN_TOOL) {
-                fabricObjects[page.currentPage].isDrawingMode = true;
-                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(
-                    fabricObjects[page.currentPage],
-                );
-                var brush = fabricObjects[page.currentPage].freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorCode;
-                brush.width = toolBarOption.option.weight * 4 + 5;
-            }
+                if (toolBarOption.mode === types.PEN_TOOL) {
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
+                    var brush = fabricObjects[i].freeDrawingBrush;
+                    brush.color = toolBarOption.option.color.colorCode;
+                    brush.width = toolBarOption.option.weight * 4 + 5;
+                }
 
-            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
-                fabricObjects[page.currentPage].isDrawingMode = true;
-                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(
-                    fabricObjects[page.currentPage],
-                );
-                var brush = fabricObjects[page.currentPage].freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorACode;
-                brush.width = toolBarOption.option.weight * 4 + 15;
-            }
+                if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
+                    var brush = fabricObjects[i].freeDrawingBrush;
+                    brush.color = toolBarOption.option.color.colorACode;
+                    brush.width = toolBarOption.option.weight * 4 + 15;
+                }
 
-            if (toolBarOption.mode === types.TEXT_TOOL) {
-                fabricObjects[page.currentPage].off('object:added');
-                fabricObjects[page.currentPage].off('object:removed');
-                fabricObjects[page.currentPage].getObjects().forEach(function (o) {
-                    if (o.type === types.TEXT_TOOL) {
-                        o.set({
-                            defaultCursor: 'move',
-                            selectable: true,
-                        });
-                        fabricObjects[page.currentPage].renderAll(fabricObjects[page.currentPage]);
-                    }
-                });
-                fabricObjects[page.currentPage].on('mouse:up', handleAddText);
-                fabricObjects[page.currentPage].on('object:moving', handleTextTransform);
-            }
-
-            if (toolBarOption.mode === types.ERASER_TOOL) {
-                fabricObjects[page.currentPage].freeDrawingBrush = new fabric.EraserBrush(
-                    fabricObjects[page.currentPage],
-                );
-                fabricObjects[page.currentPage].freeDrawingBrush.width = 5;
-                fabricObjects[page.currentPage].isDrawingMode = true;
-                fabricObjects[page.currentPage].freeDrawingBrush.globalCompositeOperation =
-                    'destination-out';
-                fabricObjects[page.currentPage].on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => {
-                        fabricObjects[page.currentPage].remove(obj);
-                        dispatch(removeContentMarkUps(obj.id));
+                if (toolBarOption.mode === types.TEXT_TOOL) {
+                    fabricObjects[i].off('object:added');
+                    fabricObjects[i].off('object:removed');
+                    fabricObjects[i].getObjects().forEach(function (o) {
+                        if (o.type === types.TEXT_TOOL) {
+                            o.set({
+                                defaultCursor: 'move',
+                                selectable: true,
+                            });
+                            fabricObjects[i].renderAll(fabricObjects[i]);
+                        }
                     });
-                });
+                    fabricObjects[i].on('mouse:up', handleAddText);
+                    fabricObjects[i].on('object:moving', handleTextTransform);
+                }
+
+                if (toolBarOption.mode === types.ERASER_TOOL) {
+                    fabricObjects[i].freeDrawingBrush = new fabric.EraserBrush(fabricObjects[i]);
+                    fabricObjects[i].freeDrawingBrush.width = 5;
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
+                    fabricObjects[i].on('erasing:end', ({ targets, drawables }) => {
+                        targets.forEach(obj => {
+                            fabricObjects[i].remove(obj);
+                            dispatch(removeContentMarkUps(obj.id));
+                        });
+                    });
+                }
             }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
@@ -440,7 +434,9 @@ const PDFViewer = props => {
                         console.log(`render page : ${i}`);
                         initFabric(pdfjsLib, i, canvas, pdf.numPages);
 
-                        setIsLoading(false);
+                        if (i === pdf.numPages) {
+                            setIsLoading(false);
+                        }
                     });
                 });
             }
@@ -507,14 +503,17 @@ const PDFViewer = props => {
                     dispatch(resetContentMarkUps());
                 }
                 canvas.off('object:added');
-                let markups = content.markups.filter(element => element.attribute.page === index);
+                let markups = content.markups.filter(
+                    element => JSON.parse(element).attribute.page === index,
+                );
                 markups.map(element => {
+                    let markup = JSON.parse(element);
                     let markup_data = {
                         content_id: content.id,
-                        id: element.id,
-                        mode: element.mode,
-                        attribute: element.attribute,
-                        data: element.data,
+                        id: markup.id,
+                        mode: markup.mode,
+                        attribute: markup.attribute,
+                        data: markup.data,
                     };
                     addObject(
                         canvas,
@@ -701,12 +700,10 @@ const PDFViewer = props => {
     }
 
     function deleteObject(eventData, transform) {
-        const canvas = transform.target.canvas;
+        fabricObjects[page.currentPage].off('object:modified');
         const target = transform.target;
-        let page = Number(canvas.getElement().id.replace(/[^0-9]/g, ''));
-        canvas.on('object:removed', hadleRemoveObject);
         target.off('mouseup');
-        removeObject(target.id, page);
+        hadleRemoveObject({target: target});
     }
 
     const initTextSubToolOption = () => {
@@ -1006,6 +1003,7 @@ const PDFViewer = props => {
         fabricObjects[page].getObjects().forEach(function (o) {
             if (o.id === id) {
                 fabricObjects[page].remove(o);
+                fabricObjects[page].renderAll();
             }
         });
     };
@@ -1134,6 +1132,7 @@ const PDFViewer = props => {
                 <SubTextToolBar
                     optionToolX={textSubToolOption.optionToolX}
                     optionToolY={textSubToolOption.optionToolY}
+                    objectHeight={textSubToolOption.object.height}
                 />
             )}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
@@ -1148,6 +1147,7 @@ const PDFViewer = props => {
                     onUndo={handleUndo}
                     onRedo={handleRedo}
                     onReset={handleReset}
+                    orginWidth={pdfViewerRef.current.clientWidth}
                 />
             )}
             {isLoading && <PageLoading />}

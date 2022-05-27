@@ -8,20 +8,24 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 
 const SubTextTool = props => {
-    const { optionToolX, optionToolY } = props;
+    const { optionToolX, optionToolY, objectHeight } = props;
     const dispatch = useDispatch();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const toolBarRef = React.useRef();
+    const [toolPositionY, setToolPositionY] = React.useState(0);
+    
+    React.useEffect(() => {
+        setToolPositionY(optionToolY);
+    }, []);
 
     React.useEffect(() => {
-        // if (toolBarOption.option.align !== openTool.align) {
-        //     handleAlignClick(toolBarOption.option.align);
-        // }
-
-        // if (toolBarOption.option.color !== openTool.color) {
-        //     handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
-        // }
-    }, [toolBarOption]);
+        if(optionToolY - objectHeight < 0){
+            setToolPositionY(objectHeight * 3);
+        }
+        else{
+            setToolPositionY(optionToolY);
+        }
+    }, [optionToolY]);
 
     const handleAlignClick = prop => {
         dispatch(
@@ -145,7 +149,7 @@ const SubTextTool = props => {
                 ref={toolBarRef}
                 style={{
                     left: optionToolX,
-                    top: optionToolY,
+                    top: toolPositionY,
                     transform: 'translateX(-5%) translateY(-150%)'
                 }}
             >

@@ -12,7 +12,7 @@ const RemoveCamViewer = props => {
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isDragMove, setIsDragMove] = React.useState(false);
-    const [isClick, setIsClick] = React.useState(false);
+    const [tempPoints, setTempPoints] = React.useState(null);
     const [pauseScreenSize, setPauseScreenSize] = React.useState({
         width: null,
         height: null,
@@ -25,6 +25,7 @@ const RemoveCamViewer = props => {
                 width: null,
                 height: null,
             });
+            delete window.isDrawPen
         };
     }, []);
 
@@ -36,15 +37,11 @@ const RemoveCamViewer = props => {
 
     React.useEffect(() => {
         if (toolBarOption === {}) return;
-        if (toolBarOption.mode === types.STAMP_TOOL || toolBarOption.mode === types.TEXT_TOOL || toolBarOption.mode === types.PEN_TOOL)
-            setIsClick(true);
-        else setIsClick(false);
 
         if (toolBarOption.mode === types.TEXT_TOOL) {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
-                    id: null,
                     mode: toolBarOption.mode,
                     attribute: {
                         align: toolBarOption.option.align,
@@ -68,7 +65,7 @@ const RemoveCamViewer = props => {
                     data: null,
                 }),
             );
-        }  else   {
+        } else {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -118,34 +115,39 @@ const RemoveCamViewer = props => {
         }
     };
 
-    const handleClick = e => {
-        if(content.module_name !== 'HoloLens' && toolBarOption.mode === types.PEN_TOOL && isClick){
-            convertArCamEvent(e);
-            setIsClick(false);
-        }
-        else if(content.module_name !== 'HoloLens' && toolBarOption.mode === types.PEN_TOOL && !isClick){
-            convertArCamEvent(e);
-            setIsClick(true);
-        }
-        else if(isClick){
-            convertArCamEvent(e);
+    const drawPenMode = () => {
+        if (window.isDrawPen) {
+            window.isDrawPen = false
+        } else {
+            window.isDrawPen = true
         }
     };
 
     const handleMouseUp = e => {
-        if(isClick) return
         setIsDragMove(false);
-        convertArCamEvent(e);
+        if (tempPoints !== null) {
+            if (content.module_name !== 'HoloLens') {
+                drawPenMode();
+            }
+            convertArCamEvent({ ...e, type: 'click' });
+        } else {
+            convertArCamEvent(e);
+        }
     };
 
     const handleMouseDown = e => {
-        if(isClick) return
         setIsDragMove(true);
-        convertArCamEvent(e);
+        setTempPoints(e);
     };
 
     const handleMouseMove = e => {
-        if(isClick) return
+        if (content.module_name !== 'HoloLens') {
+            if(!window.isDrawPen) return;
+        }
+        if (tempPoints !== null) {
+            convertArCamEvent(tempPoints);
+            setTempPoints(null);
+        }
         convertArCamEvent(e);
     };
 
@@ -186,7 +188,6 @@ const RemoveCamViewer = props => {
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
-                onClick={e => handleClick(e)}
                 onMouseMove={e => isDragMove && handleMouseMove(e)}
                 onMouseUp={e => handleMouseUp(e)}
                 onMouseDown={e => handleMouseDown(e)}

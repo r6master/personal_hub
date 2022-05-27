@@ -50,6 +50,7 @@ const ToolBar = props => {
         onReset,
         onPlay,
         zoom,
+        orginWidth,
     } = props;
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
@@ -69,7 +70,6 @@ const ToolBar = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const [optionToolX, setOptionToolX] = React.useState(0);
     const toolBarRef = React.useRef();
 
     React.useEffect(() => {
@@ -101,7 +101,7 @@ const ToolBar = props => {
     }, []);
 
     React.useEffect(() => {
-        if(Object.keys(toolBarOption).length === 0) return
+        if (Object.keys(toolBarOption).length === 0) return;
         if (
             (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
             openTool.tool === types.TEXT_TOOL
@@ -160,7 +160,6 @@ const ToolBar = props => {
             prop !== types.ERASER_TOOL &&
             openTool.tool === prop
         ) {
-            setOptionToolX(e.clientX);
             let isOption = openTool.isOptionTool;
             if (openTool.isOptionTool) {
                 isOption = false;
@@ -296,7 +295,7 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color:JSON.parse(event.target.value)
+            color: JSON.parse(event.target.value),
         };
 
         dispatch(
@@ -765,15 +764,16 @@ const ToolBar = props => {
     };
 
     const renderOptionTools = () => {
+        let xPosition = 0;
+        if (openTool.tool === types.PEN_TOOL) xPosition = 50;
+        if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
+        if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
         return (
             <>
                 <div
                     className="ToolBarOptionContainer"
                     style={{
-                        left:
-                            toolBarRef.current.clientLeft > -500 + optionToolX
-                                ? toolBarRef.current.clientLeft
-                                : -500 + optionToolX,
+                        left: xPosition,
                     }}
                 >
                     {renderColorTools()}
@@ -833,8 +833,7 @@ const ToolBar = props => {
                         <HighlightButton
                             onClick={onOpenDrawToolClick}
                             BGColor={
-                                openTool.color &&
-                                openTool.tool === types.HIGHLIGHT_TOOL
+                                openTool.color && openTool.tool === types.HIGHLIGHT_TOOL
                                     ? openTool.color.colorCode
                                     : ColorTypes.TOOL_BAR_COLOR
                             }
@@ -855,8 +854,7 @@ const ToolBar = props => {
                     <TextButton
                         onClick={onOpenDrawToolClick}
                         BGColor={
-                            openTool.color &&
-                            toolBarOption.mode === types.TEXT_TOOL
+                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
                                 ? openTool.color.colorCode
                                 : ColorTypes.TOOL_BAR_COLOR
                         }
