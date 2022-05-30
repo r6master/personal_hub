@@ -29,3 +29,15 @@ export const guideGroupButtonStyle = {
     width: '40px',
     borderRadius: '50%',
 };
+
+export const InputDisplayNone = {
+    display: 'none',
+};
+
+export const StackImage = {
+    alignItems: 'center',
+};
+
+export const DeleteButton = {
+    color: 'red',
+};

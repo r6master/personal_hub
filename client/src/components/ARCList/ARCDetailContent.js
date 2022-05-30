@@ -79,9 +79,7 @@ const ARCDetailContent = props => {
         const { name, value } = event.target;
         setIsEditing(true);
 
-        if (value === privacy_level.group) {
-            handleGuideGroupModalOpen();
-        }
+        if (value === privacy_level.group) handleGuideGroupModalOpen();
 
         setValues({
             ...values,
