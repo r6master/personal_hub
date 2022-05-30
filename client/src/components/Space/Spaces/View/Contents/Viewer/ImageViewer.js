@@ -68,6 +68,7 @@ const ImageViewer = props => {
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
+            if (fabricObject !== null) fabricObject.discardActiveObject();
         };
     }, []);
 
@@ -537,9 +538,9 @@ const ImageViewer = props => {
         const target = transform.target;
         target.off('mouseup');
         fabricObject.off('mouse:up');
-        hadleRemoveObject({target: target});
+        hadleRemoveObject({ target: target });
     }
- 
+
     const initTextSubToolOption = () => {
         setTextSubToolOption({
             ...textSubToolOption,

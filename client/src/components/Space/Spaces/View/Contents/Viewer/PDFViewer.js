@@ -59,7 +59,6 @@ const PDFViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!pdfViewerRef) return;
-
         renderPDF();
         dispatch(
             setSpaceToolBarOption({
@@ -75,6 +74,9 @@ const PDFViewer = props => {
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
+            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
+                fabricObjects[i].discardActiveObject();
+            }
         };
     }, []);
 
@@ -703,7 +705,7 @@ const PDFViewer = props => {
         fabricObjects[page.currentPage].off('object:modified');
         const target = transform.target;
         target.off('mouseup');
-        hadleRemoveObject({target: target});
+        hadleRemoveObject({ target: target });
     }
 
     const initTextSubToolOption = () => {
@@ -1147,7 +1149,7 @@ const PDFViewer = props => {
                     onUndo={handleUndo}
                     onRedo={handleRedo}
                     onReset={handleReset}
-                    orginWidth={pdfViewerRef.current.clientWidth}
+                    orginWidth={pdfViewerRef.current && pdfViewerRef.current.clientWidth}
                 />
             )}
             {isLoading && <PageLoading />}
