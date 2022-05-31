@@ -5,10 +5,9 @@ import { IconButton, Tooltip } from '@material-ui/core';
 import AddIcon from '@material-ui/icons/Add';
 import MaterialTable, { MTableBody, MTableToolbar, MTableBodyRow } from '@material-table/core';
 // import MaterialTable, { MTableBody, MTableToolbar, MTableBodyRow } from 'material-table';
-import { Button, Empty, Tabs, notification, Avatar } from 'antd';
+import { Button, Empty, Tabs, notification } from 'antd';
 import axios from 'axios';
 import Loader from '../Loader';
-import numberFormatter from '../../utils/numberFormatter';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import ResourceCard from './ResourceCard';
@@ -23,6 +22,8 @@ import {
 import styles from './Style/Resource.module.css';
 import { Stack } from '@mui/material';
 import { TableStack } from './Style/ResourceStyle';
+import Table from '../Common/Table/Table';
+import SearchBox from '../Common/ETC/SearchBox';
 
 const tableStyles = {
     header: { backgroundColor: '#1890ff', color: '#ffffff' },
@@ -38,82 +39,55 @@ const TABPANE = [
 ];
 const COLUMNS = [
     {
-        title: 'TITLE',
-        field: 'title',
-        cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            minWidth: 400,
-            maxWidth: 400,
-        },
+        id: 'title',
+        label: 'TITLE',
+        minWidth: 300,
+        maxWidth: 300,
+        width: '15%',
+        align: 'left',
     },
     {
-        title: 'DESCRIPTION',
-        field: 'description',
-        cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            minWidth: 150,
-            maxWidth: 150,
-        },
-        searchable: false,
+        id: 'description',
+        label: 'DESCRIPTION',
+        minWidth: 150,
+        maxWidth: 150,
+        width: '15%',
+        align: 'center',
     },
     {
-        title: 'CREATOR',
-        render: ({ first_name, last_name, profile_url }) =>
-            profile_url ? (
-                <Tooltip title={`${first_name} ${last_name}`}>
-                    <Avatar className={styles.Avatar} src={`/${profile_url}`} size={24} />
-                </Tooltip>
-            ) : (
-                <Tooltip title={`${first_name} ${last_name}`}>
-                    <Avatar className={styles.Avatar} size={24}>
-                        {first_name[0].toUpperCase()}
-                        {last_name[0].toUpperCase()}
-                    </Avatar>
-                </Tooltip>
-            ),
-        headerStyle: { textAlign: 'center' },
-        cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-        searchable: false,
+        id: 'creator',
+        label: 'CREATOR',
+        maxWidth: 120,
+        minWidth: 120,
+        align: 'center',
     },
     {
-        title: 'SIZE',
-        field: 'size',
-        render: ({ size }) => {
-            const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
-            const sizeInKb = (parseInt(size) / 1024).toFixed(2);
-            if (size) {
-                return <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>;
-            } else {
-                return <span>N/A</span>;
-            }
-        },
-        cellStyle: { whiteSpace: 'nowrap' },
-        searchable: false,
+        id: 'size',
+        label: 'SIZE',
+        maxWidth: 120,
+        minWidth: 120,
+        align: 'center',
     },
     {
-        title: 'DOWNLOADS',
-        render: ({ download_count }) => <span>{numberFormatter(download_count, 1)}</span>,
-        headerStyle: { textAlign: 'center' },
-        cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-        searchable: false,
+        id: 'download_count',
+        label: 'DOWNLOADS',
+        maxWidth: 150,
+        minWidth: 150,
+        align: 'center',
     },
     {
-        title: 'LIKES',
-        render: ({ like_count }) => <span>{numberFormatter(like_count, 1)}</span>,
-        headerStyle: { textAlign: 'center' },
-        cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-        searchable: false,
+        id: 'like_count',
+        label: 'LIKES',
+        maxWidth: 100,
+        minWidth: 100,
+        align: 'center',
     },
     {
-        title: 'COMMENTS',
-        render: ({ comment_count }) => <span>{numberFormatter(comment_count, 1)}</span>,
-        headerStyle: { textAlign: 'center' },
-        cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-        searchable: false,
+        id: 'comment_count',
+        label: 'COMMENTS',
+        maxWidth: 100,
+        minWidth: 100,
+        align: 'center',
     },
 ];
 
@@ -127,11 +101,14 @@ class ResourceTable extends Component {
             attach: [],
             isAddResourceModalVisible: false,
             isSubmitting: false,
-            pageSize: 10,
-            selectedRow: null,
+            selectedRow: '',
             selectedResourceType: 'model',
             thumbnailFile: null,
             viewMode: 'unordered-list',
+
+            data: null,
+            page: 0,
+            rowsPerPage: 10,
         };
         this.handleAttachChange = this.handleAttachChange.bind(this);
         this.handleAttachReset = this.handleAttachReset.bind(this);
@@ -150,30 +127,40 @@ class ResourceTable extends Component {
         this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
         this.handlePageChange = this.handlePageChange.bind(this);
         this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
+        this.onKeyPress = this.onKeyPress.bind(this);
+        this.handleCancel = this.handleCancel.bind(this);
+
         this.tableRef = React.createRef();
     }
 
-    componentDidUpdate(prevProps) {
+    componentDidUpdate(prevProps, prevState) {
+        if (prevState.selectedResourceType !== this.state.selectedResourceType) {
+            this.handleTableDataFetch({ limit: this.state.rowsPerPage });
+        }
+        if (prevState.page !== this.state.page) {
+            this.handleTableDataFetch();
+        }
         // 리소스 새로 추가시 리소스 리스트 재요청
-        if (!prevProps.resources.is_added && this.props.resources.is_added) {
-            this.tableRef.current.onQueryChange();
-        }
-
+        // if (!prevProps.resources.is_added && this.props.resources.is_added) {
+        //     this.tableRef.current.onQueryChange();
+        // }
         // 리소스 삭제시 리소스 리스트 재요청
-        if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) {
-            this.tableRef.current.onQueryChange();
-            this.handleRowSelect(null);
-        }
-
+        // if (!prevProps.resources.is_deleted && this.props.resources.is_deleted) {
+        //     this.tableRef.current.onQueryChange();
+        //     this.handleRowSelect(null);
+        // }
         // 리소스 업데이트시 리소스 리스트 재요청
-        if (!prevProps.resources.is_updated && this.props.resources.is_updated) {
-            this.tableRef.current.onQueryChange();
-        }
-
+        // if (!prevProps.resources.is_updated && this.props.resources.is_updated) {
+        //     this.tableRef.current.onQueryChange();
+        // }
         // 리소스 좋아요 또는 좋아요 취소시 리소스 리스트 재요청
-        if (prevProps.resource.data.is_liked !== this.props.resource.data.is_liked) {
-            this.tableRef.current.onQueryChange();
-        }
+        // if (prevProps.resource.data.is_liked !== this.props.resource.data.is_liked) {
+        //     this.tableRef.current.onQueryChange();
+        // }
+    }
+
+    componentDidMount() {
+        this.handleTableDataFetch();
     }
 
     componentWillUnmount() {
@@ -207,11 +194,12 @@ class ResourceTable extends Component {
     }
 
     handleTabChange(type) {
-        this.setState({ selectedResourceType: type });
+        this.setState({ selectedResourceType: type, page: 0 });
         this.handleRowSelect(null);
         this.props.resetResourceData();
-        this.tableRef.current.state.query.page = 0;
-        this.tableRef.current.onQueryChange();
+
+        // this.tableRef.current.state.query.page = 0;
+        // this.tableRef.current.onQueryChange();
     }
 
     handleAttachChange(attach) {
@@ -288,7 +276,7 @@ class ResourceTable extends Component {
                                 },
                                 authorizeRequest(),
                             );
-                            this.tableRef.current.onQueryChange();
+                            // this.tableRef.current.onQueryChange();
                             this.props.resetResourceData();
                             this.handleRowSelect(null);
                             this.handleResourceModalClose();
@@ -307,7 +295,7 @@ class ResourceTable extends Component {
                     request = await axios.post('/api/resource', formData, authorizeRequest());
                     const { is_success } = request.data;
                     if (is_success) {
-                        this.tableRef.current.onQueryChange();
+                        // this.tableRef.current.onQueryChange();
                         this.props.resetResourceData();
                         this.handleRowSelect(null);
                         this.handleResourceModalClose();
@@ -333,24 +321,25 @@ class ResourceTable extends Component {
         };
     }
 
-    async handleRowClick(_e, data) {
-        if (this.state.selectedRow === data.tableData.id) {
+    async handleRowClick(_e, dataId) {
+        if (this.state.selectedRow === dataId) {
             return;
         }
-        await this.props.fetchResourceData(data.id, data.privacy_level);
-        this.handleRowSelect(data.tableData.id);
+        await this.props.fetchResourceData(dataId);
+        // await this.props.fetchResourceData(data.id, data.privacy_level);
+        this.handleRowSelect(dataId);
     }
 
     handleDoubleClick(id, type) {
         this.props.history.push(`/resource/view/id=${id}&type=${type}`);
     }
 
-    handlePageChange() {
-        this.handleRowSelect(null);
+    handlePageChange(e, newPage) {
+        this.setState({ page: newPage });
     }
 
-    handleRowsPerPageChange(value) {
-        this.setState({ pageSize: value });
+    handleRowsPerPageChange(event) {
+        this.setState({ rowsPerPage: parseInt(event.target.value, 10), page: 0 });
     }
 
     handleImageError(e) {
@@ -359,51 +348,61 @@ class ResourceTable extends Component {
         e.target.className = styles.IconImage;
     }
 
-    async handleTableDataFetch(query) {
-        console.log('tableref data', this.tableRef.current.state.data);
-        if (this.tableRef.current.state.data.length - 1 === 0) {
-            if (query.page !== 0) {
-                query.page = query.page - 1;
-            }
-        }
+    async handleTableDataFetch({
+        keyword = null,
+        limit = this.state.data ? this.state.data.totalCount : this.state.rowsPerPage,
+    } = {}) {
+        // if (this.tableRef.current.state.data.length - 1 === 0) {
+        //     if (query.page !== 0) {
+        //         query.page = query.page - 1;
+        //     }
+        // }
 
         const request = await this.props.fetchResourceList({
             type: this.state.selectedResourceType,
-            keyword: query.search,
-            page: query.page,
-            limit: query.pageSize,
+            keyword,
+            page: 0,
+            limit,
         });
         console.log('data ', request);
-        return {
-            data: request.resources,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
-            totalCount: parseInt(request.total_count),
-        };
+        this.setState({
+            data: {
+                data: request.resources,
+                page: parseInt(request.page),
+                limit: parseInt(request.limit),
+                totalCount: parseInt(request.total_count),
+            },
+        });
+        // return {
+        //     data: request.resources,
+        //     page: parseInt(request.page),
+        //     limit: parseInt(request.limit),
+        //     totalCount: parseInt(request.total_count),
+        // };
     }
 
-    getTableOptions() {
-        return {
-            actionsColumnIndex: -1,
-            debounceInterval: 500,
-            draggable: false,
-            emptyRowsWhenPaging: false,
-            headerStyle:
-                this.state.viewMode === 'unordered-list'
-                    ? tableStyles.header
-                    : tableStyles.hiddenHeader,
-            maxBodyHeight: this.props.height ? this.props.height : '60vh',
-            minBodyHeight: this.props.height ? this.props.height : '60vh',
-            pageSize: this.state.pageSize,
-            pageSizeOptions: [5, 10, 25],
-            paginationType: 'normal',
-            rowStyle: this.handleRowStyle,
-            selectedRow: null,
-            search: true,
-            searchFieldAlignment: 'left',
-            showTitle: false,
-        };
-    }
+    // getTableOptions() {
+    //     return {
+    //         actionsColumnIndex: -1,
+    //         debounceInterval: 500,
+    //         draggable: false,
+    //         emptyRowsWhenPaging: false,
+    //         headerStyle:
+    //             this.state.viewMode === 'unordered-list'
+    //                 ? tableStyles.header
+    //                 : tableStyles.hiddenHeader,
+    //         maxBodyHeight: this.props.height ? this.props.height : '60vh',
+    //         minBodyHeight: this.props.height ? this.props.height : '60vh',
+    //         pageSize: this.state.pageSize,
+    //         pageSizeOptions: [5, 10, 25],
+    //         paginationType: 'normal',
+    //         rowStyle: this.handleRowStyle,
+    //         selectedRow: null,
+    //         search: true,
+    //         searchFieldAlignment: 'left',
+    //         showTitle: false,
+    //     };
+    // }
 
     getTableLocalization() {
         return {
@@ -491,6 +490,15 @@ class ResourceTable extends Component {
 
     resourceFormRef = formRef => (this.formRef = formRef);
 
+    onKeyPress(keyword) {
+        this.setState({ page: 0 });
+        this.handleTableDataFetch({ keyword, limit: this.state.rowsPerPage });
+    }
+
+    handleCancel() {
+        this.handleTableDataFetch({ limit: this.state.rowsPerPage });
+    }
+
     renderActions() {
         return [
             rowData => {
@@ -524,19 +532,56 @@ class ResourceTable extends Component {
                     ))}
                 </Tabs>
                 <div className={styles.Container}>
-                    <MaterialTable
-                        actions={this.renderActions()}
-                        columns={COLUMNS}
-                        components={this.getTableComponents()}
-                        data={this.handleTableDataFetch}
-                        localization={this.getTableLocalization()}
-                        options={this.getTableOptions()}
-                        onChangePage={this.handlePageChange}
-                        onChangeRowsPerPage={this.handleRowsPerPageChange}
-                        onRowClick={this.handleRowClick}
-                        style={tableStyles.table}
-                        tableRef={this.tableRef}
-                    />
+                    <div className={styles.TableToolbar}>
+                        <SearchBox onKeyPress={this.onKeyPress} onCancel={this.handleCancel} />
+                        <div className={styles.SubButton}>
+                            <Tooltip
+                                title={
+                                    this.state.viewMode === 'unordered-list'
+                                        ? 'Card View'
+                                        : 'List View'
+                                }
+                            >
+                                <Button
+                                    shape="circle"
+                                    size="large"
+                                    icon={
+                                        this.state.viewMode === 'unordered-list'
+                                            ? 'table'
+                                            : 'unordered-list'
+                                    }
+                                    onClick={this.handleViewModeClick}
+                                />
+                            </Tooltip>
+                            <Tooltip title="Add Resource">
+                                <IconButton
+                                    disabled={
+                                        this.props.buttons.find(
+                                            ({ feature_id }) => feature_id === 2001,
+                                        )
+                                            ? false
+                                            : true
+                                    }
+                                    onClick={this.handleResourceModalOpen}
+                                >
+                                    <AddIcon className={styles.AddIcon} />
+                                </IconButton>
+                            </Tooltip>
+                        </div>
+                    </div>
+                    {this.state.data && (
+                        <Table
+                            tableData={this.state.data}
+                            columnList={COLUMNS}
+                            actions={true}
+                            onPageChange={this.handlePageChange}
+                            onRowsPerPageChange={this.handleRowsPerPageChange}
+                            onRowClick={this.handleRowClick}
+                            selectedRow={this.state.selectedRow}
+                            page={this.state.page}
+                            rowsPerPage={this.state.rowsPerPage}
+                        />
+                    )}
                 </div>
                 {this.state.isAddResourceModalVisible && (
                     <AddResourceModal

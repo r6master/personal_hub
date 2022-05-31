@@ -50,6 +50,7 @@ const BaseFrame = props => {
     const handleClickOption = prop => event => {
         setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
+        console.log('dd', event.target);
         setIsOption(false);
     };
 
