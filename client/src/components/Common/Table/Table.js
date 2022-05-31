@@ -64,7 +64,6 @@ function Table(props) {
     React.useEffect(() => {
         setOrder(types.ASC);
         setOrderBy(columnList[0].id);
-        console.log(tableData.data || tableData.resources, 'table');
     }, []);
 
     const handleRequestSort = (event, property) => {
@@ -251,5 +250,5 @@ function Table(props) {
     );
 }
 
-// export default React.memo(Table);
-export default Table;
+export default React.memo(Table);
+// export default Table;

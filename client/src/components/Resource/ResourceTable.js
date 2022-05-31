@@ -129,8 +129,6 @@ class ResourceTable extends Component {
         this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
         this.onKeyPress = this.onKeyPress.bind(this);
         this.handleCancel = this.handleCancel.bind(this);
-
-        this.tableRef = React.createRef();
     }
 
     componentDidUpdate(prevProps, prevState) {
@@ -418,77 +416,77 @@ class ResourceTable extends Component {
         };
     }
 
-    getTableComponents() {
-        return {
-            OverlayLoading: props => <Loader {...props} delay={500} height="100%" />,
-            Row: props => (
-                <MTableBodyRow
-                    {...props}
-                    onDoubleClick={() =>
-                        this.handleDoubleClick(
-                            props.data.id,
-                            props.data.type,
-                            props.data.privacy_level,
-                        )
-                    }
-                />
-            ),
-            Body: props => {
-                if (this.state.viewMode === 'unordered-list') {
-                    return <MTableBody {...props} />;
-                }
-                if (this.props.resources.data.length === 0) {
-                    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
-                }
-                return this.props.resources.data.map(data => (
-                    <ResourceCard
-                        key={data.id}
-                        data={data}
-                        selectedRow={this.state.selectedRow}
-                        onRowClick={this.handleRowClick}
-                        onDoubleClick={this.handleDoubleClick}
-                    />
-                ));
-            },
-            Toolbar: props => (
-                <div className={styles.Toolbar}>
-                    <MTableToolbar {...props} />
-                    <div className={styles.SubButton}>
-                        <Tooltip
-                            title={
-                                this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
-                            }
-                        >
-                            <Button
-                                shape="circle"
-                                size="large"
-                                icon={
-                                    this.state.viewMode === 'unordered-list'
-                                        ? 'table'
-                                        : 'unordered-list'
-                                }
-                                onClick={this.handleViewModeClick}
-                            />
-                        </Tooltip>
-                        <Tooltip title="Add Resource">
-                            <IconButton
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 2001)
-                                        ? false
-                                        : true
-                                }
-                                onClick={this.handleResourceModalOpen}
-                            >
-                                <AddIcon className={styles.AddIcon} />
-                            </IconButton>
-                        </Tooltip>
-                    </div>
-                </div>
-            ),
-        };
-    }
+    // getTableComponents() {
+    //     return {
+    //         OverlayLoading: props => <Loader {...props} delay={500} height="100%" />,
+    //         Row: props => (
+    //             <MTableBodyRow
+    //                 {...props}
+    //                 onDoubleClick={() =>
+    //                     this.handleDoubleClick(
+    //                         props.data.id,
+    //                         props.data.type,
+    //                         props.data.privacy_level,
+    //                     )
+    //                 }
+    //             />
+    //         ),
+    //         Body: props => {
+    //             if (this.state.viewMode === 'unordered-list') {
+    //                 return <MTableBody {...props} />;
+    //             }
+    //             if (this.props.resources.data.length === 0) {
+    //                 return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+    //             }
+    //             return this.props.resources.data.map(data => (
+    //                 <ResourceCard
+    //                     key={data.id}
+    //                     data={data}
+    //                     selectedRow={this.state.selectedRow}
+    //                     onRowClick={this.handleRowClick}
+    //                     onDoubleClick={this.handleDoubleClick}
+    //                 />
+    //             ));
+    //         },
+    //         Toolbar: props => (
+    //             <div className={styles.Toolbar}>
+    //                 <MTableToolbar {...props} />
+    //                 <div className={styles.SubButton}>
+    //                     <Tooltip
+    //                         title={
+    //                             this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
+    //                         }
+    //                     >
+    //                         <Button
+    //                             shape="circle"
+    //                             size="large"
+    //                             icon={
+    //                                 this.state.viewMode === 'unordered-list'
+    //                                     ? 'table'
+    //                                     : 'unordered-list'
+    //                             }
+    //                             onClick={this.handleViewModeClick}
+    //                         />
+    //                     </Tooltip>
+    //                     <Tooltip title="Add Resource">
+    //                         <IconButton
+    //                             disabled={
+    //                                 this.props.buttons.find(({ feature_id }) => feature_id === 2001)
+    //                                     ? false
+    //                                     : true
+    //                             }
+    //                             onClick={this.handleResourceModalOpen}
+    //                         >
+    //                             <AddIcon className={styles.AddIcon} />
+    //                         </IconButton>
+    //                     </Tooltip>
+    //                 </div>
+    //             </div>
+    //         ),
+    //     };
+    // }
 
-    resourceFormRef = formRef => (this.formRef = formRef);
+    // resourceFormRef = formRef => (this.formRef = formRef);
 
     onKeyPress(keyword) {
         this.setState({ page: 0 });
@@ -499,18 +497,18 @@ class ResourceTable extends Component {
         this.handleTableDataFetch({ limit: this.state.rowsPerPage });
     }
 
-    renderActions() {
-        return [
-            rowData => {
-                if (rowData.tableData.id === this.state.selectedRow) {
-                    return {
-                        icon: () => <MenuIcon />,
-                        iconProps: { color: 'action' },
-                    };
-                }
-            },
-        ];
-    }
+    // renderActions() {
+    //     return [
+    //         rowData => {
+    //             if (rowData.tableData.id === this.state.selectedRow) {
+    //                 return {
+    //                     icon: () => <MenuIcon />,
+    //                     iconProps: { color: 'action' },
+    //                 };
+    //             }
+    //         },
+    //     ];
+    // }
 
     render() {
         return (
