@@ -310,7 +310,7 @@ exports.activateContents = (address, user_id, id, markups) => {
     io.in(user.socket_id).emit("content_control", {
         type: "activate_content",
         id: id,
-        markups: markups,
+        markups: arrStrmarkups,
     });
 };
 
