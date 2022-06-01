@@ -43,25 +43,10 @@ const InfoModal = props => {
 
     const handleClick = () => {
         onLoad();
-        setTimeout(async function () {
-            const request = await axios.put(
-                '/api/space_join',
-                { address: space.address, password },
-                authorizeRequest(),
-            );
-            const { is_success, space_id, message } = request.data;
-
-            if (is_success) {
-                history.push({
-                    pathname: `/space/view`,
-                    search:`?space_id=${space.id}`
-                });
-            } else {
-                onLoad();
-                onNotificationOpen('wrong password', 'error');
-                console.log('비밀번호가 일치하지 않습니다');
-            }
-        }, 1000);
+        history.push({
+            pathname: `/space/view`,
+            search:`?space_id=${space.id}`
+        });
     };
 
     const handleOpenQR = () => {

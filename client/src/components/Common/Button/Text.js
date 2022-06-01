@@ -7,8 +7,8 @@ import { ThemeProvider } from '@mui/material/styles';
 
 const Text = props => {
     const { onClick, type, BGColor, isActivate, iconColor } = props;
-    const handleClick = prop => () => {
-        onClick(prop);
+    const handleClick = prop => (e) => {
+        onClick(e, prop);
     };
 
     return (
