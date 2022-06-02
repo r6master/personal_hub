@@ -275,9 +275,6 @@ module.exports = app => {
                         return next(err);
                     }
 
-                    const domain = email.split('@')[1];
-                    const company_data = await query.get_company_id_by_domain(domain);
-
                     if (company_data.rowCount === 0) {
                         new_user = await query.create_user(
                             email,
@@ -285,16 +282,8 @@ module.exports = app => {
                             first_name,
                             last_name
                         );
-                    } else {
-                        new_user = await query.create_user(
-                            email,
-                            hash,
-                            first_name,
-                            last_name,
-                            company_data.rows[0].company_id
-                        );
-                    }
-
+                    } 
+       
                     logger.info(`New account created: ${email}`);
                     return res.status(201).send({
                         is_success: true,

@@ -70,49 +70,44 @@ module.exports = app => {
   });
 
   app.post("/api/request_verification", async (req, res) => {
-    let role_id;
     const { email } = req.body;
-    const domain = email.split("@")[1];
-    const company_data = await query.get_company_id_by_domain(domain);
     const user_data = await query.get_user_by_value("email", email);
 
-    if (company_data.rowCount === 0) {
-      role_id = null;
-    } else {
-      const default_role = await query.get_company_default_role(
-        company_data.rows[0].company_id
-      );
-      role_id = default_role.rows[0].id;
-    }
-
-    jwt.sign(
-      {
-        email,
-        role_id,
-        user_id: user_data.rows[0].id,
-      },
-      serviceAccount.private_key,
-      { expiresIn: '1h' },
-      async (err, token) => {
-        if (err)
-          return res.status(200).send({ is_success: false, message: err });
-        try {
-          await notification.sendEmailVerification(email, token);
-          
-          logger.info(`Verification email sent: ${email}`);
-          return res
-            .status(200)
-            .send({
-              is_success: true,
-              message: "Verification email successfully sent",
-            });
-        } catch (err) {
-          logger.error(`Error while sending verification email: ${err}`);
-          return res
-            .status(200)
-            .send({ is_success: false, message: err.message });
+    if (user_data.rowCount != 0) {
+      jwt.sign(
+        {
+          email,
+          user_id: user_data.rows[0].id,
+        },
+        serviceAccount.private_key,
+        { expiresIn: '1h' },
+        async (err, token) => {
+          if (err)
+            return res.status(200).send({ is_success: false, message: err });
+          try {
+            await notification.sendEmailVerification(email, token);
+            
+            logger.info(`Verification email sent: ${email}`);
+            return res
+              .status(200)
+              .send({
+                is_success: true,
+                message: "Verification email successfully sent",
+              });
+          } catch (err) {
+            logger.error(`Error while sending verification email: ${err}`);
+            return res
+              .status(200)
+              .send({ is_success: false, message: err.message });
+          }
         }
-      }
-    );
+      );
+    } else {
+      const message = `Can't find matched user`;
+      logger.error(message);
+      return res
+        .status(200)
+        .send({ is_success: false, message: message });
+    }
   });
 };

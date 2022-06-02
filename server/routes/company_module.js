@@ -68,7 +68,6 @@ module.exports = app => {
                     const features = await query.get_features_by_module_id(module.id);
                     for (const feature of features.rows) {
                         await query.create_role_permission(
-                            company_id,
                             feature.id,
                             company_admin.id
                         );

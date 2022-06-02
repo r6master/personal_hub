@@ -63,7 +63,6 @@ module.exports = app => {
                 await query.delete_role_permission(role_id);
                 for (const permission of permissions) {
                     await query.create_role_permission(
-                        company_id,
                         permission.id,
                         role_id
                     );

@@ -40,7 +40,7 @@ module.exports = app => {
     }
 
     try {
-      await query.remove_user_from_company(req.body.id);
+      await query.delete_user_account(req.body.id);
       logger.info(`User removed: ${req.body.id}`);
       return res
         .status(200)

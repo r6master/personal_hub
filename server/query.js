@@ -13,27 +13,15 @@ const pool = new Pool({
 const query = {
     get_user_by_value: (key, value) =>
         pool.query(
-            `SELECT id, first_name, last_name, email, password, title, telephone, profile_url, is_support_remote, is_email_auth, is_system_admin, is_banned FROM users WHERE ${key} = $1`,
+            `SELECT id, first_name, last_name, email, password, title, telephone, profile_url, is_support_remote, is_email_auth, 
+                 company_id, is_company_admin, is_system_admin, is_banned 
+            FROM users WHERE ${key} = $1`,
             [value]
         ),
-    get_user_company: (user_id) =>
+    create_user: (email, password, first_name, last_name) =>
         pool.query(
-            `
-            SELECT company_id, is_company_admin 
-            FROM user_company
-            WHERE user_id = $1;
-            `,
-            [user_id]
-        ),
-    get_company_id_by_domain: (domain) =>
-        pool.query(
-            "SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1",
-            [domain]
-        ),
-    create_user: (email, password, first_name, last_name, company_id) =>
-        pool.query(
-            "INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-            [email, password, first_name, last_name, company_id]
+            "INSERT INTO users (email, password, first_name, last_name) VALUES ($1, $2, $3, $4) RETURNING *",
+            [email, password, first_name, last_name]
         ),
     delete_user_account: (id) =>
         pool.query("DELETE FROM users WHERE id = $1", [id]),
@@ -51,8 +39,6 @@ const query = {
         ),
     update_user_password: (password, id) =>
         pool.query("UPDATE users SET password = $1 WHERE id = $2", [password, id]),
-    remove_user_from_company: (id) =>
-        pool.query("delete from users WHERE id = $1", [id]),
     create_user_group: (user_id, group_id) =>
         pool.query(
             "INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *",
@@ -1404,9 +1390,9 @@ const query = {
   `,
             [company_id]
         ),
-    create_role_permission: (company_id, feature_id, role_id) =>
+    create_role_permission: (feature_id, role_id) =>
         pool.query(
-            "INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)",
+            "INSERT INTO permission (feature_id, role_id) VALUES ($1, $2, $3)",
             [company_id, feature_id, role_id]
         ),
     delete_role_permission: (role_id) =>
