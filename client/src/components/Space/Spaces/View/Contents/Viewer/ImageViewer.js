@@ -157,14 +157,21 @@ const ImageViewer = props => {
                 fabricObject.discardActiveObject();
             }
             if (toolBarOption.mode === types.WAND_TOOL) {
-                fabricObject.isDrawingMode = true;
-                fabricObject.defaultCursor = 'crosshair';
-                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                let brush = fabricObject.freeDrawingBrush;
-                brush.color = 'red';
-                brush.width = 5;
-                fabricObject.isDrawingMode = true;
+                // fabricObject.isDrawingMode = true;
+                // fabricObject.defaultCursor = 'crosshair';
+                // fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
+                // let brush = fabricObject.freeDrawingBrush;
+                // brush.color = 'red';
+                // brush.width = 5;
+                // fabricObject.isDrawingMode = true;
                 fabricObject.on('object:added', handleAddedLaserObject);
+
+                //laser fade out 기능 개발중
+                fabricObject.defaultCursor = 'crosshair';
+                fabricObject.selection = false;
+                fabricObject.on('mouse:up', handleLaserEnd);
+                fabricObject.on('mouse:down', handleLaserStart);
+                fabricObject.on('mouse:move', handleLaser);
             } else {
                 fabricObject.on('object:added', handleAddedObject);
                 fabricObject.on('object:removed', hadleRemoveObject);
@@ -629,6 +636,51 @@ const ImageViewer = props => {
         isDrag = false;
     };
 
+    /**laser fade out 기능 개발중*/
+    let laser = [];
+    const handleLaserStart = event => {
+        isDrag = true;
+        laser.push(event.absolutePointer.x);
+        laser.push(event.absolutePointer.y);
+    };
+
+    const handleLaser = event => {
+        if (!isDrag) return;
+        console.log(event.absolutePointer.x);
+        console.log(event.absolutePointer.y);
+        laser.push(event.absolutePointer.x);
+        laser.push(event.absolutePointer.y);
+        let path = null;
+
+        for (let i = 0; i < laser.length; i += 10) {
+            path = new fabric.Path(coordinateToPath(laser.slice(i, i + 10), { x: 0, y: 0 }), {
+                id: uuid_v4,
+                type: types.WAND_TOOL,
+                strokeWidth: 5,
+                stroke: 'red',
+                strokeLineCap: 'round',
+                strokeLineJoin: 'round',
+                fill: null,
+            });
+            fabricObject.add(path);
+            path.animate('opacity', '0', {
+                duration: 1000,
+                onChange: fabricObject.renderAll.bind(fabricObject),
+                onComplete: function () {
+                    fabricObject.remove(path);
+                },
+            });
+            fabricObject.renderAll();
+            laser = laser.slice(i + 10);
+        }
+    };
+
+    const handleLaserEnd = () => {
+        isDrag = false;
+        laser = [];
+    };
+    /** end laser fade out 기능 개발중 */
+
     const handleTextTransform = event => {
         setTextSubToolOption({
             ...textSubToolOption,
@@ -674,6 +726,7 @@ const ImageViewer = props => {
             borderColor: '#ffffff',
             textAlign: toolBarOption.option.align,
             editingBorderColor: '#ffffff',
+            fontFamily: 'Noto Sans',
             lockScalingFlip: true,
         });
 
@@ -804,6 +857,7 @@ const ImageViewer = props => {
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,
                     selectable: isControl,
+                    fontFamily: 'Noto Sans',
                 });
                 renderObjectConrol(object);
             }
@@ -875,7 +929,10 @@ const ImageViewer = props => {
     const objectCompareProcess = (sourceArray, targetArray, mode) => {
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
-        if (sourceArray.length === 0 && sourceArray.length < targetArray.length) {
+        if (
+            (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
+            sourceArray.length < targetArray.length
+        ) {
             targetArray.forEach(element => {
                 addMarkup(element);
                 addObject(
@@ -893,10 +950,7 @@ const ImageViewer = props => {
                 removeMarkup({ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id);
             });
-        } else if (
-            sourceArray.length < targetArray.length ||
-            sourceArray.length === targetArray.length
-        ) {
+        } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
                 updateMarkup(element);
                 addObject(
