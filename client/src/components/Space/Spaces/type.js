@@ -20,6 +20,9 @@ export const CLEAN_TOOL = 'clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
+export const PLAY_TOOL = 'play';
+export const RESUME_TOOL = 'resume';
+export const PAUSE_TOOL = 'pause';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;

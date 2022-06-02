@@ -1693,6 +1693,43 @@ input[type=radio]+label>img {
   margin-right: 0.5rem;
 }
 
+.ToolBarContainer .VideoSliderArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 10px;
+  width: 318px;
+  height: 30px;
+  background: rgba(196, 196, 196, 0.3);
+  border-radius: 4px;
+  margin-right: 0.5rem;
+}
+
+.ToolBarContainer .VideoSliderArea .current {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+}
+
+.ToolBarContainer .VideoSliderArea .duration {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+  opacity: 0.5;
+}
+
 .ToolBarContainer .VerticalLine,
 .SubTextToolBarContainer .VerticalLine {
   border-left: 1px solid #C4C4C4;
@@ -1899,6 +1936,7 @@ button.PenSizeFrame:nth-last-child {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
 }
+
 /*End ToolBar Style*/
 
 /*Contents Search Style*/

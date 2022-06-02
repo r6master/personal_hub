@@ -25,7 +25,7 @@ const RemoveCamViewer = props => {
                 width: null,
                 height: null,
             });
-            delete window.isDrawPen
+            delete window.isDrawPen;
         };
     }, []);
 
@@ -117,9 +117,9 @@ const RemoveCamViewer = props => {
 
     const drawPenMode = () => {
         if (window.isDrawPen) {
-            window.isDrawPen = false
+            window.isDrawPen = false;
         } else {
-            window.isDrawPen = true
+            window.isDrawPen = true;
         }
     };
 
@@ -142,7 +142,7 @@ const RemoveCamViewer = props => {
 
     const handleMouseMove = e => {
         if (content.module_name !== 'HoloLens') {
-            if(!window.isDrawPen) return;
+            if (!window.isDrawPen) return;
         }
         if (tempPoints !== null) {
             convertArCamEvent(tempPoints);
@@ -157,7 +157,7 @@ const RemoveCamViewer = props => {
                 JSON.stringify({
                     content_id: content.id,
                     id: null,
-                    mode: 'resume',
+                    mode: types.RESUME_TOOL,
                     data: null,
                 }),
             );
@@ -171,7 +171,7 @@ const RemoveCamViewer = props => {
                 JSON.stringify({
                     content_id: content.id,
                     id: null,
-                    mode: 'pause',
+                    mode: types.PAUSE_TOOL,
                     data: null,
                 }),
             );

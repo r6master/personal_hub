@@ -7,9 +7,9 @@ const VideoSiderBar = props => {
     const { value } = props;
 
     return (
-        <Box width={300}>
-            <Slider style={VideoSiderBarStyle()} value={value} aria-label="Default" valueLabelDisplay="auto" />
-        </Box>
+        <>
+            <VideoSiderBarStyle valueLabelDisplay="auto" aria-label="pretto slider" value={value} />
+        </>
     );
 };
 

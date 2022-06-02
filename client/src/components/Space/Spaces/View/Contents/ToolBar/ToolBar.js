@@ -62,7 +62,7 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
-        isPlay: true,
+        isPlay: false,
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -78,6 +78,7 @@ const ToolBar = props => {
             ...openTool,
             isOptionTool: false,
             tool: types.WAND_TOOL,
+            isPlay: content.module_name === 'HoloLens' ? true : false,
         });
 
         dispatch(
@@ -943,7 +944,14 @@ const ToolBar = props => {
             <>
                 {(content.module_name === 'HoloLens' || toolType === types.VIDEO_TOOL) && (
                     <div className="ToolBarButton">
-                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
+                        <PlayButton
+                            onClick={handleClickPlay}
+                            isPlay={openTool.isPlay}
+                            backgroundColor={
+                                content.module_name === 'HoloLens' ? '#FFFFFF' : '#12273D'
+                            }
+                            iconColor={content.module_name === 'HoloLens' ? '#12273D' : '#FFFFFF'}
+                        />
                     </div>
                 )}
                 {toolType !== types.VIDEO_TOOL && (
@@ -962,7 +970,25 @@ const ToolBar = props => {
                     </div>
                 )}
 
-                <RoundProgressBar value={(timeLine.currentTime / timeLine.totalTime) * 100} />
+                {toolType === types.VIDEO_TOOL && (
+                    <>
+                        <div className="VideoSliderArea">
+                            <div className="current">
+                                {new Date(timeLine.currentTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}
+                            </div>
+                            <RoundProgressBar
+                                value={(timeLine.currentTime / timeLine.totalTime) * 100}
+                            />
+                            <div className="duration">
+                                {new Date(timeLine.totalTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}
+                            </div>
+                        </div>
+                    </>
+                )}
 
                 <div className="VerticalLine"></div>
                 {renderDrawTools()}

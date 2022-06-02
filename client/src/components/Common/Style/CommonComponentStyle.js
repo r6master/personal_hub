@@ -2,6 +2,7 @@ import * as ColorTypes from './ColorType';
 import { createTheme, experimental_sx as sx } from '@mui/material/styles';
 import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 import { styled } from '@mui/material/styles';
+import Slider, { SliderThumb } from '@mui/material/Slider';
 
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
@@ -261,14 +262,14 @@ export const BaseButtonBorderNoneButtonStyle = color => ({
     textTransform: 'none',
 });
 
-export const PlayButtonStyle = () => ({
+export const PlayButtonStyle = (backgroundColor) => ({
     width: '3rem',
     height: '3rem',
-    background: '#FFFFFF',
+    background: backgroundColor === null ? '#FFFFFF' : backgroundColor,
     borderRadius: '8px 0px 0px 0px',
 });
 
-export const VideoSiderBarStyle = () => ({
+export const VideoSiderBarStyle = styled(Slider)({
     color: '#FFFFFF',
     width: 213,
     height: 3,
@@ -276,10 +277,9 @@ export const VideoSiderBarStyle = () => ({
         border: 'none',
     },
     '& .MuiSlider-thumb': {
-        height: '8px',
-        width: '8px',
-        backgroundColor: '#000',
-        //border: '2px solid currentColor',
+        height: 8,
+        width: 8,
+        backgroundColor: '#fff',
         '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
             boxShadow: 'inherit',
         },
