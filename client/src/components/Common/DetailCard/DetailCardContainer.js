@@ -10,7 +10,7 @@ const DetailCardContainer = props => {
                 <span>{title}</span>
             </header>
             <div className="DetailBody">
-                {!data.data.id ? (
+                {!data?.data.id ? (
                     <span className="Body14">Select a row for detail</span>
                 ) : (
                     <>{children}</>

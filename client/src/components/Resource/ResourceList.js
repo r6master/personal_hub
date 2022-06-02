@@ -1,27 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Style/Resource.css';
 import { Stack } from '@mui/material';
-import ResourceTable from './ResourceTable';
+// import ResourceTable from './ResourceTable';
 import ResourceDetailCard from './ResourceDetailCard';
 import styles from './Style/Resource.module.css';
-import { Tabs } from '@mui/material';
-import { Tab } from '@mui/material';
-import { useState } from 'react';
+import { Tabs, Tab, IconButton, Button } from '@mui/material';
 import Table from '../Common/Table/Table';
-import { fetchResourceData, fetchResourceList } from '../../actions';
-import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import {
+    fetchResourceData,
+    fetchResourceList,
+    likeResource,
+    resetResourceData,
+    resetResourceLike,
+    unlikeResource,
+} from '../../actions';
+import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
+import CardView from '../Common/Card/CardView';
 import AddResourceModal from '../Modals/AddResourceModal';
-import { IconButton } from '@mui/material';
-import { Add } from '@mui/icons-material';
-import { useRef } from 'react';
+import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
+import Notification from '../Common/ETC/Notification';
+import { getBase64Async } from '../../utils/getBase64Async';
+import { authorizeRequest } from '../../utils/token';
+// import e from 'express';
+import axios from 'axios';
+import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import ResourceDetailContent from './ResourceDetailContent';
 
 const ResourceList = () => {
     const dispatch = useDispatch();
     const history = useHistory();
+
+    const current_user = useSelector(state => state.current_user);
+    // const privacy_level = useSelector(state => state.privacy_level);
+    const resource_group = useSelector(state => state.resource_group);
+    const resource = useSelector(state => state.resource);
 
     // Table related states
     const [type, setType] = useState('model');
@@ -38,6 +53,12 @@ const ResourceList = () => {
     const [attach, setAttach] = useState([]);
     const [thumbnailFile, setThumbnailFile] = useState(null);
     const formRef = useRef();
+
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     const TABLABEL = [
         { label: 'Model', key: 'model' },
@@ -115,6 +136,10 @@ const ResourceList = () => {
         }
     }, [page]);
 
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
     const handleTypeChange = (event, newValue) => {
         setType(newValue);
         setPage(0);
@@ -140,6 +165,12 @@ const ResourceList = () => {
         } else {
             setViewMode('listView');
         }
+    };
+
+    const handleCardClick = async (_e, dataId) => {
+        if (selectedRow === dataId) return;
+        await dispatch(fetchResourceData(dataId));
+        setSelectedRow(dataId);
     };
 
     const handleRowsPerPageChange = async event => {
@@ -170,7 +201,7 @@ const ResourceList = () => {
                 limit,
             }),
         );
-        console.log('data ', request);
+
         setData({
             data: request.resources,
             page: parseInt(request.page),
@@ -200,15 +231,158 @@ const ResourceList = () => {
         setIsAddModalVisible(!isAddModalVisible);
     };
 
-    const handleFormSubmit = () => {
+    const handleFormSubmit = thumbnail => {
         const { form } = formRef.current.props;
 
-        form.validateFields((err, value) => {
-            console.log(value);
+        form.validateFields(async (err, value) => {
+            if (!err) {
+                setIsSubmitting(true);
+
+                if (attach.length === 0) {
+                    setIsSubmitting(false);
+                    setNotification({
+                        open: true,
+                        message: 'At least one file must be selected',
+                        type: 'warning',
+                    });
+                }
+
+                const { id, company_id } = current_user.data;
+                const { title, description, privacy_level } = value;
+                const { name, originFileObj, size } = attach[0];
+
+                const formData = {
+                    company_id,
+                    description,
+                    name,
+                    privacy_level,
+                    size,
+                    thumbnail_file: thumbnail,
+                    title,
+                    blob: await getBase64Async(originFileObj),
+                    type,
+                    updator_id: id,
+                };
+
+                let request;
+
+                if (value.privacy_level === privacy_level.group) {
+                    if (resource_group.data.length > 0) {
+                        request = await axios.post('/api/resource', formData, authorizeRequest());
+                        const { is_success, id } = request.data;
+                        if (is_success) {
+                            await axios.post(
+                                '/api/resource_group_info',
+                                {
+                                    resource_id: id,
+                                    groups: this.props.resource_group.data,
+                                },
+                                authorizeRequest(),
+                            );
+                            resetResourceData();
+                            setSelectedRow('');
+                            handleModalVisibility();
+                            setNotification({
+                                open: true,
+                                message: 'Resource has been added',
+                                type: 'success',
+                            });
+                        } else {
+                            setNotification({
+                                open: true,
+                                message: 'Resource could not be added',
+                                type: 'error',
+                            });
+                            handleModalVisibility();
+                        }
+                    } else {
+                        setIsSubmitting(false);
+                        setNotification({
+                            open: true,
+                            message: 'You must select at least one group for this resource',
+                            type: 'warning',
+                        });
+                    }
+                } else {
+                    request = await axios.post('/api/resource', formData, authorizeRequest());
+                    const { is_success } = request.data;
+                    if (is_success) {
+                        resetResourceData();
+                        setSelectedRow('');
+                        handleModalVisibility();
+                        setNotification({
+                            open: true,
+                            message: 'Resource has been added',
+                            type: 'success',
+                        });
+                    } else {
+                        setNotification({
+                            open: true,
+                            message: 'Resource could not be added',
+                            type: 'error',
+                        });
+                        handleModalVisibility();
+                    }
+                }
+                setAttach([]);
+                setIsSubmitting(false);
+            }
         });
     };
 
-    // const resourceFormRef = formRef => (formRef = formRef);
+    const renderCardActions = cardData => {
+        const { download_count, like_count, comment_count, id, is_liked } = cardData;
+
+        return (
+            <>
+                <Button variant="text" startIcon={<Download />}>
+                    {download_count}
+                </Button>
+                {is_liked ? (
+                    <Button
+                        variant="text"
+                        startIcon={<ThumbUpAlt />}
+                        onClick={async () => {
+                            await dispatch(
+                                unlikeResource({
+                                    resource_id: id,
+                                    user_id: current_user.data.id,
+                                }),
+                            );
+                            await dispatch(resetResourceLike());
+                            handleTableDataFetch();
+                        }}
+                    >
+                        {like_count}
+                    </Button>
+                ) : (
+                    <Button
+                        variant="text"
+                        startIcon={<ThumbUpOffAlt />}
+                        onClick={async () => {
+                            await dispatch(
+                                likeResource({
+                                    resource_id: id,
+                                    user_id: current_user.data.id,
+                                }),
+                            );
+                            await dispatch(resetResourceLike());
+                            handleTableDataFetch();
+                        }}
+                    >
+                        {like_count}
+                    </Button>
+                )}
+                <Button
+                    variant="text"
+                    startIcon={<ChatBubble />}
+                    onClick={() => history.push(`/resource/view/${id}?show_comments=true`)}
+                >
+                    {comment_count}
+                </Button>
+            </>
+        );
+    };
 
     return (
         <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
@@ -228,23 +402,38 @@ const ResourceList = () => {
                     </div>
                 </div>
                 {/* <ResourceTable height="69vh" /> */}
-                {data && (
-                    <Table
-                        tableData={data}
-                        columnList={COLUMNS}
-                        actions={true}
-                        onPageChange={handlePageChange}
-                        onRowsPerPageChange={handleRowsPerPageChange}
-                        onRowClick={handleRowClick}
-                        onDoubleClick={handleDoubleClick}
-                        selectedRow={selectedRow}
-                        page={page}
-                        rowsPerPage={rowsPerPage}
-                    />
-                )}
+                {data &&
+                    (viewMode === 'listView' ? (
+                        <Table
+                            tableData={data}
+                            columnList={COLUMNS}
+                            actions={true}
+                            onPageChange={handlePageChange}
+                            onRowsPerPageChange={handleRowsPerPageChange}
+                            onRowClick={handleRowClick}
+                            onDoubleClick={handleDoubleClick}
+                            selectedRow={selectedRow}
+                            page={page}
+                            rowsPerPage={rowsPerPage}
+                        />
+                    ) : (
+                        <CardView
+                            cardData={data}
+                            actions={renderCardActions}
+                            onClick={handleCardClick}
+                            selectedCard={selectedRow}
+                            page={page}
+                            onPageChange={handlePageChange}
+                            rowsPerPage={rowsPerPage}
+                            onRowsPerPageChange={handleRowsPerPageChange}
+                        />
+                    ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <ResourceDetailCard />
+                {/* <ResourceDetailCard /> */}
+                <DetailCardContainer title={'Detail'} data={resource}>
+                    {resource.data && <ResourceDetailContent data={resource.data} />}
+                </DetailCardContainer>
             </div>
             {isAddModalVisible && (
                 <AddResourceModal
@@ -262,6 +451,12 @@ const ResourceList = () => {
                     wrappedComponentRef={formRef}
                 />
             )}
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </Stack>
     );
 };

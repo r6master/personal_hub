@@ -1,3 +1,7 @@
+.TableContainer{
+    width: 70%;
+}
+
 .TableToolBar {
     display: flex;
     justify-content: space-between;

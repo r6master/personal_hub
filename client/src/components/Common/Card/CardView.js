@@ -44,4 +44,4 @@ const CardView = props => {
     );
 };
 
-export default CardView;
+export default React.memo(CardView);
