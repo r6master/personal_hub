@@ -76,7 +76,7 @@ const RemoteVideo = props => {
             let content = null;
             let isOpen = false;
             if (contents) {
-                let remoteContents = contents.filter(element => element.user_id === user.user_id);
+                let remoteContents = contents.filter(element => element.user_id === user.user_id && element.activate === true);
 
                 if (remoteContents && remoteContents.length !== 0) {
                     content = remoteContents.reduce(function (prev, current) {

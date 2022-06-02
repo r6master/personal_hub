@@ -837,6 +837,7 @@ const PDFViewer = props => {
             textAlign: toolBarOption.option.align,
             editingBorderColor: '#ffffff',
             lockScalingFlip: true,
+            fontFamily: 'Noto Sans',
         });
 
         renderObjectConrol(target);
@@ -959,6 +960,7 @@ const PDFViewer = props => {
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,
                     selectable: true,
+                    fontFamily: 'Noto Sans',
                 });
                 renderObjectConrol(object);
             }
@@ -1031,7 +1033,10 @@ const PDFViewer = props => {
             fabricObjects[i].off('object:removed');
             fabricObjects[i].discardActiveObject();
         }
-        if (sourceArray.length === 0 && sourceArray.length < targetArray.length) {
+        if (
+            (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
+            sourceArray.length < targetArray.length
+        ) {
             targetArray.forEach(element => {
                 addMarkup(element);
                 addObject(
@@ -1051,10 +1056,7 @@ const PDFViewer = props => {
                 removeObject(element.id, element.attribute.page);
                 window.location.href = '#page' + element.attribute.page;
             });
-        } else if (
-            sourceArray.length < targetArray.length ||
-            sourceArray.length === targetArray.length
-        ) {
+        } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
                 updateMarkup(element);
                 addObject(

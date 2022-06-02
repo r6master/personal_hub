@@ -5,6 +5,7 @@ import { sendDataDataChannel } from '../../../webrtcSocket';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { setContentMarkUp } from '../../../../../../actions';
+import { ActionCreators } from 'redux-undo';
 
 const RemoveCamViewer = props => {
     const { content } = props;
@@ -25,7 +26,7 @@ const RemoveCamViewer = props => {
                 width: null,
                 height: null,
             });
-            delete window.isDrawPen
+            delete window.isDrawPen;
         };
     }, []);
 
@@ -117,9 +118,9 @@ const RemoveCamViewer = props => {
 
     const drawPenMode = () => {
         if (window.isDrawPen) {
-            window.isDrawPen = false
+            window.isDrawPen = false;
         } else {
-            window.isDrawPen = true
+            window.isDrawPen = true;
         }
     };
 
@@ -142,7 +143,7 @@ const RemoveCamViewer = props => {
 
     const handleMouseMove = e => {
         if (content.module_name !== 'HoloLens') {
-            if(!window.isDrawPen) return;
+            if (!window.isDrawPen) return;
         }
         if (tempPoints !== null) {
             convertArCamEvent(tempPoints);
@@ -183,6 +184,44 @@ const RemoveCamViewer = props => {
         }
     };
 
+    const handleUndo = () => {
+        dispatch(ActionCreators.undo());
+        sendDataDataChannel(
+            JSON.stringify({
+                content_id: content.id,
+                id: null,
+                mode: types.UNDO_TOOL,
+                attribute: null,
+                data: null,
+            }),
+        );
+    };
+
+    const handleRedo = () => {
+        dispatch(ActionCreators.redo());
+        sendDataDataChannel(
+            JSON.stringify({
+                content_id: content.id,
+                id: null,
+                mode: types.REDO_TOOL,
+                attribute: null,
+                data: null,
+            }),
+        );
+    };
+
+    const handleClean = () => {
+        sendDataDataChannel(
+            JSON.stringify({
+                content_id: content.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            }),
+        );
+    };
+
     return (
         <>
             <div
@@ -192,7 +231,14 @@ const RemoveCamViewer = props => {
                 onMouseUp={e => handleMouseUp(e)}
                 onMouseDown={e => handleMouseDown(e)}
             ></div>
-            <ToolBar toolType={types.AR_CAM_TOOL} onPlay={handlePlay} content={content} />
+            <ToolBar
+                toolType={types.AR_CAM_TOOL}
+                onPlay={handlePlay}
+                content={content}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                onReset={handleClean}
+            />
         </>
     );
 };
