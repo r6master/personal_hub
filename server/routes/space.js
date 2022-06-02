@@ -12,11 +12,11 @@ const {
     banUser,
     transferControlUser,
     takeControlUser,
-    openContents,
+    openContent,
     activateContents,
     closeContents,
     requestOpenContents,
-    joinConfirm
+    joinConfirm,
 } = require("../utils/soket_server");
 const bcrypt = require("bcryptjs");
 const {
@@ -193,28 +193,34 @@ module.exports = (app) => {
             );
 
             // 6. space 생성 user 정보 저장
-            await query.insert_user_space(space.rows[0].id, id, true, true, module_id);
+            await query.insert_user_space(
+                space.rows[0].id,
+                id,
+                true,
+                true,
+                module_id
+            );
 
             /*
-                //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
-                // 7. upload thumbnail
-                let thumbnail_url = null;
-                if (thumbnail_file) {
-                    const extractedThumbnailFile = storage.extractPathData(
-                        "image",
-                        thumbnail_file,
-                        space.rows[0].id,
-                        null,
-                        true
-                    );
-                    await storage.uploadFile(extractedThumbnailFile);
-                    thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                }
+                      //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
+                      // 7. upload thumbnail
+                      let thumbnail_url = null;
+                      if (thumbnail_file) {
+                          const extractedThumbnailFile = storage.extractPathData(
+                              "image",
+                              thumbnail_file,
+                              space.rows[0].id,
+                              null,
+                              true
+                          );
+                          await storage.uploadFile(extractedThumbnailFile);
+                          thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+                      }
 
-                // thumbnail url 저장
-                if (thumbnail_url !== null)
-                    await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
-                */
+                      // thumbnail url 저장
+                      if (thumbnail_url !== null)
+                          await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+                      */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -296,10 +302,10 @@ module.exports = (app) => {
             const space = await query.quit_space(space_id);
 
             /*
-                              //2-1. space thumbnail 파일 제거
-                              if (space.rows[0].thumbnail_url !== null)
-                                  await storage.deleteFile(space.rows[0].thumbnail_url);
-                              */
+                                    //2-1. space thumbnail 파일 제거
+                                    if (space.rows[0].thumbnail_url !== null)
+                                        await storage.deleteFile(space.rows[0].thumbnail_url);
+                                    */
 
             //2. space content 종료
             await query.force_end_content_history(space_id);
@@ -364,7 +370,7 @@ module.exports = (app) => {
             );
 
             // 3. 화면 동기화
-            openContents(space.rows[0].address, space_content.rows[0], id);
+            openContent(space.rows[0].address, space_content.rows[0], id);
 
             // 4. contents open history 저장
             await query.upsert_content_history(
@@ -411,10 +417,10 @@ module.exports = (app) => {
             ).name;
 
             // 3. 화면 동기화
-            openContents(
+            openContent(
                 space.rows[0].address, {
                     ...content.rows[0],
-                    module_name: module
+                    module_name: module,
                 },
                 id
             );
@@ -515,14 +521,14 @@ module.exports = (app) => {
     app.put("/api/space_invite_user", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                id
+                id,
+                module_id
             } = req.user;
 
             let {
                 users,
                 space_id,
-                address,
-                password
+                address
             } = req.body;
 
             //get space id if null
@@ -541,12 +547,26 @@ module.exports = (app) => {
 
             //2-1. send inviation
             let success_count = 0;
+            const qr = await query.get_space_qr_data(space_id);
+            const encrypted = encodeAES({
+                ...qr.rows[0],
+                user_id: id,
+            });
+            const modules = await query.get_modules();
+            const module = modules.rows.find(
+                (element) => element.id === module_id
+            ).name;
 
             for (let i = 0; i < users.length; i++) {
                 let user = users[i];
 
                 await notification
-                    .sendSpaceInvitation(id, user.id, address, password)
+                    .sendSpaceInvitation(
+                        id,
+                        user.id,
+                        encodeURIComponent(encrypted),
+                        module
+                    )
                     .then(() => {
                         success_count++;
                     });
@@ -576,46 +596,22 @@ module.exports = (app) => {
 
             let {
                 space_id,
-                address,
-                password
+                address
             } = req.body;
 
             space_id = apiFilter.validateFilter(space_id);
             address = apiFilter.validateFilter(address);
-            password = apiFilter.validateFilter(password);
 
             // 1. space password 확인
             const passwordResult = await query.get_space_password(space_id, address);
 
-            // 2. space password 비교
-            if (
-                passwordResult.rows[0].password !== "" &&
-                passwordResult.rows[0].password !== null &&
-                passwordResult.rows[0].password !== undefined
-            ) {
-                let match = null;
-
-                if (password != null) {
-                    match = await bcrypt.compare(
-                        password,
-                        passwordResult.rows[0].password
-                    );
-                }
-                if (!match) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "Password is incorrect",
-                    });
-                }
-            }
-
-            if(joinConfirm(passwordResult.rows[0].id, id)){
+            if (joinConfirm(passwordResult.rows[0].id, id)) {
                 // return res.status(200).send({
                 //     is_success: false,
                 //     message: "User is already joined",
                 // });
                 console.log(passwordResult.rows[0].id);
-                console.log(id)
+                console.log(id);
             }
 
             // 3. 유저 입장정보 저장
@@ -662,10 +658,10 @@ module.exports = (app) => {
             if (user_count.rows[0].user_count <= 0) {
                 await query.quit_space(space_id);
                 /*
-                                        //3-2. space thumbnail 삭제
-                                        if (space.rows[0].thumbnail_url !== null)
-                                            await storage.deleteFile(space.rows[0].thumbnail_url);
-                                        */
+                                                //3-2. space thumbnail 삭제
+                                                if (space.rows[0].thumbnail_url !== null)
+                                                    await storage.deleteFile(space.rows[0].thumbnail_url);
+                                                */
 
                 //content history 종료처리
                 await query.force_end_content_history(space_id);
@@ -759,58 +755,6 @@ module.exports = (app) => {
         }
     });
 
-    app.put("/api/space_transfer_control", AUTHENTICATE, async (req, res) => {
-        try {
-            //1. space_user 정보
-            const {
-                id
-            } = req.user;
-            const {
-                space_id,
-                user_id
-            } = req.body;
-
-            //2-1. 권한확인
-            const user = await query.get_space_user_by_space_id_user_id(space_id, id);
-
-            //2-2. space user ban
-            if (user.rows[0].has_control) {
-                //3. space user DB update
-                const giver = await query.update_space_user_by_has_control_user_id(
-                    false,
-                    id
-                );
-                const receiver = await query.update_space_user_by_has_control_user_id(
-                    true,
-                    user_id
-                );
-
-                // 4. space 주소가져오기
-                const space = await query.get_space_by_space_id(space_id);
-                transferControlUser(
-                    space.rows[0].address,
-                    giver.rows[0],
-                    receiver.rows[0]
-                );
-
-                return res.status(201).send({
-                    is_success: true,
-                    message: "",
-                });
-            } else {
-                return res.status(200).send({
-                    is_success: false,
-                    message: "You do not have control.",
-                });
-            }
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
-
     app.put("/api/space_take_control", AUTHENTICATE, async (req, res) => {
         try {
             //1. space_user 정보
@@ -854,10 +798,6 @@ module.exports = (app) => {
 
     app.put("/api/space_request_content", AUTHENTICATE, async (req, res) => {
         try {
-            const {
-                id
-            } = req.user;
-
             const {
                 resource_id,
                 target_user_id
@@ -927,11 +867,7 @@ module.exports = (app) => {
             });
 
             logger.info("Space QR data");
-            console.log(
-                `${keys.server_address}/api/space_join_qr?qr=${encodeURIComponent(
-          encrypted
-        )}`
-            );
+
             res.status(200).send({
                 is_success: true,
                 result: `${
@@ -952,7 +888,6 @@ module.exports = (app) => {
             let {
                 id,
                 address,
-                password,
                 user_id
             } = decodeAES(req.query.qr);
 
@@ -960,33 +895,10 @@ module.exports = (app) => {
 
             space_id = apiFilter.validateFilter(id);
             address = apiFilter.validateFilter(address);
-            password = apiFilter.validateFilter(password);
             user_id = apiFilter.validateFilter(user_id);
 
             // 1. space password 확인
             const passwordResult = await query.get_space_password(space_id, address);
-
-            // 2. space password 비교
-            if (
-                passwordResult.rows[0].password !== "" &&
-                passwordResult.rows[0].password !== null &&
-                passwordResult.rows[0].password !== undefined
-            ) {
-                let match = null;
-
-                if (password != null) {
-                    match = await bcrypt.compare(
-                        password,
-                        passwordResult.rows[0].password
-                    );
-                }
-                if (!match) {
-                    return res.status(200).send({
-                        is_success: false,
-                        message: "Password is incorrect",
-                    });
-                }
-            }
 
             // 3. 유저 입장정보 저장
             const spaceId = passwordResult.rows[0].id;
@@ -1005,7 +917,6 @@ module.exports = (app) => {
             await query.insert_user_space(
                 spaceId,
                 user_id,
-                new Date(Date.now()).toUTCString(),
                 false,
                 false,
                 apiFilter.validateFilter(module_id)
@@ -1014,7 +925,10 @@ module.exports = (app) => {
             if (module_name === "zinnoHUB") {
                 return res.redirect(
                     url.format({
-                        pathname: `/space/view/address=${address}`,
+                        pathname: `/space/view`,
+                        query: {
+                            space_id: space_id
+                        }
                     })
                 );
             }

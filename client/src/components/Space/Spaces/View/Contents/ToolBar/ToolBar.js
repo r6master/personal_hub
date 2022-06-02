@@ -1,54 +1,59 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
-import * as types from '../../type';
-import WandButton from '../../../../Common/Button/Wand';
-import HandButton from '../../../../Common/Button/Hand';
-import UndoButton from '../../../../Common/Button/Undo';
-import RedoButton from '../../../../Common/Button/Redo';
-import AllRemoveButton from '../../../../Common/Button/AllRemove';
-import PenButton from '../../../../Common/Button/Pen';
-import HighlightButton from '../../../../Common/Button/Highlight';
-import EraserButton from '../../../../Common/Button/Eraser';
-import TextButton from '../../../../Common/Button/Text';
-import PlusCircleButton from '../../../../Common/Button/PlusCircle';
-import MinusCircleButton from '../../../../Common/Button/MinusCircle';
-import ChevronBoldLeftButton from '../../../../Common/Button/ChevronBoldLeft';
-import ChevronBoldRightButton from '../../../../Common/Button/ChevronBoldRight';
-import TextAlignLeftButton from '../../../../Common/Button/TextAlignLeft';
-import TextAlignCenterButton from '../../../../Common/Button/TextAlignCenter';
-import TextAlignRightButton from '../../../../Common/Button/TextAlignRight';
-import StampButton from '../../../../Common/Button/Stamp';
-import PlayButton from '../../../../Common/Button/Play';
-import MarkUpArrowDownButton from '../../../../Common/Button/MarkUpArrowDown';
-import MarkUpCautionButton from '../../../../Common/Button/MarkUpCaution';
-import MarkUpThumbUpButton from '../../../../Common/Button/MarkUpThumbUp';
-import MarkUpCheckButton from '../../../../Common/Button/MarkUpCheck';
-import MarkUpXButton from '../../../../Common/Button/MarkUpX';
-import MarkUpQuestionButton from '../../../../Common/Button/MarkUpQuestion';
-import MarkUpCautionIcon from '../../../../Common/Icon/MarkUpCaution';
-import MarkUpThumbUpIcon from '../../../../Common/Icon/MarkUpThumbUp';
-import MarkUpQuestionIcon from '../../../../Common/Icon/MarkUpQuestion';
-import MarkUpCheckIcon from '../../../../Common/Icon/MarkUpCheck';
-import MarkUpXIcon from '../../../../Common/Icon/MarkUpX';
-import CursorButton from '../../../../Common/Button/Cursor';
+import '../../../../Style/Spaces.css';
+import * as ColorTypes from '../../../../../Common/Style/ColorType';
+import * as types from '../../../type';
+import WandButton from '../../../../../Common/Button/Wand';
+import HandButton from '../../../../../Common/Button/Hand';
+import UndoButton from '../../../../../Common/Button/Undo';
+import RedoButton from '../../../../../Common/Button/Redo';
+import AllRemoveButton from '../../../../../Common/Button/AllRemove';
+import PenButton from '../../../../../Common/Button/Pen';
+import HighlightButton from '../../../../../Common/Button/Highlight';
+import EraserButton from '../../../../../Common/Button/Eraser';
+import TextButton from '../../../../../Common/Button/Text';
+import PlusCircleButton from '../../../../../Common/Button/PlusCircle';
+import MinusCircleButton from '../../../../../Common/Button/MinusCircle';
+import ChevronBoldLeftButton from '../../../../../Common/Button/ChevronBoldLeft';
+import ChevronBoldRightButton from '../../../../../Common/Button/ChevronBoldRight';
+import TextAlignLeftButton from '../../../../../Common/Button/TextAlignLeft';
+import TextAlignCenterButton from '../../../../../Common/Button/TextAlignCenter';
+import TextAlignRightButton from '../../../../../Common/Button/TextAlignRight';
+import StampButton from '../../../../../Common/Button/Stamp';
+import PlayButton from '../../../../../Common/Button/Play';
+import MarkUpArrowDownButton from '../../../../../Common/Button/MarkUpArrowDown';
+import MarkUpCautionButton from '../../../../../Common/Button/MarkUpCaution';
+import MarkUpThumbUpButton from '../../../../../Common/Button/MarkUpThumbUp';
+import MarkUpCheckButton from '../../../../../Common/Button/MarkUpCheck';
+import MarkUpXButton from '../../../../../Common/Button/MarkUpX';
+import MarkUpQuestionButton from '../../../../../Common/Button/MarkUpQuestion';
+import MarkUpCautionIcon from '../../../../../Common/Icon/MarkUpCaution';
+import MarkUpThumbUpIcon from '../../../../../Common/Icon/MarkUpThumbUp';
+import MarkUpQuestionIcon from '../../../../../Common/Icon/MarkUpQuestion';
+import MarkUpCheckIcon from '../../../../../Common/Icon/MarkUpCheck';
+import MarkUpXIcon from '../../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    setSpaceToolBarOption,
-    setSpaceContentZoom,
-    resetContentMarkUps,
-} from '../../../../../actions';
+import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
-import { sendDataDataChannel } from '../../webrtcSocket';
-import { convertHexToRGBA } from '../../../../../utils/convertColor';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../socket';
+import { sendDataDataChannel } from '../../../webrtcSocket';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
-    const { toolType, content, onZoom, totalPage, currentPage, onPage, onUndo, onRedo, onReset } =
-        props;
+    const {
+        toolType,
+        content,
+        onZoom,
+        totalPage,
+        currentPage,
+        onPage,
+        onUndo,
+        onRedo,
+        onReset,
+        onPlay,
+        zoom,
+        orginWidth,
+    } = props;
     const [openTool, setTool] = React.useState({
-        isColorTool: false,
+        isOptionTool: false,
         isStampTool: false,
         color: null,
         tool: null,
@@ -61,17 +66,16 @@ const ToolBar = props => {
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
     const [page, setPage] = React.useState(0);
-    const [inputText, setInputText] = React.useState('');
-    const [isDisable, setIsDisable] = React.useState(false);
     const pageInputRef = React.useRef(null);
-    const contentMarkup = useSelector(state => state.content_markup_reducer);
-    const contentMarkups = useSelector(state => state.content_markups_reducer);
+    const contentMarkup = useSelector(state => state.content_markup);
+    const contentMarkups = useSelector(state => state.content_markups);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    const toolBarRef = React.useRef();
 
     React.useEffect(() => {
         setTool({
             ...openTool,
-            isColorTool: false,
+            isOptionTool: false,
             tool: types.WAND_TOOL,
         });
 
@@ -84,16 +88,40 @@ const ToolBar = props => {
         );
         return () => {
             setTool({
-                isColorTool: false,
+                isOptionTool: false,
                 isStampTool: false,
                 color: null,
                 tool: null,
                 size: null,
                 align: null,
                 stamp: null,
+                zoom: 100,
             });
         };
     }, []);
+
+    React.useEffect(() => {
+        if (Object.keys(toolBarOption).length === 0) return;
+        if (
+            (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
+            openTool.tool === types.TEXT_TOOL
+        ) {
+            if (toolBarOption.option.align !== openTool.align) {
+                handleAlignClick(toolBarOption.option.align);
+            }
+
+            if (toolBarOption.option.color !== openTool.color) {
+                handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
+            }
+        }
+    }, [toolBarOption]);
+
+    React.useEffect(() => {
+        setTool({
+            ...openTool,
+            zoom: zoom,
+        });
+    }, [zoom]);
 
     React.useEffect(() => {
         if (pageInputRef.current) pageInputRef.current.focus();
@@ -119,29 +147,36 @@ const ToolBar = props => {
         }
     }, [contentMarkup]);
 
-    const handleChangeText = event => {
-        dispatch(
-            setSpaceToolBarOption({
-                ...toolBarOption,
-                option: {
-                    ...toolBarOption.option,
-                    text: event.target.value,
-                },
-            }),
-        );
-    };
-
     const handlePageChange = event => {
         setPage(event.target.value);
     };
 
-    const onOpenDrawToolClick = prop => {
+    const onOpenDrawToolClick = (e, prop) => {
         let result = openTool;
+        if (
+            prop !== types.WAND_TOOL &&
+            prop !== types.HAND_TOOL &&
+            prop !== types.CURSOR_TOOL &&
+            prop !== types.ERASER_TOOL &&
+            openTool.tool === prop
+        ) {
+            let isOption = openTool.isOptionTool;
+            if (openTool.isOptionTool) {
+                isOption = false;
+            } else {
+                isOption = true;
+            }
+            setTool({
+                ...openTool,
+                isOptionTool: isOption,
+            });
+            return;
+        }
 
         if (prop === types.WAND_TOOL || prop === types.HAND_TOOL || prop === types.CURSOR_TOOL) {
             result = {
                 ...openTool,
-                isColorTool: false,
+                isOptionTool: false,
                 tool: prop,
             };
             dispatch(
@@ -156,44 +191,28 @@ const ToolBar = props => {
         if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
             result = {
                 ...openTool,
-                isColorTool: true,
+                isOptionTool: false,
                 tool: prop,
                 size: types.SIZE_MIDDLE,
                 color: types.MARK_UP_COLOR_GREEN,
             };
             setToolSize(types.SIZE_MIDDLE);
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            weight: result.size,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            weight: result.size,
-                            color:
-                                prop === types.PEN_TOOL
-                                    ? result.color.colorCode
-                                    : convertHexToRGBA(result.color.colorCode, 0.5),
-                        },
-                    }),
-                );
-            }
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        weight: result.size,
+                        color: result.color,
+                    },
+                }),
+            );
         }
 
         if (prop === types.ERASER_TOOL) {
             result = {
                 ...openTool,
-                isColorTool: false,
+                isOptionTool: false,
                 tool: prop,
             };
             dispatch(
@@ -208,41 +227,28 @@ const ToolBar = props => {
         if (prop === types.TEXT_TOOL) {
             result = {
                 ...openTool,
-                isColorTool: true,
+                isOptionTool: false,
                 align: types.ALIGN_LEFT,
                 color: types.MARK_UP_COLOR_GREEN,
                 tool: prop,
             };
 
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            align: result.align,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            align: result.align,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: prop,
+                    option: {
+                        align: result.align,
+                        color: result.color,
+                    },
+                }),
+            );
         }
 
         if (prop === types.STAMP_TOOL) {
             result = {
                 ...openTool,
-                isColorTool: false,
+                isOptionTool: false,
                 tool: prop,
             };
 
@@ -278,14 +284,6 @@ const ToolBar = props => {
         setTool(result);
     };
 
-    const onCloseDrawToolClick = () => {
-        let result = {
-            ...openTool,
-            isColorTool: false,
-        };
-        setTool(result);
-    };
-
     const onCloseStampToolClick = () => {
         let result = {
             ...openTool,
@@ -297,71 +295,19 @@ const ToolBar = props => {
     const handleColorClick = event => {
         let result = {
             ...openTool,
-            color:
-                toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                    ? JSON.parse(event.target.value)
-                    : openTool.tool !== types.HIGHLIGHT_TOOL
-                    ? JSON.parse(event.target.value)
-                    : {
-                          type: JSON.parse(event.target.value).type,
-                          colorCode: convertHexToRGBA(
-                              JSON.parse(event.target.value).colorCode,
-                              0.5,
-                          ),
-                      },
+            color: JSON.parse(event.target.value),
         };
 
-        if (openTool.tool === types.PEN_TOOL || openTool.tool === types.HIGHLIGHT_TOOL) {
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            weight: openTool.size,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            weight: openTool.size,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
-        }
-
-        if (openTool.tool === types.TEXT_TOOL) {
-            if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            align: openTool.align,
-                            color: result.color.type,
-                        },
-                    }),
-                );
-            } else {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: openTool.tool,
-                        option: {
-                            align: openTool.align,
-                            color: result.color.colorCode,
-                        },
-                    }),
-                );
-            }
-        }
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    ...toolBarOption.option,
+                    color: result.color,
+                },
+            }),
+        );
         setTool(result);
     };
 
@@ -390,29 +336,16 @@ const ToolBar = props => {
             size: prop,
         };
         setToolSize(prop);
-        if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        weight: result.size,
-                        color: openTool.color.type,
-                    },
-                }),
-            );
-        } else {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: openTool.tool,
-                    option: {
-                        weight: result.size,
-                        color: openTool.color.colorCode,
-                    },
-                }),
-            );
-        }
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: openTool.tool,
+                option: {
+                    ...toolBarOption.option,
+                    weight: result.size,
+                },
+            }),
+        );
 
         setTool(result);
     };
@@ -427,8 +360,8 @@ const ToolBar = props => {
                 type: 'mode',
                 mode: openTool.tool,
                 option: {
+                    ...toolBarOption.option,
                     align: result.align,
-                    color: result.color.type,
                 },
             }),
         );
@@ -440,18 +373,10 @@ const ToolBar = props => {
     };
 
     const handleClickUndo = () => {
-        dispatch(ActionCreators.undo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onUndo();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.UNDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(ActionCreators.undo());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -463,19 +388,10 @@ const ToolBar = props => {
     };
 
     const handleClickRedo = () => {
-        dispatch(ActionCreators.redo());
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onRedo();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.REDO_TOOL,
-                attribute: null,
-                data: null,
-            };
-
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(ActionCreators.redo());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -486,19 +402,11 @@ const ToolBar = props => {
         }
     };
 
-    const handleClickReset = () => {
-        dispatch(resetContentMarkUps());
+    const handleClickClean = () => {
         if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
             onReset();
-            let markup_data = {
-                content_id: content.id,
-                id: null,
-                mode: types.CLEAN_TOOL,
-                attribute: null,
-                data: null,
-            };
-            sendDataDataChannel(JSON.stringify(markup_data));
         } else {
+            dispatch(resetContentMarkUps());
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
@@ -525,13 +433,11 @@ const ToolBar = props => {
 
     const handleKeyPress = e => {
         if (e.key === 'Enter') {
-            dispatch(setSpaceContentZoom(openTool.zoom));
             onZoom(openTool.zoom);
         }
     };
 
     const handleBlurZoom = () => {
-        dispatch(dispatch(setSpaceContentZoom(openTool.zoom)));
         onZoom(openTool.zoom);
     };
 
@@ -553,7 +459,6 @@ const ToolBar = props => {
             ...openTool,
             zoom: result,
         });
-        dispatch(setSpaceContentZoom(openTool.zoom));
         onZoom(result);
     };
 
@@ -562,23 +467,7 @@ const ToolBar = props => {
             ...openTool,
             isPlay: isPlay,
         });
-        if (isPlay) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: 'resume',
-                }),
-            );
-        } else {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: 'pause',
-                }),
-            );
-        }
+        onPlay(isPlay);
     };
 
     const handleControlPage = prop => e => {
@@ -741,20 +630,9 @@ const ToolBar = props => {
     const renderColorTools = () => {
         return (
             <>
-                <div className="ToolBarButton">
-                    <ChevronBoldLeftButton
-                        onClick={onCloseDrawToolClick}
-                        iconColor={ColorTypes.WHITE}
-                        width={'1.75rem'}
-                        height={'1.75rem'}
-                        iconSize={'0.9rem'}
-                    />
-                </div>
-
-                {openTool.isColorTool &&
-                    openTool.tool === types.PEN_TOOL &&
-                    toolType !== types.PDF_TOOL &&
-                    toolType !== types.IMAGE_TOOL && (
+                {openTool.isOptionTool &&
+                    (openTool.tool === types.PEN_TOOL ||
+                        openTool.tool === types.HIGHLIGHT_TOOL) && (
                         <>
                             <div
                                 className="PenSizeFrame"
@@ -807,23 +685,29 @@ const ToolBar = props => {
                             <div className="VerticalLine"></div>
                         </>
                     )}
-                {openTool.isColorTool && openTool.tool === types.TEXT_TOOL && (
+                {openTool.isOptionTool && openTool.tool === types.TEXT_TOOL && (
                     <>
-                        <TextAlignLeftButton
-                            type={types.ALIGN_LEFT}
-                            isActivate={openTool.align === types.ALIGN_LEFT}
-                            onClick={handleAlignClick}
-                        />
-                        <TextAlignCenterButton
-                            type={types.ALIGN_CENTER}
-                            isActivate={openTool.align === types.ALIGN_CENTER}
-                            onClick={handleAlignClick}
-                        />
-                        <TextAlignRightButton
-                            type={types.ALIGN_RIGHT}
-                            isActivate={openTool.align === types.ALIGN_RIGHT}
-                            onClick={handleAlignClick}
-                        />
+                        <div className="ToolBarButton">
+                            <TextAlignLeftButton
+                                type={types.ALIGN_LEFT}
+                                isActivate={openTool.align === types.ALIGN_LEFT}
+                                onClick={handleAlignClick}
+                            />
+                        </div>
+                        <div className="ToolBarButton">
+                            <TextAlignCenterButton
+                                type={types.ALIGN_CENTER}
+                                isActivate={openTool.align === types.ALIGN_CENTER}
+                                onClick={handleAlignClick}
+                            />
+                        </div>
+                        <div className="ToolBarButton">
+                            <TextAlignRightButton
+                                type={types.ALIGN_RIGHT}
+                                isActivate={openTool.align === types.ALIGN_RIGHT}
+                                onClick={handleAlignClick}
+                            />
+                        </div>
                         <div className="VerticalLine"></div>
                     </>
                 )}
@@ -879,92 +763,106 @@ const ToolBar = props => {
         );
     };
 
+    const renderOptionTools = () => {
+        let xPosition = 0;
+        if (openTool.tool === types.PEN_TOOL) xPosition = 50;
+        if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
+        if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
+        return (
+            <>
+                <div
+                    className="ToolBarOptionContainer"
+                    style={{
+                        left: xPosition,
+                    }}
+                >
+                    {renderColorTools()}
+                </div>
+            </>
+        );
+    };
+
     const renderDrawTools = () => {
         return (
             <>
-                {!openTool.isStampTool &&
-                    (!openTool.isColorTool ||
-                        (openTool.isColorTool && openTool.tool === types.PEN_TOOL)) && (
-                        <div className="ToolBarButton">
-                            <PenButton
-                                onClick={onOpenDrawToolClick}
-                                BGColor={
-                                    openTool.tool === types.PEN_TOOL
-                                        ? openTool.color.colorCode
-                                        : ColorTypes.TOOL_BAR_COLOR
-                                }
-                                iconColor={ColorTypes.PEN_COLOR_WHITE}
-                                type={types.PEN_TOOL}
-                                isActivate={openTool.tool === types.PEN_TOOL}
-                            />
-                        </div>
-                    )}
+                {openTool.isOptionTool && renderOptionTools()}
+                <div className="ToolBarButton">
+                    <WandButton
+                        onClick={onOpenDrawToolClick}
+                        type={types.WAND_TOOL}
+                        isActivate={toolBarOption.mode === types.WAND_TOOL}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <PenButton
+                        onClick={onOpenDrawToolClick}
+                        BGColor={
+                            openTool.tool === types.PEN_TOOL
+                                ? openTool.color.colorCode
+                                : ColorTypes.TOOL_BAR_COLOR
+                        }
+                        iconColor={ColorTypes.PEN_COLOR_WHITE}
+                        type={types.PEN_TOOL}
+                        isActivate={toolBarOption.mode === types.PEN_TOOL}
+                    />
+                </div>
 
-                {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
-                    ? (!openTool.isColorTool || openTool.tool === types.STAMP_TOOL) && (
-                          <>
-                              <div className="ToolBarButton">
-                                  <StampButton
-                                      onClick={onOpenDrawToolClick}
-                                      BGColor={ColorTypes.TOOL_BAR_COLOR}
-                                      iconColor={ColorTypes.WHITE}
-                                      type={types.STAMP_TOOL}
-                                      isActivate={openTool.tool === types.STAMP_TOOL}
-                                      badgeIcon={
-                                          openTool.tool === types.STAMP_TOOL
-                                              ? renderIcon(openTool.stamp)
-                                              : null
-                                      }
-                                  />
-                              </div>
+                {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
+                    (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
+                        <>
+                            <div className="ToolBarButton">
+                                <StampButton
+                                    onClick={onOpenDrawToolClick}
+                                    BGColor={ColorTypes.TOOL_BAR_COLOR}
+                                    iconColor={ColorTypes.WHITE}
+                                    type={types.STAMP_TOOL}
+                                    isActivate={toolBarOption.mode === types.STAMP_TOOL}
+                                    badgeIcon={
+                                        openTool.tool === types.STAMP_TOOL
+                                            ? renderIcon(openTool.stamp)
+                                            : null
+                                    }
+                                />
+                            </div>
 
-                              {openTool.isStampTool && renderStampTools()}
-                          </>
-                      )
-                    : (!openTool.isColorTool ||
-                          (openTool.isColorTool && openTool.tool === types.HIGHLIGHT_TOOL)) && (
-                          <div className="ToolBarButton">
-                              <HighlightButton
-                                  onClick={onOpenDrawToolClick}
-                                  BGColor={
-                                      openTool.tool === types.HIGHLIGHT_TOOL
-                                          ? openTool.color.colorCode
-                                          : ColorTypes.TOOL_BAR_COLOR
-                                  }
-                                  iconColor={ColorTypes.PEN_COLOR_WHITE}
-                                  type={types.HIGHLIGHT_TOOL}
-                                  isActivate={openTool.tool === types.HIGHLIGHT_TOOL}
-                              />
-                          </div>
-                      )}
-                {!openTool.isStampTool &&
-                    (!openTool.isColorTool || openTool.tool === types.ERASER_TOOL) && (
-                        <div className="ToolBarButton">
-                            <EraserButton
-                                onClick={onOpenDrawToolClick}
-                                type={types.ERASER_TOOL}
-                                isActivate={openTool.tool === types.ERASER_TOOL}
-                            />
-                        </div>
-                    )}
-                {!openTool.isStampTool &&
-                    (!openTool.isColorTool ||
-                        (openTool.isColorTool && openTool.tool === types.TEXT_TOOL)) && (
-                        <div className="ToolBarButton">
-                            <TextButton
-                                onClick={onOpenDrawToolClick}
-                                BGColor={
-                                    openTool.tool === types.TEXT_TOOL
-                                        ? openTool.color.colorCode
-                                        : ColorTypes.TOOL_BAR_COLOR
-                                }
-                                iconColor={ColorTypes.PEN_COLOR_WHITE}
-                                type={types.TEXT_TOOL}
-                                isActivate={openTool.tool === types.TEXT_TOOL}
-                            />
-                        </div>
-                    )}
-                {openTool.isColorTool && renderColorTools()}
+                            {openTool.isStampTool && renderStampTools()}
+                        </>
+                    )
+                ) : (
+                    <div className="ToolBarButton">
+                        <HighlightButton
+                            onClick={onOpenDrawToolClick}
+                            BGColor={
+                                openTool.color && openTool.tool === types.HIGHLIGHT_TOOL
+                                    ? openTool.color.colorCode
+                                    : ColorTypes.TOOL_BAR_COLOR
+                            }
+                            iconColor={ColorTypes.PEN_COLOR_WHITE}
+                            type={types.HIGHLIGHT_TOOL}
+                            isActivate={toolBarOption.mode === types.HIGHLIGHT_TOOL}
+                        />
+                    </div>
+                )}
+                <div className="ToolBarButton">
+                    <EraserButton
+                        onClick={onOpenDrawToolClick}
+                        type={types.ERASER_TOOL}
+                        isActivate={toolBarOption.mode === types.ERASER_TOOL}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <TextButton
+                        onClick={onOpenDrawToolClick}
+                        BGColor={
+                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
+                                ? openTool.color.colorCode
+                                : ColorTypes.TOOL_BAR_COLOR
+                        }
+                        iconColor={ColorTypes.PEN_COLOR_WHITE}
+                        type={types.TEXT_TOOL}
+                        isActivate={openTool.tool === types.TEXT_TOOL}
+                    />
+                </div>
                 {toolType === types.PDF_TOOL && (
                     <>
                         <div className="VerticalLine"></div>
@@ -1045,20 +943,6 @@ const ToolBar = props => {
                     </div>
                 )}
                 <div className="ToolBarButton">
-                    <CursorButton
-                        onClick={onOpenDrawToolClick}
-                        type={types.CURSOR_TOOL}
-                        isActivate={openTool.tool === types.CURSOR_TOOL}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <WandButton
-                        onClick={onOpenDrawToolClick}
-                        type={types.WAND_TOOL}
-                        isActivate={openTool.tool === types.WAND_TOOL}
-                    />
-                </div>
-                <div className="ToolBarButton">
                     <HandButton
                         onClick={onOpenDrawToolClick}
                         type={types.HAND_TOOL}
@@ -1123,7 +1007,7 @@ const ToolBar = props => {
                             toolType !== types.AR_CAM_TOOL &&
                             toolType !== types.MODEL_TOOL
                         }
-                        onClick={handleClickReset}
+                        onClick={handleClickClean}
                     />
                 </div>
             </>
@@ -1131,18 +1015,9 @@ const ToolBar = props => {
     };
     return (
         <>
-            <div className="ToolBarContainer">{renderDefaultTools()}</div>
-            {openTool.tool === types.TEXT_TOOL && (
-                <div className="inputLayout">
-                    <div className="inputContainer">
-                        <input
-                            disabled={isDisable}
-                            value={toolBarOption.option.text}
-                            onChange={handleChangeText}
-                        ></input>
-                    </div>
-                </div>
-            )}
+            <div className="ToolBarContainer" ref={toolBarRef}>
+                {renderDefaultTools()}
+            </div>
         </>
     );
 };

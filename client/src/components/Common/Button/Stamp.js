@@ -9,8 +9,8 @@ import { Badge } from '@mui/material';
 
 const Stamp = props => {
     const { onClick, type, BGColor, isActivate, iconColor, badgeIcon } = props;
-    const handleClick = prop => () => {
-        onClick(prop);
+    const handleClick = prop => (e) => {
+        onClick(e, prop);
     };
 
     return (

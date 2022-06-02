@@ -1912,7 +1912,7 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
-        get_content_type_id: (name) =>
+    get_content_type_id: (name) =>
         pool.query(`
         SELECT id
         FROM content_type
@@ -2504,14 +2504,14 @@ const query = {
             ]
         ),
     insert_user_space: (
-            space_id,
-            user_id,
-            is_owner,
-            has_control,
-            module_id
-        ) =>{
-            return pool.query(
-                `INSERT INTO space_users
+        space_id,
+        user_id,
+        is_owner,
+        has_control,
+        module_id
+    ) => {
+        return pool.query(
+            `INSERT INTO space_users
                             (
                                 space_id,
                                 user_id,
@@ -2526,10 +2526,9 @@ const query = {
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
-                [space_id, user_id, is_owner, has_control, module_id]
-            )
-        }
-        ,
+            [space_id, user_id, is_owner, has_control, module_id]
+        )
+    },
 
     invite_user_space: (space_id, user_id) =>
         pool.query(
@@ -2733,7 +2732,7 @@ const query = {
     },
     get_space_password: (space_id, address) => {
         return pool.query(
-            `SELECT id, password
+            `SELECT id
             FROM space
             WHERE ${
               space_id != null ? `id = '${space_id}'` : `address = '${address}'`
@@ -2764,7 +2763,7 @@ const query = {
             [space_id]
         ),
 
-    get_space_contents: (space_id) =>{
+    get_space_contents: (space_id) => {
         return pool.query(
             `SELECT sc.id,
             sc.space_id,
@@ -2798,10 +2797,11 @@ const query = {
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL`,
             [space_id]
-        )},
+        )
+    },
     get_space_contents_markup: (space_id) =>
         pool.query(
-            `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data"
+            `select cm.id, cm.space_content_id as content_id, cm.mode, cm."attribute", cm."data"
             from content_markup as cm
             INNER JOIN space_contents sc
             ON sc.id = cm.space_content_id
@@ -3036,35 +3036,25 @@ const query = {
             [company_id, level, name]
         ),
 
-    upsert_content_cotrol: (id, space_content_id, data) => {
-        let insertList = "";
-        let insertData = ``;
-
-        if (id) {
-            insertList = "id,";
-            insertData = `'${id}',`;
-        }
-
+    insert_content_cotrol: (space_content_id, mode, data) => {
         return pool.query(
             `INSERT INTO content_control
                 (
-                    ${insertList}
                     space_content_id,
+                    mode,
                     data
                 )
                 VALUES
                 (
-                    ${insertData}
                     $1,
-                    $2
+                    $2,
+                    $3
                 )
-                on conflict
-                ON CONSTRAINT content_control_pkey do UPDATE
-                set    data = $2
                 returning id,
                     space_content_id,
+                    mode,
                     data`,
-            [space_content_id, data]
+            [space_content_id, mode, data]
         );
     },
 
@@ -3102,14 +3092,15 @@ const query = {
         pool.query(
             `DELETE FROM content_markup
             WHERE  id = $1
-            returning id`,
+            returning id, space_content_id`,
             [id]
         ),
 
     delete_content_markups: (space_content_id) =>
         pool.query(
             `DELETE FROM content_markup
-            WHERE  space_content_id = $1`,
+            WHERE  space_content_id = $1
+            returning space_content_id`,
             [space_content_id]
         ),
 
