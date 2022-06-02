@@ -42,6 +42,7 @@ import LogoutIcon from '../../../Common/Icon/Logout';
 import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
+import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -171,13 +172,12 @@ const Space = props => {
         });
     };
 
-    // const joinSpace = async (address, user_id, password) => {
     const joinSpace = async user_id => {
         try {
             const spaceId = props.space_id;
             const request = await axios.put(
                 '/api/space_join',
-                {space_id:spaceId, address: space.address },
+                { space_id: spaceId, address: space.address },
                 authorizeRequest(),
             );
             const { is_success, space_id } = request.data;
@@ -185,8 +185,7 @@ const Space = props => {
             if (is_success) {
                 subscribeSocket(dispatch, closeSpace);
                 joinSocket(space_id, user_id);
-            }
-            else{
+            } else {
                 history.push(`/space/lobby`);
             }
         } catch (e) {
@@ -537,6 +536,10 @@ const Space = props => {
                         (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
                         isControl && <RemoveCamViewer content={content} />}
                     <div ref={ref} className="ContentsScreen">
+                        {content && content.activate && content.type === types.VIDEO_TOOL && (
+                            <VideoViewer content={content} isControl={isControl} />
+                        )}
+
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl} />
                         )}
