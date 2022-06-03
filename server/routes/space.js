@@ -43,6 +43,7 @@ module.exports = (app) => {
                 content_type,
                 keyword,
                 creator_name,
+                company_name,
                 is_public,
                 is_invited,
                 duration,
@@ -59,8 +60,10 @@ module.exports = (app) => {
             content_type = apiFilter.validateTypeFilter(content_type);
             is_public = apiFilter.validateBoolFilter(is_public);
             is_invited = apiFilter.validateBoolFilter(is_invited);
+            // DURATION AS MINUTE : 60 == 1HR
             duration = apiFilter.validateFilter(duration);
             creator_name = apiFilter.validateFilter(creator_name, false);
+            company_name = apiFilter.validateFilter(company_name, false);
             keyword = apiFilter.validateFilter(keyword, false);
             sort_order = apiFilter.validateSortOrder(sort_order);
             sort_key = apiFilter.validateSortKey("content", sort_key);
@@ -71,6 +74,7 @@ module.exports = (app) => {
                 content_type,
                 keyword,
                 creator_name,
+                company_name,
                 is_public,
                 is_invited,
                 duration,
@@ -81,6 +85,7 @@ module.exports = (app) => {
                 content_type,
                 keyword,
                 creator_name,
+                company_name,
                 is_public,
                 is_invited,
                 duration,

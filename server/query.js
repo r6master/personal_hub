@@ -126,6 +126,7 @@ const query = {
         content_type,
         keyword,
         creator_name,
+        company_name,
         is_public,
         is_invited,
         duration,
@@ -195,6 +196,7 @@ const query = {
             content_type,
             keyword,
             creator_name,
+            company_name,
             is_public,
             is_invited,
             duration,
@@ -244,6 +246,14 @@ const query = {
             )`
             : ""
         }
+        ${
+            company_name
+            ? `AND
+            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            )`
+            : ""
+          }
         ${is_public != null ? `AND is_public = ${is_public}` : ""}
         ${
           duration != null
