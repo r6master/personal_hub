@@ -455,15 +455,26 @@ module.exports = (app) => {
 
             // 1. address에 해당하는 space 호출
             const space = await query.get_space_by_space_id(space_id);
-
+            const space_contents_control = await query.get_space_content_controls(id);
             const space_content_markups = await query.get_space_content_markups(id);
+
+            
+
+            const arrStrControls = space_contents_control.rows.map(element=>{
+                return JSON.stringify(element)
+            });
+
+            const arrStrMarkups = space_content_markups.rows.map(element=>{
+                return JSON.stringify(element)
+            });
 
             //2. 화면 동기화
             activateContents(
                 space.rows[0].address,
                 user_id,
                 id,
-                space_content_markups.rows
+                arrStrControls,
+                arrStrMarkups
             );
 
             //3. 마지막 사용시간 저장

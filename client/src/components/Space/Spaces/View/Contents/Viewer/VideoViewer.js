@@ -26,8 +26,10 @@ const VideoViewer = props => {
                 option: null,
             }),
         );
-        return () => {};
-    }, []);
+        return () => {
+            handleVideoPlay(false);
+        };
+    }, [ref.current]);
 
     React.useEffect(() => {
         if (contentControl.control.mode === types.PLAY_TOOL) {
@@ -37,7 +39,16 @@ const VideoViewer = props => {
 
     const initVideo = () => {
         const observedVideoElement = ref && ref.current;
+        const control_play =
+            content.controls !== null
+                ? content.controls
+                      .map(element => {
+                          return JSON.parse(element);
+                      })
+                      .find(element => element.mode === types.PLAY_TOOL)
+                : null;
         if (observedVideoElement) {
+            if (control_play) applyControl(control_play);
             setTimeLine({
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
@@ -57,7 +68,6 @@ const VideoViewer = props => {
     };
 
     const handleVideoPlay = value => {
-        const observedVideoElement = ref && ref.current;
         let state = null;
         if (value) {
             state = types.RESUME_TOOL;
@@ -68,7 +78,7 @@ const VideoViewer = props => {
         let control_data = {
             content_id: content.id,
             mode: types.PLAY_TOOL,
-            data: { state: state, timeline: observedVideoElement.currentTime },
+            data: { state: state, timeline: timeLine.currentTime },
         };
         addControl(control_data);
     };
@@ -84,13 +94,39 @@ const VideoViewer = props => {
         }
     };
 
+    const handlePlayChange = timeline => {
+        const observedVideoElement = ref && ref.current;
+        if (observedVideoElement) {
+            setTimeLine({
+                ...timeLine,
+                currentTime: (timeline / 100) * timeLine.totalTime,
+            });
+            observedVideoElement.currentTime = (timeline / 100) * timeLine.totalTime;
+        }
+    };
+
+    const handlePlayChangeCommitted = () => {
+        const observedVideoElement = ref && ref.current;
+        if (observedVideoElement) {
+            let control_data = {
+                content_id: content.id,
+                mode: types.PLAY_TOOL,
+                data: {
+                    state: !observedVideoElement.paused ? types.RESUME_TOOL : types.PAUSE_TOOL,
+                    timeline: timeLine.currentTime,
+                },
+            };
+            addControl(control_data);
+        }
+    };
+
     return (
         <>
             <video
                 src={content.url}
                 ref={ref}
                 onTimeUpdate={addTimeUpdate}
-                onCanPlay={initVideo}
+                onLoadedData={initVideo}
             ></video>
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
@@ -98,6 +134,8 @@ const VideoViewer = props => {
                     content={content}
                     timeLine={timeLine}
                     onPlay={handleVideoPlay}
+                    onPlayChange={handlePlayChange}
+                    onPlayChangeCommitted={handlePlayChangeCommitted}
                 />
             )}
         </>

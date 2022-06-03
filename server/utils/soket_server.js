@@ -55,9 +55,16 @@ io.on("connection", (socket) => {
 
             const contents = await query.get_space_contents(space_id);
             const contents_markup = await query.get_space_contents_markup(space_id);
+            const contents_control = await query.get_space_contents_control(space_id);
             await Promise.all(
                 contents.rows.map(async (element) => {
                     const markups = contents_markup.rows.filter(
+                        (item) => item.content_id === element.id
+                    ).map(element=>{
+                        return JSON.stringify(element)
+                    });
+
+                    const controls = contents_control.rows.filter(
                         (item) => item.content_id === element.id
                     ).map(element=>{
                         return JSON.stringify(element)
@@ -73,7 +80,7 @@ io.on("connection", (socket) => {
                             element.thumbnail_url
                         );
                     }
-
+                    element.controls = controls;
                     element.markups = markups;
                 })
             );
@@ -289,17 +296,15 @@ exports.requestOpenContents = (resource_id, target_user_id) => {
     });
 };
 
-exports.activateContents = (address, user_id, id, markups) => {
+exports.activateContents = (address, user_id, id, controls, markups) => {
     const user = onlineUser.find((element) => element.user_id === user_id);
-    const arrStrmarkups = markups.map(element=>{
-        return JSON.stringify(element)
-    });
     try {
         if (user.hasOwnProperty("has_control") && user.has_control) {
             io.sockets.in(address).emit("content_control", {
                 type: "activate_content",
                 id: id,
-                markups: arrStrmarkups,
+                controls: controls,
+                markups: markups,
             });
             return;
         }

@@ -35,7 +35,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../../webrtcSocket';
-import RoundProgressBar from '../../../../../Common/ETC/RoundProgressBar';
+import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -52,6 +52,8 @@ const ToolBar = props => {
         onPlay,
         zoom,
         timeLine,
+        onPlayChange,
+        onPlayChangeCommitted,
     } = props;
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
@@ -945,7 +947,9 @@ const ToolBar = props => {
                                     .toISOString()
                                     .substring(14, 19)}
                             </div>
-                            <RoundProgressBar
+                            <VideoSiderBar
+                                onPlayChange={onPlayChange}
+                                onPlayChangeCommitted={onPlayChangeCommitted}
                                 value={(timeLine.currentTime / timeLine.totalTime) * 100}
                             />
                             <div className="duration">
