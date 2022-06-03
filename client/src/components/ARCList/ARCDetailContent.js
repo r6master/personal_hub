@@ -184,7 +184,8 @@ const ARCDetailContent = props => {
             if (!is_success) return;
 
             setGroupPath('');
-            resetGuideGroup();
+            dispatch(resetGuideGroup());
+            return;
         }
 
         if (guide_group.data.length > 0) {

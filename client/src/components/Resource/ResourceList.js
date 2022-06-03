@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import './Style/Resource.css';
 import { Stack } from '@mui/material';
 // import ResourceTable from './ResourceTable';
-import ResourceDetailCard from './ResourceDetailCard';
+// import ResourceDetailCard from './ResourceDetailCard';
 import styles from './Style/Resource.module.css';
 import { Tabs, Tab, IconButton, Button } from '@mui/material';
 import Table from '../Common/Table/Table';
@@ -24,7 +24,6 @@ import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons
 import Notification from '../Common/ETC/Notification';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
-// import e from 'express';
 import axios from 'axios';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
@@ -34,9 +33,10 @@ const ResourceList = () => {
     const history = useHistory();
 
     const current_user = useSelector(state => state.current_user);
-    // const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level);
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resource);
+    const resources = useSelector(state => state.resources);
 
     // Table related states
     const [type, setType] = useState('model');
@@ -131,6 +131,12 @@ const ResourceList = () => {
     }, [type]);
 
     useEffect(() => {
+        if (resources.is_deleted) {
+            handleTableDataFetch();
+        }
+    }, [resources.is_deleted]);
+
+    useEffect(() => {
         if (page !== 0) {
             handleTableDataFetch();
         }
@@ -143,6 +149,7 @@ const ResourceList = () => {
     const handleTypeChange = (event, newValue) => {
         setType(newValue);
         setPage(0);
+        dispatch(resetResourceData());
     };
 
     const handlePageChange = (event, newPage) => {
@@ -201,7 +208,7 @@ const ResourceList = () => {
                 limit,
             }),
         );
-
+        console.log(request.resources);
         setData({
             data: request.resources,
             page: parseInt(request.page),
@@ -212,6 +219,7 @@ const ResourceList = () => {
 
     // Modal Related Functions //
     const handleAttachChange = attach => {
+        console.log({ attach });
         setAttach(attach);
     };
     const handleAttachReset = attach => {
@@ -237,7 +245,6 @@ const ResourceList = () => {
         form.validateFields(async (err, value) => {
             if (!err) {
                 setIsSubmitting(true);
-
                 if (attach.length === 0) {
                     setIsSubmitting(false);
                     setNotification({
@@ -248,14 +255,15 @@ const ResourceList = () => {
                 }
 
                 const { id, company_id } = current_user.data;
-                const { title, description, privacy_level } = value;
+                const { title, description } = value;
                 const { name, originFileObj, size } = attach[0];
+                const { group: groupPrivacyLevel } = privacy_level;
 
                 const formData = {
                     company_id,
                     description,
                     name,
-                    privacy_level,
+                    privacy_level: value.privacy_level,
                     size,
                     thumbnail_file: thumbnail,
                     title,
@@ -266,69 +274,154 @@ const ResourceList = () => {
 
                 let request;
 
-                if (value.privacy_level === privacy_level.group) {
-                    if (resource_group.data.length > 0) {
-                        request = await axios.post('/api/resource', formData, authorizeRequest());
-                        const { is_success, id } = request.data;
-                        if (is_success) {
-                            await axios.post(
-                                '/api/resource_group_info',
-                                {
-                                    resource_id: id,
-                                    groups: this.props.resource_group.data,
-                                },
-                                authorizeRequest(),
-                            );
-                            resetResourceData();
-                            setSelectedRow('');
-                            handleModalVisibility();
-                            setNotification({
-                                open: true,
-                                message: 'Resource has been added',
-                                type: 'success',
-                            });
-                        } else {
-                            setNotification({
-                                open: true,
-                                message: 'Resource could not be added',
-                                type: 'error',
-                            });
-                            handleModalVisibility();
-                        }
-                    } else {
-                        setIsSubmitting(false);
-                        setNotification({
-                            open: true,
-                            message: 'You must select at least one group for this resource',
-                            type: 'warning',
-                        });
-                    }
-                } else {
-                    request = await axios.post('/api/resource', formData, authorizeRequest());
-                    const { is_success } = request.data;
-                    if (is_success) {
-                        resetResourceData();
-                        setSelectedRow('');
-                        handleModalVisibility();
-                        setNotification({
-                            open: true,
-                            message: 'Resource has been added',
-                            type: 'success',
-                        });
-                    } else {
-                        setNotification({
-                            open: true,
-                            message: 'Resource could not be added',
-                            type: 'error',
-                        });
-                        handleModalVisibility();
-                    }
+                if (value.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+                    setIsSubmitting(false);
+                    setNotification({
+                        open: true,
+                        message: 'You must select at least one group for this resource',
+                        type: 'warning',
+                    });
+                    return;
                 }
+
+                request = await axios.post('/api/resource', formData, authorizeRequest());
+                const { is_success } = request.data;
+                if (!is_success) {
+                    setNotification({
+                        open: true,
+                        message: 'Resource could not be added',
+                        type: 'error',
+                    });
+                    handleModalVisibility();
+                    return;
+                }
+
+                if (value.privacy_level === groupPrivacyLevel) {
+                    await axios.post(
+                        '/api/resource_group_info',
+                        {
+                            resource_id: request.data.id,
+                            groups: resource_group.data,
+                        },
+                        authorizeRequest(),
+                    );
+                }
+
+                resetResourceData();
+                setSelectedRow('');
+                handleModalVisibility();
+                handleTableDataFetch();
+                setNotification({
+                    open: true,
+                    message: 'Resource has been added',
+                    type: 'success',
+                });
+
                 setAttach([]);
                 setIsSubmitting(false);
             }
         });
     };
+    // const handleFormSubmit = thumbnail => {
+    //     const { form } = formRef.current.props;
+
+    //     form.validateFields(async (err, value) => {
+    //         if (!err) {
+    //             setIsSubmitting(true);
+
+    //             if (attach.length === 0) {
+    //                 setIsSubmitting(false);
+    //                 setNotification({
+    //                     open: true,
+    //                     message: 'At least one file must be selected',
+    //                     type: 'warning',
+    //                 });
+    //             }
+
+    //             const { id, company_id } = current_user.data;
+    //             const { title, description, privacy_level } = value;
+    //             const { name, originFileObj, size } = attach[0];
+
+    //             const formData = {
+    //                 company_id,
+    //                 description,
+    //                 name,
+    //                 privacy_level,
+    //                 size,
+    //                 thumbnail_file: thumbnail,
+    //                 title,
+    //                 blob: await getBase64Async(originFileObj),
+    //                 type,
+    //                 updator_id: id,
+    //             };
+
+    //             let request;
+
+    //             if (value.privacy_level === privacy_level.group) {
+    //                 if (resource_group.data.length > 0) {
+    //                     request = await axios.post('/api/resource', formData, authorizeRequest());
+    //                     const { is_success, id } = request.data;
+    //                     if (is_success) {
+    //                         await axios.post(
+    //                             '/api/resource_group_info',
+    //                             {
+    //                                 resource_id: id,
+    //                                 groups: this.props.resource_group.data,
+    //                             },
+    //                             authorizeRequest(),
+    //                         );
+    //                         resetResourceData();
+    //                         setSelectedRow('');
+    //                         handleModalVisibility();
+    //                         handleTableDataFetch();
+    //                         setNotification({
+    //                             open: true,
+    //                             message: 'Resource has been added',
+    //                             type: 'success',
+    //                         });
+    //                     } else {
+    //                         setNotification({
+    //                             open: true,
+    //                             message: 'Resource could not be added',
+    //                             type: 'error',
+    //                         });
+    //                         handleModalVisibility();
+    //                     }
+    //                 } else {
+    //                     setIsSubmitting(false);
+    //                     setNotification({
+    //                         open: true,
+    //                         message: 'You must select at least one group for this resource',
+    //                         type: 'warning',
+    //                     });
+    //                 }
+    //             } else {
+    //                 request = await axios.post('/api/resource', formData, authorizeRequest());
+    //                 const { is_success } = request.data;
+    //                 if (is_success) {
+    //                     resetResourceData();
+    //                     setSelectedRow('');
+    //                     handleModalVisibility();
+    //                     handleTableDataFetch();
+    //                     setNotification({
+    //                         open: true,
+    //                         message: 'Resource has been added',
+    //                         type: 'success',
+    //                     });
+    //                 } else {
+    //                     setNotification({
+    //                         open: true,
+    //                         message: 'Resource could not be added',
+    //                         type: 'error',
+    //                     });
+    //                     handleModalVisibility();
+    //                 }
+    //             }
+    //             setAttach([]);
+    //             setIsSubmitting(false);
+    //         }
+    //     });
+    // };
 
     const renderCardActions = cardData => {
         const { download_count, like_count, comment_count, id, is_liked } = cardData;

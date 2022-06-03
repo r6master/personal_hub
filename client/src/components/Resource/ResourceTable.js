@@ -308,16 +308,16 @@ class ResourceTable extends Component {
         });
     }
 
-    handleRowStyle(rowData) {
-        return {
-            backgroundColor:
-                rowData && rowData.tableData.id === this.state.selectedRow ? '#e6f7ff' : '#ffffff',
-            borderLeft:
-                rowData && rowData.tableData.id === this.state.selectedRow
-                    ? '0.3em solid #1890ff'
-                    : 'none',
-        };
-    }
+    // handleRowStyle(rowData) {
+    //     return {
+    //         backgroundColor:
+    //             rowData && rowData.tableData.id === this.state.selectedRow ? '#e6f7ff' : '#ffffff',
+    //         borderLeft:
+    //             rowData && rowData.tableData.id === this.state.selectedRow
+    //                 ? '0.3em solid #1890ff'
+    //                 : 'none',
+    //     };
+    // }
 
     async handleRowClick(_e, dataId) {
         if (this.state.selectedRow === dataId) {
