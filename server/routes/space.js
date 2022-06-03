@@ -44,7 +44,7 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 company_name,
-                is_public,
+                privacy_level,
                 is_invited,
                 duration,
                 sort_key,
@@ -58,7 +58,7 @@ module.exports = (app) => {
 
             // validate filters
             content_type = apiFilter.validateTypeFilter(content_type);
-            is_public = apiFilter.validateBoolFilter(is_public);
+            privacy_level = apiFilter.validateFilter(privacy_level, true);
             is_invited = apiFilter.validateBoolFilter(is_invited);
             // DURATION AS MINUTE : 60 == 1HR
             duration = apiFilter.validateFilter(duration);
@@ -75,7 +75,7 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 company_name,
-                is_public,
+                privacy_level,
                 is_invited,
                 duration,
             });
@@ -86,7 +86,7 @@ module.exports = (app) => {
                 keyword,
                 creator_name,
                 company_name,
-                is_public,
+                privacy_level,
                 is_invited,
                 duration,
                 sort_key,
@@ -160,26 +160,27 @@ module.exports = (app) => {
             let {
                 title,
                 description,
-                password,
-                is_public,
+                privacy_level,
                 time_start,
                 thumbnail_url,
             } = req.body;
-            let hash = null;
-
+        
             title = apiFilter.validateFilter(title);
-            password = apiFilter.validateFilter(password);
             time_start = apiFilter.validateFilter(time_start);
             thumbnail_url = apiFilter.validateFilter(thumbnail_url);
-            is_public = apiFilter.validateBoolFilter(is_public, false);
+            privacy_level = apiFilter.validateFilter(privacy_level);
+
+            //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
+            if (privacy_level == null) {
+                //set default privacy level as public
+                const data = await query.get_default_privacy_level();
+                if(data.rowCount > 0) {
+                    privacy_level = data.rows[0].id;
+                }
+            }
 
             if (title == null) {
                 title = `${first_name}'s space`;
-            }
-
-            // 3. 비밀번호 암호화
-            if (password) {
-                hash = bcrypt.hashSync(password, 8);
             }
 
             // 4. 방 주소 생성
@@ -189,8 +190,7 @@ module.exports = (app) => {
             const space = await query.create_space(
                 title,
                 address,
-                hash,
-                is_public,
+                privacy_level,
                 description,
                 company_id,
                 thumbnail_url,
@@ -207,25 +207,25 @@ module.exports = (app) => {
             );
 
             /*
-                      //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
-                      // 7. upload thumbnail
-                      let thumbnail_url = null;
-                      if (thumbnail_file) {
-                          const extractedThumbnailFile = storage.extractPathData(
-                              "image",
-                              thumbnail_file,
-                              space.rows[0].id,
-                              null,
-                              true
-                          );
-                          await storage.uploadFile(extractedThumbnailFile);
-                          thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                      }
+            //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
+            // 7. upload thumbnail
+            let thumbnail_url = null;
+            if (thumbnail_file) {
+                const extractedThumbnailFile = storage.extractPathData(
+                    "image",
+                    thumbnail_file,
+                    space.rows[0].id,
+                    null,
+                    true
+                );
+                await storage.uploadFile(extractedThumbnailFile);
+                thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+            }
 
-                      // thumbnail url 저장
-                      if (thumbnail_url !== null)
-                          await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
-                      */
+            // thumbnail url 저장
+            if (thumbnail_url !== null)
+                await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
+            */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -250,8 +250,7 @@ module.exports = (app) => {
                 space_id,
                 title,
                 description,
-                password,
-                is_public,
+                privacy_level,
                 time_start,
                 thumbnail_url,
             } = req.body;
@@ -259,8 +258,7 @@ module.exports = (app) => {
 
             title = apiFilter.validateFilter(title);
             description = apiFilter.validateFilter(description);
-            password = apiFilter.validateFilter(password);
-            is_public = apiFilter.validateBoolFilter(is_public, false);
+            privacy_level = apiFilter.validateFilter(privacy_level);
             time_start = apiFilter.validateFilter(time_start);
             thumbnail_url = apiFilter.validateFilter(thumbnail_url);
 
@@ -268,18 +266,12 @@ module.exports = (app) => {
                 title = `${first_name}'s space`;
             }
 
-            // 1. 비밀번호 암호화
-            if (password) {
-                hash = bcrypt.hashSync(password, 8);
-            }
-
             // 2. space 정보 DB 저장
             const space = await query.update_space(
                 space_id,
                 title,
-                password !== null ? hash : null,
                 description,
-                is_public,
+                privacy_level,
                 thumbnail_url,
                 time_start
             );
