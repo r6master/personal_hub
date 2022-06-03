@@ -20,6 +20,7 @@ export const CLEAN_TOOL = 'clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
+export const POINTING_TOOL = 'pointing';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;

@@ -69,6 +69,8 @@ const ImageViewer = props => {
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
             if (fabricObject !== null) fabricObject.discardActiveObject();
+            delete window.laser;
+            delete window.lastPoint;
         };
     }, []);
 
@@ -84,13 +86,13 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (fabricObject === null) return;
         if (isControl) {
-            fabricObject.isDrawingMode = true;
-            fabricObject.defaultCursor = 'crosshair';
-            fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-            let brush = fabricObject.freeDrawingBrush;
-            brush.color = 'red';
-            brush.width = 5;
-            fabricObject.on('object:added', handleAddedLaserObject);
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
         } else {
             eventOff();
             fabricObject.discardActiveObject();
@@ -105,15 +107,30 @@ const ImageViewer = props => {
         fabricObject.off('object:removed');
         fabricObject.discardActiveObject();
 
-        if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
-            addObject(
-                fabricObject,
-                contentMarkup.content_markup,
-                window.offset,
-                zoom * 0.01,
-                originImage.width,
-                originImage.height,
-            );
+        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
+            switch (contentMarkup.content_markup.data.event) {
+                case 'StartMove':
+                    drawLaserStart(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                    );
+                    break;
+
+                case 'Moving':
+                    drawLaser(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                        window.offset,
+                    );
+                    break;
+
+                case 'MoveDone':
+                    drawLaserEnd(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                    );
+                    break;
+            }
             return;
         }
 
@@ -157,14 +174,14 @@ const ImageViewer = props => {
                 fabricObject.discardActiveObject();
             }
             if (toolBarOption.mode === types.WAND_TOOL) {
-                // fabricObject.isDrawingMode = true;
-                // fabricObject.defaultCursor = 'crosshair';
-                // fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                // let brush = fabricObject.freeDrawingBrush;
-                // brush.color = 'red';
-                // brush.width = 5;
-                // fabricObject.isDrawingMode = true;
-                fabricObject.on('object:added', handleAddedLaserObject);
+                let data = {
+                    content_id: content.id,
+                    id: null,
+                    mode: types.WAND_TOOL,
+                    attribute: null,
+                    data: null,
+                };
+                sendDataDataChannel(JSON.stringify(data));
 
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
@@ -368,7 +385,6 @@ const ImageViewer = props => {
 
                 canvas.renderAll();
                 dispatch(ActionCreators.clearHistory());
-                canvas.on('object:added', handleAddedLaserObject);
             },
             { crossOrigin: 'anonymous' },
         );
@@ -417,33 +433,9 @@ const ImageViewer = props => {
             );
 
             canvas.renderAll();
-            canvas.on('object:added', handleAddedLaserObject);
         } catch (ex) {
             console.log('[ERROR] ' + ex.message);
         }
-    };
-
-    //laser effect
-    const handleAddedLaserObject = e => {
-        e.target.animate('opacity', '0', {
-            duration: 1000,
-            onChange: e.target.canvas.renderAll.bind(e.target.canvas),
-            onComplete: function () {
-                e.target.canvas.remove(e.target);
-            },
-        });
-
-        let markup_data = {
-            content_id: content.id,
-            id: uuid_v4(),
-            mode: types.WAND_TOOL,
-            attribute: null,
-            data: {
-                points: pathToCoordinate(e.target.path, window.offset),
-            },
-        };
-
-        sendDataDataChannel(JSON.stringify(markup_data));
     };
 
     //object 등록 event
@@ -637,47 +629,117 @@ const ImageViewer = props => {
     };
 
     /**laser fade out 기능 개발중*/
-    let laser = [];
+    const drawLaserStart = (x, y) => {
+        window.lastPoint = [];
+        window.laser = [];
+        window.laser.push(x);
+        window.laser.push(y);
+    };
+
+    const drawLaser = (x, y, offset) => {
+        window.laser.push(x);
+        window.laser.push(y);
+        if (window.laser.length > 2) {
+            setTimeout(() => {
+                let arrPoint = [];
+                window.lastPoint.forEach(element => {
+                    arrPoint.push(element);
+                });
+                window.laser.forEach(element => {
+                    arrPoint.push(element);
+                });
+
+                let path = null;
+                path = new fabric.Path(coordinateToPath(arrPoint, offset), {
+                    id: uuid_v4,
+                    type: types.WAND_TOOL,
+                    strokeWidth: 5,
+                    stroke: 'red',
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    fill: null,
+                });
+                fabricObject.add(path);
+                path.animate('opacity', '0', {
+                    duration: 800,
+                    onChange: fabricObject.renderAll.bind(fabricObject),
+                    onComplete: function () {
+                        fabricObject.remove(path);
+                    },
+                });
+                fabricObject.renderAll();
+                window.lastPoint = [x, y];
+                window.laser = [];
+            }, 1);
+        }
+    };
+
+    const drawLaserEnd = () => {
+        window.lastPoint = [];
+        window.laser = [];
+    };
+
     const handleLaserStart = event => {
         isDrag = true;
-        laser.push(event.absolutePointer.x);
-        laser.push(event.absolutePointer.y);
+        drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
+
+        let eventType = types.POINTING.find(element => element.type === 'mousedown');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - window.offset.x,
+                    y: event.absolutePointer.y - window.offset.y,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
     };
 
     const handleLaser = event => {
         if (!isDrag) return;
-        console.log(event.absolutePointer.x);
-        console.log(event.absolutePointer.y);
-        laser.push(event.absolutePointer.x);
-        laser.push(event.absolutePointer.y);
-        let path = null;
+        drawLaser(event.absolutePointer.x, event.absolutePointer.y, { x: 0, y: 0 });
 
-        for (let i = 0; i < laser.length; i += 10) {
-            path = new fabric.Path(coordinateToPath(laser.slice(i, i + 10), { x: 0, y: 0 }), {
-                id: uuid_v4,
-                type: types.WAND_TOOL,
-                strokeWidth: 5,
-                stroke: 'red',
-                strokeLineCap: 'round',
-                strokeLineJoin: 'round',
-                fill: null,
-            });
-            fabricObject.add(path);
-            path.animate('opacity', '0', {
-                duration: 1000,
-                onChange: fabricObject.renderAll.bind(fabricObject),
-                onComplete: function () {
-                    fabricObject.remove(path);
+        let eventType = types.POINTING.find(element => element.type === 'mousemove');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - window.offset.x,
+                    y: event.absolutePointer.y - window.offset.y,
                 },
-            });
-            fabricObject.renderAll();
-            laser = laser.slice(i + 10);
-        }
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
     };
 
-    const handleLaserEnd = () => {
+    const handleLaserEnd = event => {
         isDrag = false;
-        laser = [];
+        drawLaserEnd();
+
+        let eventType = types.POINTING.find(element => element.type === 'mouseup');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - window.offset.x,
+                    y: event.absolutePointer.y - window.offset.y,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
     };
     /** end laser fade out 기능 개발중 */
 
