@@ -375,48 +375,15 @@ const ToolBar = props => {
     };
 
     const handleClickUndo = () => {
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            onUndo();
-        } else {
-            dispatch(ActionCreators.undo());
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: types.UNDO_TOOL,
-                }),
-            );
-        }
+        onUndo();
     };
 
     const handleClickRedo = () => {
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            onRedo();
-        } else {
-            dispatch(ActionCreators.redo());
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: types.REDO_TOOL,
-                }),
-            );
-        }
+        onRedo();
     };
 
     const handleClickClean = () => {
-        if (toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL) {
-            onReset();
-        } else {
-            dispatch(resetContentMarkUps());
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    type: 'command',
-                    command: types.CLEAN_TOOL,
-                }),
-            );
-        }
+        onReset();
     };
 
     const handleClickZoomChange = event => {
