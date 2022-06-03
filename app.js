@@ -6,7 +6,7 @@ const morgan = require('morgan');
 
 // env secret key management
 const dotenv = require('dotenv');
-const PORT = process.env.PORT || 5500; // Production 배포시 포트를 3000으로 변경하시오.
+const PORT = process.env.PORT || 5000; // Production 배포시 포트를 3000으로 변경하시오.
 
 const app = express();
 const path = require('path');
