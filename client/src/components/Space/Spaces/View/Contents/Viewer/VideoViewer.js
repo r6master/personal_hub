@@ -19,6 +19,13 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
+        return () => {
+            handleVideoPlay(false);
+            console.log(timeLine.currentTime);
+        };
+    }, []);
+
+    React.useEffect(() => {
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -26,9 +33,6 @@ const VideoViewer = props => {
                 option: null,
             }),
         );
-        return () => {
-            handleVideoPlay(false);
-        };
     }, [ref.current]);
 
     React.useEffect(() => {
@@ -122,22 +126,30 @@ const VideoViewer = props => {
 
     return (
         <>
-            <video
-                src={content.url}
-                ref={ref}
-                onTimeUpdate={addTimeUpdate}
-                onLoadedData={initVideo}
-            ></video>
-            {Object.keys(toolBarOption).length !== 0 && isControl && (
-                <ToolBar
-                    toolType={types.VIDEO_TOOL}
-                    content={content}
-                    timeLine={timeLine}
-                    onPlay={handleVideoPlay}
-                    onPlayChange={handlePlayChange}
-                    onPlayChangeCommitted={handlePlayChangeCommitted}
-                />
-            )}
+            <div className="VideoViewer">
+                <video
+                    src={content.url}
+                    ref={ref}
+                    onTimeUpdate={addTimeUpdate}
+                    onLoadedData={initVideo}
+                ></video>
+                {Object.keys(toolBarOption).length !== 0 && isControl && (
+                    <ToolBar
+                        toolType={types.VIDEO_TOOL}
+                        content={content}
+                        timeLine={timeLine}
+                        onPlay={handleVideoPlay}
+                        onPlayChange={handlePlayChange}
+                        onPlayChangeCommitted={handlePlayChangeCommitted}
+                    />
+                )}
+                <div className='LeftTouchScreen'>
+
+                </div>
+                <div className='LeftTouchScreen'>
+
+                </div>
+            </div>
         </>
     );
 };
