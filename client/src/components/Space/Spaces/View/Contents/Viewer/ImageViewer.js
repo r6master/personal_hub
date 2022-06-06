@@ -639,39 +639,37 @@ const ImageViewer = props => {
     const drawLaser = (x, y, offset) => {
         window.laser.push(x);
         window.laser.push(y);
-        if (window.laser.length > 2) {
-            setTimeout(() => {
-                let arrPoint = [];
-                window.lastPoint.forEach(element => {
-                    arrPoint.push(element);
-                });
-                window.laser.forEach(element => {
-                    arrPoint.push(element);
-                });
+        setTimeout(() => {
+            let arrPoint = [];
+            window.lastPoint.forEach(element => {
+                arrPoint.push(element);
+            });
+            window.laser.forEach(element => {
+                arrPoint.push(element);
+            });
 
-                let path = null;
-                path = new fabric.Path(coordinateToPath(arrPoint, offset), {
-                    id: uuid_v4,
-                    type: types.WAND_TOOL,
-                    strokeWidth: 5,
-                    stroke: 'red',
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                });
-                fabricObject.add(path);
-                path.animate('opacity', '0', {
-                    duration: 800,
-                    onChange: fabricObject.renderAll.bind(fabricObject),
-                    onComplete: function () {
-                        fabricObject.remove(path);
-                    },
-                });
-                fabricObject.renderAll();
-                window.lastPoint = [x, y];
-                window.laser = [];
-            }, 1);
-        }
+            let path = null;
+            path = new fabric.Path(coordinateToPath(arrPoint, offset), {
+                id: uuid_v4,
+                type: types.WAND_TOOL,
+                strokeWidth: 5,
+                stroke: 'red',
+                strokeLineCap: 'round',
+                strokeLineJoin: 'round',
+                fill: null,
+            });
+            fabricObject.add(path);
+            path.animate('opacity', '0', {
+                duration: 800,
+                onChange: fabricObject.renderAll.bind(fabricObject),
+                onComplete: function () {
+                    fabricObject.remove(path);
+                },
+            });
+            fabricObject.renderAll();
+            window.lastPoint = [x, y];
+            window.laser = [];
+        }, 0.1);
     };
 
     const drawLaserEnd = () => {
