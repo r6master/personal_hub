@@ -16,7 +16,9 @@ module.exports = (app) => {
       type,
       keyword,
       creator_name,
+      company_name,
       privacy_level,
+      duration,
       sort_key,
       sort_order,
       page,
@@ -33,6 +35,9 @@ module.exports = (app) => {
       creator_name = apiFilter.validateFilter(creator_name, false);
       type = apiFilter.validateFilter(type, false);
       keyword = apiFilter.validateFilter(keyword, false);
+      // DURATION AS MINUTE : 60 == 1HR
+      duration = apiFilter.validateFilter(duration);
+      company_name = apiFilter.validateFilter(company_name, false);
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
 
@@ -43,6 +48,8 @@ module.exports = (app) => {
         keyword,
         creator_name,
         privacy_level,
+        duration,
+        company_name
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -50,6 +57,8 @@ module.exports = (app) => {
         keyword,
         creator_name,
         privacy_level,
+        duration,
+        company_name,
         sort_key,
         sort_order,
         page,
