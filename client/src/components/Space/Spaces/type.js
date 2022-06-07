@@ -91,5 +91,5 @@ export const POINTING = [
     { type: 'mousemove', value: 'Moving' },
 ];
 
-export const LASER_ANIMATION_DURATION = 500;
+export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;

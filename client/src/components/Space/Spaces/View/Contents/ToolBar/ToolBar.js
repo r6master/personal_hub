@@ -817,19 +817,22 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.ERASER_TOOL}
                     />
                 </div>
-                <div className="ToolBarButton">
-                    <TextButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
-                                ? openTool.color.colorCode
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.TEXT_TOOL}
-                        isActivate={openTool.tool === types.TEXT_TOOL}
-                    />
-                </div>
+                {toolType !== types.AR_CAM_TOOL && (
+                    <div className="ToolBarButton">
+                        <TextButton
+                            onClick={onOpenDrawToolClick}
+                            BGColor={
+                                openTool.color && toolBarOption.mode === types.TEXT_TOOL
+                                    ? openTool.color.colorCode
+                                    : ColorTypes.TOOL_BAR_COLOR
+                            }
+                            iconColor={ColorTypes.PEN_COLOR_WHITE}
+                            type={types.TEXT_TOOL}
+                            isActivate={openTool.tool === types.TEXT_TOOL}
+                        />
+                    </div>
+                )}
+
                 {toolType === types.PDF_TOOL && (
                     <>
                         <div className="VerticalLine"></div>
