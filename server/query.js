@@ -2402,6 +2402,44 @@ const query = {
   `,
             [id]
         ),
+    get_resource_additional_access_list: (resource_id) =>
+        pool.query(`
+        SELECT
+            US.id, US.first_name, US.last_name, US.email, US.profile_url
+        FROM resource_access AS RA
+        JOIN users AS US
+            ON US.id = RA.user_id
+        WHERE RA.resource_id = $1
+        `, [resource_id]),
+    add_resource_additional_access: (resource_id, user_id) =>
+        pool.query(`
+        INSERT INTO resource_access (resource_id, user_id)
+        VALUES ($1, $2);
+        `, [resource_id, user_id]),
+    delete_resource_additional_access: (resource_id, user_id) =>
+        pool.query(`
+        DELETE FROM resource_access
+        WHERE resource_id = $1 AND user_id = $2;
+        `, [resource_id, user_id]),
+    get_guide_additional_access_list: (guide_id) =>
+        pool.query(`
+        SELECT
+            US.id, US.first_name, US.last_name, US.email, US.profile_url
+        FROM guide_access AS GA
+        JOIN users AS US
+            ON US.id = GA.user_id
+        WHERE GA.guide_id = $1
+        `, [guide_id]),
+    add_guide_additional_access: (guide_id, user_id) =>
+        pool.query(`
+        INSERT INTO guide_access (guide_id, user_id)
+        VALUES ($1, $2);
+        `, [guide_id, user_id]),
+    delete_guide_additional_access: (guide_id, user_id) =>
+        pool.query(`
+        DELETE FROM guide_access
+        WHERE guide_id = $1 AND user_id = $2;
+        `, [guide_id, user_id]),
     get_guide_history: (guide_id) =>
         pool.query(
             `

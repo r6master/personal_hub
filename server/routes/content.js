@@ -123,4 +123,112 @@ module.exports = (app) => {
       });
     }
   });
+
+
+  app.get("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
+    const { id } = req.user;
+    let {
+      type,
+      content_id
+    } = req.query;
+
+    try {
+      type = apiFilter.validateFilter(type, false);
+
+      let result;
+
+      //check content type
+      logger.info('additional access list requested');
+      if(type == 'checklist' || type == 'procedure' || type == '3da') {
+        result = await query.get_guide_additional_access_list(content_id);
+      } else {
+        result = await query.get_resource_additional_access_list(content_id);
+      }
+
+      if (result.rowCount > 0) {
+        result = result.rows;
+      } else {
+        result = null;
+      }
+
+      
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          users: result
+        },
+        message: "",
+      });
+    } catch (err) {
+      logger.error(`Error while fetching user list: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+  app.put("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
+    const { id } = req.user;
+    let {
+      type,
+      content_id,
+      user_id
+    } = req.query;
+
+    try {
+      type = apiFilter.validateFilter(type, false);
+
+      //check content type
+      logger.info('give additional access to user');
+      if(type == 'checklist' || type == 'procedure' || type == '3da') {
+        result = await query.add_guide_additional_access(content_id, user_id);
+      } else {
+        result = await query.add_resource_additional_access(content_id, user_id);
+      }
+      
+      return res.status(200).send({
+        is_success: true,
+        message: "",
+      });
+    } catch (err) {
+      logger.error(`Error while assigning user access: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+  app.delete("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
+    const { id } = req.user;
+    let {
+      type,
+      content_id,
+      user_id
+    } = req.query;
+
+    try {
+      type = apiFilter.validateFilter(type, false);
+
+      //check content type
+      logger.info('delete additional access from user');
+      if(type == 'checklist' || type == 'procedure' || type == '3da') {
+        result = await query.delete_guide_additional_access(content_id, user_id);
+      } else {
+        result = await query.delete_resource_additional_access(content_id, user_id);
+      }
+      
+      return res.status(200).send({
+        is_success: true,
+        message: ""
+      });
+    } catch (err) {
+      logger.error(`Error while deleting user access: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
 };
