@@ -67,6 +67,8 @@ module.exports = (app) => {
 
       await Promise.all(
         content_list.rows.map(async (element) => {
+          element.title = Buffer.from(element.title, 'utf-8').toString();
+
           element.thumbnail_url = await storage.convertResourceAddress(
             element.thumbnail_url
           );

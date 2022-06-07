@@ -48,6 +48,7 @@ const ImageViewer = props => {
     let lastClientX;
     let lastClientY;
     let isDrag = false;
+    
 
     // initialize
     React.useEffect(() => {
@@ -660,7 +661,7 @@ const ImageViewer = props => {
             });
             fabricObject.add(path);
             path.animate('opacity', '0', {
-                duration: 800,
+                duration: types.LASER_ANIMATION_DURATION,
                 onChange: fabricObject.renderAll.bind(fabricObject),
                 onComplete: function () {
                     fabricObject.remove(path);
@@ -669,7 +670,7 @@ const ImageViewer = props => {
             fabricObject.renderAll();
             window.lastPoint = [x, y];
             window.laser = [];
-        }, 0.1);
+        }, types.LASER_DRAW_DURATION);
     };
 
     const drawLaserEnd = () => {

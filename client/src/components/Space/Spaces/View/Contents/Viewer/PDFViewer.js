@@ -143,7 +143,7 @@ const PDFViewer = props => {
                         contentMarkup.content_markup.data.point.x,
                         contentMarkup.content_markup.data.point.y,
                         contentMarkup.content_markup.attribute.page,
-                        offset
+                        offset,
                     );
                     break;
 
@@ -392,7 +392,7 @@ const PDFViewer = props => {
                 elementHeight = elm.clientHeight;
 
             if (eva == 'object visible')
-                return y < viewportHeight + scrolltop && y > scrolltop - elementHeight;
+                return y < viewportHeight + scrolltop && (y > scrolltop - elementHeight + (elementHeight * zoom * 0.01));
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
             console.log(e.message);
@@ -818,7 +818,7 @@ const PDFViewer = props => {
                 });
                 fabricObjects[page].add(path);
                 path.animate('opacity', '0', {
-                    duration: 800,
+                    duration: types.LASER_ANIMATION_DURATION,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
                         fabricObjects[page].remove(path);
@@ -827,7 +827,7 @@ const PDFViewer = props => {
                 fabricObjects[page].renderAll();
                 window.lastPoint = [x, y];
                 window.laser = [];
-            }, 1);
+            }, types.LASER_DRAW_DURATION);
         }
     };
 

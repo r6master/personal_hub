@@ -3082,8 +3082,7 @@ const query = {
     get_qr_data: (user_id) =>
         pool.query(
             `
-            SELECT email,
-                    password
+            SELECT email
             FROM   users
             WHERE  id = $1
             `,
@@ -3093,7 +3092,7 @@ const query = {
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password, address
+            SELECT id, address
             FROM   space
             WHERE  id = $1
             `,

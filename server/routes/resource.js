@@ -152,7 +152,7 @@ module.exports = (app) => {
             const {
                 id,
             } = req.user;
-            
+
             const liked_resource = await query.check_liked_resource(req.query.id, id);
             const is_liked = liked_resource.rowCount === 0 ? false : true;
             resource_data = await query.get_resource_data_by_id(req.query.id);
@@ -190,7 +190,6 @@ module.exports = (app) => {
     app.put("/api/resource", AUTHENTICATE, async (req, res) => {
         try {
             const {
-                title,
                 description,
                 time_updated,
                 privacy_level,
@@ -198,6 +197,12 @@ module.exports = (app) => {
                 id,
                 type,
             } = req.body;
+
+            let {
+                title,
+            } = req.body;
+
+            title = apiFilter.validateFilter(title).normalize('NFC');
 
             // 1. update thumbnail
             let thumbnail_name = null;
@@ -273,13 +278,20 @@ module.exports = (app) => {
             company_id,
             description,
             privacy_level,
-            name,
             size,
             thumbnail_file,
-            title,
             type,
             updator_id,
         } = req.body;
+
+        let {
+            name,
+            title,
+        } = req.body;
+
+        name = Buffer.from(apiFilter.validateFilter(name), 'utf-8').toString();
+        title = Buffer.from(apiFilter.validateFilter(title), 'utf-8').toString();
+
         try {
             // 1. upload file
             const extractedFile = storage.extractPathData(
@@ -340,13 +352,13 @@ module.exports = (app) => {
     app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
         try {
             const group = JSON.parse(req.query.group);
-            const group_id_string = group.group_id.map(element=> `'${element}'`);
+            const group_id_string = group.group_id.map(element => `'${element}'`);
             const request = await query.get_attachable_resource_list({
                 ...group,
                 group_id: group_id_string
             });
 
-            for(let i =0; i<request.rows.length; i++){
+            for (let i = 0; i < request.rows.length; i++) {
                 request.rows[i].thumbnail_url = await storage.convertResourceAddress(request.rows[i].thumbnail_url);
             }
 
