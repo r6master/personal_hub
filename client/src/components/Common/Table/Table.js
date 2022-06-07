@@ -14,7 +14,7 @@ import {
     TableContainer,
     Table as MUITable,
 } from '@mui/material';
-import MenuIcon from '../../ARCList/MenuIcon';
+
 import { visuallyHidden } from '@mui/utils';
 import * as types from './types';
 
@@ -220,7 +220,8 @@ function Table(props) {
                                             return renderDataCell(item, column);
                                         })}
                                         <TableCell>
-                                            {isItemSelected && actions ? <MenuIcon /> : null}
+                                            {isItemSelected && actions ? actions : null}
+                                            {/* {isItemSelected && actions ? <MenuIcon /> : null} */}
                                         </TableCell>
                                     </TableRow>
                                 );

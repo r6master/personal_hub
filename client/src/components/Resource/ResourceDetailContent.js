@@ -63,8 +63,6 @@ const ResourceDetailContent = props => {
         type: null,
     });
 
-    console.log(data);
-
     useEffect(() => {
         setThumbnailUrl(
             data.type === 'image'

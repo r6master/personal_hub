@@ -26,6 +26,7 @@ import {
     ChatBubble as ChatBubbleIcon,
 } from '@mui/icons-material';
 import './style/ARC.css';
+import MenuIcon from './MenuIcon';
 
 const ARCList = () => {
     const columnList = [
@@ -92,9 +93,9 @@ const ARCList = () => {
     const [viewMode, setViewMode] = useState('listView');
     const [searchKeyword, setSearchKeyword] = useState('');
 
-    useEffect(() => {
-        handleTableDataFetch();
-    }, [dispatch]);
+    // useEffect(() => {
+    //     handleTableDataFetch();
+    // }, [dispatch]);
 
     useEffect(() => {
         if (guides.is_deleted) {
@@ -284,7 +285,8 @@ const ARCList = () => {
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
                             columnList={columnList}
-                            actions={true}
+                            // actions={true}
+                            actions={<MenuIcon />}
                             page={page}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}

@@ -32,11 +32,12 @@ const MenuIcon = () => {
 
     return (
         <React.Fragment>
-            {resourceData.is_liking ? (
+            {/* {resourceData.is_liking ? (
                 <Icon type="loading" />
             ) : (
-                <MoreVertIcon onClick={handleClick} />
-            )}
+           
+            )} */}
+            <MoreVertIcon onClick={handleClick} />
             <Menu anchorEl={anchorEl} keepMounted open={Boolean(anchorEl)} onClose={handleClose}>
                 <MenuItem onClick={handleLike}>
                     {resourceData.is_liked ? 'Unlike' : 'Like'}

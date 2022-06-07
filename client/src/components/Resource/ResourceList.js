@@ -1,11 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Style/Resource.css';
 import { Stack } from '@mui/material';
-// import ResourceTable from './ResourceTable';
-// import ResourceDetailCard from './ResourceDetailCard';
 import styles from './Style/Resource.module.css';
 import { Tabs, Tab, IconButton, Button } from '@mui/material';
-import Table from '../Common/Table/Table';
 import {
     fetchResourceData,
     fetchResourceList,
@@ -16,6 +13,7 @@ import {
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
+import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
@@ -24,9 +22,10 @@ import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons
 import Notification from '../Common/ETC/Notification';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
-import axios from 'axios';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
+import MenuIcon from './MenuIcon';
+import axios from 'axios';
 
 const ResourceList = () => {
     const dispatch = useDispatch();
@@ -123,12 +122,14 @@ const ResourceList = () => {
     ];
 
     useEffect(() => {
-        handleTableDataFetch();
-    }, []);
-
-    useEffect(() => {
         handleTableDataFetch({ limit: rowsPerPage });
     }, [type]);
+
+    useEffect(() => {
+        if (resource.data) {
+            handleTableDataFetch();
+        }
+    }, [resource.data.is_liked]);
 
     useEffect(() => {
         if (resources.is_deleted) {
@@ -208,7 +209,7 @@ const ResourceList = () => {
                 limit,
             }),
         );
-        console.log(request.resources);
+
         setData({
             data: request.resources,
             page: parseInt(request.page),
@@ -219,7 +220,6 @@ const ResourceList = () => {
 
     // Modal Related Functions //
     const handleAttachChange = attach => {
-        console.log({ attach });
         setAttach(attach);
     };
     const handleAttachReset = attach => {
@@ -322,106 +322,6 @@ const ResourceList = () => {
             }
         });
     };
-    // const handleFormSubmit = thumbnail => {
-    //     const { form } = formRef.current.props;
-
-    //     form.validateFields(async (err, value) => {
-    //         if (!err) {
-    //             setIsSubmitting(true);
-
-    //             if (attach.length === 0) {
-    //                 setIsSubmitting(false);
-    //                 setNotification({
-    //                     open: true,
-    //                     message: 'At least one file must be selected',
-    //                     type: 'warning',
-    //                 });
-    //             }
-
-    //             const { id, company_id } = current_user.data;
-    //             const { title, description, privacy_level } = value;
-    //             const { name, originFileObj, size } = attach[0];
-
-    //             const formData = {
-    //                 company_id,
-    //                 description,
-    //                 name,
-    //                 privacy_level,
-    //                 size,
-    //                 thumbnail_file: thumbnail,
-    //                 title,
-    //                 blob: await getBase64Async(originFileObj),
-    //                 type,
-    //                 updator_id: id,
-    //             };
-
-    //             let request;
-
-    //             if (value.privacy_level === privacy_level.group) {
-    //                 if (resource_group.data.length > 0) {
-    //                     request = await axios.post('/api/resource', formData, authorizeRequest());
-    //                     const { is_success, id } = request.data;
-    //                     if (is_success) {
-    //                         await axios.post(
-    //                             '/api/resource_group_info',
-    //                             {
-    //                                 resource_id: id,
-    //                                 groups: this.props.resource_group.data,
-    //                             },
-    //                             authorizeRequest(),
-    //                         );
-    //                         resetResourceData();
-    //                         setSelectedRow('');
-    //                         handleModalVisibility();
-    //                         handleTableDataFetch();
-    //                         setNotification({
-    //                             open: true,
-    //                             message: 'Resource has been added',
-    //                             type: 'success',
-    //                         });
-    //                     } else {
-    //                         setNotification({
-    //                             open: true,
-    //                             message: 'Resource could not be added',
-    //                             type: 'error',
-    //                         });
-    //                         handleModalVisibility();
-    //                     }
-    //                 } else {
-    //                     setIsSubmitting(false);
-    //                     setNotification({
-    //                         open: true,
-    //                         message: 'You must select at least one group for this resource',
-    //                         type: 'warning',
-    //                     });
-    //                 }
-    //             } else {
-    //                 request = await axios.post('/api/resource', formData, authorizeRequest());
-    //                 const { is_success } = request.data;
-    //                 if (is_success) {
-    //                     resetResourceData();
-    //                     setSelectedRow('');
-    //                     handleModalVisibility();
-    //                     handleTableDataFetch();
-    //                     setNotification({
-    //                         open: true,
-    //                         message: 'Resource has been added',
-    //                         type: 'success',
-    //                     });
-    //                 } else {
-    //                     setNotification({
-    //                         open: true,
-    //                         message: 'Resource could not be added',
-    //                         type: 'error',
-    //                     });
-    //                     handleModalVisibility();
-    //                 }
-    //             }
-    //             setAttach([]);
-    //             setIsSubmitting(false);
-    //         }
-    //     });
-    // };
 
     const renderCardActions = cardData => {
         const { download_count, like_count, comment_count, id, is_liked } = cardData;
@@ -500,7 +400,8 @@ const ResourceList = () => {
                         <Table
                             tableData={data}
                             columnList={COLUMNS}
-                            actions={true}
+                            // actions={true}
+                            actions={<MenuIcon />}
                             onPageChange={handlePageChange}
                             onRowsPerPageChange={handleRowsPerPageChange}
                             onRowClick={handleRowClick}
@@ -523,7 +424,6 @@ const ResourceList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                {/* <ResourceDetailCard /> */}
                 <DetailCardContainer title={'Detail'} data={resource}>
                     {resource.data && <ResourceDetailContent data={resource.data} />}
                 </DetailCardContainer>
