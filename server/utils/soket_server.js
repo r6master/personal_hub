@@ -100,7 +100,7 @@ io.on("connection", (socket) => {
                 false;
 
             // 2. room join
-            socket.join(space.rows[0].address);
+            socket.join(space.rows[0].id);
 
             // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
             io.in(socket.id).emit("command", {
@@ -114,7 +114,7 @@ io.on("connection", (socket) => {
             });
 
             // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
-            io.sockets.in(space.rows[0].address).emit("command", {
+            io.sockets.in(space.rows[0].id).emit("command", {
                 type: "join",
                 user: current_user,
             });
@@ -123,7 +123,6 @@ io.on("connection", (socket) => {
                 user_id: user_id,
                 space_id: space_id,
                 socket_id: socket.id,
-                address: space.rows[0].address,
                 has_control: current_user.has_control ?
                     current_user.has_control :
                     false,
@@ -136,7 +135,7 @@ io.on("connection", (socket) => {
                     message
                 } = event;
 
-                io.sockets.in(space.rows[0].address).emit("message", {
+                io.sockets.in(space.rows[0].id).emit("message", {
                     user_id: user_id,
                     message: message,
                 });
@@ -173,7 +172,7 @@ io.on("connection", (socket) => {
                             control_data.mode,
                             control_data.data
                         );
-                        io.sockets.in(space.rows[0].address).emit("content_control", {
+                        io.sockets.in(space.rows[0].id).emit("content_control", {
                             type: type,
                             control_data: {
                                 content_id: control.rows[0].space_content_id,
@@ -224,7 +223,7 @@ io.on("connection", (socket) => {
                         break;
                 }
 
-                io.sockets.in(space.rows[0].address).emit("content_markup", {
+                io.sockets.in(space.rows[0].id).emit("content_markup", {
                     type: type,
                     markup_data: markup_data,
                 });
@@ -249,15 +248,15 @@ io.on("connection", (socket) => {
 
                 if (content.rows.length > 0) {
                     content.rows.map((element) => {
-                        io.sockets.in(onlineUser[idx].address).emit("content_control", {
+                        io.sockets.in(onlineUser[idx].space_id).emit("content_control", {
                             type: "close_content",
                             id: element.space_content_id,
                         });
                     });
                 }
 
-                io.in(socket.id).socketsLeave(onlineUser[idx].address);
-                io.sockets.in(onlineUser[idx].address).emit("command", {
+                io.in(socket.id).socketsLeave(onlineUser[idx].space_id);
+                io.sockets.in(onlineUser[idx].space_id).emit("command", {
                     type: "exit",
                     id: onlineUser[idx].user_id,
                 });
@@ -269,15 +268,15 @@ io.on("connection", (socket) => {
     });
 });
 
-exports.editRoom = (address, space) => {
-    io.sockets.in(address).emit("command", {
+exports.editRoom = (space_id, space) => {
+    io.sockets.in(space_id).emit("command", {
         type: "edit_room",
         space: space,
     });
 };
 
-exports.openContent = (address, space_content, user_id) => {
-    io.sockets.in(address).emit("content_control", {
+exports.openContent = (space_id, space_content, user_id) => {
+    io.sockets.in(space_id).emit("content_control", {
         type: "open_content",
         content: {
             ...space_content,
@@ -296,11 +295,11 @@ exports.requestOpenContents = (resource_id, target_user_id) => {
     });
 };
 
-exports.activateContents = (address, user_id, id, controls, markups) => {
+exports.activateContents = (space_id, user_id, id, markups) => {
     const user = onlineUser.find((element) => element.user_id === user_id);
     try {
         if (user.hasOwnProperty("has_control") && user.has_control) {
-            io.sockets.in(address).emit("content_control", {
+            io.sockets.in(space_id).emit("content_control", {
                 type: "activate_content",
                 id: id,
                 controls: controls,
@@ -319,39 +318,39 @@ exports.activateContents = (address, user_id, id, controls, markups) => {
     });
 };
 
-exports.closeContents = (address, id) => {
-    io.sockets.in(address).emit("content_control", {
+exports.closeContents = (space_id, id) => {
+    io.sockets.in(space_id).emit("content_control", {
         type: "close_content",
         id: id,
     });
 };
 
-exports.closeRoom = (address) => {
-    io.sockets.in(address).emit("command", {
+exports.closeRoom = (space_id) => {
+    io.sockets.in(space_id).emit("command", {
         type: "close_space",
     });
-    io.socketsLeave(address);
+    io.socketsLeave(space_id);
 };
 
-exports.banUser = (address, user_id) => {
+exports.banUser = (space_id, user_id) => {
     const socket_id = onlineUser.find(
         (element) => element.space_id == space_id && element.user_id == user_id
     ).socket_id;
-    io.in(socket_id).socketsLeave(address);
-    io.sockets.in(address).emit("command", {
+    io.in(socket_id).socketsLeave(space_id);
+    io.sockets.in(space_id).emit("command", {
         type: "space_ban_user",
         user_id: user_id,
     });
 };
 
-exports.takeControlUser = (address, giver, receiver) => {
+exports.takeControlUser = (space_id, giver, receiver) => {
     try {
         let giverUser = null;
         let receiverUser = null;
         if (giver) {
             giverUser = onlineUser.find(
                 (element) =>
-                element.user_id === giver.user_id && element.address === address
+                element.user_id === giver.user_id && element.space_id === space_id
             );
 
             if (giverUser) {
@@ -366,7 +365,7 @@ exports.takeControlUser = (address, giver, receiver) => {
         if (receiver) {
             receiverUser = onlineUser.find(
                 (element) =>
-                element.user_id === receiver.user_id && element.address === address
+                element.user_id === receiver.user_id && element.space_id === space_id
             );
             if (receiverUser) {
                 const receiverIdx = onlineUser.findIndex(
@@ -382,7 +381,7 @@ exports.takeControlUser = (address, giver, receiver) => {
         console.log("[ERROR] " + e.message);
     }
 
-    io.sockets.in(address).emit("content_master", {
+    io.sockets.in(space_id).emit("content_master", {
         type: "take_control",
         target: receiver,
     });

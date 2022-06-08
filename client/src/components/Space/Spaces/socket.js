@@ -91,10 +91,10 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 dispatch(setContentControl(data.control_data));
                 break;
         }
-        console.log(data);
     });
 
     socket.on('content_markup', data => {
+        console.log(data.markup_data);
         dispatch(setContentMarkUp(data.markup_data));
     });
 

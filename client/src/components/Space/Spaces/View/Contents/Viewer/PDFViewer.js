@@ -74,6 +74,8 @@ const PDFViewer = props => {
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
+            delete window.laser;
+            delete window.lastPoint;
             for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
                 fabricObjects[i].discardActiveObject();
             }
@@ -94,15 +96,13 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0) return;
         if (isControl) {
-            fabricObjects[page.currentPage].isDrawingMode = true;
-            fabricObjects[page.currentPage].defaultCursor = 'crosshair';
-            fabricObjects[page.currentPage].freeDrawingBrush = new fabric.PencilBrush(
-                fabricObjects[page.currentPage],
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
             );
-            let brush = fabricObjects[page.currentPage].freeDrawingBrush;
-            brush.color = 'red';
-            brush.width = 5;
-            fabricObjects[page.currentPage].on('object:added', handleAddedLaserObject);
         } else {
             eventOff(fabricObjects[page.currentPage]);
             fabricObjects[page.currentPage].discardActiveObject();
@@ -129,15 +129,31 @@ const PDFViewer = props => {
         fabricObjects[contentMarkup.content_markup.attribute.page].off('object:added');
         fabricObjects[contentMarkup.content_markup.attribute.page].off('object:removed');
 
-        if (contentMarkup.content_markup.mode === types.WAND_TOOL) {
-            addObject(
-                fabricObjects[contentMarkup.content_markup.attribute.page],
-                contentMarkup.content_markup,
-                offset,
-                zoom * 0.01,
-                originImages[contentMarkup.content_markup.attribute.page].width,
-                originImages[contentMarkup.content_markup.attribute.page].height,
-            );
+        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
+            switch (contentMarkup.content_markup.data.event) {
+                case 'StartMove':
+                    drawLaserStart(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                    );
+                    break;
+
+                case 'Moving':
+                    drawLaser(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                        contentMarkup.content_markup.attribute.page,
+                        offset,
+                    );
+                    break;
+
+                case 'MoveDone':
+                    drawLaserEnd(
+                        contentMarkup.content_markup.data.point.x,
+                        contentMarkup.content_markup.data.point.y,
+                    );
+                    break;
+            }
             return;
         }
 
@@ -193,14 +209,21 @@ const PDFViewer = props => {
                 }
 
                 if (toolBarOption.mode === types.WAND_TOOL) {
-                    fabricObjects[i].isDrawingMode = true;
+                    let data = {
+                        content_id: content.id,
+                        id: null,
+                        mode: types.WAND_TOOL,
+                        attribute: { page: page.currentPage },
+                        data: null,
+                    };
+                    sendDataDataChannel(JSON.stringify(data));
+
+                    //laser fade out 기능 개발중
                     fabricObjects[i].defaultCursor = 'crosshair';
-                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
-                    let brush = fabricObjects[i].freeDrawingBrush;
-                    brush.color = 'red';
-                    brush.width = 5;
-                    fabricObjects[i].isDrawingMode = true;
-                    fabricObjects[i].on('object:added', handleAddedLaserObject);
+                    fabricObjects[i].selection = false;
+                    fabricObjects[i].on('mouse:up', handleLaserEnd);
+                    fabricObjects[i].on('mouse:down', handleLaserStart);
+                    fabricObjects[i].on('mouse:move', handleLaser);
                 } else {
                     fabricObjects[i].on('object:added', handleAddedObject);
                     fabricObjects[i].on('object:removed', hadleRemoveObject);
@@ -369,7 +392,7 @@ const PDFViewer = props => {
                 elementHeight = elm.clientHeight;
 
             if (eva == 'object visible')
-                return y < viewportHeight + scrolltop && y > scrolltop - elementHeight;
+                return y < viewportHeight + scrolltop && (y > scrolltop - elementHeight + (elementHeight * zoom * 0.01));
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
             console.log(e.message);
@@ -536,38 +559,12 @@ const PDFViewer = props => {
 
                 if (index === totalPage) {
                     dispatch(ActionCreators.clearHistory());
-                    canvas.on('object:added', handleAddedLaserObject);
                 }
             },
             { crossOrigin: 'anonymous' },
         );
     };
     /**End pdf render logic */
-
-    //laser effect
-    const handleAddedLaserObject = e => {
-        let page = Number(e.target.canvas.getElement().id.replace(/[^0-9]/g, ''));
-        e.target.animate('opacity', '0', {
-            duration: 1000,
-            onChange: e.target.canvas.renderAll.bind(fabricObjects[page]),
-            onComplete: function () {
-                fabricObjects[page].remove(e.target);
-            },
-        });
-
-        let markup_data = {
-            content_id: content.id,
-            id: uuid_v4(),
-            mode: types.WAND_TOOL,
-            attribute: {
-                page: page,
-            },
-            data: {
-                points: pathToCoordinate(e.target.path, offset),
-            },
-        };
-        sendDataDataChannel(JSON.stringify(markup_data));
-    };
 
     //object 등록 event
     const handleAddedObject = e => {
@@ -787,6 +784,124 @@ const PDFViewer = props => {
     const handlePanEnd = () => {
         isDrag = false;
     };
+
+    /**laser fade out 기능 개발중*/
+    const drawLaserStart = (x, y) => {
+        window.lastPoint = [];
+        window.laser = [];
+        window.laser.push(x);
+        window.laser.push(y);
+    };
+
+    const drawLaser = (x, y, page, offset) => {
+        window.laser.push(x);
+        window.laser.push(y);
+        if (window.laser.length > 2) {
+            setTimeout(() => {
+                let arrPoint = [];
+                window.lastPoint.forEach(element => {
+                    arrPoint.push(element);
+                });
+                window.laser.forEach(element => {
+                    arrPoint.push(element);
+                });
+
+                let path = null;
+                path = new fabric.Path(coordinateToPath(arrPoint, offset), {
+                    id: uuid_v4,
+                    type: types.WAND_TOOL,
+                    strokeWidth: 5,
+                    stroke: 'red',
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    fill: null,
+                });
+                fabricObjects[page].add(path);
+                path.animate('opacity', '0', {
+                    duration: types.LASER_ANIMATION_DURATION,
+                    onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
+                    onComplete: function () {
+                        fabricObjects[page].remove(path);
+                    },
+                });
+                fabricObjects[page].renderAll();
+                window.lastPoint = [x, y];
+                window.laser = [];
+            }, types.LASER_DRAW_DURATION);
+        }
+    };
+
+    const drawLaserEnd = () => {
+        window.lastPoint = [];
+        window.laser = [];
+    };
+
+    const handleLaserStart = event => {
+        isDrag = true;
+        drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
+
+        let eventType = types.POINTING.find(element => element.type === 'mousedown');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: { page: page.currentPage },
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - offset.x,
+                    y: event.absolutePointer.y - offset.y,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
+    };
+
+    const handleLaser = event => {
+        if (!isDrag) return;
+        drawLaser(event.absolutePointer.x, event.absolutePointer.y, page.currentPage, {
+            x: 0,
+            y: 0,
+        });
+
+        let eventType = types.POINTING.find(element => element.type === 'mousemove');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: { page: page.currentPage },
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - offset.x,
+                    y: event.absolutePointer.y - offset.y,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
+    };
+
+    const handleLaserEnd = event => {
+        isDrag = false;
+        drawLaserEnd();
+
+        let eventType = types.POINTING.find(element => element.type === 'mouseup');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: { page: page.currentPage },
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x - offset.x,
+                    y: event.absolutePointer.y - offset.y,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data));
+    };
+    /** end laser fade out 기능 개발중 */
 
     const handleTextTransform = event => {
         setTextSubToolOption({
