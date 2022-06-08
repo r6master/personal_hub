@@ -163,6 +163,8 @@ const ImageViewer = props => {
 
         fabricObject.on('object:added', handleAddedObject);
         fabricObject.on('object:removed', hadleRemoveObject);
+        fabricObject.discardActiveObject();
+        fabricObject.renderAll();
     }, [contentMarkup]);
 
     //toolbar option이 변경되었을때 tool option 설정

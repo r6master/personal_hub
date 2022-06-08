@@ -3025,6 +3025,19 @@ const query = {
         );
     },
 
+    update_content_cotrol: (space_content_id, mode, data) => {
+        return pool.query(
+            `UPDATE content_control
+                SET data = $3, time_updated = now()
+                WHERE space_content_id = $1 and mode = $2
+                returning id,
+                    space_content_id,
+                    mode,
+                    data`,
+            [space_content_id, mode, data]
+        );
+    },
+
     upsert_content_markup: (id, space_content_id, mode, attribute, data) => {
         return pool.query(
             `INSERT INTO content_markup

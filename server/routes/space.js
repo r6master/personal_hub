@@ -10,15 +10,12 @@ const {
     closeRoom,
     muteUser,
     banUser,
-    transferControlUser,
     takeControlUser,
     openContent,
     activateContents,
     closeContents,
     requestOpenContents,
-    joinConfirm,
 } = require("../utils/soket_server");
-const bcrypt = require("bcryptjs");
 const {
     randomString,
     randomColor
@@ -163,8 +160,7 @@ module.exports = (app) => {
                 privacy_level,
                 time_start,
                 thumbnail_url
-            } =
-            req.body;
+            } = req.body;
 
             title = apiFilter.validateFilter(title);
             time_start = apiFilter.validateFilter(time_start);
@@ -207,26 +203,6 @@ module.exports = (app) => {
                 module_id
             );
 
-            /*
-                  //FIXME : 현재 와이어 프레임은 썸네일 목록에서 선택하는 구조이므로 업로드가 필요없음
-                  // 7. upload thumbnail
-                  let thumbnail_url = null;
-                  if (thumbnail_file) {
-                      const extractedThumbnailFile = storage.extractPathData(
-                          "image",
-                          thumbnail_file,
-                          space.rows[0].id,
-                          null,
-                          true
-                      );
-                      await storage.uploadFile(extractedThumbnailFile);
-                      thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
-                  }
-
-                  // thumbnail url 저장
-                  if (thumbnail_url !== null)
-                      await query.DELETE_update_space_thumbnail(space.rows[0].id, thumbnail_url);
-                  */
             logger.info(`Space created: ${address}`);
             return res.status(201).send({
                 is_success: true,
@@ -255,7 +231,6 @@ module.exports = (app) => {
                 time_start,
                 thumbnail_url,
             } = req.body;
-            let hash = null;
 
             title = apiFilter.validateFilter(title);
             description = apiFilter.validateFilter(description);
@@ -296,13 +271,10 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            //1. space 정보 DB 제거
-            const space = await query.quit_space(space_id);
-
-            //2. space content 종료
+            //1. space content 종료
             await query.force_end_content_history(space_id);
 
-            //3. space 제거
+            //2. space 제거
             closeRoom(space_id);
 
             return res.status(201).send({
@@ -393,13 +365,10 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_space_id(space_id);
-
-            // 2. DB 데이터 저장
+            // 1. DB 데이터 저장
             const content = await query.add_space_ar_camera(space_id, id, "camera");
 
-            // 3. module 이름 가져오기
+            // 2. module 이름 가져오기
             const modules = await query.get_modules();
             const module = modules.rows.find(
                 (element) => element.id === module_id
@@ -442,13 +411,15 @@ module.exports = (app) => {
                 id
             } = req.body;
 
+            // 1. address에 해당하는 space 호출
+            const space_contents_control = await query.get_space_content_controls(id);
             const space_content_markups = await query.get_space_content_markups(id);
 
-            const arrStrControls = space_contents_control.rows.map(element=>{
+            const arrStrControls = space_contents_control.rows.map(element => {
                 return JSON.stringify(element)
             });
 
-            const arrStrMarkups = space_content_markups.rows.map(element=>{
+            const arrStrMarkups = space_content_markups.rows.map(element => {
                 return JSON.stringify(element)
             });
 
@@ -484,17 +455,14 @@ module.exports = (app) => {
                 id
             } = req.body;
 
-            // 1. address에 해당하는 space 호출
-            const space = await query.get_space_by_space_id(space_id);
-
-            //2. contents 제거 시간 저장
+            //1. contents 제거 시간 저장
             const content = await query.upsert_content_history(
                 id,
                 null,
                 new Date().toUTCString()
             );
 
-            //3. 화면 동기화
+            //2. 화면 동기화
             closeContents(space_id, content.rows[0].id);
 
             //3. 마지막 사용시간 저장
@@ -590,30 +558,13 @@ module.exports = (app) => {
             } = req.user;
 
             let {
-                space_id,
-                address
+                space_id
             } = req.body;
 
             space_id = apiFilter.validateFilter(space_id);
-            address = apiFilter.validateFilter(address);
-
-            // 1. space password 확인
-            const passwordResult = await query.get_space_password(space_id, address);
-
-            if (joinConfirm(passwordResult.rows[0].id, id)) {
-                // return res.status(200).send({
-                //     is_success: false,
-                //     message: "User is already joined",
-                // });
-                console.log(passwordResult.rows[0].id);
-                console.log(id);
-            }
-
-            // 3. 유저 입장정보 저장
-            const spaceId = passwordResult.rows[0].id;
 
             await query.insert_user_space(
-                spaceId,
+                space_id,
                 id,
                 false,
                 false,
@@ -622,7 +573,7 @@ module.exports = (app) => {
 
             return res.status(201).send({
                 is_success: true,
-                space_id: passwordResult.rows[0].id,
+                space_id: space_id,
                 message: "",
             });
         } catch (err) {
@@ -652,11 +603,6 @@ module.exports = (app) => {
             // 3-1. space에 사용자가 없다면 space 종료
             if (user_count.rows[0].user_count <= 0) {
                 await query.quit_space(space_id);
-                /*
-                                                        //3-2. space thumbnail 삭제
-                                                        if (space.rows[0].thumbnail_url !== null)
-                                                            await storage.deleteFile(space.rows[0].thumbnail_url);
-                                                        */
 
                 //content history 종료처리
                 await query.force_end_content_history(space_id);
@@ -775,7 +721,6 @@ module.exports = (app) => {
             );
 
             // 2. space 주소가져오기
-            const space = await query.get_space_by_space_id(space_id);
             takeControlUser(space_id, giver.rows[0], receiver.rows[0]);
 
             return res.status(201).send({

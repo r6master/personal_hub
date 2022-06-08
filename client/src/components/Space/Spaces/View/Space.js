@@ -1,6 +1,5 @@
 import React, { useEffect, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../utils/token';
 import {
@@ -12,7 +11,7 @@ import {
     updateSpaceContent,
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
-import { useParams, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
@@ -52,8 +51,6 @@ import * as types from '../type';
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const location = useLocation();
-    const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
@@ -93,11 +90,7 @@ const Space = props => {
 
     useEffect(() => {
         try {
-            if (address === null) {
-                history.push(`/space/lobby`);
-            }
             joinSpace(currentUser.data.id);
-            // joinSpace(address, currentUser.data.id, spacePassword);
 
             if (
                 space.users &&

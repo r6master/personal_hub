@@ -2339,21 +2339,108 @@ button.PenSizeFrame:nth-last-child {
   width: 100%;
   height: 100%;
 }
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
-.VideoViewer{
+.VideoViewer {
   position: relative;
   display: flex;
   width: 100%;
   height: 100%;
 }
 
-.VideoViewer .LeftTouchScreen{
+.LeftTouchScreenBefore {
   position: absolute;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
   height: 100%;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 35.16%);
-  transform: scaleX(-1);
+  left: 0;
+  opacity: 0;
 }
+
+.RightTouchScreenBefore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  right: 0;
+  opacity: 0;
+}
+
+.LeftTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  transform: matrix(-1, 0, 0, 1, 0, 0);
+  left: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards; /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards; /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards; /* Opera */
+  opacity: 0;
+}
+
+.RightTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  right: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards; /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards; /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards; /* Opera */
+  opacity: 0;
+}
+
+
+@keyframes fadeinout {
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+@-moz-keyframes fadeinout { /* Firefox */
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+@-webkit-keyframes fadeinout { /* Safari and Chrome */
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+@-o-keyframes fadeinout { /* Opera */
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
 /*END Video Viewer Style*/
