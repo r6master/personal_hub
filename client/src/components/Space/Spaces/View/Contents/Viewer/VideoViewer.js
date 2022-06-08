@@ -17,6 +17,7 @@ const VideoViewer = props => {
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentControl = useSelector(state => state.content_control);
     const [timeLine, setTimeLine] = React.useState({
+        state: types.PAUSE_TOOL,
         currentTime: 0,
         totalTime: 0,
     });
@@ -165,16 +166,17 @@ const VideoViewer = props => {
         }
     };
 
-    const handleFastForward = e => {
+    const handleFastBackward = e => {
         const observedVideoElement = ref && ref.current;
-        fastForwardRef.current.classList.remove('LeftTouchScreen');
+        fastBackwardRef.current.classList.remove('LeftTouchScreen');
         setTimeout(() => {
-            fastForwardRef.current.classList.add('LeftTouchScreen');
+            fastBackwardRef.current.classList.add('LeftTouchScreen');
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
                 data: {
-                    state: types.RESUME_TOOL,
+                    state:
+                        timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
                     timeline: timeLine.currentTime - 10,
                 },
             };
@@ -183,16 +185,17 @@ const VideoViewer = props => {
         }, 100);
     };
 
-    const handleFastBackward = e => {
+    const handleFastForward = e => {
         const observedVideoElement = ref && ref.current;
-        fastBackwardRef.current.classList.remove('RightTouchScreen');
+        fastForwardRef.current.classList.remove('RightTouchScreen');
         setTimeout(() => {
-            fastBackwardRef.current.classList.add('RightTouchScreen');
+            fastForwardRef.current.classList.add('RightTouchScreen');
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
                 data: {
-                    state: types.RESUME_TOOL,
+                    state:
+                        timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
                     timeline: timeLine.currentTime + 10,
                 },
             };
@@ -224,15 +227,15 @@ const VideoViewer = props => {
                     <>
                         <div
                             className="LeftTouchScreenBefore"
-                            ref={fastForwardRef}
-                            onDoubleClick={handleFastForward}
+                            ref={fastBackwardRef}
+                            onDoubleClick={handleFastBackward}
                         >
                             <FastForward width="9.875rem" height="3.75rem" />
                         </div>
                         <div
                             className="RightTouchScreenBefore"
-                            ref={fastBackwardRef}
-                            onDoubleClick={handleFastBackward}
+                            ref={fastForwardRef}
+                            onDoubleClick={handleFastForward}
                         >
                             <FastBackward width="9.875rem" height="3.75rem" />
                         </div>

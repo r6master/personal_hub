@@ -777,110 +777,106 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.PEN_TOOL}
                     />
                 </div>
-                {toolType !== types.VIDEO_TOOL && (
-                    <>
-                        {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
-                            (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
-                                <>
-                                    <div className="ToolBarButton">
-                                        <StampButton
-                                            onClick={onOpenDrawToolClick}
-                                            BGColor={ColorTypes.TOOL_BAR_COLOR}
-                                            iconColor={ColorTypes.WHITE}
-                                            type={types.STAMP_TOOL}
-                                            isActivate={toolBarOption.mode === types.STAMP_TOOL}
-                                            badgeIcon={
-                                                openTool.tool === types.STAMP_TOOL
-                                                    ? renderIcon(openTool.stamp)
-                                                    : null
-                                            }
-                                        />
-                                    </div>
-
-                                    {openTool.isStampTool && renderStampTools()}
-                                </>
-                            )
-                        ) : (
+                {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
+                    (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
+                        <>
                             <div className="ToolBarButton">
-                                <HighlightButton
+                                <StampButton
                                     onClick={onOpenDrawToolClick}
-                                    BGColor={
-                                        openTool.color && openTool.tool === types.HIGHLIGHT_TOOL
-                                            ? openTool.color.colorCode
-                                            : ColorTypes.TOOL_BAR_COLOR
+                                    BGColor={ColorTypes.TOOL_BAR_COLOR}
+                                    iconColor={ColorTypes.WHITE}
+                                    type={types.STAMP_TOOL}
+                                    isActivate={toolBarOption.mode === types.STAMP_TOOL}
+                                    badgeIcon={
+                                        openTool.tool === types.STAMP_TOOL
+                                            ? renderIcon(openTool.stamp)
+                                            : null
                                     }
-                                    iconColor={ColorTypes.PEN_COLOR_WHITE}
-                                    type={types.HIGHLIGHT_TOOL}
-                                    isActivate={toolBarOption.mode === types.HIGHLIGHT_TOOL}
                                 />
+                            </div>
+
+                            {openTool.isStampTool && renderStampTools()}
+                        </>
+                    )
+                ) : (
+                    <div className="ToolBarButton">
+                        <HighlightButton
+                            onClick={onOpenDrawToolClick}
+                            BGColor={
+                                openTool.color && openTool.tool === types.HIGHLIGHT_TOOL
+                                    ? openTool.color.colorCode
+                                    : ColorTypes.TOOL_BAR_COLOR
+                            }
+                            iconColor={ColorTypes.PEN_COLOR_WHITE}
+                            type={types.HIGHLIGHT_TOOL}
+                            isActivate={toolBarOption.mode === types.HIGHLIGHT_TOOL}
+                        />
+                    </div>
+                )}
+                <div className="ToolBarButton">
+                    <EraserButton
+                        onClick={onOpenDrawToolClick}
+                        type={types.ERASER_TOOL}
+                        isActivate={toolBarOption.mode === types.ERASER_TOOL}
+                    />
+                </div>
+                <div className="ToolBarButton">
+                    <TextButton
+                        onClick={onOpenDrawToolClick}
+                        BGColor={
+                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
+                                ? openTool.color.colorCode
+                                : ColorTypes.TOOL_BAR_COLOR
+                        }
+                        iconColor={ColorTypes.PEN_COLOR_WHITE}
+                        type={types.TEXT_TOOL}
+                        isActivate={openTool.tool === types.TEXT_TOOL}
+                    />
+                </div>
+                {toolType === types.PDF_TOOL && (
+                    <>
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <ChevronBoldLeftButton
+                                onClick={handleControlPage('Prev')}
+                                iconColor={ColorTypes.WHITE}
+                                width={'1.75rem'}
+                                height={'1.75rem'}
+                                iconSize={'0.9rem'}
+                            />
+                        </div>
+                        {isEditPage ? (
+                            <div className="PageFrameActivate">
+                                <input
+                                    ref={pageInputRef}
+                                    onKeyPress={handleControlPage('InputEnter')}
+                                    onBlur={handleControlPage('Input')}
+                                    onChange={handlePageChange}
+                                    className="CurrentPageInput"
+                                    defaultValue={currentPage}
+                                ></input>
+                                <label>&nbsp;/</label>
+                                <input
+                                    disabled
+                                    className="TotalPageInput"
+                                    defaultValue={totalPage}
+                                ></input>
+                            </div>
+                        ) : (
+                            <div className="PageFrame" onClick={handlePageEditClick}>
+                                <label className="CurrentPageInput">{currentPage}</label>
+                                <label className="TotalPageInput">&nbsp;/{totalPage}</label>
                             </div>
                         )}
                         <div className="ToolBarButton">
-                            <EraserButton
-                                onClick={onOpenDrawToolClick}
-                                type={types.ERASER_TOOL}
-                                isActivate={toolBarOption.mode === types.ERASER_TOOL}
+                            <ChevronBoldRightButton
+                                onClick={handleControlPage('Next')}
+                                iconColor={ColorTypes.WHITE}
+                                width={'1.75rem'}
+                                height={'1.75rem'}
+                                iconSize={'0.9rem'}
                             />
                         </div>
-                        <div className="ToolBarButton">
-                            <TextButton
-                                onClick={onOpenDrawToolClick}
-                                BGColor={
-                                    openTool.color && toolBarOption.mode === types.TEXT_TOOL
-                                        ? openTool.color.colorCode
-                                        : ColorTypes.TOOL_BAR_COLOR
-                                }
-                                iconColor={ColorTypes.PEN_COLOR_WHITE}
-                                type={types.TEXT_TOOL}
-                                isActivate={openTool.tool === types.TEXT_TOOL}
-                            />
-                        </div>
-                        {toolType === types.PDF_TOOL && (
-                            <>
-                                <div className="VerticalLine"></div>
-                                <div className="ToolBarButton">
-                                    <ChevronBoldLeftButton
-                                        onClick={handleControlPage('Prev')}
-                                        iconColor={ColorTypes.WHITE}
-                                        width={'1.75rem'}
-                                        height={'1.75rem'}
-                                        iconSize={'0.9rem'}
-                                    />
-                                </div>
-                                {isEditPage ? (
-                                    <div className="PageFrameActivate">
-                                        <input
-                                            ref={pageInputRef}
-                                            onKeyPress={handleControlPage('InputEnter')}
-                                            onBlur={handleControlPage('Input')}
-                                            onChange={handlePageChange}
-                                            className="CurrentPageInput"
-                                            defaultValue={currentPage}
-                                        ></input>
-                                        <label>&nbsp;/</label>
-                                        <input
-                                            disabled
-                                            className="TotalPageInput"
-                                            defaultValue={totalPage}
-                                        ></input>
-                                    </div>
-                                ) : (
-                                    <div className="PageFrame" onClick={handlePageEditClick}>
-                                        <label className="CurrentPageInput">{currentPage}</label>
-                                        <label className="TotalPageInput">&nbsp;/{totalPage}</label>
-                                    </div>
-                                )}
-                                <div className="ToolBarButton">
-                                    <ChevronBoldRightButton
-                                        onClick={handleControlPage('Next')}
-                                        iconColor={ColorTypes.WHITE}
-                                        width={'1.75rem'}
-                                        height={'1.75rem'}
-                                        iconSize={'0.9rem'}
-                                    />
-                                </div>
-                            </>
-                        )}
 
                         {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
                             <>
@@ -961,8 +957,12 @@ const ToolBar = props => {
                     </>
                 )}
 
-                <div className="VerticalLine"></div>
-                {renderDrawTools()}
+                {toolType !== types.VIDEO_TOOL && (
+                    <>
+                        <div className="VerticalLine"></div>
+                        {renderDrawTools()}
+                    </>
+                )}
 
                 {toolType !== types.VIDEO_TOOL && (
                     <>
@@ -1001,26 +1001,27 @@ const ToolBar = props => {
                                 onClick={handleClickRedo}
                             />
                         </div>
+
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <AllRemoveButton
+                                color={
+                                    contentMarkups.present.content_markups.length !== 0 ||
+                                    toolType === types.AR_CAM_TOOL ||
+                                    toolType === types.MODEL_TOOL
+                                        ? ColorTypes.WHITE
+                                        : 'rgba(255, 255, 255, 0.5)'
+                                }
+                                disabled={
+                                    contentMarkups.present.content_markups.length === 0 &&
+                                    toolType !== types.AR_CAM_TOOL &&
+                                    toolType !== types.MODEL_TOOL
+                                }
+                                onClick={handleClickClean}
+                            />
+                        </div>
                     </>
                 )}
-                <div className="VerticalLine"></div>
-                <div className="ToolBarButton">
-                    <AllRemoveButton
-                        color={
-                            contentMarkups.present.content_markups.length !== 0 ||
-                            toolType === types.AR_CAM_TOOL ||
-                            toolType === types.MODEL_TOOL
-                                ? ColorTypes.WHITE
-                                : 'rgba(255, 255, 255, 0.5)'
-                        }
-                        disabled={
-                            contentMarkups.present.content_markups.length === 0 &&
-                            toolType !== types.AR_CAM_TOOL &&
-                            toolType !== types.MODEL_TOOL
-                        }
-                        onClick={handleClickClean}
-                    />
-                </div>
             </>
         );
     };
