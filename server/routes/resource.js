@@ -189,7 +189,7 @@ module.exports = (app) => {
 
     app.put("/api/resource", AUTHENTICATE, async (req, res) => {
         try {
-            const {
+            let {
                 description,
                 time_updated,
                 privacy_level,
@@ -202,7 +202,8 @@ module.exports = (app) => {
                 title,
             } = req.body;
 
-            title = apiFilter.validateFilter(title).normalize('NFC');
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
 
             // 1. update thumbnail
             let thumbnail_name = null;
@@ -273,7 +274,7 @@ module.exports = (app) => {
     });
 
     app.post("/api/resource", AUTHENTICATE, async (req, res) => {
-        const {
+        let {
             blob,
             company_id,
             description,
@@ -289,8 +290,8 @@ module.exports = (app) => {
             title,
         } = req.body;
 
-        name = Buffer.from(apiFilter.validateFilter(name), 'utf-8').toString();
-        title = Buffer.from(apiFilter.validateFilter(title), 'utf-8').toString();
+        title = apiFilter.validateFilter(title);
+        description = apiFilter.validateFilter(description);
 
         try {
             // 1. upload file
@@ -488,9 +489,20 @@ module.exports = (app) => {
     });
 
     app.post("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+        let { 
+            resource_id,
+            parent_id,
+            user_id,
+            comment} = req.body;
+
+            comment = apiFilter.validateFilter(comment);
+
         try {
             await query.create_resource_comment({
-                ...req.body,
+                resource_id,
+                parent_id,
+                user_id,
+                comment,
                 user_id: req.user.id,
             });
             logger.info(`Resource comment created ${req.body.resource_id}`);
@@ -508,9 +520,13 @@ module.exports = (app) => {
     });
 
     app.put("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+        let {id, comment} = req.body;
+
         try {
-            await query.update_resource_comment(req.body.comment, req.body.id);
-            logger.info(`Resource comment updated ${req.body.id}`);
+            comment = apiFilter.validateFilter(comment);
+
+            await query.update_resource_comment(comment, id);
+            logger.info(`Resource comment updated ${id}`);
             return res.status(201).send({
                 is_success: true,
                 message: "Comment has been successfully updated",
@@ -582,7 +598,7 @@ module.exports = (app) => {
                 }
 
                 const post_data = JSON.parse(req.body.file);
-                const {
+                let {
                     company_id,
                     creator_id,
                     description,
@@ -594,6 +610,9 @@ module.exports = (app) => {
                     title,
                     type,
                 } = post_data;
+
+                title = apiFilter.validateFilter(title);
+                description = apiFilter.validateFilter(description);
 
                 // check if resource id exists
                 const resource = await query.get_resource_by_id(id);
