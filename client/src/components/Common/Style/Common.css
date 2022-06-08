@@ -293,3 +293,16 @@
 }
 
 /*End Info Notification*/
+
+/* Content Access */
+
+.ContentAccessTop{
+  display: flex;
+  justify-content: space-between;
+}
+
+.ContentAccessModal{
+  width: 90%;
+  margin: 1rem auto;
+}
+/* End Content Access */
