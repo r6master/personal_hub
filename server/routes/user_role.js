@@ -5,13 +5,15 @@ const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
 module.exports = app => {
   app.put('/api/user_role', AUTHENTICATE, async (req, res) => {
-    const { id, role_name, role_id } = req.body;
+    let { id, role_name, role_id } = req.body;
 
     if (!req.body.id) {
       return res.status(200).send({is_success:false, message: 'You must provide user id' });
     }
 
     try {
+      role_name = apiFilter.validateFilter(role_name);
+
       const user_role = await query.get_user_role_by_value('user_id', id);
 
       if (user_role.rowCount === 0) {

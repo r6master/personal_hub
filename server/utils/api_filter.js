@@ -48,6 +48,9 @@ function validateFilter(input, isUpperCase) {
       input != "NULL" &&
       input != null
     ) {
+      //to fix korean consonant discretion
+      input = input.normalize('NFC');
+
       if (isUpperCase === true) {
         result = input.toUpperCase();
       } else if (isUpperCase === false) {

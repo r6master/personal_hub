@@ -4,6 +4,7 @@ const query = require('../query');
 const AUTHENTICATE = passport.authenticate('jwt', {
     session: false
 });
+const apiFilter = require("../utils/api_filter");
 const create_file = require('../utils/create_file');
 const keys = require('../../config/keys');
 const logger = require('../utils/logger')('company.js');
@@ -92,12 +93,16 @@ module.exports = app => {
     app.post('/api/company', AUTHENTICATE, async (req, res) => {
         try {
             let new_company;
-            const {
+            let {
                 blob,
                 name,
                 description,
                 selected_role_company
             } = req.body;
+
+            name = apiFilter.validateFilter(name);
+            description = apiFilter.validateFilter(description);
+
             const company = await query.get_company_by_value(
                 'name',
                 name.toLowerCase().trim()

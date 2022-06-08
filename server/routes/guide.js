@@ -288,11 +288,25 @@ module.exports = (app) => {
     });
 
     app.post("/api/guide", AUTHENTICATE, async (req, res) => {
-        try {
-            //get type id
-            const type_result = await query.get_content_type_id(req.body.type);
+        let {
+            type,
+            title,
+            description,
+            creator_id,
+            time_created,
+            company_id,
+            privacy_level,
+            thumbnail_url
+        } = req.body;
 
-            if (type_result.rowCount == 0) {
+        try {
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
+
+            //get type id
+            const typeIDResult = await query.get_content_type_id(type);
+
+            if (typeIDResult.rowCount == 0) {
                 const message = 'Guide type error';
                 logger.error(message);
                 return res.status(200).send({
@@ -301,7 +315,14 @@ module.exports = (app) => {
                 });
             }
 
-            const new_guide = await query.create_guide({...req.body, type:type_result.rows[0].id});
+            const new_guide = await query.create_guide({type:typeIDResult.rows[0].id,
+                title,
+                description,
+                creator_id,
+                time_created,
+                company_id,
+                privacy_level,
+                thumbnail_url,});
             const guide_history = await query.create_guide_history({
                 title: new_guide.rows[0].title,
                 guide_id: new_guide.rows[0].id,
@@ -333,7 +354,7 @@ module.exports = (app) => {
                         id,
                         title
                     }) =>
-                    await query.create_guide_tool(new_guide.rows[0].id, id, title)
+                    await query.create_guide_tool(new_guide.rows[0].id, id, apiFilter.validateFilter(title))
             );
             req.body.steps.forEach(
                 async ({
@@ -347,8 +368,8 @@ module.exports = (app) => {
                 }) => {
                     const new_step = await query.create_step(
                         new_guide.rows[0].id,
-                        title,
-                        description,
+                        apiFilter.validateFilter(title),
+                        apiFilter.validateFilter(description),
                         sequence,
                         expected_time
                     );
@@ -370,8 +391,8 @@ module.exports = (app) => {
                             const new_task = await query.create_task(
                                 new_step.rows[0].id,
                                 type,
-                                title,
-                                description,
+                                apiFilter.validateFilter(title),
+                                apiFilter.validateFilter(description),
                                 sequence,
                                 step_index,
                                 is_mandatory
@@ -388,8 +409,8 @@ module.exports = (app) => {
                             }) => {
                                 await query.create_task_action(
                                     new_task.rows[0].id,
-                                    title,
-                                    description,
+                                    apiFilter.validateFilter(title),
+                                    apiFilter.validateFilter(description),
                                     sequence
                                 );
                             });
@@ -414,34 +435,50 @@ module.exports = (app) => {
     });
 
     app.put("/api/guide", AUTHENTICATE, async (req, res) => {
+        let { type,
+            title,
+            description,
+            creator_id,
+            company_id,
+            privacy_level,
+            thumbnail_path,
+            id,
+            warning_id,
+            warning_description,
+         } = req.body;
+
         try {
-            await query.modify_guide(req.body);
-            await query.modify_warning(req.body.id, req.body.warning_description);
-            await query.delete_guide_attach(req.body.id);
-            await query.delete_warning_attach(req.body.warning_id);
-            await query.delete_step(req.body.id);
-            await query.delete_guide_tool(req.body.id);
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
+            warning_description = apiFilter.validateFilter(warning_description);
+
+            await query.modify_guide(type, title, description, creator_id, company_id, privacy_level, thumbnail_path, id);
+            await query.modify_warning(id, warning_description);
+            await query.delete_guide_attach(id);
+            await query.delete_warning_attach(warning_id);
+            await query.delete_step(id);
+            await query.delete_guide_tool(id);
 
             const guide_history = await query.create_guide_history({
-                guide_id: req.body.id,
-                title: req.body.title,
+                guide_id: id,
+                title: title,
                 action: "update",
                 version: null,
                 comment: null,
-                updated_by: req.body.creator_id,
+                updated_by: creator_id,
                 time_updated: new Date().toUTCString(),
             });
 
             create_attach({
                 attaches_array: req.body.attaches,
                 attach_type: "guide",
-                id: req.body.id,
+                id,
                 guide_history_id: guide_history.rows[0].id,
             });
             create_attach({
                 attaches_array: req.body.warning_attach,
                 attach_type: "warning",
-                id: req.body.warning_id,
+                id: warning_id,
             });
 
             req.body.tools.forEach(
@@ -449,7 +486,7 @@ module.exports = (app) => {
                         id,
                         title
                     }) =>
-                    await query.create_guide_tool(req.body.id, id, title)
+                    await query.create_guide_tool(req.body.id, id, apiFilter.validateFilter(title))
             );
             req.body.steps.forEach(
                 async ({
@@ -462,8 +499,8 @@ module.exports = (app) => {
                 }) => {
                     const new_step = await query.create_step(
                         req.body.id,
-                        title,
-                        description,
+                        apiFilter.validateFilter(title),
+                        apiFilter.validateFilter(description),
                         sequence,
                         expected_time
                     );
@@ -485,8 +522,8 @@ module.exports = (app) => {
                             const new_task = await query.create_task(
                                 new_step.rows[0].id,
                                 type,
-                                title,
-                                description,
+                                apiFilter.validateFilter(title),
+                                apiFilter.validateFilter(description),
                                 sequence,
                                 is_mandatory
                             );
@@ -502,8 +539,8 @@ module.exports = (app) => {
                             }) => {
                                 await query.create_task_action(
                                     new_task.rows[0].id,
-                                    title,
-                                    description,
+                                    apiFilter.validateFilter(title),
+                                    apiFilter.validateFilter(description),
                                     sequence
                                 );
                             });
@@ -727,9 +764,21 @@ module.exports = (app) => {
     });
 
     app.post("/api/guide_comment", AUTHENTICATE, async (req, res) => {
+        let {
+            guide_id,
+            parent_id,
+            user_id,
+            comment
+        } = req.body;
+
         try {
+            comment = apiFilter.validateFilter(comment);
+
             await query.create_guide_comment({
-                ...req.body,
+                guide_id,
+                parent_id,
+                user_id,
+                comment,
                 user_id: req.user.id,
             });
             logger.info(`3DA comment created ${req.body.guide_id}`);
@@ -747,9 +796,16 @@ module.exports = (app) => {
     });
 
     app.put("/api/guide_comment", AUTHENTICATE, async (req, res) => {
+        let {
+            id,
+            comment
+        } = req.body;
+
         try {
-            await query.update_guide_comment(req.body.comment, req.body.id);
-            logger.info(`3DA comment updated ${req.body.id}`);
+            comment = apiFilter.validateFilter(comment);
+
+            await query.update_guide_comment(comment, id);
+            logger.info(`3DA comment updated ${id}`);
             return res.status(201).send({
                 is_success: true,
                 message: "Comment has been successfully updated",
@@ -782,7 +838,7 @@ module.exports = (app) => {
 
     app.put("/api/arc", AUTHENTICATE, async (req, res) => {
         try {
-            const {
+            let {
                 type,
                 title,
                 description,
@@ -793,6 +849,9 @@ module.exports = (app) => {
                 id,
                 thumbnail,
             } = req.body;
+
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
 
             let thumbnail_path = null;
 
@@ -894,7 +953,7 @@ module.exports = (app) => {
     app.post("/api/publish_3da", AUTHENTICATE, async (req, res) => {
         try {
             //1. variable declaration
-            const {
+            let {
                 guide_id,
                 type,
                 title,
@@ -911,6 +970,9 @@ module.exports = (app) => {
                 image,
                 video
             } = req.body.files;
+
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
 
             //2. guide
             //2-1. get guide data
@@ -1178,7 +1240,7 @@ module.exports = (app) => {
             let thumbnail_url;
             const post_data = JSON.parse(req.body.files);
             const guide_id = post_data.id;
-            const {
+            let {
                 type,
                 title,
                 description,
@@ -1188,6 +1250,9 @@ module.exports = (app) => {
                 group_id,
                 resource,
             } = post_data;
+
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
 
             try {
                 // check if id exists in guide table
