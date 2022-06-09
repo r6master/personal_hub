@@ -12,7 +12,7 @@ import MasterBadge from '../../Common/ETC/MasterBadge';
 import MoreOption from '../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
-    const { space, onClick, isInvited } = props;
+    const { space, onRefresh, onClick, isInvited } = props;
     const dispatch = useDispatch();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
 
@@ -123,7 +123,7 @@ const LobbyCard = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            
+            onRefresh()
         }
         setIsMoreOption(false);
     };

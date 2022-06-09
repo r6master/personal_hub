@@ -114,6 +114,7 @@ const Spaces = props => {
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
+                    onRefresh={handleRefreshClick}
                 />,
             );
         }
