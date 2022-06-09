@@ -179,23 +179,17 @@ const PDFViewer = props => {
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
-            removeObject(
-                contentMarkup.content_markup.id,
-                contentMarkup.content_markup.data.page,
-            );
+            removeObject(contentMarkup.content_markup.id, contentMarkup.content_markup.data.page);
             dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
         }
 
-        fabricObjects[contentMarkup.content_markup.data.page].on(
-            'object:added',
-            handleAddedObject,
-        );
+        fabricObjects[contentMarkup.content_markup.data.page].on('object:added', handleAddedObject);
         fabricObjects[contentMarkup.content_markup.data.page].on(
             'object:removed',
             hadleRemoveObject,
         );
-        fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject()
-        fabricObjects[contentMarkup.content_markup.data.page].renderAll()
+        fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
+        fabricObjects[contentMarkup.content_markup.data.page].renderAll();
     }, [contentMarkup]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
@@ -215,8 +209,8 @@ const PDFViewer = props => {
                         content_id: content.id,
                         id: null,
                         mode: types.WAND_TOOL,
-                        attribute: { page: page.currentPage },
-                        data: null,
+                        attribute: null,
+                        data: { page: page.currentPage },
                     };
                     sendDataDataChannel(JSON.stringify(data));
 
@@ -394,7 +388,10 @@ const PDFViewer = props => {
                 elementHeight = elm.clientHeight;
 
             if (eva == 'object visible')
-                return y < viewportHeight + scrolltop && (y > scrolltop - elementHeight + (elementHeight * zoom * 0.01));
+                return (
+                    y < viewportHeight + scrolltop &&
+                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01
+                );
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
             console.log(e.message);
@@ -726,11 +723,11 @@ const PDFViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    page: parseInt(page),
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
+                    page: parseInt(page),
                     points: pathToCoordinate(e.target.path, offset),
                 },
             };
@@ -741,11 +738,11 @@ const PDFViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    page: parseInt(page),
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
+                    page: parseInt(page),
                     points: pathToCoordinate(e.target.path, offset),
                 },
             };
@@ -847,13 +844,14 @@ const PDFViewer = props => {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
-            attribute: { page: page.currentPage },
+            attribute: null,
             data: {
                 event: eventType.value,
                 point: {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
+                page: page.currentPage
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -871,13 +869,14 @@ const PDFViewer = props => {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
-            attribute: { page: page.currentPage },
+            attribute: null,
             data: {
                 event: eventType.value,
                 point: {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
+                page: page.currentPage
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -892,13 +891,14 @@ const PDFViewer = props => {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
-            attribute: { page: page.currentPage },
+            attribute: null,
             data: {
                 event: eventType.value,
                 point: {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
+                page: page.currentPage
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -972,13 +972,13 @@ const PDFViewer = props => {
                     attribute: {
                         color: colorCodeToColor(target.fill).type,
                         align: target.textAlign,
-                        page: parseInt(page),
                     },
                     data: {
                         x: target.left - offset.x,
                         y: target.top - offset.y,
                         text: target.text.split('\n'),
                         pt: target.fontSize * target.scaleX,
+                        page: parseInt(page),
                     },
                 };
                 addMarkup(markup_data);
