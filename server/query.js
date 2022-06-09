@@ -1597,16 +1597,29 @@ const query = {
       LEFT JOIN role AS RL ON UR.role_id = RL.id
       ORDER BY LOWER(US.first_name) ASC
     `),
+    get_assignable_user_list: (user_id, privacy_level_text, group_id, keyword) =>
+    pool.query(
+        `
+        SELECT id, first_name, last_name, email, profile_url
+        FROM
+        get_assignable_user_list($1, $2, $3)
+        WHERE 
+            LOWER(first_name) like LOWER('%${keyword}%') OR
+            LOWER(last_name) like LOWER('%${keyword}%') OR
+            LOWER(email) like LOWER('%${keyword}%')
+        `,
+        [user_id, privacy_level_text, group_id]
+    ),
     get_guide_group_by_guide_id: (guide_id) =>
         pool.query(
             `
-    SELECT 
-      GG.group_id
-    FROM guide_group AS GG
-    WHERE GG.guide_id = $1
-  `,
-            [guide_id]
-        ),
+        SELECT 
+        GG.group_id
+        FROM guide_group AS GG
+        WHERE GG.guide_id = $1
+        `,
+        [guide_id]
+    ),
     create_guide_group: (guide_id, group_id) =>
         pool.query("INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)", [
             guide_id,

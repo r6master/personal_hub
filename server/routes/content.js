@@ -124,6 +124,33 @@ module.exports = (app) => {
     }
   });
 
+  app.get('/api/content_assginable_users', AUTHENTICATE, async (req, res) => {
+    const {
+      id
+    } = req.user;
+    let {
+      privacy_level,
+      group_id,
+      keyword
+    } = req.query;
+
+    try {
+      keyword = apiFilter.validateFilter(keyword, false);
+      group_id = apiFilter.validateFilter(group_id);
+
+      const result = await query.get_assignable_user_list(id, privacy_level, group_id, keyword);
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          users: result.rows
+        },
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({is_success:false, message:err.message});
+    }
+  });
 
   app.get("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
@@ -145,17 +172,10 @@ module.exports = (app) => {
         result = await query.get_resource_additional_access_list(content_id);
       }
 
-      if (result.rowCount > 0) {
-        result = result.rows;
-      } else {
-        result = null;
-      }
-
-      
       return res.status(200).send({
         is_success: true,
         result: {
-          users: result
+          users: result.rows
         },
         message: "",
       });
