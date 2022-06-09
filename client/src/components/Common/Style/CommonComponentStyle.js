@@ -93,6 +93,8 @@ export const InputDisplayNone = {
 
 export const MessageStyle = {
     color: 'rgba(0, 0, 0, 0.65)',
+    margin: '1rem',
+    textAlign: 'center',
 };
 
 export const MessageTitleStyle = {

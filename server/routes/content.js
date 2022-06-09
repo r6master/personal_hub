@@ -49,7 +49,7 @@ module.exports = (app) => {
         creator_name,
         privacy_level,
         duration,
-        company_name
+        company_name,
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -124,13 +124,9 @@ module.exports = (app) => {
     }
   });
 
-
   app.get("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    let {
-      type,
-      content_id
-    } = req.query;
+    let { type, content_id } = req.query;
 
     try {
       type = apiFilter.validateFilter(type, false);
@@ -138,8 +134,8 @@ module.exports = (app) => {
       let result;
 
       //check content type
-      logger.info('additional access list requested');
-      if(type == 'checklist' || type == 'procedure' || type == '3da') {
+      logger.info("additional access list requested");
+      if (type == "checklist" || type == "procedure" || type == "3da") {
         result = await query.get_guide_additional_access_list(content_id);
       } else {
         result = await query.get_resource_additional_access_list(content_id);
@@ -151,11 +147,10 @@ module.exports = (app) => {
         result = null;
       }
 
-      
       return res.status(200).send({
         is_success: true,
         result: {
-          users: result
+          users: result,
         },
         message: "",
       });
@@ -170,23 +165,22 @@ module.exports = (app) => {
 
   app.put("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    let {
-      type,
-      content_id,
-      user_id
-    } = req.query;
+    let { type, content_id, user_id } = req.body;
 
     try {
       type = apiFilter.validateFilter(type, false);
 
       //check content type
-      logger.info('give additional access to user');
-      if(type == 'checklist' || type == 'procedure' || type == '3da') {
+      logger.info("give additional access to user");
+      if (type == "checklist" || type == "procedure" || type == "3da") {
         result = await query.add_guide_additional_access(content_id, user_id);
       } else {
-        result = await query.add_resource_additional_access(content_id, user_id);
+        result = await query.add_resource_additional_access(
+          content_id,
+          user_id
+        );
       }
-      
+
       return res.status(200).send({
         is_success: true,
         message: "",
@@ -200,35 +194,41 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
-    let {
-      type,
-      content_id,
-      user_id
-    } = req.query;
+  app.delete(
+    "/api/contents_additional_access",
+    AUTHENTICATE,
+    async (req, res) => {
+      const { id } = req.user;
+      let { type, content_id, user_id } = req.body;
 
-    try {
-      type = apiFilter.validateFilter(type, false);
+      try {
+        type = apiFilter.validateFilter(type, false);
 
-      //check content type
-      logger.info('delete additional access from user');
-      if(type == 'checklist' || type == 'procedure' || type == '3da') {
-        result = await query.delete_guide_additional_access(content_id, user_id);
-      } else {
-        result = await query.delete_resource_additional_access(content_id, user_id);
+        //check content type
+        logger.info("delete additional access from user");
+        if (type == "checklist" || type == "procedure" || type == "3da") {
+          result = await query.delete_guide_additional_access(
+            content_id,
+            user_id
+          );
+        } else {
+          result = await query.delete_resource_additional_access(
+            content_id,
+            user_id
+          );
+        }
+
+        return res.status(200).send({
+          is_success: true,
+          message: "",
+        });
+      } catch (err) {
+        logger.error(`Error while deleting user access: ${err}`);
+        return res.status(200).send({
+          is_success: false,
+          message: err.message,
+        });
       }
-      
-      return res.status(200).send({
-        is_success: true,
-        message: ""
-      });
-    } catch (err) {
-      logger.error(`Error while deleting user access: ${err}`);
-      return res.status(200).send({
-        is_success: false,
-        message: err.message,
-      });
     }
-  });
+  );
 };

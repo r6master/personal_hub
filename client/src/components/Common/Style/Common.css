@@ -295,14 +295,91 @@
 /*End Info Notification*/
 
 /* Content Access */
+.ContentAccess{
+  margin-top: 1rem;
+}
 
 .ContentAccessTop{
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+.ContentAccessBottom{
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+  margin: 0.5rem auto;
 }
 
 .ContentAccessModal{
   width: 90%;
   margin: 1rem auto;
+  position: relative;
 }
+
+.ContentAccessModal ul{
+ list-style: none;
+ max-height: 320px;
+ overflow: auto;
+}
+.ContentAccessModal li{
+  margin: .5rem 0;
+  padding: 0.5rem;
+  border-radius: 1rem;
+}
+
+.AccessListUser{
+  display: flex;
+  flex-direction: row;
+}
+.AccessListUser:hover .DeleteAccess{
+ visibility: unset;
+}
+
+.SearchResult{
+  background-color: white;
+  position: absolute;
+  width: 100%;
+  z-index: 5;
+  
+  /* max-height: 320px;
+  overflow: auto; */
+
+  box-shadow: 0 5px 5px -3px rgb(0 0 0 / 20%), 0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);;
+
+  border-bottom-left-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+}
+
+/* .SearchResult li{
+  margin: .5rem 0;
+  padding: 0.5rem;
+  border-radius: 1rem;
+} */
+
+.SearchedUser:hover{
+  background-color: rgba(0,0,0,.2)
+  ;
+  cursor: pointer;
+}
+
+.UserInfo{
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+
+.UserLabel{
+  display: flex;
+    flex-direction: column;
+    margin-left: 1rem;
+    margin-right: auto;
+}
+
+.DeleteAccess{
+  visibility: hidden;
+}
+
+
 /* End Content Access */

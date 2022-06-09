@@ -230,12 +230,13 @@ class ResourceDetailCard extends Component {
                             .split('\n')
                             .sort()
                             .map(line => {
-                                return (
-                                    <span>
-                                        {line}
-                                        <br />
-                                    </span>
-                                );
+                                if (line !== '')
+                                    return (
+                                        <span>
+                                            {line}
+                                            <br />
+                                        </span>
+                                    );
                             })}
                     </Typography>
                 </Form.Item>
@@ -455,6 +456,7 @@ class ResourceDetailCard extends Component {
                         {data.comment_count}
                     </Typography>
                 </Form>
+                <ContentAccess />
             </div>
         );
     }
@@ -559,7 +561,7 @@ class ResourceDetailCard extends Component {
                         {!is_fetching &&
                             Object.entries(data).length > 0 &&
                             this.renderResourceDetail(data)}
-                        <ContentAccess />
+
                         {!is_fetching && data.id && this.renderBtns()}
                     </div>
                 </Card>

@@ -1,8 +1,18 @@
 import { Search } from '@mui/icons-material';
 import { InputAdornment } from '@mui/material';
 import { FormHelperText } from '@mui/material';
+import { Dialog } from '@mui/material';
+import { DialogTitle } from '@mui/material';
+import { Box } from '@mui/material';
+import { Modal } from '@mui/material';
 import { Avatar } from '@mui/material';
 import { FormControl } from '@mui/material';
+import { Button } from '@mui/material';
+import { DialogContentText } from '@mui/material';
+import { DialogContent } from '@mui/material';
+import { OutlinedInput } from '@mui/material';
+import { TextField } from '@mui/material';
+import { DialogActions } from '@mui/material';
 import { FilledInput } from '@mui/material';
 import axios from 'axios';
 import React from 'react';
@@ -10,66 +20,113 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchContentAccess } from '../../../actions';
-import { authorizeRequest } from '../../../utils/token';
+import { authorizeRequest, fetchToken } from '../../../utils/token';
+import Cross from '../Button/Cross';
+import Notification from '../ETC/Notification';
 import BaseFrame from '../Modal/BaseFrame';
 import OkMessage from '../Modal/OkMessage';
 import '../Style/Common.css';
 
 const ContentAccessModal = props => {
-    const { isVisible, title } = props;
+    const { isVisible, title, onClick } = props;
 
     const dispatch = useDispatch();
-    // const resource = useSelector(state => state.resource.data);
+    const resource = useSelector(state => state.resource.data);
+    const guide = useSelector(state => state.guide.data);
     const accessList = useSelector(state => state.content_access.users);
     const currentUser = useSelector(state => state.current_user.data);
     const [keyword, setKeyword] = useState('');
     const [isConfirmModal, setIsConfirmModal] = useState(false);
-    // const [accessList, setAccessList] = useState([]);
-    const [user, setUser] = useState(null);
-    const [errMessage, setErrMessage] = useState('');
+    const [userList, setUserList] = useState([]);
+    const [user, setUser] = useState({});
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
-    // useEffect(async () => {
-    //     await dispatch(fetchContentAccess(resource.type, resource.id));
-    //     // setAccessList( );
-    // }, []);
-    useEffect(async () => {
-        console.log(accessList, 'acc');
-        // setAccessList( );
-    }, [accessList]);
-
-    const handleConfirmModal = () => {
-        setIsConfirmModal(!isConfirmModal);
-    };
+    const contentData = resource || guide;
 
     const fetchUser = async (companyID, email) => {
-        // try {
-        if (/\S+@\S+\.\S+/.test(email)) {
-            const request = await axios.get(
-                `/api/assign_user_domain_user?email=` + email,
-                authorizeRequest(),
-            );
-            const { is_success, users } = request.data;
-            if (users.length === 0) setErrMessage('User does not exist');
-
-            setUser(users);
-            handleConfirmModal();
-        } else {
-            setErrMessage('Please enter valid email address');
+        const request = await axios.get(
+            `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
+            authorizeRequest(),
+        );
+        const { is_success, users } = request.data;
+        if (is_success) {
+            setUserList(users);
         }
     };
-
-    const handleSubmit = e => {
-        if (e.key === 'Enter') fetchUser(currentUser.company_id, keyword);
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
     };
 
     const handleKeyword = e => {
         setKeyword(e.target.value);
+        fetchUser(currentUser.company_id, e.target.value);
+    };
+
+    const handleClickUser = user => {
+        setIsConfirmModal(!isConfirmModal);
+        setUser(user);
+    };
+
+    const handleDelete = async user_id => {
+        const request = await axios.delete('/api/contents_additional_access', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { type: contentData.type, content_id: contentData.id, user_id },
+        });
+
+        const { is_success } = request.data;
+
+        if (is_success) {
+            setNotification({
+                open: true,
+                message: 'Additional access deleted from user',
+                type: 'success',
+            });
+            dispatch(fetchContentAccess(contentData.type, contentData.id));
+        }
+    };
+
+    const grantAccess = async user_id => {
+        // Check if user already has access
+        const isExist = accessList?.find(user => user.id === user_id);
+        if (isExist) {
+            setNotification({
+                open: true,
+                message: 'This user already has access',
+                type: 'warning',
+            });
+            return;
+        }
+
+        const request = await axios.put(
+            '/api/contents_additional_access',
+            // { type: contentData.type, content_id: contentData.id, user_id },
+            { type: contentData.type, content_id: contentData.id, user_id },
+            authorizeRequest(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            setNotification({
+                open: true,
+                message: 'Access granted successfully',
+                type: 'success',
+            });
+            setIsConfirmModal();
+            setKeyword('');
+            setUserList([]);
+            dispatch(fetchContentAccess(contentData.type, contentData.id));
+        }
     };
 
     const renderingAvatar = user => {
         try {
             let tempAvatar = null;
+
             if (user.profile_url === null) {
+                console.log(user);
                 tempAvatar = (
                     <Avatar
                         alt={user.first_name[0] + user.last_name[0]}
@@ -102,64 +159,103 @@ const ContentAccessModal = props => {
         }
     };
 
-    const renderUserInfo = () => {
+    const renderUserInfo = user => {
         return (
             <>
-                {accessList.map(user => {
-                    return (
-                        <div>
-                            <div className="Avatar">{renderingAvatar(user)}</div>
-                            <div className="userLabel">
-                                <label className="UserName">{`${user.first_name} ${user.last_name}`}</label>
-                                <label className="Email">{`${user.email}`}</label>
-                            </div>
-                        </div>
-                    );
-                })}
+                <div className="UserInfo">
+                    <div className="Avatar">{renderingAvatar(user)}</div>
+                    <div className="UserLabel">
+                        <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
+                        <label className="Email SmallLabel">{`${user.email}`}</label>
+                    </div>
+                </div>
             </>
         );
     };
 
     const renderContents = (
         <div className="ContentAccessModal">
-            <FormControl fullWidth>
+            <FormControl sx={{ m: 1 }} fullWidth variant="outlined">
                 <FilledInput
                     fullWidth
+                    sx={{ padding: '0.3rem 0.5rem' }}
                     endAdornment={
                         <InputAdornment position="end">
                             <Search />
                         </InputAdornment>
                     }
                     onChange={handleKeyword}
-                    onKeyDown={handleSubmit}
+                    // onKeyDown={handleSubmit}
                     value={keyword}
-                    error={errMessage ? true : false}
                 />
-                {errMessage && (
-                    <FormHelperText error id="component-error-text">
-                        {errMessage}
-                    </FormHelperText>
-                )}
             </FormControl>
-            {/* <div className="SearchResult">{accessList.length !== 0 && renderUserInfo()}</div> */}
-            {/* {accessList && <div className="SearchResult">{renderUserInfo(accessList)}</div>} */}
-            {accessList && <div className="SearchResult">{renderUserInfo()}</div>}
+            {userList.length !== 0 && keyword && (
+                <ul className="SearchResult">
+                    {userList.map(user => (
+                        <li
+                            key={user.id}
+                            className="SearchedUser"
+                            onClick={() => handleClickUser(user)}
+                        >
+                            {renderUserInfo(user)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {accessList && (
+                <ul className="AccessList">
+                    {accessList.map(user => (
+                        <li key={user.id} className="AccessListUser">
+                            {renderUserInfo(user)}
+                            <div className="DeleteAccess">
+                                <Cross size={16} onClick={() => handleDelete(user.id)} />
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 
     return (
         <>
-            <BaseFrame isOpen={isVisible} title={title} contents={renderContents} width={'500px'} />
-            {user && (
-                <OkMessage
-                    visible={isConfirmModal}
-                    title={'Grant Access'}
-                    message={`Do you want to grant access to this user `}
-                    // message={`Do you want to grant access to ${
-                    //     user?.first_name[0] + user?.last_name[0]
-                    // } `}
-                />
-            )}
+            <BaseFrame
+                isOpen={isVisible}
+                title={title}
+                contents={renderContents}
+                width={'650px'}
+                // height={'300px'}
+                onClick={() => {
+                    onClick();
+                    setKeyword('');
+                }}
+            />
+            {/* <OkMessage
+                visible={isConfirmModal}
+                title={'Grant Access'}
+                message={`Do you want to grant access to ${user.email} `}
+                // message={`Do you want to grant access to ${
+                //     user?.first_name[0] + user?.last_name[0]
+                // } `}
+            /> */}
+            <Dialog open={isConfirmModal}>
+                <DialogTitle>Grant Access</DialogTitle>
+                <DialogContent>
+                    {' '}
+                    <DialogContentText>{`Do you want to grant access to ${user.email} `}</DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setIsConfirmModal()}>Cancel</Button>
+                    <Button onClick={() => grantAccess(user.id)}>Confirm</Button>
+                </DialogActions>
+            </Dialog>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </>
     );
 };
