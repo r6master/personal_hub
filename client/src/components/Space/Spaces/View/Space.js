@@ -474,7 +474,6 @@ const Space = props => {
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
-                                        {/* <img src="/icon/crown2.png" /> */}
                                         <CrownIcon className={'CrownIcon'} />
                                     </div>
                                     <div className="ButtonFrame">
@@ -491,7 +490,7 @@ const Space = props => {
                                         <button
                                             className="ShareCameraButton MediumLabel"
                                             onClick={handleArCAMClick}
-                                            disabled={false}
+                                            disabled={true}
                                         >
                                             <CameraIcon color={ColorTypes.WHITE} size={18} />
                                             &nbsp; AR Cam

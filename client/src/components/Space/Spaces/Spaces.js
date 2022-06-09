@@ -326,7 +326,7 @@ const Spaces = props => {
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
                         <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
-                        {/* {renderCard()} */}
+                        {renderCard()}
                         <div style={{ height: '10px' }} ref={loader} />
                     </div>
                 )}
