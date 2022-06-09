@@ -13,12 +13,12 @@ const RemoveCamViewer = props => {
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isDragMove, setIsDragMove] = React.useState(false);
-    const [isDrag, setIsDrag] = React.useState(false);
     const [tempPoints, setTempPoints] = React.useState(null);
     const [pauseScreenSize, setPauseScreenSize] = React.useState({
         width: null,
         height: null,
     });
+    const [isPlay, setIsPlay] = React.useState(false);
     const dispatch = useDispatch();
 
     React.useEffect(() => {
@@ -140,6 +140,7 @@ const RemoveCamViewer = props => {
     };
 
     const handlePlay = isPlay => {
+        setIsPlay(isPlay)
         if (isPlay) {
             sendDataDataChannel(
                 JSON.stringify({
@@ -225,6 +226,7 @@ const RemoveCamViewer = props => {
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 onReset={handleClean}
+                isPlay={isPlay}
             />
         </>
     );

@@ -15,11 +15,12 @@ const VideoSiderBar = props => {
     return (
         <>
             <VideoSiderBarStyle
-                valueLabelDisplay="auto"
+                valueLabelDisplay="off"
                 aria-label="pretto slider"
                 value={value}
                 onChange={handleChange}
                 onChangeCommitted={handleChangeCommitted}
+                
             />
         </>
     );

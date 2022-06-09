@@ -21,6 +21,7 @@ const VideoViewer = props => {
         currentTime: 0,
         totalTime: 0,
     });
+    const [isPlay, setIsPlay] = React.useState(false);
 
     // initialize
     React.useEffect(() => {
@@ -74,17 +75,17 @@ const VideoViewer = props => {
                     },
                 };
                 updateControl(control_data);
-            } else {
-                addControl(control_data);
             }
+        } else {
+            addControl(control_data);
+        }
 
-            if (observedVideoElement) {
-                if (control_play) applyControl(control_play);
-                setTimeLine({
-                    ...timeLine,
-                    totalTime: observedVideoElement.duration,
-                });
-            }
+        if (observedVideoElement) {
+            if (control_play) applyControl(control_play);
+            setTimeLine({
+                ...timeLine,
+                totalTime: observedVideoElement.duration,
+            });
         }
     };
 
@@ -115,7 +116,7 @@ const VideoViewer = props => {
         } else {
             state = types.PAUSE_TOOL;
         }
-
+        setIsPlay(value)
         setTimeLine({
             ...timeLine,
             state,
@@ -204,6 +205,10 @@ const VideoViewer = props => {
         }, 100);
     };
 
+    const handleEnded = () =>{
+        setIsPlay(false)
+    }
+
     return (
         <>
             <div className="VideoViewer">
@@ -212,6 +217,7 @@ const VideoViewer = props => {
                     ref={ref}
                     onTimeUpdate={addTimeUpdate}
                     onLoadedData={initVideo}
+                    onEnded={handleEnded}
                 ></video>
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
                     <ToolBar
@@ -221,6 +227,7 @@ const VideoViewer = props => {
                         onPlay={handleVideoPlay}
                         onPlayChange={handlePlayChange}
                         onPlayChangeCommitted={handlePlayChangeCommitted}
+                        isPlay={isPlay}
                     />
                 )}
                 {isControl && (

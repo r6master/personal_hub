@@ -54,6 +54,7 @@ const ToolBar = props => {
         timeLine,
         onPlayChange,
         onPlayChangeCommitted,
+        isPlay
     } = props;
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
@@ -64,7 +65,6 @@ const ToolBar = props => {
         align: null,
         stamp: null,
         zoom: 100,
-        isPlay: false,
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -80,7 +80,6 @@ const ToolBar = props => {
             ...openTool,
             isOptionTool: false,
             tool: types.WAND_TOOL,
-            isPlay: content.module_name === 'HoloLens' ? true : false,
         });
 
         dispatch(
@@ -134,19 +133,11 @@ const ToolBar = props => {
     React.useEffect(() => {
         if (contentMarkup.content_markup.type === 'pause') {
             if (contentMarkup.content_markup.content_id !== content.id) return;
-            setTool({
-                ...openTool,
-                isPlay: false,
-            });
             return;
         }
 
         if (contentMarkup.content_markup.type === 'resume') {
             if (contentMarkup.content_markup.content_id !== content.id) return;
-            setTool({
-                ...openTool,
-                isPlay: true,
-            });
             return;
         }
     }, [contentMarkup]);
@@ -433,12 +424,8 @@ const ToolBar = props => {
         onZoom(result);
     };
 
-    const handleClickPlay = isPlay => {
-        setTool({
-            ...openTool,
-            isPlay: isPlay,
-        });
-        onPlay(isPlay);
+    const handleClickPlay = value => {
+        onPlay(value);
     };
 
     const handleControlPage = prop => e => {
@@ -911,7 +898,7 @@ const ToolBar = props => {
                     <div className="ToolBarButton">
                         <PlayButton
                             onClick={handleClickPlay}
-                            isPlay={openTool.isPlay}
+                            isPlay={isPlay}
                             backgroundColor={
                                 content.module_name === 'HoloLens' ? '#FFFFFF' : '#12273D'
                             }
