@@ -277,6 +277,9 @@ module.exports = (app) => {
             //2. space 제거
             closeRoom(space_id);
 
+            //2. space 종료
+            await query.quit_space(space_id);
+
             return res.status(201).send({
                 is_success: true,
                 message: "Space successfully deleted",
