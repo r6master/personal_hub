@@ -194,6 +194,8 @@ const PDFViewer = props => {
             'object:removed',
             hadleRemoveObject,
         );
+        fabricObjects[contentMarkup.content_markup.attribute.page].discardActiveObject()
+        fabricObjects[contentMarkup.content_markup.attribute.page].renderAll()
     }, [contentMarkup]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
@@ -739,7 +741,7 @@ const PDFViewer = props => {
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
-                    page: page,
+                    page: parseInt(page),
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
                 },

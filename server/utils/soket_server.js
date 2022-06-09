@@ -55,11 +55,18 @@ io.on("connection", (socket) => {
 
             const contents = await query.get_space_contents(space_id);
             const contents_markup = await query.get_space_contents_markup(space_id);
+            const contents_control = await query.get_space_contents_control(space_id);
             await Promise.all(
                 contents.rows.map(async (element) => {
                     const markups = contents_markup.rows.filter(
                         (item) => item.content_id === element.id
-                    ).map(element=>{
+                    ).map(element => {
+                        return JSON.stringify(element)
+                    });
+
+                    const controls = contents_control.rows.filter(
+                        (item) => item.content_id === element.id
+                    ).map(element => {
                         return JSON.stringify(element)
                     });
 
@@ -75,6 +82,7 @@ io.on("connection", (socket) => {
                     }
 
                     element.markups = markups;
+                    element.controls = controls;
                 })
             );
 
@@ -117,8 +125,7 @@ io.on("connection", (socket) => {
                 space_id: space_id,
                 socket_id: socket.id,
                 has_control: current_user.has_control ?
-                    current_user.has_control :
-                    false,
+                    current_user.has_control : false,
             });
 
             //chat 이벤트 생성
@@ -169,6 +176,22 @@ io.on("connection", (socket) => {
                             type: type,
                             control_data: {
                                 content_id: control.rows[0].space_content_id,
+                                mode: control.rows[0].mode,
+                                data: control.rows[0].data,
+                            },
+                        });
+                        break;
+
+                    case "update_control":
+                        control = await query.update_content_cotrol(
+                            control_data.content_id,
+                            control_data.mode,
+                            control_data.data
+                        );
+                        io.sockets.in(space.rows[0].id).emit("content_control", {
+                            type: type,
+                            control_data: {
+                                content_id: control.rows[0].content_id,
                                 mode: control.rows[0].mode,
                                 data: control.rows[0].data,
                             },
@@ -290,7 +313,7 @@ exports.requestOpenContents = (resource_id, target_user_id) => {
 
 exports.activateContents = (space_id, user_id, id, markups) => {
     const user = onlineUser.find((element) => element.user_id === user_id);
-    const arrStrmarkups = markups.map(element=>{
+    const arrStrmarkups = markups.map(element => {
         return JSON.stringify(element)
     });
     try {

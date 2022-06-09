@@ -7,7 +7,7 @@ import { PlayButtonStyle } from '../Style/CommonComponentStyle';
 // import * as ColorTypes from '../Style/ColorType';
 
 const Play = props => {
-    const { onClick, isPlay } = props;
+    const { onClick, isPlay, backgroundColor, iconColor } = props;
 
     const handleClick = event => {
         let result = isPlay;
@@ -21,8 +21,12 @@ const Play = props => {
 
     return (
         <>
-            <IconButton style={PlayButtonStyle()} onClick={handleClick} component="span">
-                {isPlay ? <Pause /> : <Resume />}
+            <IconButton
+                style={PlayButtonStyle(backgroundColor)}
+                onClick={handleClick}
+                component="span"
+            >
+                {isPlay ? <Pause color={iconColor} /> : <Resume color={iconColor} />}
             </IconButton>
         </>
     );

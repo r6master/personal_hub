@@ -2,6 +2,7 @@
 
 const passport = require('passport');
 const query = require('../query');
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('company_role.js');
 const AUTHENTICATE = passport.authenticate('jwt', {
     session: false
@@ -46,11 +47,14 @@ module.exports = app => {
 
     app.post('/api/company_role', AUTHENTICATE, async (req, res) => {
         try {
-            const {
+            let {
                 company_id,
                 name,
                 description
             } = req.body;
+
+            name = apiFilter.validateFilter(name);
+
             const company_roles = await query.get_company_roles_by_company_id(
                 company_id
             );
@@ -121,8 +125,8 @@ module.exports = app => {
                 } = role;
                 await query.modify_company_role({
                     id,
-                    name,
-                    description,
+                    name:apiFilter.validateFilter(name),
+                    description:apiFilter.validateFilter(description),
                     is_default
                 });
             }
