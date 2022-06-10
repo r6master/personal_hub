@@ -4,6 +4,7 @@ const sortKeys = {
   content: ["type", "title", "time_create", "first_name"],
   resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
+  user: ["first_name", "last_name", "email"],
 };
 
 function checkSortKey(table, key) {
@@ -58,6 +59,28 @@ function validateFilter(input, isUpperCase) {
       } else {
         result = input;
       }
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
+function validateDefaultValueFilter(input, defaultValue) {
+  let result = null;
+
+  try {
+    if (
+      input == undefined ||
+      input == "null" ||
+      input == "NULL" ||
+      input == null ||
+      input == ''
+    ) {
+      result = defaultValue;
+    } else {
+      result = input;
     }
   } catch (e) {
     logger.error("api filter validation error", e.message);
@@ -132,6 +155,7 @@ function validateJSON(input) {
 
 module.exports = {
   validateFilter,
+  validateDefaultValueFilter,
   validateSortKey,
   validateTypeFilter,
   validateBoolFilter,

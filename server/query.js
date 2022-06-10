@@ -2469,6 +2469,52 @@ const query = {
     `,
             [product_id]
         ),
+    get_company_assignable_users: (user_id, company_id, limit, keyword) => 
+    pool.query(
+        `
+        SELECT id, email, first_name, last_name, profile_url
+        FROM get_company_assignable_user_list($1, $2)
+        WHERE 
+            LOWER(first_name) like LOWER('%${keyword}%') OR
+            LOWER(last_name) like LOWER('%${keyword}%') OR
+            LOWER(email) like LOWER('%${keyword}%')
+        LIMIT $3
+        `,
+        [user_id, company_id, limit]
+    ),
+    get_company_users: (company_id, sort_key, sort_order, page, limit, keyword) => 
+    pool.query(
+        `
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name
+        FROM
+        (
+            SELECT 
+                distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url,
+                UL.time_access, MD.name AS module_name
+            FROM users AS US
+            LEFT OUTER JOIN user_log AS UL
+                ON UL.user_id = US.id
+            JOIN module AS MD
+                ON MD.id = UL.module_id
+            WHERE US.company_id = $1
+        ) AS INNER_TABLE
+        WHERE 1=1
+        ${
+            keyword
+              ? `AND
+              (
+                LOWER(first_name) like LOWER('%${keyword}%') OR
+                LOWER(last_name) like LOWER('%${keyword}%') OR
+                LOWER(email) like LOWER('%${keyword}%')
+              )`
+              : ""
+          }
+          ${sort_key ? `ORDER BY ${sort_key}` : ""}
+          ${sort_key && sort_order ? sort_order : ""}
+          ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        `,
+        [company_id]
+    ),
     get_assign_user_list_by_company_id: (company_id, email) => {
         let strEmail = "";
         if (email !== "null") {
