@@ -6,6 +6,7 @@ import AlarmButton from '../../Common/Button/Alarm';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar } from '@mui/material';
 import { useSelector } from 'react-redux';
+import SearchBox from '../../Common/ETC/SearchBox';
 
 const TopMenu = props => {
     const { menu, onClick, activateMenu } = props;
@@ -66,6 +67,13 @@ const TopMenu = props => {
                         {element.name}
                     </button>
                 ))}
+            </div>
+            <div className="Search">
+                <SearchBox
+                    searchType={activateMenu}
+                    onKeyPress={null}
+                    onDetailSearchClick={null}
+                />
             </div>
             <div className="UserTool">
                 <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
