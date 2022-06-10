@@ -4,7 +4,7 @@ import CrossButton from '../Button/Cross';
 import styles from '../Style/Common.module.css';
 
 const BaseFrame = props => {
-    const { title, icon, contents, isOpen, onClick, width, height, isHeader } = props;
+    const { title, icon, contents, isOpen, onClick, width, height, isHeader, minHeight } = props;
     const handleClose = () => {};
     let [isModalHeader, setIsModalHeader] = React.useState(true);
 
@@ -21,7 +21,7 @@ const BaseFrame = props => {
     return (
         <Modal open={isOpen} onClose={handleClose}>
             {/* <Modal open={isOpen ? isOpen : false} onClose={handleClose}> */}
-            <div style={{ width: width, height: height }} className={styles.modalFrame}>
+            <div style={{ width: width, height: height, minHeight }} className={styles.modalFrame}>
                 {isModalHeader && (
                     <div className={styles.modalHeader}>
                         <div className={styles.modalClose}>

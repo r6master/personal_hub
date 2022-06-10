@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { AvatarGroup } from '@mui/material';
 import { Avatar } from '@mui/material';
+import UserPlusIcon from '../Icon/UserPlus';
 
 const ContentAccess = props => {
     // useEffect(()=>{
@@ -59,6 +60,17 @@ const ContentAccess = props => {
         }
     };
 
+    const renderTitle = () => {
+        return (
+            <span className="ContentAccessModalTitle">
+                <div>
+                    <UserPlusIcon color={'white'} />
+                </div>
+                Additional Accesss
+            </span>
+        );
+    };
+
     return (
         <>
             <div className="ContentAccess">
@@ -96,7 +108,8 @@ const ContentAccess = props => {
             </div>
 
             <ContentAccessModal
-                title={'Additional Access'}
+                // title={'Additional Access'}
+                title={renderTitle()}
                 isVisible={isVisible}
                 onClick={handleModalVisibility}
             />
