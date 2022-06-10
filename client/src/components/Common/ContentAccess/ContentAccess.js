@@ -1,15 +1,16 @@
 import { Button } from '@mui/material';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import '../Style/Common.css';
 
 import ButtonBaseFrame from '../Button/BaseFrame';
 import ContentAccessModal from './ContentAccessModal';
-import { useState } from 'react';
-import { useEffect } from 'react';
+
 import { useSelector } from 'react-redux';
 import { AvatarGroup } from '@mui/material';
 import { Avatar } from '@mui/material';
+import UserAvatar from '../ETC/UserAvatar';
 import UserPlusIcon from '../Icon/UserPlus';
+import { randomColor } from '../../../utils/randomString';
 
 const ContentAccess = props => {
     // useEffect(()=>{
@@ -22,43 +23,43 @@ const ContentAccess = props => {
         setIsVisible(!isVisible);
     };
 
-    const renderingAvatar = user => {
-        try {
-            let tempAvatar = null;
+    // const renderingAvatar = user => {
+    //     try {
+    //         let tempAvatar = null;
 
-            if (user.profile_url === null) {
-                console.log(user);
-                tempAvatar = (
-                    <Avatar
-                        alt={user.first_name[0] + user.last_name[0]}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                            bgcolor: user.profile_color,
-                        }}
-                    >
-                        {user.first_name[0].toUpperCase()}
-                        {user.last_name[0].toUpperCase()}
-                    </Avatar>
-                );
-            } else {
-                tempAvatar = (
-                    <Avatar
-                        alt={user.first_name[0] + user.last_name[0]}
-                        src={user.profile_url}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    />
-                );
-            }
+    //         if (user.profile_url === null) {
+    //             console.log(user);
+    //             tempAvatar = (
+    //                 <Avatar
+    //                     alt={user.first_name[0] + user.last_name[0]}
+    //                     sx={{
+    //                         width: '32px',
+    //                         height: '32px',
+    //                         bgcolor: randomColor(user.first_name + user.last_name),
+    //                     }}
+    //                 >
+    //                     {user.first_name[0].toUpperCase()}
+    //                     {user.last_name[0].toUpperCase()}
+    //                 </Avatar>
+    //             );
+    //         } else {
+    //             tempAvatar = (
+    //                 <Avatar
+    //                     alt={user.first_name[0] + user.last_name[0]}
+    //                     src={user.profile_url}
+    //                     sx={{
+    //                         width: '32px',
+    //                         height: '32px',
+    //                     }}
+    //                 />
+    //             );
+    //         }
 
-            return tempAvatar;
-        } catch (e) {
-            console.log('[ERROR] ' + e.message);
-        }
-    };
+    //         return tempAvatar;
+    //     } catch (e) {
+    //         console.log('[ERROR] ' + e.message);
+    //     }
+    // };
 
     const renderTitle = () => {
         return (
@@ -90,18 +91,23 @@ const ContentAccess = props => {
                     {accessList && (
                         <>
                             <AvatarGroup>
-                                {accessList.map(user => renderingAvatar(user))}
+                                {/* {accessList.map(user => renderingAvatar(user))} */}
+                                {accessList.map(user => (
+                                    <UserAvatar user={user} />
+                                ))}
                             </AvatarGroup>
-                            <Avatar
-                                // alt={user.first_name[0] + user.last_name[0]}
-                                sx={{
-                                    width: '32px',
-                                    height: '32px',
-                                    // bgcolor: user.profile_color,
-                                }}
-                            >
-                                {`+${accessList.length}`}
-                            </Avatar>
+                            {accessList.length !== 0 && (
+                                <Avatar
+                                    // alt={user.first_name[0] + user.last_name[0]}
+                                    sx={{
+                                        width: '32px',
+                                        height: '32px',
+                                        // bgcolor: ,
+                                    }}
+                                >
+                                    {`+${accessList.length}`}
+                                </Avatar>
+                            )}
                         </>
                     )}
                 </div>

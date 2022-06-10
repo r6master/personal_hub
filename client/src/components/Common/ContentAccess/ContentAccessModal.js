@@ -1,31 +1,19 @@
+import React, { useState, useEffect } from 'react';
 import { Search } from '@mui/icons-material';
-import { InputAdornment } from '@mui/material';
-import { FormHelperText } from '@mui/material';
-import { Dialog } from '@mui/material';
-import { DialogTitle } from '@mui/material';
-import { Box } from '@mui/material';
-import { Modal } from '@mui/material';
-import { Avatar } from '@mui/material';
-import { FormControl } from '@mui/material';
-import { Button } from '@mui/material';
-import { DialogContentText } from '@mui/material';
-import { DialogContent } from '@mui/material';
-import { OutlinedInput } from '@mui/material';
-import { TextField } from '@mui/material';
-import { DialogActions } from '@mui/material';
-import { FilledInput } from '@mui/material';
+import { InputAdornment, Avatar, FormControl, FilledInput } from '@mui/material';
 import axios from 'axios';
-import React from 'react';
-import { useState } from 'react';
-import { useEffect } from 'react';
+
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchContentAccess } from '../../../actions';
 import { authorizeRequest, fetchToken } from '../../../utils/token';
 import Cross from '../Button/Cross';
 import Notification from '../ETC/Notification';
 import BaseFrame from '../Modal/BaseFrame';
-import OkMessage from '../Modal/OkMessage';
+
 import '../Style/Common.css';
+import ConfirmAccessModal from '../../Modals/ConfirmAccessModal';
+import { randomColor } from '../../../utils/randomString';
+import UserAvatar from '../ETC/UserAvatar';
 
 const ContentAccessModal = props => {
     const { isVisible, title, onClick } = props;
@@ -64,11 +52,17 @@ const ContentAccessModal = props => {
             authorizeRequest(),
         );
         const { is_success, result } = request.data;
+
         if (is_success) {
             console.log(result.users);
             setUserList(result.users);
         }
     };
+
+    const closeConfirmModal = () => {
+        setIsConfirmModal();
+    };
+
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
@@ -135,49 +129,14 @@ const ContentAccessModal = props => {
         }
     };
 
-    const renderingAvatar = user => {
-        try {
-            let tempAvatar = null;
-
-            if (user.profile_url === null) {
-                console.log(user);
-                tempAvatar = (
-                    <Avatar
-                        alt={user.first_name[0] + user.last_name[0]}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                            bgcolor: user.profile_color,
-                        }}
-                    >
-                        {user.first_name[0].toUpperCase()}
-                        {user.last_name[0].toUpperCase()}
-                    </Avatar>
-                );
-            } else {
-                tempAvatar = (
-                    <Avatar
-                        alt={user.first_name[0] + user.last_name[0]}
-                        src={user.profile_url}
-                        sx={{
-                            width: '32px',
-                            height: '32px',
-                        }}
-                    />
-                );
-            }
-
-            return tempAvatar;
-        } catch (e) {
-            console.log('[ERROR] ' + e.message);
-        }
-    };
-
     const renderUserInfo = user => {
         return (
             <>
                 <div className="UserInfo">
-                    <div className="Avatar">{renderingAvatar(user)}</div>
+                    {/* <div className="Avatar">{renderingAvatar(user)}</div> */}
+                    <div className="Avatar">
+                        <UserAvatar user={user} />
+                    </div>
                     <div className="UserLabel">
                         <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
                         <label className="Email SmallLabel">{`${user.email}`}</label>
@@ -246,20 +205,12 @@ const ContentAccessModal = props => {
                     setKeyword('');
                 }}
             />
-
-            <Dialog open={isConfirmModal}>
-                <DialogTitle>Grant Access</DialogTitle>
-                <DialogContent>
-                    {' '}
-                    <DialogContentText>{`Do you want to grant access to ${user.email} `}</DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setIsConfirmModal()}>Cancel</Button>
-                    <Button color="success" onClick={() => grantAccess(user.id)}>
-                        Confirm
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <ConfirmAccessModal
+                user={user}
+                onClick={closeConfirmModal}
+                onConfirm={grantAccess}
+                isOpen={isConfirmModal}
+            />
             <Notification
                 visible={notification.open}
                 type={notification.type}
