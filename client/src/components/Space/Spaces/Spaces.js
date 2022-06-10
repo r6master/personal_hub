@@ -103,7 +103,7 @@ const Spaces = props => {
         };
     }, []);
 
-    const rendering = () => {
+    const renderCard = () => {
         if (spaces.spaces.length === 0) return;
 
         const result = [];
@@ -114,6 +114,7 @@ const Spaces = props => {
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
+                    onRefresh={handleRefreshClick}
                 />,
             );
         }
@@ -326,7 +327,7 @@ const Spaces = props => {
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">
                         <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
-                        {rendering()}
+                        {renderCard()}
                         <div style={{ height: '10px' }} ref={loader} />
                     </div>
                 )}

@@ -2783,6 +2783,30 @@ const query = {
             where sc.space_id = $1`,
             [space_id]
         ),
+    get_space_contents_control: (space_id) =>
+        pool.query(
+            `SELECT id,
+                    space_content_id as content_id,
+                    data,
+                    mode,
+                    time_updated
+            FROM   (SELECT Row_number()
+                            OVER (
+                                partition BY mode
+                                ORDER BY time_updated DESC) AS ROW,
+                            cc.id,
+                            space_content_id,
+                            data,
+                            mode,
+                            time_updated
+                    FROM   content_control as cc
+                    INNER JOIN space_contents sc
+                    ON sc.id = cc.space_content_id
+                    where sc.space_id = $1
+                    ) T
+            WHERE  row = 1 `,
+            [space_id]
+        ),
     get_space_content_markups: (space_content_id) =>
         pool.query(
             `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data", m."name" as module_name
@@ -2794,6 +2818,28 @@ const query = {
             inner join module as m
             on su.module_id = m.id
             where cm.space_content_id = $1`,
+            [space_content_id]
+        ),
+
+        get_space_content_controls: (space_content_id) =>
+        pool.query(
+            `SELECT id,
+                    space_content_id,
+                    data,
+                    mode,
+                    time_updated
+            FROM   (SELECT Row_number()
+                            OVER (
+                                partition BY mode
+                                ORDER BY time_updated DESC) AS ROW,
+                            id,
+                            space_content_id,
+                            data,
+                            mode,
+                            time_updated
+                    FROM   content_control
+                    WHERE space_content_id = $1) T
+            WHERE  row = 1 `,
             [space_content_id]
         ),
 
@@ -3030,6 +3076,19 @@ const query = {
         );
     },
 
+    update_content_cotrol: (space_content_id, mode, data) => {
+        return pool.query(
+            `UPDATE content_control
+                SET data = $3, time_updated = now()
+                WHERE space_content_id = $1 and mode = $2
+                returning id,
+                    space_content_id,
+                    mode,
+                    data`,
+            [space_content_id, mode, data]
+        );
+    },
+
     upsert_content_markup: (id, space_content_id, mode, attribute, data) => {
         return pool.query(
             `INSERT INTO content_markup
@@ -3133,8 +3192,7 @@ const query = {
     get_qr_data: (user_id) =>
         pool.query(
             `
-            SELECT email,
-                    password
+            SELECT email
             FROM   users
             WHERE  id = $1
             `,
@@ -3144,7 +3202,7 @@ const query = {
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password, address
+            SELECT id, address
             FROM   space
             WHERE  id = $1
             `,

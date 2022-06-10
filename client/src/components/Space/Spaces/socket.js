@@ -7,7 +7,7 @@ import {
     updateSpaceContent,
     removeSpaceContent,
     setContentMarkUp,
-    setContentControl
+    setContentControl,
 } from '../../../actions';
 
 let socket = null;
@@ -70,7 +70,6 @@ export const subscribeSocket = (dispatch, closeSpace) => {
         console.log(data);
     });
 
-
     socket.on('content_control', data => {
         switch (data.type) {
             case 'open_content':
@@ -90,8 +89,11 @@ export const subscribeSocket = (dispatch, closeSpace) => {
             case 'add_control':
                 dispatch(setContentControl(data.control_data));
                 break;
+
+            case 'update_control':
+                dispatch(setContentControl(data.control_data));
+                break;
         }
-        console.log(data);
     });
 
     socket.on('content_markup', data => {
@@ -129,6 +131,10 @@ export const clearMarkups = markup_data => {
 
 export const addControl = control_data => {
     socket.emit('content_control', { type: 'add_control', control_data });
+};
+
+export const updateControl = control_data => {
+    socket.emit('content_control', { type: 'update_control', control_data });
 };
 
 export const unsubscribeSocket = () => {
