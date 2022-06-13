@@ -372,7 +372,7 @@ class ResourceTable extends Component {
             page: query.page,
             limit: query.pageSize,
         });
-
+        console.log(request.resources);
         return {
             data: request.resources,
             page: parseInt(request.page),
