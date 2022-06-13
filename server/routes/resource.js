@@ -96,22 +96,12 @@ module.exports = (app) => {
         keyword,
         creator_name,
         privacy_level,
-        sort_key: "title",
-        sort_order: "ASC",
-        page,
-        limit,
-      });
-      console.log(
-        id,
-        type,
-        keyword,
-        creator_name,
-        privacy_level,
         sort_key,
         sort_order,
         page,
-        limit
-      );
+        limit,
+      });
+
       return res.status(200).send({
         is_success: true,
         result: {

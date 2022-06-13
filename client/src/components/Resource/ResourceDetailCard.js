@@ -456,7 +456,7 @@ class ResourceDetailCard extends Component {
                         {data.comment_count}
                     </Typography>
                 </Form>
-                <ContentAccess />
+                <ContentAccess isModifying={this.state.isModifying} />
             </div>
         );
     }

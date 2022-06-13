@@ -13,6 +13,7 @@ import UserPlusIcon from '../Icon/UserPlus';
 import { randomColor } from '../../../utils/randomString';
 
 const ContentAccess = props => {
+    const { isModifying } = props;
     // useEffect(()=>{
 
     // },[])
@@ -39,15 +40,18 @@ const ContentAccess = props => {
             <div className="ContentAccess">
                 <div className="ContentAccessTop">
                     <span className="H8">Additional Access</span>
-                    {/* <Button variant="contained">Manage Access</Button> */}
-                    <ButtonBaseFrame
-                        title="Manage Access"
-                        width={'150px'}
-                        baseColor={'#1890FF'}
-                        fontColor={'white'}
-                        height={'35px'}
-                        onClick={handleModalVisibility}
-                    />
+
+                    {isModifying && (
+                        <ButtonBaseFrame
+                            title="Manage Access"
+                            width={'150px'}
+                            baseColor={'#1890FF'}
+                            fontColor={'white'}
+                            height={'35px'}
+                            onClick={handleModalVisibility}
+                            isDisabled={!isModifying}
+                        />
+                    )}
                 </div>
                 <div className="ContentAccessBottom">
                     {accessList && (
