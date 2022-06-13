@@ -499,25 +499,28 @@
 }
 
 .SearchContainer .SearchInput::placeholder {
-
-
   display: flex;
   align-items: center;
   color: #ACACAC;
   font-family: Noto Sans, Inter, Arial;
-  ;
   font-size: .75rem;
   font-style: normal;
   font-weight: 300;
   line-height: 1rem;
   letter-spacing: 0em;
   text-align: left;
-
 }
 
 .SearchContainer .RefreshButton {
   float: right;
   margin-top: 1.25rem;
+}
+.SearchContainer .SearchListContainer {
+  position: absolute;
+  background-color: #3E7BFA;
+}
+.SearchContainer .SearchList {
+  
 }
 
 /*END Space SearchBox*/
