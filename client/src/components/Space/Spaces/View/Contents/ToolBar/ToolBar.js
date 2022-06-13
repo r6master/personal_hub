@@ -832,27 +832,26 @@ const ToolBar = props => {
                                 iconSize={'0.9rem'}
                             />
                         </div>
-
-                        {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
-                            <>
-                                <div className="VerticalLine"></div>
-                                <div className="ToolBarButton">
-                                    <MinusCircleButton onClick={handleClickZoom('out')} />
-                                </div>
-                                <div className="ZoomFrame">
-                                    <input
-                                        value={openTool.zoom}
-                                        onKeyPress={handleKeyPress}
-                                        onBlur={handleBlurZoom}
-                                        onChange={handleClickZoomChange}
-                                    ></input>
-                                    <label>%</label>
-                                </div>
-                                <div className="ToolBarButton">
-                                    <PlusCircleButton onClick={handleClickZoom('in')} />
-                                </div>
-                            </>
-                        )}
+                    </>
+                )}
+                {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
+                    <>
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <MinusCircleButton onClick={handleClickZoom('out')} />
+                        </div>
+                        <div className="ZoomFrame">
+                            <input
+                                value={openTool.zoom}
+                                onKeyPress={handleKeyPress}
+                                onBlur={handleBlurZoom}
+                                onChange={handleClickZoomChange}
+                            ></input>
+                            <label>%</label>
+                        </div>
+                        <div className="ToolBarButton">
+                            <PlusCircleButton onClick={handleClickZoom('in')} />
+                        </div>
                     </>
                 )}
             </>
