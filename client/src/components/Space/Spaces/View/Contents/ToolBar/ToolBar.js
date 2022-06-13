@@ -54,11 +54,10 @@ const ToolBar = props => {
         timeLine,
         onPlayChange,
         onPlayChangeCommitted,
-        isPlay
+        isPlay,
     } = props;
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
-        isStampTool: false,
         color: null,
         tool: null,
         size: null,
@@ -92,7 +91,6 @@ const ToolBar = props => {
         return () => {
             setTool({
                 isOptionTool: false,
-                isStampTool: false,
                 color: null,
                 tool: null,
                 size: null,
@@ -247,18 +245,6 @@ const ToolBar = props => {
                 tool: prop,
             };
 
-            if (openTool.isStampTool) {
-                result = {
-                    ...result,
-                    isStampTool: false,
-                };
-            } else {
-                result = {
-                    ...result,
-                    isStampTool: true,
-                };
-            }
-
             if (openTool.tool !== types.STAMP_TOOL) {
                 result = {
                     ...result,
@@ -276,14 +262,6 @@ const ToolBar = props => {
             }
         }
 
-        setTool(result);
-    };
-
-    const onCloseStampToolClick = () => {
-        let result = {
-            ...openTool,
-            isStampTool: false,
-        };
         setTool(result);
     };
 
@@ -514,60 +492,45 @@ const ToolBar = props => {
         return (
             <>
                 <div className="ToolBarButton">
-                    <ChevronBoldLeftButton
-                        onClick={onCloseStampToolClick}
-                        iconColor={ColorTypes.WHITE}
-                        width={'1.75rem'}
-                        height={'1.75rem'}
-                        iconSize={'0.9rem'}
-                    />
-                </div>
-                <div className="ToolBarButton">
                     <MarkUpArrowDownButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_ARROW_DOWN}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_ARROW_DOWN
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_ARROW_DOWN}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCautionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CAUTION}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CAUTION}
+                        isActivate={openTool.stamp === types.MARK_UP_CAUTION}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpThumbUpButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_THUMB_UP}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_THUMB_UP
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_THUMB_UP}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpQuestionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_QUESTION}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_QUESTION
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_QUESTION}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCheckButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CHECK}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CHECK}
+                        isActivate={openTool.stamp === types.MARK_UP_CHECK}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpXButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_X}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_X}
+                        isActivate={openTool.stamp === types.MARK_UP_X}
                     />
                 </div>
             </>
@@ -726,6 +689,7 @@ const ToolBar = props => {
         if (openTool.tool === types.PEN_TOOL) xPosition = 50;
         if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
         if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
+        if (openTool.tool === types.STAMP_TOOL) xPosition = 80;
         return (
             <>
                 <div
@@ -734,7 +698,7 @@ const ToolBar = props => {
                         left: xPosition,
                     }}
                 >
-                    {renderColorTools()}
+                    {openTool.tool === types.STAMP_TOOL ? renderStampTools() : renderColorTools()}
                 </div>
             </>
         );
@@ -781,8 +745,7 @@ const ToolBar = props => {
                                     }
                                 />
                             </div>
-
-                            {openTool.isStampTool && renderStampTools()}
+                            {openTool.isOptionTool && renderOptionTools()}
                         </>
                     )
                 ) : (
@@ -807,19 +770,24 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.ERASER_TOOL}
                     />
                 </div>
-                <div className="ToolBarButton">
-                    <TextButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
-                                ? openTool.color.colorCode
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.TEXT_TOOL}
-                        isActivate={openTool.tool === types.TEXT_TOOL}
-                    />
-                </div>
+                {toolType !== types.AR_CAM_TOOL && (
+                    <>
+                        <div className="ToolBarButton">
+                            <TextButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={
+                                    openTool.color && toolBarOption.mode === types.TEXT_TOOL
+                                        ? openTool.color.colorCode
+                                        : ColorTypes.TOOL_BAR_COLOR
+                                }
+                                iconColor={ColorTypes.PEN_COLOR_WHITE}
+                                type={types.TEXT_TOOL}
+                                isActivate={openTool.tool === types.TEXT_TOOL}
+                            />
+                        </div>
+                    </>
+                )}
+
                 {toolType === types.PDF_TOOL && (
                     <>
                         <div className="VerticalLine"></div>

@@ -126,6 +126,12 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(fabricObjects).length === 0) return;
         if (contentMarkup.content_markup.content_id !== content.id) return;
+        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
+            cleanObject();
+            dispatch(resetSpaceContentMarkup(content.id));
+            return;
+        }
+
         fabricObjects[contentMarkup.content_markup.data.page].off('object:added');
         fabricObjects[contentMarkup.content_markup.data.page].off('object:removed');
 
@@ -171,11 +177,6 @@ const PDFViewer = props => {
                 originImages[contentMarkup.content_markup.data.page].height,
             );
             dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
@@ -591,8 +592,8 @@ const PDFViewer = props => {
             content_id: content.id,
             id: e.target.id,
             mode: types.ERASER_TOOL,
-            attribute: { page: page.currentPage },
-            data: null,
+            attribute: null,
+            data: { page: page.currentPage },
         };
         removeMarkup(markup_data);
     };
@@ -630,13 +631,13 @@ const PDFViewer = props => {
             attribute: {
                 color: colorCodeToColor(target.fill).type,
                 align: target.textAlign,
-                page: page,
             },
             data: {
                 x: target.left - offset.x,
                 y: target.top - offset.y,
                 text: target.text.split('\n'),
                 pt: target.fontSize * target.scaleX,
+                page: page,
             },
         };
 
@@ -851,7 +852,7 @@ const PDFViewer = props => {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
-                page: page.currentPage
+                page: page.currentPage,
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -876,7 +877,7 @@ const PDFViewer = props => {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
-                page: page.currentPage
+                page: page.currentPage,
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -898,7 +899,7 @@ const PDFViewer = props => {
                     x: event.absolutePointer.x - offset.x,
                     y: event.absolutePointer.y - offset.y,
                 },
-                page: page.currentPage
+                page: page.currentPage,
             },
         };
         sendDataDataChannel(JSON.stringify(data));
@@ -1221,7 +1222,7 @@ const PDFViewer = props => {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
-            attribute: { page: page.currentPage },
+            attribute: null,
             data: null,
         });
     };
