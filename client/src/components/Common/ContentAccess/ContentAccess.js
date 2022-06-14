@@ -1,4 +1,3 @@
-import { Button } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import '../Style/Common.css';
 
@@ -10,14 +9,10 @@ import { AvatarGroup } from '@mui/material';
 import { Avatar } from '@mui/material';
 import UserAvatar from '../ETC/UserAvatar';
 import UserPlusIcon from '../Icon/UserPlus';
-import { randomColor } from '../../../utils/randomString';
-import SearchBox from '../ETC/SearchBox';
 
 const ContentAccess = props => {
     const { isModifying } = props;
-    // useEffect(()=>{
 
-    // },[])
     const accessList = useSelector(state => state.content_access.users);
     const [isVisible, setIsVisible] = useState(false);
 

@@ -11,12 +11,8 @@ const SearchBox = props => {
         onSearchList,
         keyword,
         onChangeKeyword,
-<<<<<<< HEAD
-        isDetailSearch,
-=======
         isDetailSearchOption,
-        detailSearchComponent
->>>>>>> se_lobby_search
+        detailSearchComponent,
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);

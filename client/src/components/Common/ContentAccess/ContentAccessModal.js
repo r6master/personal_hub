@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search } from '@mui/icons-material';
-import { InputAdornment, Avatar, FormControl, FilledInput } from '@mui/material';
+// import { Search } from '@mui/icons-material';
+// import { InputAdornment, Avatar, FormControl, FilledInput } from '@mui/material';
 import axios from 'axios';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,7 +23,7 @@ const ContentAccessModal = props => {
     const resourceGroup = useSelector(state => state.resource_group.data);
     const privacyLevel = useSelector(state => state.privacy_level);
     const accessList = useSelector(state => state.content_access.users);
-    const currentUser = useSelector(state => state.current_user.data);
+
     const [keyword, setKeyword] = useState('');
     const [isConfirmModal, setIsConfirmModal] = useState(false);
     const [userList, setUserList] = useState([]);
@@ -65,7 +65,7 @@ const ContentAccessModal = props => {
         setUserList([]);
     };
 
-    const handleSearchList = async value => {
+    const handleListSearch = async value => {
         setKeyword(value);
         setUserList([]);
         if (value === '') return;
@@ -73,19 +73,19 @@ const ContentAccessModal = props => {
         let resultSearchList = [];
 
         let request = await axios.get(
-            `/api/content_assginable_users?privacy_level=${'COMPANY'}&group_id=${
-                resourceGroup[0] || null
-            }&keyword=${value}`,
+            `/api/content_assginable_users?privacy_level=${privacyLevelUUIDToText(
+                contentData.privacy_level,
+            )}&group_id=${resourceGroup[0] || null}&keyword=${value}`,
             authorizeRequest(),
         );
 
         const { is_success, result } = request.data;
-        console.log({ is_success, result });
+
         if (is_success) {
-            result.users.map(user => {
+            result.users.forEach(user => {
                 resultSearchList.push(
                     <button className="SpaceSearchList" onClick={() => handleClickSearch(user)}>
-                        {renderUserInfo(user)}{' '}
+                        {renderUserInfo(user)}
                     </button>,
                 );
             });
@@ -105,6 +105,7 @@ const ContentAccessModal = props => {
         setKeyword(value);
         // fetchUser(resource.privacy_level, (resourceGroup[0] = null), value);
     };
+
     // const handleKeyword = e => {
     //     const searchKeyword = e.target.value;
 
@@ -112,10 +113,10 @@ const ContentAccessModal = props => {
     //     fetchUser(resource.privacy_level, (resourceGroup[0] = null), searchKeyword);
     // };
 
-    const handleClickUser = user => {
-        setIsConfirmModal(!isConfirmModal);
-        setUser(user);
-    };
+    // const handleClickUser = user => {
+    //     setIsConfirmModal(!isConfirmModal);
+    //     setUser(user);
+    // };
 
     const handleDelete = async user_id => {
         const request = await axios.delete('/api/contents_additional_access', {
@@ -201,7 +202,8 @@ const ContentAccessModal = props => {
             </FormControl> */}
             <div className="AccessUserSearch">
                 <SearchBox
-                    onSearchList={handleSearchList}
+                    searchType="User"
+                    onSearchList={handleListSearch}
                     searchList={userList}
                     keyword={keyword}
                     onChangeKeyword={handleKeyword}
@@ -243,11 +245,11 @@ const ContentAccessModal = props => {
                 title={title}
                 contents={renderContents}
                 width={'650px'}
-                // height={'300px'}
                 minHeight={'300px'}
                 onClick={() => {
                     onClick();
                     setKeyword('');
+                    setUserList([]);
                 }}
             />
             <ConfirmAccessModal
