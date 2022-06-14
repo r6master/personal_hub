@@ -800,7 +800,7 @@ input[type=radio]+label>img {
 /*Space Main Style*/
 .SpaceContainer {
   width: 100%;
-  height: 80vh;
+  height: 100%;
 }
 
 .TopBarContainer {
@@ -840,7 +840,7 @@ input[type=radio]+label>img {
 .ContentsContainer {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 82vh;
   overflow-x: auto;
 }
 
@@ -1158,7 +1158,7 @@ input[type=radio]+label>img {
   display: flex;
   position: relative;
   width: 26.438rem;
-  height: 80vh;
+  height: 100%;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
   border-radius: 1rem;
   margin: 0.625rem;
@@ -1565,21 +1565,20 @@ input[type=radio]+label>img {
 .WebRTCContainer {
   position: relative;
   width: 100%;
-  height: 82vh;
+  height: 100%;
 }
 
 .Video {
   position: relative;
   width: 100%;
-  padding-top: 56.25%;
-  height: 0px;
+  height: 100%;
 }
 
 .Video video {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   top: 0;
   left: 0;
   z-index: 1;
