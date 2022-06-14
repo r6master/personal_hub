@@ -7,9 +7,10 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar } from '@mui/material';
 import { useSelector } from 'react-redux';
 import SearchBox from '../../Common/ETC/SearchBox';
+import * as types from '../Spaces/type'
 
 const TopMenu = props => {
-    const { menu, onClick, activateMenu } = props;
+    const { menu, onClick, activateMenu, onSearchList, searchList, searchKeyword, onChangeKeyword, onSearch } = props;
     const current_user = useSelector(state => state.current_user);
 
     const handleMenuClick = e => {
@@ -71,10 +72,17 @@ const TopMenu = props => {
             <div className="Search">
                 <SearchBox
                     searchType={activateMenu}
-                    onKeyPress={null}
+                    onKeyPress={onSearch}
                     onDetailSearchClick={null}
+                    onSearchList={onSearchList}
+                    searchList={searchList}
+                    keyword={searchKeyword}
+                    onChangeKeyword={onChangeKeyword}
+                    isDetailSearch={true}
                 />
             </div>
+            
+
             <div className="UserTool">
                 <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
                 <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} />
@@ -86,6 +94,7 @@ const TopMenu = props => {
                 </div>
             </div>
         </div>
+
     );
 };
 export default TopMenu;

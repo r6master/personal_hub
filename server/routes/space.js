@@ -37,6 +37,7 @@ module.exports = (app) => {
                 id
             } = req.user;
             let {
+                space_id,
                 content_type,
                 keyword,
                 creator_name,
@@ -54,6 +55,7 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
+            space_id = apiFilter.validateFilter(space_id, false);
             content_type = apiFilter.validateTypeFilter(content_type);
             privacy_level = apiFilter.validateFilter(privacy_level, true);
             is_invited = apiFilter.validateBoolFilter(is_invited);
@@ -68,6 +70,7 @@ module.exports = (app) => {
             //1. get space list
             total_count = await query.get_space_count({
                 user_id: id,
+                space_id,
                 content_type,
                 keyword,
                 creator_name,
@@ -79,6 +82,7 @@ module.exports = (app) => {
 
             space_list = await query.get_space_list({
                 user_id: id,
+                space_id,
                 content_type,
                 keyword,
                 creator_name,
@@ -679,7 +683,7 @@ module.exports = (app) => {
             //2-2. space user mute 권한확인
             if (user.rows[0].has_control || id == user_id) {
                 const space = await query.get_space_by_space_id(space_id);
-                muteUser(space.rows[0].address, user_id, is_mute);
+                //muteUser(space.rows[0].address, user_id, is_mute);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
