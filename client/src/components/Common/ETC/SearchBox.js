@@ -1,26 +1,31 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Stack } from '@mui/material';
+import React, { useEffect, useState } from 'react';
 import DetailSearch from '../Button/DetailSearch';
 import Search from '../Button/Search';
 import '../Style/Common.css';
 
 const SearchBox = props => {
-    const { searchType, searchList, onKeyPress, onDetailSearchClick, onSearchList } = props;
-    const [keyword, setKeyword] = useState('');
-    const ref = useRef(null);
+    const {
+        searchType,
+        searchList,
+        onKeyPress,
+        onDetailSearchClick,
+        onSearchList,
+        keyword,
+        onChangeKeyword,
+        isDetailSearch
+    } = props;
+
+    const [isDetail, setIsDetail] = useState(false);
 
     useEffect(() => {
+        setIsDetail(isDetailSearch);
         return () => {
-            setKeyword('');
+            onChangeKeyword('');
         };
     }, []);
 
-    useEffect(() => {
-        console.log(ref)
-    }, [ref]);
-
     const handleChange = event => {
-        setKeyword(event.target.value);
+        onChangeKeyword(event.target.value);
         onSearchList(event.target.value);
     };
 
@@ -29,46 +34,40 @@ const SearchBox = props => {
 
         if (e.key === 'Enter') {
             onKeyPress(keyword);
-            setKeyword('');
+            onChangeKeyword('');
         }
     };
 
     const handleSearchClick = value => {
         if (value) {
-            onSearchList(keyword);
-        } else {
-            setKeyword('');
+            onKeyPress('');
         }
+        onChangeKeyword('');
+        onSearchList('');
+    };
+
+    const handleBlur = value => {
+        onSearchList('');
     };
 
     return (
-        <div className="SearchContainer">
-            <Stack direction="row" justifyContent="flex-start" alignItems="center" spacing={1}>
-                <Stack
-                    className="SearchBox"
-                    direction="row"
-                    justifyContent="flex-start"
-                    alignItems="center"
-                    spacing={0}
-                >
+        <div className="SearchContainer" >
+            <div className="SearchBox">
+                <div className="SearchDropBox" >
                     <input
-                        className="SearchInput"
-                        ref={ref}
                         placeholder={`Search ${searchType}`}
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
                     ></input>
-                    <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
-                </Stack>
+                    <div className="SearchListContainer">{searchList}</div>
+                </div>
+            </div>
+            <div className="SearchButton">
+                <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
+            </div>
+            <div className="SearchDetailButton">
                 <DetailSearch IconColor="#000000" onClick={onDetailSearchClick} />
-            </Stack>
-            <div className='SearchListContainer' style={ref.current && {
-                width: ref.current.clientWidth + 40,
-                top: 40 + 16,
-                left: ref.current.offsetLeft
-            }}>
-            {searchList}
             </div>
         </div>
     );

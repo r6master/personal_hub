@@ -123,6 +123,7 @@ const query = {
 
     get_space_list: ({
         user_id,
+        space_id,
         content_type,
         keyword,
         creator_name,
@@ -146,6 +147,11 @@ const query = {
             : ""
         }
         WHERE 1=1
+        ${
+            space_id
+              ? `AND id = '${space_id}'`
+              : ""
+        }
         ${
           content_type
             ? `
@@ -199,6 +205,7 @@ const query = {
 
     get_space_count: ({
             user_id,
+            space_id,
             content_type,
             keyword,
             creator_name,
@@ -221,6 +228,11 @@ const query = {
             }
         ) AS INNER_TABLE
         WHERE 1=1
+        ${
+            space_id
+              ? `AND id = '${space_id}'`
+              : ""
+        }
         ${
           content_type
             ? `
@@ -2770,7 +2782,7 @@ const query = {
             [space_content_id]
         ),
 
-        get_space_content_controls: (space_content_id) =>
+    get_space_content_controls: (space_content_id) =>
         pool.query(
             `SELECT id,
                     space_content_id,

@@ -10,7 +10,7 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import * as types from '../Spaces/type'
 
 const TopMenu = props => {
-    const { menu, onClick, activateMenu, onSearchList, searchList } = props;
+    const { menu, onClick, activateMenu, onSearchList, searchList, searchKeyword, onChangeKeyword, onSearch } = props;
     const current_user = useSelector(state => state.current_user);
 
     const handleMenuClick = e => {
@@ -72,10 +72,13 @@ const TopMenu = props => {
             <div className="Search">
                 <SearchBox
                     searchType={activateMenu}
-                    onKeyPress={null}
+                    onKeyPress={onSearch}
                     onDetailSearchClick={null}
                     onSearchList={onSearchList}
                     searchList={searchList}
+                    keyword={searchKeyword}
+                    onChangeKeyword={onChangeKeyword}
+                    isDetailSearch={true}
                 />
             </div>
             

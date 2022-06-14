@@ -441,23 +441,25 @@
   -webkit-border-radius: 100%;
 }
 
-.Pagination .Num:hover{
+.Pagination .Num:hover {
   background-color: #2e9cdf;
   color: #FFFFFF;
 }
 
-.Pagination .Num.Active, .Pagination .Num:active{
+.Pagination .Num.Active,
+.Pagination .Num:active {
   background-color: #2e9cdf;
   cursor: default;
 }
 
-.Pagination .arrow-left{
+.Pagination .arrow-left {
   width: 0;
   height: 0;
   border-top: 10px solid transparent;
   border-bottom: 10px solid transparent;
   border-right: 10px solid blue;
 }
+
 /*End Pagingnation*/
 
 /*Space SearchBox*/
@@ -467,38 +469,40 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
 }
 
 .SearchContainer .SearchBox {
-  width: 21.75rem;
+  display: flex;
+  flex-direction: row;
+
   height: 2.5rem;
   background: #F8F8F8;
   border-radius: 0.25rem;
 }
 
-.SearchContainer .SearchIcon {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 8px;
+.SearchContainer .SearchDropBox {
+  position: absolute;
+  display: flex;
+  width: 21.75rem;
+  flex-direction: column;
 }
 
-.SpaceType .Space {
-  margin-left: 18px;
-}
-
-.SearchContainer .SearchInput {
-  width: 100%;
+.SearchBox input {
+  display: flex;
+  flex: 1;
   padding: 0.5rem;
   height: auto;
   border: none;
   background: #F8F8F8;
 }
 
-.SearchContainer .SearchInput:focus-visible {
+.SearchContainer input:focus-visible {
   outline: none;
 }
 
-.SearchContainer .SearchInput::placeholder {
+.SearchContainer input::placeholder {
   display: flex;
   align-items: center;
   color: #ACACAC;
@@ -511,16 +515,56 @@
   text-align: left;
 }
 
-.SearchContainer .RefreshButton {
+.SearchContainer .SearchButton {
   float: right;
-  margin-top: 1.25rem;
+  background: #F8F8F8;
 }
+
+.SearchContainer .SearchDetailButton {
+  float: right;
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
+}
+
 .SearchContainer .SearchListContainer {
-  position: absolute;
-  background-color: #3E7BFA;
+  border: 0.125rem solid #F8F8F8;
 }
-.SearchContainer .SearchList {
-  
+
+.SpaceSearchList {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background-color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  animation: growDown 300ms ease-in-out forwards;
+  transform-origin: top center;
+  padding: 0.25rem;
+}
+
+.SpaceSearchList .SpaceSearchTitle {
+  display: flex;
+  flex: 1;
+  margin: 0.25rem;
+}
+
+.SpaceSearchList:hover{
+  background-color: #F8F8F8;
+}
+
+@keyframes growDown {
+  0% {
+    transform: scaleY(0)
+  }
+
+  80% {
+    transform: scaleY(1.1)
+  }
+
+  100% {
+    transform: scaleY(1)
+  }
 }
 
 /*END Space SearchBox*/

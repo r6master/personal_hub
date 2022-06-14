@@ -22,7 +22,6 @@ const Search = props => {
             style={BGIconImageButtonStyle(props.BGColor, props.iconColor)}
             onClick={handleClick}
             component="span"
-            disabled={!isSearchMode}
         >
             {isSearchMode ?  <CloseIcon /> : <SearchIcon />}
         </IconButton>

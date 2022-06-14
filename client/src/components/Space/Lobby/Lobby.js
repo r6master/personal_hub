@@ -17,6 +17,7 @@ const Lobby = () => {
     const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
     const [searchList, setSearchList] = useState([]);
+    const [keyword, setKeyword] = useState('');
     const [pageParam, setPageParam] = useState({
         limit: 8,
         totalCount: 0,
@@ -24,6 +25,7 @@ const Lobby = () => {
         totalPage: 0,
     });
     const [searchParam, setSearchParam] = useState({
+        space_id: null,
         content_type: null,
         keyword: null,
         creator_name: null,
@@ -36,11 +38,36 @@ const Lobby = () => {
     });
 
     useEffect(() => {
-        initLobby();
+        searchSpaceList(searchParam, pageParam);
+        return () => {
+            setKeyword('');
+        };
     }, []);
 
-    const initLobby = async () => {
-        let spacesData = await fetchList(searchParam, pageParam);
+    const initParam = () => {
+        setSearchParam({
+            space_id: null,
+            content_type: null,
+            keyword: null,
+            creator_name: null,
+            company_name: null,
+            privacy_level: null,
+            duration: null,
+            sort_key: 'time_create',
+            sort_order: 'DESC',
+            is_invited: null,
+        });
+        setPageParam({
+            limit: 8,
+            totalCount: 0,
+            currentPage: 0,
+            totalPage: 0,
+        });
+    };
+
+    const searchSpaceList = async (paramSearch, paramPage) => {
+        dispatch(resetSpaceList());
+        let spacesData = await fetchList(paramSearch, paramPage);
         const { is_success, result } = spacesData;
         if (is_success) {
             setPageParam({
@@ -54,6 +81,10 @@ const Lobby = () => {
     };
 
     const handleSearchList = async value => {
+        setKeyword(value);
+        setSearchList([]);
+        if (value === '') return;
+
         let searchOption = searchParam;
         let searchPageOption = pageParam;
         let resultSearchList = [];
@@ -62,8 +93,6 @@ const Lobby = () => {
                 searchOption = {
                     ...searchOption,
                     keyword: value,
-                    page: 0,
-                    limit: 5,
                 };
                 searchPageOption = {
                     ...searchPageOption,
@@ -76,9 +105,12 @@ const Lobby = () => {
                 if (is_success) {
                     result.spaces.map(element => {
                         resultSearchList.push(
-                            <div className='SearchList'>
+                            <button
+                                className="SpaceSearchList"
+                                onClick={() => handleClickSearch(element.id)}
+                            >
                                 <PublicIcon />
-                                {element.title}
+                                <div className="SpaceSearchTitle">{element.title}</div>
                                 <Avatar
                                     alt={element.first_name + element.last_name}
                                     sx={{
@@ -86,14 +118,14 @@ const Lobby = () => {
                                         height: '32px',
                                         fontSize: '12px',
                                         bgcolor: randomColor(
-                                            element.first_name + element.last_name
+                                            element.first_name + element.last_name,
                                         ),
                                     }}
                                 >
-                                    {element.first_name.toUpperCase()}
-                                    {element.last_name.toUpperCase()}
+                                    {element.first_name.toUpperCase()[0]}
+                                    {element.last_name.toUpperCase()[0]}
                                 </Avatar>
-                            </div>,
+                            </button>,
                         );
                     });
                 }
@@ -110,7 +142,7 @@ const Lobby = () => {
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
-            `/api/spaces?content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
+            `/api/spaces?space_id=${searchParam.space_id}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             authorizeRequest(),
         );
         return request.data;
@@ -134,6 +166,40 @@ const Lobby = () => {
         setPageParam(result);
     };
 
+    const handleChangeKeyword = value => {
+        setKeyword(value);
+    };
+
+    const handleClickSearch = value => {
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            space_id: value,
+        };
+
+        setSearchParam(searchOption);
+        searchSpaceList(searchOption, pageParam);
+
+        setKeyword('');
+        setSearchList([]);
+        initParam();
+    };
+
+    const handleSearch = value =>{
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            keyword: value,
+        };
+
+        setSearchParam(searchOption);
+        searchSpaceList(searchOption, pageParam);
+
+        setKeyword('');
+        setSearchList([]);
+        initParam();
+    }
+
     return (
         <>
             <div className="LobbyMainLayout">
@@ -145,6 +211,9 @@ const Lobby = () => {
                         page={pageParam}
                         onSearchList={handleSearchList}
                         searchList={searchList}
+                        searchKeyword={keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        onSearch={handleSearch}
                     />
                     <div className="dataLayout">
                         {activateMenu === types.menu[0].type && (
