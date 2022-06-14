@@ -12,7 +12,6 @@ import BaseFrame from '../Modal/BaseFrame';
 
 import '../Style/Common.css';
 import ConfirmAccessModal from '../../Modals/ConfirmAccessModal';
-import { randomColor } from '../../../utils/randomString';
 import UserAvatar from '../ETC/UserAvatar';
 
 const ContentAccessModal = props => {
@@ -20,9 +19,9 @@ const ContentAccessModal = props => {
 
     const dispatch = useDispatch();
     const resource = useSelector(state => state.resource.data);
+    const guide = useSelector(state => state.guide.data);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const privacyLevel = useSelector(state => state.privacy_level);
-    const guide = useSelector(state => state.guide.data);
     const accessList = useSelector(state => state.content_access.users);
     const currentUser = useSelector(state => state.current_user.data);
     const [keyword, setKeyword] = useState('');
@@ -35,11 +34,11 @@ const ContentAccessModal = props => {
         type: null,
     });
 
-    const contentData = resource || guide;
+    const contentData = resource.id ? resource : guide;
 
-    const privacyLevelUUIDToText = resourcePrivacyLevel => {
-        if (resourcePrivacyLevel === privacyLevel.company) return 'COMPANY';
-        if (resourcePrivacyLevel === privacyLevel.group) return 'GROUP';
+    const privacyLevelUUIDToText = contentPrivacyLevel => {
+        if (contentPrivacyLevel === privacyLevel.company) return 'COMPANY';
+        if (contentPrivacyLevel === privacyLevel.group) return 'GROUP';
         return null;
     };
 
@@ -111,7 +110,6 @@ const ContentAccessModal = props => {
 
         const request = await axios.put(
             '/api/contents_additional_access',
-            // { type: contentData.type, content_id: contentData.id, user_id },
             { type: contentData.type, content_id: contentData.id, user_id },
             authorizeRequest(),
         );

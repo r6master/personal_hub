@@ -59,7 +59,7 @@ const ContentAccess = props => {
                             <AvatarGroup>
                                 {/* {accessList.map(user => renderingAvatar(user))} */}
                                 {accessList.map(user => (
-                                    <UserAvatar user={user} />
+                                    <UserAvatar user={user} key={user.id} />
                                 ))}
                             </AvatarGroup>
                             {accessList.length !== 0 && (
