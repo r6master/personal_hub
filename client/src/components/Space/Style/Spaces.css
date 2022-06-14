@@ -13,9 +13,8 @@
 
 /*Lobby*/
 .SpacesMainLayout {
-  display: flex;
   width: 100%;
-  flex-direction: column;
+  height: 100%;
   background-color: white;
 }
 
@@ -33,8 +32,7 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  flex: 1;
-  height: 50vh;
+  height: 85vh;
   padding-top: 1.875rem;
   padding-left: 7.875rem;
   padding-right: 7.875rem;
@@ -66,9 +64,7 @@
 }
 
 .SearchOption {
-
   height: 38px;
-
   display: inline;
   margin-right: .5rem;
   color: #3E7BFA;
