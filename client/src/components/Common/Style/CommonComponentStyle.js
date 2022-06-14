@@ -87,6 +87,7 @@ export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
         background: BGColor,
         color: iconColor,
+        padding: '8px',
     };
 };
 
@@ -254,7 +255,7 @@ export const BaseButtonBorderNoneButtonStyle = color => ({
     textTransform: 'none',
 });
 
-export const PlayButtonStyle = (backgroundColor) => ({
+export const PlayButtonStyle = backgroundColor => ({
     width: '3rem',
     height: '3rem',
     background: backgroundColor === null ? '#FFFFFF' : backgroundColor,

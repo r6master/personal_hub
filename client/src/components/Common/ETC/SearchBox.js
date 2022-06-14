@@ -12,7 +12,7 @@ const SearchBox = props => {
         onSearchList,
         keyword,
         onChangeKeyword,
-        isDetailSearch
+        isDetailSearch,
     } = props;
 
     const [isDetail, setIsDetail] = useState(false);
@@ -51,9 +51,9 @@ const SearchBox = props => {
     };
 
     return (
-        <div className="SearchContainer" >
+        <div className="SearchContainer">
             <div className="SearchBox">
-                <div className="SearchDropBox" >
+                <div className="SearchDropBox">
                     <input
                         placeholder={`Search ${searchType}`}
                         onKeyPress={handleKeyPress}
@@ -66,9 +66,11 @@ const SearchBox = props => {
             <div className="SearchButton">
                 <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
             </div>
-            <div className="SearchDetailButton">
-                <DetailSearch IconColor="#000000" onClick={onDetailSearchClick} />
-            </div>
+            {isDetail && (
+                <div className="SearchDetailButton">
+                    <DetailSearch IconColor="#000000" onClick={onDetailSearchClick} />
+                </div>
+            )}
         </div>
     );
 };

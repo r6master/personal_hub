@@ -11,6 +11,7 @@ import { Avatar } from '@mui/material';
 import UserAvatar from '../ETC/UserAvatar';
 import UserPlusIcon from '../Icon/UserPlus';
 import { randomColor } from '../../../utils/randomString';
+import SearchBox from '../ETC/SearchBox';
 
 const ContentAccess = props => {
     const { isModifying } = props;

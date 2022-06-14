@@ -301,6 +301,7 @@
   margin-top: 1rem;
 }
 
+
 .ContentAccessTop{
   display: flex;
   justify-content: space-between;
@@ -330,6 +331,8 @@
 }
 
 .ContentAccessModal{
+  display: flex;
+  flex-direction: column;
   width: 90%;
   margin: 1.5rem auto;
   position: relative;
@@ -354,26 +357,23 @@
  visibility: unset;
 }
 
+.AccessUserSearch{
+  display: flex;
+  margin-left: 2.5rem;
+}
+
 .SearchResult{
   background-color: white;
   position: absolute;
   width: 100%;
   z-index: 5;
   
-  /* max-height: 320px;
-  overflow: auto; */
-
   box-shadow: 0 5px 5px -3px rgb(0 0 0 / 20%), 0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);;
 
   border-bottom-left-radius: 1rem;
   border-bottom-right-radius: 1rem;
 }
 
-/* .SearchResult li{
-  margin: .5rem 0;
-  padding: 0.5rem;
-  border-radius: 1rem;
-} */
 
 .SearchedUser:hover{
   background-color: rgba(0,0,0,.2)
@@ -401,6 +401,7 @@
 
 
 /* End Content Access */
+
 /*MoreOption Button*/
 .MoreOptionBox .OptionDropDown {
   position: absolute;
@@ -585,6 +586,9 @@
   height: 2.5rem;
   background: #F8F8F8;
   border-radius: 0.25rem;
+
+
+  width: 19.2rem;
 }
 
 .SearchContainer .SearchDropBox {
@@ -592,6 +596,7 @@
   display: flex;
   width: 21.75rem;
   flex-direction: column;
+  z-index: 10;
 }
 
 .SearchBox input {
@@ -623,6 +628,7 @@
 .SearchContainer .SearchButton {
   float: right;
   background: #F8F8F8;
+  z-index: 10;
 }
 
 .SearchContainer .SearchDetailButton {
