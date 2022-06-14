@@ -162,7 +162,7 @@ const Lobby = () => {
             currentPage: value,
         };
         dispatch(resetSpaceList());
-        fetchList(searchParam, result);
+        searchSpaceList(searchParam, result);
         setPageParam(result);
     };
 
@@ -185,7 +185,7 @@ const Lobby = () => {
         initParam();
     };
 
-    const handleSearch = value =>{
+    const handleSearch = value => {
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -198,32 +198,33 @@ const Lobby = () => {
         setKeyword('');
         setSearchList([]);
         initParam();
-    }
+    };
+
+    const renderDetailSearch = () => {};
 
     return (
         <>
             <div className="LobbyMainLayout">
-                <div className="LobbyLayout">
-                    <TopMenu
-                        menu={types.menu}
-                        onClick={handleMenuClick}
-                        activateMenu={activateMenu}
-                        page={pageParam}
-                        onSearchList={handleSearchList}
-                        searchList={searchList}
-                        searchKeyword={keyword}
-                        onChangeKeyword={handleChangeKeyword}
-                        onSearch={handleSearch}
-                    />
-                    <div className="dataLayout">
-                        {activateMenu === types.menu[0].type && (
-                            <Spaces
-                                onLoad={handlePageLoad}
-                                page={pageParam}
-                                onChangePage={handleChangePage}
-                            />
-                        )}
-                    </div>
+                <TopMenu
+                    menu={types.menu}
+                    onClick={handleMenuClick}
+                    activateMenu={activateMenu}
+                    page={pageParam}
+                    onSearchList={handleSearchList}
+                    searchList={searchList}
+                    searchKeyword={keyword}
+                    onChangeKeyword={handleChangeKeyword}
+                    onSearch={handleSearch}
+                    detailSearchComponent={renderDetailSearch}
+                />
+                <div className="MainLayout">
+                    {activateMenu === types.menu[0].type && (
+                        <Spaces
+                            onLoad={handlePageLoad}
+                            page={pageParam}
+                            onChangePage={handleChangePage}
+                        />
+                    )}
                 </div>
             </div>
             {isLoading && <PageLoading />}

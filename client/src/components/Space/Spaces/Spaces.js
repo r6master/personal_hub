@@ -3,16 +3,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
-import { addSpaceListData, resetSpaceList } from '../../../actions';
-import useFetch from '../../../utils/CustomHooks/useFetch';
-import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import {resetSpaceList } from '../../../actions';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
-import * as ColorTypes from '../../Common/Style/ColorType';
-import { IconButton } from '@mui/material';
 import DetailSearchModal from './DetailSearchModal';
-import Cross from '../../Common/Icon/Cross';
 import Notifications from './Notifications';
 import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
@@ -85,42 +79,6 @@ const Spaces = props => {
         dispatch(resetSpaceList());
     };
 
-    const createSearchOptionText = (option, value) => {
-        if (option === 'content_type') {
-            switch (value) {
-                case 'pdf':
-                    return 'PDF';
-                case 'image':
-                    return 'Image';
-                case 'model':
-                    return '3D Model';
-                case 'video':
-                    return 'Video';
-                default:
-                    break;
-            }
-        } else if (option === 'duration')
-            switch (value) {
-                case '30':
-                    return '30 Minutes';
-                case '60':
-                    return '1 Hour';
-                case '180':
-                    return '3 Hours';
-                case '360':
-                    return '6 Hours';
-                default:
-                    break;
-            }
-        else if (option === 'creator_name') {
-            return `@${value}`;
-        }
-    };
-
-    const handleDeleteSearchOption = async key => {
-        await dispatch(resetSpaceList());
-    };
-
     const handleNotificationOpen = (message, type) => {
         setNotification({
             open: true,
@@ -142,20 +100,6 @@ const Spaces = props => {
                     <label className="Small SubTitle">
                         메타버스 공간에서 다양한 유저와 함께 컨텐츠를 공유할 수 있는 공간.
                     </label>
-                </div>
-                <div className="SearchOptionContainer">
-                    {/* {Object.entries(searchOptions).map(([option, value]) => {
-                        if (value) {
-                            return (
-                                <span className="SearchOption" key={option}>
-                                    {createSearchOptionText(option, value)}
-                                    <IconButton onClick={e => handleDeleteSearchOption(option)}>
-                                        <Cross size={10} iconColor={ColorTypes.GRAY} />
-                                    </IconButton>
-                                </span>
-                            );
-                        }
-                    })} */}
                 </div>
                 {spaces.length !== 0 && (
                     <div className="ContentLayout">

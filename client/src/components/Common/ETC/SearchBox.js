@@ -8,17 +8,18 @@ const SearchBox = props => {
         searchType,
         searchList,
         onKeyPress,
-        onDetailSearchClick,
         onSearchList,
         keyword,
         onChangeKeyword,
-        isDetailSearch
+        isDetailSearchOption,
+        detailSearchComponent
     } = props;
 
+    const [isDetailSearch, setIsDetailSearch] = useState(false);
     const [isDetail, setIsDetail] = useState(false);
 
     useEffect(() => {
-        setIsDetail(isDetailSearch);
+        setIsDetailSearch(isDetailSearchOption);
         return () => {
             onChangeKeyword('');
         };
@@ -46,14 +47,20 @@ const SearchBox = props => {
         onSearchList('');
     };
 
-    const handleBlur = value => {
-        onSearchList('');
+    const handleOpenDetail = () => {
+        let result = isDetail;
+        if (isDetail) {
+            result = false;
+        } else {
+            result = true;
+        }
+        setIsDetail(result);
     };
 
     return (
-        <div className="SearchContainer" >
+        <div className="SearchContainer">
             <div className="SearchBox">
-                <div className="SearchDropBox" >
+                <div className="SearchDropBox">
                     <input
                         placeholder={`Search ${searchType}`}
                         onKeyPress={handleKeyPress}
@@ -61,14 +68,19 @@ const SearchBox = props => {
                         value={keyword}
                     ></input>
                     <div className="SearchListContainer">{searchList}</div>
+                    {isDetail && <div className="SearchDetailContainer">{searchList}</div>}
                 </div>
             </div>
             <div className="SearchButton">
                 <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
             </div>
-            <div className="SearchDetailButton">
-                <DetailSearch IconColor="#000000" onClick={onDetailSearchClick} />
-            </div>
+            {isDetailSearch && (
+                <>
+                    <div className="SearchDetailButton">
+                        <DetailSearch IconColor="#000000" onClick={handleOpenDetail} />
+                    </div>
+                </>
+            )}
         </div>
     );
 };
