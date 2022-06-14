@@ -11,7 +11,7 @@ module.exports = app => {
   app.put('/api/profile', AUTHENTICATE, async (req, res) => {
     try {
       let new_profile_url;
-      const {
+      let {
         blob,
         profile_url,
         id,
@@ -21,6 +21,9 @@ module.exports = app => {
         title,
         telephone,
       } = req.body;
+
+      first_name = apiFilter.validateFilter(first_name);
+      last_name = apiFilter.validateFilter(last_name);
 
       // create new file if profile picture is updated
       if (is_avatar_changed && blob) {

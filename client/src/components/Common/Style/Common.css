@@ -20,7 +20,7 @@
   display: none;
 }
 
-.DropBox {
+.FilterBox .DropBox {
   position: absolute;
   background: #ffffff;
   border-radius: .4em;
@@ -31,7 +31,7 @@
   z-index: 1;
 }
 
-.DropBox a {
+.FilterBox .DropBox a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -49,7 +49,7 @@
   color: #1C1C28;
 }
 
-.DropBox a:hover {
+.FilterBox .DropBox a:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -69,7 +69,7 @@
   border-radius: 0.25rem;
 }
 
-.DropBox:after {
+.FilterBox .DropBox:after {
   content: '';
   position: absolute;
   top: 0;
@@ -84,7 +84,7 @@
   filter: drop-shadow(0.188rem 0.5rem 1.5rem rgba(40, 41, 61, 0.3)) drop-shadow(0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3));
 }
 
-.DropBox #SortKeyActivate {
+.FilterBox .DropBox #SortKeyActivate {
   color: #3E7BFA;
 }
 
@@ -237,8 +237,8 @@
 /*End Page Loading*/
 
 /*Info Notification*/
-.InfoNotification{
-  position:absolute;
+.InfoNotification {
+  position: absolute;
   display: none;
   align-items: center;
   text-align: center;
@@ -261,7 +261,7 @@
 .Hide {
   display: flex;
   opacity: 0;
-  position:absolute;
+  position: absolute;
   animation: fade-out 1s;
   animation-fill-mode: forwards;
 }
@@ -277,6 +277,7 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -287,6 +288,7 @@
     opacity: 1;
 
   }
+
   to {
     opacity: 0;
   }
@@ -318,3 +320,84 @@
 
 
 /* ENd CardView */
+/*MoreOption Button*/
+.MoreOptionBox .OptionDropDown {
+  position: absolute;
+  left: 3.1869999999999976rem;
+  top: -1.0999999999999996rem;
+  display: inline-block;
+}
+
+.MoreOptionBox .OptionDropDownNone {
+  display: none;
+}
+
+.MoreOptionBox .DropBox {
+  position: absolute;
+  background: #ffffff;
+  border-radius: .4em;
+  height: auto;
+  width: 4.13rem;
+  border-radius: 0.25rem;
+  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+  z-index: 1;
+}
+
+.MoreOptionBox .DropBox a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.813rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.8rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+}
+
+.MoreOptionBox .DropBox a:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.5rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.8rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+  background: rgba(62, 123, 250, 0.2);
+  border-radius: 0.25rem;
+}
+
+.MoreOptionBox .DropBox:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  margin-top: -15px;
+  border: 15px solid transparent;
+  border-right: 15px solid #FFFFFF;
+  z-index: 0;
+}
+
+.MoreOptionBox .DropBox #Detail {
+  color: #3E7BFA;
+}
+
+.MoreOptionBox .DropBox #Delete {
+  color: red;
+}
+
+/*MoreOption Button*/

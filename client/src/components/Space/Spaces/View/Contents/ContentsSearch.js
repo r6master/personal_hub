@@ -18,7 +18,6 @@ function ContentsSearch(props) {
     const [contents, setContents] = useState([]);
     const [totalCount, setTotalCount] = useState();
     const [page, setPage] = useState(0);
-
     const [keyword, setKeyword] = useState('');
     const [searchOptions, setSearchOptions] = useState({
         contentType: types.CONTENT_TYPE[0].type,

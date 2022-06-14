@@ -41,7 +41,10 @@ module.exports = app => {
   });
 
   app.post('/api/product', AUTHENTICATE, async (req, res) => {
-    const { product_company_id, level, parent_id, name, description } = req.body;
+    let { product_company_id, level, parent_id, name, description } = req.body;
+
+    name = apiFilter.validateFilter(name);
+    description = apiFilter.validateFilter(description);
 
     try {
       const data = await query.create_product(
@@ -60,7 +63,10 @@ module.exports = app => {
   });
 
   app.put('/api/product', AUTHENTICATE, async (req, res) => {
-    const { id, name, description } = req.body;
+    let { id, name, description } = req.body;
+
+    name = apiFilter.validateFilter(name);
+    description = apiFilter.validateFilter(description);
 
     try {
       await query.update_product(id, name, description);

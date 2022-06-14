@@ -110,55 +110,55 @@
   width: 0;
 }
 
-.NotificationTitle{
+.NotificationTitle {
   width: 100%;
   display: flex;
   justify-content: space-between;
   margin-bottom: 1.5rem;
 }
 
-.NotificationContents{
+.NotificationContents {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
-.NotifCard{
+.NotifCard {
   display: flex;
   position: relative;
   flex-direction: column;
   width: 427px;
-height: 135px;
-margin-right: 1.875rem;
-padding:1.25rem;
-background: #FFFFFF;
-box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
-border-radius: 1rem;
+  height: 135px;
+  margin-right: 1.875rem;
+  padding: 1.25rem;
+  background: #FFFFFF;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
+  border-radius: 1rem;
 }
 
-.NotifCard .Company{
-  margin-bottom:1.5rem ;
+.NotifCard .Company {
+  margin-bottom: 1.5rem;
   text-align: unset;
 }
 
 .NotifCard .CardCloseButton {
   position: absolute;
-    top: 1rem;
-    right: 1.2rem;
+  top: 1rem;
+  right: 1.2rem;
 }
 
-.CardCloseButton :hover{
+.CardCloseButton :hover {
   cursor: pointer;
 }
 
-.NotificationEmpty{
+.NotificationEmpty {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 135px;
   width: 427px;
-background: #F8F8F8;
-border-radius: 16px;
-color: #969696;
+  background: #F8F8F8;
+  border-radius: 16px;
+  color: #969696;
 
 }
 
@@ -203,6 +203,7 @@ color: #969696;
 
 
 }
+
 .SpaceType .Space {
   margin-left: 18px;
 }
@@ -536,11 +537,16 @@ color: #969696;
 /*LobbyCard*/
 .SpaceCardContainer {
   position: relative;
+  width: auto;
+  height: auto;
+}
+
+.SpaceCardButton {
+  position: relative;
   flex-direction: column;
   width: 256px;
   height: 256px;
   background-color: #ffffff;
-  /* border: 1px solid #C4C4C4; */
   border: unset;
   box-sizing: border-box;
   border-radius: 16px;
@@ -551,13 +557,22 @@ color: #969696;
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
 }
 
-.SpaceCardContainer img {
+.SpaceCardContainer .MoreOption {
+  position: absolute;
+  top:0;
+  right: 0;
+  margin-top: 1rem;
+  margin-right: 1rem;
+  z-index: 1;
+}
+
+.SpaceCardButton img {
   width: 256px;
   height: 144px;
   object-fit: cover;
 }
 
-.SpaceCardContainer .LockIcon {
+.SpaceCardButton .LockIcon {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -570,7 +585,7 @@ color: #969696;
   border: 1px solid #EAEAEA;
 }
 
-.SpaceCardContainer .InvitationContainer {
+.SpaceCardButton .InvitationContainer {
   position: absolute;
   top: 0rem;
   right: 0rem;
@@ -578,7 +593,7 @@ color: #969696;
   margin-right: 10px;
 }
 
-.SpaceCardContainer .InvitationContainer .InvitationButton {
+.SpaceCardButton .InvitationContainer .InvitationButton {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -592,7 +607,7 @@ color: #969696;
   cursor: pointer;
 }
 
-.SpaceCardContainer .InvitationContainer .InvitationButton label {
+.SpaceCardButton .InvitationContainer .InvitationButton label {
   margin-left: 8px;
   font-family: Noto Sans, Inter, Arial;
   ;
@@ -604,7 +619,7 @@ color: #969696;
   cursor: pointer;
 }
 
-.SpaceCardContainer .SpaceTitle {
+.SpaceCardButton .SpaceTitle {
   display: flex;
   padding-top: 1rem;
   padding-left: 1.25rem;
@@ -614,7 +629,7 @@ color: #969696;
   text-overflow: ellipsis;
 }
 
-.SpaceCardContainer .SpaceOwner {
+.SpaceCardButton .SpaceOwner {
   display: flex;
   width: 100%;
   padding-top: 0.25rem;
@@ -624,7 +639,7 @@ color: #969696;
   text-overflow: ellipsis;
 }
 
-.SpaceCardContainer .SpaceUsers {
+.SpaceCardButton .SpaceUsers {
   width: 100%;
   float: right;
   padding-right: 0.5rem;
@@ -650,7 +665,7 @@ color: #969696;
   padding-bottom: 2em;
 }
 
-.CreateModal label{
+.CreateModal label {
   margin-bottom: .5rem;
   color: #555770;
 }
@@ -667,22 +682,6 @@ color: #969696;
   justify-content: space-between;
   margin-left: 1.7rem;
 }
-
-/* .CreatePublicSpace span {
-  font-family: Inter, Arial;;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 15px;
-  text-align: right;
-}
-
-.CreatePublicSpace label{
-margin-left: unset;
-margin-right: unset;
-margin-top: .5rem;
-margin-bottom: 1.5rem;
-} */
 
 .CreateName {
   display: flex;
@@ -702,12 +701,6 @@ margin-bottom: 1.5rem;
   box-sizing: border-box;
   box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
   border-radius: 0.5rem;
-
-  /* font-family: Inter; */
-  /* font-style: normal; */
-  /* font-weight: normal; */
-  /* font-size: 0.875rem; */
-  /* line-height: 1.5rem; */
   color: #28293D;
 }
 
@@ -742,7 +735,6 @@ margin-bottom: 1.5rem;
 .CreateThumbnail {
   display: flex;
   flex-direction: column;
-  /* margin-top: 0.625rem; */
 }
 
 .CreateThumbnail div {
@@ -851,7 +843,7 @@ input[type=radio]+label>img {
 /*Space Main Style*/
 .SpaceContainer {
   width: 100%;
-  height: 80vh;
+  height: 100%;
 }
 
 .TopBarContainer {
@@ -891,7 +883,7 @@ input[type=radio]+label>img {
 .ContentsContainer {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 82vh;
   overflow-x: auto;
 }
 
@@ -940,8 +932,6 @@ input[type=radio]+label>img {
   color: #535353;
   text-align: left;
 }
-
-
 
 .SpaceTitle {
   display: flex;
@@ -1003,16 +993,7 @@ input[type=radio]+label>img {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   z-index: 100;
-  /* overflow: hidden; */
-  /* overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;  */
 }
-
-/* .ContentsContainer .ContentsSelect::-webkit-scrollbar { 
-  width: 0;
-  height: 0;
-} */
 
 .ContentsMasterButtonContainer {
   position: relative;
@@ -1025,15 +1006,18 @@ input[type=radio]+label>img {
   width: 281px;
 }
 
-.SubScreenBox{
+.SubScreenBox {
   overflow: auto;
   height: 80%;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* Internet Explorer 10+ */
 }
 
 /* invisible scrollbar */
-.SubScreenBox::-webkit-scrollbar { /* WebKit */
+.SubScreenBox::-webkit-scrollbar {
+  /* WebKit */
   width: 0;
   height: 0;
 }
@@ -1042,7 +1026,8 @@ input[type=radio]+label>img {
   display: flex;
   flex-direction: row;
   width: 100%;
-  font-family: Montserrat, Inter, Arial;;
+  font-family: Montserrat, Inter, Arial;
+  ;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
@@ -1121,8 +1106,8 @@ input[type=radio]+label>img {
   height: auto; */
   /* background: #3E7BFA; */
   width: 273px;
-height: 64px;
-background: #185AE1;
+  height: 64px;
+  background: #185AE1;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
   border-radius: .5rem;
   justify-content: flex-start;
@@ -1150,7 +1135,7 @@ background: #185AE1;
   margin-left: 0.8rem;
 }
 
-.CrownIcon{
+.CrownIcon {
   position: absolute;
   top: .5rem;
   right: 1.2rem;
@@ -1216,7 +1201,7 @@ background: #185AE1;
   display: flex;
   position: relative;
   width: 26.438rem;
-  height: 80vh;
+  height: 100%;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
   border-radius: 1rem;
   margin: 0.625rem;
@@ -1623,21 +1608,22 @@ background: #185AE1;
 .WebRTCContainer {
   position: relative;
   width: 100%;
-  height: 82vh;
+  height: 100%;
 }
 
 .Video {
   position: relative;
   width: 100%;
   height: 100%;
-
 }
 
 .Video video {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
+  top: 0;
+  left: 0;
   z-index: 1;
 }
 
@@ -1648,6 +1634,7 @@ background: #185AE1;
 /*End Space WebRTC Style*/
 
 /*ToolBar Style*/
+
 .ToolBarContainer {
   position: absolute;
   display: flex;
@@ -1656,28 +1643,83 @@ background: #185AE1;
   height: 3rem;
   background: #12273D;
   border-radius: 0.5rem 0.5rem 0rem 0rem;
-  padding: 0rem;
   left: 50%;
   transform: translateX(-50%);
+  bottom: 0;
   z-index: 10;
-  bottom:0;
 }
 
-.ToolBarContainer .ToolBarButton {
+.ToolBarOptionContainer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 3rem;
+  background: #12273D;
+  border-radius: 0.5rem;
+  z-index: 10;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  top: -61px;
+}
+
+.ToolBarContainer .ToolBarButton,
+.SubTextToolBarContainer .ToolBarButton {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: 2rem;
+  height: 2rem;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
 }
 
-.ToolBarContainer .VerticalLine {
+.ToolBarContainer .VideoSliderArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 10px;
+  width: 318px;
+  height: 30px;
+  background: rgba(196, 196, 196, 0.3);
+  border-radius: 4px;
+  margin-right: 0.5rem;
+}
+
+.ToolBarContainer .VideoSliderArea .current {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+}
+
+.ToolBarContainer .VideoSliderArea .duration {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+  opacity: 0.5;
+}
+
+.ToolBarContainer .VerticalLine,
+.SubTextToolBarContainer .VerticalLine {
   border-left: 1px solid #C4C4C4;
   opacity: 0.3;
   height: 24px;
 }
 
-.ToolBarContainer .ZoomFrame {
+.ToolBarContainer .ZoomFrame,
+.SubTextToolBarContainer .ZoomFrame {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1688,7 +1730,8 @@ background: #185AE1;
   border-radius: 4px;
 }
 
-.ToolBarContainer .ZoomFrame input {
+.ToolBarContainer .ZoomFrame input,
+.SubTextToolBarContainer .ZoomFrame input {
   width: 20px;
   height: 14px;
   font-family: Inter;
@@ -1704,7 +1747,8 @@ background: #185AE1;
   padding: 0rem;
 }
 
-.ToolBarContainer .ZoomFrame label {
+.ToolBarContainer .ZoomFrame label,
+.SubTextToolBarContainer .ZoomFrame label {
   height: 14px;
   font-family: Inter;
   font-style: normal;
@@ -1728,6 +1772,7 @@ background: #185AE1;
   border: none;
   padding: 0rem;
   cursor: pointer;
+  margin-right: 8px;
   z-index: 1;
 }
 
@@ -1857,6 +1902,20 @@ button.PenSizeFrame:nth-last-child {
   text-align: center;
   color: #FFFFFF;
   opacity: 0.3;
+}
+
+.SubTextToolBarContainer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 3rem;
+  background: #12273D;
+  border-radius: 0.5rem;
+  transform: translateX(-10%) translateY(-150%);
+  z-index: 10;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 /*End ToolBar Style*/
@@ -2104,93 +2163,6 @@ button.PenSizeFrame:nth-last-child {
 
 /*End Content Touch Screen Style*/
 
-/*PDF Viewer Style*/
-.PDFViewerLayout {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.PdfPage {
-  position: relative;
-}
-
-.PdfPage__textLayer {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  opacity: 0.2;
-  line-height: 1;
-}
-
-.PdfPage__textLayer>span {
-  color: transparent;
-  position: absolute;
-  white-space: pre;
-  cursor: text;
-  transform-origin: 0% 0%;
-}
-
-/*End PDF Viewer Style*/
-
-/*Image Viewer Style*/
-.ImageViewer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-
-.ImageViewer div {
-  display: flex;
-  justify-content: center;
-}
-
-.ImageViewer .inputLayout {
-  position: absolute;
-  bottom: 100px;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 3.375rem;
-}
-
-.ImageViewer .inputContainer {
-  display: flex;
-  width: 24.688rem;
-  height: 3.375rem;
-  background: #FFFFFF;
-  border: 0.063rem solid #C4C4C4;
-  box-sizing: border-box;
-  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  z-index: 10;
-}
-
-.ImageViewer .inputContainer input {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 1rem;
-  line-height: 1.125rem;
-  color: #000000;
-  border: none;
-  border-radius: 0.5rem;
-  margin-right: 0.5rem;
-}
-
-/*END Image Viewer Style*/
-
 /* 3D contents requesting Style*/
 .SelectedUser {
   position: absolute;
@@ -2312,7 +2284,28 @@ button.PenSizeFrame:nth-last-child {
 /* End 3D contents requesting Style*/
 
 /*PDF Viewer Style*/
-.PDFViewer{
+.PDFViewer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-y: scroll;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-canvas {
+  display: block;
+  flex-direction: column;
+  margin-top: 0.625rem;
+  /* top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); */
+}
+
+/*End PDF Viewer Style*/
+
+/*Image Viewer Style*/
+.ImageViewer {
   position: relative;
   display: flex;
   flex-direction: row;
@@ -2321,54 +2314,139 @@ button.PenSizeFrame:nth-last-child {
   height: 100%;
 }
 
-.pdf-canvas{
-  display: none;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.textLayer{
-  position:absolute;
-  left: 0;
-  top:0;
-}
-
-.inputLayout {
-  position: absolute;
-  bottom: 100px;
-  display: flex;
-  justify-content: center;
+.ImageViewer .canvas-container {
   width: 100%;
-  height: 3.375rem;
-}
-
-.inputContainer {
-  display: flex;
-  width: 24.688rem;
-  height: 3.375rem;
-  background: #FFFFFF;
-  border: 0.063rem solid #C4C4C4;
-  box-sizing: border-box;
-  box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  z-index: 10;
-}
-
-.inputContainer input {
-  display: flex;
-  flex: 1;
   height: 100%;
-  font-family: Helvetica;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 1rem;
-  line-height: 1.125rem;
-  color: #000000;
-  border: none;
-  border-radius: 0.5rem;
-  margin-right: 0.5rem;
 }
-/*End PDF Viewer Style*/
+
+/*END Image Viewer Style*/
+
+/*Video Viewer Style*/
+.VideoViewer {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.VideoViewer video {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.LeftTouchScreenBefore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  left: 0;
+  opacity: 0;
+}
+
+.RightTouchScreenBefore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  right: 0;
+  opacity: 0;
+}
+
+.LeftTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  transform: matrix(-1, 0, 0, 1, 0, 0);
+  left: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards;
+  /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards;
+  /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards;
+  /* Opera */
+  opacity: 0;
+}
+
+.RightTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  right: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards;
+  /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards;
+  /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards;
+  /* Opera */
+  opacity: 0;
+}
+
+
+@keyframes fadeinout {
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-moz-keyframes fadeinout {
+
+  /* Firefox */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-webkit-keyframes fadeinout {
+
+  /* Safari and Chrome */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-o-keyframes fadeinout {
+
+  /* Opera */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+/*END Video Viewer Style*/

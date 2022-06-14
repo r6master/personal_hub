@@ -152,7 +152,7 @@ module.exports = (app) => {
             const {
                 id,
             } = req.user;
-            
+
             const liked_resource = await query.check_liked_resource(req.query.id, id);
             const is_liked = liked_resource.rowCount === 0 ? false : true;
             resource_data = await query.get_resource_data_by_id(req.query.id);
@@ -189,8 +189,7 @@ module.exports = (app) => {
 
     app.put("/api/resource", AUTHENTICATE, async (req, res) => {
         try {
-            const {
-                title,
+            let {
                 description,
                 time_updated,
                 privacy_level,
@@ -198,6 +197,13 @@ module.exports = (app) => {
                 id,
                 type,
             } = req.body;
+
+            let {
+                title,
+            } = req.body;
+
+            title = apiFilter.validateFilter(title);
+            description = apiFilter.validateFilter(description);
 
             // 1. update thumbnail
             let thumbnail_name = null;
@@ -268,18 +274,25 @@ module.exports = (app) => {
     });
 
     app.post("/api/resource", AUTHENTICATE, async (req, res) => {
-        const {
+        let {
             blob,
             company_id,
             description,
             privacy_level,
-            name,
             size,
             thumbnail_file,
-            title,
             type,
             updator_id,
         } = req.body;
+
+        let {
+            name,
+            title,
+        } = req.body;
+
+        title = apiFilter.validateFilter(title);
+        description = apiFilter.validateFilter(description);
+
         try {
             // 1. upload file
             const extractedFile = storage.extractPathData(
@@ -340,13 +353,13 @@ module.exports = (app) => {
     app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
         try {
             const group = JSON.parse(req.query.group);
-            const group_id_string = group.group_id.map(element=> `'${element}'`);
+            const group_id_string = group.group_id.map(element => `'${element}'`);
             const request = await query.get_attachable_resource_list({
                 ...group,
                 group_id: group_id_string
             });
 
-            for(let i =0; i<request.rows.length; i++){
+            for (let i = 0; i < request.rows.length; i++) {
                 request.rows[i].thumbnail_url = await storage.convertResourceAddress(request.rows[i].thumbnail_url);
             }
 
@@ -476,9 +489,20 @@ module.exports = (app) => {
     });
 
     app.post("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+        let { 
+            resource_id,
+            parent_id,
+            user_id,
+            comment} = req.body;
+
+            comment = apiFilter.validateFilter(comment);
+
         try {
             await query.create_resource_comment({
-                ...req.body,
+                resource_id,
+                parent_id,
+                user_id,
+                comment,
                 user_id: req.user.id,
             });
             logger.info(`Resource comment created ${req.body.resource_id}`);
@@ -496,9 +520,13 @@ module.exports = (app) => {
     });
 
     app.put("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+        let {id, comment} = req.body;
+
         try {
-            await query.update_resource_comment(req.body.comment, req.body.id);
-            logger.info(`Resource comment updated ${req.body.id}`);
+            comment = apiFilter.validateFilter(comment);
+
+            await query.update_resource_comment(comment, id);
+            logger.info(`Resource comment updated ${id}`);
             return res.status(201).send({
                 is_success: true,
                 message: "Comment has been successfully updated",
@@ -570,7 +598,7 @@ module.exports = (app) => {
                 }
 
                 const post_data = JSON.parse(req.body.file);
-                const {
+                let {
                     company_id,
                     creator_id,
                     description,
@@ -582,6 +610,9 @@ module.exports = (app) => {
                     title,
                     type,
                 } = post_data;
+
+                title = apiFilter.validateFilter(title);
+                description = apiFilter.validateFilter(description);
 
                 // check if resource id exists
                 const resource = await query.get_resource_by_id(id);

@@ -1,6 +1,5 @@
 import React, { useEffect, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../utils/token';
 import {
@@ -12,12 +11,11 @@ import {
     updateSpaceContent,
 } from '../../../../actions';
 import { Avatar } from '@mui/material';
-import { useParams, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
 import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
-
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import CopyButton from '../../../Common/Button/Copy';
@@ -32,8 +30,8 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import ContentSubScreen from './Contents/ContentSubScreen';
-import ContentTouchScreen from './Contents/ContentTouchScreen';
 import WebRTC from './WebRTC/WebRTC';
+import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
@@ -42,6 +40,8 @@ import ListIcon from '../../../Common/Icon/ListIcon';
 import LogoutIcon from '../../../Common/Icon/Logout';
 import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
+import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
+import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -51,8 +51,6 @@ import * as types from '../type';
 const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const location = useLocation();
-    const { address } = useParams();
     const space = useSelector(state => state.spaces.space);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
@@ -92,11 +90,7 @@ const Space = props => {
 
     useEffect(() => {
         try {
-            if (address === null) {
-                history.push(`/space/lobby`);
-            }
             joinSpace(currentUser.data.id);
-            // joinSpace(address, currentUser.data.id, spacePassword);
 
             if (
                 space.users &&
@@ -171,14 +165,21 @@ const Space = props => {
         });
     };
 
-    // const joinSpace = async (address, user_id, password) => {
     const joinSpace = async user_id => {
         try {
             const spaceId = props.space_id;
+            const request = await axios.put(
+                '/api/space_join',
+                { space_id: spaceId, address: space.address },
+                authorizeRequest(),
+            );
+            const { is_success, space_id } = request.data;
 
-            if (spaceId) {
+            if (is_success) {
                 subscribeSocket(dispatch, closeSpace);
-                joinSocket(spaceId, user_id);
+                joinSocket(space_id, user_id);
+            } else {
+                history.push(`/space/lobby`);
             }
         } catch (e) {
             console.log(e.message);
@@ -473,7 +474,6 @@ const Space = props => {
                                         <label>&nbsp;</label>
                                         <label className="TitleUnderLine">Master</label>
                                         <label>&nbsp;now</label>
-                                        {/* <img src="/icon/crown2.png" /> */}
                                         <CrownIcon className={'CrownIcon'} />
                                     </div>
                                     <div className="ButtonFrame">
@@ -490,7 +490,7 @@ const Space = props => {
                                         <button
                                             className="ShareCameraButton MediumLabel"
                                             onClick={handleArCAMClick}
-                                            disabled={false}
+                                            disabled={true}
                                         >
                                             <CameraIcon color={ColorTypes.WHITE} size={18} />
                                             &nbsp; AR Cam
@@ -526,8 +526,12 @@ const Space = props => {
                     {content &&
                         content.activate &&
                         (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
-                        isControl && <ContentTouchScreen content={content} />}
+                        isControl && <RemoveCamViewer content={content} />}
                     <div ref={ref} className="ContentsScreen">
+                        {content && content.activate && content.type === types.VIDEO_TOOL && (
+                            <VideoViewer content={content} isControl={isControl} />
+                        )}
+
                         {content && content.activate && content.type === types.IMAGE_TOOL && (
                             <ImageViewer content={content} isControl={isControl} />
                         )}

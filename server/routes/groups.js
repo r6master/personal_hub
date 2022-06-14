@@ -1,5 +1,6 @@
 const passport = require('passport');
 const query = require('../query');
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('groups.js');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 
@@ -40,7 +41,10 @@ module.exports = app => {
   });
 
   app.post('/api/group', AUTHENTICATE, async (req, res) => {
-    const { group_company_id, level, parent_id, name, description } = req.body;
+    let { group_company_id, level, parent_id, name, description } = req.body;
+
+    name = apiFilter.validateFilter(name);
+    description = apiFilter.validateFilter(description);
 
     try {
       const data = await query.create_group(

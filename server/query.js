@@ -126,7 +126,8 @@ const query = {
         content_type,
         keyword,
         creator_name,
-        is_public,
+        company_name,
+        privacy_level,
         is_invited,
         duration,
         sort_key,
@@ -171,12 +172,18 @@ const query = {
         ${
           creator_name
             ? `AND
-            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
             : ""
         }
-        ${is_public != null ? `AND is_public = ${is_public}` : ""}
+        ${
+            company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ""
+        }
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_create AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
@@ -195,7 +202,8 @@ const query = {
             content_type,
             keyword,
             creator_name,
-            is_public,
+            company_name,
+            privacy_level,
             is_invited,
             duration,
         }) =>
@@ -239,12 +247,18 @@ const query = {
         ${
           creator_name
             ? `AND
-            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
             : ""
         }
-        ${is_public != null ? `AND is_public = ${is_public}` : ""}
+        ${
+            company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ""
+          }
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
@@ -260,6 +274,8 @@ const query = {
         keyword,
         creator_name,
         privacy_level,
+        duration,
+        company_name,
         sort_key,
         sort_order,
         page,
@@ -282,12 +298,23 @@ const query = {
         ${
           creator_name
             ? `AND
-            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
             : ""
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${
+            duration != null
+              ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
+              : ""
+        }
+        ${
+            company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ""
+        }
         ${sort_key ? `ORDER BY ${sort_key}` : ""}
         ${sort_key && sort_order ? sort_order : ""}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
@@ -302,6 +329,8 @@ const query = {
             keyword,
             creator_name,
             privacy_level,
+            duration,
+            company_name
         }) =>
         pool.query(
             `
@@ -322,12 +351,23 @@ const query = {
         ${
           creator_name
             ? `AND
-            (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-            LOWER(last_name) LIKE LOWER('%${keyword}%')
+            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
+            LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
             : ""
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${
+            duration != null
+              ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
+              : ""
+        }
+        ${
+            company_name
+            ? `AND
+            LOWER(company_name) LIKE LOWER('%${company_name}%')`
+            : ""
+        }
     `,
             [user_id]
         ),
@@ -628,6 +668,10 @@ const query = {
             [name, description, parent_id, level, company_id]
         ),
     get_privacy_level: () => pool.query("SELECT * FROM privacy_level"),
+    get_default_privacy_level: () => pool.query(`
+        SELECT id 
+        FROM privacy_level
+        WHERE level = 'PUBLIC'`),
     delete_company: (id) => pool.query("DELETE FROM company WHERE id = $1", [id]),
     get_modules: () =>
         pool.query(
@@ -1917,7 +1961,7 @@ const query = {
             ON RS.type = CT.id WHERE id = $1`,
             [id]
         ),
-        get_content_type_id: (name) =>
+    get_content_type_id: (name) =>
         pool.query(`
         SELECT id
         FROM content_type
@@ -2469,8 +2513,7 @@ const query = {
     create_space: (
             title,
             address,
-            password,
-            is_public,
+            privacy_level,
             description,
             company_id,
             thumbnail_url,
@@ -2480,8 +2523,7 @@ const query = {
             `INSERT INTO space
                 (title,
                 address,
-                password,
-                is_public,
+                privacy_level,
                 description,
                 company_id,
                 thumbnail_url
@@ -2493,30 +2535,28 @@ const query = {
                 $3,
                 $4,
                 $5,
-                $6,
-                $7
+                $6
                 ${time_start ? `, '${time_start}' :: timestamptz` : ""}
                 )
             RETURNING id`,
             [
                 title,
                 address,
-                password,
-                is_public,
+                privacy_level,
                 description,
                 company_id,
                 thumbnail_url,
             ]
         ),
     insert_user_space: (
-            space_id,
-            user_id,
-            is_owner,
-            has_control,
-            module_id
-        ) =>{
-            return pool.query(
-                `INSERT INTO space_users
+        space_id,
+        user_id,
+        is_owner,
+        has_control,
+        module_id
+    ) => {
+        return pool.query(
+            `INSERT INTO space_users
                             (
                                 space_id,
                                 user_id,
@@ -2531,10 +2571,9 @@ const query = {
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
-                [space_id, user_id, is_owner, has_control, module_id]
-            )
-        }
-        ,
+            [space_id, user_id, is_owner, has_control, module_id]
+        )
+    },
 
     invite_user_space: (space_id, user_id) =>
         pool.query(
@@ -2567,74 +2606,6 @@ const query = {
             RETURNING time_exit`,
             [space_id, user_id]
         ),
-
-    get_space_by_address: (address) =>
-        pool.query(
-            `SELECT s.id,
-            s.password
-    FROM   space AS s
-                WHERE  s.address = $1`,
-            [address]
-        ),
-
-    DELETE_get_spaces: (
-        id,
-        is_company_admin,
-        is_system_admin,
-        company_id,
-        is_paging,
-        view_count,
-        current_page,
-        keywords
-    ) => {
-        let where = `AND (s.is_public IS TRUE OR su.user_id = '${id}')`;
-        let pagingQuery = ``;
-        let searchQuery = ``;
-
-        if (is_company_admin)
-            where = `AND (s.is_public IS TRUE OR u.company_id = '${company_id}')`;
-
-        if (is_system_admin) where = ``;
-
-        if (is_paging)
-            pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
-
-        if (keywords !== undefined && keywords !== "null") {
-            keywords = JSON.parse(keywords);
-            keywords.forEach((element) => {
-                if (element.keyword) {
-                    searchQuery += ` AND( s.title LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
-                    searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
-                }
-
-                if (element.time_start) {
-                    searchQuery += ` AND (s.time_start AT TIME ZONE 'UTC') BETWEEN ('${element.time_start}'  AT TIME ZONE 'UTC') AND ('${element.time_start}'  AT TIME ZONE 'UTC') + interval '1 day'  - interval '1 US'`;
-                }
-            });
-        }
-
-        return pool.query(
-            `SELECT DISTINCT s.id,
-                        s.title,
-                        s.address,
-                        s.description,
-                        s.is_public,
-                        s.time_start,
-                        s.thumbnail_url
-            FROM   space AS s
-            LEFT OUTER JOIN space_users AS su
-                            ON s.id = su.space_id
-            LEFT OUTER JOIN users AS u
-                            ON su.user_id = u.id
-            WHERE  ( 1=1 AND s.time_finish IS NULL ` +
-            where +
-            " )" +
-            searchQuery +
-            ` ORDER BY s.title ASC ` +
-            pagingQuery
-        );
-    },
     get_spaces_count: (
         id,
         is_company_admin,
@@ -2689,17 +2660,13 @@ const query = {
             `SELECT s.id,
                     s.title,
                     u.email,
-                    CASE
-                    WHEN( s.password = '' or s."password" is NULL )THEN false
-                    ELSE true
-                    END AS has_password,
                     s.time_create,
                     s.time_start,
                     s.address,
                     su.user_id as creator_id,
                     u.company_id,
                     s.description,
-                    s.is_public,
+                    s.privacy_level,
                     s.thumbnail_url
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
@@ -2710,35 +2677,9 @@ const query = {
             [space_id]
         );
     },
-    get_space_by_address: (address) => {
-        return pool.query(
-            `SELECT s.id,
-                    s.title,
-                    u.email,
-                    CASE
-                    WHEN( s.password = '' or s."password" is NULL )THEN false
-                    ELSE true
-                    END AS is_password,
-                    s.time_create,
-                    s.time_start,
-                    s.address,
-                    su.user_id,
-                    u.company_id,
-                    s.description,
-                    s.is_public,
-                    s.thumbnail_url
-            FROM   space AS s
-                    LEFT OUTER JOIN space_users AS su
-                            ON s.id = su.space_id
-                    LEFT OUTER JOIN users AS u
-                            ON su.user_id = u.id
-            WHERE  s.address = $1 `,
-            [address]
-        );
-    },
     get_space_password: (space_id, address) => {
         return pool.query(
-            `SELECT id, password
+            `SELECT id
             FROM space
             WHERE ${
               space_id != null ? `id = '${space_id}'` : `address = '${address}'`
@@ -2746,30 +2687,7 @@ const query = {
             `
         );
     },
-    DELETE_get_space_entry_users_by_space_id: (space_id) =>
-        pool.query(
-            `SELECT su.user_id,
-                    su.time_entry,
-                    u.email,
-                    u.first_name,
-                    u.last_name,
-                    su.is_owner,
-                    su.has_control,
-                    u.profile_url,
-                    u.is_company_admin,
-                    u.is_system_admin,
-                    u.company_id
-            FROM   space_users AS su
-                    INNER JOIN users AS u
-                            ON su.user_id = u.id
-            WHERE  su.space_id = $1
-            AND su.time_entry IS NOT NULL 
-            AND (su.time_exit IS NULL
-                OR su.time_entry > su.time_exit)`,
-            [space_id]
-        ),
-
-    get_space_contents: (space_id) =>{
+    get_space_contents: (space_id) => {
         return pool.query(
             `SELECT sc.id,
             sc.space_id,
@@ -2803,14 +2721,39 @@ const query = {
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL`,
             [space_id]
-        )},
+        )
+    },
     get_space_contents_markup: (space_id) =>
         pool.query(
-            `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data"
+            `select cm.id, cm.space_content_id as content_id, cm.mode, cm."attribute", cm."data"
             from content_markup as cm
             INNER JOIN space_contents sc
             ON sc.id = cm.space_content_id
             where sc.space_id = $1`,
+            [space_id]
+        ),
+    get_space_contents_control: (space_id) =>
+        pool.query(
+            `SELECT id,
+                    space_content_id as content_id,
+                    data,
+                    mode,
+                    time_updated
+            FROM   (SELECT Row_number()
+                            OVER (
+                                partition BY mode
+                                ORDER BY time_updated DESC) AS ROW,
+                            cc.id,
+                            space_content_id,
+                            data,
+                            mode,
+                            time_updated
+                    FROM   content_control as cc
+                    INNER JOIN space_contents sc
+                    ON sc.id = cc.space_content_id
+                    where sc.space_id = $1
+                    ) T
+            WHERE  row = 1 `,
             [space_id]
         ),
     get_space_content_markups: (space_content_id) =>
@@ -2824,6 +2767,28 @@ const query = {
             inner join module as m
             on su.module_id = m.id
             where cm.space_content_id = $1`,
+            [space_content_id]
+        ),
+
+        get_space_content_controls: (space_content_id) =>
+        pool.query(
+            `SELECT id,
+                    space_content_id,
+                    data,
+                    mode,
+                    time_updated
+            FROM   (SELECT Row_number()
+                            OVER (
+                                partition BY mode
+                                ORDER BY time_updated DESC) AS ROW,
+                            id,
+                            space_content_id,
+                            data,
+                            mode,
+                            time_updated
+                    FROM   content_control
+                    WHERE space_content_id = $1) T
+            WHERE  row = 1 `,
             [space_content_id]
         ),
 
@@ -2933,8 +2898,7 @@ const query = {
         space_id,
         title,
         description,
-        password,
-        is_public,
+        privacy_level,
         thumbnail_url,
         time_start
     ) => {
@@ -2943,18 +2907,16 @@ const query = {
             SET
                 title = $2, 
                 description = $3,
-                password = $4,
-                is_public = $5,
-                thumbnail_url = $6,
-                time_start = $7
+                privacy_level = $4,
+                thumbnail_url = $5,
+                time_start = $6
             WHERE id = $1
             RETURNING id, address, title, description`,
             [
                 space_id,
                 title,
                 description,
-                password,
-                is_public,
+                privacy_level,
                 thumbnail_url,
                 time_start,
             ]
@@ -3041,35 +3003,38 @@ const query = {
             [company_id, level, name]
         ),
 
-    upsert_content_cotrol: (id, space_content_id, data) => {
-        let insertList = "";
-        let insertData = ``;
-
-        if (id) {
-            insertList = "id,";
-            insertData = `'${id}',`;
-        }
-
+    insert_content_cotrol: (space_content_id, mode, data) => {
         return pool.query(
             `INSERT INTO content_control
                 (
-                    ${insertList}
                     space_content_id,
+                    mode,
                     data
                 )
                 VALUES
                 (
-                    ${insertData}
                     $1,
-                    $2
+                    $2,
+                    $3
                 )
-                on conflict
-                ON CONSTRAINT content_control_pkey do UPDATE
-                set    data = $2
                 returning id,
                     space_content_id,
+                    mode,
                     data`,
-            [space_content_id, data]
+            [space_content_id, mode, data]
+        );
+    },
+
+    update_content_cotrol: (space_content_id, mode, data) => {
+        return pool.query(
+            `UPDATE content_control
+                SET data = $3, time_updated = now()
+                WHERE space_content_id = $1 and mode = $2
+                returning id,
+                    space_content_id,
+                    mode,
+                    data`,
+            [space_content_id, mode, data]
         );
     },
 
@@ -3107,14 +3072,15 @@ const query = {
         pool.query(
             `DELETE FROM content_markup
             WHERE  id = $1
-            returning id`,
+            returning id, space_content_id`,
             [id]
         ),
 
     delete_content_markups: (space_content_id) =>
         pool.query(
             `DELETE FROM content_markup
-            WHERE  space_content_id = $1`,
+            WHERE  space_content_id = $1
+            returning space_content_id`,
             [space_content_id]
         ),
 
@@ -3175,8 +3141,7 @@ const query = {
     get_qr_data: (user_id) =>
         pool.query(
             `
-            SELECT email,
-                    password
+            SELECT email
             FROM   users
             WHERE  id = $1
             `,
@@ -3186,7 +3151,7 @@ const query = {
     get_space_qr_data: (space_id) =>
         pool.query(
             `
-            SELECT id, password, address
+            SELECT id, address
             FROM   space
             WHERE  id = $1
             `,
