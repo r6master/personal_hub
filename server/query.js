@@ -2482,7 +2482,7 @@ const query = {
         `,
         [user_id, company_id, limit]
     ),
-    get_company_user: (company_id, sort_key, sort_order, page, limit, keyword) => 
+    get_company_user: (company_id, sort_key, sort_order, page, limit, status, keyword) => 
     pool.query(
         `
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status
@@ -2500,6 +2500,12 @@ const query = {
             LEFT OUTER JOIN module AS MD
                 ON MD.id = UL.module_id
             WHERE US.company_id = $1
+            ${
+                status == 'active' ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+                : status == 'suspended' ? ' AND US.is_banned = TRUE'
+                : status == 'not authorized' ? ' AND US.is_email_auth = FALSE'
+                : ''
+            }    
         ) AS INNER_TABLE
         WHERE 1=1
         ${

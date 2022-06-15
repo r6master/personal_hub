@@ -41,6 +41,7 @@ module.exports = app => {
   app.get('/api/company_user', AUTHENTICATE, async (req, res) => {
     let {
       company_id,
+      status,
       keyword,
       sort_key,
       sort_order,
@@ -49,13 +50,15 @@ module.exports = app => {
     } = req.query;
 
     try {
+       //status : (all | active | suspended | not authorized)
+      status = apiFilter.validateFilter(status, false);
       keyword = apiFilter.validateFilter(keyword, false);
       sort_order = apiFilter.validateSortKey("user", sort_order);
       sort_key = apiFilter.validateSortKey("user", sort_key);
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
-      const result = await query.get_company_user(company_id, sort_key, sort_order, page, limit, keyword);
+      const result = await query.get_company_user(company_id, sort_key, sort_order, page, limit, status, keyword);
 
       return res.status(200).send({
         is_success: true,
