@@ -138,6 +138,12 @@ const ResourceList = () => {
     }, [resources.is_deleted]);
 
     useEffect(() => {
+        if (resources.is_updated) {
+            handleTableDataFetch();
+        }
+    }, [resources.is_updated]);
+
+    useEffect(() => {
         if (page !== 0) {
             handleTableDataFetch();
         }
@@ -424,8 +430,10 @@ const ResourceList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <DetailCardContainer title={'Detail'} data={resource}>
-                    {resource.data && <ResourceDetailContent data={resource.data} />}
+                <DetailCardContainer title={'Detail'} isContent={resource.data.id ? true : false}>
+                    <ResourceDetailContent />
+
+                    {/* {resource.data && <ResourceDetailContent data={resource.data} />} */}
                 </DetailCardContainer>
             </div>
             {isAddModalVisible && (

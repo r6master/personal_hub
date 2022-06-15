@@ -1,9 +1,8 @@
 import React from 'react';
-
 import '../Style/Common.css';
 
 const DetailCardContainer = props => {
-    const { title, children } = props;
+    const { title, children, isContent } = props;
 
     return (
         <article className="DetailContainer">
@@ -11,7 +10,7 @@ const DetailCardContainer = props => {
                 <span>{title}</span>
             </header>
             <div className="DetailBody">
-                {children.props.data?.id ? (
+                {isContent ? (
                     <>{children}</>
                 ) : (
                     <span className="Body14">Select a row for detail</span>

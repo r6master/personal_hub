@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import './Style/Resource.css';
 import { Delete, MoreVert, PhotoCamera } from '@mui/icons-material';
@@ -32,21 +32,20 @@ import AssignGroupModal from '../Modals/AssignGroupModal';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
-    const { data } = props;
-
-    let initialValues = useRef({
-        title: data.title,
-        description: data.description,
-        privacy_level: data.privacy_level,
-    });
+    // const { data } = props;
 
     const dispatch = useDispatch();
+    const data = useSelector(state => state.resource.data);
     const privacy_level = useSelector(state => state.privacy_level);
     const current_user = useSelector(state => state.current_user);
     const resource_group = useSelector(state => state.resource_group);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
 
-    const [values, setValues] = useState(initialValues.current);
+    const [values, setValues] = useState({
+        title: data?.title,
+        description: data?.description,
+        privacy_level: data?.privacy_level,
+    });
     const [thumbnailUrl, setThumbnailUrl] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
     const [pdfUrl, setPdfUrl] = useState(null);
@@ -241,10 +240,10 @@ const ResourceDetailContent = props => {
                 type: 'success',
             });
 
-            initialValues.current = values;
+            // initialValues.current = values;
 
             dispatch(resetUpdateGuideList());
-            fetchResourceData(id, privacy_level);
+            dispatch(fetchResourceData(id, privacy_level));
         } else {
             setIsModifying(false);
             setIsEditing(true);
@@ -272,7 +271,8 @@ const ResourceDetailContent = props => {
 
     const handleCancelClick = () => {
         setIsModifying(false);
-        setValues(initialValues.current);
+        // setValues(initialValues.current);
+        setValues({});
     };
 
     const onClickDelete = () => {
@@ -382,7 +382,7 @@ const ResourceDetailContent = props => {
                             type="text"
                             id="description"
                             name="description"
-                            value={values.description}
+                            value={values.description === null ? '' : values.description}
                             disabled={!isModifying}
                             onChange={handleInputChange}
                         />
@@ -404,6 +404,10 @@ const ResourceDetailContent = props => {
                                 <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
                                 <MenuItem value={privacy_level.group}>GROUP</MenuItem>
                                 <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+                                {/* <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
+                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
+                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
+                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem> */}
                             </Select>
                             {values.privacy_level === privacy_level.group && (
                                 <IconButton

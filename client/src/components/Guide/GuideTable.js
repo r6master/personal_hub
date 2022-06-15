@@ -1,18 +1,14 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
-import MaterialTable, { MTableBody, MTableBodyRow, MTableToolbar } from 'material-table';
-import { Tooltip } from '@material-ui/core';
-import { Avatar, Button, Card, Col, Empty, Select } from 'antd';
-import Loader from '../Loader';
-import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
-import numberFormatter from '../../utils/numberFormatter';
-import styles from './Style/Guide.module.css';
+import React from 'react';
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import BaseFrame from '../Common/SelectBox/BaseFrame';
-
-const { Option } = Select;
+import styles from './Style/Guide.module.css';
+import { useState } from 'react';
+import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
+import * as types from './type';
+import { useHistory } from 'react-router';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 
 const columns = [
     {
@@ -59,377 +55,134 @@ const columns = [
         minWidth: 200,
         align: 'center',
     },
-    // {
-    //     title: 'VERSION',
-    //     render: ({ version }) => <span>{version || 'N/A'}</span>,
-    //     headerStyle: { textAlign: 'center' },
-    //     cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-    //     searchable: false,
-    // },
-    // {
-    //     title: 'PRIVACY LEVEL',
-    //     field: 'privacy_level',
-    //     headerStyle: { ...this.columnStyle, textAlign: 'center' },
-    //     cellStyle: { textAlign: 'center', maxWidth: 50, minWidth: 50 },
-    //     searchable: false,
-    //     render: ({ privacy_level }) => {
-    //         if (privacy_level === this.props.privacy_level.public) {
-    //             return <span>PUBLIC</span>;
-    //         } else if (privacy_level === this.props.privacy_level.company) {
-    //             return <span>COMPANY</span>;
-    //         } else if (privacy_level === this.props.privacy_level.private) {
-    //             return <span>PRIVATE</span>;
-    //         } else {
-    //             return <span>GROUP</span>;
-    //         }
-    //     },
-    // },
 ];
 
-class GuideTable extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            selectedRow: null,
-            selectedGuideType: null,
-            selectedPrivacyLevel: null,
-            viewMode: 'unordered-list',
-            data: null,
-            page: 0,
-            rowsPerPage: 10,
-            privacyLevel: this.PRIVACY_LEVEL[0].type,
-            guideType: this.GUIDE_TYPE[0].type,
-        };
-        this.onRowSelect = this.onRowSelect.bind(this);
-        this.handleRowClick = this.handleRowClick.bind(this);
-        this.handleDoubleClick = this.handleDoubleClick.bind(this);
-        this.handleRowStyle = this.handleRowStyle.bind(this);
-        this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
-        // this.handleGuideTypeSelect = this.handleGuideTypeSelect.bind(this);
-        // this.handlePrivacyLevelSelect = this.handlePrivacyLevelSelect.bind(this);
-        this.handleViewModeClick = this.handleViewModeClick.bind(this);
-        this.handlePageChange = this.handlePageChange.bind(this);
-        this.handleRowsPerPageChange = this.handleRowsPerPageChange.bind(this);
-        this.onKeyPress = this.onKeyPress.bind(this);
-        this.handleCancel = this.handleCancel.bind(this);
-        this.handlePrivacyLevel = this.handlePrivacyLevel.bind(this);
-        this.handleGuideType = this.handleGuideType.bind(this);
-    }
+const GuideTable = props => {
+    const history = useHistory();
+    const dispatch = useDispatch();
 
-    // 임시 변수
-    PRIVACY_LEVEL = [
-        { type: 'null', name: 'All' },
-        { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'PUBLIC' },
-        { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'COMPANY' },
-        { type: '224f542f-5389-4417-be6d-75c5b09e0ff5', name: 'GROUP' },
-        { type: 'dfd897b5-2b88-4a49-8086-cf7d3a01cab6', name: 'PRIVATE' },
-    ];
+    const [data, setData] = useState(null);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [selectedRow, setSelectedRow] = useState('');
+    const [privacyLevel, setPrivacyLevel] = useState(types.PRIVACY_LEVEL[0].type);
+    const [guideType, setGuideType] = useState(types.GUIDE_TYPE[0].type);
 
-    GUIDE_TYPE = [
-        { type: 'null', name: 'All' },
-        { type: 'procedure', name: 'PROCEDURE' },
-        { type: 'checklist', name: 'CHECKLIST' },
-    ];
+    useEffect(() => {
+        handleTableDataFetch();
+    }, []);
 
-    columnStyle = { whiteSpace: 'nowrap', overflow: 'hidden' };
-
-    tableStyles = {
-        header: { backgroundColor: '#1890ff', color: '#ffffff' },
-        table: { marginBottom: '1em', boxShadow: 'none' },
-        hiddenHeader: { display: 'none ' },
+    const handleKeyPress = keyword => {
+        setPage(0);
+        handleTableDataFetch({ keyword, limit: rowsPerPage });
     };
 
-    componentDidMount() {
-        this.handleTableDataFetch();
-    }
+    const handleCancel = () => {
+        handleTableDataFetch({ limit: rowsPerPage });
+    };
 
-    componentDidUpdate(prevProps, prevState) {
-        if (prevProps.guides.length !== this.props.guides.length) {
-            this.onRowSelect(null);
-        }
+    const handlePrivacyLevel = (optionType, value) => {
+        setPrivacyLevel({
+            [optionType]: value,
+        });
+        handleTableDataFetch({ privacy_level: value, limit: rowsPerPage });
+        setPage(0);
+    };
 
-        if (prevState.page !== this.state.page) {
-            this.handleTableDataFetch();
-        }
+    const handleGuideType = (optionType, value) => {
+        setGuideType({
+            [optionType]: value,
+        });
+        handleTableDataFetch({ type: value, limit: rowsPerPage });
+        setPage(0);
+    };
 
-        // 테이블에 가이드 삭제시 가이드 리스트 재요청
-        // if (!prevProps.guides.is_deleted && this.props.guides.is_deleted) {
-        //     this.tableRef.current.onQueryChange();
-        // }
-    }
+    const onRowSelect = index => {
+        setSelectedRow(index);
+    };
 
-    componentWillUnmount() {
-        this.props.resetGuideList();
-    }
+    const handleRowClick = (_e, dataId) => {
+        if (selectedRow === dataId) return;
 
-    onRowSelect(index) {
-        this.setState({ selectedRow: index });
-    }
+        onRowSelect(dataId);
+        fetchGuideData(dataId);
+    };
 
-    handleRowClick(_e, dataId) {
-        if (this.state.selectedRow === dataId) {
-            return;
-        }
-        this.onRowSelect(dataId);
-        this.props.fetchGuideData(dataId);
-    }
+    const handleDoubleClick = id => history.push(`/guide/view/${id}`);
 
-    handleDoubleClick(id) {
-        return this.props.history.push(`/guide/view/${id}`);
-    }
+    const handlePageChange = (e, newPage) => setPage(newPage);
 
-    handlePageChange(e, newPage) {
-        this.setState({ page: newPage });
-    }
+    const handleRowsPerPageChange = e => {
+        setRowsPerPage(parseInt(e.target.value, 10));
+        setPage(0);
+        handleTableDataFetch();
+    };
 
-    handleRowsPerPageChange(event) {
-        this.setState({ rowsPerPage: parseInt(event.target.value, 10), page: 0 });
-        this.handleTableDataFetch();
-    }
-
-    handleRowStyle(rowData) {
-        return {
-            backgroundColor:
-                rowData && rowData.tableData.id === this.state.selectedRow ? '#e6f7ff' : '#ffffff',
-            borderLeft:
-                rowData && rowData.tableData.id === this.state.selectedRow
-                    ? '0.3em solid #1890ff'
-                    : 'none',
-        };
-    }
-
-    // 가이드 리스트 요청
-    async handleTableDataFetch({
-        type = this.state.guideType,
-        privacy_level = this.state.privacyLevel,
+    const handleTableDataFetch = async ({
+        type = guideType,
+        privacy_level = privacyLevel,
         keyword = null,
-        limit = this.state.data ? this.state.data.totalCount : this.state.rowsPerPage,
-    } = {}) {
-        const request = await this.props.fetchGuideList({
-            // type: this.state.filterOptions.guideType,
-            // privacy_level: this.state.filterOptions.privacyLevel,
-            type,
-            privacy_level,
-            keyword,
-            page: 0,
-            limit,
-        });
-        this.props.resetGuideData();
-        this.setState({ selectedRow: null });
-
-        this.setState({
-            data: {
-                data: request.guides,
-                page: parseInt(request.page),
-                limit: parseInt(request.limit),
-                totalCount: parseInt(request.total_count),
-            },
-        });
-    }
-
-    handleViewModeClick() {
-        this.setState(prevState => {
-            if (prevState.viewMode === 'unordered-list') {
-                return {
-                    viewMode: 'table',
-                };
-            } else {
-                return {
-                    viewMode: 'unordered-list',
-                };
-            }
-        });
-    }
-
-    // getTableComponents() {
-    //     return {
-    //         OverlayLoading: props => <Loader {...props} delay={500} height="100%" />,
-    //         Row: props => (
-    //             <MTableBodyRow
-    //                 {...props}
-    //                 onDoubleClick={() => this.handleDoubleClick(props.data.id)}
-    //             />
-    //         ),
-    //         Body: props => {
-    //             if (this.state.viewMode === 'unordered-list') {
-    //                 return <MTableBody {...props} />;
-    //             } else {
-    //                 if (this.props.guides.data.length === 0) {
-    //                     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
-    //                 }
-
-    //                 return this.props.guides.data.map(data => {
-    //                     const { id, title, description, thumbnail_url } = data;
-    //                     return (
-    //                         <Col
-    //                             xs={24}
-    //                             sm={12}
-    //                             md={12}
-    //                             lg={8}
-    //                             xl={6}
-    //                             key={id}
-    //                             className={styles.Column}
-    //                         >
-    //                             <Card
-    //                                 hoverable
-    //                                 className={
-    //                                     this.state.selectedRow === data.tableData?.id
-    //                                         ? styles.SelectedCard
-    //                                         : ''
-    //                                 }
-    //                                 onClick={e => this.handleRowClick(e, data)}
-    //                                 onDoubleClick={() => this.handleDoubleClick(id)}
-    //                                 cover={
-    //                                     <img
-    //                                         alt="thumbnail"
-    //                                         src={
-    //                                             thumbnail_url
-    //                                                 ? `/${thumbnail_url}`
-    //                                                 : '/icon/model.png'
-    //                                         }
-    //                                         className={
-    //                                             thumbnail_url ? styles.Image : styles.IconImage
-    //                                         }
-    //                                     />
-    //                                 }
-    //                             >
-    //                                 <Card.Meta title={title} description={description || 'N/A'} />
-    //                             </Card>
-    //                         </Col>
-    //                     );
-    //                 });
-    //             }
-    //         },
-    //         Toolbar: props => (
-    //             <div className={styles.Toolbar}>
-    //                 <MTableToolbar {...props} />
-    //                 <div>
-    //                     <Select
-    //                         showArrow
-    //                         className={styles.SelectInput}
-    //                         defaultValue="ALL"
-    //                         value={this.state.selectedGuideType}
-    //                         onSelect={this.handleGuideTypeSelect}
-    //                     >
-    //                         <Option value={null}>ALL</Option>
-    //                         <Option value="PROCEDURE">PROCEDURE</Option>
-    //                         <Option value="CHECKLIST">CHECKLIST</Option>
-    //                     </Select>
-    //                     <Select
-    //                         showArrow
-    //                         className={styles.SelectInput}
-    //                         defaultValue="ALL"
-    //                         value={this.state.selectedPrivacyLevel}
-    //                         onSelect={this.handlePrivacyLevelSelect}
-    //                     >
-    //                         <Option value={null}>ALL</Option>
-    //                         <Option value={this.props.privacy_level.public}>PUBLIC</Option>
-    //                         <Option value={this.props.privacy_level.company}>COMPANY</Option>
-    //                         <Option value={this.props.privacy_level.group}>GROUP</Option>
-    //                         <Option value={this.props.privacy_level.private}>PRIVATE</Option>
-    //                     </Select>
-    //                     <Tooltip
-    //                         title={
-    //                             this.state.viewMode === 'unordered-list' ? 'Card View' : 'List View'
-    //                         }
-    //                     >
-    //                         <Button
-    //                             className={styles.ViewModeBtn}
-    //                             shape="circle"
-    //                             size="large"
-    //                             icon={
-    //                                 this.state.viewMode === 'unordered-list'
-    //                                     ? 'table'
-    //                                     : 'unordered-list'
-    //                             }
-    //                             onClick={this.handleViewModeClick}
-    //                         />
-    //                     </Tooltip>
-    //                 </div>
-    //             </div>
-    //         ),
-    //     };
-    // }
-
-    onKeyPress(keyword) {
-        this.setState({ page: 0 });
-        this.handleTableDataFetch({ keyword, limit: this.state.rowsPerPage });
-    }
-
-    handleCancel() {
-        this.handleTableDataFetch({ limit: this.state.rowsPerPage });
-    }
-
-    handlePrivacyLevel(optionType, value) {
-        this.setState({
-            [optionType]: value,
-        });
-
-        this.handleTableDataFetch({ privacy_level: value, limit: this.state.rowsPerPage });
-    }
-
-    handleGuideType(optionType, value) {
-        this.setState({
-            [optionType]: value,
-        });
-
-        this.handleTableDataFetch({ type: value, limit: this.state.rowsPerPage });
-    }
-
-    render() {
-        return (
-            <React.Fragment>
-                <div className={styles.TableToolBar}>
-                    <SearchBox onKeyPress={this.onKeyPress} onCancel={this.handleCancel} />
-                    <div className={styles.SelectBoxes}>
-                        <BaseFrame
-                            title="ALL"
-                            width="130px"
-                            item={this.PRIVACY_LEVEL}
-                            optionType={'privacyLevel'}
-                            onClick={this.handlePrivacyLevel}
-                            activateOption={this.state.privacyLevel}
-                        />
-                        <BaseFrame
-                            title="ALL"
-                            width="130px"
-                            item={this.GUIDE_TYPE}
-                            optionType={'guideType'}
-                            onClick={this.handleGuideType}
-                            activateOption={this.state.guideType}
-                        />
-                    </div>
-                </div>
-                {this.state.data && (
-                    <Table
-                        columnList={columns}
-                        tableData={this.state.data}
-                        onRowClick={this.handleRowClick}
-                        onDoubleClick={this.handleDoubleClick}
-                        onPageChange={this.handlePageChange}
-                        onRowsPerPageChange={this.handleRowsPerPageChange}
-                        selectedRow={this.state.selectedRow}
-                        page={this.state.page}
-                        rowsPerPage={this.state.rowsPerPage}
-                    />
-                )}
-            </React.Fragment>
+        limit = data ? data.totalCount : rowsPerPage,
+    } = {}) => {
+        const request = await dispatch(
+            fetchGuideList({
+                type,
+                privacy_level,
+                keyword,
+                page: 0,
+                limit,
+            }),
         );
-    }
-}
 
-function mapStateToProps({ guides, privacy_level }) {
-    return {
-        guides,
-        privacy_level,
+        resetGuideData();
+        setSelectedRow(null);
+
+        setData({
+            data: request.guides,
+            page: parseInt(request.page),
+            limit: parseInt(request.limit),
+            totalCount: parseInt(request.total_count),
+        });
     };
-}
 
-export default withRouter(
-    connect(mapStateToProps, {
-        fetchGuideData,
-        fetchGuideList,
-        resetGuideData,
-        resetGuideList,
-    })(GuideTable),
-);
+    return (
+        <>
+            <div className={styles.TableToolBar}>
+                <SearchBox onKeyPress={handleKeyPress} onCancel={handleCancel} />
+                <div className={styles.SelectBoxes}>
+                    <BaseFrame
+                        title="ALL"
+                        width="130px"
+                        item={types.PRIVACY_LEVEL}
+                        optionType={'privacyLevel'}
+                        onClick={handlePrivacyLevel}
+                        activateOption={privacyLevel}
+                    />
+                    <BaseFrame
+                        title="ALL"
+                        width="130px"
+                        item={types.GUIDE_TYPE}
+                        optionType={'guideType'}
+                        onClick={handleGuideType}
+                        activateOption={guideType}
+                    />
+                </div>
+            </div>
+            {data && (
+                <Table
+                    columnList={columns}
+                    tableData={data}
+                    onRowClick={handleRowClick}
+                    onDoubleClick={handleDoubleClick}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                    selectedRow={selectedRow}
+                    page={page}
+                    rowsPerPage={rowsPerPage}
+                />
+            )}
+        </>
+    );
+};
+
+export default GuideTable;
