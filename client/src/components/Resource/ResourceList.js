@@ -310,7 +310,6 @@ const ResourceList = () => {
                 resetResourceData();
                 setSelectedRow('');
                 handleModalVisibility();
-                handleTableDataFetch();
                 setNotification({
                     open: true,
                     message: 'Resource has been added',
@@ -319,6 +318,7 @@ const ResourceList = () => {
 
                 setAttach([]);
                 setIsSubmitting(false);
+                handleTableDataFetch({ limit: resources.total_count + 1 });
             }
         });
     };

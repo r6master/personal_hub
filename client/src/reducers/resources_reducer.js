@@ -20,6 +20,9 @@ const INITIAL_STATE = {
     is_deleted: false,
     is_fetching: false,
     is_updated: false,
+    page: 0,
+    limit: 0,
+    total_count: 0,
     error_msg: null,
 };
 
@@ -34,6 +37,9 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
             return {
                 ...state,
                 data: payload.resources,
+                page: parseInt(payload.page),
+                limit: parseInt(payload.limit),
+                total_count: parseInt(payload.total_count),
                 is_fetching: false,
                 error_msg: null,
             };

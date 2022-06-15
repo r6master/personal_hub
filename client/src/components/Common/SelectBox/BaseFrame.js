@@ -26,7 +26,7 @@ const BaseFrame = props => {
             try {
                 if (
                     e.target.className !== 'ComboTouchFrame' &&
-                    ref.current.className === 'selectActivate'
+                    ref.current?.className === 'selectActivate'
                 ) {
                     setIsOption(false);
                 }
@@ -50,7 +50,6 @@ const BaseFrame = props => {
     const handleClickOption = prop => event => {
         setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
-        console.log('dd', event.target);
         setIsOption(false);
     };
 

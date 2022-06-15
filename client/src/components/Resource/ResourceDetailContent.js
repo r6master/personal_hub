@@ -49,7 +49,7 @@ const ResourceDetailContent = props => {
     const [values, setValues] = useState(initialValues.current);
     const [thumbnailUrl, setThumbnailUrl] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
-    const [url, setUrl] = useState(null);
+    const [pdfUrl, setPdfUrl] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -71,7 +71,7 @@ const ResourceDetailContent = props => {
                 ? `${data.thumbnail_url}`
                 : '/icon/image.png',
         );
-        setUrl(data.url);
+        setPdfUrl(data.url);
         setValues({
             title: data.title,
             description: data.description,
@@ -304,7 +304,7 @@ const ResourceDetailContent = props => {
             case 'pdf':
                 return (
                     <div className="ThumbnailBox">
-                        <Document file={`${url}`} width={200} height={300}>
+                        <Document file={`${pdfUrl}`} width={200} height={300}>
                             <Page key={`page_1`} pageNumber={1} width={200} height={300} />
                         </Document>
                     </div>
