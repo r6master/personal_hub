@@ -5,11 +5,7 @@ import SearchIcon from '../Icon/Search';
 
 const Pagination = props => {
     const { page, onChangePage } = props;
-
-    React.useEffect(() => {
-        console.log(page);
-    }, [page]);
-
+    
     const handleChangePage = prop => () => {
         onChangePage(prop);
     };

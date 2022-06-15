@@ -147,76 +147,6 @@
 
 /*END Lobby*/
 
-/*Space SearchBox*/
-.SearchContainer {
-  display: flex;
-  float: right;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-}
-
-.SearchContainer .SearchBox {
-  width: 21.75rem;
-  height: 2.5rem;
-  background: #F8F8F8;
-  border-radius: 0.25rem;
-}
-
-.SearchContainer .SearchIcon {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 8px;
-}
-
-
-.SpaceType {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-}
-
-.SpaceType .Space {
-  margin-left: 18px;
-}
-
-.SearchContainer .SearchInput {
-  width: 100%;
-  padding: 0.5rem;
-  height: auto;
-  border: none;
-  background: #F8F8F8;
-}
-
-.SearchContainer .SearchInput:focus-visible {
-  outline: none;
-}
-
-.SearchContainer .SearchInput::placeholder {
-
-
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
-
-}
-
-.SearchContainer .RefreshButton {
-  float: right;
-  margin-top: 1.25rem;
-}
-
-/*END Space SearchBox*/
-
 /*Space Create Button*/
 .CreateSpaceContainer {
   display: flex;
@@ -516,7 +446,6 @@
   right: 0;
   margin-top: 1rem;
   margin-right: 1rem;
-  z-index: 1;
 }
 
 .SpaceCardButton img {

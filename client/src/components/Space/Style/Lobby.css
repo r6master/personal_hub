@@ -65,3 +65,40 @@
   margin-left: 9px;
   overflow-x: scroll;
 }
+
+/*Detail Search Component*/
+.SpaceDetailSearch{
+  width: 100%;
+  height: 100%;
+}
+
+.SpaceDetailSearch .SearchGroup{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .SearchGroup label{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 30%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .ButtonGroup{
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .ButtonGroup div{
+  margin-left: 0.5rem;
+}

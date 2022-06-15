@@ -1,3 +1,4 @@
+import { height } from '@mui/system';
 import React, { useEffect, useState } from 'react';
 import DetailSearch from '../Button/DetailSearch';
 import Search from '../Button/Search';
@@ -5,6 +6,8 @@ import '../Style/Common.css';
 
 const SearchBox = props => {
     const {
+        width,
+        height,
         searchType,
         searchList,
         onKeyPress,
@@ -12,11 +15,12 @@ const SearchBox = props => {
         keyword,
         onChangeKeyword,
         isDetailSearchOption,
-        detailSearchComponent
+        isDetailSearchWindow,
+        detailSearchComponent,
+        onDetailSearchCancel
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
-    const [isDetail, setIsDetail] = useState(false);
 
     useEffect(() => {
         setIsDetailSearch(isDetailSearchOption);
@@ -47,40 +51,40 @@ const SearchBox = props => {
         onSearchList('');
     };
 
-    const handleOpenDetail = () => {
-        let result = isDetail;
-        if (isDetail) {
-            result = false;
-        } else {
-            result = true;
-        }
-        setIsDetail(result);
-    };
-
     return (
-        <div className="SearchContainer">
+        <div
+            className="SearchContainer"
+            style={{
+                width: width,
+                height: height,
+            }}
+        >
             <div className="SearchBox">
-                <div className="SearchDropBox">
-                    <input
-                        placeholder={`Search ${searchType}`}
-                        onKeyPress={handleKeyPress}
-                        onChange={handleChange}
-                        value={keyword}
-                    ></input>
-                    <div className="SearchListContainer">{searchList}</div>
-                    {isDetail && <div className="SearchDetailContainer">{searchList}</div>}
+                <input
+                    placeholder={`Search ${searchType}`}
+                    onKeyPress={handleKeyPress}
+                    onChange={handleChange}
+                    value={keyword}
+                    style={{
+                        width: width,
+                        height: height,
+                    }}
+                ></input>
+                <div className="SearchButton">
+                    <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
                 </div>
+                {isDetailSearch && (
+                    <>
+                        <div className="SearchDetailButton">
+                            <DetailSearch IconColor="#000000" onClick={onDetailSearchCancel} />
+                        </div>
+                    </>
+                )}
             </div>
-            <div className="SearchButton">
-                <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
+            <div className="DropBox">
+                {searchList.length > 0 && <div className="SearchListContainer">{searchList}</div>}
+                {isDetailSearchWindow && <div className="SearchDetailContainer">{detailSearchComponent}</div>}
             </div>
-            {isDetailSearch && (
-                <>
-                    <div className="SearchDetailButton">
-                        <DetailSearch IconColor="#000000" onClick={handleOpenDetail} />
-                    </div>
-                </>
-            )}
         </div>
     );
 };
