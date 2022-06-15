@@ -2485,16 +2485,19 @@ const query = {
     get_company_user: (company_id, sort_key, sort_order, page, limit, keyword) => 
     pool.query(
         `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status
         FROM
         (
             SELECT 
                 distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url,
-                UL.time_access, MD.name AS module_name
+                UL.time_access, MD.name AS module_name,
+                CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
+                WHEN US.is_banned = TRUE THEN 'Suspended'
+                ELSE 'Active' END AS status
             FROM users AS US
             LEFT OUTER JOIN user_log AS UL
                 ON UL.user_id = US.id
-            JOIN module AS MD
+            LEFT OUTER JOIN module AS MD
                 ON MD.id = UL.module_id
             WHERE US.company_id = $1
         ) AS INNER_TABLE
