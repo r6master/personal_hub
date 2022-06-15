@@ -2482,7 +2482,7 @@ const query = {
         `,
         [user_id, company_id, limit]
     ),
-    get_company_users: (company_id, sort_key, sort_order, page, limit, keyword) => 
+    get_company_user: (company_id, sort_key, sort_order, page, limit, keyword) => 
     pool.query(
         `
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name
@@ -2514,6 +2514,24 @@ const query = {
           ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
         `,
         [company_id]
+    ),
+    assign_company_user: (company_id, user_id) => 
+    pool.query(
+        `
+        UPDATE users
+        SET company_id = $1
+        WHERE id = $2;
+        `,
+        [company_id, user_id]
+    ),
+    delete_company_user: (company_id, user_id) => 
+    pool.query(
+        `
+        UPDATE users
+        SET company_id = null
+        WHERE id = $2 AND company_id = $1;
+        `,
+        [company_id, user_id]
     ),
     get_assign_user_list_by_company_id: (company_id, email) => {
         let strEmail = "";

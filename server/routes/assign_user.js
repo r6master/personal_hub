@@ -49,20 +49,55 @@ module.exports = app => {
     } = req.query;
 
     try {
-      company_id = apiFilter.validateFilter(company_id);
       keyword = apiFilter.validateFilter(keyword, false);
-      sort_order = apiFilter.validateSortKey("content", sort_order);
-      sort_key = apiFilter.validateSortKey("content", sort_key);
-      page = apiFilter.validateDefaultValueFilter(page, 1);
-      limit = apiFilter.validateDefaultValueFilter(limit, 5);
+      sort_order = apiFilter.validateSortKey("user", sort_order);
+      sort_key = apiFilter.validateSortKey("user", sort_key);
+      page = apiFilter.validateDefaultValueFilter(page, 0);
+      limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
-      const result = await query.get_company_assignable_users(id, company_id, limit, keyword);
+      const result = await query.get_company_user(company_id, sort_key, sort_order, page, limit, keyword);
 
       return res.status(200).send({
         is_success: true,
         result: {
           users: result.rows
         },
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({is_success:false, message:err.message});
+    }
+  });
+
+  app.put('/api/company_user', AUTHENTICATE, async (req, res) => {
+    let {
+      company_id,
+      user_id
+    } = req.body;
+
+    try {
+      const result = await query.assign_company_user(company_id, user_id);
+
+      return res.status(200).send({
+        is_success: true,
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({is_success:false, message:err.message});
+    }
+  });
+
+  app.delete('/api/company_user', AUTHENTICATE, async (req, res) => {
+    let {
+      company_id,
+      user_id
+    } = req.body;
+
+    try {
+      const result = await query.delete_company_user(company_id, user_id);
+
+      return res.status(200).send({
+        is_success: true,
         message: "",
       });
     } catch (err) {

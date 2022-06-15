@@ -4,7 +4,7 @@ const sortKeys = {
   content: ["type", "title", "time_create", "first_name"],
   resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
-  user: ["first_name", "last_name", "email"],
+  user: ["first_name", "last_name", "email", "time_access"],
 };
 
 function checkSortKey(table, key) {
@@ -24,7 +24,7 @@ function validateSortKey(table, key) {
 
   if (checkSortKey(table, key)) {
     result = key;
-  }
+  } 
 
   return result;
 }
