@@ -9,7 +9,20 @@ import { useSelector } from 'react-redux';
 import SearchBox from '../../Common/ETC/SearchBox';
 
 const TopMenu = props => {
-    const { menu, onClick, activateMenu, onSearchList, searchList, searchKeyword, onChangeKeyword, onSearch } = props;
+    const {
+        menu,
+        onClick,
+        activateMenu,
+        onSearchList,
+        searchList,
+        searchKeyword,
+        onChangeKeyword,
+        onSearch,
+        detailSearchComponent,
+        isDetailSearchWindow,
+        onDetailSearchCancel
+    } = props;
+
     const current_user = useSelector(state => state.current_user);
 
     const handleMenuClick = e => {
@@ -70,6 +83,8 @@ const TopMenu = props => {
             </div>
             <div className="Search">
                 <SearchBox
+                    width="21.54rem"
+                    height="2.5rem"
                     searchType={activateMenu}
                     onKeyPress={onSearch}
                     onDetailSearchClick={null}
@@ -78,9 +93,11 @@ const TopMenu = props => {
                     keyword={searchKeyword}
                     onChangeKeyword={onChangeKeyword}
                     isDetailSearchOption={true}
+                    detailSearchComponent={detailSearchComponent}
+                    isDetailSearchWindow={isDetailSearchWindow}
+                    onDetailSearchCancel={onDetailSearchCancel}
                 />
             </div>
-            
 
             <div className="UserTool">
                 <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
@@ -93,7 +110,6 @@ const TopMenu = props => {
                 </div>
             </div>
         </div>
-
     );
 };
 export default TopMenu;

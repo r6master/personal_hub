@@ -130,14 +130,6 @@ const LobbyCard = props => {
 
     return (
         <div className="SpaceCardContainer">
-            <div className="MoreOption">
-                <MoreOption
-                    isOpenOption={isMoreOption}
-                    onDelete={handleDeleteSpace}
-                    onOpenDetail={handleOpenSpaceInfo}
-                    onMoreOptionOpenClick={handleMoreOptionOpenClick}
-                />
-            </div>
             <button className="SpaceCardButton" onClick={handleClick}>
                 {space !== null && <img alt="space-thumbnail" src={space.thumbnail_url}></img>}
                 <div className="LockIcon">
@@ -167,6 +159,14 @@ const LobbyCard = props => {
                     </AvatarGroup>
                 </div>
             </button>
+            <div className="MoreOption">
+                <MoreOption
+                    isOpenOption={isMoreOption}
+                    onDelete={handleDeleteSpace}
+                    onOpenDetail={handleOpenSpaceInfo}
+                    onMoreOptionOpenClick={handleMoreOptionOpenClick}
+                />
+            </div>
         </div>
     );
 };

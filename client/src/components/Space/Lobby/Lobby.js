@@ -7,13 +7,22 @@ import * as types from '../Spaces/type';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import { useDispatch, useSelector } from 'react-redux';
-import { addSpaceListData, resetSpaceList } from '../../../actions';
+import {
+    addSpaceListData,
+    resetSpaceList,
+    fetchPrivacyLevelData,
+    resetPrivacyLevel,
+} from '../../../actions';
 import PublicIcon from '@mui/icons-material/Public';
 import { Avatar } from '@mui/material';
 import { randomColor } from '../../../utils/randomValue';
+import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+import CloseIcon from '@mui/icons-material/Close';
+import CheckIcon from '@mui/icons-material/Check';
 
 const Lobby = () => {
     const dispatch = useDispatch();
+    const privacy_level = useSelector(state => state.privacy_level);
     const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
     const [searchList, setSearchList] = useState([]);
@@ -28,19 +37,23 @@ const Lobby = () => {
         space_id: null,
         content_type: null,
         keyword: null,
-        creator_name: null,
-        company_name: null,
+        creator_name: '',
+        company_name: '',
         privacy_level: null,
         duration: null,
         sort_key: 'time_create',
         sort_order: 'DESC',
         is_invited: null,
     });
+    const [isDetail, setIsDetail] = useState(false);
 
     useEffect(() => {
         searchSpaceList(searchParam, pageParam);
+        dispatch(fetchPrivacyLevelData());
+        console.log(privacy_level);
         return () => {
             setKeyword('');
+            dispatch(resetPrivacyLevel());
         };
     }, []);
 
@@ -49,8 +62,8 @@ const Lobby = () => {
             space_id: null,
             content_type: null,
             keyword: null,
-            creator_name: null,
-            company_name: null,
+            creator_name: '',
+            company_name: '',
             privacy_level: null,
             duration: null,
             sort_key: 'time_create',
@@ -198,9 +211,87 @@ const Lobby = () => {
         setKeyword('');
         setSearchList([]);
         initParam();
+        handleDetailSearchCancel();
     };
 
-    const renderDetailSearch = () => {};
+    const renderDetailSearch = () => {
+        const handleChange = prop => event => {
+            setSearchParam({
+                ...searchParam,
+                [prop]: event.target.value === '' ? null : event.target.value,
+            });
+        };
+        return (
+            <div className="SpaceDetailSearch">
+                <div className="SearchGroup">
+                    <label>Company</label>
+                    <input onChange={handleChange('company_name')} value={searchParam.company_name}></input>
+                </div>
+                <div className="SearchGroup">
+                    <label>Privacy Type</label>
+                    <select name="privacyType" onChange={handleChange('privacy_level')} value={searchParam.privacy_level}>
+                        <option value={null}>=== Select ===</option>
+                        {Object.keys(privacy_level).map(element => {
+                            return (
+                                <option value={privacy_level[element]}>
+                                    {element.toUpperCase()}
+                                </option>
+                            );
+                        })}
+                    </select>
+                </div>
+                <div className="SearchGroup">
+                    <label>Host</label>
+                    <input onChange={handleChange('creator_name')} value={searchParam.creator_name}></input>
+                </div>
+                <div className="SearchGroup">
+                    <label>Duration</label>
+                    <select name="duration" onChange={handleChange('duration')} value={searchParam.duration}>
+                        <option value={null}>=== Select ===</option>
+                        <option value={30}>within 30m</option>
+                        <option value={60}>within 1hr</option>
+                        <option value={60 * 3}>within 3hr</option>
+                        <option value={60 * 6}>within 6hr</option>
+                    </select>
+                </div>
+                <div className="ButtonGroup">
+                    <div>
+                        <ButtonBaseFrame
+                            onClick={handleDetailSearchCancel}
+                            icon={<CloseIcon />}
+                            isOutlined={true}
+                            isLoading={false}
+                            baseColor="#656565"
+                            loadingPosition="start"
+                            title="Cancel"
+                        />
+                    </div>
+                    <div>
+                        <ButtonBaseFrame
+                            onClick={()=>handleSearch(searchParam.keyword)}
+                            icon={<CheckIcon />}
+                            isOutlined={true}
+                            isLoading={false}
+                            baseColor="#3E7BFA"
+                            loadingPosition="start"
+                            title="Search"
+                        />
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const handleDetailSearchCancel = () => {
+        let result = isDetail;
+        if (isDetail) {
+            initParam();
+            result = false;
+        } else {
+            result = true;
+        }
+        setIsDetail(result);
+    };
 
     return (
         <>
@@ -215,7 +306,9 @@ const Lobby = () => {
                     searchKeyword={keyword}
                     onChangeKeyword={handleChangeKeyword}
                     onSearch={handleSearch}
-                    detailSearchComponent={renderDetailSearch}
+                    detailSearchComponent={renderDetailSearch()}
+                    isDetailSearchWindow={isDetail}
+                    onDetailSearchCancel={handleDetailSearchCancel}
                 />
                 <div className="MainLayout">
                     {activateMenu === types.menu[0].type && (

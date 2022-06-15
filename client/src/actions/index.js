@@ -1,5 +1,4 @@
 // Redux action creators
-
 import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
