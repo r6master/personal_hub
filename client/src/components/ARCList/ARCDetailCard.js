@@ -349,12 +349,13 @@ class ARCDetailCard extends Component {
                             .split('\n')
                             .sort()
                             .map(line => {
-                                return (
-                                    <span>
-                                        {line}
-                                        <br />
-                                    </span>
-                                );
+                                if (line !== '')
+                                    return (
+                                        <span>
+                                            {line}
+                                            <br />
+                                        </span>
+                                    );
                             })}
                     </Typography>
                 </Form.Item>

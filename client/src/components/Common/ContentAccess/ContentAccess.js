@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import '../Style/Common.css';
 
 import ButtonBaseFrame from '../Button/BaseFrame';
 import ContentAccessModal from './ContentAccessModal';
-
 import { useSelector } from 'react-redux';
 import { AvatarGroup } from '@mui/material';
 import { Avatar } from '@mui/material';
@@ -53,18 +52,16 @@ const ContentAccess = props => {
                     {accessList && (
                         <>
                             <AvatarGroup>
-                                {/* {accessList.map(user => renderingAvatar(user))} */}
                                 {accessList.map(user => (
                                     <UserAvatar user={user} key={user.id} />
                                 ))}
                             </AvatarGroup>
                             {accessList.length !== 0 && (
                                 <Avatar
-                                    // alt={user.first_name[0] + user.last_name[0]}
+                                    alt="total users"
                                     sx={{
                                         width: '32px',
                                         height: '32px',
-                                        // bgcolor: ,
                                     }}
                                 >
                                     {`+${accessList.length}`}
@@ -76,7 +73,6 @@ const ContentAccess = props => {
             </div>
 
             <ContentAccessModal
-                // title={'Additional Access'}
                 title={renderTitle()}
                 isVisible={isVisible}
                 onClick={handleModalVisibility}

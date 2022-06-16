@@ -232,7 +232,7 @@ class ResourceDetailCard extends Component {
                             .map(line => {
                                 if (line !== '')
                                     return (
-                                        <span>
+                                        <span key={line}>
                                             {line}
                                             <br />
                                         </span>

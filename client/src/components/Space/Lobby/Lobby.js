@@ -119,6 +119,7 @@ const Lobby = () => {
                     result.spaces.map(element => {
                         resultSearchList.push(
                             <button
+                                key={element.id}
                                 className="SpaceSearchList"
                                 onClick={() => handleClickSearch(element.id)}
                             >
@@ -225,11 +226,18 @@ const Lobby = () => {
             <div className="SpaceDetailSearch">
                 <div className="SearchGroup">
                     <label>Company</label>
-                    <input onChange={handleChange('company_name')} value={searchParam.company_name}></input>
+                    <input
+                        onChange={handleChange('company_name')}
+                        value={searchParam.company_name}
+                    ></input>
                 </div>
                 <div className="SearchGroup">
                     <label>Privacy Type</label>
-                    <select name="privacyType" onChange={handleChange('privacy_level')} value={searchParam.privacy_level}>
+                    <select
+                        name="privacyType"
+                        onChange={handleChange('privacy_level')}
+                        value={searchParam.privacy_level}
+                    >
                         <option value={null}>=== Select ===</option>
                         {Object.keys(privacy_level).map(element => {
                             return (
@@ -242,11 +250,18 @@ const Lobby = () => {
                 </div>
                 <div className="SearchGroup">
                     <label>Host</label>
-                    <input onChange={handleChange('creator_name')} value={searchParam.creator_name}></input>
+                    <input
+                        onChange={handleChange('creator_name')}
+                        value={searchParam.creator_name}
+                    ></input>
                 </div>
                 <div className="SearchGroup">
                     <label>Duration</label>
-                    <select name="duration" onChange={handleChange('duration')} value={searchParam.duration}>
+                    <select
+                        name="duration"
+                        onChange={handleChange('duration')}
+                        value={searchParam.duration}
+                    >
                         <option value={null}>=== Select ===</option>
                         <option value={30}>within 30m</option>
                         <option value={60}>within 1hr</option>
@@ -268,7 +283,7 @@ const Lobby = () => {
                     </div>
                     <div>
                         <ButtonBaseFrame
-                            onClick={()=>handleSearch(searchParam.keyword)}
+                            onClick={() => handleSearch(searchParam.keyword)}
                             icon={<CheckIcon />}
                             isOutlined={true}
                             isLoading={false}

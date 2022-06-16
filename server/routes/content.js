@@ -67,7 +67,7 @@ module.exports = (app) => {
 
       await Promise.all(
         content_list.rows.map(async (element) => {
-          element.title = Buffer.from(element.title, 'utf-8').toString();
+          element.title = Buffer.from(element.title, "utf-8").toString();
 
           element.thumbnail_url = await storage.convertResourceAddress(
             element.thumbnail_url
@@ -132,7 +132,7 @@ module.exports = (app) => {
 
     try {
       keyword = apiFilter.validateFilter(keyword, false);
-      group_id = apiFilter.validateFilter(group_id);
+      // group_id = apiFilter.validateFilter(group_id);
 
       const result = await query.get_assignable_user_list(
         id,
