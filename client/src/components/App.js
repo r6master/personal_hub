@@ -21,7 +21,6 @@ const AnalyticsPrediction = lazy(() => import('./Analytics/AnalyticsPrediction')
 const AnalyticsSummary = lazy(() => import('./Analytics/AnalyticsSummary'));
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
-const AssignGuideList = lazy(() => import('./JobPage/AssignList/AssignGuideList'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyList = lazy(() => import('./SettingPage/Company/CompanyList'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
@@ -40,18 +39,14 @@ const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
 // const LandingPage = lazy(() => import('./LandingPage'));
 const MyAnalyticsSummary = lazy(() => import('./Analytics/AnalyticsSummary/MyAnalyticsSummary'));
 const MyJobList = lazy(() => import('./JobPage/MyJob/MyJobList'));
-const MyReportList = lazy(() => import('./JobPage/Report/MyReportList'));
 const MySummary = lazy(() => import('./Analytics/AnalyticsSummary/MySummary'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
-const ReportList = lazy(() => import('./JobPage/Report/ReportList'));
-const ReportView = lazy(() => import('./JobPage/Report/ReportView'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
 // const SignupForm = lazy(() => import('./SignupForm'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
-const UserAssign = lazy(() => import('./SettingPage/User/UserAssign'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserList = lazy(() => import('./SettingPage/User/UserList'));
 const QR = lazy(() => import('./Profile/QR/QR'));
@@ -251,11 +246,6 @@ class App extends Component {
                                     featureID={6245}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/job/assign"
-                                    component={AssignGuideList}
-                                    featureID={4100}
-                                />
-                                <PrivateRouteWithModule
                                     path="/job/my"
                                     component={MyJobList}
                                     featureID={4200}
@@ -293,21 +283,6 @@ class App extends Component {
                                     featureID={8300}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/report/list"
-                                    component={ReportList}
-                                    featureID={4310}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/report/my"
-                                    component={MyReportList}
-                                    featureID={4320}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/report/view/id=:id&guide_id=:guide_id"
-                                    component={ReportView}
-                                    featureID={4310}
-                                />
-                                <PrivateRouteWithModule
                                     path="/resource/list"
                                     component={ResourcesList}
                                     featureID={2100}
@@ -343,11 +318,6 @@ class App extends Component {
                                             return <ResetPasswordForm {...props} />;
                                         }
                                     }}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/user/assign"
-                                    component={UserAssign}
-                                    featureID={6320}
                                 />
                                 <PrivateRouteWithModule
                                     path="/user/list"

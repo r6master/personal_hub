@@ -124,32 +124,6 @@ export const fetchUserData = id => async dispatch => {
     }
 };
 
-export const fetchUsersList = company_id => async dispatch => {
-    dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
-    let request;
-    if (company_id || company_id === 'null') {
-        request = await axios.get(`/api/users?company_id=${company_id}`, authorizeRequest());
-        const { is_success, users, message } = request.data;
-        if (is_success) {
-            dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: users });
-        } else {
-            dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: message });
-        }
-    } else {
-        request = await axios.get('/api/users', authorizeRequest());
-        const { is_success, users, message } = request.data;
-        if (is_success) {
-            dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: users });
-        } else {
-            dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: message });
-        }
-    }
-};
-
-export const resetUsersList = () => ({
-    type: types.RESET_USERS_LIST,
-});
-
 export const selectModule = (name, id) => ({
     type: types.SELECT_MODULE,
     payload: {
@@ -579,55 +553,6 @@ export const selectToolbar = type => ({
     payload: type,
 });
 
-export const fetchReportList =
-    ({ isMyReport, companyId }) =>
-    async dispatch => {
-        dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
-        let request;
-        if (isMyReport) {
-            request = await axios.get('/api/my_report', authorizeRequest());
-            const { is_success, reports, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.FETCH_REPORT_LIST_SUCCESS,
-                    payload: reports,
-                });
-            } else {
-                dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: message });
-            }
-        } else {
-            request = await axios.get(`/api/reports?company_id=${companyId}`, authorizeRequest());
-            const { is_success, reports, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.FETCH_REPORT_LIST_SUCCESS,
-                    payload: reports,
-                });
-            } else {
-                dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: message });
-            }
-        }
-    };
-
-export const resetReportList = () => ({
-    type: types.RESET_REPORT_LIST,
-});
-
-export const fetchReportData = id => (dispatch, getState) => {
-    const state = getState();
-    dispatch({
-        type: types.FETCH_REPORT_DATA_SUCCESS,
-        payload: {
-            reports: state.reports.data,
-            id,
-        },
-    });
-};
-
-export const resetReportData = () => ({
-    type: types.RESET_REPORT_DATA,
-});
-
 export const filterCompanyFromList = id => ({
     type: types.FILTER_COMPANY_FROM_LIST,
     payload: id,
@@ -825,11 +750,6 @@ export const changeCompanyGroupLevel = level => ({
     payload: level,
 });
 
-export const removeUser = id => ({
-    type: types.REMOVE_USER,
-    payload: id,
-});
-
 export const addUserToGroup = data => ({
     type: types.ADD_USER_TO_GROUP,
     payload: data,
@@ -838,11 +758,6 @@ export const addUserToGroup = data => ({
 export const removeUserFromGroup = id => ({
     type: types.REMOVE_USER_FROM_GROUP,
     payload: id,
-});
-
-export const changeUserRole = (user_id, role_name, role_id) => ({
-    type: types.CHANGE_USER_ROLE,
-    payload: { user_id, role_name, role_id },
 });
 
 export const fetchGuideGroup = guide_id => async dispatch => {
@@ -1191,11 +1106,6 @@ export const resetAttachableResourcesList = () => ({
     type: types.RESET_ATTACHABLE_RESOURCES_LIST,
 });
 
-export const updateIsCompanyAdmin = data => ({
-    type: types.UPDATE_IS_COMPANY_ADMIN,
-    payload: data,
-});
-
 export const changeGuideAttachTitle = ({ uid, title }) => ({
     type: types.CHANGE_GUIDE_ATTACH_TITLE,
     payload: {
@@ -1298,11 +1208,6 @@ export const resetCompanyUsageData = () => ({
 
 export const resetPersonalUsageData = () => ({
     type: types.RESET_PERSONAL_USAGE,
-});
-
-export const updateIsBanned = data => ({
-    type: types.UPDATE_IS_BANNED,
-    payload: data,
 });
 
 export const addGuideAiLearn = data => ({
@@ -2032,51 +1937,6 @@ export const resetProductSelectKey = () => ({
     type: types.RESET_PRODUCT_SELECT_KEY,
 });
 
-export const fetchAssignUserCompanyUsers = (company_id, email) => async dispatch => {
-    dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/assign_user_company_users?company_id=${company_id}&email=` + email,
-        authorizeRequest(),
-    );
-    const { is_success, users, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_ASSIGN_USER_COMPANY_SUCCESS,
-            payload: users,
-        });
-    } else {
-        dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_FAIL, payload: message });
-    }
-};
-
-export const fetchAssignUserDomainUser = email => async dispatch => {
-    dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/assign_user_domain_user?email=${email}`,
-        authorizeRequest(),
-    );
-    const { is_success, users, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_ASSIGN_USER_DOMAIN_SUCCESS,
-            payload: users,
-        });
-    } else {
-        dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_FAIL, payload: message });
-    }
-};
-
-export const setAssignUserCompany = company_id => ({
-    type: types.SET_ASSIGN_USER_COMPANY,
-    payload: company_id,
-});
-export const resetAssignUserCompany = () => ({
-    type: types.RESET_ASSIGN_USER_COMPANY,
-});
-export const resetAssignUserData = () => ({
-    type: types.RESET_ASSIGNED_USERS_DATA,
-});
-
 export const addSpaceListData = spaces => async dispatch => {
     dispatch({
         type: types.ADD_SPACES,
@@ -2224,4 +2084,14 @@ export const setContentControl = (controlData) => ({
 
 export const resetContentControl = () => ({
     type: types.RESET_CONTENT_CONTROL,
+});
+
+// Users
+export const setUsers = (users) => ({
+    type: types.SET_USERS,
+    payload: users,
+});
+
+export const resetUsers = () => ({
+    type: types.RESET_USERS,
 });

@@ -27,8 +27,6 @@ import myJobsReducer from './my_jobs_reducer';
 import notificationsReducer from './notifications_reducer';
 import permissionsReducer from './permissions_reducer';
 import relatedArcReducer from './related_arc_reducer';
-import reportReducer from './report_reducer';
-import reportsReducer from './reports_reducer';
 import resourcesReducer from './resources_reducer';
 import resourceReducer from './resource_reducer';
 import resourceCommentsReducer from './resource_comments_reducer';
@@ -45,7 +43,6 @@ import userGroupReducer from './user_group_reducer';
 import usersReducer from './users_reducer';
 import groupReducer from './group_reducer';
 import productReducer from './product_reducer';
-import assignUserReducer from './assign_group_reducer';
 import spaceReducer from './space_reducer';
 import companyUsageReducer from './company_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
@@ -92,8 +89,6 @@ const rootReducer = combineReducers({
     notifications: notificationsReducer,
     permissions: permissionsReducer,
     related_arc: relatedArcReducer,
-    report: reportReducer,
-    reports: reportsReducer,
     resource: resourceReducer,
     resource_comments: resourceCommentsReducer,
     resources: resourcesReducer,
@@ -112,7 +107,6 @@ const rootReducer = combineReducers({
     users: usersReducer,
     groups: groupReducer,
     products: productReducer,
-    assignUsers: assignUserReducer,
     spaces: spaceReducer,
     privacy_level: privacyLevelReducer,
     content_markup: contentMarkupReducer,

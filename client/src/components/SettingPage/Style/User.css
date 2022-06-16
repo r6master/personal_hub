@@ -1,0 +1,44 @@
+/*User Management*/
+.UserContainer {
+    background-color: #ffffff;
+    height: 100%;
+    padding: 0.5em 0.8em;
+    border-radius: 0.5em;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    overflow-y: auto;
+}
+
+.UserContainer .UserLabel{
+    margin: 0.5rem;
+}
+
+.UserContainer .SearchContainer{
+    display: flex;
+    flex-direction: row;
+    margin-left: 0.25rem;
+}
+
+.UserContainer .SearchContainer .OptionFrame{
+    margin-right: 0.8rem;
+}
+
+/*User Assign*/
+.Input {
+    width: 15em;
+}
+
+.WarningText {
+    color: red !important;
+}
+
+.contentContainer {
+    margin: 5px;
+    display: flex;
+    flex-direction: row;
+}
+
+.tableContainer {
+    flex-grow: 2;
+    flex-direction: column;
+    margin-left: 30px;
+}
