@@ -6,7 +6,6 @@ import ChevronDown from '../../Common/Icon/ChevronDown';
 import Cross from '../../Common/Icon/Cross';
 
 function Notifications(props) {
-    // 테스트용 임시 Notifications
     const [notifications, setNotifications] = useState([]);
 
     const [showNotifications, setShowNotifications] = useState(false);
