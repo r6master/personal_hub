@@ -48,7 +48,6 @@ const ImageViewer = props => {
     let lastClientX;
     let lastClientY;
     let isDrag = false;
-    
 
     // initialize
     React.useEffect(() => {
@@ -106,7 +105,10 @@ const ImageViewer = props => {
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
-        fabricObject.discardActiveObject();
+
+        if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
+            fabricObject.discardActiveObject();
+        }
 
         if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
             switch (contentMarkup.content_markup.data.event) {
@@ -163,7 +165,6 @@ const ImageViewer = props => {
 
         fabricObject.on('object:added', handleAddedObject);
         fabricObject.on('object:removed', hadleRemoveObject);
-        fabricObject.discardActiveObject();
         fabricObject.renderAll();
     }, [contentMarkup]);
 
@@ -176,6 +177,7 @@ const ImageViewer = props => {
                 initTextSubToolOption();
                 fabricObject.discardActiveObject();
             }
+
             if (toolBarOption.mode === types.WAND_TOOL) {
                 let data = {
                     content_id: content.id,
