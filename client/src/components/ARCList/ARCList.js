@@ -307,7 +307,11 @@ const ARCList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <DetailCardContainer title={'Detail'} data={guide}>
+                <DetailCardContainer
+                    title={'Detail'}
+                    data={guide}
+                    isContent={guide.data.id ? true : false}
+                >
                     {guide && <ARCDetailContent data={guide.data} />}
                 </DetailCardContainer>
             </div>

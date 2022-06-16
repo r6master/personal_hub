@@ -29,6 +29,12 @@
   height: 100%;
 }
 
+.DetailInfo{
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
 .Button {
   margin: 0.5rem 0;
 }

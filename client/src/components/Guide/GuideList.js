@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
-import GuideTable from './GuideTable';
-// import GuideTablee from './GuideTablee';
+// import GuideTable from './GuideTable';
+
 import GuideDetailCard from './GuideDetailCard';
 import styles from './Style/Guide.module.css';
 import { Stack } from '@mui/material';
@@ -12,6 +12,8 @@ import SearchBox from '../Common/ETC/SearchBox';
 import BaseFrame from '../Common/SelectBox/BaseFrame';
 import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
 import * as types from './type';
+import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import GuideDetailContent from './GuideDetailContent';
 
 const columns = [
     {
@@ -70,14 +72,11 @@ const GuideList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
-    // const [privacyLevel, setPrivacyLevel] = useState(types.PRIVACY_LEVEL[0].type);
-    // const [guideType, setGuideType] = useState(types.GUIDE_TYPE[0].type);
-
     const [selectedValues, setSelectedValues] = useState({
         privacy_level: types.PRIVACY_LEVEL[0].type,
         type: types.GUIDE_TYPE[0].type,
     });
-
+    const [isDetailContent, setIsDetailContent] = useState(false);
     useEffect(() => {
         handleTableDataFetch();
     }, []);
@@ -124,7 +123,7 @@ const GuideList = () => {
 
     const handleRowClick = (_e, dataId) => {
         if (selectedRow === dataId) return;
-
+        setIsDetailContent(true);
         onRowSelect(dataId);
         dispatch(fetchGuideData(dataId));
     };
@@ -206,7 +205,10 @@ const GuideList = () => {
                 </>
             </div>
             <div className={styles.DetailCardHeight}>
-                <GuideDetailCard />
+                {/* <GuideDetailCard /> */}
+                <DetailCardContainer title={'Detail'} isContent={isDetailContent}>
+                    <GuideDetailContent />
+                </DetailCardContainer>
             </div>
         </Stack>
     );
