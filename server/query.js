@@ -1590,7 +1590,7 @@ const query = {
       LEFT JOIN role AS RL ON UR.role_id = RL.id
       ORDER BY LOWER(US.first_name) ASC
     `),
-  get_assignable_user_list: (user_id, privacy_level_text, group_id, keyword) =>
+  get_assignable_user_list: (user_id, privacy_level_text, group_id, limit, keyword) =>
     pool.query(
       `
         SELECT id, first_name, last_name, email, profile_url
@@ -1600,8 +1600,9 @@ const query = {
             LOWER(first_name) like LOWER('%${keyword}%') OR
             LOWER(last_name) like LOWER('%${keyword}%') OR
             LOWER(email) like LOWER('%${keyword}%')
+        LIMIT $3
         `,
-      [user_id, privacy_level_text]
+      [user_id, privacy_level_text, limit]
     ),
   get_guide_group_by_guide_id: (guide_id) =>
     pool.query(

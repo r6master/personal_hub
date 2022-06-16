@@ -66,6 +66,28 @@ function validateFilter(input, isUpperCase) {
   return result;
 }
 
+function validateDefaultValueFilter(input, defaultValue) {
+  let result = null;
+
+  try {
+    if (
+      input == undefined ||
+      input == "null" ||
+      input == "NULL" ||
+      input == null ||
+      input == ''
+    ) {
+      result = defaultValue;
+    } else {
+      result = input;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
 function validateBoolFilter(input, defaultValue) {
   let result = null;
 
@@ -152,6 +174,7 @@ module.exports = {
   validateSortKey,
   validateTypeFilter,
   validateBoolFilter,
+  validateDefaultValueFilter,
   validateSortOrder,
   validateJSON,
   convertArrayForDBParam

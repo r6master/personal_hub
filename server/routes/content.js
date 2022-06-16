@@ -128,16 +128,18 @@ module.exports = (app) => {
 
   app.get("/api/content_assginable_users", AUTHENTICATE, async (req, res) => {
     const { id } = req.user;
-    let { privacy_level, group_id, keyword } = req.query;
+    let { privacy_level, group_id, limit, keyword } = req.query;
 
     try {
       keyword = apiFilter.validateFilter(keyword, false);
       group_id = apiFilter.convertArrayForDBParam(group_id, 'uuid');
+      limit = apiFilter.validateDefaultValueFilter(limit, 5);
     
       const result = await query.get_assignable_user_list(
         id,
         privacy_level,
         group_id,
+        limit,
         keyword
       );
 
