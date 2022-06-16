@@ -11,6 +11,7 @@ const mv = require("mv");
 const multer = require("multer");
 const { storage_v1beta2 } = require("googleapis");
 const { type } = require("os");
+const { level } = require("winston");
 
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -186,7 +187,7 @@ module.exports = (app) => {
 
       title = apiFilter.validateFilter(title);
       description = apiFilter.validateFilter(description);
-
+      
       // 1. update thumbnail
       let thumbnail_name = null;
       if (thumbnail) {

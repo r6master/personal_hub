@@ -132,8 +132,8 @@ module.exports = (app) => {
 
     try {
       keyword = apiFilter.validateFilter(keyword, false);
-      // group_id = apiFilter.validateFilter(group_id);
-
+      group_id = apiFilter.convertArrayForDBParam(group_id, 'uuid');
+    
       const result = await query.get_assignable_user_list(
         id,
         privacy_level,

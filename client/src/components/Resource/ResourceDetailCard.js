@@ -126,7 +126,7 @@ class ResourceDetailCard extends Component {
                 ...value,
                 id,
                 type,
-                privacy_level,
+                privacy_level: this.state.selectedPrivacyLevel,
                 thumbnail_url,
                 thumbnail: this.state.thumbnail,
                 time_updated: new Date().toUTCString(),

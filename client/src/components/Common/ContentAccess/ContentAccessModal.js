@@ -52,7 +52,7 @@ const ContentAccessModal = props => {
 
         let request = await axios.get(`/api/content_assginable_users`, {
             params: {
-                privacy_level: privacyLevelUUIDToText(contentData.privacy_level),
+                privacy_level: contentData.privacy_level,
                 group_id: resourceGroup,
                 keyword: value,
                 limit: 5,
