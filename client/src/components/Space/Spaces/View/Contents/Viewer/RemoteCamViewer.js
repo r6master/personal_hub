@@ -18,6 +18,7 @@ const RemoveCamViewer = props => {
         width: null,
         height: null,
     });
+    const [isPlay, setIsPlay] = React.useState(false);
     const dispatch = useDispatch();
 
     React.useEffect(() => {
@@ -116,20 +117,9 @@ const RemoveCamViewer = props => {
         }
     };
 
-    const drawPenMode = () => {
-        if (window.isDrawPen) {
-            window.isDrawPen = false;
-        } else {
-            window.isDrawPen = true;
-        }
-    };
-
     const handleMouseUp = e => {
         setIsDragMove(false);
         if (tempPoints !== null) {
-            if (content.module_name !== 'HoloLens') {
-                drawPenMode();
-            }
             convertArCamEvent({ ...e, type: 'click' });
         } else {
             convertArCamEvent(e);
@@ -142,9 +132,6 @@ const RemoveCamViewer = props => {
     };
 
     const handleMouseMove = e => {
-        if (content.module_name !== 'HoloLens') {
-            if (!window.isDrawPen) return;
-        }
         if (tempPoints !== null) {
             convertArCamEvent(tempPoints);
             setTempPoints(null);
@@ -153,12 +140,13 @@ const RemoveCamViewer = props => {
     };
 
     const handlePlay = isPlay => {
+        setIsPlay(isPlay)
         if (isPlay) {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
                     id: null,
-                    mode: 'resume',
+                    mode: types.RESUME_TOOL,
                     data: null,
                 }),
             );
@@ -172,7 +160,7 @@ const RemoveCamViewer = props => {
                 JSON.stringify({
                     content_id: content.id,
                     id: null,
-                    mode: 'pause',
+                    mode: types.PAUSE_TOOL,
                     data: null,
                 }),
             );
@@ -238,6 +226,7 @@ const RemoveCamViewer = props => {
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 onReset={handleClean}
+                isPlay={isPlay}
             />
         </>
     );

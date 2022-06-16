@@ -256,12 +256,15 @@ module.exports = app => {
     );
 
     app.post('/api/signup', async (req, res, next) => {
-        const {
+        let {
             email,
             password,
             first_name,
             last_name
         } = req.body;
+
+        first_name = apiFilter.validateFilter(first_name);
+        last_name = apiFilter.validateFilter(last_name);
 
         try {
             // Check if email is already in use

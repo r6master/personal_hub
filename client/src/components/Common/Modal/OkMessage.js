@@ -9,7 +9,7 @@ import BaseFrame from './BaseFrame';
 export const OkMessage = props => {
     const { visible, title, message, onClick } = props;
 
-    const handleClick = (event) => {
+    const handleClick = event => {
         onClick(event);
     };
 
@@ -36,12 +36,7 @@ export const OkMessage = props => {
     );
 
     return (
-        <BaseFrame
-            visible={visible}
-            title={title}
-            contents={renderContents}
-            action={renderButton}
-        />
+        <BaseFrame isOpen={visible} title={title} contents={renderContents} action={renderButton} />
     );
 };
 

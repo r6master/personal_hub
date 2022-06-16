@@ -21,6 +21,7 @@ import AttachModal from '../Modals/AttachModal';
 import { IconButton, Stack } from '@mui/material';
 import { InputDisplayNone, StackImage, DeleteButton } from './ARCStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
+import ContentAccess from '../Common/ContentAccess/ContentAccess';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -348,12 +349,13 @@ class ARCDetailCard extends Component {
                             .split('\n')
                             .sort()
                             .map(line => {
-                                return (
-                                    <span>
-                                        {line}
-                                        <br />
-                                    </span>
-                                );
+                                if (line !== '')
+                                    return (
+                                        <span>
+                                            {line}
+                                            <br />
+                                        </span>
+                                    );
                             })}
                     </Typography>
                 </Form.Item>
@@ -374,7 +376,11 @@ class ARCDetailCard extends Component {
                 <div className={styles.UploadBox}>
                     {this.state.isModifying ? (
                         <Stack style={StackImage}>
-                            <img alt='item-thumbnail' src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                            <img
+                                alt="item-thumbnail"
+                                src={this.state.thumbnail_url}
+                                className={styles.ThumbnailImage}
+                            />
                             <span>
                                 <label htmlFor="icon-button-file">
                                     <Input
@@ -525,6 +531,7 @@ class ARCDetailCard extends Component {
                     <Text strong>Comments: </Text>
                     {data.comment_count || 0}
                 </Typography>
+                <ContentAccess isModifying={this.state.isModifying} />
             </Form>
         );
     }

@@ -1,5 +1,8 @@
 import * as ColorTypes from './ColorType';
 import { createTheme, experimental_sx as sx } from '@mui/material/styles';
+import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
+import { styled } from '@mui/material/styles';
+import Slider, { SliderThumb } from '@mui/material/Slider';
 
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
@@ -84,6 +87,7 @@ export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
         background: BGColor,
         color: iconColor,
+        padding: '8px',
     };
 };
 
@@ -93,6 +97,8 @@ export const InputDisplayNone = {
 
 export const MessageStyle = {
     color: 'rgba(0, 0, 0, 0.65)',
+    margin: '1rem',
+    textAlign: 'center',
 };
 
 export const MessageTitleStyle = {
@@ -116,16 +122,6 @@ export const SendButtonStyle = (size, BGColor) => ({
     borderRadius: '0.5rem',
     background: BGColor,
 });
-
-export const DetailSearchButtonStyle = {
-    background: ColorTypes.DARKGRAY,
-    color: ColorTypes.WHITE,
-    width: '20px',
-    height: '20px',
-    borderRadius: '4px',
-    padding: '0px',
-    // background: '#C4C4C4',
-};
 
 export const InviteButtonStyle = (BGColor, borderColor) => ({
     width: '2rem',
@@ -259,9 +255,48 @@ export const BaseButtonBorderNoneButtonStyle = color => ({
     textTransform: 'none',
 });
 
-export const PlayButtonStyle = () => ({
+export const PlayButtonStyle = backgroundColor => ({
     width: '3rem',
     height: '3rem',
-    background: '#FFFFFF',
+    background: backgroundColor === null ? '#FFFFFF' : backgroundColor,
     borderRadius: '8px 0px 0px 0px',
+});
+
+export const VideoSiderBarStyle = styled(Slider)({
+    color: '#FFFFFF',
+    width: 213,
+    height: 3,
+    '& .MuiSlider-track': {
+        border: 'none',
+    },
+    '& .MuiSlider-thumb': {
+        height: 8,
+        width: 8,
+        backgroundColor: '#fff',
+        '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
+            boxShadow: 'inherit',
+        },
+        '&:before': {
+            display: 'none',
+        },
+    },
+    '& .MuiSlider-valueLabel': {
+        lineHeight: 1.2,
+        fontSize: 12,
+        background: 'unset',
+        padding: 0,
+        width: 32,
+        height: 32,
+        borderRadius: '50% 50% 50% 0',
+        backgroundColor: '#52af77',
+        transformOrigin: 'bottom left',
+        transform: 'translate(50%, -100%) rotate(-45deg) scale(0)',
+        '&:before': { display: 'none' },
+        '&.MuiSlider-valueLabelOpen': {
+            transform: 'translate(50%, -100%) rotate(-45deg) scale(1)',
+        },
+        '& > *': {
+            transform: 'rotate(45deg)',
+        },
+    },
 });

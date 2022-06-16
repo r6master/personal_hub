@@ -3,7 +3,6 @@ const notification = require("../utils/notification");
 const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('reset_password.js');
 const query = require('../query');
-const config = require('../../config/keys');
 
 module.exports = app => {
   app.get('/api/reset_password', async (req, res) => {

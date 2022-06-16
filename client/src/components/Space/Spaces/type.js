@@ -20,6 +20,11 @@ export const CLEAN_TOOL = 'clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
+export const POINTING_TOOL = 'pointing';
+export const PLAY_TOOL = 'play';
+export const RESUME_TOOL = 'resume';
+export const PAUSE_TOOL = 'pause';
+export const PLAYING_TOOL = 'playing';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;
@@ -35,6 +40,10 @@ export const MARK_UP_CHECK = 'check';
 export const MARK_UP_QUESTION = 'question';
 export const MARK_UP_THUMB_UP = 'thumbUp';
 export const MARK_UP_X = 'X';
+
+export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
+export const MAIN_MENU_CONTENT = { type: 'content', name: 'Content' };
+export const MAIN_MENU_COMMUNITY = { type: 'community', name: 'Community' };
 
 export const MARK_UP_COLOR_BLACK = {
     type: 'black',
@@ -89,3 +98,8 @@ export const POINTING = [
     { type: 'mouseup', value: 'MoveDone' },
     { type: 'mousemove', value: 'Moving' },
 ];
+
+export const LASER_ANIMATION_DURATION = 200;
+export const LASER_DRAW_DURATION = 0;
+
+export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENT, MAIN_MENU_COMMUNITY];

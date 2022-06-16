@@ -35,6 +35,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import { sendDataDataChannel } from '../../../webrtcSocket';
+import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -50,18 +51,19 @@ const ToolBar = props => {
         onReset,
         onPlay,
         zoom,
-        orginWidth,
+        timeLine,
+        onPlayChange,
+        onPlayChangeCommitted,
+        isPlay,
     } = props;
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
-        isStampTool: false,
         color: null,
         tool: null,
         size: null,
         align: null,
         stamp: null,
         zoom: 100,
-        isPlay: true,
     });
     const [isEditPage, setIsEditPage] = React.useState(false);
     const [toolSize, setToolSize] = React.useState(0);
@@ -89,7 +91,6 @@ const ToolBar = props => {
         return () => {
             setTool({
                 isOptionTool: false,
-                isStampTool: false,
                 color: null,
                 tool: null,
                 size: null,
@@ -130,19 +131,11 @@ const ToolBar = props => {
     React.useEffect(() => {
         if (contentMarkup.content_markup.type === 'pause') {
             if (contentMarkup.content_markup.content_id !== content.id) return;
-            setTool({
-                ...openTool,
-                isPlay: false,
-            });
             return;
         }
 
         if (contentMarkup.content_markup.type === 'resume') {
             if (contentMarkup.content_markup.content_id !== content.id) return;
-            setTool({
-                ...openTool,
-                isPlay: true,
-            });
             return;
         }
     }, [contentMarkup]);
@@ -252,18 +245,6 @@ const ToolBar = props => {
                 tool: prop,
             };
 
-            if (openTool.isStampTool) {
-                result = {
-                    ...result,
-                    isStampTool: false,
-                };
-            } else {
-                result = {
-                    ...result,
-                    isStampTool: true,
-                };
-            }
-
             if (openTool.tool !== types.STAMP_TOOL) {
                 result = {
                     ...result,
@@ -281,14 +262,6 @@ const ToolBar = props => {
             }
         }
 
-        setTool(result);
-    };
-
-    const onCloseStampToolClick = () => {
-        let result = {
-            ...openTool,
-            isStampTool: false,
-        };
         setTool(result);
     };
 
@@ -429,12 +402,8 @@ const ToolBar = props => {
         onZoom(result);
     };
 
-    const handleClickPlay = isPlay => {
-        setTool({
-            ...openTool,
-            isPlay: isPlay,
-        });
-        onPlay(isPlay);
+    const handleClickPlay = value => {
+        onPlay(value);
     };
 
     const handleControlPage = prop => e => {
@@ -523,60 +492,45 @@ const ToolBar = props => {
         return (
             <>
                 <div className="ToolBarButton">
-                    <ChevronBoldLeftButton
-                        onClick={onCloseStampToolClick}
-                        iconColor={ColorTypes.WHITE}
-                        width={'1.75rem'}
-                        height={'1.75rem'}
-                        iconSize={'0.9rem'}
-                    />
-                </div>
-                <div className="ToolBarButton">
                     <MarkUpArrowDownButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_ARROW_DOWN}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_ARROW_DOWN
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_ARROW_DOWN}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCautionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CAUTION}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CAUTION}
+                        isActivate={openTool.stamp === types.MARK_UP_CAUTION}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpThumbUpButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_THUMB_UP}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_THUMB_UP
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_THUMB_UP}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpQuestionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_QUESTION}
-                        isActivate={
-                            openTool.isStampTool && openTool.tool === types.MARK_UP_QUESTION
-                        }
+                        isActivate={openTool.stamp === types.MARK_UP_QUESTION}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCheckButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CHECK}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_CHECK}
+                        isActivate={openTool.stamp === types.MARK_UP_CHECK}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpXButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_X}
-                        isActivate={openTool.isStampTool && openTool.tool === types.MARK_UP_X}
+                        isActivate={openTool.stamp === types.MARK_UP_X}
                     />
                 </div>
             </>
@@ -735,6 +689,7 @@ const ToolBar = props => {
         if (openTool.tool === types.PEN_TOOL) xPosition = 50;
         if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
         if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
+        if (openTool.tool === types.STAMP_TOOL) xPosition = 80;
         return (
             <>
                 <div
@@ -743,7 +698,7 @@ const ToolBar = props => {
                         left: xPosition,
                     }}
                 >
-                    {renderColorTools()}
+                    {openTool.tool === types.STAMP_TOOL ? renderStampTools() : renderColorTools()}
                 </div>
             </>
         );
@@ -773,7 +728,6 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.PEN_TOOL}
                     />
                 </div>
-
                 {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
                     (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
                         <>
@@ -791,8 +745,7 @@ const ToolBar = props => {
                                     }
                                 />
                             </div>
-
-                            {openTool.isStampTool && renderStampTools()}
+                            {openTool.isOptionTool && renderOptionTools()}
                         </>
                     )
                 ) : (
@@ -817,19 +770,24 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.ERASER_TOOL}
                     />
                 </div>
-                <div className="ToolBarButton">
-                    <TextButton
-                        onClick={onOpenDrawToolClick}
-                        BGColor={
-                            openTool.color && toolBarOption.mode === types.TEXT_TOOL
-                                ? openTool.color.colorCode
-                                : ColorTypes.TOOL_BAR_COLOR
-                        }
-                        iconColor={ColorTypes.PEN_COLOR_WHITE}
-                        type={types.TEXT_TOOL}
-                        isActivate={openTool.tool === types.TEXT_TOOL}
-                    />
-                </div>
+                {toolType !== types.AR_CAM_TOOL && (
+                    <>
+                        <div className="ToolBarButton">
+                            <TextButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={
+                                    openTool.color && toolBarOption.mode === types.TEXT_TOOL
+                                        ? openTool.color.colorCode
+                                        : ColorTypes.TOOL_BAR_COLOR
+                                }
+                                iconColor={ColorTypes.PEN_COLOR_WHITE}
+                                type={types.TEXT_TOOL}
+                                isActivate={openTool.tool === types.TEXT_TOOL}
+                            />
+                        </div>
+                    </>
+                )}
+
                 {toolType === types.PDF_TOOL && (
                     <>
                         <div className="VerticalLine"></div>
@@ -876,7 +834,6 @@ const ToolBar = props => {
                         </div>
                     </>
                 )}
-
                 {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
                     <>
                         <div className="VerticalLine"></div>
@@ -904,79 +861,121 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
-                {content.module_name === 'HoloLens' && (
+                {(content.module_name === 'HoloLens' || toolType === types.VIDEO_TOOL) && (
                     <div className="ToolBarButton">
-                        <PlayButton onClick={handleClickPlay} isPlay={openTool.isPlay} />
+                        <PlayButton
+                            onClick={handleClickPlay}
+                            isPlay={isPlay}
+                            backgroundColor={
+                                content.module_name === 'HoloLens' ? '#FFFFFF' : '#12273D'
+                            }
+                            iconColor={content.module_name === 'HoloLens' ? '#12273D' : '#FFFFFF'}
+                        />
                     </div>
                 )}
-                <div className="ToolBarButton">
-                    <HandButton
-                        onClick={onOpenDrawToolClick}
-                        type={types.HAND_TOOL}
-                        isActivate={openTool.tool === types.HAND_TOOL}
-                        color={
-                            toolType !== types.AR_CAM_TOOL
-                                ? ColorTypes.WHITE
-                                : 'rgba(255, 255, 255, 0.5)'
-                        }
-                        disabled={toolType === types.AR_CAM_TOOL}
-                    />
-                </div>
-                <div className="VerticalLine"></div>
-                {renderDrawTools()}
-                <div className="VerticalLine"></div>
-                <div className="ToolBarButton">
-                    <UndoButton
-                        color={
-                            contentMarkups.past.length > 0 ||
-                            toolType === types.AR_CAM_TOOL ||
-                            toolType === types.MODEL_TOOL
-                                ? ColorTypes.WHITE
-                                : 'rgba(255, 255, 255, 0.5)'
-                        }
-                        disabled={
-                            contentMarkups.past.length <= 0 &&
-                            toolType !== types.AR_CAM_TOOL &&
-                            toolType !== types.MODEL_TOOL
-                        }
-                        onClick={handleClickUndo}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <RedoButton
-                        color={
-                            contentMarkups.future.length > 0 ||
-                            toolType === types.AR_CAM_TOOL ||
-                            toolType === types.MODEL_TOOL
-                                ? ColorTypes.WHITE
-                                : 'rgba(255, 255, 255, 0.5)'
-                        }
-                        disabled={
-                            contentMarkups.future.length <= 0 &&
-                            toolType !== types.AR_CAM_TOOL &&
-                            toolType !== types.MODEL_TOOL
-                        }
-                        onClick={handleClickRedo}
-                    />
-                </div>
-                <div className="VerticalLine"></div>
-                <div className="ToolBarButton">
-                    <AllRemoveButton
-                        color={
-                            contentMarkups.present.content_markups.length !== 0 ||
-                            toolType === types.AR_CAM_TOOL ||
-                            toolType === types.MODEL_TOOL
-                                ? ColorTypes.WHITE
-                                : 'rgba(255, 255, 255, 0.5)'
-                        }
-                        disabled={
-                            contentMarkups.present.content_markups.length === 0 &&
-                            toolType !== types.AR_CAM_TOOL &&
-                            toolType !== types.MODEL_TOOL
-                        }
-                        onClick={handleClickClean}
-                    />
-                </div>
+                {toolType !== types.VIDEO_TOOL && (
+                    <div className="ToolBarButton">
+                        <HandButton
+                            onClick={onOpenDrawToolClick}
+                            type={types.HAND_TOOL}
+                            isActivate={openTool.tool === types.HAND_TOOL}
+                            color={
+                                toolType !== types.AR_CAM_TOOL
+                                    ? ColorTypes.WHITE
+                                    : 'rgba(255, 255, 255, 0.5)'
+                            }
+                            disabled={toolType === types.AR_CAM_TOOL}
+                        />
+                    </div>
+                )}
+
+                {toolType === types.VIDEO_TOOL && (
+                    <>
+                        <div className="VideoSliderArea">
+                            <div className="current">
+                                {new Date(timeLine.currentTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}
+                            </div>
+                            <VideoSiderBar
+                                onPlayChange={onPlayChange}
+                                onPlayChangeCommitted={onPlayChangeCommitted}
+                                value={(timeLine.currentTime / timeLine.totalTime) * 100}
+                            />
+                            <div className="duration">
+                                {new Date(timeLine.totalTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}
+                            </div>
+                        </div>
+                    </>
+                )}
+
+                {toolType !== types.VIDEO_TOOL && (
+                    <>
+                        <div className="VerticalLine"></div>
+                        {renderDrawTools()}
+                    </>
+                )}
+
+                {toolType !== types.VIDEO_TOOL && (
+                    <>
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <UndoButton
+                                color={
+                                    contentMarkups.past.length > 0 ||
+                                    toolType === types.AR_CAM_TOOL ||
+                                    toolType === types.MODEL_TOOL
+                                        ? ColorTypes.WHITE
+                                        : 'rgba(255, 255, 255, 0.5)'
+                                }
+                                disabled={
+                                    contentMarkups.past.length <= 0 &&
+                                    toolType !== types.AR_CAM_TOOL &&
+                                    toolType !== types.MODEL_TOOL
+                                }
+                                onClick={handleClickUndo}
+                            />
+                        </div>
+                        <div className="ToolBarButton">
+                            <RedoButton
+                                color={
+                                    contentMarkups.future.length > 0 ||
+                                    toolType === types.AR_CAM_TOOL ||
+                                    toolType === types.MODEL_TOOL
+                                        ? ColorTypes.WHITE
+                                        : 'rgba(255, 255, 255, 0.5)'
+                                }
+                                disabled={
+                                    contentMarkups.future.length <= 0 &&
+                                    toolType !== types.AR_CAM_TOOL &&
+                                    toolType !== types.MODEL_TOOL
+                                }
+                                onClick={handleClickRedo}
+                            />
+                        </div>
+
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <AllRemoveButton
+                                color={
+                                    contentMarkups.present.content_markups.length !== 0 ||
+                                    toolType === types.AR_CAM_TOOL ||
+                                    toolType === types.MODEL_TOOL
+                                        ? ColorTypes.WHITE
+                                        : 'rgba(255, 255, 255, 0.5)'
+                                }
+                                disabled={
+                                    contentMarkups.present.content_markups.length === 0 &&
+                                    toolType !== types.AR_CAM_TOOL &&
+                                    toolType !== types.MODEL_TOOL
+                                }
+                                onClick={handleClickClean}
+                            />
+                        </div>
+                    </>
+                )}
             </>
         );
     };

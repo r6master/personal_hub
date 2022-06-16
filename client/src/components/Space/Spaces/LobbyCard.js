@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import axios from 'axios';
+import { authorizeRequest } from '../../../utils/token';
 import { useDispatch } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
@@ -7,10 +9,12 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
+import MoreOption from '../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
-    const { space, onClick, isInvited } = props;
+    const { space, onRefresh, onClick, isInvited } = props;
     const dispatch = useDispatch();
+    const [isMoreOption, setIsMoreOption] = React.useState(false);
 
     useEffect(() => {
         // returned function will be called on component unmount
@@ -102,36 +106,68 @@ const LobbyCard = props => {
         } catch (e) {}
     };
 
+    const handleMoreOptionOpenClick = value => {
+        setIsMoreOption(value);
+    };
+
+    const handleOpenSpaceInfo = () => {
+        handleClick();
+        setIsMoreOption(false);
+    };
+
+    const handleDeleteSpace = async () => {
+        const request = await axios.put(
+            `/api/space_quit?space_id=${space.id}`,
+            { space_id: space.id },
+            authorizeRequest(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            onRefresh()
+        }
+        setIsMoreOption(false);
+    };
+
     return (
-        <button className="SpaceCardContainer" onClick={handleClick}>
-            {space !== null && <img alt="space-thumbnail" src={space.thumbnail_url}></img>}
-            <div className="LockIcon">
-                {!space.is_public && (
-                    <LockRoundIcon
-                        bgColor={ColorTypes.WHITE}
-                        color={ColorTypes.DARKGRAY}
-                        size={28}
-                    />
-                )}
+        <div className="SpaceCardContainer">
+            <button className="SpaceCardButton" onClick={handleClick}>
+                {space !== null && <img alt="space-thumbnail" src={space.thumbnail_url}></img>}
+                <div className="LockIcon">
+                    {!space.is_public && (
+                        <LockRoundIcon
+                            bgColor={ColorTypes.WHITE}
+                            color={ColorTypes.DARKGRAY}
+                            size={28}
+                        />
+                    )}
+                </div>
+                <div className="InvitationContainer">
+                    {isInvited && (
+                        <button className="InvitationButton">
+                            <InvitationIcon color={ColorTypes.WHITE} size={18} />
+                            <label>Invited</label>
+                        </button>
+                    )}
+                </div>
+                <div className="SpaceSummary">
+                    <label className="SpaceTitle H8">{space.title}</label>
+                    <label className="SpaceOwner Lead">
+                        @{`${space.first_name} ${space.last_name}`}
+                    </label>
+                    <AvatarGroup max={4} className="SpaceUsers">
+                        {renderingAvatar()}
+                    </AvatarGroup>
+                </div>
+            </button>
+            <div className="MoreOption">
+                <MoreOption
+                    isOpenOption={isMoreOption}
+                    onDelete={handleDeleteSpace}
+                    onOpenDetail={handleOpenSpaceInfo}
+                    onMoreOptionOpenClick={handleMoreOptionOpenClick}
+                />
             </div>
-            <div className="InvitationContainer">
-                {isInvited && (
-                    <button className="InvitationButton">
-                        <InvitationIcon color={ColorTypes.WHITE} size={18} />
-                        <label>Invited</label>
-                    </button>
-                )}
-            </div>
-            <div className="SpaceSummary">
-                <label className="SpaceTitle H8">{space.title}</label>
-                <label className="SpaceOwner Lead">
-                    @{`${space.first_name} ${space.last_name}`}
-                </label>
-                <AvatarGroup max={4} className="SpaceUsers">
-                    {renderingAvatar()}
-                </AvatarGroup>
-            </div>
-        </button>
+        </div>
     );
 };
 

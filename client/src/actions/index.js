@@ -1,5 +1,4 @@
 // Redux action creators
-
 import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
@@ -260,7 +259,6 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
         request = await axios.get(`/api/guide?id=${guide_id}`, authorizeRequest());
         const { is_success, guide, message } = request.data;
         if (is_success) {
-            console.table(guide);
             payload = guide;
             dispatch({
                 type: types.FETCH_GUIDE_DATA_SUCCESS,
@@ -2131,10 +2129,9 @@ export const removeSpaceContentMarkup = markup => ({
     payload: markup,
 });
 
-export const resetSpaceContentMarkup = (content_id) => ({
+export const resetSpaceContentMarkup = content_id => ({
     type: types.RESET_SPACE_CONTENT_MARKUP,
-    payload: content_id
-
+    payload: content_id,
 });
 
 export const resetSpace = () => ({
@@ -2218,7 +2215,7 @@ export const removeContentMarkUps = markup_id => ({
     payload: markup_id,
 });
 
-export const setContentControl = (controlData) => ({
+export const setContentControl = controlData => ({
     type: types.SET_CONTENT_CONTROL,
     payload: controlData,
 });
@@ -2226,3 +2223,40 @@ export const setContentControl = (controlData) => ({
 export const resetContentControl = () => ({
     type: types.RESET_CONTENT_CONTROL,
 });
+
+// content_access_reducer //
+export const fetchContentAccess = (type, content_id) => async dispatch => {
+    dispatch({ type: types.FETCH_CONTENT_ACCESS_REQUEST, payload: true });
+    const request = await axios.get(
+        `/api/contents_additional_access?type=${type}&content_id=${content_id}`,
+        authorizeRequest(),
+    );
+
+    const { is_success, result, message } = request.data;
+
+    if (is_success) {
+        dispatch({
+            type: types.FETCH_CONTENT_ACCESS_SUCCESS,
+            payload: result,
+        });
+    } else {
+        dispatch({ type: types.FETCH_CONTENT_ACCESS_FAIL, payload: message });
+    }
+};
+
+// export const fetchAssignUserCompanyUsers = (company_id, email) => async dispatch => {
+//     dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_REQUEST, payload: true });
+//     const request = await axios.get(
+//         `/api/assign_user_company_users?company_id=${company_id}&email=` + email,
+//         authorizeRequest(),
+//     );
+//     const { is_success, users, message } = request.data;
+//     if (is_success) {
+//         dispatch({
+//             type: types.FETCH_ASSIGN_USER_COMPANY_SUCCESS,
+//             payload: users,
+//         });
+//     } else {
+//         dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_FAIL, payload: message });
+//     }
+// };

@@ -13,9 +13,8 @@
 
 /*Lobby*/
 .SpacesMainLayout {
-  display: flex;
   width: 100%;
-  flex-direction: column;
+  height: 100%;
   background-color: white;
 }
 
@@ -23,9 +22,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* height: 20.063rem; */
   padding-top: 3.688rem;
-  /* padding-bottom: 4.375rem; */
   padding-left: 7.875rem;
   padding-right: 7.875rem;
   border-bottom: #C4C4C4 solid 0.031rem;
@@ -35,20 +32,11 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  flex: 1;
-  height: 50vh;
+  height: 85vh;
   padding-top: 1.875rem;
   padding-left: 7.875rem;
   padding-right: 7.875rem;
 }
-
-/* .TitleLayout {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-} */
-
 
 .SpacesLayout .TitleLayout {
   height: 8rem;
@@ -56,22 +44,9 @@
   padding: 0rem;
 }
 
-/* .Title {
-  
-  color: #535353;
-} */
-
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-  /* font-weight: 300;
-  line-height: 0.875rem;
-  color: #969696; */
-}
-
-.Search {
-  float: right;
-  width: 50%;
 }
 
 .ContentLayout {
@@ -80,7 +55,6 @@
   align-items: flex-start;
   flex-wrap: wrap;
   width: 100%;
-  flex: 1;
   overflow-y: scroll;
 }
 
@@ -90,9 +64,7 @@
 }
 
 .SearchOption {
-
   height: 38px;
-
   display: inline;
   margin-right: .5rem;
   color: #3E7BFA;
@@ -174,76 +146,6 @@
 }
 
 /*END Lobby*/
-
-/*Space SearchBox*/
-.SearchContainer {
-  float: right;
-  flex-direction: row;
-}
-
-.SearchContainer .SearchBox {
-  width: 21.25rem;
-  height: 2rem;
-  background: #F8F8F8;
-  border-radius: 0.25rem;
-}
-
-.SearchContainer .SearchIcon {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 8px;
-}
-
-
-.SpaceType {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-
-
-}
-
-.SpaceType .Space {
-  margin-left: 18px;
-}
-
-.SearchContainer .SearchInput {
-  width: 100%;
-  height: auto;
-  border: none;
-  background: #F8F8F8;
-}
-
-.SearchContainer .SearchInput:focus-visible {
-  outline: none;
-}
-
-.SearchContainer .SearchInput::placeholder {
-
-
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
-
-}
-
-
-
-.SearchContainer .RefreshButton {
-  float: right;
-  margin-top: 1.25rem;
-}
-
-/*END Space SearchBox*/
 
 /*Space Create Button*/
 .CreateSpaceContainer {
@@ -396,11 +298,7 @@
   margin-top: 8px;
   margin-left: 46px;
   height: 108px;
-  /* font-family: Noto Sans, Inter, Arial; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
-
   width: 260px;
   overflow-y: auto;
   text-overflow: ellipsis;
@@ -413,15 +311,6 @@
   margin-left: 46px;
   width: 100%;
 }
-
-/* .SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans, Inter, Arial;;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 22px;
-  color: #393939;
-} */
 
 .SpaceInfo .Content .LeftContent #IconContent {
   display: flex;
@@ -445,12 +334,6 @@
   padding-left: 24px;
   display: flex;
   flex-direction: column;
-
-  /* font-family: Noto Sans, Inter, Arial;; */
-  /* font-style: normal; */
-  /* font-weight: 500; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
 }
 
@@ -537,11 +420,16 @@
 /*LobbyCard*/
 .SpaceCardContainer {
   position: relative;
+  width: auto;
+  height: auto;
+}
+
+.SpaceCardButton {
+  position: relative;
   flex-direction: column;
   width: 256px;
   height: 256px;
   background-color: #ffffff;
-  /* border: 1px solid #C4C4C4; */
   border: unset;
   box-sizing: border-box;
   border-radius: 16px;
@@ -552,13 +440,21 @@
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.15);
 }
 
-.SpaceCardContainer img {
+.SpaceCardContainer .MoreOption {
+  position: absolute;
+  top:0;
+  right: 0;
+  margin-top: 1rem;
+  margin-right: 1rem;
+}
+
+.SpaceCardButton img {
   width: 256px;
   height: 144px;
   object-fit: cover;
 }
 
-.SpaceCardContainer .LockIcon {
+.SpaceCardButton .LockIcon {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -571,7 +467,7 @@
   border: 1px solid #EAEAEA;
 }
 
-.SpaceCardContainer .InvitationContainer {
+.SpaceCardButton .InvitationContainer {
   position: absolute;
   top: 0rem;
   right: 0rem;
@@ -579,7 +475,7 @@
   margin-right: 10px;
 }
 
-.SpaceCardContainer .InvitationContainer .InvitationButton {
+.SpaceCardButton .InvitationContainer .InvitationButton {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -593,7 +489,7 @@
   cursor: pointer;
 }
 
-.SpaceCardContainer .InvitationContainer .InvitationButton label {
+.SpaceCardButton .InvitationContainer .InvitationButton label {
   margin-left: 8px;
   font-family: Noto Sans, Inter, Arial;
   ;
@@ -605,7 +501,7 @@
   cursor: pointer;
 }
 
-.SpaceCardContainer .SpaceTitle {
+.SpaceCardButton .SpaceTitle {
   display: flex;
   padding-top: 1rem;
   padding-left: 1.25rem;
@@ -615,7 +511,7 @@
   text-overflow: ellipsis;
 }
 
-.SpaceCardContainer .SpaceOwner {
+.SpaceCardButton .SpaceOwner {
   display: flex;
   width: 100%;
   padding-top: 0.25rem;
@@ -625,7 +521,7 @@
   text-overflow: ellipsis;
 }
 
-.SpaceCardContainer .SpaceUsers {
+.SpaceCardButton .SpaceUsers {
   width: 100%;
   float: right;
   padding-right: 0.5rem;
@@ -669,22 +565,6 @@
   margin-left: 1.7rem;
 }
 
-/* .CreatePublicSpace span {
-  font-family: Inter, Arial;;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 15px;
-  text-align: right;
-}
-
-.CreatePublicSpace label{
-margin-left: unset;
-margin-right: unset;
-margin-top: .5rem;
-margin-bottom: 1.5rem;
-} */
-
 .CreateName {
   display: flex;
   flex-direction: column;
@@ -703,12 +583,6 @@ margin-bottom: 1.5rem;
   box-sizing: border-box;
   box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
   border-radius: 0.5rem;
-
-  /* font-family: Inter; */
-  /* font-style: normal; */
-  /* font-weight: normal; */
-  /* font-size: 0.875rem; */
-  /* line-height: 1.5rem; */
   color: #28293D;
 }
 
@@ -743,7 +617,6 @@ margin-bottom: 1.5rem;
 .CreateThumbnail {
   display: flex;
   flex-direction: column;
-  /* margin-top: 0.625rem; */
 }
 
 .CreateThumbnail div {
@@ -852,7 +725,7 @@ input[type=radio]+label>img {
 /*Space Main Style*/
 .SpaceContainer {
   width: 100%;
-  height: 80vh;
+  height: 100%;
 }
 
 .TopBarContainer {
@@ -892,7 +765,7 @@ input[type=radio]+label>img {
 .ContentsContainer {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 82vh;
   overflow-x: auto;
 }
 
@@ -941,8 +814,6 @@ input[type=radio]+label>img {
   color: #535353;
   text-align: left;
 }
-
-
 
 .SpaceTitle {
   display: flex;
@@ -1004,16 +875,7 @@ input[type=radio]+label>img {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   z-index: 100;
-  /* overflow: hidden; */
-  /* overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;  */
 }
-
-/* .ContentsContainer .ContentsSelect::-webkit-scrollbar { 
-  width: 0;
-  height: 0;
-} */
 
 .ContentsMasterButtonContainer {
   position: relative;
@@ -1221,7 +1083,7 @@ input[type=radio]+label>img {
   display: flex;
   position: relative;
   width: 26.438rem;
-  height: 80vh;
+  height: 100%;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
   border-radius: 1rem;
   margin: 0.625rem;
@@ -1628,21 +1490,20 @@ input[type=radio]+label>img {
 .WebRTCContainer {
   position: relative;
   width: 100%;
-  height: 82vh;
+  height: 100%;
 }
 
 .Video {
   position: relative;
   width: 100%;
-  padding-top: 56.25%;
-  height: 0px;
+  height: 100%;
 }
 
 .Video video {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   top: 0;
   left: 0;
   z-index: 1;
@@ -1693,6 +1554,43 @@ input[type=radio]+label>img {
   height: 2rem;
   margin-left: 0.5rem;
   margin-right: 0.5rem;
+}
+
+.ToolBarContainer .VideoSliderArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 10px;
+  width: 318px;
+  height: 30px;
+  background: rgba(196, 196, 196, 0.3);
+  border-radius: 4px;
+  margin-right: 0.5rem;
+}
+
+.ToolBarContainer .VideoSliderArea .current {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+}
+
+.ToolBarContainer .VideoSliderArea .duration {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0.2px;
+  color: #FFFFFF;
+  opacity: 0.5;
 }
 
 .ToolBarContainer .VerticalLine,
@@ -1901,6 +1799,7 @@ button.PenSizeFrame:nth-last-child {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
 }
+
 /*End ToolBar Style*/
 
 /*Contents Search Style*/
@@ -2303,3 +2202,133 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END Image Viewer Style*/
+
+/*Video Viewer Style*/
+.VideoViewer {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.VideoViewer video {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.LeftTouchScreenBefore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  left: 0;
+  opacity: 0;
+}
+
+.RightTouchScreenBefore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  right: 0;
+  opacity: 0;
+}
+
+.LeftTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  transform: matrix(-1, 0, 0, 1, 0, 0);
+  left: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards;
+  /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards;
+  /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards;
+  /* Opera */
+  opacity: 0;
+}
+
+.RightTouchScreen {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%);
+  right: 0;
+  animation: fadeinout 1s linear forwards;
+  -moz-animation: fadeinout 1s linear forwards;
+  /* Firefox */
+  -webkit-animation: fadeinout 1s linear forwards;
+  /* Safari and Chrome */
+  -o-animation: fadeinout 1s linear forwards;
+  /* Opera */
+  opacity: 0;
+}
+
+
+@keyframes fadeinout {
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-moz-keyframes fadeinout {
+
+  /* Firefox */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-webkit-keyframes fadeinout {
+
+  /* Safari and Chrome */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+@-o-keyframes fadeinout {
+
+  /* Opera */
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
+
+/*END Video Viewer Style*/
