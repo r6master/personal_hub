@@ -6,9 +6,23 @@ import AlarmButton from '../../Common/Button/Alarm';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar } from '@mui/material';
 import { useSelector } from 'react-redux';
+import SearchBox from '../../Common/ETC/SearchBox';
 
 const TopMenu = props => {
-    const { menu, onClick, activateMenu } = props;
+    const {
+        menu,
+        onClick,
+        activateMenu,
+        onSearchList,
+        searchList,
+        searchKeyword,
+        onChangeKeyword,
+        onSearch,
+        detailSearchComponent,
+        isDetailSearchWindow,
+        onDetailSearchCancel
+    } = props;
+
     const current_user = useSelector(state => state.current_user);
 
     const handleMenuClick = e => {
@@ -67,6 +81,24 @@ const TopMenu = props => {
                     </button>
                 ))}
             </div>
+            <div className="Search">
+                <SearchBox
+                    width="21.54rem"
+                    height="2.5rem"
+                    searchType={activateMenu}
+                    onKeyPress={onSearch}
+                    onDetailSearchClick={null}
+                    onSearchList={onSearchList}
+                    searchList={searchList}
+                    keyword={searchKeyword}
+                    onChangeKeyword={onChangeKeyword}
+                    isDetailSearchOption={true}
+                    detailSearchComponent={detailSearchComponent}
+                    isDetailSearchWindow={isDetailSearchWindow}
+                    onDetailSearchCancel={onDetailSearchCancel}
+                />
+            </div>
+
             <div className="UserTool">
                 <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
                 <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} />

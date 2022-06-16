@@ -2843,7 +2843,7 @@ const query = {
             [space_content_id]
         ),
 
-        get_space_content_controls: (space_content_id) =>
+    get_space_content_controls: (space_content_id) =>
         pool.query(
             `SELECT id,
                     space_content_id,
