@@ -8,7 +8,6 @@ const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
     closeRoom,
-    muteUser,
     banUser,
     takeControlUser,
     openContent,
@@ -37,7 +36,6 @@ module.exports = (app) => {
                 id
             } = req.user;
             let {
-                space_id,
                 content_type,
                 keyword,
                 creator_name,
@@ -55,7 +53,6 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
-            space_id = apiFilter.validateFilter(space_id, false);
             content_type = apiFilter.validateTypeFilter(content_type);
             privacy_level = apiFilter.validateFilter(privacy_level, true);
             is_invited = apiFilter.validateBoolFilter(is_invited);
@@ -70,7 +67,6 @@ module.exports = (app) => {
             //1. get space list
             total_count = await query.get_space_count({
                 user_id: id,
-                space_id,
                 content_type,
                 keyword,
                 creator_name,
@@ -82,7 +78,6 @@ module.exports = (app) => {
 
             space_list = await query.get_space_list({
                 user_id: id,
-                space_id,
                 content_type,
                 keyword,
                 creator_name,
