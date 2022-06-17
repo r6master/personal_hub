@@ -4,11 +4,12 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchContentAccess } from '../../../actions';
 import { authorizeRequest, fetchToken } from '../../../utils/token';
-import Cross from '../Button/Cross';
 import Notification from '../ETC/Notification';
 import BaseFrame from '../Modal/BaseFrame';
 import SearchBox from '../ETC/SearchBox';
 import UserAvatar from '../ETC/UserAvatar';
+import HorizontalMenu from '../Button/HorizontalMenu';
+import { Menu, MenuItem } from '@mui/material';
 import '../Style/Common.css';
 
 const ContentAccessModal = props => {
@@ -23,6 +24,9 @@ const ContentAccessModal = props => {
 
     const [keyword, setKeyword] = useState('');
     const [userList, setUserList] = useState([]);
+    const [userID, setUserID] = useState('');
+    const [anchorEl, setAnchorEl] = useState(null);
+    const openOption = Boolean(anchorEl);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -100,8 +104,19 @@ const ContentAccessModal = props => {
                 message: 'Additional access deleted from user',
                 type: 'success',
             });
+            setAnchorEl(null);
             dispatch(fetchContentAccess(contentData.type, contentData.id));
         }
+    };
+
+    const handleClickOption = (e, user) => {
+        console.log(user);
+        setUserID(user.id);
+        setAnchorEl(e.currentTarget);
+    };
+
+    const handleOptionClose = () => {
+        setAnchorEl(null);
     };
 
     const grantAccess = async user_id => {
@@ -170,8 +185,20 @@ const ContentAccessModal = props => {
                     {accessList.map(user => (
                         <li key={user.id} className="AccessListUser">
                             {renderUserInfo(user)}
-                            <div className="DeleteAccess">
-                                <Cross size={16} onClick={() => handleDelete(user.id)} />
+                            <div className="AccessOptions">
+                                <HorizontalMenu onClick={e => handleClickOption(e, user)} />
+                                <Menu
+                                    anchorEl={anchorEl}
+                                    open={openOption}
+                                    onClose={handleOptionClose}
+                                >
+                                    <MenuItem
+                                        onClick={() => handleDelete(userID)}
+                                        style={{ width: '150px' }}
+                                    >
+                                        Remove access
+                                    </MenuItem>
+                                </Menu>
                             </div>
                         </li>
                     ))}

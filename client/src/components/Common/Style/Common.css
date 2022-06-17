@@ -347,15 +347,14 @@
   margin: .5rem 0;
   padding: 0.5rem;
   border-radius: 1rem;
+  align-items: center;
 }
 
 .AccessListUser{
   display: flex;
   flex-direction: row;
 }
-.AccessListUser:hover .DeleteAccess{
- visibility: unset;
-}
+
 
 .AccessUserSearch{
   display: flex;
@@ -396,10 +395,11 @@
     flex-direction: column;
     margin-left: 1rem;
     margin-right: auto;
+    text-align: left;
 }
 
-.DeleteAccess{
-  visibility: hidden;
+.UserLabel .Email{
+  color: rgba(0,0,0,.5);
 }
 
 
