@@ -302,13 +302,16 @@ exports.openContent = (space_id, space_content, user_id) => {
 };
 
 exports.requestOpenContents = (space_id, resource_id, target_user_id) => {
-  io.in(
-    onlineUser.filter((element) => element.user_id === target_user_id && element.space_id === space_id)[0]
-    .socket_id
-  ).emit("content_control", {
-    type: "request_open_content",
-    resource_id: resource_id,
-  });
+  const user = onlineUser.filter((element) => element.user_id === target_user_id && element.space_id === space_id);
+  user.map(element => {
+    io.in(
+      element.socket_id
+    ).emit("content_control", {
+      type: "request_open_content",
+      resource_id: resource_id,
+    });
+  })
+
 };
 
 exports.activateContents = (space_id, user_id, id, controls, markups) => {
