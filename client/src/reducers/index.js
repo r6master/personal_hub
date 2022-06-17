@@ -1,9 +1,6 @@
 import { combineReducers } from 'redux';
-import abnormalReportReducer from './abnormal_report_reducer';
-import abnormalReportsReducer from './abnormal_reports_reducer';
 import assignableGuideReducer from './assignable_guide_reducer';
 import assignableGuidesReducer from './assignable_guides_reducer';
-import assignedGuideUsersReducer from './assigned_guide_users_reducer';
 import attachableResourcesReducer from './attachable_resources_reducer';
 import commentsReducer from './comments_reducer';
 import companyGroupReducer from './company_group_reducer';
@@ -13,17 +10,12 @@ import companyRolesReducer from './company_roles_reducer';
 import companiesReducer from './companies_reducer';
 import currentUserReducer from './current_user_reducer';
 import companyDomainsReducer from './company_domains_reducer';
-import dailyProgressReducer from './daily_progress_reducer';
-import dailyReportsReducer from './daily_reports_reducer';
 import guideReducer from './guide_reducer';
 import guidesReducer from './guides_reducer';
 import guideModeReducer from './guide_mode_reducer';
 import guideGroupReducer from './guide_group_reducer';
 import isModifyingReducer from './is_modifying_reducer';
-import aiLearnReportsReducer from './ai_learn_reports_reducer';
 import modulesReducer from './modules_reducer';
-import myJobReducer from './my_job_reducer';
-import myJobsReducer from './my_jobs_reducer';
 import notificationsReducer from './notifications_reducer';
 import permissionsReducer from './permissions_reducer';
 import relatedArcReducer from './related_arc_reducer';
@@ -61,12 +53,8 @@ import contentControlReducer from './content_control_reducer';
 // }
 
 const rootReducer = combineReducers({
-    abnormal_report: abnormalReportReducer,
-    abnormal_reports: abnormalReportsReducer,
-    ai_learn_reports: aiLearnReportsReducer,
     assignable_guide: assignableGuideReducer,
     assignable_guides: assignableGuidesReducer,
-    assigned_guide_users: assignedGuideUsersReducer,
     attachable_resources: attachableResourcesReducer,
     comments: commentsReducer,
     company_group: companyGroupReducer,
@@ -76,16 +64,12 @@ const rootReducer = combineReducers({
     company_roles: companyRolesReducer,
     companies: companiesReducer,
     current_user: currentUserReducer,
-    daily_progress: dailyProgressReducer,
-    daily_reports: dailyReportsReducer,
     guide: guideReducer,
     guides: guidesReducer,
     guide_group: guideGroupReducer,
     guide_mode: guideModeReducer,
     is_modifying: isModifyingReducer,
     modules: modulesReducer,
-    my_job: myJobReducer,
-    my_jobs: myJobsReducer,
     notifications: notificationsReducer,
     permissions: permissionsReducer,
     related_arc: relatedArcReducer,
