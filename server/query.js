@@ -2469,9 +2469,9 @@ const query = {
     `,
             [product_id]
         ),
-    get_company_assignable_users: (user_id, company_id, limit, keyword) => 
-    pool.query(
-        `
+    get_company_assignable_users: (user_id, company_id, limit, keyword) =>
+        pool.query(
+            `
         SELECT id, email, first_name, last_name, profile_url
         FROM get_company_assignable_user_list($1, $2)
         WHERE 
@@ -2480,11 +2480,47 @@ const query = {
             LOWER(email) like LOWER('%${keyword}%')
         LIMIT $3
         `,
-        [user_id, company_id, limit]
-    ),
-    get_company_user: (company_id, sort_key, sort_order, page, limit, status, keyword) => 
-    pool.query(
-        `
+            [user_id, company_id, limit]
+        ),
+    get_company_user_count: (company_id, status, keyword) => {
+        return pool.query(
+            `
+            SELECT count(id) AS total_count
+            FROM
+            (
+                SELECT 
+                    distinct on (US.id) US.id
+                FROM users AS US
+                LEFT OUTER JOIN user_log AS UL
+                    ON UL.user_id = US.id
+                LEFT OUTER JOIN module AS MD
+                    ON MD.id = UL.module_id
+                WHERE US.company_id = $1
+                ${
+                    status === 'active' ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+                    : status === 'suspended' ? ' AND US.is_banned = TRUE'
+                    : status === 'not authorized' ? ' AND US.is_email_auth = FALSE'
+                    : ''
+                }    
+            ) AS INNER_TABLE
+            WHERE 1=1
+            ${
+                keyword
+                  ? `AND
+                  (
+                    LOWER(first_name) like LOWER('%${keyword}%') OR
+                    LOWER(last_name) like LOWER('%${keyword}%') OR
+                    LOWER(email) like LOWER('%${keyword}%')
+                  )`
+                  : ""
+              }
+            `,
+            [company_id]
+        )
+    },
+    get_company_user: (company_id, sort_key, sort_order, page, limit, status, keyword) => {
+        return pool.query(
+            `
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status
         FROM
         (
@@ -2501,9 +2537,9 @@ const query = {
                 ON MD.id = UL.module_id
             WHERE US.company_id = $1
             ${
-                status == 'active' ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
-                : status == 'suspended' ? ' AND US.is_banned = TRUE'
-                : status == 'not authorized' ? ' AND US.is_email_auth = FALSE'
+                status === 'active' ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+                : status === 'suspended' ? ' AND US.is_banned = TRUE'
+                : status === 'not authorized' ? ' AND US.is_email_auth = FALSE'
                 : ''
             }    
         ) AS INNER_TABLE
@@ -2522,26 +2558,27 @@ const query = {
           ${sort_key && sort_order ? sort_order : ""}
           ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
         `,
-        [company_id]
-    ),
-    assign_company_user: (company_id, user_id) => 
-    pool.query(
-        `
+            [company_id]
+        )
+    },
+    assign_company_user: (company_id, user_id) =>
+        pool.query(
+            `
         UPDATE users
         SET company_id = $1
         WHERE id = $2;
         `,
-        [company_id, user_id]
-    ),
-    delete_company_user: (company_id, user_id) => 
-    pool.query(
-        `
+            [company_id, user_id]
+        ),
+    delete_company_user: (company_id, user_id) =>
+        pool.query(
+            `
         UPDATE users
         SET company_id = null
         WHERE id = $2 AND company_id = $1;
         `,
-        [company_id, user_id]
-    ),
+            [company_id, user_id]
+        ),
     get_assign_user_list_by_company_id: (company_id, email) => {
         let strEmail = "";
         if (email !== "null") {

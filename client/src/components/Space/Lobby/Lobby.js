@@ -62,7 +62,6 @@ const Lobby = () => {
 
     const initParam = () => {
         setSearchParam({
-            space_id: null,
             content_type: null,
             keyword: null,
             creator_name: '',
@@ -196,9 +195,6 @@ const Lobby = () => {
     };
 
     const handleSearch = value => {
-        // if(value === null){
-        //     initParam();
-        // }
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,

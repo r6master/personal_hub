@@ -58,12 +58,16 @@ module.exports = app => {
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
-      const result = await query.get_company_user(company_id, sort_key, sort_order, page, limit, status, keyword);
+      const total_count = await query.get_company_user_count(company_id, sort_key, sort_order, page, limit, status, keyword);
+      const users = await query.get_company_user(company_id, sort_key, sort_order, page, limit, status, keyword);
 
       return res.status(200).send({
         is_success: true,
         result: {
-          users: result.rows
+          page,
+          limit,
+          users: users.rows,
+          total_count: parseInt(total_count.rows[0].total_count),
         },
         message: "",
       });
