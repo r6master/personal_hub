@@ -740,6 +740,7 @@ module.exports = (app) => {
     app.put("/api/space_request_content", AUTHENTICATE, async (req, res) => {
         try {
             const {
+                space_id,
                 resource_id,
                 target_user_id
             } = req.body;
@@ -758,7 +759,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
-            requestOpenContents(resource_id, target_user_id);
+            requestOpenContents(space_id, resource_id, target_user_id);
 
             return res.status(201).send({
                 is_success: true,
