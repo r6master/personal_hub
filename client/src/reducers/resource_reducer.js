@@ -26,7 +26,10 @@ function resourceReducer(state = INITIAL_STATE, { type, payload }) {
             return {
                 ...state,
                 // data: { ...payload, is_liked: null },
-                data: { ...payload },
+                data: {
+                    ...payload,
+                    // description: payload.description === null ? '' : payload.description,
+                },
                 is_fetching: false,
                 error_msg: null,
             };

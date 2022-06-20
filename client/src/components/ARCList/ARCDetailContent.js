@@ -300,7 +300,6 @@ const ARCDetailContent = props => {
     };
 
     const renderGuideDetail = data => {
-        console.log({ data });
         return (
             <>
                 <form>

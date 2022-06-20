@@ -219,10 +219,12 @@ function Table(props) {
                                         {columnList.map(column => {
                                             return renderDataCell(item, column);
                                         })}
-                                        <TableCell>
+                                        {actions && (
+                                            <TableCell>{isItemSelected && actions}</TableCell>
+                                        )}
+                                        {/* <TableCell>
                                             {isItemSelected && actions ? actions : null}
-                                            {/* {isItemSelected && actions ? <MenuIcon /> : null} */}
-                                        </TableCell>
+                                        </TableCell> */}
                                     </TableRow>
                                 );
                             })}

@@ -3,7 +3,6 @@ import { useHistory } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 // import GuideTable from './GuideTable';
 
-import GuideDetailCard from './GuideDetailCard';
 import styles from './Style/Guide.module.css';
 import { Stack } from '@mui/material';
 
@@ -14,6 +13,7 @@ import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '
 import * as types from './type';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import GuideDetailContent from './GuideDetailContent';
+// import ViewMode from '../Common/Button/ViewMode';
 
 const columns = [
     {
@@ -77,6 +77,8 @@ const GuideList = () => {
         type: types.GUIDE_TYPE[0].type,
     });
     const [isDetailContent, setIsDetailContent] = useState(false);
+    const [viewMode, setViewMode] = useState('listView');
+
     useEffect(() => {
         handleTableDataFetch();
     }, []);
@@ -98,6 +100,14 @@ const GuideList = () => {
             dispatch(resetGuideData());
         };
     }, []);
+
+    // const handleViewModeClick =() => {
+    //     if (viewMode === 'listView') {
+    //         setViewMode('cardView');
+    //     } else {
+    //         setViewMode('listView');
+    //     }
+    // }
 
     const handleKeyPress = keyword => {
         setPage(0);
@@ -187,6 +197,7 @@ const GuideList = () => {
                                 onClick={handleDropboxClick}
                                 activateOption={selectedValues.type}
                             />
+                            {/* <ViewMode viewMode={viewMode} onClick={handleViewModeClick} /> */}
                         </div>
                     </div>
                     {data && (
@@ -205,7 +216,6 @@ const GuideList = () => {
                 </>
             </div>
             <div className={styles.DetailCardHeight}>
-                {/* <GuideDetailCard /> */}
                 <DetailCardContainer title={'Detail'} isContent={isDetailContent}>
                     <GuideDetailContent />
                 </DetailCardContainer>
@@ -215,23 +225,3 @@ const GuideList = () => {
 };
 
 export default GuideList;
-
-// import React from 'react';
-// import GuideTable from './GuideTable';
-// // import GuideTablee from './GuideTablee';
-// import GuideDetailCard from './GuideDetailCard';
-// import styles from './Style/Guide.module.css';
-// import { Stack } from '@mui/material';
-
-// const GuideList = () => (
-//     <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
-//         <div className={styles.TableContainer}>
-//             <GuideTable />
-//         </div>
-//         <div className={styles.DetailCardHeight}>
-//             <GuideDetailCard />
-//         </div>
-//     </Stack>
-// );
-
-// export default GuideList;

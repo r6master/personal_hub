@@ -9,6 +9,7 @@ import * as types from './type';
 import { useHistory } from 'react-router';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
+import ViewMode from '../Common/Button/ViewMode';
 
 const columns = [
     {
@@ -167,10 +168,12 @@ const GuideTable = props => {
                         activateOption={guideType}
                     />
                 </div>
+                <ViewMode />
             </div>
             {data && (
                 <Table
                     columnList={columns}
+                    actions={false}
                     tableData={data}
                     onRowClick={handleRowClick}
                     onDoubleClick={handleDoubleClick}
