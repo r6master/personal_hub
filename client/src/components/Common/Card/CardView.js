@@ -1,6 +1,7 @@
 import { TablePagination } from '@mui/material';
 import { Grid } from '@mui/material';
 import React from 'react';
+import { useEffect } from 'react';
 import BaseCard from './BaseCard';
 
 const CardView = props => {
@@ -15,6 +16,9 @@ const CardView = props => {
         selectedCard,
     } = props;
 
+    useEffect(() => {
+        console.log(cardData);
+    }, [cardData]);
     return (
         <div>
             <Grid container spacing={1}>

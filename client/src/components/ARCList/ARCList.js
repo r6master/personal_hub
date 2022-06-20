@@ -10,7 +10,7 @@ import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import ARCDetailContent from './ARCDetailContent';
-import { CONTENT_TYPE } from './type';
+import { PRIVACY_LEVEL } from './type';
 import {
     fetchGuideData,
     fetchGuideList,
@@ -80,7 +80,6 @@ const ARCList = () => {
     const history = useHistory();
     const guides = useSelector(state => state.guides);
     const guide = useSelector(state => state.guide);
-    const privacy_level = useSelector(state => state.privacy_level);
     const currentUserId = useSelector(state => state.current_user.data.id);
 
     const [data, setData] = useState(null);
@@ -263,11 +262,12 @@ const ARCList = () => {
                 <div className="TableToolBar">
                     <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />
                     <div className="ToolBarRight">
-                        {CONTENT_TYPE(privacy_level)[1].type && (
+                        {PRIVACY_LEVEL[1].type && (
                             <SelectBaseFrame
                                 title="ALL"
                                 width="130px"
-                                item={CONTENT_TYPE(privacy_level)}
+                                // item={CONTENT_TYPE(privacy_level)}
+                                item={PRIVACY_LEVEL}
                                 optionType={'privacy_level'}
                                 onClick={handlePrivacyLevel}
                                 activateOption={privacyLevel}

@@ -13,7 +13,8 @@ import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '
 import * as types from './type';
 import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
 import GuideDetailContent from './GuideDetailContent';
-// import ViewMode from '../Common/Button/ViewMode';
+import ViewMode from '../Common/Button/ViewMode';
+import CardView from '../Common/Card/CardView';
 
 const columns = [
     {
@@ -101,13 +102,13 @@ const GuideList = () => {
         };
     }, []);
 
-    // const handleViewModeClick =() => {
-    //     if (viewMode === 'listView') {
-    //         setViewMode('cardView');
-    //     } else {
-    //         setViewMode('listView');
-    //     }
-    // }
+    const handleViewModeClick = () => {
+        if (viewMode === 'listView') {
+            setViewMode('cardView');
+        } else {
+            setViewMode('listView');
+        }
+    };
 
     const handleKeyPress = keyword => {
         setPage(0);
@@ -125,6 +126,14 @@ const GuideList = () => {
         });
         handleTableDataFetch({ [optionType]: value, limit: rowsPerPage });
         setPage(0);
+    };
+
+    const handleCardClick = async (_e, dataId) => {
+        if (selectedRow === dataId) return;
+        console.log(dataId);
+        await dispatch(fetchGuideData(dataId));
+        setIsDetailContent(true);
+        setSelectedRow(dataId);
     };
 
     const onRowSelect = index => {
@@ -197,22 +206,33 @@ const GuideList = () => {
                                 onClick={handleDropboxClick}
                                 activateOption={selectedValues.type}
                             />
-                            {/* <ViewMode viewMode={viewMode} onClick={handleViewModeClick} /> */}
+                            <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
                         </div>
                     </div>
-                    {data && (
-                        <Table
-                            columnList={columns}
-                            tableData={data}
-                            onRowClick={handleRowClick}
-                            onDoubleClick={handleDoubleClick}
-                            onPageChange={handlePageChange}
-                            onRowsPerPageChange={handleRowsPerPageChange}
-                            selectedRow={selectedRow}
-                            page={page}
-                            rowsPerPage={rowsPerPage}
-                        />
-                    )}
+                    {data &&
+                        (viewMode === 'listView' ? (
+                            <Table
+                                columnList={columns}
+                                tableData={data}
+                                onRowClick={handleRowClick}
+                                onDoubleClick={handleDoubleClick}
+                                onPageChange={handlePageChange}
+                                onRowsPerPageChange={handleRowsPerPageChange}
+                                selectedRow={selectedRow}
+                                page={page}
+                                rowsPerPage={rowsPerPage}
+                            />
+                        ) : (
+                            <CardView
+                                cardData={data}
+                                page={page}
+                                selectedCard={selectedRow}
+                                rowsPerPage={rowsPerPage}
+                                onClick={handleCardClick}
+                                onPageChange={handlePageChange}
+                                onRowsPerPageChange={handleRowsPerPageChange}
+                            />
+                        ))}
                 </>
             </div>
             <div className={styles.DetailCardHeight}>

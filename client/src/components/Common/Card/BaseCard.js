@@ -22,8 +22,12 @@ function BaseCard(props) {
                 alt={data.title}
             />
             <CardContent sx={{ padding: '8px' }}>
-                <span className="H8">{data.title}</span>
-                <p className="Body14 Ellipsis">{data.description}</p>
+                <span className="H8 Ellipsis" style={{ display: 'inline-block', width: '20rem' }}>
+                    {data.title}
+                </span>
+                <p className="Body14 Ellipsis" style={{ width: '18rem' }}>
+                    {data.description || 'N/A'}
+                </p>
             </CardContent>
             <CardActions sx={{ justifyContent: 'space-around' }}>
                 {actions && actions(data)}
