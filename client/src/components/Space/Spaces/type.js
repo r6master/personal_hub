@@ -21,8 +21,8 @@ export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
 export const PAGE_TOOL = 'page';
 export const POINTING_TOOL = 'pointing';
-export const PLAY_TOOL = 'play';
-export const RESUME_TOOL = 'resume';
+export const PLAY_TOOL = 'timeline';
+export const RESUME_TOOL = 'play';
 export const PAUSE_TOOL = 'pause';
 export const PLAYING_TOOL = 'playing';
 

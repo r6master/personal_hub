@@ -139,7 +139,7 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-    }, [space.contents]);
+    }, [space && space.contents]);
 
     useEffect(() => {
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
@@ -147,7 +147,7 @@ const Space = props => {
                 space.users.find(element => element.user_id === currentUser.data.id).has_control,
             );
         }
-    }, [space.users]);
+    }, [space && space.users]);
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -388,7 +388,7 @@ const Space = props => {
     return (
         <>
             <div className="SpaceContainer">
-                {space !== {} && (
+                {space !== {} && space !== null && (
                     <div className="TopBarContainer">
                         <button id="ContentsButton" onClick={handleContentsOptionClick}>
                             {isContentsOption ? (
@@ -523,12 +523,12 @@ const Space = props => {
                             </div>
                         </div>
                     )}
-                    {content &&
+                    {space !== null &&content &&
                         content.activate &&
                         (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
                         isControl && <RemoveCamViewer content={content} />}
                     <div ref={ref} className="ContentsScreen">
-                        {content && content.activate && content.type === types.VIDEO_TOOL && (
+                        {space !== null &&content && content.activate && content.type === types.VIDEO_TOOL && (
                             <VideoViewer content={content} isControl={isControl} />
                         )}
 

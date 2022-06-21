@@ -1,7 +1,4 @@
 import * as React from 'react';
-import { IconButton } from '@mui/material';
-import { BGIconImageButtonStyle } from '../Style/CommonComponentStyle';
-import SearchIcon from '../Icon/Search';
 
 const Pagination = props => {
     const { page, onChangePage } = props;
