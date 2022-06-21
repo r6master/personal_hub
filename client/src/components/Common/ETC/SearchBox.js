@@ -18,6 +18,7 @@ const SearchBox = props => {
         isDetailSearchWindow,
         detailSearchComponent,
         onDetailSearchCancel,
+        dropBoxTopPosition,
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
@@ -81,7 +82,7 @@ const SearchBox = props => {
                 )}
             </div>
             {searchList.length > 0 && (
-                <div className="DropBox">
+                <div className="DropBox" style={{ top: dropBoxTopPosition }}>
                     <div className="SearchListContainer">{searchList}</div>
                     {isDetailSearchWindow && (
                         <div className="SearchDetailContainer">{detailSearchComponent}</div>
