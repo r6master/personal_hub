@@ -254,7 +254,11 @@ const ARCList = () => {
         <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
             <div className={styles.TableContainer}>
                 <div className="TableToolBar">
-                    <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />
+                    {/* <SearchBox
+                        onKeyPress={onKeyPress}
+                        onCancel={handleCancel}
+                        keyword={searchKeyword}
+                    /> */}
                     <div className="ToolBarRight">
                         <SelectBaseFrame
                             title="ALL"
