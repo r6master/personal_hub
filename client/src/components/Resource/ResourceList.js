@@ -28,14 +28,19 @@ import MenuIcon from './MenuIcon';
 import axios from 'axios';
 
 const ResourceList = () => {
+    console.count('resource count');
     const dispatch = useDispatch();
     const history = useHistory();
 
-    const current_user = useSelector(state => state.current_user);
-    const privacy_level = useSelector(state => state.privacy_level);
+    // const current_user = useSelector(state => state.current_user);
+    const currentUserID = useSelector(state => state.current_user.data.id);
+    const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
+    const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
     const resource_group = useSelector(state => state.resource_group);
-    const resource = useSelector(state => state.resource);
-    const resources = useSelector(state => state.resources);
+
+    const resourceID = useSelector(state => state.resource.data.id);
+    const isResourcesDeleted = useSelector(state => state.resources.is_deleted);
+    const isResourcesUpdated = useSelector(state => state.resources.is_updated);
 
     // Table related states
     const [type, setType] = useState('model');
@@ -122,28 +127,20 @@ const ResourceList = () => {
     ];
 
     useEffect(() => {
-        console.log('type');
         handleTableDataFetch();
     }, [type]);
 
-    // useEffect(() => {
-    //     if (resource.data) {
-    //         console.log('liked');
-    //         handleTableDataFetch();
-    //     }
-    // }, [resource.data.is_liked]);
-
     useEffect(() => {
-        if (resources.is_deleted) {
+        if (isResourcesDeleted) {
             handleTableDataFetch();
         }
-    }, [resources.is_deleted]);
+    }, [isResourcesDeleted]);
 
     useEffect(() => {
-        if (resources.is_updated) {
+        if (isResourcesUpdated) {
             handleTableDataFetch();
         }
-    }, [resources.is_updated]);
+    }, [isResourcesUpdated]);
 
     useEffect(() => {
         if (page !== 0) {
@@ -260,13 +257,13 @@ const ResourceList = () => {
                     });
                 }
 
-                const { id, company_id } = current_user.data;
+                // const { id, company_id } = current_user.data;
                 const { title, description } = value;
                 const { name, originFileObj, size } = attach[0];
-                const { group: groupPrivacyLevel } = privacy_level;
+                // const { group: groupPrivacyLevel } = privacy_level;
 
                 const formData = {
-                    company_id,
+                    company_id: currentUserCompanyID,
                     description,
                     name,
                     privacy_level: value.privacy_level,
@@ -275,7 +272,7 @@ const ResourceList = () => {
                     title,
                     blob: await getBase64Async(originFileObj),
                     type,
-                    updator_id: id,
+                    updator_id: currentUserID,
                 };
 
                 let request;
@@ -345,7 +342,7 @@ const ResourceList = () => {
                             await dispatch(
                                 unlikeResource({
                                     resource_id: id,
-                                    user_id: current_user.data.id,
+                                    user_id: currentUserID,
                                 }),
                             );
                             await dispatch(resetResourceLike());
@@ -362,7 +359,7 @@ const ResourceList = () => {
                             await dispatch(
                                 likeResource({
                                     resource_id: id,
-                                    user_id: current_user.data.id,
+                                    user_id: currentUserID,
                                 }),
                             );
                             await dispatch(resetResourceLike());
@@ -430,10 +427,8 @@ const ResourceList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <DetailCardContainer title={'Detail'} isContent={resource.data.id ? true : false}>
+                <DetailCardContainer title={'Detail'} isContent={resourceID ? true : false}>
                     <ResourceDetailContent />
-
-                    {/* {resource.data && <ResourceDetailContent data={resource.data} />} */}
                 </DetailCardContainer>
             </div>
             {isAddModalVisible && (

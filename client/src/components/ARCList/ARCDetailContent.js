@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import './style/ARC.css';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
@@ -27,15 +27,17 @@ import {
 } from './style/ARCStyle';
 
 const ARCDetailContent = props => {
-    const { data } = props;
-
-    let initialValues = useRef({
-        title: data.title,
-        description: data.description,
-        privacy_level: data.privacy_level,
-    });
+    // const { data } = props;
 
     const dispatch = useDispatch();
+    const data = useSelector(state => state.guide.data);
+
+    const [values, setValues] = useState({
+        title: data?.title,
+        description: data?.description,
+        privacy_level: data?.privacy_level,
+    });
+
     const privacy_level = useSelector(state => state.privacy_level);
     const current_user = useSelector(state => state.current_user);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
@@ -48,7 +50,7 @@ const ARCDetailContent = props => {
     const [groupPath, setGroupPath] = useState('');
     const [thumbnail, setThumbnail] = useState(null);
     const [thumbnail_url, setThumbnail_url] = useState(null);
-    const [values, setValues] = useState(initialValues.current);
+
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -101,7 +103,7 @@ const ARCDetailContent = props => {
 
     const handleCancelClick = () => {
         setIsModifying(false);
-        setValues(initialValues.current);
+        setValues({});
     };
 
     const onClickDelete = () => {
@@ -244,7 +246,7 @@ const ARCDetailContent = props => {
                 message: '3DA successfully modified',
                 type: 'success',
             });
-            initialValues.current = values;
+            // initialValues.current = values;
 
             dispatch(resetUpdateGuideList());
         } else {

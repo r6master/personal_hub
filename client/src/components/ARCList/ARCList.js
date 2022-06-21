@@ -30,6 +30,7 @@ import './style/ARC.css';
 import MenuIcon from './MenuIcon';
 
 const ARCList = () => {
+    console.count('count');
     const columnList = [
         {
             id: 'title',
@@ -79,8 +80,9 @@ const ARCList = () => {
 
     const dispatch = useDispatch();
     const history = useHistory();
-    const guides = useSelector(state => state.guides);
-    const guide = useSelector(state => state.guide);
+    const isGuidesDeleted = useSelector(state => state.guides.is_deleted);
+    const isGuidesUpdated = useSelector(state => state.guides.is_updated);
+    const guideID = useSelector(state => state.guide.data.id);
     const currentUserId = useSelector(state => state.current_user.data.id);
 
     const [data, setData] = useState(null);
@@ -98,22 +100,16 @@ const ARCList = () => {
     }, []);
 
     useEffect(() => {
-        if (guides.is_deleted) {
+        if (isGuidesDeleted) {
             handleTableDataFetch();
         }
-    }, [guides.is_deleted]);
+    }, [isGuidesDeleted]);
 
     useEffect(() => {
-        if (guides.is_updated) {
+        if (isGuidesUpdated) {
             handleTableDataFetch();
         }
-    }, [guides.is_updated]);
-
-    // useEffect(() => {
-    //     if (guide) {
-    //         handleTableDataFetch();
-    //     }
-    // }, [guide.data.is_liked]);
+    }, [isGuidesUpdated]);
 
     useEffect(() => {
         if (page !== 0) {
@@ -306,12 +302,8 @@ const ARCList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <DetailCardContainer
-                    title={'Detail'}
-                    data={guide}
-                    isContent={guide.data.id ? true : false}
-                >
-                    {guide && <ARCDetailContent data={guide.data} />}
+                <DetailCardContainer title={'Detail'} isContent={guideID ? true : false}>
+                    {<ARCDetailContent />}
                 </DetailCardContainer>
             </div>
         </Stack>

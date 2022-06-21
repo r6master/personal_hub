@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import './Style/Resource.css';
 import { Delete, MoreVert, PhotoCamera } from '@mui/icons-material';
 import { Input, IconButton, FormControl, Select, MenuItem } from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -20,7 +19,6 @@ import {
     fetchResourceGroup,
     resetResourceData,
     resetResourceGroup,
-    resetUpdateGuideList,
     resetUpdateResource,
     updateResource,
 } from '../../actions';
@@ -29,6 +27,7 @@ import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import Notification from '../Common/ETC/Notification';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import './Style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
@@ -37,8 +36,8 @@ const ResourceDetailContent = props => {
     const dispatch = useDispatch();
     const data = useSelector(state => state.resource.data);
     const privacy_level = useSelector(state => state.privacy_level);
-    const current_user = useSelector(state => state.current_user);
-    const resource_group = useSelector(state => state.resource_group);
+    const currentUserID = useSelector(state => state.current_user.data.id);
+    const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
 
     const [values, setValues] = useState({
@@ -136,7 +135,7 @@ const ResourceDetailContent = props => {
     const handleGroupPath = () => {
         let path = '';
 
-        resource_group.data.forEach(async group => {
+        resource_group.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
                 authorizeRequest(),
@@ -194,10 +193,10 @@ const ResourceDetailContent = props => {
             return;
         }
 
-        if (resource_group.data.length > 0) {
+        if (resource_group.length > 0) {
             await axios.post(
                 '/api/resource_group_info',
-                { resource_id: id, groups: resource_group.data },
+                { resource_id: id, groups: resource_group },
                 authorizeRequest(),
             );
         } else {
@@ -242,7 +241,7 @@ const ResourceDetailContent = props => {
 
             // initialValues.current = values;
 
-            dispatch(resetUpdateGuideList());
+            dispatch(resetUpdateResource());
             dispatch(fetchResourceData(id, privacy_level));
         } else {
             setIsModifying(false);
@@ -424,7 +423,7 @@ const ResourceDetailContent = props => {
                     </div>
                 </form>
                 <div className="DetailInfo">
-                    {resource_group.data.length > 0 && renderGroupList()}
+                    {resource_group.length > 0 && renderGroupList()}
                     <span>
                         <strong>Type: </strong>
                         {data.type}
@@ -483,7 +482,7 @@ const ResourceDetailContent = props => {
                             height={'40px'}
                             isDisabled={
                                 buttons.find(({ feature_id }) => feature_id === 1001) ||
-                                current_user.data.id === data.creator_id
+                                currentUserID === data.creator_id
                                     ? false
                                     : true
                             }
@@ -508,7 +507,7 @@ const ResourceDetailContent = props => {
                             height={'40px'}
                             isDisabled={
                                 buttons.find(({ feature_id }) => feature_id === 1002) ||
-                                current_user.data.id === data.creator_id
+                                currentUserID === data.creator_id
                                     ? false
                                     : true
                             }
@@ -536,13 +535,13 @@ const ResourceDetailContent = props => {
                 onOk={handleOnOk}
                 onCancel={handleOnCancel}
             />
-            {resource_group.data && (
+            {resource_group && (
                 <AssignGroupModal
                     visible={isGroupModalVisible}
                     onCancel={handleGroupModalCancel}
                     onGroupChange={handleGroupChange}
                     handleGroupPath={handleGroupPath}
-                    item={resource_group.data}
+                    item={resource_group}
                     onFetchGroup={fetchResourceGroup}
                     onResetGroup={resetResourceGroup}
                     onChangeGroup={changeResourceGroup}
