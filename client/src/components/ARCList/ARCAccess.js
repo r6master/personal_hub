@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import '../Style/Common.css';
-
-import ButtonBaseFrame from '../Button/BaseFrame';
-import ContentAccessModal from './ContentAccessModal';
 import { useSelector } from 'react-redux';
 import { AvatarGroup } from '@mui/material';
 import { Avatar } from '@mui/material';
-import UserAvatar from '../ETC/UserAvatar';
-import UserPlusIcon from '../Icon/UserPlus';
+
+import ARCAccessModal from './ARCAccessModal';
+import UserPlus from '../Common/Icon/UserPlus';
+import ButtonBaseFrame from '../Common/Button/BaseFrame';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import './Style/ARC.css';
+// import '../Style/Common.css';
 
 const ARCAccess = props => {
     const { isModifying } = props;
@@ -23,7 +24,7 @@ const ARCAccess = props => {
         return (
             <span className="ContentAccessModalTitle">
                 <div>
-                    <UserPlusIcon color={'white'} />
+                    <UserPlus color={'white'} />
                 </div>
                 Additional Accesss
             </span>
@@ -72,7 +73,7 @@ const ARCAccess = props => {
                 </div>
             </div>
 
-            <ContentAccessModal
+            <ARCAccessModal
                 title={renderTitle()}
                 isVisible={isVisible}
                 onClick={handleModalVisibility}

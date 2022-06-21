@@ -21,7 +21,8 @@ import AttachModal from '../Modals/AttachModal';
 import { IconButton, Stack } from '@mui/material';
 import { InputDisplayNone, StackImage, DeleteButton } from './ARCStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
-import ContentAccess from '../Common/ContentAccess/ContentAccess';
+// import ContentAccess from '../Common/ContentAccess/ContentAccess';
+import ARCAccess from './ARCAccess';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -531,7 +532,7 @@ class ARCDetailCard extends Component {
                     <Text strong>Comments: </Text>
                     {data.comment_count || 0}
                 </Typography>
-                <ContentAccess isModifying={this.state.isModifying} />
+                <ARCAccess isModifying={this.state.isModifying} />
             </Form>
         );
     }

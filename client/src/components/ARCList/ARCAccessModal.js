@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContentAccess } from '../../../actions';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
-import Cross from '../Button/Cross';
-import Notification from '../ETC/Notification';
-import BaseFrame from '../Modal/BaseFrame';
-import SearchBox from '../ETC/SearchBox';
-import UserAvatar from '../ETC/UserAvatar';
-import '../Style/Common.css';
+import { fetchContentAccess } from '../../actions';
+import { authorizeRequest, fetchToken } from '../../utils/token';
+import SearchBox from '../Common/ETC/SearchBox';
+import BaseFrame from '../Common/Modal/BaseFrame';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import Cross from '../Common/Button/Cross';
+import Notification from '../Common/ETC/Notification';
+// import './Style/ARC.css';
 
 const ARCAccessModal = props => {
     const { isVisible, title, onClick } = props;
