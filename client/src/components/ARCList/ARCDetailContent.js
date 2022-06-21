@@ -75,6 +75,13 @@ const ARCDetailContent = props => {
         if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
     }, [data.privacy_level]);
 
+    useEffect(() => {
+        return () => {
+            dispatch(resetGuideData());
+            dispatch(resetGuideGroup());
+        };
+    }, []);
+
     const handleInputChange = event => {
         const { name, value } = event.target;
         setIsEditing(true);

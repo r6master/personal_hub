@@ -17,6 +17,7 @@ import {
     likeArc,
     resetGuideData,
     resetGuideLike,
+    resetGuideList,
     unlikeArc,
 } from '../../actions';
 import {
@@ -92,9 +93,9 @@ const ARCList = () => {
     const [viewMode, setViewMode] = useState('listView');
     const [searchKeyword, setSearchKeyword] = useState('');
 
-    // useEffect(() => {
-    //     handleTableDataFetch();
-    // }, [dispatch]);
+    useEffect(() => {
+        handleTableDataFetch();
+    }, []);
 
     useEffect(() => {
         if (guides.is_deleted) {
@@ -123,6 +124,8 @@ const ARCList = () => {
     useEffect(() => {
         return () => {
             dispatch(resetGuideData());
+            dispatch(resetGuideList());
+            dispatch(resetGuideLike());
         };
     }, []);
 
@@ -140,7 +143,7 @@ const ARCList = () => {
                 limit,
             }),
         );
-
+        console.count('count');
         setData({
             data: request.guides,
             page: parseInt(request.page),

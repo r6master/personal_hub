@@ -122,14 +122,16 @@ const ResourceList = () => {
     ];
 
     useEffect(() => {
+        console.log('type');
         handleTableDataFetch({ limit: rowsPerPage });
     }, [type]);
 
-    useEffect(() => {
-        if (resource.data) {
-            handleTableDataFetch();
-        }
-    }, [resource.data.is_liked]);
+    // useEffect(() => {
+    //     if (resource.data) {
+    //         console.log('liked');
+    //         handleTableDataFetch();
+    //     }
+    // }, [resource.data.is_liked]);
 
     useEffect(() => {
         if (resources.is_deleted) {
@@ -156,6 +158,7 @@ const ResourceList = () => {
     const handleTypeChange = (event, newValue) => {
         setType(newValue);
         setPage(0);
+        setData(null);
         dispatch(resetResourceData());
     };
 
@@ -407,7 +410,7 @@ const ResourceList = () => {
                             tableData={data}
                             columnList={COLUMNS}
                             // actions={true}
-                            actions={<MenuIcon />}
+                            actions={<MenuIcon fetchData={handleTableDataFetch} />}
                             onPageChange={handlePageChange}
                             onRowsPerPageChange={handleRowsPerPageChange}
                             onRowClick={handleRowClick}
