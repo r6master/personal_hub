@@ -11,7 +11,6 @@ import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
-// import WarningCircleIcon from '../../Common/Icon/WarningCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
@@ -231,6 +230,7 @@ const InfoModal = props => {
                 onClick={onClose}
                 width="690px"
                 height="462px"
+                isClose={true}
             />
             <BaseFrame
                 icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
@@ -247,12 +247,6 @@ const InfoModal = props => {
                 width="400px"
                 height="500px"
             />
-            {/* <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            /> */}
         </>
     );
 };

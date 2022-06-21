@@ -116,7 +116,7 @@ const VideoViewer = props => {
         } else {
             state = types.PAUSE_TOOL;
         }
-        setIsPlay(value)
+        setIsPlay(value);
         setTimeLine({
             ...timeLine,
             state,
@@ -172,17 +172,23 @@ const VideoViewer = props => {
         fastBackwardRef.current.classList.remove('LeftTouchScreen');
         setTimeout(() => {
             fastBackwardRef.current.classList.add('LeftTouchScreen');
+
+            let changeTime = timeLine.currentTime - 10;
+            if (timeLine.currentTime - 10 <= 0) {
+                changeTime = 0;
+            }
+
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
                 data: {
                     state:
                         timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
-                    timeline: timeLine.currentTime - 10,
+                    timeline: changeTime,
                 },
             };
             updateControl(control_data);
-            observedVideoElement.currentTime = timeLine.currentTime - 10;
+            observedVideoElement.currentTime = changeTime;
         }, 100);
     };
 
@@ -191,23 +197,35 @@ const VideoViewer = props => {
         fastForwardRef.current.classList.remove('RightTouchScreen');
         setTimeout(() => {
             fastForwardRef.current.classList.add('RightTouchScreen');
+
+            let changeTime = timeLine.currentTime + 10;
+            if (timeLine.currentTime + 10 >= timeLine.totalTime) {
+                changeTime = timeLine.totalTime;
+            }
+
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
                 data: {
                     state:
                         timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
-                    timeline: timeLine.currentTime + 10,
+                    timeline: changeTime,
                 },
             };
             updateControl(control_data);
-            observedVideoElement.currentTime = timeLine.currentTime + 10;
+            observedVideoElement.currentTime = changeTime;
         }, 100);
     };
 
-    const handleEnded = () =>{
-        setIsPlay(false)
-    }
+    const handleEnded = () => {
+        const observedVideoElement = ref && ref.current;
+        setIsPlay(false);
+        setTimeLine({
+            ...timeLine,
+            state: types.PAUSE_TOOL,
+        });
+        observedVideoElement.pause();
+    };
 
     return (
         <>

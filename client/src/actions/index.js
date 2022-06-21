@@ -1,5 +1,4 @@
 // Redux action creators
-
 import axios from 'axios';
 import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
@@ -43,6 +42,18 @@ export const fetchResourceData = (id, privacy_level) => async dispatch => {
     }
 };
 
+export const fetchCompanyList = () => async dispatch => {
+    dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
+    const request = await axios.get('/api/companies', authorizeRequest());
+    const { is_success, companies, message } = request.data;
+    if (is_success) {
+        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: companies });
+        return companies;
+    } else {
+        dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: message });
+    }
+};
+
 export const deleteResource = id => ({
     type: types.DELETE_RESOURCE,
     payload: id,
@@ -75,18 +86,6 @@ export const fetchCurrentUserData = () => async dispatch => {
         dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: user });
     } else {
         dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: message });
-    }
-};
-
-export const fetchCompanyList = () => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
-    const request = await axios.get('/api/companies', authorizeRequest());
-    const { is_success, companies, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: companies });
-        return companies;
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: message });
     }
 };
 
@@ -124,32 +123,6 @@ export const fetchUserData = id => async dispatch => {
         dispatch({ type: types.FETCH_USER_DATA_FAIL, payload: message });
     }
 };
-
-export const fetchUsersList = company_id => async dispatch => {
-    dispatch({ type: types.FETCH_USERS_LIST_REQUEST, payload: true });
-    let request;
-    if (company_id || company_id === 'null') {
-        request = await axios.get(`/api/users?company_id=${company_id}`, authorizeRequest());
-        const { is_success, users, message } = request.data;
-        if (is_success) {
-            dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: users });
-        } else {
-            dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: message });
-        }
-    } else {
-        request = await axios.get('/api/users', authorizeRequest());
-        const { is_success, users, message } = request.data;
-        if (is_success) {
-            dispatch({ type: types.FETCH_USERS_LIST_SUCCESS, payload: users });
-        } else {
-            dispatch({ type: types.FETCH_USERS_LIST_FAIL, payload: message });
-        }
-    }
-};
-
-export const resetUsersList = () => ({
-    type: types.RESET_USERS_LIST,
-});
 
 export const selectModule = (name, id) => ({
     type: types.SELECT_MODULE,
@@ -580,55 +553,6 @@ export const selectToolbar = type => ({
     payload: type,
 });
 
-export const fetchReportList =
-    ({ isMyReport, companyId }) =>
-    async dispatch => {
-        dispatch({ type: types.FETCH_REPORT_LIST_REQUEST, payload: true });
-        let request;
-        if (isMyReport) {
-            request = await axios.get('/api/my_report', authorizeRequest());
-            const { is_success, reports, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.FETCH_REPORT_LIST_SUCCESS,
-                    payload: reports,
-                });
-            } else {
-                dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: message });
-            }
-        } else {
-            request = await axios.get(`/api/reports?company_id=${companyId}`, authorizeRequest());
-            const { is_success, reports, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.FETCH_REPORT_LIST_SUCCESS,
-                    payload: reports,
-                });
-            } else {
-                dispatch({ type: types.FETCH_REPORT_LIST_FAIL, payload: message });
-            }
-        }
-    };
-
-export const resetReportList = () => ({
-    type: types.RESET_REPORT_LIST,
-});
-
-export const fetchReportData = id => (dispatch, getState) => {
-    const state = getState();
-    dispatch({
-        type: types.FETCH_REPORT_DATA_SUCCESS,
-        payload: {
-            reports: state.reports.data,
-            id,
-        },
-    });
-};
-
-export const resetReportData = () => ({
-    type: types.RESET_REPORT_DATA,
-});
-
 export const filterCompanyFromList = id => ({
     type: types.FILTER_COMPANY_FROM_LIST,
     payload: id,
@@ -826,11 +750,6 @@ export const changeCompanyGroupLevel = level => ({
     payload: level,
 });
 
-export const removeUser = id => ({
-    type: types.REMOVE_USER,
-    payload: id,
-});
-
 export const addUserToGroup = data => ({
     type: types.ADD_USER_TO_GROUP,
     payload: data,
@@ -839,11 +758,6 @@ export const addUserToGroup = data => ({
 export const removeUserFromGroup = id => ({
     type: types.REMOVE_USER_FROM_GROUP,
     payload: id,
-});
-
-export const changeUserRole = (user_id, role_name, role_id) => ({
-    type: types.CHANGE_USER_ROLE,
-    payload: { user_id, role_name, role_id },
 });
 
 export const fetchGuideGroup = guide_id => async dispatch => {
@@ -999,11 +913,6 @@ export const resetIsGuideAssigned = () => ({
     type: types.RESET_IS_GUIDE_ASSIGNED,
 });
 
-export const updateAssignedGuide = data => ({
-    type: types.UPDATE_ASSIGNED_GUIDE,
-    payload: data,
-});
-
 export const removeAssignedGuideFromUser = id => ({
     type: types.REMOVE_ASSIGNED_GUIDE_FROM_USER,
     payload: id,
@@ -1011,50 +920,6 @@ export const removeAssignedGuideFromUser = id => ({
 
 export const resetIsGuideRemoved = () => ({
     type: types.RESET_IS_GUIDE_REMOVED,
-});
-
-export const fetchMyJobList = () => async dispatch => {
-    dispatch({ type: types.FETCH_MY_JOB_LIST_REQUEST, payload: true });
-    const request = await axios.get('/api/jobs', authorizeRequest());
-    const { is_success, jobs, message } = request.data;
-    if (is_success) {
-        return dispatch({
-            type: types.FETCH_MY_JOB_LIST_SUCCESS,
-            payload: jobs,
-        });
-    } else {
-        dispatch({ type: types.FETCH_MY_JOB_LIST_FAIL, payload: message });
-    }
-};
-
-export const resetMyJobList = () => ({
-    type: types.RESET_MY_JOB_LIST,
-});
-
-export const fetchMyJobData = id => async dispatch => {
-    dispatch({ type: types.FETCH_MY_JOB_DATA_REQUEST, payload: true });
-    const request = await axios.get(`/api/job?id=${id}`, authorizeRequest());
-    const { is_success, job, message } = request.data;
-    if (is_success) {
-        const timeFinished = await axios.get(
-            `/api/report_time_finish?id=${id}`,
-            authorizeRequest(),
-        );
-        if (timeFinished.data.is_success) {
-            dispatch({
-                type: types.FETCH_MY_JOB_DATA_SUCCESS,
-                payload: { ...job, time_finished: timeFinished.data.times },
-            });
-        } else {
-            dispatch({ type: types.FETCH_MY_JOB_DATA_FAIL, payload: timeFinished.data.message });
-        }
-    } else {
-        dispatch({ type: types.FETCH_MY_JOB_DATA_FAIL, payload: message });
-    }
-};
-
-export const resetMyJobData = () => ({
-    type: types.RESET_MY_JOB_DATA,
 });
 
 export const fetchNotificationsFromFirebase = is_display_read => async dispatch => {
@@ -1076,92 +941,6 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
     }
 };
 
-export const fetchDailyReports = formData => async dispatch => {
-    dispatch({ type: types.FETCH_DAILY_REPORTS_REQUEST, payload: true });
-    const request = await axios.post('/api/daily_report', formData);
-    const { is_success, report, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_DAILY_REPORTS_SUCCESS,
-            payload: report,
-        });
-    } else {
-        dispatch({ type: types.FETCH_DAILY_REPORTS_FAIL, payload: message });
-    }
-};
-
-export const resetDailyReports = () => ({
-    type: types.RESET_DAILY_REPORTS,
-});
-
-export const fetchDailyProgress = formData => async dispatch => {
-    dispatch({ type: types.FETCH_DAILY_PROGRESS_REQUEST, payload: true });
-    const request = await axios.post('/api/daily_progress', formData);
-    const { is_success, progress, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_DAILY_PROGRESS_SUCCESS,
-            payload: progress,
-        });
-    } else {
-        dispatch({ type: types.FETCH_DAILY_PROGRESS_FAIL, payload: message });
-    }
-};
-
-export const resetDailyProgress = () => ({
-    type: types.RESET_DAILY_PROGRESS,
-});
-
-export const fetchAbnormalReports = company_id => async dispatch => {
-    dispatch({ type: types.FETCH_ABNORMAL_REPORTS_LIST_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/abnormal_reports?company_id=${company_id}`,
-        authorizeRequest(),
-    );
-    const { is_success, reports, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_ABNORMAL_REPORTS_LIST_SUCCESS,
-            payload: reports,
-        });
-    } else {
-        dispatch({ type: types.FETCH_ABNORMAL_REPORTS_LIST_FAIL, payload: message });
-    }
-};
-
-export const resetAbnormalReports = () => ({
-    type: types.RESET_ABNORMAL_REPORTS_LIST,
-});
-
-export const fetchAbnormalReport = data => ({
-    type: types.FETCH_ABNORMAL_REPORT,
-    payload: data,
-});
-
-export const resetAbnormalReport = () => ({
-    type: types.RESET_ABNORMAL_REPORT,
-});
-
-export const fetchAiLearnReports = company_id => async dispatch => {
-    dispatch({ type: types.FETCH_AI_LEARN_REPORTS_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/ai_learn_reports?company_id=${company_id}`,
-        authorizeRequest(),
-    );
-    const { is_success, reports, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_AI_LEARN_REPORTS_SUCCESS,
-            payload: reports,
-        });
-    } else {
-        dispatch({ type: types.FETCH_AI_LEARN_REPORTS_FAIL, payload: message });
-    }
-};
-
-export const resetAiLearnReports = () => ({
-    type: types.RESET_AI_LEARN_REPORTS,
-});
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
@@ -1190,11 +969,6 @@ export const fetchAttachableResourcesList = group => async dispatch => {
 
 export const resetAttachableResourcesList = () => ({
     type: types.RESET_ATTACHABLE_RESOURCES_LIST,
-});
-
-export const updateIsCompanyAdmin = data => ({
-    type: types.UPDATE_IS_COMPANY_ADMIN,
-    payload: data,
 });
 
 export const changeGuideAttachTitle = ({ uid, title }) => ({
@@ -1299,26 +1073,6 @@ export const resetCompanyUsageData = () => ({
 
 export const resetPersonalUsageData = () => ({
     type: types.RESET_PERSONAL_USAGE,
-});
-
-export const updateIsBanned = data => ({
-    type: types.UPDATE_IS_BANNED,
-    payload: data,
-});
-
-export const addGuideAiLearn = data => ({
-    type: types.ADD_GUIDE_AI_LEARN,
-    payload: data,
-});
-
-export const removeGuideAiLearn = id => ({
-    type: types.REMOVE_GUIDE_AI_LEARN,
-    payload: id,
-});
-
-export const filterAbnormalReports = value => ({
-    type: types.SELECTED_ABNORMAL_REPORTS_FILTER,
-    payload: value,
 });
 
 export const likeArc = data => async dispatch => {
@@ -2033,51 +1787,6 @@ export const resetProductSelectKey = () => ({
     type: types.RESET_PRODUCT_SELECT_KEY,
 });
 
-export const fetchAssignUserCompanyUsers = (company_id, email) => async dispatch => {
-    dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/assign_user_company_users?company_id=${company_id}&email=` + email,
-        authorizeRequest(),
-    );
-    const { is_success, users, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_ASSIGN_USER_COMPANY_SUCCESS,
-            payload: users,
-        });
-    } else {
-        dispatch({ type: types.FETCH_ASSIGN_USER_COMPANY_FAIL, payload: message });
-    }
-};
-
-export const fetchAssignUserDomainUser = email => async dispatch => {
-    dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/assign_user_domain_user?email=${email}`,
-        authorizeRequest(),
-    );
-    const { is_success, users, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_ASSIGN_USER_DOMAIN_SUCCESS,
-            payload: users,
-        });
-    } else {
-        dispatch({ type: types.FETCH_ASSIGN_USER_DOMAIN_FAIL, payload: message });
-    }
-};
-
-export const setAssignUserCompany = company_id => ({
-    type: types.SET_ASSIGN_USER_COMPANY,
-    payload: company_id,
-});
-export const resetAssignUserCompany = () => ({
-    type: types.RESET_ASSIGN_USER_COMPANY,
-});
-export const resetAssignUserData = () => ({
-    type: types.RESET_ASSIGNED_USERS_DATA,
-});
-
 export const addSpaceListData = spaces => async dispatch => {
     dispatch({
         type: types.ADD_SPACES,
@@ -2225,4 +1934,19 @@ export const setContentControl = (controlData) => ({
 
 export const resetContentControl = () => ({
     type: types.RESET_CONTENT_CONTROL,
+});
+
+// Users
+export const setUsers = (users) => ({
+    type: types.SET_USERS,
+    payload: users,
+});
+
+export const updateUser = (user) => ({
+    type: types.UPDATE_USER,
+    payload: user,
+});
+
+export const resetUsers = () => ({
+    type: types.RESET_USERS,
 });

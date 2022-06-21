@@ -6,16 +6,16 @@ import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDown
 
 const CompanyFilterDropdown = props => {
     const { data, onChange } = props;
-    const handleClick = (event,value) => {
-        if(value === null)
-        return;
-        onChange(value)
+    
+    const handleClick = (event, value) => {
+        if (value === null) return;
+        onChange(value);
     };
 
     return (
         <Autocomplete
             disablePortal
-            size='small'
+            size="small"
             id="combo-box-demo"
             options={data}
             getOptionLabel={option => option.name}
@@ -24,9 +24,7 @@ const CompanyFilterDropdown = props => {
             popupIcon={<KeyboardArrowDownOutlinedIcon />}
             onChange={handleClick}
             style={CompanyListStyle}
-            renderInput={params => (
-                <TextField {...params} label={'Company'} />
-            )}
+            renderInput={params => <TextField {...params} label={'Company'} />}
         />
     );
 };

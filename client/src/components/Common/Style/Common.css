@@ -114,7 +114,6 @@
   height: 100%;
   background-color: transparent;
   left: 0;
-  z-index: 600;
   cursor: pointer;
 }
 
@@ -296,84 +295,304 @@
 
 /*End Info Notification*/
 
-/*MoreOption Button*/
-.MoreOptionBox .OptionDropDown {
-  position: absolute;
-  left: 3.1869999999999976rem;
-  top: -1.0999999999999996rem;
+/*Pagingnation*/
+.PaginationContainer {
+  text-align: center;
+  width: 100%;
+}
+
+.Pagination {
+  list-style: none;
   display: inline-block;
+  padding: 0;
+  margin-top: 20px;
 }
 
-.MoreOptionBox .OptionDropDownNone {
-  display: none;
+.Pagination li {
+  display: inline;
+  text-align: center;
 }
 
-.MoreOptionBox .DropBox {
-  position: absolute;
-  background: #ffffff;
-  border-radius: .4em;
+.Pagination a {
+  float: left;
+  display: block;
+  font-size: 14px;
+  text-decoration: none;
+  padding: 5px 12px;
+  color: #96a0ad;
+  line-height: 1.5;
+}
+
+.Pagination .First {
+  margin-right: 15px;
+}
+
+.Pagination .Last {
+  margin-left: 15px;
+}
+
+.Pagination .First:hover,
+.Pagination .Last:hover,
+.Pagination .Left:hover,
+.Pagination .Right:hover {
+  color: #2e9cdf;
+}
+
+.Pagination a.Active {
+  cursor: default;
+  color: #FFFFFF;
+}
+
+.Pagination a:active {
+  outline: none;
+}
+
+.Pagination .Num {
+  margin-left: 3px;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 100%;
+  -moz-border-radius: 100%;
+  -webkit-border-radius: 100%;
+}
+
+.Pagination .Num:hover {
+  background-color: #2e9cdf;
+  color: #FFFFFF;
+}
+
+.Pagination .Num.Active,
+.Pagination .Num:active {
+  background-color: #2e9cdf;
+  cursor: default;
+}
+
+.Pagination .arrow-left {
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 10px solid blue;
+}
+
+/*End Pagingnation*/
+
+/* SearchBox*/
+.SearchContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.SearchContainer .SearchBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.SearchContainer .DropBox {
+  width: inherit;
+  height: 100%;
+  position: fixed;
+  
+}
+
+.SearchContainer .SearchDropBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.SearchBox input {
+  display: flex;
+  flex: 1;
+  padding: 0.5rem;
   height: auto;
-  width: 4.13rem;
+  border: none;
+  background: #F8F8F8;
   border-radius: 0.25rem;
-  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+}
+
+.SearchContainer input:focus-visible {
+  outline: none;
+}
+
+.SearchContainer input::placeholder {
+  display: flex;
+  align-items: center;
+  color: #ACACAC;
+  font-family: Noto Sans, Inter, Arial;
+  font-size: .75rem;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 1rem;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.SearchContainer .SearchButton {
+  float: right;
+  background: #F8F8F8;
+  border-radius: 0.25rem;
+}
+
+.SearchContainer .SearchDetailButton {
+  float: right;
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
+}
+
+.SearchContainer .SearchListContainer {
+  border: 0.125rem solid #F8F8F8;
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.SearchList {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  background-color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  animation: growDown 300ms ease-in-out forwards;
+  transform-origin: top center;
+  padding: 0.25rem;
+}
+
+.SearchList .SearchTitle {
+  display: flex;
+  flex: 1;
+  margin: 0.25rem;
+}
+
+.SearchList:hover {
+  background-color: #F8F8F8;
+}
+
+.SearchContainer .SearchDetailContainer {
+  width: 26.75rem;
+  height: 20rem;
+  border: 0.125rem solid #F8F8F8;
+  background-color: #FFFFFF;
+  border-radius: 0rem 0rem 0.25rem 0.25rem;
+  padding: 1rem;
+}
+
+@keyframes growDown {
+  0% {
+    transform: scaleY(0)
+  }
+
+  80% {
+    transform: scaleY(1.1)
+  }
+
+  100% {
+    transform: scaleY(1)
+  }
+}
+
+/*END SearchBox*/
+
+/* Common Modal*/
+.ModalFrame {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background-color: #FFFFFF;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+}
+
+.ModalHeader {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 82px;
+  padding-top: 40px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+.ModalClose {
+  float: right;
+}
+
+.ModalTitle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.ModalContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  align-items: center;
+}
+
+.ModalAction {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 3rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.ModalAction div {
+  margin-right: 0.5rem;
+}
+
+.ModalTitle label {
+  display: flex;
+  align-items: center;
+  color: #535353;
+  flex: none;
+  order: 1;
+  flex-grow: 0;
+  margin-left: 8px;
+}
+
+/* End Common Modal*/
+
+/* SearchFrame Modal*/
+.SearchFrameContent {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   z-index: 1;
 }
 
-.MoreOptionBox .DropBox a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.813rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.8rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
+.SearchFrameContent button {
+  z-index: 1;
 }
 
-.MoreOptionBox .DropBox a:hover {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.5rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.8rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
-  background: rgba(62, 123, 250, 0.2);
-  border-radius: 0.25rem;
+.SearchFrameContent label {
+  cursor: pointer;
 }
 
-.MoreOptionBox .DropBox:before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -30px;
-  margin-top: -15px;
-  border: 15px solid transparent;
-  border-right: 15px solid #FFFFFF;
-  z-index: 0;
+.SearchFrameContent .SelectSearchItem {
+  width: 90%;
+  height: auto;
+  overflow-y: auto;
 }
 
-.MoreOptionBox .DropBox #Detail {
-  color: #3E7BFA;
-}
-
-.MoreOptionBox .DropBox #Delete {
-  color: red;
-}
-
-/*MoreOption Button*/
+/* End SearchFrame Modal*/

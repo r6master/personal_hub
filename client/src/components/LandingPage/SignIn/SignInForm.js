@@ -18,7 +18,6 @@ function SignInForm(props) {
     const [showPassword, setShowPassword] = useState(false);
     const [password, setPassword] = useState('');
     const [passwordError, setPasswordError] = useState(null);
-
     const [email, setEmail] = useState('');
     const [unVerifiedEmail, setUnVerifiedEmail] = useState(null);
     const [emailError, setEmailError] = useState(null);
@@ -148,9 +147,6 @@ function SignInForm(props) {
             }}
         >
             <FormControl fullWidth required>
-                {/* <FormLabel className="Body16" style={FormLabelStyle}>
-                        Email address
-                    </FormLabel> */}
                 <label htmlFor="" className="Body16">
                     Email address
                 </label>
@@ -214,8 +210,6 @@ function SignInForm(props) {
             />
             <ButtonBaseFrame
                 title="Sign in"
-                // loadingPosition="start"
-                // startIcon={<Loading1 size={20}/>}
                 isLoading={false}
                 onClick={handleSubmit}
                 baseColor={ColorTypes.MAINBLUE}
@@ -237,23 +231,6 @@ function SignInForm(props) {
                 contents={renderContents}
                 width={'550px'}
             />
-
-            {/* <Modal
-                    title="Permission Denied"
-                    onOk={this.handleNoModuleModalClose}
-                    onCancel={this.handleNoModuleModalClose}
-                    okButtonProps={{ icon: 'check' }}
-                    okText="Ok"
-                    cancelText="Close"
-                    cancelButtonProps={{ icon: 'close' }}
-                    visible={this.state.isNoModuleModalVisible}
-                >
-                    <Typography>
-                        You do not have permission to access zinnoHUB. Please contact the system
-                        administrator.
-                    </Typography>
-                </Modal>
-                 */}
         </div>
     );
 }

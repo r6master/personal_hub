@@ -13,9 +13,8 @@
 
 /*Lobby*/
 .SpacesMainLayout {
-  display: flex;
   width: 100%;
-  flex-direction: column;
+  height: 100%;
   background-color: white;
 }
 
@@ -23,9 +22,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* height: 20.063rem; */
   padding-top: 3.688rem;
-  /* padding-bottom: 4.375rem; */
   padding-left: 7.875rem;
   padding-right: 7.875rem;
   border-bottom: #C4C4C4 solid 0.031rem;
@@ -35,20 +32,11 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  flex: 1;
-  height: 50vh;
+  height: 85vh;
   padding-top: 1.875rem;
   padding-left: 7.875rem;
   padding-right: 7.875rem;
 }
-
-/* .TitleLayout {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-} */
-
 
 .SpacesLayout .TitleLayout {
   height: 8rem;
@@ -56,22 +44,9 @@
   padding: 0rem;
 }
 
-/* .Title {
-  
-  color: #535353;
-} */
-
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-  /* font-weight: 300;
-  line-height: 0.875rem;
-  color: #969696; */
-}
-
-.Search {
-  float: right;
-  width: 50%;
 }
 
 .ContentLayout {
@@ -80,7 +55,6 @@
   align-items: flex-start;
   flex-wrap: wrap;
   width: 100%;
-  flex: 1;
   overflow-y: scroll;
 }
 
@@ -90,9 +64,7 @@
 }
 
 .SearchOption {
-
   height: 38px;
-
   display: inline;
   margin-right: .5rem;
   color: #3E7BFA;
@@ -174,76 +146,6 @@
 }
 
 /*END Lobby*/
-
-/*Space SearchBox*/
-.SearchContainer {
-  float: right;
-  flex-direction: row;
-}
-
-.SearchContainer .SearchBox {
-  width: 21.25rem;
-  height: 2rem;
-  background: #F8F8F8;
-  border-radius: 0.25rem;
-}
-
-.SearchContainer .SearchIcon {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 8px;
-}
-
-
-.SpaceType {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-
-
-}
-
-.SpaceType .Space {
-  margin-left: 18px;
-}
-
-.SearchContainer .SearchInput {
-  width: 100%;
-  height: auto;
-  border: none;
-  background: #F8F8F8;
-}
-
-.SearchContainer .SearchInput:focus-visible {
-  outline: none;
-}
-
-.SearchContainer .SearchInput::placeholder {
-
-
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
-
-}
-
-
-
-.SearchContainer .RefreshButton {
-  float: right;
-  margin-top: 1.25rem;
-}
-
-/*END Space SearchBox*/
 
 /*Space Create Button*/
 .CreateSpaceContainer {
@@ -396,11 +298,7 @@
   margin-top: 8px;
   margin-left: 46px;
   height: 108px;
-  /* font-family: Noto Sans, Inter, Arial; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
-
   width: 260px;
   overflow-y: auto;
   text-overflow: ellipsis;
@@ -413,15 +311,6 @@
   margin-left: 46px;
   width: 100%;
 }
-
-/* .SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans, Inter, Arial;;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 22px;
-  color: #393939;
-} */
 
 .SpaceInfo .Content .LeftContent #IconContent {
   display: flex;
@@ -445,12 +334,6 @@
   padding-left: 24px;
   display: flex;
   flex-direction: column;
-
-  /* font-family: Noto Sans, Inter, Arial;; */
-  /* font-style: normal; */
-  /* font-weight: 500; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
 }
 
@@ -495,8 +378,9 @@
 
 .SpaceInfo .JoinLayout {
   display: flex;
+  position: relative;
   width: 100%;
-  height: auto;
+  height: 18px;
   justify-content: center;
 }
 
@@ -517,6 +401,7 @@
   text-align: center;
   letter-spacing: 0.2px;
   color: #FFFFFF;
+  top: 0;
 }
 
 .QRButton canvas {
@@ -559,11 +444,10 @@
 
 .SpaceCardContainer .MoreOption {
   position: absolute;
-  top:0;
+  top: 0;
   right: 0;
   margin-top: 1rem;
   margin-right: 1rem;
-  z-index: 1;
 }
 
 .SpaceCardButton img {
@@ -843,7 +727,7 @@ input[type=radio]+label>img {
 /*Space Main Style*/
 .SpaceContainer {
   width: 100%;
-  height: 80vh;
+  height: 100%;
 }
 
 .TopBarContainer {
@@ -883,7 +767,7 @@ input[type=radio]+label>img {
 .ContentsContainer {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 82vh;
   overflow-x: auto;
 }
 
@@ -1201,7 +1085,7 @@ input[type=radio]+label>img {
   display: flex;
   position: relative;
   width: 26.438rem;
-  height: 80vh;
+  height: 100%;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
   border-radius: 1rem;
   margin: 0.625rem;
@@ -1608,21 +1492,20 @@ input[type=radio]+label>img {
 .WebRTCContainer {
   position: relative;
   width: 100%;
-  height: 82vh;
+  height: 100%;
 }
 
 .Video {
   position: relative;
   width: 100%;
-  padding-top: 56.25%;
-  height: 0px;
+  height: 100%;
 }
 
 .Video video {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   top: 0;
   left: 0;
   z-index: 1;
@@ -2451,3 +2334,75 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END Video Viewer Style*/
+
+/*MoreOption Button*/
+.MoreOption .OptionDropDown {
+  position: absolute;
+  display: inline-block;
+}
+
+.MoreOption .OptionDropDownNone {
+  display: none;
+}
+
+.MoreOption .DropBox {
+  position: absolute;
+  background: #ffffff;
+  border-radius: .4em;
+  height: auto;
+  width: 4.13rem;
+  border-radius: 0.25rem;
+  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+  z-index: 1;
+}
+
+.MoreOption .DropBox a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.813rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+}
+
+.MoreOption .DropBox a:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.5rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+  background: rgba(62, 123, 250, 0.2);
+  border-radius: 0.25rem;
+}
+
+.MoreOption .DropBox:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  margin-top: -15px;
+  border: 15px solid transparent;
+  border-right: 15px solid #FFFFFF;
+  z-index: 0;
+}
+
+/*END MoreOption Button*/

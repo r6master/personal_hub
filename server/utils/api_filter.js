@@ -24,7 +24,7 @@ function validateSortKey(table, key) {
 
   if (checkSortKey(table, key)) {
     result = key;
-  } 
+  }
 
   return result;
 }
@@ -50,7 +50,7 @@ function validateFilter(input, isUpperCase) {
       input != null
     ) {
       //to fix korean consonant discretion
-      input = input.normalize('NFC');
+      input = input.normalize("NFC");
 
       if (isUpperCase === true) {
         result = input.toUpperCase();
@@ -76,9 +76,9 @@ function validateDefaultValueFilter(input, defaultValue) {
       input == "null" ||
       input == "NULL" ||
       input == null ||
-      input == ''
+      input == ""
     ) {
-      result = defaultValue;
+      result = null;
     } else {
       result = input;
     }
@@ -160,5 +160,5 @@ module.exports = {
   validateTypeFilter,
   validateBoolFilter,
   validateSortOrder,
-  validateJSON
+  validateJSON,
 };

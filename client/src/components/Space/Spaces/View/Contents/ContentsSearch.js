@@ -33,10 +33,6 @@ function ContentsSearch(props) {
         limit: 10,
     });
 
-    // useEffect(() => {
-    //     console.log(page);
-    // }, [query]);
-
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
             `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,

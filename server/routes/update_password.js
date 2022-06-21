@@ -3,6 +3,7 @@ const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('update_password.js');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const config = require('../../config/keys');
 
 module.exports = app => {
   // update password from profile security page

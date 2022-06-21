@@ -8,7 +8,6 @@ const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
     closeRoom,
-    muteUser,
     banUser,
     takeControlUser,
     openContent,
@@ -679,7 +678,7 @@ module.exports = (app) => {
             //2-2. space user mute 권한확인
             if (user.rows[0].has_control || id == user_id) {
                 const space = await query.get_space_by_space_id(space_id);
-                muteUser(space.rows[0].address, user_id, is_mute);
+                //muteUser(space.rows[0].address, user_id, is_mute);
                 return res.status(201).send({
                     is_success: true,
                     message: "",
