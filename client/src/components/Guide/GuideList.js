@@ -112,11 +112,11 @@ const GuideList = () => {
 
     const handleKeyPress = keyword => {
         setPage(0);
-        handleTableDataFetch({ keyword, limit: rowsPerPage });
+        handleTableDataFetch({ keyword });
     };
 
     const handleCancel = () => {
-        handleTableDataFetch({ limit: rowsPerPage });
+        handleTableDataFetch();
     };
 
     const handleDropboxClick = (optionType, value) => {
@@ -124,7 +124,7 @@ const GuideList = () => {
             ...selectedValues,
             [optionType]: value,
         });
-        handleTableDataFetch({ [optionType]: value, limit: rowsPerPage });
+        handleTableDataFetch({ [optionType]: value });
         setPage(0);
     };
 
@@ -161,15 +161,14 @@ const GuideList = () => {
         type = selectedValues.type,
         privacy_level = selectedValues.privacy_level,
         keyword = null,
-        limit = data ? data.totalCount : rowsPerPage,
     } = {}) => {
         const request = await dispatch(
             fetchGuideList({
                 type,
                 privacy_level,
                 keyword,
-                page: 0,
-                limit,
+                page: null,
+                limit: null,
             }),
         );
 
@@ -178,8 +177,7 @@ const GuideList = () => {
 
         setData({
             data: request.guides,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
+            // page: parseInt(request.page),
             totalCount: parseInt(request.total_count),
         });
     };

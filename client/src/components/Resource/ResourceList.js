@@ -123,7 +123,7 @@ const ResourceList = () => {
 
     useEffect(() => {
         console.log('type');
-        handleTableDataFetch({ limit: rowsPerPage });
+        handleTableDataFetch();
     }, [type]);
 
     // useEffect(() => {
@@ -169,11 +169,11 @@ const ResourceList = () => {
     const handleSearch = async keyword => {
         setPage(0);
         setSearchKeyword(keyword);
-        handleTableDataFetch({ keyword, limit: rowsPerPage });
+        handleTableDataFetch({ keyword });
     };
 
     const handleCancelSearch = async () => {
-        handleTableDataFetch({ limit: rowsPerPage });
+        handleTableDataFetch();
     };
 
     const handleViewModeClick = () => {
@@ -206,16 +206,13 @@ const ResourceList = () => {
         history.push(`/resource/view/id=${id}&type=${type}`);
     };
 
-    const handleTableDataFetch = async ({
-        keyword = null,
-        limit = data ? data.totalCount : rowsPerPage,
-    } = {}) => {
+    const handleTableDataFetch = async ({ keyword = null } = {}) => {
         const request = await dispatch(
             fetchResourceList({
                 type,
                 keyword,
                 page: 0,
-                limit,
+                limit: null,
             }),
         );
 
@@ -327,7 +324,7 @@ const ResourceList = () => {
 
                 setAttach([]);
                 setIsSubmitting(false);
-                handleTableDataFetch({ limit: resources.total_count + 1 });
+                handleTableDataFetch();
             }
         });
     };

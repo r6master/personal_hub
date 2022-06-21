@@ -87,11 +87,11 @@ const ARCList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
+    const [searchKeyword, setSearchKeyword] = useState('');
     const [privacyLevel, setPrivacyLevel] = useState({
         privacy_level: 'null',
     });
     const [viewMode, setViewMode] = useState('listView');
-    const [searchKeyword, setSearchKeyword] = useState('');
 
     useEffect(() => {
         handleTableDataFetch();
@@ -109,11 +109,11 @@ const ARCList = () => {
         }
     }, [guides.is_updated]);
 
-    useEffect(() => {
-        if (guide) {
-            handleTableDataFetch();
-        }
-    }, [guide.data.is_liked]);
+    // useEffect(() => {
+    //     if (guide) {
+    //         handleTableDataFetch();
+    //     }
+    // }, [guide.data.is_liked]);
 
     useEffect(() => {
         if (page !== 0) {
@@ -132,7 +132,6 @@ const ARCList = () => {
     const handleTableDataFetch = async ({
         privacy_level = privacyLevel.privacy_level,
         keyword = null,
-        limit = data ? data.totalCount : rowsPerPage,
     } = {}) => {
         const request = await dispatch(
             fetchGuideList({
@@ -140,14 +139,14 @@ const ARCList = () => {
                 page: 0,
                 privacy_level,
                 keyword,
-                limit,
+                limit: null,
             }),
         );
-        console.count('count');
+
         setData({
             data: request.guides,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
+            // page: parseInt(request.page),
+            // limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
         });
     };
@@ -168,18 +167,16 @@ const ARCList = () => {
         setSelectedRow(dataId);
     };
 
-    const handleDoubleClick = id => {
-        history.push(`/3da/view/${id}`);
-    };
+    const handleDoubleClick = id => history.push(`/3da/view/${id}`);
 
     const onKeyPress = async keyword => {
         setPage(0);
         setSearchKeyword(keyword);
-        handleTableDataFetch({ keyword, limit: rowsPerPage });
+        handleTableDataFetch({ keyword });
     };
 
     const handleCancel = async () => {
-        handleTableDataFetch({ limit: rowsPerPage });
+        handleTableDataFetch();
     };
 
     const handlePrivacyLevel = (optionType, value) => {
@@ -187,7 +184,7 @@ const ARCList = () => {
             [optionType]: value,
         });
 
-        handleTableDataFetch({ privacy_level: value, limit: rowsPerPage });
+        handleTableDataFetch({ privacy_level: value });
         setPage(0);
     };
 
@@ -288,8 +285,7 @@ const ARCList = () => {
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
                             columnList={columnList}
-                            // actions={true}
-                            actions={<MenuIcon />}
+                            actions={<MenuIcon fetchLike={handleTableDataFetch} />}
                             page={page}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}

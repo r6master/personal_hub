@@ -5,7 +5,7 @@ import { Menu, MenuItem } from '@material-ui/core';
 import MoreVertIcon from '@material-ui/icons/MoreVert';
 import { likeArc, unlikeArc, resetGuideLike } from '../../actions';
 
-const MenuIcon = () => {
+const MenuIcon = props => {
     const [anchorEl, setAnchorEl] = useState(null);
     const history = useHistory();
     const dispatch = useDispatch();
@@ -22,6 +22,7 @@ const MenuIcon = () => {
         if (guideData.is_liked) await dispatch(unlikeArc(data));
         else await dispatch(likeArc(data));
         await dispatch(resetGuideLike());
+        props.fetchLike();
     };
     const handleCommentClick = () => {
         history.push(`/3da/view/${guideData.id}?show_comments=true`);

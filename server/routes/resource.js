@@ -80,6 +80,8 @@ module.exports = (app) => {
       creator_name = apiFilter.validateFilter(creator_name, false);
       type = apiFilter.validateFilter(type, false);
       keyword = apiFilter.validateFilter(keyword, false);
+      page = apiFilter.validateFilter(page, false);
+      limit = apiFilter.validateFilter(limit, false);
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
 
@@ -90,6 +92,7 @@ module.exports = (app) => {
         creator_name,
         privacy_level,
       });
+
       resource_list = await query.get_resource_list({
         user_id: id,
         type,

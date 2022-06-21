@@ -133,5 +133,5 @@ module.exports = {
   validateTypeFilter,
   validateBoolFilter,
   validateSortOrder,
-  validateJSON
+  validateJSON,
 };
