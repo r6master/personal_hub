@@ -13,9 +13,8 @@
 
 /*Lobby*/
 .SpacesMainLayout {
-  display: flex;
   width: 100%;
-  flex-direction: column;
+  height: 100%;
   background-color: white;
 }
 
@@ -23,9 +22,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* height: 20.063rem; */
   padding-top: 3.688rem;
-  /* padding-bottom: 4.375rem; */
   padding-left: 7.875rem;
   padding-right: 7.875rem;
   border-bottom: #C4C4C4 solid 0.031rem;
@@ -35,20 +32,11 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  flex: 1;
-  height: 50vh;
+  height: 85vh;
   padding-top: 1.875rem;
   padding-left: 7.875rem;
   padding-right: 7.875rem;
 }
-
-/* .TitleLayout {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-} */
-
 
 .SpacesLayout .TitleLayout {
   height: 8rem;
@@ -56,22 +44,9 @@
   padding: 0rem;
 }
 
-/* .Title {
-  
-  color: #535353;
-} */
-
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-  /* font-weight: 300;
-  line-height: 0.875rem;
-  color: #969696; */
-}
-
-.Search {
-  float: right;
-  width: 50%;
 }
 
 .ContentLayout {
@@ -80,7 +55,6 @@
   align-items: flex-start;
   flex-wrap: wrap;
   width: 100%;
-  flex: 1;
   overflow-y: scroll;
 }
 
@@ -90,9 +64,7 @@
 }
 
 .SearchOption {
-
   height: 38px;
-
   display: inline;
   margin-right: .5rem;
   color: #3E7BFA;
@@ -174,76 +146,6 @@
 }
 
 /*END Lobby*/
-
-/*Space SearchBox*/
-.SearchContainer {
-  float: right;
-  flex-direction: row;
-}
-
-.SearchContainer .SearchBox {
-  width: 21.25rem;
-  height: 2rem;
-  background: #F8F8F8;
-  border-radius: 0.25rem;
-}
-
-.SearchContainer .SearchIcon {
-  margin-top: 5px;
-  margin-left: 10px;
-  margin-right: 8px;
-}
-
-
-.SpaceType {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: auto;
-
-
-}
-
-.SpaceType .Space {
-  margin-left: 18px;
-}
-
-.SearchContainer .SearchInput {
-  width: 100%;
-  height: auto;
-  border: none;
-  background: #F8F8F8;
-}
-
-.SearchContainer .SearchInput:focus-visible {
-  outline: none;
-}
-
-.SearchContainer .SearchInput::placeholder {
-
-
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
-
-}
-
-
-
-.SearchContainer .RefreshButton {
-  float: right;
-  margin-top: 1.25rem;
-}
-
-/*END Space SearchBox*/
 
 /*Space Create Button*/
 .CreateSpaceContainer {
@@ -396,11 +298,7 @@
   margin-top: 8px;
   margin-left: 46px;
   height: 108px;
-  /* font-family: Noto Sans, Inter, Arial; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
-
   width: 260px;
   overflow-y: auto;
   text-overflow: ellipsis;
@@ -413,15 +311,6 @@
   margin-left: 46px;
   width: 100%;
 }
-
-/* .SpaceInfo .Content .LeftContent #ParticipantContent label {
-  font-family: Noto Sans, Inter, Arial;;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
-  line-height: 22px;
-  color: #393939;
-} */
 
 .SpaceInfo .Content .LeftContent #IconContent {
   display: flex;
@@ -445,12 +334,6 @@
   padding-left: 24px;
   display: flex;
   flex-direction: column;
-
-  /* font-family: Noto Sans, Inter, Arial;; */
-  /* font-style: normal; */
-  /* font-weight: 500; */
-  /* font-size: 14px; */
-  /* line-height: 19px; */
   color: #393939;
 }
 
@@ -563,7 +446,6 @@
   right: 0;
   margin-top: 1rem;
   margin-right: 1rem;
-  z-index: 1;
 }
 
 .SpaceCardButton img {

@@ -33,7 +33,7 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
         case FETCH_RESOURCE_LIST_SUCCESS:
             return {
                 ...state,
-                data: payload.results,
+                data: payload.resources,
                 is_fetching: false,
                 error_msg: null,
             };

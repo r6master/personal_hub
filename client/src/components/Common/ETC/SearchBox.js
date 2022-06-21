@@ -1,54 +1,93 @@
-import { Input } from '@mui/material';
-import { FormControl, InputAdornment } from '@mui/material';
-import React from 'react';
-import Cross from '../Button/Cross';
-import Search from '../Icon/Search';
-import { SearchBoxStyle } from '../Style/CommonComponentStyle';
+import { height } from '@mui/system';
+import React, { useEffect, useState } from 'react';
+import DetailSearch from '../Button/DetailSearch';
+import Search from '../Button/Search';
+import '../Style/Common.css';
 
 const SearchBox = props => {
-    const { width, onKeyPress, onCancel } = props;
-    const [keyword, setKeyword] = React.useState('');
+    const {
+        width,
+        height,
+        searchType,
+        searchList,
+        onKeyPress,
+        onSearchList,
+        keyword,
+        onChangeKeyword,
+        isDetailSearchOption,
+        isDetailSearchWindow,
+        detailSearchComponent,
+        onDetailSearchCancel,
+    } = props;
 
-    let inputWidth = '250px';
+    const [isDetailSearch, setIsDetailSearch] = useState(false);
 
-    if (width) {
-        inputWidth = width;
-    }
+    useEffect(() => {
+        setIsDetailSearch(isDetailSearchOption);
+        return () => {
+            onChangeKeyword('');
+        };
+    }, []);
 
     const handleChange = event => {
-        setKeyword(event.target.value);
+        onChangeKeyword(event.target.value);
+        onSearchList(event.target.value);
     };
 
     const handleKeyPress = e => {
+        if (keyword === '' || keyword === null) return;
+
         if (e.key === 'Enter') {
             onKeyPress(keyword);
+            onChangeKeyword('');
         }
     };
 
-    const handleCancel = () => {
-        setKeyword('');
-        onCancel();
+    const handleSearchClick = value => {
+        if (value) {
+            onKeyPress('');
+        }
+        onChangeKeyword('');
+        onSearchList('');
     };
 
     return (
-        <FormControl variant="standard" sx={SearchBoxStyle(inputWidth)}>
-            <Input
-                placeholder="Search"
-                value={keyword}
-                onChange={handleChange}
-                onKeyPress={handleKeyPress}
-                startAdornment={
-                    <InputAdornment position="start">
-                        <Search size={20} />
-                    </InputAdornment>
-                }
-                endAdornment={
-                    <InputAdornment position="end">
-                        <Cross size={14} color={'#C4C4C4'} onClick={handleCancel} />
-                    </InputAdornment>
-                }
-            />
-        </FormControl>
+        <div
+            className="SearchContainer"
+            style={{
+                width: width,
+                height: height,
+            }}
+        >
+            <div className="SearchBox">
+                <input
+                    placeholder={`Search ${searchType}`}
+                    onKeyPress={handleKeyPress}
+                    onChange={handleChange}
+                    value={keyword}
+                    style={{
+                        width: width,
+                        height: height,
+                    }}
+                ></input>
+                <div className="SearchButton">
+                    <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
+                </div>
+                {isDetailSearch && (
+                    <>
+                        <div className="SearchDetailButton">
+                            <DetailSearch IconColor="#000000" onClick={onDetailSearchCancel} />
+                        </div>
+                    </>
+                )}
+            </div>
+            <div className="DropBox">
+                {searchList.length > 0 && <div className="SearchListContainer">{searchList}</div>}
+                {isDetailSearchWindow && (
+                    <div className="SearchDetailContainer">{detailSearchComponent}</div>
+                )}
+            </div>
+        </div>
     );
 };
 

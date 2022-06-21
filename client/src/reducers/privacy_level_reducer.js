@@ -10,8 +10,6 @@ const INITIAL_STATE = {
     group: '',
     company: '',
     private: '',
-    is_fetching: false,
-    error_msg: null,
 };
 
 const privacyLevelReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -19,7 +17,6 @@ const privacyLevelReducer = (state = INITIAL_STATE, { type, payload }) => {
         case FETCH_PRIVACY_LEVEL_DATA_REQUEST:
             return {
                 ...state,
-                is_fetching: payload,
             };
         case FETCH_PRIVACY_LEVEL_DATA_SUCCESS:
             return {
@@ -28,8 +25,6 @@ const privacyLevelReducer = (state = INITIAL_STATE, { type, payload }) => {
                 group: payload.find(element => element.level === 'GROUP').id,
                 company: payload.find(element => element.level === 'COMPANY').id,
                 private: payload.find(element => element.level === 'PRIVATE').id,
-                is_fetching: false,
-                error_msg: null,
             };
         case FETCH_PRIVACY_LEVEL_DATA_FAIL:
             return {
@@ -38,8 +33,6 @@ const privacyLevelReducer = (state = INITIAL_STATE, { type, payload }) => {
                 group: '',
                 company: '',
                 private: '',
-                is_fetching: false,
-                error_msg: payload,
             };
 
         case RESET_PRIVACY_LEVEL_DATA:
@@ -49,8 +42,6 @@ const privacyLevelReducer = (state = INITIAL_STATE, { type, payload }) => {
                 group: '',
                 company: '',
                 private: '',
-                is_fetching: false,
-                error_msg: payload,
             };
         default:
             return state;

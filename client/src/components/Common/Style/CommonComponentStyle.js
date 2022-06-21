@@ -120,16 +120,6 @@ export const SendButtonStyle = (size, BGColor) => ({
     background: BGColor,
 });
 
-export const DetailSearchButtonStyle = {
-    background: ColorTypes.DARKGRAY,
-    color: ColorTypes.WHITE,
-    width: '20px',
-    height: '20px',
-    borderRadius: '4px',
-    padding: '0px',
-    // background: '#C4C4C4',
-};
-
 export const InviteButtonStyle = (BGColor, borderColor) => ({
     width: '2rem',
     height: '2rem',

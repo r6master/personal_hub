@@ -1,0 +1,12 @@
+on: 
+  issues:
+    types:
+      - closed  
+jobs:
+  issue-close-action:
+    runs-on: ubuntu-latest
+    name: issue-close-action
+    steps:
+      - uses: zinnotech/action-utils/issue_close_action@main
+        with:
+          input: "bmkim@zinnotech.com:aZiQM7oXRrC62GXGEMhK0072"
