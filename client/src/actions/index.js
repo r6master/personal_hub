@@ -1942,6 +1942,11 @@ export const setUsers = (users) => ({
     payload: users,
 });
 
+export const updateUser = (user) => ({
+    type: types.UPDATE_USER,
+    payload: user,
+});
+
 export const resetUsers = () => ({
     type: types.RESET_USERS,
 });

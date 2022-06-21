@@ -42,7 +42,7 @@ const ResourceView = lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
-const UserList = lazy(() => import('./SettingPage/User/UserList'));
+const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
 const QR = lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
@@ -284,8 +284,8 @@ class App extends Component {
                                     }}
                                 />
                                 <PrivateRouteWithModule
-                                    path="/user/list"
-                                    component={UserList}
+                                    path="/user/management"
+                                    component={UserManagement}
                                     featureID={6310}
                                 />
                                 <PrivateRouteWithModule

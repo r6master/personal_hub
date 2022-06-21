@@ -323,4 +323,5 @@ export const RESET_CONTENT_CONTROL = 'RESET_CONTENT_CONTROL';
 
 //UserReducer
 export const SET_USERS = 'SET_USERS';
+export const UPDATE_USER = 'UPDATE_USER';
 export const RESET_USERS = 'RESET_USERS';

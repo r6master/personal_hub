@@ -50,6 +50,7 @@ module.exports = app => {
     } = req.query;
 
     try {
+      company_id = apiFilter.validateFilter(company_id, false);
        //status : (all | active | suspended | not authorized)
       status = apiFilter.validateFilter(status, false);
       keyword = apiFilter.validateFilter(keyword, false);
@@ -58,7 +59,7 @@ module.exports = app => {
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
 
-      const total_count = await query.get_company_user_count(company_id, sort_key, sort_order, page, limit, status, keyword);
+      const total_count = await query.get_company_user_count(company_id, status, keyword);
       const users = await query.get_company_user(company_id, sort_key, sort_order, page, limit, status, keyword);
 
       return res.status(200).send({
@@ -87,6 +88,7 @@ module.exports = app => {
 
       return res.status(200).send({
         is_success: true,
+        result: result.rows[0],
         message: "",
       });
     } catch (err) {

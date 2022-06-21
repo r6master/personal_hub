@@ -2501,19 +2501,18 @@ const query = {
                     : status === 'suspended' ? ' AND US.is_banned = TRUE'
                     : status === 'not authorized' ? ' AND US.is_email_auth = FALSE'
                     : ''
-                }    
+                } 
+                ${
+                    keyword
+                      ? `AND
+                      (
+                        LOWER(US.first_name) like LOWER('%${keyword}%') OR
+                        LOWER(US.last_name) like LOWER('%${keyword}%') OR
+                        LOWER(US.email) like LOWER('%${keyword}%')
+                      )`
+                      : ""
+                  }
             ) AS INNER_TABLE
-            WHERE 1=1
-            ${
-                keyword
-                  ? `AND
-                  (
-                    LOWER(first_name) like LOWER('%${keyword}%') OR
-                    LOWER(last_name) like LOWER('%${keyword}%') OR
-                    LOWER(email) like LOWER('%${keyword}%')
-                  )`
-                  : ""
-              }
             `,
             [company_id]
         )
@@ -2521,11 +2520,11 @@ const query = {
     get_company_user: (company_id, sort_key, sort_order, page, limit, status, keyword) => {
         return pool.query(
             `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status, is_banned
         FROM
         (
             SELECT 
-                distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url,
+                distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
                 UL.time_access, MD.name AS module_name,
                 CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
                 WHEN US.is_banned = TRUE THEN 'Suspended'
@@ -2566,7 +2565,8 @@ const query = {
             `
         UPDATE users
         SET company_id = $1
-        WHERE id = $2;
+        WHERE id = $2
+        returning *
         `,
             [company_id, user_id]
         ),
@@ -2851,7 +2851,7 @@ const query = {
                     time_updated
             FROM   (SELECT Row_number()
                             OVER (
-                                partition BY mode
+                                partition BY mode, space_content_id
                                 ORDER BY time_updated DESC) AS ROW,
                             cc.id,
                             space_content_id,

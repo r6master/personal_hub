@@ -298,8 +298,6 @@
 /*MoreOption Button*/
 .MoreOptionBox .OptionDropDown {
   position: absolute;
-  left: 3.1869999999999976rem;
-  top: -1.0999999999999996rem;
   display: inline-block;
 }
 
@@ -326,7 +324,7 @@
   width: 3.813rem;
   height: 1.75rem;
   margin: 0.313rem;
-  padding-left: 0.8rem;
+  padding-left: 0.45rem;
   font-family: Inter;
   font-style: normal;
   font-weight: 500;
@@ -344,7 +342,7 @@
   width: 3.5rem;
   height: 1.75rem;
   margin: 0.313rem;
-  padding-left: 0.8rem;
+  padding-left: 0.45rem;
   font-family: Inter;
   font-style: normal;
   font-weight: 500;
@@ -365,14 +363,6 @@
   border: 15px solid transparent;
   border-right: 15px solid #FFFFFF;
   z-index: 0;
-}
-
-.MoreOptionBox .DropBox #Detail {
-  color: #3E7BFA;
-}
-
-.MoreOptionBox .DropBox #Delete {
-  color: red;
 }
 
 /*END MoreOption Button*/
@@ -461,7 +451,7 @@
 
 /*End Pagingnation*/
 
-/*Space SearchBox*/
+/* SearchBox*/
 .SearchContainer {
   display: flex;
   flex-direction: column;
@@ -475,9 +465,12 @@
   width: 100%;
   height: 100%;
 }
+
 .SearchContainer .DropBox {
-  width: 100%;
+  width: inherit;
   height: 100%;
+  position: fixed;
+  top: 130px;
 }
 
 .SearchContainer .SearchDropBox {
@@ -528,9 +521,11 @@
 
 .SearchContainer .SearchListContainer {
   border: 0.125rem solid #F8F8F8;
+  max-height: 15rem;
+  overflow-y: auto;
 }
 
-.SpaceSearchList {
+.SearchList {
   display: flex;
   width: 100%;
   flex-direction: row;
@@ -543,13 +538,13 @@
   padding: 0.25rem;
 }
 
-.SpaceSearchList .SpaceSearchTitle {
+.SearchList .SearchTitle {
   display: flex;
   flex: 1;
   margin: 0.25rem;
 }
 
-.SpaceSearchList:hover{
+.SearchList:hover {
   background-color: #F8F8F8;
 }
 
@@ -576,4 +571,100 @@
   }
 }
 
-/*END Space SearchBox*/
+/*END SearchBox*/
+
+/* Common Modal*/
+.ModalFrame {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background-color: #FFFFFF;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+}
+
+.ModalHeader {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 82px;
+  padding-top: 40px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+.ModalClose {
+  float: right;
+}
+
+.ModalTitle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.ModalContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  align-items: center;
+}
+
+.ModalAction {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 3rem;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.ModalAction div {
+  margin-right: 0.5rem;
+}
+
+.ModalTitle label {
+  display: flex;
+  align-items: center;
+  color: #535353;
+  flex: none;
+  order: 1;
+  flex-grow: 0;
+  margin-left: 8px;
+}
+
+/* End Common Modal*/
+
+/* SearchFrame Modal*/
+.SearchFrameContent {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+.SearchFrameContent button {
+  z-index: 1;
+}
+
+.SearchFrameContent label {
+  cursor: pointer;
+}
+
+.SearchFrameContent .SelectSearchItem {
+  width: 90%;
+  height: auto;
+  overflow-y: auto;
+}
+
+/* End SearchFrame Modal*/

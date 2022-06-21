@@ -12,7 +12,7 @@ import {
     resetSpaceList,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
-    setSpaceData
+    setSpaceData,
 } from '../../../actions';
 import PublicIcon from '@mui/icons-material/Public';
 import { Avatar } from '@mui/material';
@@ -53,7 +53,6 @@ const Lobby = () => {
     useEffect(() => {
         searchSpaceList(searchParam, pageParam);
         dispatch(fetchPrivacyLevelData());
-        console.log(privacy_level);
         return () => {
             setKeyword('');
             dispatch(resetPrivacyLevel());
@@ -78,6 +77,38 @@ const Lobby = () => {
             currentPage: 0,
             totalPage: 0,
         });
+    };
+
+    const renderAvatar = user => {
+        let tempAvatar = null;
+        if (user.profile_url === null) {
+            tempAvatar = (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                        fontSize: '12px',
+                        bgcolor: randomColor(user.first_name + user.last_name),
+                    }}
+                >
+                    {user.first_name[0].toUpperCase()}
+                    {user.last_name[0].toUpperCase()}
+                </Avatar>
+            );
+        } else {
+            tempAvatar = (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    src={user.profile_url}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                    }}
+                />
+            );
+        }
+        return tempAvatar;
     };
 
     const searchSpaceList = async (paramSearch, paramPage) => {
@@ -121,25 +152,12 @@ const Lobby = () => {
                     result.spaces.map(element => {
                         resultSearchList.push(
                             <button
-                                className="SpaceSearchList"
+                                className="SearchList"
                                 onClick={() => handleClickSearch(element.id)}
                             >
                                 <PublicIcon />
-                                <div className="SpaceSearchTitle">{element.title}</div>
-                                <Avatar
-                                    alt={element.first_name + element.last_name}
-                                    sx={{
-                                        width: '32px',
-                                        height: '32px',
-                                        fontSize: '12px',
-                                        bgcolor: randomColor(
-                                            element.first_name + element.last_name,
-                                        ),
-                                    }}
-                                >
-                                    {element.first_name.toUpperCase()[0]}
-                                    {element.last_name.toUpperCase()[0]}
-                                </Avatar>
+                                <div className="SearchTitle">{element.title}</div>
+                                {renderAvatar(element)}
                             </button>,
                         );
                     });
@@ -190,7 +208,7 @@ const Lobby = () => {
         handlePageLoad();
         history.push({
             pathname: `/space/view`,
-            search:`?space_id=${value}`
+            search: `?space_id=${value}`,
         });
     };
 
@@ -217,11 +235,18 @@ const Lobby = () => {
             <div className="SpaceDetailSearch">
                 <div className="SearchGroup">
                     <label>Company</label>
-                    <input onChange={handleChange('company_name')} value={searchParam.company_name}></input>
+                    <input
+                        onChange={handleChange('company_name')}
+                        value={searchParam.company_name}
+                    ></input>
                 </div>
                 <div className="SearchGroup">
                     <label>Privacy Type</label>
-                    <select name="privacyType" onChange={handleChange('privacy_level')} value={searchParam.privacy_level}>
+                    <select
+                        name="privacyType"
+                        onChange={handleChange('privacy_level')}
+                        value={searchParam.privacy_level}
+                    >
                         <option value={null}>=== Select ===</option>
                         {Object.keys(privacy_level).map(element => {
                             return (
@@ -234,11 +259,18 @@ const Lobby = () => {
                 </div>
                 <div className="SearchGroup">
                     <label>Host</label>
-                    <input onChange={handleChange('creator_name')} value={searchParam.creator_name}></input>
+                    <input
+                        onChange={handleChange('creator_name')}
+                        value={searchParam.creator_name}
+                    ></input>
                 </div>
                 <div className="SearchGroup">
                     <label>Duration</label>
-                    <select name="duration" onChange={handleChange('duration')} value={searchParam.duration}>
+                    <select
+                        name="duration"
+                        onChange={handleChange('duration')}
+                        value={searchParam.duration}
+                    >
                         <option value={null}>=== Select ===</option>
                         <option value={30}>within 30m</option>
                         <option value={60}>within 1hr</option>
@@ -260,7 +292,7 @@ const Lobby = () => {
                     </div>
                     <div>
                         <ButtonBaseFrame
-                            onClick={()=>handleSearch(searchParam.keyword)}
+                            onClick={() => handleSearch(searchParam.keyword)}
                             icon={<CheckIcon />}
                             isOutlined={true}
                             isLoading={false}
