@@ -378,8 +378,9 @@
 
 .SpaceInfo .JoinLayout {
   display: flex;
+  position: relative;
   width: 100%;
-  height: auto;
+  height: 18px;
   justify-content: center;
 }
 
@@ -400,6 +401,7 @@
   text-align: center;
   letter-spacing: 0.2px;
   color: #FFFFFF;
+  top: 0;
 }
 
 .QRButton canvas {
@@ -442,7 +444,7 @@
 
 .SpaceCardContainer .MoreOption {
   position: absolute;
-  top:0;
+  top: 0;
   right: 0;
   margin-top: 1rem;
   margin-right: 1rem;
@@ -2332,3 +2334,75 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END Video Viewer Style*/
+
+/*MoreOption Button*/
+.MoreOption .OptionDropDown {
+  position: absolute;
+  display: inline-block;
+}
+
+.MoreOption .OptionDropDownNone {
+  display: none;
+}
+
+.MoreOption .DropBox {
+  position: absolute;
+  background: #ffffff;
+  border-radius: .4em;
+  height: auto;
+  width: 4.13rem;
+  border-radius: 0.25rem;
+  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+  z-index: 1;
+}
+
+.MoreOption .DropBox a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.813rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+}
+
+.MoreOption .DropBox a:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.5rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+  background: rgba(62, 123, 250, 0.2);
+  border-radius: 0.25rem;
+}
+
+.MoreOption .DropBox:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  margin-top: -15px;
+  border: 15px solid transparent;
+  border-right: 15px solid #FFFFFF;
+  z-index: 0;
+}
+
+/*END MoreOption Button*/

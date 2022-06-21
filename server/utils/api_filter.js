@@ -4,6 +4,7 @@ const sortKeys = {
   content: ["type", "title", "time_create", "first_name"],
   resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
+  user: ["first_name", "last_name", "email", "time_access", "status"],
 };
 
 function checkSortKey(table, key) {
@@ -49,7 +50,7 @@ function validateFilter(input, isUpperCase) {
       input != null
     ) {
       //to fix korean consonant discretion
-      input = input.normalize('NFC');
+      input = input.normalize("NFC");
 
       if (isUpperCase === true) {
         result = input.toUpperCase();
@@ -58,6 +59,28 @@ function validateFilter(input, isUpperCase) {
       } else {
         result = input;
       }
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
+function validateDefaultValueFilter(input, defaultValue) {
+  let result = null;
+
+  try {
+    if (
+      input == undefined ||
+      input == "null" ||
+      input == "NULL" ||
+      input == null ||
+      input == ""
+    ) {
+      result = null;
+    } else {
+      result = input;
     }
   } catch (e) {
     logger.error("api filter validation error", e.message);
@@ -132,9 +155,10 @@ function validateJSON(input) {
 
 module.exports = {
   validateFilter,
+  validateDefaultValueFilter,
   validateSortKey,
   validateTypeFilter,
   validateBoolFilter,
   validateSortOrder,
-  validateJSON
+  validateJSON,
 };

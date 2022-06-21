@@ -123,9 +123,47 @@ const LobbyCard = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            onRefresh()
+            onRefresh();
         }
         setIsMoreOption(false);
+    };
+
+    const renderMoreOption = () => {
+        return (
+            <>
+                <a
+                    key="Detail"
+                    data-value="Detail"
+                    id="Detail"
+                    style={{
+                        color: '#3E7BFA',
+                    }}
+                    onClick={handleOpenSpaceInfo}
+                >
+                    Detail
+                </a>
+                <a
+                    key="Delete"
+                    data-value="Delete"
+                    id="Delete"
+                    style={{
+                        color: 'red',
+                    }}
+                    onClick={handleDeleteSpace}
+                >
+                    Delete
+                </a>
+            </>
+        );
+    };
+
+    const handleFilterOpenClick = () => {
+        let result = isMoreOption;
+        if (isMoreOption) result = false;
+        else result = true;
+        setIsMoreOption(result);
+
+        if (handleMoreOptionOpenClick !== undefined) handleMoreOptionOpenClick(result);
     };
 
     return (
@@ -160,12 +198,18 @@ const LobbyCard = props => {
                 </div>
             </button>
             <div className="MoreOption">
-                <MoreOption
-                    isOpenOption={isMoreOption}
-                    onDelete={handleDeleteSpace}
-                    onOpenDetail={handleOpenSpaceInfo}
-                    onMoreOptionOpenClick={handleMoreOptionOpenClick}
-                />
+                <MoreOption isOpenOption={isMoreOption} onClick={handleFilterOpenClick} />
+                <div
+                    className={isMoreOption ? 'OptionDropDown' : 'OptionDropDownNone'}
+                    style={{
+                        left: '3.1869999999999976rem',
+                        top: '-1.0999999999999996rem',
+                    }}
+                >
+                    <div className="DropBox" onMouseLeave={handleFilterOpenClick}>
+                        {renderMoreOption()}
+                    </div>
+                </div>
             </div>
         </div>
     );

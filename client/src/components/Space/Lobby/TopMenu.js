@@ -96,6 +96,7 @@ const TopMenu = props => {
                     detailSearchComponent={detailSearchComponent}
                     isDetailSearchWindow={isDetailSearchWindow}
                     onDetailSearchCancel={onDetailSearchCancel}
+                    dropBoxTopPosition='0.625rem'
                 />
             </div>
 

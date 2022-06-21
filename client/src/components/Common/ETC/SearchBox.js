@@ -17,7 +17,8 @@ const SearchBox = props => {
         isDetailSearchOption,
         isDetailSearchWindow,
         detailSearchComponent,
-        onDetailSearchCancel
+        onDetailSearchCancel,
+        dropBoxTopPosition,
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
@@ -31,15 +32,14 @@ const SearchBox = props => {
 
     const handleChange = event => {
         onChangeKeyword(event.target.value);
-        onSearchList(event.target.value);
+        if (onSearchList) onSearchList(event.target.value);
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
+        if ( keyword === null) return;
 
         if (e.key === 'Enter') {
             onKeyPress(keyword);
-            onChangeKeyword('');
         }
     };
 
@@ -48,7 +48,8 @@ const SearchBox = props => {
             onKeyPress('');
         }
         onChangeKeyword('');
-        onSearchList('');
+
+        if (onSearchList) onSearchList('');
     };
 
     return (
@@ -81,10 +82,14 @@ const SearchBox = props => {
                     </>
                 )}
             </div>
-            <div className="DropBox">
-                {searchList.length > 0 && <div className="SearchListContainer">{searchList}</div>}
-                {isDetailSearchWindow && <div className="SearchDetailContainer">{detailSearchComponent}</div>}
-            </div>
+            {searchList.length > 0 && (
+                <div className="DropBox" style={{ top: dropBoxTopPosition }}>
+                    <div className="SearchListContainer">{searchList}</div>
+                    {isDetailSearchWindow && (
+                        <div className="SearchDetailContainer">{detailSearchComponent}</div>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

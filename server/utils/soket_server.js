@@ -188,6 +188,9 @@ io.on("connection", (socket) => {
               control_data.mode,
               control_data.data
             );
+
+            if(control_data.mode === 'timeline') return;
+            
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
