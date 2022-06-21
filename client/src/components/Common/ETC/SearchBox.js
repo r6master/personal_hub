@@ -32,11 +32,11 @@ const SearchBox = props => {
 
     const handleChange = event => {
         onChangeKeyword(event.target.value);
-        onSearchList(event.target.value);
+        if (onSearchList) onSearchList(event.target.value);
     };
 
     const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
+        if ( keyword === null) return;
 
         if (e.key === 'Enter') {
             onKeyPress(keyword);
@@ -48,7 +48,8 @@ const SearchBox = props => {
             onKeyPress('');
         }
         onChangeKeyword('');
-        onSearchList('');
+
+        if (onSearchList) onSearchList('');
     };
 
     return (
