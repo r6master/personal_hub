@@ -12,6 +12,7 @@ import {
     resetSpaceList,
     fetchPrivacyLevelData,
     resetPrivacyLevel,
+    setSpaceData,
 } from '../../../actions';
 import PublicIcon from '@mui/icons-material/Public';
 import { Avatar } from '@mui/material';
@@ -19,9 +20,11 @@ import { randomColor } from '../../../utils/randomValue';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
+import { useHistory } from 'react-router-dom';
 
 const Lobby = () => {
     const dispatch = useDispatch();
+    const history = useHistory();
     const privacy_level = useSelector(state => state.privacy_level);
     const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
@@ -50,7 +53,6 @@ const Lobby = () => {
     useEffect(() => {
         searchSpaceList(searchParam, pageParam);
         dispatch(fetchPrivacyLevelData());
-        console.log(privacy_level);
         return () => {
             setKeyword('');
             dispatch(resetPrivacyLevel());
@@ -59,7 +61,6 @@ const Lobby = () => {
 
     const initParam = () => {
         setSearchParam({
-            space_id: null,
             content_type: null,
             keyword: null,
             creator_name: '',
@@ -76,6 +77,38 @@ const Lobby = () => {
             currentPage: 0,
             totalPage: 0,
         });
+    };
+
+    const renderAvatar = user => {
+        let tempAvatar = null;
+        if (user.profile_url === null) {
+            tempAvatar = (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                        fontSize: '12px',
+                        bgcolor: randomColor(user.first_name + user.last_name),
+                    }}
+                >
+                    {user.first_name[0].toUpperCase()}
+                    {user.last_name[0].toUpperCase()}
+                </Avatar>
+            );
+        } else {
+            tempAvatar = (
+                <Avatar
+                    alt={user.first_name[0] + user.last_name[0]}
+                    src={user.profile_url}
+                    sx={{
+                        width: '32px',
+                        height: '32px',
+                    }}
+                />
+            );
+        }
+        return tempAvatar;
     };
 
     const searchSpaceList = async (paramSearch, paramPage) => {
@@ -119,26 +152,12 @@ const Lobby = () => {
                     result.spaces.map(element => {
                         resultSearchList.push(
                             <button
-                                key={element.id}
-                                className="SpaceSearchList"
+                                className="SearchList"
                                 onClick={() => handleClickSearch(element.id)}
                             >
                                 <PublicIcon />
-                                <div className="SpaceSearchTitle">{element.title}</div>
-                                <Avatar
-                                    alt={element.first_name + element.last_name}
-                                    sx={{
-                                        width: '32px',
-                                        height: '32px',
-                                        fontSize: '12px',
-                                        bgcolor: randomColor(
-                                            element.first_name + element.last_name,
-                                        ),
-                                    }}
-                                >
-                                    {element.first_name.toUpperCase()[0]}
-                                    {element.last_name.toUpperCase()[0]}
-                                </Avatar>
+                                <div className="SearchTitle">{element.title}</div>
+                                {renderAvatar(element)}
                             </button>,
                         );
                     });
@@ -156,7 +175,7 @@ const Lobby = () => {
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
-            `/api/spaces?space_id=${searchParam.space_id}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
+            `/api/spaces?content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             authorizeRequest(),
         );
         return request.data;
@@ -185,18 +204,12 @@ const Lobby = () => {
     };
 
     const handleClickSearch = value => {
-        let searchOption = searchParam;
-        searchOption = {
-            ...searchOption,
-            space_id: value,
-        };
-
-        setSearchParam(searchOption);
-        searchSpaceList(searchOption, pageParam);
-
-        setKeyword('');
-        setSearchList([]);
-        initParam();
+        dispatch(setSpaceData({}));
+        handlePageLoad();
+        history.push({
+            pathname: `/space/view`,
+            search: `?space_id=${value}`,
+        });
     };
 
     const handleSearch = value => {
@@ -208,11 +221,7 @@ const Lobby = () => {
 
         setSearchParam(searchOption);
         searchSpaceList(searchOption, pageParam);
-
-        setKeyword('');
         setSearchList([]);
-        initParam();
-        handleDetailSearchCancel();
     };
 
     const renderDetailSearch = () => {

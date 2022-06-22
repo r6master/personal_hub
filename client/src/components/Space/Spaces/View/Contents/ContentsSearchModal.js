@@ -53,6 +53,7 @@ const ContentsSearchModal = props => {
         const request = await axios.put(
             `/api/space_request_content`,
             {
+                space_id: spaceID,
                 target_user_id: selectedUser.user_id,
                 resource_id: modelContentId,
             },

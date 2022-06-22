@@ -4,6 +4,7 @@ const sortKeys = {
   content: ["type", "title", "time_create", "first_name"],
   resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
+  user: ["first_name", "last_name", "email", "time_access", "status"],
 };
 
 function checkSortKey(table, key) {
@@ -49,7 +50,7 @@ function validateFilter(input, isUpperCase) {
       input != null
     ) {
       //to fix korean consonant discretion
-      input = input.normalize('NFC');
+      input = input.normalize("NFC");
 
       if (isUpperCase === true) {
         result = input.toUpperCase();
@@ -171,6 +172,7 @@ function convertArrayForDBParam(originalArray, type) {
 
 module.exports = {
   validateFilter,
+  validateDefaultValueFilter,
   validateSortKey,
   validateTypeFilter,
   validateBoolFilter,

@@ -1,12 +1,19 @@
 const express = require("express");
-const { createServer } = require("http");
-const { Server } = require("socket.io");
+const {
+  createServer
+} = require("http");
+const {
+  Server
+} = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const onlineUser = [];
 const query = require("../query");
-const { randomString, randomColor } = require("../utils/random_string");
+const {
+  randomString,
+  randomColor
+} = require("../utils/random_string");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
@@ -21,7 +28,10 @@ io.attach(httpServer, {
 // space 참가
 io.on("connection", (socket) => {
   socket.on("space_join", async (data) => {
-    const { space_id, user_id } = data;
+    const {
+      space_id,
+      user_id
+    } = data;
 
     try {
       // 1. address에 해당하는 최신 접속정보 호출
@@ -83,12 +93,12 @@ io.on("connection", (socket) => {
       if (current_user === null) return;
 
       const is_delete =
-        current_user !== undefined
-          ? (current_user.is_company_admin &&
-              current_user.company_id == space.rows[0].company_id) ||
-            current_user.is_system_admin ||
-            space.rows[0].user_id == current_user.id
-          : false;
+        current_user !== undefined ?
+        (current_user.is_company_admin &&
+          current_user.company_id == space.rows[0].company_id) ||
+        current_user.is_system_admin ||
+        space.rows[0].user_id == current_user.id :
+        false;
 
       // 2. room join
       socket.join(space.rows[0].id);
@@ -114,14 +124,16 @@ io.on("connection", (socket) => {
         user_id: user_id,
         space_id: space_id,
         socket_id: socket.id,
-        has_control: current_user.has_control
-          ? current_user.has_control
-          : false,
+        has_control: current_user.has_control ?
+          current_user.has_control : false,
       });
 
       //chat 이벤트 생성
       socket.on("message", (event) => {
-        const { user_id, message } = event;
+        const {
+          user_id,
+          message
+        } = event;
 
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
@@ -131,7 +143,10 @@ io.on("connection", (socket) => {
 
       //1:1 chat 이벤트 생성
       socket.on("private_message", (event) => {
-        const { user_id, message } = event;
+        const {
+          user_id,
+          message
+        } = event;
 
         io.in(
           onlineUser.find((element) => element.user_id === user_id).socket_id
@@ -143,7 +158,10 @@ io.on("connection", (socket) => {
 
       //contents control 이벤트 생성
       socket.on("content_control", async (event) => {
-        const { type, control_data } = event;
+        const {
+          type,
+          control_data
+        } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -170,6 +188,9 @@ io.on("connection", (socket) => {
               control_data.mode,
               control_data.data
             );
+
+            if(control_data.mode === 'timeline') return;
+            
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
@@ -184,7 +205,10 @@ io.on("connection", (socket) => {
 
       //contents markup 이벤트 생성
       socket.on("content_markup", async (event) => {
-        const { type, markup_data } = event;
+        const {
+          type,
+          markup_data
+        } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -280,14 +304,17 @@ exports.openContent = (space_id, space_content, user_id) => {
   });
 };
 
-exports.requestOpenContents = (resource_id, target_user_id) => {
-  io.in(
-    onlineUser.filter((element) => element.user_id === target_user_id)[0]
-      .socket_id
-  ).emit("content_control", {
-    type: "request_open_content",
-    resource_id: resource_id,
-  });
+exports.requestOpenContents = (space_id, resource_id, target_user_id) => {
+  const user = onlineUser.filter((element) => element.user_id === target_user_id && element.space_id === space_id);
+  user.map(element => {
+    io.in(
+      element.socket_id
+    ).emit("content_control", {
+      type: "request_open_content",
+      resource_id: resource_id,
+    });
+  })
+
 };
 
 exports.activateContents = (space_id, user_id, id, controls, markups) => {
@@ -346,7 +373,7 @@ exports.takeControlUser = (space_id, giver, receiver) => {
     if (giver) {
       giverUser = onlineUser.find(
         (element) =>
-          element.user_id === giver.user_id && element.space_id === space_id
+        element.user_id === giver.user_id && element.space_id === space_id
       );
 
       if (giverUser) {
@@ -361,7 +388,7 @@ exports.takeControlUser = (space_id, giver, receiver) => {
     if (receiver) {
       receiverUser = onlineUser.find(
         (element) =>
-          element.user_id === receiver.user_id && element.space_id === space_id
+        element.user_id === receiver.user_id && element.space_id === space_id
       );
       if (receiverUser) {
         const receiverIdx = onlineUser.findIndex(
