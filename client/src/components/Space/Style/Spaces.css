@@ -504,13 +504,15 @@
 }
 
 .SpaceCardButton .SpaceTitle {
-  display: flex;
+  display: block;
   padding-top: 1rem;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
   width: 100%;
   color: #393939;
+  overflow: hidden;
   text-overflow: ellipsis;
+  text-align: start;
 }
 
 .SpaceCardButton .SpaceOwner {
