@@ -18,7 +18,7 @@ import {
     fetchResourceList,
     resetResourceData,
     resetResourceList,
-    fetchContentAccess,
+    // fetchContentAccess,
 } from '../../actions';
 import styles from './Style/Resource.module.css';
 import { Stack } from '@mui/material';
@@ -337,7 +337,7 @@ class ResourceTable extends Component {
             return;
         }
         await this.props.fetchResourceData(data.id, data.privacy_level);
-        await this.props.fetchContentAccess(data.type, data.id);
+        // await this.props.fetchContentAccess(data.type, data.id);
         this.handleRowSelect(data.tableData.id);
     }
 
@@ -575,6 +575,6 @@ export default withRouter(
         fetchResourceList,
         resetResourceData,
         resetResourceList,
-        fetchContentAccess,
+        // fetchContentAccess,
     })(ResourceTable),
 );

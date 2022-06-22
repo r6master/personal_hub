@@ -5,13 +5,7 @@ import MaterialTable, { MTableBody, MTableBodyRow, MTableToolbar } from 'materia
 import { Tooltip } from '@material-ui/core';
 import { Avatar, Button, Empty, Select } from 'antd';
 import Loader from '../Loader';
-import {
-    fetchGuideData,
-    fetchGuideList,
-    resetGuideData,
-    resetGuideList,
-    fetchContentAccess,
-} from '../../actions';
+import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
 import numberFormatter from '../../utils/numberFormatter';
 import ARCCard from './ARCCard';
 import MenuIcon from './MenuIcon';
@@ -144,7 +138,7 @@ class ARCTable extends Component {
             return;
         }
         await this.props.fetchGuideData(data.id);
-        await this.props.fetchContentAccess(data.type, data.id);
+        // await this.props.fetchContentAccess(data.type, data.id);
         this.handleRowSelect(data.tableData.id);
     }
 
@@ -353,6 +347,6 @@ export default withRouter(
         fetchGuideList,
         resetGuideData,
         resetGuideList,
-        fetchContentAccess,
+        // fetchContentAccess,
     })(ARCTable),
 );

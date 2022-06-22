@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContentAccess } from '../../actions';
+// import { fetchContentAccess } from '../../actions';
 
 import './Style/Resource.css';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -101,7 +101,7 @@ const ResourceAccessModal = props => {
                 message: 'Additional access deleted from user',
                 type: 'success',
             });
-            dispatch(fetchContentAccess(contentData.type, contentData.id));
+            // dispatch(fetchContentAccess(contentData.type, contentData.id));
         }
     };
 
@@ -132,7 +132,7 @@ const ResourceAccessModal = props => {
 
             setKeyword('');
             setUserList([]);
-            dispatch(fetchContentAccess(contentData.type, contentData.id));
+            // dispatch(fetchContentAccess(contentData.type, contentData.id));
         }
     };
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContentAccess } from '../../actions';
+// import { fetchContentAccess } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import SearchBox from '../Common/ETC/SearchBox';
 import BaseFrame from '../Common/Modal/BaseFrame';
@@ -100,7 +100,7 @@ const ARCAccessModal = props => {
                 message: 'Additional access deleted from user',
                 type: 'success',
             });
-            dispatch(fetchContentAccess(contentData.type, contentData.id));
+            // dispatch(fetchContentAccess(contentData.type, contentData.id));
         }
     };
 
@@ -131,7 +131,7 @@ const ARCAccessModal = props => {
 
             setKeyword('');
             setUserList([]);
-            dispatch(fetchContentAccess(contentData.type, contentData.id));
+            // dispatch(fetchContentAccess(contentData.type, contentData.id));
         }
     };
 

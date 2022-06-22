@@ -18,10 +18,7 @@ const SearchBox = props => {
         isDetailSearchWindow,
         detailSearchComponent,
         onDetailSearchCancel,
-<<<<<<< HEAD
-=======
         dropBoxTopPosition,
->>>>>>> se_company_assign_front
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
