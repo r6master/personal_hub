@@ -632,8 +632,9 @@
     overflow-y: auto;
     overflow-wrap: break-word;
     padding: 1.5rem;
-    min-width: 37rem;
+    /* min-width: 37rem; */
   max-width: 40rem;
+  width: 100%;
 }
 
 

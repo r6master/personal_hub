@@ -381,7 +381,13 @@ const ResourceList = () => {
     };
 
     return (
-        <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
+        <Stack
+            direction="row"
+            justifyContent="flex-start"
+            alignItems="flex-start"
+            spacing={2}
+            sx={{ height: '100%' }}
+        >
             <div className="TableContainer">
                 <Tabs value={type} onChange={handleTypeChange}>
                     {TABLABEL.map(label => {

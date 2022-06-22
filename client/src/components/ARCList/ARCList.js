@@ -253,7 +253,13 @@ const ARCList = () => {
     };
 
     return (
-        <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
+        <Stack
+            direction="row"
+            justifyContent="flex-start"
+            alignItems="flex-start"
+            spacing={2}
+            sx={{ height: '100%' }}
+        >
             <div className={styles.TableContainer}>
                 <div className="TableToolBar">
                     <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />

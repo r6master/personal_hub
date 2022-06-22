@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
-// import GuideTable from './GuideTable';
 
 import styles from './Style/Guide.module.css';
 import { Stack } from '@mui/material';
@@ -67,7 +66,6 @@ const GuideList = () => {
     const history = useHistory();
     const dispatch = useDispatch();
     const guides = useSelector(state => state.guides);
-    const guide = useSelector(state => state.guide);
 
     const [data, setData] = useState(null);
     const [page, setPage] = useState(0);
@@ -177,12 +175,17 @@ const GuideList = () => {
 
         setData({
             data: request.guides,
-            // page: parseInt(request.page),
             totalCount: parseInt(request.total_count),
         });
     };
     return (
-        <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
+        <Stack
+            direction="row"
+            justifyContent="flex-start"
+            alignItems="flex-start"
+            spacing={2}
+            sx={{ height: '100%' }}
+        >
             <div className={styles.TableContainer}>
                 <>
                     <div className={styles.TableToolBar}>

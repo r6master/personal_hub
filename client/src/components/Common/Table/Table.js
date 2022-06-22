@@ -153,12 +153,15 @@ function Table(props) {
                 <Avatar
                     className={'Avatar'}
                     src={`/${profile_url}`}
-                    sx={{ width: 24, height: 24 }}
+                    sx={{ width: 24, height: 24, margin: 'auto' }}
                 />
             </Tooltip>
         ) : (
             <Tooltip title={`${first_name} ${last_name}`}>
-                <Avatar className={'Avatar'} sx={{ width: 24, height: 24 }}>
+                <Avatar
+                    className={'Avatar'}
+                    sx={{ width: 24, height: 24, fontSize: '12px', margin: 'auto' }}
+                >
                     {first_name[0].toUpperCase()}
                     {last_name[0].toUpperCase()}
                 </Avatar>
