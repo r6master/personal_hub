@@ -11,6 +11,11 @@ body {
   overflow: hidden;
 }
 
+.AppLayout{
+  height: 100%;
+  display:flex
+}
+
 .progress-circle .ant-progress-inner {
   width: 200px !important;
   height: 200px !important;

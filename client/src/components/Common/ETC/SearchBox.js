@@ -1,4 +1,3 @@
-import { height } from '@mui/system';
 import React, { useEffect, useState } from 'react';
 import DetailSearch from '../Button/DetailSearch';
 import Search from '../Button/Search';
@@ -26,7 +25,7 @@ const SearchBox = props => {
     useEffect(() => {
         setIsDetailSearch(isDetailSearchOption);
         return () => {
-            onChangeKeyword('');
+            if (onChangeKeyword) onChangeKeyword('');
         };
     }, []);
 
@@ -36,7 +35,7 @@ const SearchBox = props => {
     };
 
     const handleKeyPress = e => {
-        if ( keyword === null) return;
+        if (keyword === null) return;
 
         if (e.key === 'Enter') {
             onKeyPress(keyword);
@@ -72,7 +71,10 @@ const SearchBox = props => {
                     }}
                 ></input>
                 <div className="SearchButton">
-                    <Search isSearchMode={keyword.length > 0} onClick={handleSearchClick} />
+                    <Search
+                        isSearchMode={keyword && keyword.length > 0}
+                        onClick={handleSearchClick}
+                    />
                 </div>
                 {isDetailSearch && (
                     <>
@@ -82,7 +84,7 @@ const SearchBox = props => {
                     </>
                 )}
             </div>
-            {searchList.length > 0 && (
+            {searchList && searchList.length > 0 && (
                 <div className="DropBox" style={{ top: dropBoxTopPosition }}>
                     <div className="SearchListContainer">{searchList}</div>
                     {isDetailSearchWindow && (

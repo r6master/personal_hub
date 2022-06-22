@@ -300,3 +300,15 @@ export const VideoSiderBarStyle = styled(Slider)({
         },
     },
 });
+
+export const BaseCardStyle = isActive => [
+    {
+        '&:hover': {
+            boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
+        },
+    },
+    { maxWidth: 450 },
+    isActive && {
+        border: '1px solid #1890ff',
+    },
+];

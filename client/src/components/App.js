@@ -85,7 +85,7 @@ class App extends Component {
     render() {
         return (
             <BrowserRouter>
-                <Layout style={styles.layout}>
+                <main className="AppLayout">
                     {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
                         <Sidebar />
                     )}
@@ -316,7 +316,7 @@ class App extends Component {
                             </Switch>
                         </Suspense>
                     </AppLayout>
-                </Layout>
+                </main>
             </BrowserRouter>
         );
     }

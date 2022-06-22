@@ -26,11 +26,13 @@ const BaseFrame = props => {
             try {
                 if (
                     e.target.className !== 'ComboTouchFrame' &&
-                    ref.current.className === 'selectActivate'
+                    ref.current?.className === 'selectActivate'
                 ) {
                     setIsOption(false);
                 }
-            } catch (ex) {}
+            } catch (ex) {
+                console.log('[ERROR]' + ex.message);
+            }
         });
         return () => {};
     }, []);

@@ -99,7 +99,7 @@ const ContentsSearchModal = props => {
                     />
                 )
             }
-            width={'759px'}
+            width={'48.813rem'}
         />
     );
 };

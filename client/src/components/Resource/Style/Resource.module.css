@@ -4,7 +4,8 @@
 
 .DetailCardHeight{
   width: 30%;
-  height: 94vh;
+  /* height: 94vh; */
+  height: 95%;
 }
 
 /* Resource DetailCard*/
@@ -334,3 +335,9 @@
 }
 
 /* MUI */
+
+.TableToolbar{
+  display: flex;
+justify-content: space-between;  
+margin: .5rem 0;
+}

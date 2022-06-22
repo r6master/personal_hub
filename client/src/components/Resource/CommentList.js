@@ -46,6 +46,7 @@ const CommentList = () => {
         };
         const request = await axios.post('/api/resource_comment', formData, authorizeRequest());
         const { is_success } = request.data;
+
         if (is_success) {
             await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
         } else {
@@ -67,6 +68,7 @@ const CommentList = () => {
             authorizeRequest(),
         );
         const { is_success } = request.data;
+
         if (is_success) {
             await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
@@ -243,7 +245,7 @@ const CommentList = () => {
                     className={styles.Input}
                     type="text"
                     placeholder="Add a comment..."
-                    prefix={isPosting ? <Icon type="loading" /> : null}
+                    // prefix={isPosting ? <Icon type="loading" /> : null}
                     value={newComment}
                     onChange={e => setNewComment(e.target.value)}
                     onPressEnter={!newComment || /^ *$/.test(newComment) ? null : handlePost}
@@ -349,7 +351,7 @@ const CommentList = () => {
                                         className={styles.Input}
                                         type="text"
                                         placeholder="Add a reply..."
-                                        prefix={isReplying ? <Icon type="loading" /> : null}
+                                        // prefix={isReplying ? <Icon type="loading" /> : null}
                                         value={reply}
                                         onChange={e => setReply(e.target.value)}
                                         onPressEnter={
