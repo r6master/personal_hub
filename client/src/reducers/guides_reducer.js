@@ -10,12 +10,15 @@ import {
     LIKE_ARC_SUCCESS,
     UNLIKE_ARC_REQUEST,
     UNLIKE_ARC_SUCCESS,
+    UPDATE_GUIDE_LIST,
+    RESET_UPDATE_GUIDE_LIST,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     is_deleted: false,
     is_fetching: false,
     is_liked: false,
+    is_updated: false,
     data: [],
     error_msg: null,
 };
@@ -31,7 +34,8 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
             return {
                 ...state,
                 is_fetching: false,
-                data: payload.results,
+                data: payload.guides,
+                // data: payload.results,
                 error_msg: null,
             };
         case FETCH_GUIDE_LIST_FAIL:
@@ -80,6 +84,7 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
                           }
                         : guide,
                 ),
+                is_liked: true,
             };
         case UNLIKE_ARC_SUCCESS:
             return {
@@ -100,6 +105,17 @@ function guidesReducer(state = INITIAL_STATE, { type, payload }) {
                 ...state,
                 is_liked: payload,
             };
+        case UPDATE_GUIDE_LIST:
+            return {
+                ...state,
+                is_updated: payload,
+            };
+        case RESET_UPDATE_GUIDE_LIST:
+            return {
+                ...state,
+                is_updated: payload,
+            };
+
         default:
             return state;
     }

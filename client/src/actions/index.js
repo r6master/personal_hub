@@ -28,10 +28,12 @@ export const resetResourceList = () => ({
     type: types.RESET_RESOURCE_LIST,
 });
 
-export const fetchResourceData = (id, privacy_level) => async dispatch => {
+// export const fetchResourceData = (id, privacy_level) => async dispatch => {
+export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
     const request = await axios.get(
-        `/api/resource?id=${id}&privacy_level=${privacy_level}`,
+        `/api/resource?id=${id}`,
+        // `/api/resource?id=${id}&privacy_level=${privacy_level}`,
         authorizeRequest(),
     );
     const { is_success, resource, message } = request.data;
@@ -71,6 +73,15 @@ export const updateResource = () => ({
 
 export const resetUpdateResource = () => ({
     type: types.RESET_UPDATE_RESOURCE,
+    payload: false,
+});
+export const updateGuideList = () => ({
+    type: types.UPDATE_GUIDE_LIST,
+    payload: true,
+});
+
+export const resetUpdateGuideList = () => ({
+    type: types.RESET_UPDATE_GUIDE_LIST,
     payload: false,
 });
 
@@ -233,7 +244,6 @@ export const fetchGuideData = (guide_id, report_id) => async dispatch => {
         request = await axios.get(`/api/guide?id=${guide_id}`, authorizeRequest());
         const { is_success, guide, message } = request.data;
         if (is_success) {
-            console.table(guide);
             payload = guide;
             dispatch({
                 type: types.FETCH_GUIDE_DATA_SUCCESS,

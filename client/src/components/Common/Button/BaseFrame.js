@@ -19,33 +19,33 @@ const BaseFrame = props => {
     }
 
     const buttonStyle = () => {
-        if (!props.isDisabled) {
-            if (props.isBorderNone) {
-                return BaseButtonBorderNoneButtonStyle(
-                    props.baseColor,
-                    props.width,
-                    props.height,
-                    defaultFontSize,
-                );
-            }
-
-            if (props.isOutlined) {
-                return BaseButtonOutLineButtonStyle(
-                    props.baseColor,
-                    props.width,
-                    props.height,
-                    defaultFontSize,
-                );
-            } else {
-                return BaseButtonContainButtonStyle(
-                    props.baseColor,
-                    props.fontColor,
-                    props.width,
-                    props.height,
-                    defaultFontSize,
-                );
-            }
+        // if (!props.isDisabled) {
+        if (props.isBorderNone) {
+            return BaseButtonBorderNoneButtonStyle(
+                props.isDisabled ? '#d9d9d9cc' : props.baseColor,
+                props.width,
+                props.height,
+                defaultFontSize,
+            );
         }
+
+        if (props.isOutlined) {
+            return BaseButtonOutLineButtonStyle(
+                props.isDisabled ? '#d9d9d9cc' : props.baseColor,
+                props.width,
+                props.height,
+                defaultFontSize,
+            );
+        } else {
+            return BaseButtonContainButtonStyle(
+                props.isDisabled ? '#d9d9d9cc' : props.baseColor,
+                props.isDisabled ? 'rgba(0,0,0,.25)' : props.fontColor,
+                props.width,
+                props.height,
+                defaultFontSize,
+            );
+        }
+        // }
     };
 
     return (
