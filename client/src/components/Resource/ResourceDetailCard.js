@@ -26,6 +26,7 @@ import { IconButton, Stack } from '@mui/material';
 import { InputDisplayNone, StackImage, DeleteButton } from './Style/ResourceStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 import { Document, Page, pdfjs } from 'react-pdf';
+import ContentAccess from '../Common/ContentAccess/ContentAccess';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const { TextArea } = Input;
@@ -125,7 +126,7 @@ class ResourceDetailCard extends Component {
                 ...value,
                 id,
                 type,
-                privacy_level,
+                privacy_level: this.state.selectedPrivacyLevel,
                 thumbnail_url,
                 thumbnail: this.state.thumbnail,
                 time_updated: new Date().toUTCString(),
@@ -229,12 +230,13 @@ class ResourceDetailCard extends Component {
                             .split('\n')
                             .sort()
                             .map(line => {
-                                return (
-                                    <span>
-                                        {line}
-                                        <br />
-                                    </span>
-                                );
+                                if (line !== '')
+                                    return (
+                                        <span key={line}>
+                                            {line}
+                                            <br />
+                                        </span>
+                                    );
                             })}
                     </Typography>
                 </Form.Item>
@@ -454,6 +456,7 @@ class ResourceDetailCard extends Component {
                         {data.comment_count}
                     </Typography>
                 </Form>
+                <ContentAccess isModifying={this.state.isModifying} />
             </div>
         );
     }
@@ -558,6 +561,7 @@ class ResourceDetailCard extends Component {
                         {!is_fetching &&
                             Object.entries(data).length > 0 &&
                             this.renderResourceDetail(data)}
+
                         {!is_fetching && data.id && this.renderBtns()}
                     </div>
                 </Card>

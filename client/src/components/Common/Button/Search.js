@@ -5,7 +5,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 
 const Search = props => {
-    const {isSearchMode, onClick} = props
+    const { isSearchMode, onClick } = props;
     const handleClick = event => {
         let result = isSearchMode;
         if (isSearchMode) {
@@ -23,7 +23,7 @@ const Search = props => {
             onClick={handleClick}
             component="span"
         >
-            {isSearchMode ?  <CloseIcon /> : <SearchIcon />}
+            {isSearchMode ? <CloseIcon /> : <SearchIcon />}
         </IconButton>
     );
 };

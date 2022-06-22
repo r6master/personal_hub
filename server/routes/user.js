@@ -1,5 +1,6 @@
 const passport = require('passport');
 const query = require('../query');
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('user.js');
 const AUTHENTICATE = passport.authenticate('jwt', { session: false });
 

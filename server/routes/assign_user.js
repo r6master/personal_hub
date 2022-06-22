@@ -119,7 +119,7 @@ module.exports = app => {
   app.get('/api/assign_user_company_users', AUTHENTICATE, async (req, res) => {
     try {
       let users;
-      users = await query.get_assign_user_list_by_company_id(req.query.company_id, req.query.email);
+      users = await query.DELETE_get_assign_user_list_by_company_id(req.query.company_id, req.query.email);
       
       await Promise.all(
         users.rows.map(async (element) => {
@@ -147,7 +147,7 @@ module.exports = app => {
   app.get('/api/assign_user_domain_user', AUTHENTICATE, async (req, res) => {
     try {
       let users;
-      users = await query.get_assign_user_list_by_email(req.query.email);
+      users = await query.DELETE_get_assign_user_list_by_email(req.query.email);
 
       await Promise.all(
         users.rows.map(async (element) => {

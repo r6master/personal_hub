@@ -76,9 +76,9 @@ function validateDefaultValueFilter(input, defaultValue) {
       input == "null" ||
       input == "NULL" ||
       input == null ||
-      input == ""
+      input == ''
     ) {
-      result = null;
+      result = defaultValue;
     } else {
       result = input;
     }
@@ -153,12 +153,31 @@ function validateJSON(input) {
   return result;
 }
 
+function convertArrayForDBParam(originalArray, type) {
+  //type: uuid, int, text....
+  let result = null;
+
+  try {
+    if (originalArray != undefined && originalArray != "null" && originalArray != null && originalArray.length > 0) {
+      result = originalArray.map(d=>`'${d}'::${type}`);
+      result = result.toString();
+      result = `ARRAY[${result}]`;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
 module.exports = {
   validateFilter,
   validateDefaultValueFilter,
   validateSortKey,
   validateTypeFilter,
   validateBoolFilter,
+  validateDefaultValueFilter,
   validateSortOrder,
   validateJSON,
+  convertArrayForDBParam
 };
