@@ -35,6 +35,7 @@ const InviteMemberList = props => {
                 }
             } else {
                 const request = await axios.get(
+                    // `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
                     `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
                     authorizeRequest(),
                 );

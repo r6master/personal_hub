@@ -11,6 +11,10 @@ const mv = require("mv");
 const multer = require("multer");
 const { storage_v1beta2 } = require("googleapis");
 const { type } = require("os");
+<<<<<<< HEAD
+=======
+const { level } = require("winston");
+>>>>>>> master
 
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -80,8 +84,11 @@ module.exports = (app) => {
       creator_name = apiFilter.validateFilter(creator_name, false);
       type = apiFilter.validateFilter(type, false);
       keyword = apiFilter.validateFilter(keyword, false);
+<<<<<<< HEAD
       page = apiFilter.validateFilter(page, false);
       limit = apiFilter.validateFilter(limit, false);
+=======
+>>>>>>> master
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
 
@@ -92,7 +99,10 @@ module.exports = (app) => {
         creator_name,
         privacy_level,
       });
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
       resource_list = await query.get_resource_list({
         user_id: id,
         type,
@@ -148,7 +158,10 @@ module.exports = (app) => {
 
       const liked_resource = await query.check_liked_resource(req.query.id, id);
       const is_liked = liked_resource.rowCount === 0 ? false : true;
+<<<<<<< HEAD
 
+=======
+>>>>>>> master
       resource_data = await query.get_resource_data_by_id(req.query.id);
       const data = {
         ...resource_data.rows[0],
@@ -183,6 +196,7 @@ module.exports = (app) => {
 
   app.put("/api/resource", AUTHENTICATE, async (req, res) => {
     try {
+<<<<<<< HEAD
       const {
         title,
         description,
@@ -193,6 +207,16 @@ module.exports = (app) => {
         type,
       } = req.body;
 
+=======
+      let { description, time_updated, privacy_level, thumbnail, id, type } =
+        req.body;
+
+      let { title } = req.body;
+
+      title = apiFilter.validateFilter(title);
+      description = apiFilter.validateFilter(description);
+      
+>>>>>>> master
       // 1. update thumbnail
       let thumbnail_name = null;
       if (thumbnail) {
@@ -260,11 +284,16 @@ module.exports = (app) => {
   });
 
   app.post("/api/resource", AUTHENTICATE, async (req, res) => {
+<<<<<<< HEAD
     const {
+=======
+    let {
+>>>>>>> master
       blob,
       company_id,
       description,
       privacy_level,
+<<<<<<< HEAD
       name,
       size,
       thumbnail_file,
@@ -272,6 +301,19 @@ module.exports = (app) => {
       type,
       updator_id,
     } = req.body;
+=======
+      size,
+      thumbnail_file,
+      type,
+      updator_id,
+    } = req.body;
+
+    let { name, title } = req.body;
+
+    title = apiFilter.validateFilter(title);
+    description = apiFilter.validateFilter(description);
+
+>>>>>>> master
     try {
       // 1. upload file
       const extractedFile = storage.extractPathData(
@@ -455,14 +497,31 @@ module.exports = (app) => {
   });
 
   app.post("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+<<<<<<< HEAD
     try {
       await query.create_resource_comment({
         ...req.body,
+=======
+    let { resource_id, parent_id, user_id, comment } = req.body;
+
+    comment = apiFilter.validateFilter(comment);
+
+    try {
+      await query.create_resource_comment({
+        resource_id,
+        parent_id,
+        user_id,
+        comment,
+>>>>>>> master
         user_id: req.user.id,
       });
       logger.info(`Resource comment created ${req.body.resource_id}`);
       return res.status(201).send({
+<<<<<<< HEAD
         is_success: true,
+=======
+        is_success: false,
+>>>>>>> master
         message: "Comment has been successfully created",
       });
     } catch (err) {
@@ -475,9 +534,19 @@ module.exports = (app) => {
   });
 
   app.put("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+<<<<<<< HEAD
     try {
       await query.update_resource_comment(req.body.comment, req.body.id);
       logger.info(`Resource comment updated ${req.body.id}`);
+=======
+    let { id, comment } = req.body;
+
+    try {
+      comment = apiFilter.validateFilter(comment);
+
+      await query.update_resource_comment(comment, id);
+      logger.info(`Resource comment updated ${id}`);
+>>>>>>> master
       return res.status(201).send({
         is_success: true,
         message: "Comment has been successfully updated",
@@ -547,7 +616,11 @@ module.exports = (app) => {
         }
 
         const post_data = JSON.parse(req.body.file);
+<<<<<<< HEAD
         const {
+=======
+        let {
+>>>>>>> master
           company_id,
           creator_id,
           description,
@@ -560,6 +633,12 @@ module.exports = (app) => {
           type,
         } = post_data;
 
+<<<<<<< HEAD
+=======
+        title = apiFilter.validateFilter(title);
+        description = apiFilter.validateFilter(description);
+
+>>>>>>> master
         // check if resource id exists
         const resource = await query.get_resource_by_id(id);
 

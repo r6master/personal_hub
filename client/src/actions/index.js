@@ -1850,10 +1850,9 @@ export const removeSpaceContentMarkup = markup => ({
     payload: markup,
 });
 
-export const resetSpaceContentMarkup = (content_id) => ({
+export const resetSpaceContentMarkup = content_id => ({
     type: types.RESET_SPACE_CONTENT_MARKUP,
-    payload: content_id
-
+    payload: content_id,
 });
 
 export const resetSpace = () => ({
@@ -1937,7 +1936,7 @@ export const removeContentMarkUps = markup_id => ({
     payload: markup_id,
 });
 
-export const setContentControl = (controlData) => ({
+export const setContentControl = controlData => ({
     type: types.SET_CONTENT_CONTROL,
     payload: controlData,
 });
