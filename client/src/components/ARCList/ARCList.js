@@ -8,7 +8,7 @@ import SearchBox from '../Common/ETC/SearchBox';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
-import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ARCDetailContent from './ARCDetailContent';
 import { PRIVACY_LEVEL } from './type';
 import {

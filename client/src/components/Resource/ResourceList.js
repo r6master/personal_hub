@@ -22,7 +22,7 @@ import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons
 import Notification from '../Common/ETC/Notification';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
-import DetailCardContainer from '../Common/DetailCard/DetailCardContainer';
+import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
