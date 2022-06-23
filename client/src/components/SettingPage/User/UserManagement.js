@@ -30,6 +30,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckIcon from '@mui/icons-material/Check';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import AddAssignUserModal from './AddAssignUserModal';
+import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.data);
@@ -67,12 +68,22 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
-        await dispatch(fetchCompanyList());
+        if (current_user.is_system_admin) {
+            await dispatch(fetchCompanyList());
+        }
+        
     }, []);
 
     React.useEffect(async () => {
-        if (companies.length === 0) return;
-        let searchOption = { ...searchParam, company_id: companies[0].id };
+        let company_id = null;
+        if (companies.length === 0){
+            company_id = current_user.company_id;
+        }
+        else{
+            company_id = companies[0].id;
+        }
+        
+        let searchOption = { ...searchParam, company_id: company_id };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
     }, [companies]);
@@ -109,11 +120,12 @@ const UserManagement = () => {
         });
     };
 
-    const handleSelect = element => {
+    const handleCompanySelect = element => {
         dispatch(resetUsers());
-        let searchOption = { ...searchParam, company_id: element.id };
+        let searchOption = { ...initParam().paramSearch, company_id: element.id };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
+        setKeyword('');
     };
 
     const handleSelectStatus = (prop, element) => {
@@ -383,7 +395,7 @@ const UserManagement = () => {
         <>
             <div className="UserContainer">
                 {current_user.is_system_admin && companies.length > 0 && (
-                    <CompanyFilterDropdown data={companies} onChange={handleSelect} />
+                    <CompanyFilterDropdown data={companies} onChange={handleCompanySelect} />
                 )}
                 <div className="H8 UserLabel">
                     <label>User : {pageParam.totalCount} (limit : 300)</label>
@@ -396,8 +408,8 @@ const UserManagement = () => {
                             isDetailSearchOption={false}
                             isDetailSearchWindow={false}
                             searchType={'User'}
-                            onKeyPress={null}
-                            onSearchList={handleSearchList}
+                            onKeyPress={handleSearchList}
+                            onSearchList={null}
                             searchList={[]}
                             keyword={keyword}
                             onChangeKeyword={handleChangeKeyword}
@@ -456,15 +468,19 @@ const UserManagement = () => {
                                             </div>
                                         </TableCell>
                                         <TableCell align="left">
-                                            {row.last_activity}
-                                            <QuestionButton
-                                                color="#3E7BFA"
-                                                onClick={() => {
-                                                    setUser(row);
-                                                    handleAccessLogOpen();
-                                                    return;
-                                                }}
-                                            />
+                                            {row.time_access && (
+                                                <>
+                                                    {getLocalTime(row.time_access).fullDate}
+                                                    <QuestionButton
+                                                        color="#3E7BFA"
+                                                        onClick={() => {
+                                                            setUser(row);
+                                                            handleAccessLogOpen();
+                                                            return;
+                                                        }}
+                                                    />
+                                                </>
+                                            )}
                                         </TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
                                         <TableCell align="left">

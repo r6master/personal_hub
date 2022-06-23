@@ -4,11 +4,12 @@
 // import { useDispatch, useSelector } from 'react-redux';
 // import { fetchContentAccess } from '../../../actions';
 // import { authorizeRequest, fetchToken } from '../../../utils/token';
-// import Cross from '../Button/Cross';
 // import Notification from '../ETC/Notification';
 // import BaseFrame from '../Modal/BaseFrame';
 // import SearchBox from '../ETC/SearchBox';
 // import UserAvatar from '../ETC/UserAvatar';
+// import HorizontalMenu from '../Button/HorizontalMenu';
+// import { Menu, MenuItem } from '@mui/material';
 // import '../Style/Common.css';
 
 // const ContentAccessModal = props => {
@@ -21,13 +22,16 @@
 //     const privacyLevel = useSelector(state => state.privacy_level);
 //     const accessList = useSelector(state => state.content_access.users);
 
-//     const [keyword, setKeyword] = useState('');
-//     const [userList, setUserList] = useState([]);
-//     const [notification, setNotification] = useState({
-//         open: false,
-//         message: null,
-//         type: null,
-//     });
+// const [keyword, setKeyword] = useState('');
+// const [userList, setUserList] = useState([]);
+// const [userID, setUserID] = useState('');
+// const [anchorEl, setAnchorEl] = useState(null);
+// const openOption = Boolean(anchorEl);
+// const [notification, setNotification] = useState({
+//     open: false,
+//     message: null,
+//     type: null,
+// });
 
 //     const contentData = resource.id ? resource : guide;
 
@@ -50,15 +54,15 @@
 
 //         let resultSearchList = [];
 
-//         let request = await axios.get(`/api/content_assginable_users`, {
-//             params: {
-//                 privacy_level: privacyLevelUUIDToText(contentData.privacy_level),
-//                 group_id: resourceGroup,
-//                 keyword: value,
-//                 limit: 5,
-//             },
-//             headers: authorizeRequest().headers,
-//         });
+// let request = await axios.get(`/api/content_assginable_users`, {
+//     params: {
+//         privacy_level: contentData.privacy_level,
+//         group_id: resourceGroup,
+//         keyword: value,
+//         limit: 5,
+//     },
+//     headers: authorizeRequest().headers,
+// });
 
 //         const { is_success, result } = request.data;
 
@@ -94,27 +98,38 @@
 
 //         const { is_success } = request.data;
 
-//         if (is_success) {
-//             setNotification({
-//                 open: true,
-//                 message: 'Additional access deleted from user',
-//                 type: 'success',
-//             });
-//             dispatch(fetchContentAccess(contentData.type, contentData.id));
-//         }
-//     };
+//     if (is_success) {
+//         setNotification({
+//             open: true,
+//             message: 'Additional access deleted from user',
+//             type: 'success',
+//         });
+//         setAnchorEl(null);
+//         dispatch(fetchContentAccess(contentData.type, contentData.id));
+//     }
+// };
 
-//     const grantAccess = async user_id => {
-//         // Check if user is already on the list
-//         const isExist = accessList?.find(user => user.id === user_id);
-//         if (isExist) {
-//             setNotification({
-//                 open: true,
-//                 message: 'This user already has access',
-//                 type: 'warning',
-//             });
-//             return;
-//         }
+// const handleClickOption = (e, user) => {
+//     console.log(user);
+//     setUserID(user.id);
+//     setAnchorEl(e.currentTarget);
+// };
+
+// const handleOptionClose = () => {
+//     setAnchorEl(null);
+// };
+
+// const grantAccess = async user_id => {
+//     // Check if user is already on the list
+//     const isExist = accessList?.find(user => user.id === user_id);
+//     if (isExist) {
+//         setNotification({
+//             open: true,
+//             message: 'This user already has access',
+//             type: 'warning',
+//         });
+//         return;
+//     }
 
 //         const request = await axios.put(
 //             '/api/contents_additional_access',
@@ -165,20 +180,32 @@
 //                 />
 //             </div>
 
-//             {accessList && (
-//                 <ul className="AccessList">
-//                     {accessList.map(user => (
-//                         <li key={user.id} className="AccessListUser">
-//                             {renderUserInfo(user)}
-//                             <div className="DeleteAccess">
-//                                 <Cross size={16} onClick={() => handleDelete(user.id)} />
-//                             </div>
-//                         </li>
-//                     ))}
-//                 </ul>
-//             )}
-//         </div>
-//     );
+//         {accessList && (
+//             <ul className="AccessList">
+//                 {accessList.map(user => (
+//                     <li key={user.id} className="AccessListUser">
+//                         {renderUserInfo(user)}
+//                         <div className="AccessOptions">
+//                             <HorizontalMenu onClick={e => handleClickOption(e, user)} />
+//                             <Menu
+//                                 anchorEl={anchorEl}
+//                                 open={openOption}
+//                                 onClose={handleOptionClose}
+//                             >
+//                                 <MenuItem
+//                                     onClick={() => handleDelete(userID)}
+//                                     style={{ width: '150px' }}
+//                                 >
+//                                     Remove access
+//                                 </MenuItem>
+//                             </Menu>
+//                         </div>
+//                     </li>
+//                 ))}
+//             </ul>
+//         )}
+//     </div>
+// );
 
 //     return (
 //         <>

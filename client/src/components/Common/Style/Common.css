@@ -294,6 +294,7 @@
 }
 /*End Info Notification*/
 
+<<<<<<< HEAD
 /*MoreOption Button*/
 .MoreOptionBox .OptionDropDown {
   position: absolute;
@@ -366,6 +367,8 @@
 
 /*END MoreOption Button*/
 
+=======
+>>>>>>> master
 /*Pagingnation*/
 .PaginationContainer {
   text-align: center;
@@ -467,7 +470,6 @@
 
 .SearchContainer .DropBox {
   width: inherit;
-  height: 100%;
   position: fixed;
   
 }
@@ -667,3 +669,47 @@
 }
 
 /* End SearchFrame Modal*/
+
+/* CardView */
+.Ellipsis{
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-height: 1.5rem;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+
+/* ENd CardView */
+
+
+
+/* DetailCard */
+.DetailContainer{
+  border-radius: 0.5em;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+    height: 100%;
+}
+
+.DetailHeader{
+  padding: 0 1.5rem;
+  border-bottom: 1px solid #e8e8e8;;
+}
+
+.DetailHeader span { 
+  display: inline-block;
+  padding: 1rem 0 ;
+}
+
+.DetailBody {
+  height: 90%;
+    overflow-y: auto;
+    overflow-wrap: break-word;
+    padding: 1.5rem;
+    /* min-width: 37rem; */
+  max-width: 40rem;
+  width: 100%;
+}
+
+
+/* End DetailCard */

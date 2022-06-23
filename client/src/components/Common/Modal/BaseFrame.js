@@ -36,7 +36,7 @@ const BaseFrame = props => {
                     </div>
                 )}
                 <div className="ModalContent">{contents}</div>
-                <div className="ModalAction">{action}</div>
+                {action && <div className="ModalAction">{action}</div>}
             </div>
         </Modal>
     );

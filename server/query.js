@@ -514,42 +514,44 @@ const query = {
   get_resource_data_by_id: (id) =>
     pool.query(
       `
-                SELECT 
-                RS.id, RS.title, RS.description, RS.privacy_level,
-                CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
-                CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
-                CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
-                CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
-                CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-                US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size
-                FROM resource AS RS
-                JOIN users AS US
-                ON RS.updator_id = US.id
-                LEFT OUTER JOIN (
-                    SELECT resource_id, count(id) AS download_count
-                        FROM resource_down
-                        GROUP BY resource_id
-                ) AS DL
-                ON RS.id = DL.resource_id
-                LEFT OUTER JOIN (
-                    SELECT resource_id, count(id) AS like_count
-                    FROM resource_like
-                    GROUP BY resource_id
-                ) AS RL
-                ON RS.id = RL.resource_id
-                LEFT OUTER JOIN (
-                SELECT resource_id, count(id) AS comment_count
-                FROM resource_comment
-                GROUP BY resource_id
-                ) AS RC
-                ON RS.id = RC.resource_id
-                LEFT OUTER JOIN (
-                    SELECT id, name
-                    FROM content_type
-                  ) AS CT
-                ON RS.type = CT.id
-                WHERE RS.id = $1
-                GROUP BY RS.id, US.id, CT.name
+      SELECT 
+      RS.id, RS.title, RS.description, PL.level AS privacy_level,
+      CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+      CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+      CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
+      CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
+      CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
+      US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size
+      FROM resource AS RS
+      JOIN users AS US
+      ON RS.updator_id = US.id
+      LEFT OUTER JOIN (
+          SELECT resource_id, count(id) AS download_count
+              FROM resource_down
+              GROUP BY resource_id
+      ) AS DL
+      ON RS.id = DL.resource_id
+      LEFT OUTER JOIN (
+          SELECT resource_id, count(id) AS like_count
+          FROM resource_like
+          GROUP BY resource_id
+      ) AS RL
+      ON RS.id = RL.resource_id
+      LEFT OUTER JOIN (
+      SELECT resource_id, count(id) AS comment_count
+      FROM resource_comment
+      GROUP BY resource_id
+      ) AS RC
+      ON RS.id = RC.resource_id
+      LEFT OUTER JOIN (
+          SELECT id, name
+          FROM content_type
+          ) AS CT
+      ON RS.type = CT.id
+      JOIN privacy_level AS PL
+          ON PL.id = RS.privacy_level
+      WHERE RS.id = $1
+      GROUP BY RS.id, US.id, CT.name, PL.level
             `,
       [id]
     ),
@@ -660,6 +662,10 @@ const query = {
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () => pool.query("SELECT * FROM privacy_level"),
+  get_privacy_id: (level) =>
+    pool.query("SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);", [
+      level,
+    ]),
   get_default_privacy_level: () =>
     pool.query(`
         SELECT id 
@@ -1569,7 +1575,6 @@ const query = {
             `
     );
   },
-  // get_assignable_user_list($1, $2, $3)
   get_all_users_list: () =>
     pool.query(`
       SELECT 
@@ -1580,18 +1585,25 @@ const query = {
       LEFT JOIN role AS RL ON UR.role_id = RL.id
       ORDER BY LOWER(US.first_name) ASC
     `),
-  get_assignable_user_list: (user_id, privacy_level_text, group_id, keyword) =>
+  get_assignable_user_list: (
+    user_id,
+    privacy_level_text,
+    group_id,
+    limit,
+    keyword
+  ) =>
     pool.query(
       `
         SELECT id, first_name, last_name, email, profile_url
         FROM
-        get_assignable_user_list($1, $2, $3)
+        get_assignable_user_list($1, $2, ${group_id})
         WHERE 
             LOWER(first_name) like LOWER('%${keyword}%') OR
             LOWER(last_name) like LOWER('%${keyword}%') OR
             LOWER(email) like LOWER('%${keyword}%')
+        LIMIT $3
         `,
-      [user_id, privacy_level_text, group_id]
+      [user_id, privacy_level_text, limit]
     ),
   get_guide_group_by_guide_id: (guide_id) =>
     pool.query(
@@ -2625,7 +2637,7 @@ const query = {
         `,
       [company_id, user_id]
     ),
-  get_assign_user_list_by_company_id: (company_id, email) => {
+  DELETE_get_assign_user_list_by_company_id: (company_id, email) => {
     let strEmail = "";
     if (email !== "null") {
       strEmail =
@@ -2650,7 +2662,7 @@ const query = {
       [company_id]
     );
   },
-  get_assign_user_list_by_email: (email) =>
+  DELETE_get_assign_user_list_by_email: (email) =>
     pool.query(
       `
       SELECT

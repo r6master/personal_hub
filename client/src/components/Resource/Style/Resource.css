@@ -107,3 +107,86 @@
   
   
   /* End Content Access */
+.TableContainer{
+    width: 65%;
+    height: 95%;
+    padding: 0.5em 0.8em;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.TableToolBar {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Detailcard */
+.ThumbnailContainer{
+    top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 15em;;
+  }
+
+
+  .ThumbnailBox img{
+    max-width: 10rem;
+    width: 100%;
+    position: relative;
+    margin: auto;
+  }
+
+  .ThumbnailButtons{
+    display: flex;
+    justify-content: center;
+    gap: .5rem;
+}
+
+
+.DetailInput{
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.DetailInput input[type=text] {
+    width: 100%;
+    padding: .5rem 1rem;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  input[type=text]:disabled{
+    background: #f5f5f5;
+    color: rgba(0,0,0,.5);
+    cursor: not-allowed;
+}
+
+.DetailInfo{
+    display: flex;
+    flex-direction: column;
+    margin-top: 2rem;
+}
+
+.AssignedGroup{
+    margin-bottom: 1rem;
+}
+
+.DetailButtonBox{
+    margin-top: 11%;
+    gap: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+/* End Detailcard */

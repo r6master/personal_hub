@@ -16,7 +16,7 @@ const UserAvatar = props => {
                         sx={{
                             width: '32px',
                             height: '32px',
-                            // bgcolor: user.profile_color,
+                            fontSize: '.75rem',
                             bgcolor: randomColor(user.first_name + user.last_name),
                         }}
                     >
