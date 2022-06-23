@@ -8,17 +8,22 @@ import UserPlus from '../Common/Icon/UserPlus';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import './Style/ARC.css';
+import { useEffect } from 'react';
 // import '../Style/Common.css';
 
 const ARCAccess = props => {
     const { isModifying } = props;
 
-    const accessList = useSelector(state => state.content_access.users);
+    // const accessList = useSelector(state => state.content_access.users);
+    const accessList = useSelector(state => state.users.users);
     const [isVisible, setIsVisible] = useState(false);
 
     const handleModalVisibility = () => {
         setIsVisible(!isVisible);
     };
+    useEffect(() => {
+        console.log(accessList);
+    }, [accessList]);
 
     const renderTitle = () => {
         return (
@@ -73,11 +78,11 @@ const ARCAccess = props => {
                 </div>
             </div>
 
-            <ARCAccessModal
+            {/* <ARCAccessModal
                 title={renderTitle()}
                 isVisible={isVisible}
                 onClick={handleModalVisibility}
-            />
+            /> */}
         </>
     );
 };

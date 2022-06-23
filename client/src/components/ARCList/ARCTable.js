@@ -5,11 +5,19 @@ import MaterialTable, { MTableBody, MTableBodyRow, MTableToolbar } from 'materia
 import { Tooltip } from '@material-ui/core';
 import { Avatar, Button, Empty, Select } from 'antd';
 import Loader from '../Loader';
-import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
+import {
+    fetchGuideData,
+    fetchGuideList,
+    resetGuideData,
+    resetGuideList,
+    setUsers,
+} from '../../actions';
 import numberFormatter from '../../utils/numberFormatter';
 import ARCCard from './ARCCard';
 import MenuIcon from './MenuIcon';
 import styles from './ARCList.module.css';
+import { authorizeRequest } from '../../utils/token';
+import axios from 'axios';
 
 const columnStyle = { whiteSpace: 'nowrap', overflow: 'hidden' };
 const columns = [
@@ -98,6 +106,7 @@ class ARCTable extends Component {
         this.handleTableDataFetch = this.handleTableDataFetch.bind(this);
         this.handleSelect = this.handleSelect.bind(this);
         this.handleViewModeClick = this.handleViewModeClick.bind(this);
+        this.fetchContentAccess = this.fetchContentAccess.bind(this);
         this.tableRef = React.createRef();
     }
 
@@ -133,12 +142,23 @@ class ARCTable extends Component {
         this.setState({ selectedRow: index });
     }
 
+    async fetchContentAccess(contentType, contentID) {
+        const request = await axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            this.props.setUsers(result.users);
+        }
+    }
+
     async handleRowClick(_e, data) {
         if (this.state.selectedRow === data.tableData.id) {
             return;
         }
         await this.props.fetchGuideData(data.id);
-        // await this.props.fetchContentAccess(data.type, data.id);
+        await this.fetchContentAccess(data.type, data.id);
         this.handleRowSelect(data.tableData.id);
     }
 
@@ -347,6 +367,7 @@ export default withRouter(
         fetchGuideList,
         resetGuideData,
         resetGuideList,
+        setUsers,
         // fetchContentAccess,
     })(ARCTable),
 );

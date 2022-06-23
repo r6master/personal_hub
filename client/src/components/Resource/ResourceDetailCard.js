@@ -458,7 +458,7 @@ class ResourceDetailCard extends Component {
                     </Typography>
                 </Form>
                 {/* <ContentAccess isModifying={this.state.isModifying} /> */}
-                <ResourceAccess isModifying={this.state.isModifying} />
+                {/* <ResourceAccess isModifying={this.state.isModifying} /> */}
             </div>
         );
     }
