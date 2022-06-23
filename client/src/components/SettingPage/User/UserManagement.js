@@ -29,7 +29,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckIcon from '@mui/icons-material/Check';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import AddAssignUserModal from './AddAssignUserModal';
+import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
 import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
@@ -67,6 +67,12 @@ const UserManagement = () => {
         totalPage: 0,
     });
 
+    const [searchAssignableParam, setSearchAssignableParam] = React.useState({
+        company_id: null,
+        keyword: '',
+        limit: 10,
+    });
+
     React.useEffect(async () => {
         if (current_user.is_system_admin) {
             await dispatch(fetchCompanyList());
@@ -86,6 +92,7 @@ const UserManagement = () => {
         let searchOption = { ...searchParam, company_id: company_id };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
+        setSearchAssignableParam({ ...searchAssignableParam, company_id: company_id });
     }, [companies]);
 
     const initParam = () => {
@@ -151,6 +158,14 @@ const UserManagement = () => {
             dispatch(setUsers(result.users));
         } else {
         }
+    };
+
+    const fetchAssignableList = async searchParam => {
+        const request = await axios.get(
+            `/api/company_assignable_users?company_id=${searchParam.company_id}&keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
+            authorizeRequest(),
+        );
+        return request.data;
     };
 
     const handleChangeKeyword = value => {
@@ -328,13 +343,13 @@ const UserManagement = () => {
         setIsAddAssignUser(result);
     };
 
-    const handleAddAssignUser = async (company_id, user_id) => {
+    const handleAddAssignUser = async (user_id) => {
         if (user_id === undefined || user_id === null) {
             handleNotificationOpen('Please enter user id.', 'error');
         } else {
             const request = await axios.put(
                 '/api/company_user',
-                { company_id: company_id, user_id: user_id },
+                { company_id: searchParam.company_id, user_id: user_id },
                 authorizeRequest(),
             );
             const { is_success, message } = request.data;
@@ -545,9 +560,10 @@ const UserManagement = () => {
                 )}
                 <AddAssignUserModal
                     isOpen={isAddAssignUser}
-                    company_id={searchParam.company_id}
                     onClick={handleAddAssignUser}
                     onClose={handleAddAssignUserOpenClick}
+                    onFetchList={fetchAssignableList}
+                    searchParam={searchAssignableParam}
                 />
             </div>
         </>

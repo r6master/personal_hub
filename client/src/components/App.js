@@ -36,6 +36,7 @@ const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
 // const LandingPage = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
+const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
 // const SignupForm = lazy(() => import('./SignupForm'));
@@ -245,6 +246,11 @@ class App extends Component {
                                     path="/profile/usage"
                                     component={ProfileUsage}
                                     featureID={8300}
+                                />
+                                <PrivateRouteWithModule
+                                    path="/profile/userfavorite"
+                                    component={UserFavorite}
+                                    featureID={8400}
                                 />
                                 <PrivateRouteWithModule
                                     path="/resource/list"
