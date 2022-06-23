@@ -69,7 +69,7 @@ const Space = props => {
         message: null,
         type: null,
     });
-    const ref = createRef(null);
+    const ref = React.useRef(null);
     // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
@@ -210,7 +210,7 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
@@ -385,6 +385,77 @@ const Space = props => {
         }
     };
 
+    const renderContentViewer = () => {
+        let result = [];
+        for (let i = 0; i < space.contents.length; i++) {
+            switch (space.contents[i].type) {
+                case types.AR_CAM_TOOL || types.MODEL_TOOL:
+                    result.push(
+                        <div
+                            className="Content"
+                            style={{
+                                display: space.contents[i].activate ? 'block' : 'none',
+                            }}
+                        >
+                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
+                        </div>,
+                    );
+                    break;
+
+                case types.IMAGE_TOOL:
+                    result.push(
+                        <div
+                            className="Content"
+                            style={{
+                                display: space.contents[i].activate ? 'block' : 'none',
+                            }}
+                        >
+                            <ImageViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.PDF_TOOL:
+                    result.push(
+                        <div
+                            className="Content"
+                            style={{
+                                display: space.contents[i].activate ? 'block' : 'none',
+                            }}
+                        >
+                            <PDFViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+
+                    break;
+
+                case types.VIDEO_TOOL:
+                    result.push(
+                        <div
+                            className="Content"
+                            style={{
+                                display: space.contents[i].activate ? 'block' : 'none',
+                            }}
+                        >
+                            <VideoViewer content={space.contents[i]} isControl={isControl} />
+                        </div>,
+                    );
+                    break;
+            }
+        }
+        return result;
+    };
+
     return (
         <>
             <div className="SpaceContainer">
@@ -403,7 +474,10 @@ const Space = props => {
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label className="H6">{space.title}</label>
+                                <label className="H6">
+                                    {space.title}
+                                    <span class="tooltip-text">{space.title}</span>
+                                </label>
                                 <CopyToClipboard
                                     // text={`${window.location.href.split('=')[0]}=${
                                     //     spaces.space.address
@@ -422,8 +496,7 @@ const Space = props => {
                             </label>
                         </div>
                         <div className="AvatarList">
-                            {renderingAvatar()}
-
+                            {renderAvatar()}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -506,7 +579,6 @@ const Space = props => {
                                     <div className="CrownFrame">
                                         <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
                                     </div>
-                                    {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
                             <div className="SubScreenBox">
@@ -523,21 +595,8 @@ const Space = props => {
                             </div>
                         </div>
                     )}
-                    {space !== null &&content &&
-                        content.activate &&
-                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
-                        isControl && <RemoveCamViewer content={content} />}
                     <div ref={ref} className="ContentsScreen">
-                        {space !== null &&content && content.activate && content.type === types.VIDEO_TOOL && (
-                            <VideoViewer content={content} isControl={isControl} />
-                        )}
-
-                        {content && content.activate && content.type === types.IMAGE_TOOL && (
-                            <ImageViewer content={content} isControl={isControl} />
-                        )}
-                        {content && content.activate && content.type === types.PDF_TOOL && (
-                            <PDFViewer content={content} isControl={isControl} />
-                        )}
+                        {space.contents && renderContentViewer()}
                         {!isContents && (
                             <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
                         )}

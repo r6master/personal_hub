@@ -8,7 +8,7 @@ import { setContentMarkUp } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 
 const RemoveCamViewer = props => {
-    const { content } = props;
+    const { content, isControl } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -140,7 +140,7 @@ const RemoveCamViewer = props => {
     };
 
     const handlePlay = isPlay => {
-        setIsPlay(isPlay)
+        setIsPlay(isPlay);
         if (isPlay) {
             sendDataDataChannel(
                 JSON.stringify({
@@ -212,22 +212,26 @@ const RemoveCamViewer = props => {
 
     return (
         <>
-            <div
-                className="ContentTouchScreen"
-                ref={touchRef}
-                onMouseMove={e => isDragMove && handleMouseMove(e)}
-                onMouseUp={e => handleMouseUp(e)}
-                onMouseDown={e => handleMouseDown(e)}
-            ></div>
-            <ToolBar
-                toolType={types.AR_CAM_TOOL}
-                onPlay={handlePlay}
-                content={content}
-                onUndo={handleUndo}
-                onRedo={handleRedo}
-                onReset={handleClean}
-                isPlay={isPlay}
-            />
+            {isControl && (
+                <>
+                    <div
+                        className="ContentTouchScreen"
+                        ref={touchRef}
+                        onMouseMove={e => isDragMove && handleMouseMove(e)}
+                        onMouseUp={e => handleMouseUp(e)}
+                        onMouseDown={e => handleMouseDown(e)}
+                    ></div>
+                    <ToolBar
+                        toolType={types.AR_CAM_TOOL}
+                        onPlay={handlePlay}
+                        content={content}
+                        onUndo={handleUndo}
+                        onRedo={handleRedo}
+                        onReset={handleClean}
+                        isPlay={isPlay}
+                    />
+                </>
+            )}
         </>
     );
 };

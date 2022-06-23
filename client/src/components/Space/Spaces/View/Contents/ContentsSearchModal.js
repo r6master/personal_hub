@@ -79,6 +79,7 @@ const ContentsSearchModal = props => {
             isHeader={!isContentUser}
             icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
             isOpen={isOpen}
+            isClose={true}
             onClick={handleCloseModal}
             contents={
                 isContentUser ? (
