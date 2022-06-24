@@ -1,37 +1,18 @@
 import * as React from 'react';
-import SearchFrameModal from '../../Common/Modal/SearchFrame';
-import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import SearchFrameModal from './SearchFrame';
 import { Avatar } from '@mui/material';
 import { randomColor } from '../../../utils/randomValue';
-import '../Style/User.css';
+import '../Style/Common.css';
 
 const AddAssignUserModal = props => {
-    const { company_id, isOpen, onClick, onClose } = props;
+    const { isOpen, onClick, onClose, onFetchList, searchParam } = props;
     const [searchList, setSearchList] = React.useState([]);
     const [keyword, setKeyword] = React.useState('');
     const [addUser, setAddUser] = React.useState({});
-    const [searchParam, setSearchParam] = React.useState({
-        company_id: null,
-        keyword: '',
-        limit: 10,
-    });
-
-    React.useEffect(() => {
-        setSearchParam({ ...searchParam, company_id: company_id });
-    }, [company_id]);
 
     React.useEffect(() => {
         if (!isOpen) setAddUser({});
     }, [isOpen]);
-
-    const fetchList = async searchParam => {
-        const request = await axios.get(
-            `/api/company_assignable_users?company_id=${searchParam.company_id}&keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
-            authorizeRequest(),
-        );
-        return request.data;
-    };
 
     const renderAvatar = user => {
         let tempAvatar = null;
@@ -92,7 +73,7 @@ const AddAssignUserModal = props => {
             keyword: value,
         };
 
-        let spacesData = await fetchList(searchOption);
+        let spacesData = await onFetchList(searchOption);
         const { is_success, result } = spacesData;
         setAddUser(result.users[0]);
         if (is_success) {
@@ -124,7 +105,7 @@ const AddAssignUserModal = props => {
                 searchList={searchList}
                 keyword={keyword}
                 onChangeKeyword={handleChangeKeyword}
-                onClick={() => onClick(company_id, addUser ? addUser.id : null)}
+                onClick={() => onClick(addUser ? addUser.id : null)}
                 onClose={onClose}
             />
         </>

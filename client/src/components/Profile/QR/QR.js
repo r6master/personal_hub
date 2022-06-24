@@ -3,7 +3,7 @@ import QRCode from 'qrcode.react';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
-import '../Profile.css';
+import '../Style/Profile.css';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import html2canvas from 'html2canvas';

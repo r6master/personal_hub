@@ -29,7 +29,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, width, height } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -67,7 +67,7 @@ const PDFViewer = props => {
                 option: null,
             }),
         );
-        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects, pdfViewerRef));
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -85,7 +85,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (!fabricObjects) return;
         window.addEventListener('resize', () =>
-            windowResizeCanvas(fabricObjects, pdfViewerRef, zoom * 0.01),
+            windowResizeCanvas(fabricObjects),
         );
         return () => {
             window.removeEventListener('resize', windowResizeCanvas);
@@ -316,23 +316,23 @@ const PDFViewer = props => {
         }
     }, [toolBarOption]);
 
-    const windowResizeCanvas = (canvases, windowRef) => {
-        if (!canvases || pdfViewerRef.current === null) return;
+    const windowResizeCanvas = (canvases) => {
+        if (!canvases) return;
         for (let i = 1; i <= Object.keys(canvases).length; i++) {
             if (!canvases[i]) return;
             if (!originImages[i]) continue;
 
             let ratio = 1;
-            if (originImages[i].width > pdfViewerRef.current.clientWidth) {
-                ratio = pdfViewerRef.current.clientWidth / originImages[i].width;
+            if (originImages[i].width > width) {
+                ratio = width / originImages[i].width;
             }
 
             if (ratio * 100 < 10) return;
 
             setZoom(ratio * 100);
 
-            canvases[i].setWidth(pdfViewerRef.current.clientWidth);
-            canvases[i].setHeight(pdfViewerRef.current.clientHeight);
+            canvases[i].setWidth(width);
+            canvases[i].setHeight(height);
 
             let x = 0;
             let y = 0;
@@ -354,13 +354,6 @@ const PDFViewer = props => {
 
     const handleScrollPage = e => {
         const scrollY = pdfViewerRef.current.scrollTop;
-
-        if (
-            pdfViewerRef.current.scrollTop + pdfViewerRef.current.clientHeight >=
-            pdfViewerRef.current.scrollHeight
-        ) {
-            console.log(page.currentPage);
-        }
 
         // 이전의 스크롤 위치 비교
         const direction = scrollY > lastScrollY;
@@ -477,8 +470,8 @@ const PDFViewer = props => {
             let images = originImages;
             var background = object.toDataURL('image/png');
             var canvas = new fabric.Canvas(object.id, {
-                width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.height,
+                width: width,
+                height: height,
             });
 
             fabric.Image.fromURL(
@@ -492,15 +485,15 @@ const PDFViewer = props => {
                     image.set('erasable', false);
 
                     let ratio = 1;
-                    if (image.width > pdfViewerRef.current.clientWidth) {
-                        ratio = pdfViewerRef.current.clientWidth / image.width;
+                    if (image.width > width) {
+                        ratio = height / image.width;
                     }
 
                     setZoom(ratio * 100);
 
                     canvas.add(image);
 
-                    let x = (pdfViewerRef.current.clientWidth - image.width * ratio) / 2;
+                    let x = (width - image.width * ratio) / 2;
                     let y = 0;
 
                     canvas.zoomToPoint(
@@ -1276,7 +1269,7 @@ const PDFViewer = props => {
                     onUndo={handleUndo}
                     onRedo={handleRedo}
                     onReset={handleReset}
-                    orginWidth={pdfViewerRef.current && pdfViewerRef.current.clientWidth}
+                    orginWidth={width}
                 />
             )}
             {isLoading && <PageLoading />}

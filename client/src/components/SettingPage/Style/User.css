@@ -146,12 +146,4 @@
     background: rgba(62, 123, 250, 0.2);
     border-radius: 0.25rem;
 }
-
-.UserSearchTitle {
-    justify-content: center;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
 /*End User Management*/

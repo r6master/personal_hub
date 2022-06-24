@@ -28,12 +28,11 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const ImageViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, width, height } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const canvasRef = React.useRef();
-    const imageViewerRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [zoom, setZoom] = React.useState(100);
     const [fabricObject, setFabricObject] = React.useState(null);
@@ -301,8 +300,8 @@ const ImageViewer = props => {
     // fabric canvas render
     const initFabric = () => {
         const canvas = new fabric.Canvas(canvasRef.current.id, {
-            width: imageViewerRef.current.clientWidth,
-            height: imageViewerRef.current.clientHeight,
+            width: width,
+            height: height,
         });
         setFabricObject(canvas);
 
@@ -324,20 +323,17 @@ const ImageViewer = props => {
                 image.set('erasable', false);
 
                 let ratio = 1;
-                if (
-                    image.width > imageViewerRef.current.clientWidth ||
-                    image.height > imageViewerRef.current.clientHeight
-                ) {
+                if (image.width > width || image.height > height) {
                     if (image.width > image.height) {
-                        ratio = imageViewerRef.current.clientWidth / image.width;
-                        if (image.height * ratio > imageViewerRef.current.clientHeight) {
-                            ratio = imageViewerRef.current.clientHeight / image.height;
+                        ratio = width / image.width;
+                        if (image.height * ratio > height) {
+                            ratio = height / image.height;
                         }
                     }
                     if (image.height > image.width) {
-                        ratio = imageViewerRef.current.clientHeight / image.height;
-                        if (image.width * ratio > imageViewerRef.current.clientWidth) {
-                            ratio = imageViewerRef.current.clientWidth / image.width;
+                        ratio = height / image.height;
+                        if (image.width * ratio > width) {
+                            ratio = width / image.width;
                         }
                     }
                 }
@@ -346,8 +342,8 @@ const ImageViewer = props => {
 
                 canvas.add(image);
 
-                let x = (imageViewerRef.current.clientWidth - image.width * ratio) / 2;
-                let y = (imageViewerRef.current.clientHeight - image.height * ratio) / 2;
+                let x = (width - image.width * ratio) / 2;
+                let y = (height - image.height * ratio) / 2;
 
                 window.offset = {
                     x: x,
@@ -399,23 +395,20 @@ const ImageViewer = props => {
 
     const windowResizeCanvas = canvas => {
         try {
-            if (!canvas || imageViewerRef.current === null) return;
+            if (!canvas || width === null) return;
             canvas.off('object:added');
             let ratio = 1;
-            if (
-                window.originImageWidth > imageViewerRef.current.clientWidth ||
-                window.originImageHeight > imageViewerRef.current.clientHeight
-            ) {
+            if (window.originImageWidth > width || window.originImageHeight > height) {
                 if (window.originImageWidth > window.originImageHeight) {
-                    ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
-                    if (window.originImageHeight * ratio > imageViewerRef.current.clientHeight) {
-                        ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
+                    ratio = width / window.originImageWidth;
+                    if (window.originImageHeight * ratio > height) {
+                        ratio = height / window.originImageHeight;
                     }
                 }
                 if (window.originImageHeight > window.originImageWidth) {
-                    ratio = imageViewerRef.current.clientHeight / window.originImageHeight;
-                    if (window.originImageWidth * ratio > imageViewerRef.current.clientWidth) {
-                        ratio = imageViewerRef.current.clientWidth / window.originImageWidth;
+                    ratio = height / window.originImageHeight;
+                    if (window.originImageWidth * ratio > width) {
+                        ratio = width / window.originImageWidth;
                     }
                 }
             }
@@ -425,8 +418,8 @@ const ImageViewer = props => {
             setZoom(ratio * 100);
 
             canvas.set({
-                width: imageViewerRef.current.clientWidth,
-                height: imageViewerRef.current.clientHeight,
+                width: width,
+                height: height,
             });
 
             canvas.zoomToPoint(
@@ -841,10 +834,7 @@ const ImageViewer = props => {
                     1,
                 );
 
-                if (
-                    imageViewerRef.current.clientWidth < originImageWidth ||
-                    imageViewerRef.current.clientHeight < originImageHeight
-                ) {
+                if (width < originImageWidth || height < originImageHeight) {
                     obj.set({
                         left: obj.left - offset.x,
                         top: obj.top - offset.y,
@@ -954,10 +944,7 @@ const ImageViewer = props => {
 
         canvas.forEachObject(function (obj) {
             if (obj.type === types.IMAGE_TOOL) {
-                if (
-                    imageViewerRef.current.clientWidth < originImageWidth ||
-                    imageViewerRef.current.clientHeight < originImageHeight
-                ) {
+                if (width < originImageWidth || height < originImageHeight) {
                     obj.set({
                         left: obj.left + offset.x,
                         top: obj.top + offset.y,
@@ -1079,7 +1066,7 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div className="ImageViewer" ref={imageViewerRef}>
+            <div className="ImageViewer">
                 <canvas id="fabricCanvas" ref={canvasRef}></canvas>
             </div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
