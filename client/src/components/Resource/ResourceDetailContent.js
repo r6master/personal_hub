@@ -11,7 +11,7 @@ import {
     GroupButtonStyle,
     MenuPropsStyle,
     SelectStyle,
-} from './style/ResourceStyle';
+} from './Style/ResourceStyle';
 
 import {
     changeResourceGroup,
@@ -28,12 +28,10 @@ import Notification from '../Common/ETC/Notification';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import ResourceAccess from './ResourceAccess';
-import './style/Resource.css';
+import './Style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
-    // const { data } = props;
-
     const dispatch = useDispatch();
     const data = useSelector(state => state.resource.data);
     const privacy_level = useSelector(state => state.privacy_level);

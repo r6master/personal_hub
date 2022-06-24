@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './style/Resource.css';
+import './Style/Resource.css';
 import { Stack } from '@mui/material';
-import styles from './style/Resource.module.css';
+import styles from './Style/Resource.module.css';
 import { Tabs, Tab, IconButton, Button } from '@mui/material';
 import {
     fetchResourceData,

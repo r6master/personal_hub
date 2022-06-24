@@ -26,8 +26,6 @@ import { IconButton, Stack } from '@mui/material';
 import { InputDisplayNone, StackImage, DeleteButton } from './Style/ResourceStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
 import { Document, Page, pdfjs } from 'react-pdf';
-// import ContentAccess from '../Common/ContentAccess/ContentAccess';
-import ResourceAccess from './ResourceAccess';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const { TextArea } = Input;
