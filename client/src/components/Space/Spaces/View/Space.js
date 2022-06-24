@@ -42,6 +42,7 @@ import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -210,40 +211,14 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = () => {
+    const renderAvatars = () => {
         if (!space.users) return;
 
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
                 let tempAvatar = null;
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -496,7 +471,7 @@ const Space = props => {
                             </label>
                         </div>
                         <div className="AvatarList">
-                            {renderAvatar()}
+                            {renderAvatars()}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}

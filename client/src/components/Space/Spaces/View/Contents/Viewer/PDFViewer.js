@@ -76,17 +76,12 @@ const PDFViewer = props => {
             window.removeEventListener('resize', windowResizeCanvas);
             delete window.laser;
             delete window.lastPoint;
-            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
-                fabricObjects[i].discardActiveObject();
-            }
         };
     }, []);
 
     React.useEffect(() => {
         if (!fabricObjects) return;
-        window.addEventListener('resize', () =>
-            windowResizeCanvas(fabricObjects),
-        );
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
         return () => {
             window.removeEventListener('resize', windowResizeCanvas);
         };
@@ -316,7 +311,7 @@ const PDFViewer = props => {
         }
     }, [toolBarOption]);
 
-    const windowResizeCanvas = (canvases) => {
+    const windowResizeCanvas = canvases => {
         if (!canvases) return;
         for (let i = 1; i <= Object.keys(canvases).length; i++) {
             if (!canvases[i]) return;
@@ -337,8 +332,9 @@ const PDFViewer = props => {
             let x = 0;
             let y = 0;
 
-            document.getElementById('page' + i).style.height =
-                originImages[i].height * ratio + 10 + 'px';
+            if (document.getElementById('page' + i) !== null)
+                document.getElementById('page' + i).style.height =
+                    originImages[i].height * ratio + 10 + 'px';
 
             canvases[i].zoomToPoint(
                 {
@@ -518,8 +514,9 @@ const PDFViewer = props => {
                         y: y,
                     };
 
-                    document.getElementById('page' + index).style.height =
-                        image.height * ratio + 10 + 'px';
+                    if (document.getElementById('page' + index) !== null)
+                        document.getElementById('page' + index).style.height =
+                            image.height * ratio + 10 + 'px';
 
                     if (index === 1) {
                         dispatch(resetContentMarkUps());

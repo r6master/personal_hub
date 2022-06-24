@@ -3462,14 +3462,15 @@ const query = {
       keyword) =>
     pool.query(
       `
-      SELECT target_user_id as id, email, company_name, first_name, last_name
+      SELECT target_user_id as id, email, company_name, first_name, last_name, profile_url
         FROM
         (
           SELECT uf.target_user_id,
           us.email,
           c.NAME AS company_name,
           us.first_name,
-          us.last_name
+          us.last_name,
+          us.profile_url
           FROM   user_favorite uf
               INNER JOIN users us
                       ON uf.target_user_id = us.id

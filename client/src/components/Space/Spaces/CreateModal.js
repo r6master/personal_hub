@@ -228,6 +228,7 @@ const CreateModal = props => {
                 title="Create Space"
                 contents={renderContents}
                 isOpen={isOpen}
+                isClose={true}
                 onClick={onClose}
                 width="43.125rem"
                 height="33.875rem"

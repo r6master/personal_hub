@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
-import {resetSpaceList } from '../../../actions';
+import { resetSpaceList } from '../../../actions';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
 import DetailSearchModal from './DetailSearchModal';
@@ -42,7 +42,7 @@ const Spaces = props => {
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
-                    onRefresh={()=>onChangePage(0)}
+                    onRefresh={() => onChangePage(0)}
                 />,
             );
         }
@@ -105,7 +105,9 @@ const Spaces = props => {
                     <div className="ContentLayout">
                         <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
                         {renderCard()}
-                        <Pagination page={page} onChangePage={onChangePage}/>
+                        {page.totalPage > 0 && (
+                            <Pagination page={page} onChangePage={onChangePage} />
+                        )}
                     </div>
                 )}
                 {spaces.space !== null && (

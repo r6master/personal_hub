@@ -5,7 +5,7 @@ import { randomColor } from '../../../utils/randomString';
 const UserAvatar = props => {
     const { user } = props;
 
-    const renderingAvatar = user => {
+    const renderAvatar = user => {
         try {
             let tempAvatar = null;
 
@@ -43,7 +43,7 @@ const UserAvatar = props => {
         }
     };
 
-    return renderingAvatar(user);
+    return renderAvatar(user);
 };
 
 export default UserAvatar;
