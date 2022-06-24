@@ -84,14 +84,15 @@ const SearchBox = props => {
                     </>
                 )}
             </div>
-            {searchList && searchList.length > 0 && (
-                <div className="DropBox" style={{ top: dropBoxTopPosition }}>
+
+            <div className="DropBox" style={{ top: dropBoxTopPosition }}>
+                {searchList && searchList.length > 0 && (
                     <div className="SearchListContainer">{searchList}</div>
-                    {isDetailSearchWindow && (
-                        <div className="SearchDetailContainer">{detailSearchComponent}</div>
-                    )}
-                </div>
-            )}
+                )}
+                {isDetailSearchWindow && (
+                    <div className="SearchDetailContainer">{detailSearchComponent}</div>
+                )}
+            </div>
         </div>
     );
 };

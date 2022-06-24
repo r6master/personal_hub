@@ -96,6 +96,7 @@ const Lobby = () => {
     };
 
     const handleSearchList = async value => {
+        if (isDetail) handleDetailSearchCancel();
         setKeyword(value);
         setSearchList([]);
         if (value === '') return;
@@ -150,7 +151,7 @@ const Lobby = () => {
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
-            `/api/spaces?content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
+            `/api/spaces?duration=${searchParam.duration}&privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             authorizeRequest(),
         );
         return request.data;
@@ -188,6 +189,7 @@ const Lobby = () => {
     };
 
     const handleSearch = value => {
+        console.log(searchParam)
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -267,7 +269,7 @@ const Lobby = () => {
                     </div>
                     <div>
                         <ButtonBaseFrame
-                            onClick={() => handleSearch(searchParam.keyword)}
+                            onClick={() => handleSearch(keyword)}
                             icon={<CheckIcon />}
                             isOutlined={true}
                             isLoading={false}
@@ -283,10 +285,11 @@ const Lobby = () => {
 
     const handleDetailSearchCancel = () => {
         let result = isDetail;
+        
         if (isDetail) {
-            initParam();
             result = false;
         } else {
+            setSearchList([]);
             result = true;
         }
         setIsDetail(result);
