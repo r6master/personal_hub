@@ -70,6 +70,7 @@ class GuideView extends Component {
     async componentDidMount() {
         this.props.setGuideMode('VIEW');
         this.setState({ isFetching: true });
+
         let request;
 
         // 요청한 가이드가 리포트일 경우 그에 따른 parameter 제공
@@ -423,7 +424,7 @@ function mapStateToProps({ current_user, guide, guide_group, is_modifying, priva
         guide,
         guide_group,
         is_modifying,
-        privacy_level
+        privacy_level,
     };
 }
 

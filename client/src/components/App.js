@@ -30,7 +30,8 @@ const GroupManagement = lazy(() =>
 );
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
-const GuideView = lazy(() => import('./Guide/GuideView'));
+const GuideView = lazy(() => import('./Guide/GuideViews'));
+// const GuideView = lazy(() => import('./Guide/GuideView'));
 const SignInScreen = lazy(() => import('./LandingPage/SignIn/SignInScreen'));
 const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
 // const LandingPage = lazy(() => import('./LandingPage'));
