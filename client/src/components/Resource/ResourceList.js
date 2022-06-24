@@ -18,6 +18,7 @@ import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
 import AddResourceModal from '../Modals/AddResourceModal';
+import AddResourceModalTemp from './AddResourceModal';
 import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
 import { getBase64Async } from '../../utils/getBase64Async';
@@ -453,6 +454,9 @@ const ResourceList = () => {
                     wrappedComponentRef={formRef}
                 />
             )}
+            <AddResourceModalTemp
+                isOpen={false}
+            />
             <Notification
                 visible={notification.open}
                 type={notification.type}
