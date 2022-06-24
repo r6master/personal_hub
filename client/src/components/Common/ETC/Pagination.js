@@ -1,53 +1,84 @@
+import { Link } from '@mui/material';
 import * as React from 'react';
 
 const Pagination = props => {
     const { page, onChangePage } = props;
-    
+    const [lastPresentPage, setLastPresentPage] = React.useState(5);
+
     const handleChangePage = prop => () => {
         onChangePage(prop);
     };
 
     const renderPage = () => {
         let result = [];
-        for (let i = 0; i < page.totalPage; i++) {
+        let startPage = 0;
+
+        if(lastPresentPage > page.totalPage){
+            setLastPresentPage(page.totalPage)
+        } 
+
+        startPage = lastPresentPage - 5 < 0 ? 0 : lastPresentPage - 5;
+        for (let i = startPage; i < lastPresentPage; i++) {
             result.push(
                 <li>
-                    <a
-                        href="#"
+                    <Link
                         onClick={handleChangePage(i)}
                         className={page.currentPage === i ? 'Active Num' : 'Num'}
                     >
                         {i + 1}
-                    </a>
+                    </Link>
                 </li>,
             );
         }
         return result;
     };
 
+    const handleMoveFirstPage = () => {
+        onChangePage(0);
+        setLastPresentPage(5)
+    };
+
+    const handleMoveLastPage = () => {
+        onChangePage(page.totalPage - 1);
+        setLastPresentPage(page.totalPage)
+    };
+
+    const handleMovePrevPage = () => {
+        if(lastPresentPage <= 5) return
+        onChangePage(lastPresentPage - 10);
+        setLastPresentPage(lastPresentPage - 5)
+    };
+
+    const handleMoveNextPage = () => {
+        if(lastPresentPage + 5 > page.totalPage) return;
+
+        onChangePage(lastPresentPage);
+        setLastPresentPage(lastPresentPage + 5)
+    };
+
     return (
         <div className="PaginationContainer">
             <ul className="Pagination">
                 <li>
-                    <a href="#" className="First">
+                    <Link onClick={handleMoveFirstPage} className="First">
                         첫페이지
-                    </a>
+                    </Link>
                 </li>
                 <li>
-                    <a href="#" className="Arrow Left">
+                    <Link onClick={handleMovePrevPage}  className="Arrow Left">
                         prev
-                    </a>
+                    </Link>
                 </li>
                 {renderPage()}
                 <li>
-                    <a href="#" className="Arrow Right">
+                    <Link onClick={handleMoveNextPage} className="Arrow Right">
                         next
-                    </a>
+                    </Link>
                 </li>
                 <li>
-                    <a href="#" className="Last">
+                    <Link onClick={handleMoveLastPage} className="Last">
                         마지막페이지
-                    </a>
+                    </Link>
                 </li>
             </ul>
         </div>

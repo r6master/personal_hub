@@ -861,15 +861,15 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
-                {(content.module_name === 'HoloLens' || toolType === types.VIDEO_TOOL) && (
+                {(content.module_name === 'zinnoGLASS' || toolType === types.VIDEO_TOOL) && (
                     <div className="ToolBarButton">
                         <PlayButton
                             onClick={handleClickPlay}
                             isPlay={isPlay}
                             backgroundColor={
-                                content.module_name === 'HoloLens' ? '#FFFFFF' : '#12273D'
+                                content.module_name === 'zinnoGLASS' ? '#FFFFFF' : '#12273D'
                             }
-                            iconColor={content.module_name === 'HoloLens' ? '#12273D' : '#FFFFFF'}
+                            iconColor={content.module_name === 'zinnoGLASS' ? '#12273D' : '#FFFFFF'}
                         />
                     </div>
                 )}
