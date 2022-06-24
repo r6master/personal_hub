@@ -16,9 +16,6 @@ const CardView = props => {
         selectedCard,
     } = props;
 
-    useEffect(() => {
-        console.log(cardData);
-    }, [cardData]);
     return (
         <div>
             <Grid container spacing={1}>

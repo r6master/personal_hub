@@ -951,7 +951,6 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
     }
 };
 
-
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
     payload: privacy_level_id,
@@ -1946,12 +1945,12 @@ export const resetContentControl = () => ({
 });
 
 // Users
-export const setUsers = (users) => ({
+export const setUsers = users => ({
     type: types.SET_USERS,
     payload: users,
 });
 
-export const updateUser = (user) => ({
+export const updateUser = user => ({
     type: types.UPDATE_USER,
     payload: user,
 });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './Style/Resource.css';
+import './style/Resource.css';
 import { Stack } from '@mui/material';
-import styles from './Style/Resource.module.css';
+import styles from './style/Resource.module.css';
 import { Tabs, Tab, IconButton, Button } from '@mui/material';
 import {
     fetchResourceData,
@@ -9,6 +9,7 @@ import {
     likeResource,
     resetResourceData,
     resetResourceLike,
+    setUsers,
     unlikeResource,
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,7 +30,6 @@ import MenuIcon from './MenuIcon';
 import axios from 'axios';
 
 const ResourceList = () => {
-    console.count('resource count');
     const dispatch = useDispatch();
     const history = useHistory();
 
@@ -149,6 +149,17 @@ const ResourceList = () => {
         }
     }, [page]);
 
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setUsers(result.users));
+        }
+    };
+
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
@@ -156,6 +167,7 @@ const ResourceList = () => {
     const handleTypeChange = (event, newValue) => {
         setType(newValue);
         setPage(0);
+        setSearchKeyword('');
         setData(null);
         dispatch(resetResourceData());
     };
@@ -168,6 +180,10 @@ const ResourceList = () => {
         setPage(0);
         setSearchKeyword(keyword);
         handleTableDataFetch({ keyword });
+    };
+
+    const handleKeywordChange = keyword => {
+        setSearchKeyword(keyword);
     };
 
     const handleCancelSearch = async () => {
@@ -194,10 +210,11 @@ const ResourceList = () => {
         await handleTableDataFetch({ keyword: searchKeyword });
     };
 
-    const handleRowClick = async (e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchResourceData(dataId));
-        setSelectedRow(dataId);
+    const handleRowClick = async (e, data) => {
+        if (selectedRow === data.id) return;
+        await dispatch(fetchResourceData(data.id));
+        fetchContentAccess(data.type, data.id);
+        setSelectedRow(data.id);
     };
 
     const handleDoubleClick = (id, type) => {
@@ -260,7 +277,10 @@ const ResourceList = () => {
 
                 // const { id, company_id } = current_user.data;
                 const { title, description } = value;
-                const { name, originFileObj, size } = attach[0];
+                // const { name, originFileObj, size } = attach[0];
+                const name = attach[0]?.name;
+                const originFileObj = attach[0]?.originFileObj;
+                const size = attach[0]?.size;
                 // const { group: groupPrivacyLevel } = privacy_level;
 
                 const formData = {
@@ -396,7 +416,13 @@ const ResourceList = () => {
                     })}
                 </Tabs>
                 <div className="TableToolBar">
-                    <SearchBox onKeyPress={handleSearch} onCancel={handleCancelSearch} />
+                    <SearchBox
+                        onKeyPress={handleSearch}
+                        onCancel={handleCancelSearch}
+                        searchType="content"
+                        keyword={searchKeyword}
+                        onChangeKeyword={handleKeywordChange}
+                    />
                     <div className="ToolBarRight">
                         <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
                         <IconButton onClick={handleModalVisibility}>

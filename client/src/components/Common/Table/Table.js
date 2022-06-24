@@ -147,12 +147,12 @@ function Table(props) {
 
     const renderCreator = data => {
         const { first_name, last_name, profile_url } = data;
-
         return profile_url ? (
             <Tooltip title={`${first_name} ${last_name}`}>
                 <Avatar
                     className={'Avatar'}
-                    src={`/${profile_url}`}
+                    src={`/image/1384ee40-0910-4f98-95c9-75e9dd278a2e/1384ee40-0910-4f98-95c9-75e9dd278a2e.png`}
+                    // src={`/${profile_url}`}
                     sx={{ width: 24, height: 24, margin: 'auto' }}
                 />
             </Tooltip>
@@ -214,7 +214,7 @@ function Table(props) {
                                                 : null
                                         }
                                         hover
-                                        onClick={event => onRowClick(event, item.id)}
+                                        onClick={event => onRowClick(event, item)}
                                         onDoubleClick={() => onDoubleClick(item.id)}
                                         // tabIndex={-1}
                                         selected={isItemSelected}

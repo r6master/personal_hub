@@ -11,7 +11,7 @@ import {
     GroupButtonStyle,
     MenuPropsStyle,
     SelectStyle,
-} from './Style/ResourceStyle';
+} from './style/ResourceStyle';
 
 import {
     changeResourceGroup,
@@ -27,7 +27,8 @@ import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import Notification from '../Common/ETC/Notification';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
-import './Style/Resource.css';
+import ResourceAccess from './ResourceAccess';
+import './style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
@@ -85,19 +86,26 @@ const ResourceDetailContent = props => {
     }, [data.id]);
 
     useEffect(() => {
-        if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
+        if (data.privacy_level === 'GROUP') setIsGroupPath(true);
     }, [data.privacy_level]);
 
     const handleInputChange = event => {
         const { name, value } = event.target;
         setIsEditing(true);
 
-        if (value === privacy_level.group) handleGroupModalOpen();
+        if (value === 'GROUP') handleGroupModalOpen();
 
         setValues({
             ...values,
             [name]: value,
         });
+    };
+
+    const privacyLevelTextToUUID = privacyLevel => {
+        if (privacyLevel === 'COMPANY') return privacy_level.company;
+        if (privacyLevel === 'GROUP') return privacy_level.group;
+        if (privacyLevel === 'PRIVATE') return privacy_level.private;
+        if (privacyLevel === 'PUBLIC') return privacy_level.public;
     };
 
     const handleNotificationClose = () => {
@@ -179,7 +187,7 @@ const ResourceDetailContent = props => {
     const editGroupInfo = async () => {
         const { id } = data;
 
-        if (values.privacy_level !== privacy_level.group) {
+        if (values.privacy_level !== 'GROUP') {
             const request = await axios.delete('/api/resource_group_info', {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { id },
@@ -207,13 +215,15 @@ const ResourceDetailContent = props => {
     ///////
 
     const handleSave = async () => {
-        const { title, description, privacy_level } = values;
+        const { title, description } = values;
         const { id, thumbnail_url, type } = data;
+
+        const privacyLevelUUID = privacyLevelTextToUUID(values.privacy_level);
 
         const formData = {
             title,
             description,
-            privacy_level,
+            privacy_level: privacyLevelUUID,
             id,
             type,
             thumbnail,
@@ -399,16 +409,16 @@ const ResourceDetailContent = props => {
                                 MenuProps={MenuPropsStyle}
                                 name={'privacy_level'}
                             >
-                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+                                <MenuItem value={'PUBLIC'}>PUBLIC</MenuItem>
+                                <MenuItem value={'COMPANY'}>COMPANY</MenuItem>
+                                <MenuItem value={'GROUP'}>GROUP</MenuItem>
+                                <MenuItem value={'PRIVATE'}>PRIVATE</MenuItem>
                                 {/* <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
                                 <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
                                 <MenuItem value={privacy_level.group}>GROUP</MenuItem>
                                 <MenuItem value={privacy_level.private}>PRIVATE</MenuItem> */}
                             </Select>
-                            {values.privacy_level === privacy_level.group && (
+                            {values.privacy_level === 'GROUP' && (
                                 <IconButton
                                     onClick={handleGroupModalOpen}
                                     disabled={!isModifying}
@@ -522,7 +532,9 @@ const ResourceDetailContent = props => {
     return (
         <>
             {data.type && <div className="ThumbnailContainer">{renderThumbnail(data.type)}</div>}
+
             {renderResourceDetail(data)}
+            <ResourceAccess isModifying={isModifying} />
             {renderButtons()}
             <Notification
                 visible={notification.open}
