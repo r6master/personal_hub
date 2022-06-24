@@ -11,7 +11,7 @@ import {
     GroupButtonStyle,
     MenuPropsStyle,
     SelectStyle,
-} from './Style/ResourceStyle';
+} from './style/ResourceStyle';
 
 import {
     changeResourceGroup,
@@ -28,7 +28,7 @@ import Notification from '../Common/ETC/Notification';
 import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import ResourceAccess from './ResourceAccess';
-import './Style/Resource.css';
+import './style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {

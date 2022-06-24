@@ -25,8 +25,8 @@ import {
     guideGroupButtonStyle,
     menuPropsStyle,
     selectStyle,
-} from './Style/ARCStyle';
-import './Style/ARC.css';
+} from './Styles/ARCStyle';
+import './Styles/ARC.css';
 const ARCDetailContent = props => {
     // const { data } = props;
 

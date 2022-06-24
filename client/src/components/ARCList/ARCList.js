@@ -27,7 +27,7 @@ import {
     Download as DownloadIcon,
     ChatBubble as ChatBubbleIcon,
 } from '@mui/icons-material';
-import './Style/ARC.css';
+import './Styles/ARC.css';
 import MenuIcon from './MenuIcon';
 import Axios from 'axios';
 import { authorizeRequest } from '../../utils/token';

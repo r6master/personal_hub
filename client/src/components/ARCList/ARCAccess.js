@@ -7,7 +7,8 @@ import ARCAccessModal from './ARCAccessModal';
 import UserPlus from '../Common/Icon/UserPlus';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import './Style/ARC.css';
+import './Styles/ARC.css';
+
 import { useEffect } from 'react';
 // import '../Style/Common.css';
 
