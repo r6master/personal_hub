@@ -77,3 +77,52 @@ margin: .5rem 0;
 }
 
 /* End ARC Detailcard */
+
+/* Addtional Access */
+.ContentAccess{
+    margin-top: 1rem;
+  }
+  
+  
+  .ContentAccessTop{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ContentAccessBottom{
+    display: flex;
+    justify-content: space-between;
+    width: 90%;
+    margin: 0.5rem auto;
+  }
+  
+  .UserInfo{
+    display: flex;
+    align-items: center;
+    margin-right: auto;
+    text-align: left;
+  }
+  
+  
+  .UserLabel{
+    display: flex;
+      flex-direction: column;
+      margin-left: 1rem;
+      margin-right: auto;
+  
+  }
+
+  .UserLabel label {
+    cursor: default;
+  }
+
+  .AccessList{
+    padding: 0;
+  }
+
+   .AccessListUser{
+    display: flex;
+    flex-direction: row;
+    margin: 1rem;
+  }
+/* End Addtional Access */

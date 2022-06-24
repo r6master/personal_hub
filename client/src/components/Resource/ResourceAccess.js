@@ -13,7 +13,7 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 const ResourceAccess = props => {
     const { isModifying } = props;
 
-    const accessList = useSelector(state => state.content_access.users);
+    const accessList = useSelector(state => state.users.users);
     const [isVisible, setIsVisible] = useState(false);
 
     const handleModalVisibility = () => {
@@ -75,8 +75,9 @@ const ResourceAccess = props => {
 
             <ResourceAccessModal
                 title={renderTitle()}
-                isVisible={isVisible}
+                isOpen={isVisible}
                 onClick={handleModalVisibility}
+                onClose={handleModalVisibility}
             />
         </>
     );

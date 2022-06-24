@@ -18,6 +18,7 @@ import {
     resetGuideData,
     resetGuideLike,
     resetGuideList,
+    setUsers,
     unlikeArc,
 } from '../../actions';
 import {
@@ -26,11 +27,12 @@ import {
     Download as DownloadIcon,
     ChatBubble as ChatBubbleIcon,
 } from '@mui/icons-material';
-import './style/ARC.css';
+import './Style/ARC.css';
 import MenuIcon from './MenuIcon';
+import Axios from 'axios';
+import { authorizeRequest } from '../../utils/token';
 
 const ARCList = () => {
-    console.count('count');
     const columnList = [
         {
             id: 'title',
@@ -147,6 +149,17 @@ const ARCList = () => {
         });
     };
 
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await Axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setUsers(result.users));
+        }
+    };
+
     const handleChangePage = (event, newPage) => {
         setPage(newPage);
     };
@@ -157,15 +170,16 @@ const ARCList = () => {
         await handleTableDataFetch({ keyword: searchKeyword });
     };
 
-    const handleRowClick = async (e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchGuideData(dataId));
-        setSelectedRow(dataId);
+    const handleRowClick = async (e, data) => {
+        if (selectedRow === data.id) return;
+        await dispatch(fetchGuideData(data.id));
+        fetchContentAccess(data.type, data.id);
+        setSelectedRow(data.id);
     };
 
     const handleDoubleClick = id => history.push(`/3da/view/${id}`);
 
-    const onKeyPress = async keyword => {
+    const handleSearch = async keyword => {
         setPage(0);
         setSearchKeyword(keyword);
         handleTableDataFetch({ keyword });
@@ -252,6 +266,10 @@ const ARCList = () => {
         );
     };
 
+    const handleKeywordChange = keyword => {
+        setSearchKeyword(keyword);
+    };
+
     return (
         <Stack
             direction="row"
@@ -262,7 +280,13 @@ const ARCList = () => {
         >
             <div className={styles.TableContainer}>
                 <div className="TableToolBar">
-                    <SearchBox onKeyPress={onKeyPress} onCancel={handleCancel} />
+                    <SearchBox
+                        onKeyPress={handleSearch}
+                        onCancel={handleCancel}
+                        searchType="content"
+                        keyword={searchKeyword}
+                        onChangeKeyword={handleKeywordChange}
+                    />
                     <div className="ToolBarRight">
                         {PRIVACY_LEVEL[1].type && (
                             <SelectBaseFrame

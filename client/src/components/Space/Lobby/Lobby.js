@@ -52,10 +52,10 @@ const Lobby = () => {
 
     useEffect(() => {
         searchSpaceList(searchParam, pageParam);
-        dispatch(fetchPrivacyLevelData());
+        // dispatch(fetchPrivacyLevelData());
         return () => {
             setKeyword('');
-            dispatch(resetPrivacyLevel());
+            // dispatch(resetPrivacyLevel());
         };
     }, []);
 

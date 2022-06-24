@@ -21,20 +21,17 @@ const ARCAccess = props => {
     const handleModalVisibility = () => {
         setIsVisible(!isVisible);
     };
-    useEffect(() => {
-        console.log(accessList);
-    }, [accessList]);
 
-    const renderTitle = () => {
-        return (
-            <span className="ContentAccessModalTitle">
-                <div>
-                    <UserPlus color={'white'} />
-                </div>
-                Additional Accesss
-            </span>
-        );
-    };
+    // const renderTitle = () => {
+    //     return (
+    //         <span className="ContentAccessModalTitle">
+    //             <div>
+    //                 <UserPlus color={'white'} />
+    //             </div>
+    //             Additional Accesss
+    //         </span>
+    //     );
+    // };
 
     return (
         <>
@@ -78,11 +75,11 @@ const ARCAccess = props => {
                 </div>
             </div>
 
-            {/* <ARCAccessModal
-                title={renderTitle()}
-                isVisible={isVisible}
+            <ARCAccessModal
+                isOpen={isVisible}
+                onClose={handleModalVisibility}
                 onClick={handleModalVisibility}
-            /> */}
+            />
         </>
     );
 };

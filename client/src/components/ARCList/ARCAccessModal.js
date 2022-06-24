@@ -1,35 +1,33 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-
+import { Menu, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-// import { fetchContentAccess } from '../../actions';
 import { authorizeRequest, fetchToken } from '../../utils/token';
-import SearchBox from '../Common/ETC/SearchBox';
-import BaseFrame from '../Common/Modal/BaseFrame';
+import { setUsers } from '../../actions';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import Cross from '../Common/Button/Cross';
+import SearchFrameModal from '../Common/Modal/SearchFrame';
+import HorizontalMenu from '../Common/Button/HorizontalMenu';
 import Notification from '../Common/ETC/Notification';
-// import './Style/ARC.css';
 
 const ARCAccessModal = props => {
-    const { isVisible, title, onClick } = props;
+    const { isOpen, onClick, onClose } = props;
 
     const dispatch = useDispatch();
-    const resource = useSelector(state => state.resource.data);
-    const guide = useSelector(state => state.guide.data);
-    const resourceGroup = useSelector(state => state.resource_group.data);
     const privacyLevel = useSelector(state => state.privacy_level);
-    const accessList = useSelector(state => state.content_access.users);
+    const resourceGroup = useSelector(state => state.resource_group.data);
+    const guideData = useSelector(state => state.guide.data);
+    const accessList = useSelector(state => state.users.users);
 
+    const [searchList, setSearchList] = useState([]);
     const [keyword, setKeyword] = useState('');
-    const [userList, setUserList] = useState([]);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
         type: null,
     });
-
-    const contentData = resource.id ? resource : guide;
+    const [anchorEl, setAnchorEl] = useState(null);
+    const [userID, setUserID] = useState('');
+    const openOption = Boolean(anchorEl);
 
     const privacyLevelUUIDToText = contentPrivacyLevel => {
         if (contentPrivacyLevel === privacyLevel.company) return 'COMPANY';
@@ -37,70 +35,14 @@ const ARCAccessModal = props => {
         return null;
     };
 
-    const handleClickSearch = user => {
-        grantAccess(user.id);
-        setKeyword('');
-        setUserList([]);
-    };
-
-    const handleListSearch = async value => {
-        setKeyword(value);
-        setUserList([]);
-        if (value === '') return;
-
-        let resultSearchList = [];
-
-        let request = await axios.get(`/api/content_assginable_users`, {
-            params: {
-                privacy_level: privacyLevelUUIDToText(contentData.privacy_level),
-                group_id: resourceGroup,
-                keyword: value,
-                limit: 5,
-            },
-            headers: authorizeRequest().headers,
-        });
-
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            authorizeRequest(),
+        );
         const { is_success, result } = request.data;
-
         if (is_success) {
-            result.users.forEach(user => {
-                resultSearchList.push(
-                    <button
-                        className="SpaceSearchList"
-                        onClick={() => handleClickSearch(user)}
-                        key={user.id}
-                    >
-                        {renderUserInfo(user)}
-                    </button>,
-                );
-            });
-        }
-        setUserList(resultSearchList);
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
-    const handleKeyword = value => {
-        setKeyword(value);
-    };
-
-    const handleDelete = async user_id => {
-        const request = await axios.delete('/api/contents_additional_access', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { type: contentData.type, content_id: contentData.id, user_id },
-        });
-
-        const { is_success } = request.data;
-
-        if (is_success) {
-            setNotification({
-                open: true,
-                message: 'Additional access deleted from user',
-                type: 'success',
-            });
-            // dispatch(fetchContentAccess(contentData.type, contentData.id));
+            dispatch(setUsers(result.users));
         }
     };
 
@@ -118,7 +60,7 @@ const ARCAccessModal = props => {
 
         const request = await axios.put(
             '/api/contents_additional_access',
-            { type: contentData.type, content_id: contentData.id, user_id },
+            { type: guideData.type, content_id: guideData.id, user_id },
             authorizeRequest(),
         );
         const { is_success } = request.data;
@@ -130,9 +72,15 @@ const ARCAccessModal = props => {
             });
 
             setKeyword('');
-            setUserList([]);
-            // dispatch(fetchContentAccess(contentData.type, contentData.id));
+            setSearchList([]);
+            fetchContentAccess(guideData.type, guideData.id);
         }
+    };
+
+    const handleClickSearch = user => {
+        grantAccess(user.id);
+        setKeyword('');
+        setSearchList([]);
     };
 
     const renderUserInfo = user => {
@@ -151,48 +99,121 @@ const ARCAccessModal = props => {
         );
     };
 
-    const renderContents = (
-        <div className="ContentAccessModal">
-            <div className="AccessUserSearch">
-                <SearchBox
-                    width={'90%'}
-                    searchType="User"
-                    onSearchList={handleListSearch}
-                    searchList={userList}
-                    keyword={keyword}
-                    onChangeKeyword={handleKeyword}
-                    onKeyPress={handleKeyword}
-                />
-            </div>
+    const handleListSearch = async value => {
+        setKeyword(value);
+        setSearchList([]);
+        if (value === '') return;
 
-            {accessList && (
-                <ul className="AccessList">
-                    {accessList.map(user => (
-                        <li key={user.id} className="AccessListUser">
-                            {renderUserInfo(user)}
-                            <div className="DeleteAccess">
-                                <Cross size={16} onClick={() => handleDelete(user.id)} />
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-    );
+        let resultSearchList = [];
+
+        let request = await axios.get(`/api/content_assginable_users`, {
+            params: {
+                privacy_level: privacyLevelUUIDToText(guideData.privacy_level),
+                group_id: resourceGroup,
+                keyword: value,
+                limit: 5,
+            },
+            headers: authorizeRequest().headers,
+        });
+
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            result.users.forEach(user => {
+                resultSearchList.push(
+                    <button
+                        className="SearchList"
+                        onClick={() => handleClickSearch(user)}
+                        key={user.id}
+                    >
+                        {renderUserInfo(user)}
+                    </button>,
+                );
+            });
+        }
+        setSearchList(resultSearchList);
+    };
+
+    const handleKeywordChange = value => {
+        setKeyword(value);
+    };
+
+    const handleClickOption = (e, user) => {
+        setUserID(user.id);
+        setAnchorEl(e.currentTarget);
+    };
+
+    const handleOptionClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleDelete = async user_id => {
+        const request = await axios.delete('/api/contents_additional_access', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { type: guideData.type, content_id: guideData.id, user_id },
+        });
+
+        const { is_success } = request.data;
+
+        if (is_success) {
+            setNotification({
+                open: true,
+                message: 'Additional access deleted from user',
+                type: 'success',
+            });
+            setAnchorEl(null);
+            fetchContentAccess(guideData.type, guideData.id);
+            // dispatchEvent;
+        }
+    };
+
+    const renderItems = accessList => {
+        return (
+            <ul className="AccessList">
+                {accessList.map(user => (
+                    <li key={user.id} className="AccessListUser">
+                        {renderUserInfo(user)}
+                        <div className="AccessOptions">
+                            <HorizontalMenu onClick={e => handleClickOption(e, user)} />
+                            <Menu anchorEl={anchorEl} open={openOption} onClose={handleOptionClose}>
+                                <MenuItem
+                                    onClick={() => handleDelete(userID)}
+                                    style={{ width: '150px' }}
+                                >
+                                    Remove access
+                                </MenuItem>
+                            </Menu>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        );
+    };
+
+    const handleOnPressKey = () => {
+        // setKeyword(addUser.email);
+        setSearchList([]);
+        setKeyword('');
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
 
     return (
         <>
-            <BaseFrame
-                isOpen={isVisible}
-                title={title}
-                contents={renderContents}
-                width={'650px'}
-                minHeight={'300px'}
-                onClick={() => {
-                    onClick();
-                    setKeyword('');
-                    setUserList([]);
-                }}
+            <SearchFrameModal
+                isOpen={isOpen}
+                title="Assign User"
+                searchType="user"
+                onClose={onClose}
+                keyword={keyword}
+                onChangeKeyword={handleKeywordChange}
+                onClick={onClick}
+                searchList={searchList}
+                onSearchList={handleListSearch}
+                onKeyPress={handleOnPressKey}
+                selectItems={accessList.length !== 0 && renderItems(accessList)}
             />
             <Notification
                 visible={notification.open}

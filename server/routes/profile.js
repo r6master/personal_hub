@@ -1,14 +1,15 @@
-const passport = require('passport');
-const fs = require('fs');
-const bcrypt = require('bcryptjs');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
-const query = require('../query');
+const passport = require("passport");
+const apiFilter = require("../utils/api_filter");
+const fs = require("fs");
+const bcrypt = require("bcryptjs");
+const AUTHENTICATE = passport.authenticate("jwt", { session: false });
+const query = require("../query");
 // const create_file = require('../utils/create_file');
 const storage = require("../utils/storage");
-const logger = require('../utils/logger')('profile.js');
+const logger = require("../utils/logger")("profile.js");
 
-module.exports = app => {
-  app.put('/api/profile', AUTHENTICATE, async (req, res) => {
+module.exports = (app) => {
+  app.put("/api/profile", AUTHENTICATE, async (req, res) => {
     try {
       let new_profile_url;
       let {
@@ -28,7 +29,7 @@ module.exports = app => {
       // create new file if profile picture is updated
       if (is_avatar_changed && blob) {
         const extractedThumbnailFile = storage.extractPathData(
-          'image',
+          "image",
           blob,
           id,
           null,
@@ -60,17 +61,19 @@ module.exports = app => {
         new_profile_url
       );
       logger.info(`Profile updated: ${id}`);
-      return res.status(201).send({is_success:true, message: 'Profile has been updated' });
+      return res
+        .status(201)
+        .send({ is_success: true, message: "Profile has been updated" });
     } catch (err) {
       logger.error(`Error while updating profile: ${err}`);
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({ is_success: false, message: err.message });
     }
   });
 
-  app.delete('/api/profile', AUTHENTICATE, async (req, res) => {
+  app.delete("/api/profile", AUTHENTICATE, async (req, res) => {
     try {
       const { id, password } = req.body;
-      const user = await query.get_user_by_value('id', id);
+      const user = await query.get_user_by_value("id", id);
       const match = await bcrypt.compare(password, user.rows[0].password);
 
       if (match) {
@@ -78,21 +81,21 @@ module.exports = app => {
         await query.delete_user_account(id);
         return res.status(200).send({
           is_success: true,
-          message: 'Account has been successfully deleted',
-          description: '',
+          message: "Account has been successfully deleted",
+          description: "",
         });
       } else {
-        logger.info('Incorrect password');
+        logger.info("Incorrect password");
         return res.status(200).send({
           is_success: false,
-          message: 'Incorrect password',
+          message: "Incorrect password",
           description:
-            'The provided password is incorrect. Please check your password and try again',
+            "The provided password is incorrect. Please check your password and try again",
         });
       }
     } catch (err) {
       logger.error(`Error while deleting profile: ${err}`);
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({ is_success: false, message: err.message });
     }
   });
 };

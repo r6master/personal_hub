@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import './style/ARC.css';
+
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import Notification from '../Common/ETC/Notification';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import ARCAccess from './ARCAccess';
 import { FormControl, Select, MenuItem, IconButton } from '@mui/material';
 import { CameraAlt, Delete, MoreVert } from '@mui/icons-material';
 import axios from 'axios';
@@ -24,8 +25,8 @@ import {
     guideGroupButtonStyle,
     menuPropsStyle,
     selectStyle,
-} from './style/ARCStyle';
-
+} from './Style/ARCStyle';
+import './Style/ARC.css';
 const ARCDetailContent = props => {
     // const { data } = props;
 
@@ -280,7 +281,9 @@ const ARCDetailContent = props => {
                         <div className="ThumbnailBox">
                             <img
                                 alt="item-thumbnail"
-                                src={thumbnail_url === null ? '/icon/image.png' : thumbnail_url}
+                                src={
+                                    thumbnail_url === null ? '/icon/image.png' : `/${thumbnail_url}`
+                                }
                             />
                         </div>
                         {isModifying && (
@@ -472,7 +475,8 @@ const ARCDetailContent = props => {
     return (
         <>
             {renderThumbnailBox()}
-            {renderGuideDetail(data)}
+            {privacy_level.public && renderGuideDetail(data)}
+            <ARCAccess isModifying={isModifying} />
             {renderButtons()}
             <DeleteGuideModal
                 visible={isDeleteModalVisible}

@@ -471,7 +471,7 @@
 .SearchContainer .DropBox {
   width: inherit;
   position: fixed;
-  
+  z-index: 5;
 }
 
 .SearchContainer .SearchDropBox {
