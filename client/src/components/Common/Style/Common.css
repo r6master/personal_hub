@@ -465,9 +465,12 @@
 }
 
 .SearchList .SearchTitle {
-  display: flex;
+  display: block;
   flex: 1;
   margin: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
 }
 
 .SearchList:hover {

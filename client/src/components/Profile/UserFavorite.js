@@ -1,25 +1,24 @@
 import * as React from 'react';
 import './Style/Profile.css';
 import { useDispatch, useSelector } from 'react-redux';
-import { setUsers, resetUsers, updateUser } from '../../actions';
+import { setUsers, resetUsers } from '../../actions';
 import {
     TableContainer,
     Table,
     TableHead,
     TableRow,
     TableCell,
-    TableBody,
-    Avatar,
+    TableBody
 } from '@mui/material';
 import SearchBox from '../Common/ETC/SearchBox';
 import axios from 'axios';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import Pagination from '../Common/ETC/Pagination';
 import MoreOption from '../Common/Button/MoreOption';
-import { randomColor } from '../../utils/randomValue';
-import Notification from '../Common/ETC/Notification';  
+import Notification from '../Common/ETC/Notification';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import AddAssignUserModal from '../Common/Modal/AddAssignUserModal';
+import UserAvatar from '../Common/ETC/UserAvatar';
 
 const UserFavorite = () => {
     const users = useSelector(state => state.users.users);
@@ -155,9 +154,9 @@ const UserFavorite = () => {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { target_id: user.id },
             });
-    
+
             const { is_success, message } = request.data;
-            if (is_success) { 
+            if (is_success) {
                 setIsMoreOption(false);
                 await fetchUsers(searchParam, pageParam);
                 handleNotificationOpen('User has been removed form the company', 'success');
@@ -172,7 +171,7 @@ const UserFavorite = () => {
                     key="UserRemove"
                     data-value="UserRemove"
                     id="UserRemove"
-                    onClick={()=>handleRemoveUser(user)}
+                    onClick={() => handleRemoveUser(user)}
                 >
                     Delete User
                 </a>
@@ -203,7 +202,7 @@ const UserFavorite = () => {
         setIsAddAssignUser(result);
     };
 
-    const handleAddAssignUser = async (user_id) => {
+    const handleAddAssignUser = async user_id => {
         if (user_id === undefined || user_id === null) {
             handleNotificationOpen('Please enter user id.', 'error');
         } else {
@@ -221,38 +220,6 @@ const UserFavorite = () => {
             }
         }
         handleAddAssignUserOpenClick();
-    };
-
-    const renderAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        fontSize: '12px',
-                        bgcolor: randomColor(user.first_name + user.last_name),
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />
-            );
-        }
-        return tempAvatar;
     };
 
     return (
@@ -311,8 +278,13 @@ const UserFavorite = () => {
                                     >
                                         <TableCell component="th" scope="row">
                                             <div className="UserTitleContainer">
-                                                {renderAvatar(row)}
-                                                {row.first_name + row.last_name}
+                                                <UserAvatar user={row} />
+                                                <div className="UserTitle">
+                                                    <label className="Body14">
+                                                        {row.first_name + ' ' + row.last_name}
+                                                    </label>
+                                                    <label className="Body12">{row.email}</label>
+                                                </div>
                                             </div>
                                         </TableCell>
                                         <TableCell align="left">{row.company_name}</TableCell>
@@ -320,8 +292,8 @@ const UserFavorite = () => {
                                             <div className="MoreOption">
                                                 <MoreOption
                                                     onClick={() => {
-                                                        console.log(row)
-                                                        setUser(row); 
+                                                        console.log(row);
+                                                        setUser(row);
                                                         handleFilterOpenClick();
                                                     }}
                                                 />
@@ -354,7 +326,7 @@ const UserFavorite = () => {
                     type={notification.type}
                     message={notification.message}
                     onClose={handleNotificationClose}
-                /> 
+                />
                 <AddAssignUserModal
                     isOpen={isAddAssignUser}
                     onClick={handleAddAssignUser}
@@ -368,4 +340,3 @@ const UserFavorite = () => {
 };
 
 export default UserFavorite;
- 

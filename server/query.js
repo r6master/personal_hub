@@ -2270,6 +2270,62 @@ const query = {
       "INSERT INTO user_log (user_id, module_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
       [user_id, module_id, ip_address, mac_address]
     ),
+  get_personal_access_log: (user_id, sort_key, sort_order, page, limit) =>
+    pool.query(
+      `
+      SELECT 
+        UL.time_access, UL.ip_address, MD.name AS module_name
+      FROM user_log AS UL
+      LEFT OUTER JOIN module AS MD
+        ON MD.id = UL.module_id
+      WHERE UL.user_id = $1
+      ${sort_key ? `ORDER BY ${sort_key}` : ""}
+      ${sort_key && sort_order ? sort_order : ""}
+      OFFSET ${page * limit} LIMIT ${limit}
+      `,
+      [user_id]
+    ),
+  get_personal_access_count: (user_id) =>
+    pool.query(
+      `
+      SELECT count(id) AS total_count
+    	FROM user_log
+    	 WHERE user_id = $1
+      `,
+      [user_id]
+    ),
+  get_company_access_log: (company_id, sort_key, sort_order, page, limit) =>
+    pool.query(
+      `
+      SELECT
+      US.first_name, US.last_name, US.email, US.profile_url,
+      CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
+        WHEN US.is_banned = TRUE THEN 'Suspended'
+          ELSE 'Active' END AS status,
+        UL.time_access, MD.name AS module_name
+      FROM user_log AS UL
+      JOIN users AS US
+        ON US.id = UL.user_id
+      LEFT OUTER JOIN module AS MD
+        ON MD.id = UL.module_id
+      WHERE US.company_id = $1
+      ${sort_key ? `ORDER BY ${sort_key}` : ""}
+      ${sort_key && sort_order ? sort_order : ""}
+      OFFSET ${page * limit} LIMIT ${limit}
+      `,
+      [company_id]
+    ),
+  get_company_access_count: (company_id) =>
+    pool.query(
+      `
+      SELECT count(UL.id) AS total_count
+      FROM user_log AS UL
+      JOIN users AS US
+        ON US.id = UL.user_id
+      WHERE US.company_id = $1
+      `,
+      [company_id]
+    ),
   save_device_token: (user_id, module_id, token) =>
     pool.query(
       `
@@ -3406,14 +3462,15 @@ const query = {
       keyword) =>
     pool.query(
       `
-      SELECT target_user_id as id, email, company_name, first_name, last_name
+      SELECT target_user_id as id, email, company_name, first_name, last_name, profile_url
         FROM
         (
           SELECT uf.target_user_id,
           us.email,
           c.NAME AS company_name,
           us.first_name,
-          us.last_name
+          us.last_name,
+          us.profile_url
           FROM   user_favorite uf
               INNER JOIN users us
                       ON uf.target_user_id = us.id
