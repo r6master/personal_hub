@@ -1,0 +1,60 @@
+.GuideMenuContainer{
+    display: flex;
+    align-items: center;
+}
+
+
+
+/* Guide Card */
+.GuideCard{
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: .5rem;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+}
+
+.CardHead{
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 0.3rem 0.5rem;
+}
+
+.CardBody{
+    padding: 12px;
+}
+
+.CardInput{
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.CardInput label{
+    font-size: 1rem;
+}
+
+.CardInput input[type=text] {
+    width: 80%;
+    padding: .5rem 1rem;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+.CardInput textarea {
+    width: 80%;
+    padding: .5rem 1rem;
+    margin: 8px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+.FileUploader{
+    display: flex;
+    flex-direction: column;
+}
+/* End Guide Card */

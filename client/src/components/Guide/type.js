@@ -11,3 +11,8 @@ export const GUIDE_TYPE = [
     { type: 'procedure', name: 'PROCEDURE' },
     { type: 'checklist', name: 'CHECKLIST' },
 ];
+
+export const GUIDE_TYPE_UUID = {
+    procedure: 'b6c12004-7b03-4b8d-9ce5-ed53e0592833',
+    checklist: '22ea6fab-ae43-4b5f-9a19-ac9e0cb646b7',
+};
