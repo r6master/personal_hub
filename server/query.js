@@ -451,6 +451,8 @@ const query = {
     keyword,
     creator_name,
     privacy_level,
+    sort_key,
+    sort_order,
     page,
     limit,
   }) => {
@@ -477,6 +479,8 @@ const query = {
             : ""
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${sort_key ? `ORDER BY ${sort_key}` : ""}
+        ${sort_key && sort_order ? sort_order : ""}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
       [user_id]
@@ -573,7 +577,7 @@ const query = {
       id,
     }) =>
     pool.query(
-      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id, folder, thumbnail_name",
+      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id",
       [title, description, privacy_level, id, thumbnail_name]
     ),
   get_group_list: (company_id) =>

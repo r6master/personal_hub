@@ -194,7 +194,7 @@ io.on("connection", (socket) => {
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
-                content_id: control.rows[0].content_id,
+                content_id: control.rows[0].space_content_id,
                 mode: control.rows[0].mode,
                 data: control.rows[0].data,
               },

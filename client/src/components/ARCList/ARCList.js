@@ -296,7 +296,7 @@ const ARCList = () => {
                                 item={PRIVACY_LEVEL}
                                 optionType={'privacy_level'}
                                 onClick={handlePrivacyLevel}
-                                activateOption={privacyLevel}
+                                activateOption={privacyLevel.privacy_level}
                             />
                         )}
                         <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />

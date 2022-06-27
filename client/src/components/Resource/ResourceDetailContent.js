@@ -6,39 +6,37 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import {
-    DeleteButton,
     FormControlStyle,
     GroupButtonStyle,
     MenuPropsStyle,
     SelectStyle,
 } from './Style/ResourceStyle';
-
 import {
     changeResourceGroup,
-    fetchResourceData,
     fetchResourceGroup,
-    resetResourceData,
     resetResourceGroup,
-    resetUpdateResource,
-    updateResource,
+    deleteResource,
 } from '../../actions';
 import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
-import Notification from '../Common/ETC/Notification';
-import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import ResourceAccess from './ResourceAccess';
+import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import MessageModal from '../Common/Modal/Message';
 import './Style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
+    const { onNotificationOpen, onResourceItemClick } = props;
     const dispatch = useDispatch();
-    const data = useSelector(state => state.resource.data);
-    const privacy_level = useSelector(state => state.privacy_level);
+    const data = useSelector(state => state.resources.resource);
+    const resources = useSelector(state => state.resources.resources);
+    const privacy_level = useSelector(state => state.privacy_level.data);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
-
     const [values, setValues] = useState({
         title: data?.title,
         description: data?.description,
@@ -49,15 +47,15 @@ const ResourceDetailContent = props => {
     const [pdfUrl, setPdfUrl] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
-    const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
     const [isGroupChanged, setIsGroupChanged] = useState(false);
     const [isGroupPath, setIsGroupPath] = useState(false);
     const [groupPath, setGroupPath] = useState('');
-    const [notification, setNotification] = useState({
-        open: false,
+    const [modalMessage, setModelMessage] = React.useState({
+        isOpen: false,
+        title: '',
         message: null,
-        type: null,
+        targetObject: null,
     });
 
     useEffect(() => {
@@ -74,7 +72,7 @@ const ResourceDetailContent = props => {
             description: data.description,
             privacy_level: data.privacy_level,
         });
-    }, [data]);
+    }, [data, resources]);
 
     useEffect(() => {
         data.id && dispatch(fetchResourceGroup(data.id));
@@ -106,10 +104,6 @@ const ResourceDetailContent = props => {
         if (privacyLevel === 'PUBLIC') return privacy_level.public;
     };
 
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
     const handleChangeThumbnail = async event => {
         setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
         setThumbnail(await getBase64Async(event.target.files[0]));
@@ -118,9 +112,9 @@ const ResourceDetailContent = props => {
     };
 
     const handleThumbnailDelete = event => {
-        setThumbnailUrl(null);
+        setThumbnailUrl('/icon/image.png');
         setThumbnail(null);
-        isGroupChanged(true);
+        setIsEditing(true);
     };
 
     // GROUP Asssignment related functions //
@@ -232,43 +226,26 @@ const ResourceDetailContent = props => {
         editGroupInfo();
 
         const request = await axios.put('/api/resource', formData, authorizeRequest());
-        const { is_success } = request.data;
+        const { is_success, result } = request.data;
 
         if (is_success) {
-            dispatch(updateResource());
-
             setIsModifying(false);
             setIsEditing(true);
-            resetUpdateResource();
-
-            setNotification({
+            onResourceItemClick(null, {id: result});
+            onNotificationOpen({
                 open: true,
                 message: 'Resource successfully updated',
                 type: 'success',
             });
-
-            // initialValues.current = values;
-
-            dispatch(resetUpdateResource());
-            dispatch(fetchResourceData(id, privacy_level));
         } else {
             setIsModifying(false);
             setIsEditing(true);
-            setNotification({
+            onNotificationOpen({
                 open: true,
                 message: 'Resource could not be modified',
                 type: 'error',
             });
         }
-    };
-
-    const handleOnOk = () => {
-        setIsDeleteModalVisible(!isDeleteModalVisible);
-        resetResourceData();
-    };
-
-    const handleOnCancel = () => {
-        setIsDeleteModalVisible(false);
     };
 
     const handleEditClick = () => {
@@ -278,12 +255,52 @@ const ResourceDetailContent = props => {
 
     const handleCancelClick = () => {
         setIsModifying(false);
-        // setValues(initialValues.current);
         setValues({});
     };
 
-    const onClickDelete = () => {
-        setIsDeleteModalVisible(!isDeleteModalVisible);
+    const handleDeleteModalOpen = () => {
+        setModelMessage({
+            isOpen: true,
+            title: 'Remove User',
+            message: (
+                <>
+                    <WarningAmberIcon fontSize="small" color="warning" />
+                    <label>Are you sure you want to delete this resource?</label>
+                </>
+            ),
+            onClick: () => handleRemoveResource(data),
+            targetObject: `Resource: ${data.title}`,
+            okButtonColor: '#FF3B3B',
+            okButtonName: 'Delete',
+            okIcon: <DeleteIcon />,
+        });
+    };
+
+    const handleRemoveResource = async resource => {
+        const request = await axios.delete('/api/resource', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: resource.id },
+        });
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(deleteResource(result));
+            onNotificationOpen({
+                open: true,
+                message: 'Resource has been deleted successfully',
+                type: 'success',
+            });
+        } else {
+            onNotificationOpen({
+                open: true,
+                message: 'Resource could not be deleted',
+                type: 'error',
+            });
+        }
+        handleCloseMessageModal();
+    };
+
+    const handleCloseMessageModal = async () => {
+        setModelMessage({ ...MessageModal, isOpen: false });
     };
 
     const renderFileSize = () => {
@@ -340,7 +357,6 @@ const ResourceDetailContent = props => {
                                     </IconButton>
                                 </label>
                                 <IconButton
-                                    style={DeleteButton}
                                     onClick={handleThumbnailDelete}
                                     component="span"
                                 >
@@ -354,11 +370,7 @@ const ResourceDetailContent = props => {
             default:
                 return (
                     <div className="ThumbnailBox">
-                        <img
-                            alt="attachment"
-                            // className={styles.ThumbnailImage}
-                            src={thumbnailUrl}
-                        />
+                        <img alt="attachment" src={thumbnailUrl} />
                     </div>
                 );
         }
@@ -411,10 +423,6 @@ const ResourceDetailContent = props => {
                                 <MenuItem value={'COMPANY'}>COMPANY</MenuItem>
                                 <MenuItem value={'GROUP'}>GROUP</MenuItem>
                                 <MenuItem value={'PRIVATE'}>PRIVATE</MenuItem>
-                                {/* <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem> */}
                             </Select>
                             {values.privacy_level === 'GROUP' && (
                                 <IconButton
@@ -519,7 +527,7 @@ const ResourceDetailContent = props => {
                                     ? false
                                     : true
                             }
-                            onClick={onClickDelete}
+                            onClick={handleDeleteModalOpen}
                         />
                     )}
                 </>
@@ -530,21 +538,9 @@ const ResourceDetailContent = props => {
     return (
         <>
             {data.type && <div className="ThumbnailContainer">{renderThumbnail(data.type)}</div>}
-
             {renderResourceDetail(data)}
             <ResourceAccess isModifying={isModifying} />
             {renderButtons()}
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
-            <DeleteContentModal
-                visible={isDeleteModalVisible}
-                onOk={handleOnOk}
-                onCancel={handleOnCancel}
-            />
             {resource_group && (
                 <AssignGroupModal
                     visible={isGroupModalVisible}
@@ -555,7 +551,22 @@ const ResourceDetailContent = props => {
                     onFetchGroup={fetchResourceGroup}
                     onResetGroup={resetResourceGroup}
                     onChangeGroup={changeResourceGroup}
-                    modalType="guide"
+                    modalType="resource"
+                />
+            )}
+            {data && (
+                <MessageModal
+                    title={modalMessage.title}
+                    message={modalMessage.message}
+                    targetObject={modalMessage.targetObject}
+                    visible={modalMessage.isOpen}
+                    width="25rem"
+                    onClick={modalMessage.onClick}
+                    onClose={handleCloseMessageModal}
+                    cancelIcon={<CloseIcon />}
+                    okIcon={modalMessage.okIcon}
+                    okButtonName={modalMessage.okButtonName}
+                    okButtonColor={modalMessage.okButtonColor}
                 />
             )}
         </>

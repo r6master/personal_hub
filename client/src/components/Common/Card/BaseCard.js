@@ -12,7 +12,7 @@ function BaseCard(props) {
         <Card
             data-card_id={data.id}
             sx={BaseCardStyle(isActive)}
-            onClick={e => onClick(e, data.id)}
+            onClick={e => onClick(e, data)}
         >
             <CardMedia
                 sx={{ objectFit: 'scale-down' }}

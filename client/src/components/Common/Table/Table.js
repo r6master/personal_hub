@@ -1,11 +1,8 @@
-import { Tooltip } from '@mui/material';
 import * as React from 'react';
-import { Avatar } from '@mui/material';
 import numberFormatter from '../../../utils/numberFormatter';
 import '../Style/Common.css';
 import {
     Box,
-    TablePagination,
     TableBody,
     TableHead,
     TableRow,
@@ -14,9 +11,10 @@ import {
     TableContainer,
     Table as MUITable,
 } from '@mui/material';
-
+import UserAvatar from '../ETC/UserAvatar';
 import { visuallyHidden } from '@mui/utils';
-import * as types from './types';
+import Pagination from '../ETC/Pagination';
+import * as types from '../types';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -25,55 +23,29 @@ const columnEllipsis = {
     maxWidth: '50px',
 };
 
-function descendingComparator(a, b, orderBy) {
-    if (b[orderBy] < a[orderBy]) {
-        return -1;
-    }
-    if (b[orderBy] > a[orderBy]) {
-        return 1;
-    }
-    return 0;
-}
-
-function getComparator(order, orderBy) {
-    return order === 'desc'
-        ? (a, b) => descendingComparator(a, b, orderBy)
-        : (a, b) => -descendingComparator(a, b, orderBy);
-}
-
 function Table(props) {
     const {
         actions,
-        tableData,
+        data,
         onRowClick,
         onDoubleClick,
         selectedRow,
         columnList,
         page,
         onPageChange,
-        rowsPerPage,
-        onRowsPerPageChange,
-        viewMode,
+        onChangeSort,
     } = props;
-
-    const data = tableData.data || tableData.resources;
 
     const [order, setOrder] = React.useState(types.ASC);
     const [orderBy, setOrderBy] = React.useState(null);
 
-    React.useEffect(() => {
-        setOrder(types.ASC);
-        setOrderBy(columnList[0].id);
-    }, []);
-
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === types.ASC;
-        setOrder(isAsc ? types.DESC : types.ASC);
+        const sortOrder = isAsc ? types.DESC : types.ASC;
+        setOrder(sortOrder);
         setOrderBy(property);
+        onChangeSort(property, sortOrder);
     };
-
-    // Avoid a layout jump when reaching the last page with empty rows.
-    const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - data.length) : 0;
 
     const renderTableHeader = props => {
         const { order, orderBy, onRequestSort, actions } = props;
@@ -124,7 +96,16 @@ function Table(props) {
             case 'creator':
                 return (
                     <TableCell key={column.id} align="center">
-                        {renderCreator(item)}
+                        <div className="AvatarFrame">
+                            <UserAvatar
+                                user={{
+                                    first_name: item.first_name,
+                                    last_name: item.last_name,
+                                    profile_url: item.profile_url,
+                                }}
+                                size={24}
+                            />
+                        </div>
                     </TableCell>
                 );
             case 'size':
@@ -143,30 +124,6 @@ function Table(props) {
                     </TableCell>
                 );
         }
-    };
-
-    const renderCreator = data => {
-        const { first_name, last_name, profile_url } = data;
-        return profile_url ? (
-            <Tooltip title={`${first_name} ${last_name}`}>
-                <Avatar
-                    className={'Avatar'}
-                    src={`/image/1384ee40-0910-4f98-95c9-75e9dd278a2e/1384ee40-0910-4f98-95c9-75e9dd278a2e.png`}
-                    // src={`/${profile_url}`}
-                    sx={{ width: 24, height: 24, margin: 'auto' }}
-                />
-            </Tooltip>
-        ) : (
-            <Tooltip title={`${first_name} ${last_name}`}>
-                <Avatar
-                    className={'Avatar'}
-                    sx={{ width: 24, height: 24, fontSize: '12px', margin: 'auto' }}
-                >
-                    {first_name[0].toUpperCase()}
-                    {last_name[0].toUpperCase()}
-                </Avatar>
-            </Tooltip>
-        );
     };
 
     const formatSize = size => {
@@ -196,13 +153,9 @@ function Table(props) {
                         actions: actions,
                     })}
                     <TableBody>
-                        {data
-                            .slice()
-                            .sort(getComparator(order, orderBy))
-                            .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                            .map((item, index) => {
+                        {data &&
+                            data.map((item, index) => {
                                 const isItemSelected = isSelected(item.id);
-
                                 return (
                                     <TableRow
                                         key={item.id}
@@ -216,7 +169,6 @@ function Table(props) {
                                         hover
                                         onClick={event => onRowClick(event, item)}
                                         onDoubleClick={() => onDoubleClick(item.id)}
-                                        // tabIndex={-1}
                                         selected={isItemSelected}
                                     >
                                         {columnList.map(column => {
@@ -225,33 +177,13 @@ function Table(props) {
                                         {actions && (
                                             <TableCell>{isItemSelected && actions}</TableCell>
                                         )}
-                                        {/* <TableCell>
-                                            {isItemSelected && actions ? actions : null}
-                                        </TableCell> */}
                                     </TableRow>
                                 );
                             })}
-                        {emptyRows > 0 && (
-                            <TableRow
-                                style={{
-                                    height: 53 * emptyRows,
-                                }}
-                            >
-                                <TableCell colSpan={6} />
-                            </TableRow>
-                        )}
                     </TableBody>
                 </MUITable>
             </TableContainer>
-            <TablePagination
-                rowsPerPageOptions={[5, 10, 25]}
-                component="div"
-                count={tableData.totalCount}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={onPageChange}
-                onRowsPerPageChange={onRowsPerPageChange}
-            />
+            {page.totalPage > 0 && <Pagination page={page} onChangePage={onPageChange} />}
         </div>
     );
 }

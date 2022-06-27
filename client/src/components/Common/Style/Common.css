@@ -292,6 +292,7 @@
     opacity: 0;
   }
 }
+
 /*End Info Notification*/
 
 /*Pagingnation*/
@@ -591,49 +592,62 @@
   overflow-y: auto;
 }
 
-.ButtonFrame{
+.ButtonFrame {
   margin: 0.5rem
 }
+
 /* End SearchFrame Modal*/
 
 /* CardView */
-.Ellipsis{
+.Ellipsis {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   min-height: 1.5rem;
   color: rgba(0, 0, 0, 0.45);
 }
+
+.CardViewContainer{
+  width: 100%;
+  margin-top: 0.625rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  overflow-y: auto;
+}
 /* ENd CardView */
 
 
 
 /* DetailCard */
-.DetailContainer{
+.DetailContainer {
   border-radius: 0.5em;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
-    height: 100%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+  height: 100%;
 }
 
-.DetailHeader{
+.DetailHeader {
   padding: 0 1.5rem;
-  border-bottom: 1px solid #e8e8e8;;
+  border-bottom: 1px solid #e8e8e8;
+  ;
 }
 
-.DetailHeader span { 
+.DetailHeader span {
   display: inline-block;
-  padding: 1rem 0 ;
+  padding: 1rem 0;
 }
 
 .DetailBody {
   height: 90%;
-    overflow-y: auto;
-    overflow-wrap: break-word;
-    padding: 1.5rem;
-    /* min-width: 37rem; */
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  padding: 1.5rem;
+  /* min-width: 37rem; */
   max-width: 40rem;
   width: 100%;
 }
+
 /* End DetailCard */
 
 /* AddAssignUserModal */
@@ -643,4 +657,28 @@
   flex-direction: column;
   align-items: flex-start;
 }
+
 /* End AddAssignUserModal */
+
+/* Table */
+.AvatarFrame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+
+/* End Table */
+
+/* MessageModal */
+.MessageActionContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  width: 100%;
+  height: 2.5rem;
+}
+.MessageActionContainer div{
+ margin-right: 0.5rem;
+}
+/* End MessageModal */

@@ -83,7 +83,7 @@ module.exports = (app) => {
       page = apiFilter.validateFilter(page, false);
       limit = apiFilter.validateFilter(limit, false);
 
-      sort_key = apiFilter.validateSortKey("content", sort_key);
+      sort_key = apiFilter.validateSortKey("resource", sort_key);
 
       total_count = await query.get_resource_count({
         user_id: id,
@@ -111,6 +111,13 @@ module.exports = (app) => {
           limit,
           resources: await Promise.all(
             resource_list.rows.map(async (resource) => {
+              resource.url = await storage.convertResourceAddress(resource.url);
+              resource.thumbnail_url = await storage.convertResourceAddress(
+                resource.thumbnail_url
+              );
+              resource.profile_url = await storage.convertResourceAddress(
+                resource.profile_url
+              );
               const liked_resource = await query.check_liked_resource(
                 resource.id,
                 req.user.id
@@ -165,7 +172,7 @@ module.exports = (app) => {
       logger.info(`Resource detail requested: ${req.query.id}`);
       return res.status(200).send({
         is_success: true,
-        resource: data,
+        result: data,
         message: "",
       });
     } catch (err) {
@@ -215,11 +222,12 @@ module.exports = (app) => {
         id,
       };
 
-      const resource_modify = await query.modify_resource(data);
+      const resource = await query.modify_resource(data);
 
       logger.info(`Resource modified: ${req.body.id}`);
       return res.status(201).send({
         is_success: true,
+        result: resource.rows[0].id,
         message: "Content has been modified",
       });
     } catch (err) {
@@ -246,6 +254,7 @@ module.exports = (app) => {
 
       return res.status(200).send({
         is_success: true,
+        result: id,
         message: `Resource file ${id} has been successfully deleted`,
       });
     } catch (err) {
@@ -315,7 +324,7 @@ module.exports = (app) => {
       logger.info(`Resource created: ${resource.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
-        id: resource.rows[0].id,
+        result: resource.rows[0].id,
         message: "Resource has been added successfully",
       });
     } catch (err) {
