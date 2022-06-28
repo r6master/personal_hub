@@ -95,6 +95,7 @@ const ImageViewer = props => {
         } else {
             eventOff();
             fabricObject.discardActiveObject();
+            setTextSubToolOption({ ...textSubToolOption, isView: false });
         }
     }, [fabricObject, isControl]);
 
@@ -947,7 +948,7 @@ const ImageViewer = props => {
             }
         });
 
-        if (toolBarOption.mode === types.TEXT_TOOL) {
+        if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);

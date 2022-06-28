@@ -364,18 +364,18 @@ const Space = props => {
         let result = [];
         for (let i = 0; i < space.contents.length; i++) {
             switch (space.contents[i].type) {
-                case types.AR_CAM_TOOL || types.MODEL_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
-                        </div>,
-                    );
-                    break;
+                // case types.AR_CAM_TOOL || types.MODEL_TOOL:
+                //     result.push(
+                //         <div
+                //             className="Content"
+                //             style={{
+                //                 display: space.contents[i].activate ? 'block' : 'none',
+                //             }}
+                //         >
+
+                //         </div>,
+                //     );
+                //     break;
 
                 case types.IMAGE_TOOL:
                     result.push(
@@ -570,6 +570,12 @@ const Space = props => {
                             </div>
                         </div>
                     )}
+                    {content &&
+                        content.activate &&
+                        (content.type === types.MODEL_TOOL ||
+                            content.type === types.AR_CAM_TOOL) && (
+                            <RemoveCamViewer content={content} isControl={isControl} />
+                        )}
                     <div ref={ref} className="ContentsScreen">
                         {space.contents && renderContentViewer()}
                         {!isContents && (

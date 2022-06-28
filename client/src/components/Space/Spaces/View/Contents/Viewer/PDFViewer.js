@@ -100,7 +100,10 @@ const PDFViewer = props => {
             );
         } else {
             eventOff(fabricObjects[page.currentPage]);
-            fabricObjects[page.currentPage].discardActiveObject();
+            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
+                if (fabricObjects[i]) fabricObjects[i].discardActiveObject();
+            }
+            setTextSubToolOption({ ...textSubToolOption, isView: false });
         }
     }, [fabricObjects, isControl]);
 
@@ -393,6 +396,7 @@ const PDFViewer = props => {
 
     //eventOff
     const eventOff = canvas => {
+        if (!canvas) return;
         canvas.defaultCursor = 'default';
         canvas.off('mouse:up');
         canvas.off('mouse:down');
@@ -1109,7 +1113,7 @@ const PDFViewer = props => {
             }
         });
 
-        if (toolBarOption.mode === types.TEXT_TOOL) {
+        if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);

@@ -821,7 +821,7 @@ input[type=radio]+label>img {
 .SpaceInfoLayout {
   margin-left: 2rem;
   margin-right: 2rem;
-  width: 30%;
+  width: 10%;
 }
 
 .SpaceInfoLayout label {
@@ -1099,16 +1099,17 @@ input[type=radio]+label>img {
 }
 
 .ContentsSelect .ContentScreenTitleContainer label {
-  display: flex;
+  display: block;
   flex: 1;
   font-family: Noto Sans, Inter, Arial;
-  ;
   font-style: normal;
   font-weight: 500;
   font-size: 0.875rem;
   line-height: 1.188rem;
   color: #535353;
   margin-left: 0.5rem;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 /*End Space Main Style*/

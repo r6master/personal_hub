@@ -56,6 +56,7 @@ const MembersModal = props => {
                     )
                 }
                 isOpen={isOpen}
+                isClose={true}
                 onClick={onClose}
                 width="759px"
                 height="647px"

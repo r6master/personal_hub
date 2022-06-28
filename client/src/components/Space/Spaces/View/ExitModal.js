@@ -72,6 +72,7 @@ const ExitModal = props => {
                 title={null}
                 contents={renderContents}
                 isOpen={isOpen}
+                isClose={true}
                 onClick={onClose}
                 width="400px"
                 height="440px"
