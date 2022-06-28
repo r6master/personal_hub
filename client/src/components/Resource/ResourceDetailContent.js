@@ -16,6 +16,7 @@ import {
     fetchResourceGroup,
     resetResourceGroup,
     deleteResource,
+    fetchPrivacyLevelData
 } from '../../actions';
 import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
@@ -33,7 +34,7 @@ const ResourceDetailContent = props => {
     const dispatch = useDispatch();
     const data = useSelector(state => state.resources.resource);
     const resources = useSelector(state => state.resources.resources);
-    const privacy_level = useSelector(state => state.privacy_level.data);
+    const privacy_level = useSelector(state => state.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
@@ -59,6 +60,15 @@ const ResourceDetailContent = props => {
     });
 
     useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
+    }, []);
+
+    useEffect(() => {
+        console.log(privacy_level)
+    }, [privacy_level]);
+
+    useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
         setThumbnailUrl(
             data.type === 'image'
                 ? `${data.url}`
@@ -551,7 +561,7 @@ const ResourceDetailContent = props => {
                     onFetchGroup={fetchResourceGroup}
                     onResetGroup={resetResourceGroup}
                     onChangeGroup={changeResourceGroup}
-                    modalType="resource"
+                    modalType="asset"
                 />
             )}
             {data && (

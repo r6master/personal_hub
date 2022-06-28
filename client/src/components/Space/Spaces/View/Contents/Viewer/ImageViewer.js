@@ -812,7 +812,6 @@ const ImageViewer = props => {
                 };
                 addMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
-                fabricObject.discardActiveObject();
             } else {
                 fabricObject.remove(target);
             }
@@ -919,11 +918,6 @@ const ImageViewer = props => {
             canvas.add(object);
         }
 
-        if (toolBarOption.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
         object.setCoords();
 
         object.set({
@@ -953,7 +947,15 @@ const ImageViewer = props => {
             }
         });
 
-        canvas.renderAll();
+        if (toolBarOption.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            renderObjectConrol(object);
+            canvas.setActiveObject(object);
+            canvas.renderAll();
+        }
+        else{
+            canvas.renderAll();
+        }
     };
 
     const removeObject = id => {

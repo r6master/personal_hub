@@ -300,7 +300,6 @@ function createAnswer(spaceID, other, target, peerConnections) {
 export function sendDataDataChannel(data) {
     try {
         let channelIDs = Object.keys(dataChannels);
-        console.log(data)
         for (let i = 0; i < channelIDs.length; i++) {
             let id = channelIDs[i];
             if (dataChannels[id]) {

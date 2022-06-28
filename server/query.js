@@ -456,6 +456,32 @@ const query = {
     page,
     limit,
   }) => {
+    console.log(`
+    SELECT * 
+    FROM get_accessible_resource_list(${user_id})
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ""}
+    ${
+      keyword
+        ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${
+      creator_name
+        ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+    ${sort_key ? `ORDER BY ${sort_key}` : ""}
+    ${sort_key && sort_order ? sort_order : ""}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+`)
     return pool.query(
       `
         SELECT * 
@@ -823,23 +849,7 @@ const query = {
                 $11 as thumbnail_name
             FROM   content_type AS CT 
             WHERE CT.name = $3
-            on conflict
-                        (
-                            id
-                        )
-            do UPDATE
-            set    updator_id = $2,
-                type = ( SELECT CT.id
-                    FROM content_type AS CT 
-                WHERE CT.name = $3 ),
-                title = $4,
-                description = $5,
-                company_id = $6,
-                privacy_level = $7,
-                file_name = $8,
-                size = $9,
-                folder = $10,
-                thumbnail_name=$11 returning id`,
+            returning id`,
       [
         uuid,
         updator_id,

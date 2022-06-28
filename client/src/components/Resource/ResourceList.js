@@ -9,14 +9,13 @@ import {
     setResource,
     resetResource,
     likeResource,
-    resetResourceData,
     resetResourceLike,
     setUsers,
     unlikeResource,
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    deleteResource,
+    updateResource,
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
@@ -39,7 +38,6 @@ const ResourceList = () => {
     const dispatch = useDispatch();
     const history = useHistory();
     const currentUserID = useSelector(state => state.current_user.data.id);
-    const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
     const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resources.resource);
@@ -68,9 +66,6 @@ const ResourceList = () => {
 
     // Add modal related states
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [attach, setAttach] = useState([]);
-    const formRef = useRef();
 
     const [notification, setNotification] = useState({
         open: false,
@@ -271,6 +266,7 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
+            dispatch(updateResource(result))
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
@@ -278,14 +274,6 @@ const ResourceList = () => {
 
     const handleDoubleClick = (id, type) => {
         history.push(`/resource/view/id=${id}&type=${type}`);
-    };
-
-    // Modal Related Functions //
-    const handleAttachChange = attach => {
-        setAttach(attach);
-    };
-    const handleAttachReset = attach => {
-        setAttach([]);
     };
 
     const handleModalVisibility = () => {
@@ -364,45 +352,53 @@ const ResourceList = () => {
     };
 
     const handleAddResource = async(values) => {
-        let request;
-        if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
-            setIsSubmitting(false);
-            setNotification({
-                open: true,
-                message: 'You must select at least one group for this resource',
-                type: 'warning',
-            });
-            return;
-        }
-        request = await axios.post('/api/resource', values, authorizeRequest());
-        const { is_success, result } = request.data;
-        if (!is_success) {
+        try{
+            let request;
+            if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+                setNotification({
+                    open: true,
+                    message: 'You must select at least one group for this resource',
+                    type: 'warning',
+                });
+                return;
+            }
+            request = await axios.post('/api/resource', values, authorizeRequest());
+            const { is_success, result } = request.data;
+            if (!is_success) {
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                return;
+            }
+            if (values.privacy_level === groupPrivacyLevel) {
+                await axios.post(
+                    '/api/resource_group_info',
+                    {
+                        resource_id: request.data.id,
+                        groups: resource_group.data,
+                    },
+                    authorizeRequest(),
+                );
+            }
+            dispatch(resetResource());
             handleResourceItemClick(null, {id: result});
+            setSelectedRow('');
+            handleModalVisibility();
             setNotification({
                 open: true,
-                message: 'Resource could not be added',
+                message: 'Resource has been added',
+                type: 'success',
+            });
+        }
+        catch(e){
+            setNotification({
+                open: true,
+                message: e.message,
                 type: 'error',
             });
-            return;
         }
-        if (values.privacy_level === groupPrivacyLevel) {
-            await axios.post(
-                '/api/resource_group_info',
-                {
-                    resource_id: request.data.id,
-                    groups: resource_group.data,
-                },
-                authorizeRequest(),
-            );
-        }
-        resetResourceData();
-        setSelectedRow('');
-        handleModalVisibility();
-        setNotification({
-            open: true,
-            message: 'Resource has been added',
-            type: 'success',
-        });
     };
 
     return (
@@ -477,8 +473,6 @@ const ResourceList = () => {
                 onClose={handleModalVisibility}
                 onGroupModalOpen={handleGroupModalOpen}
                 resourceType={searchParam.type}
-                currentUserID={currentUserID}
-                currentUserCompanyID={currentUserCompanyID}
             />
             <AssignGroupModal
                 visible={isGroupModalVisible}

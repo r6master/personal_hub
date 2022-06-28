@@ -1082,11 +1082,6 @@ const PDFViewer = props => {
             canvas.add(object);
         }
 
-        if (toolBarOption.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
         object.setCoords();
 
         object.set({
@@ -1114,7 +1109,14 @@ const PDFViewer = props => {
             }
         });
 
-        canvas.renderAll();
+        if (toolBarOption.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            renderObjectConrol(object);
+            canvas.setActiveObject(object);
+            canvas.renderAll();
+        } else {
+            canvas.renderAll();
+        }
     };
 
     const removeObject = (id, page) => {
