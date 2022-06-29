@@ -3,25 +3,24 @@ import React from 'react';
 import Settings from './Settings';
 import Tools from './Tools';
 import Warning from './Warning';
-import { Grid } from '@mui/material';
-import Summary from './Summaryy';
+import Summary from './Summary';
+import '../Style/Guide.css';
 
 const GuideSummary = () => (
-    <Grid container spacing={2}>
-        <Grid item sm={12} md={7}>
+    <div className="GuideGridContainer">
+        <div className="col-1">
             <Summary />
-        </Grid>
-
-        <Grid item sm={12} md={5}>
+        </div>
+        <div className="col-2">
             <Tools />
-        </Grid>
-        <Grid item sm={12} md={7}>
+        </div>
+        <div className="col-1">
             <Settings />
-        </Grid>
-        <Grid item sm={12} md={5}>
+        </div>
+        <div className="col-2">
             <Warning />
-        </Grid>
-    </Grid>
+        </div>
+    </div>
 );
 
 export default GuideSummary;

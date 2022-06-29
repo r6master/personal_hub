@@ -1,114 +1,106 @@
-import React, { Component } from 'react';
-import { compose } from 'redux';
-import { connect } from 'react-redux';
-import { Button, Form, Menu, Result, notification, Typography } from 'antd';
+import { Tab } from '@mui/material';
+import { Tabs } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import StepContainer from '../StepContainer';
+import GuideSummary from './GuideSummary';
 import axios from 'axios';
+import { authorizeRequest, fetchToken } from '../../utils/token';
+import { useHistory, useParams } from 'react-router';
+import Notification from '../Common/ETC/Notification';
 import {
+    cancelModifyGuide,
     fetchGuideData,
-    resetGuideData,
-    resetGuideGroup,
     fetchGuideGroup,
     modifyGuide,
-    cancelModifyGuide,
+    resetGuideData,
+    saveModifyGuide,
     selectStep,
     selectTask,
     selectToolbar,
     setGuideMode,
     sortSteps,
-    saveModifyGuide,
 } from '../../actions';
-import arrayMove from 'array-move';
-import Loader from '../Loader';
-import GuideSummary from './GuideSummary';
-import StepContainer from '../StepContainer';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { useDispatch, useSelector } from 'react-redux';
+import EditIcon from '@mui/icons-material/Edit';
+import './Style/Guide.css';
+import { IconButton, Button } from '@mui/material';
 import { getBase64Async } from '../../utils/getBase64Async';
-import styles from './Style/Guide.module.css';
+import { GUIDE_TYPE_UUID } from './type';
+import arrayMove from 'array-move';
 
-const { Text } = Typography;
+const GuideView = props => {
+    const { isReport } = props;
 
-const defaultSelectedKeys = ['summary'];
+    const history = useHistory();
+    const dispatch = useDispatch();
+    let params = useParams();
 
-class GuideView extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            isFetching: false,
-            isSubmitting: false,
-            guideNotFound: false,
-            selectedMenu: 'summary',
-        };
-        this.onFormSubmit = this.onFormSubmit.bind(this);
-        this.onSortEnd = this.onSortEnd.bind(this);
-        this.handleMenuChange = this.handleMenuChange.bind(this);
-        this.handleModifyCancel = this.handleModifyCancel.bind(this);
-        this.handleBackToList = this.handleBackToList.bind(this);
-    }
+    const current_user = useSelector(state => state.current_user.data);
+    const buttons = useSelector(state => state.current_user.data.menu.buttons);
+    const guide = useSelector(state => state.guide.data);
+    const is_modifying = useSelector(state => state.is_modifying);
+    const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
+    const guide_group = useSelector(state => state.guide_group.data);
 
-    async guideAccessibility(guide_id) {
-        const request = await axios.get(
-            `/api/guide_accessiblity?id=${guide_id}`,
-            authorizeRequest(),
-        );
-        const { is_success, is_accessible } = request.data;
-        if (is_success) {
-            if (!is_accessible) {
-                this.props.history.push(`/guide/list`);
-                notification.warning({
-                    message: 'Unable to connect',
-                    description: 'You do not have access rights.',
-                });
+    const [tabValue, setTabValue] = useState('summary');
+    const [isFetching, setIsFetching] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [guideNotFound, setGuideNotFound] = useState(false);
+
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
+
+    useEffect(() => {
+        dispatch(setGuideMode('VIEW'));
+        setIsFetching(true);
+        const fetchGuide = async () => {
+            let request;
+            // 요청한 가이드가 리포트일 경우 그에 따른 parameter 제공
+            if (isReport) {
+                request = await dispatch(fetchGuideData(params?.guide_id, params?.id));
+            } else {
+                request = await dispatch(fetchGuideData(params.id));
+                await dispatch(fetchGuideGroup(params.id));
             }
-        } else {
-            notification.error({
-                message: 'Unexpected error',
-                description: 'There was an error while fetching the Guide data',
-            });
-        }
-    }
 
-    async componentDidMount() {
-        this.props.setGuideMode('VIEW');
-        this.setState({ isFetching: true });
+            return request;
+        };
 
-        let request;
+        fetchGuide().then(request => {
+            const { id, guide_id } = request;
+            const currentGuideId = guide_id || params.id;
+            const { is_system_admin, is_company_admin } = current_user;
 
-        // 요청한 가이드가 리포트일 경우 그에 따른 parameter 제공
-        if (this.props.isReport) {
-            request = await this.props.fetchGuideData(
-                this.props.match.params.guide_id,
-                this.props.match.params.id,
-            );
-        } else {
-            request = await this.props.fetchGuideData(this.props.match.params.id);
-            await this.props.fetchGuideGroup(this.props.match.params.id);
-        }
-        const { id, guide_id } = request;
-        const currentGuideId = guide_id || this.props.match.params.id;
-        const { is_system_admin, is_company_admin } = this.props.current_user.data;
+            guideAccessibility(currentGuideId);
 
-        this.guideAccessibility(currentGuideId);
+            // 사용자가 시스템 어드민, 컴퍼니 어드민 또는 접근하려는 가이드 아이디가 일치시 가이드 보여주는 로직
+            if (is_system_admin || is_company_admin || id === currentGuideId) {
+                setGuideNotFound(false);
+                setIsFetching(false);
+            } else {
+                setGuideNotFound(true);
+                setIsFetching(false);
+            }
+        });
+    }, []);
 
-        // 사용자가 시스템 어드민, 컴퍼니 어드민 또는 접근하려는 가이드 아이디가 일치시 가이드 보여주는 로직
-        if (is_system_admin || is_company_admin || id === currentGuideId) {
-            this.setState({ guideNotFound: false, isFetching: false });
-        } else {
-            this.setState({ guideNotFound: true, isFetching: false });
-        }
-    }
+    useEffect(() => {
+        return () => {
+            dispatch(cancelModifyGuide());
+            dispatch(resetGuideData());
+            dispatch(selectStep('', ''));
+            dispatch(selectTask('', '', ''));
+        };
+    }, []);
 
-    componentWillUnmount() {
-        this.props.cancelModifyGuide();
-        this.props.resetGuideData();
-        this.props.resetGuideGroup();
-        this.props.selectStep('', '');
-        this.props.selectTask('', '', '');
-    }
-
-    async onFormSubmit(e) {
+    const onFormSubmit = async e => {
         e.preventDefault();
-        this.setState({ isSubmitting: true });
-        const { id, company_id } = this.props.current_user.data;
+        setIsSubmitting(true);
+        const { id, company_id } = current_user;
+
         const {
             attaches,
             creator_id,
@@ -121,44 +113,47 @@ class GuideView extends Component {
             type,
             id: guide_id,
             warning: { attaches: warning_attach, description: warning_description },
-        } = this.props.guide.data;
+        } = guide;
 
         if (!title) {
-            this.setState({ isSubmitting: false });
-            return notification.warning({ message: 'Guide title cannot be empty' });
+            setIsSubmitting(false);
+            setNotification({
+                open: true,
+                message: 'Guide title cannot be empty',
+                type: 'warning',
+            });
         }
 
-        const guideStepsWithEmptyTitle = this.props.guide.data.steps
+        const guideStepsWithEmptyTitle = guide.steps
             .filter(({ title }) => !title)
             .map(({ sequence }) => ({ stepSequence: sequence, taskSequence: null }));
-        const guideTasksWithEmptyTitle = this.props.guide.data.steps.flatMap(
-            ({ sequence, tasks }) =>
-                tasks
-                    .filter(({ title }) => !title)
-                    .map(task => ({
-                        stepSequence: sequence,
-                        taskSequence: task.sequence,
-                    })),
+
+        const guideTasksWithEmptyTitle = guide.steps.flatMap(({ sequence, tasks }) =>
+            tasks
+                .filter(({ title }) => !title)
+                .map(task => ({
+                    stepSequence: sequence,
+                    taskSequence: task.sequence,
+                })),
         );
+
         const emptyTitles = [...guideStepsWithEmptyTitle, ...guideTasksWithEmptyTitle];
 
         if (emptyTitles.length > 0) {
-            this.setState({ isSubmitting: false });
-            return notification.warning({
-                message: 'Guide Create Warning',
-                description: (
-                    <div>
-                        <Text strong>The following steps/tasks title are emtpy:</Text>
+            setIsSubmitting(false);
+            setNotification({
+                open: true,
+                message: (
+                    <span>
+                        {'The following steps/tasks title are emtpy:'}
                         {emptyTitles.map(({ stepSequence, taskSequence }, index) => (
                             <div key={index}>
-                                <Typography>
-                                    Step {stepSequence}{' '}
-                                    {taskSequence ? `- Task ${taskSequence}` : ''}
-                                </Typography>
+                                Step {stepSequence} {taskSequence ? `- Task ${taskSequence}` : ''}
                             </div>
                         ))}
-                    </div>
+                    </span>
                 ),
+                type: 'warning',
             });
         }
 
@@ -170,7 +165,7 @@ class GuideView extends Component {
             report_id,
             title,
             tools,
-            type,
+            type: typeTextToUUID(type),
             warning_description,
             attaches: await Promise.all(
                 attaches.map(async attach =>
@@ -184,7 +179,7 @@ class GuideView extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj),
+                              blob: await getBase64Async(attach.originFileObj.file),
                               size: attach.size,
                           }
                         : attach,
@@ -206,7 +201,7 @@ class GuideView extends Component {
                                       title: attach.title,
                                       type: attach.type,
                                       updator_id: id,
-                                      blob: await getBase64Async(attach.originFileObj),
+                                      blob: await getBase64Async(attach.originFileObj.file),
                                       size: attach.size,
                                   }
                                 : attach,
@@ -227,7 +222,7 @@ class GuideView extends Component {
                                               title: attach.title,
                                               type: attach.type,
                                               updator_id: id,
-                                              blob: await getBase64Async(attach.originFileObj),
+                                              blob: await getBase64Async(attach.originFileObj.file),
                                               size: attach.size,
                                           }
                                         : attach,
@@ -250,26 +245,28 @@ class GuideView extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj),
+                              blob: await getBase64Async(attach.originFileObj.file),
                               size: attach.size,
                           }
                         : attach,
                 ),
             ),
-            warning_id: this.props.guide.data.warning.id,
+            warning_id: guide.warning.id,
         };
 
-        if (privacy_level === this.props.privacy_level.group) {
-            if (this.props.guide_group.data.length > 0) {
+        if (privacy_level === groupPrivacyLevel) {
+            if (guide_group.length > 0) {
                 await axios.post(
                     '/api/guide_group_info',
-                    { guide_id, groups: this.props.guide_group.data },
+                    { guide_id, groups: guide_group },
                     authorizeRequest(),
                 );
             } else {
-                this.setState({ isSubmitting: false });
-                return notification.warning({
+                setIsSubmitting(false);
+                setNotification({
+                    open: true,
                     message: 'You must select at least one group for this guide',
+                    type: 'warning',
                 });
             }
         } else {
@@ -281,167 +278,131 @@ class GuideView extends Component {
         const request = await axios.put('/api/guide', formData, authorizeRequest());
         const { is_success } = request.data;
         if (is_success) {
-            this.setState({ isSubmitting: false });
-            this.props.saveModifyGuide();
-            return notification.success({ message: 'Guide successfully modified' });
+            setIsSubmitting(false);
+            dispatch(saveModifyGuide());
+            setNotification({
+                open: true,
+                message: 'Guide successfully modified',
+                type: 'success',
+            });
         } else {
-            this.setState({ isSubmitting: false });
-            return notification.error({
+            setIsSubmitting(false);
+            setNotification({
+                open: true,
                 message: 'Changes to guide detail could not be saved',
+                type: 'error',
             });
         }
-    }
-
-    onSortEnd({ oldIndex, newIndex }) {
-        const movedArray = arrayMove(this.props.guide.data.steps, oldIndex, newIndex).map(
-            (step, i) => ({ ...step, sequence: i + 1 }),
-        );
-        this.props.sortSteps(movedArray);
-        this.props.selectStep(newIndex + 1, newIndex);
-        this.props.selectTask(newIndex + 1);
-        this.props.selectToolbar(`list-step-${newIndex + 1}`);
-    }
-
-    handleMenuChange(e) {
-        this.setState({ selectedMenu: e.key });
-    }
-
-    handleModifyCancel() {
-        this.props.cancelModifyGuide();
-        this.props.fetchGuideData(this.props.match.params.id);
-        this.props.form.resetFields();
-    }
-
-    handleBackToList() {
-        if (this.props.isReport) {
-            this.props.history.push('/report/list');
-        } else {
-            this.props.history.push('/guide/list');
-        }
-    }
-
-    render() {
-        if (this.state.isFetching) {
-            return (
-                <Loader
-                    height={'90vh'}
-                    delay={1000}
-                    tip="Please wait while fetching guide data..."
-                />
-            );
-        }
-
-        if (this.props.guide.data.type === 'AR' || this.state.guideNotFound) {
-            return (
-                <Result
-                    status="error"
-                    title={this.props.isReport ? 'Report Not Found' : 'Guide Not Found'}
-                    subTitle={
-                        this.props.isReport
-                            ? 'The requested report is not found. Please check the report id and/or guide id'
-                            : 'The requested guide is not found. Please check the guide id'
-                    }
-                    extra={
-                        <Button type="primary" icon="arrow-left" onClick={this.handleBackToList}>
-                            Back to List
-                        </Button>
-                    }
-                />
-            );
-        }
-
-        const isButtonDisabled = () => {
-            if (
-                this.props.buttons.find(({ feature_id }) => feature_id === 3002) ||
-                this.props.current_user.data.id === this.props.guide.data.creator_id
-            ) {
-                return false;
-            }
-            return true;
-        };
-
-        return (
-            <React.Fragment>
-                <div className={styles.GuideMenuContainer}>
-                    <Menu
-                        className={styles.GuideMenu}
-                        defaultSelectedKeys={defaultSelectedKeys}
-                        mode="horizontal"
-                        onClick={this.handleMenuChange}
-                    >
-                        <Menu.Item key="summary">Summary</Menu.Item>
-                        {this.props.guide.data.steps.length > 0 && (
-                            <Menu.Item key="steps">Steps & Tasks</Menu.Item>
-                        )}
-                    </Menu>
-                    {!this.props.is_modifying && !this.props.isReport && (
-                        <Button
-                            disabled={isButtonDisabled()}
-                            icon="edit"
-                            type="primary"
-                            shape="circle"
-                            onClick={this.props.modifyGuide}
-                        />
-                    )}
-                    {this.props.is_modifying && (
-                        <React.Fragment>
-                            <Button
-                                className={styles.SaveBtn}
-                                icon="save"
-                                loading={this.state.isSubmitting}
-                                type="primary"
-                                onClick={this.onFormSubmit}
-                            >
-                                Save
-                            </Button>
-                            <Button icon="close" onClick={this.handleModifyCancel}>
-                                Cancel
-                            </Button>
-                        </React.Fragment>
-                    )}
-                </div>
-                <div className={this.state.selectedMenu === 'summary' ? '' : styles.HideContainer}>
-                    <GuideSummary />
-                </div>
-                <div className={this.state.selectedMenu === 'steps' ? '' : styles.HideContainer}>
-                    <StepContainer
-                        useDragHandle
-                        distance={2}
-                        isReport={this.props.isReport}
-                        lockAxis="y"
-                        onSortEnd={this.onSortEnd}
-                    />
-                </div>
-            </React.Fragment>
-        );
-    }
-}
-
-function mapStateToProps({ current_user, guide, guide_group, is_modifying, privacy_level }) {
-    return {
-        buttons: current_user.data.menu.buttons,
-        current_user,
-        guide,
-        guide_group,
-        is_modifying,
-        privacy_level,
     };
-}
 
-export default compose(
-    connect(mapStateToProps, {
-        fetchGuideData,
-        resetGuideData,
-        resetGuideGroup,
-        fetchGuideGroup,
-        modifyGuide,
-        cancelModifyGuide,
-        selectStep,
-        selectTask,
-        selectToolbar,
-        setGuideMode,
-        sortSteps,
-        saveModifyGuide,
-    }),
-    Form.create({ name: 'guide-modify' }),
-)(GuideView);
+    const onSortEnd = ({ oldIndex, newIndex }) => {
+        const movedArray = arrayMove(guide.steps, oldIndex, newIndex).map((step, i) => ({
+            ...step,
+            sequence: i + 1,
+        }));
+
+        sortSteps(movedArray);
+        selectStep(newIndex + 1, newIndex);
+        selectTask(newIndex + 1);
+        selectToolbar(`list-step-${newIndex + 1}`);
+    };
+
+    const typeTextToUUID = type => {
+        return GUIDE_TYPE_UUID[type];
+    };
+
+    const handleTabChange = (e, newValue) => {
+        setTabValue(newValue);
+    };
+
+    const handleModifyCancel = () => {
+        dispatch(cancelModifyGuide());
+        dispatch(fetchGuideData(params.id));
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
+    const guideAccessibility = async guideId => {
+        const request = await axios.get(
+            `/api/guide_accessiblity?id=${guideId}`,
+            authorizeRequest(),
+        );
+        const { is_success, is_accessible } = request.data;
+        if (is_success) {
+            if (!is_accessible) {
+                history.push(`/guide/list`);
+                setNotification({
+                    open: true,
+                    message: 'Unable to connect - You do not have access rights.',
+                    type: 'warning',
+                });
+            }
+        } else {
+            setNotification({
+                open: true,
+                message: 'Unexpected error - There was an error while fetching the Guide data',
+                type: 'error',
+            });
+        }
+    };
+
+    const isButtonDisabled = () => {
+        if (
+            buttons.find(({ feature_id }) => feature_id === 3002) ||
+            current_user.data.id === guide.creator_id
+        ) {
+            return false;
+        }
+        return true;
+    };
+
+    return (
+        <>
+            <div className="GuideMenuContainer">
+                <Tabs value={tabValue} onChange={handleTabChange} sx={{ margin: 'auto' }}>
+                    <Tab label="summary" value="summary" />
+                    <Tab label="steps & Tasks" value="steps" />
+                </Tabs>
+                {!is_modifying && !isReport && (
+                    <IconButton
+                        disabled={isButtonDisabled()}
+                        color="primary"
+                        onClick={() => dispatch(modifyGuide())}
+                    >
+                        <EditIcon />
+                    </IconButton>
+                )}
+                {is_modifying && (
+                    <>
+                        <Button color="primary" onClick={onFormSubmit}>
+                            Save
+                        </Button>
+                        <Button color="primary" onClick={handleModifyCancel}>
+                            Cancel
+                        </Button>
+                    </>
+                )}
+            </div>
+            {tabValue === 'summary' && <GuideSummary />}
+            {tabValue === 'steps' && (
+                <StepContainer
+                    useDragHandle
+                    distance={2}
+                    isReport={isReport}
+                    lockAxis="y"
+                    onSortEnd={onSortEnd}
+                />
+            )}
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
+        </>
+    );
+};
+
+export default GuideView;

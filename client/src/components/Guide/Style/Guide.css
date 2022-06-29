@@ -3,6 +3,27 @@
     align-items: center;
 }
 
+.AttachContainer{
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* Guide Grid */
+.GuideGridContainer{
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-column-gap: 1em;
+    grid-row-gap: 1em;
+}
+
+.col-1{
+    grid-column: span 7;
+}
+
+.col-2{
+    grid-column: span 5;
+}
+/* End Guide Grid */
 
 
 /* Guide Card */
