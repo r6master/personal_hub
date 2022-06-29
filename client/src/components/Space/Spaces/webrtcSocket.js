@@ -1,5 +1,6 @@
+import * as types from './type';
 import { io } from 'socket.io-client';
-import { updateSpaceUser, setContentMarkUp } from '../../../actions';
+import { updateSpaceUser, setContentMarkUp, setContentControl } from '../../../actions';
 // import * as types from './type';
 
 let connect = null;
@@ -297,13 +298,17 @@ function createAnswer(spaceID, other, target, peerConnections) {
     }
 }
 
-export function sendDataDataChannel(data) {
+export function sendDataDataChannel(data, user_id) {
     try {
-        let channelIDs = Object.keys(dataChannels);
-        for (let i = 0; i < channelIDs.length; i++) {
-            let id = channelIDs[i];
-            if (dataChannels[id]) {
-                dataChannels[id].send(data);
+        if (user_id) {
+            dataChannels[user_id].send(data);
+        } else {
+            let channelIDs = Object.keys(dataChannels);
+            for (let i = 0; i < channelIDs.length; i++) {
+                let id = channelIDs[i];
+                if (dataChannels[id]) {
+                    dataChannels[id].send(data);
+                }
             }
         }
     } catch (e) {
@@ -316,7 +321,11 @@ function onChannelMessageReceive(event, id) {
         if (event.data) {
             const data = JSON.parse(event.data);
             console.log(data);
-            globalDispatch(setContentMarkUp(data));
+            if (data.mode === types.PLAY_TOOL) {
+                globalDispatch(setContentControl(data));
+            } else {
+                globalDispatch(setContentMarkUp(data));
+            }
         }
     } catch (e) {
         console.log('(ERROR)' + e.message);

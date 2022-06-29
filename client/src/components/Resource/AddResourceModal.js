@@ -99,6 +99,11 @@ const AddResourceModal = props => {
         ]);
     }, [privacy_level]);
 
+    const handleSave = () =>{
+        onAddResource(values);
+        handleClose();
+    }
+
     const handleClose = () => {
         setValues({
             company_id: null,
@@ -306,7 +311,7 @@ const AddResourceModal = props => {
                 title="Add"
                 isOutlined={true}
                 isLoading={false}
-                onClick={() => onAddResource(values)}
+                onClick={handleSave}
                 baseColor="#3E7BFA"
                 width="6.125rem"
                 height="2rem"

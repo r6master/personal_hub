@@ -10,6 +10,9 @@ const keys = require("../../config/keys");
 const AUTHENTICATE = passport.authenticate("jwt", {
   session: false,
 });
+const {
+  randomColor
+} = require("../utils/random_string");
 const url = require("url");
 
 module.exports = (app) => {
@@ -132,6 +135,7 @@ module.exports = (app) => {
         ...req.user,
         module_id,
         token,
+        profile_color: randomColor(first_name + last_name),
         iat: new Date().getTime(),
         message: "",
       });
@@ -518,6 +522,7 @@ module.exports = (app) => {
           ...req.user,
           module_id,
           token,
+          profile_color: randomColor(first_name + last_name),
           iat: new Date().getTime(),
           message: "",
         });

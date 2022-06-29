@@ -385,7 +385,6 @@ const ResourceList = () => {
             dispatch(resetResource());
             handleResourceItemClick(null, {id: result});
             setSelectedRow('');
-            handleModalVisibility();
             setNotification({
                 open: true,
                 message: 'Resource has been added',

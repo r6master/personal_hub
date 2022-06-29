@@ -943,15 +943,14 @@ input[type=radio]+label>img {
 .ContentsMasterButtonContainer .TitleFrame {
   display: flex;
   flex-direction: row;
-  width: 100%;
+  width: auto;
   font-family: Montserrat, Inter, Arial;
-  ;
   font-style: normal;
   font-weight: 500;
   font-size: 16px;
   line-height: 22px;
   color: #FFFFFF;
-  padding: 20px 0px 0px 24px;
+  padding: 20px 24px 0px 24px;
 }
 
 .ContentsMasterButtonContainer .TitleFrame .TitleUnderLine {

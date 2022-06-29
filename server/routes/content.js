@@ -91,7 +91,30 @@ module.exports = (app) => {
         })
       );
 
+      let result = {
+        page,
+        limit,
+        contents: await Promise.all(
+          content_list.rows.map(async (content) => {
+            const liked_content = await query.check_liked_content(
+              content.id,
+              req.user.id
+            );
+            const is_liked = liked_content.rowCount === 0 ? false : true;
+            return {
+              ...content,
+              is_liked,
+              download_count: parseInt(content.download_count),
+              like_count: parseInt(content.like_count),
+              comment_count: parseInt(content.comment_count),
+            };
+          })
+        ),
+        total_count: total_count.rows[0].total_count,
+      }
+
       logger.info("Content list requested");
+      logger.info("Content list requested result: " + JSON.stringify(result));
       return res.status(200).send({
         is_success: true,
         result: {

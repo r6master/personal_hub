@@ -11,7 +11,6 @@ const io = new Server();
 const onlineUser = [];
 const query = require("../query");
 const {
-  randomString,
   randomColor
 } = require("../utils/random_string");
 const storage = require("../utils/storage");

@@ -186,7 +186,7 @@ const ImageViewer = props => {
                     attribute: null,
                     data: null,
                 };
-                sendDataDataChannel(JSON.stringify(data));
+                sendDataDataChannel(JSON.stringify(data), null);
 
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
@@ -694,7 +694,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaser = event => {
@@ -715,7 +715,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaserEnd = event => {
@@ -736,7 +736,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -902,7 +902,8 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
+                console.log(markup.data.text.join())
+                object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,

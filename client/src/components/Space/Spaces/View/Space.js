@@ -453,18 +453,6 @@ const Space = props => {
                                     {space.title}
                                     <span class="tooltip-text">{space.title}</span>
                                 </label>
-                                <CopyToClipboard
-                                    // text={`${window.location.href.split('=')[0]}=${
-                                    //     spaces.space.address
-                                    // }`}
-                                    text={space.address}
-                                >
-                                    <CopyButton
-                                        onClick={() => {
-                                            return;
-                                        }}
-                                    />
-                                </CopyToClipboard>
                             </div>
                             <label className="MediumLabel">
                                 {space.users && space.users.length} Participants
