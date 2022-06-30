@@ -1,184 +1,94 @@
-// 파일 업로드 재사용 가능 컴포넌트
-
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { Modal, Upload, Select, Button } from 'antd';
-import AttachModal from '../Modals/AttachModal';
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { MenuItem, FormControl, Button, Select } from '@mui/material';
+import { UploaderStyle, UploaderSelectStyle } from './FileUploaderStyle';
 import AttachGuideModal from '../Modals/AttachGuideModal';
-import AttachableResourceTable from '../AttachableResourceTable';
-import styles from './FileUploader.module.css';
+import AttachableResourceModal from './AttachableResourceModal';
 
-const { Option } = Select;
+const FileUploader = props => {
+    const { onLocalAttach, onServerAttach, onGuideAttach } = props;
 
-class FileUploader extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            guideListModalVisible: false,
-            previewModalVisible: false,
-            previewType: null,
-            previewUrl: null,
-            resourceListModalVisible: false,
-            selectedResources: [],
-            model: [],
-            video: [],
-            image: [],
-            audio: [],
-            pdf: [],
-        };
-        this.handlePreviewModalCancel = this.handlePreviewModalCancel.bind(this);
-        this.handleGuideListModalOpen = this.handleGuideListModalOpen.bind(this);
-        this.handleGuideListModalCancel = this.handleGuideListModalCancel.bind(this);
-        this.handleResourceListModalOpen = this.handleResourceListModalOpen.bind(this);
-        this.handleResourceListModalCancel = this.handleResourceListModalCancel.bind(this);
-        this.handlePreview = this.handlePreview.bind(this);
-        this.handleSelect = this.handleSelect.bind(this);
-        this.handleGuideAttach = this.handleGuideAttach.bind(this);
-        this.handleModalOk = this.handleModalOk.bind(this);
-    }
+    const guide_mode = useSelector(state => state.guide_mode);
+    const is_modifying = useSelector(state => state.is_modifying);
 
-    handlePreviewModalCancel() {
-        this.setState({ previewModalVisible: false });
-    }
+    const [value, setValue] = useState('placeholder');
+    const [resourceListModalVisible, setResourceListModalVisible] = useState(false);
+    const [guideListModalVisible, setGuideListModalVisible] = useState(false);
 
-    handleGuideListModalOpen() {
-        this.setState({ guideListModalVisible: true });
-    }
+    const handleSelect = e => {
+        setValue(e.target.value);
+    };
 
-    handleGuideListModalCancel() {
-        this.setState({ guideListModalVisible: false });
-    }
+    const handleResourceListModalOpen = () => {
+        setResourceListModalVisible(!resourceListModalVisible);
+    };
 
-    handleResourceListModalOpen() {
-        this.setState({ resourceListModalVisible: true });
-    }
+    const handleGuideListModalOpen = () => {
+        setGuideListModalVisible(!guideListModalVisible);
+    };
 
-    handleResourceListModalCancel() {
-        this.setState({
-            resourceListModalVisible: false,
-            selectedResources: [],
-            model: [],
-            video: [],
-            image: [],
-            audio: [],
-            pdf: [],
-        });
-    }
+    const handleModalOk = selectedResources => {
+        if (selectedResources.length !== 0) {
+            onServerAttach(selectedResources);
+        }
+        setResourceListModalVisible(!resourceListModalVisible);
+    };
 
-    handlePreview({ originFileObj, type }) {
-        this.setState({
-            previewModalVisible: true,
-            previewType: type,
-            previewUrl: originFileObj.thumbUrl,
-        });
-    }
+    const handleGuideAttach = data => {
+        onGuideAttach(data);
+    };
 
-    handleSelect(rows, activeTab) {
-        this.setState({ [activeTab]: rows }, () => {
-            this.setState({
-                selectedResources: [
-                    ...this.state.model,
-                    ...this.state.video,
-                    ...this.state.image,
-                    ...this.state.audio,
-                    ...this.state.pdf,
-                ],
-            });
-        });
-    }
-
-    handleGuideAttach(data) {
-        this.props.onGuideAttach(data);
-    }
-
-    handleModalOk() {
-        this.props.onServerAttach(this.state.selectedResources);
-        this.handleResourceListModalCancel();
-    }
-
-    render() {
-        return (
-            <React.Fragment>
+    return (
+        <>
+            <FormControl sx={UploaderStyle}>
                 <Select
-                    className={styles.SelectInput}
-                    disabled={this.props.guide_mode === 'VIEW' && !this.props.is_modifying}
-                    placeholder="Add"
+                    sx={UploaderSelectStyle}
+                    label="Add"
+                    value={value}
+                    onChange={handleSelect}
+                    disabled={guide_mode === 'VIEW' && !is_modifying}
                 >
-                    <Option value="1">
-                        <Upload
-                            multiple
-                            accept=".png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf"
-                            action="/api/file"
-                            beforeUpload={() => false}
-                            className={this.props.className}
-                            listType="picture"
-                            onChange={this.props.onLocalAttach}
-                            onPreview={this.handlePreview}
-                            onRemove={this.props.onRemove}
-                            showUploadList={false}
-                        >
-                            <Button type="link" className={styles.FileButton}>
-                                From Local
-                            </Button>
-                        </Upload>
-                    </Option>
-                    <Option value="2" onClick={this.handleResourceListModalOpen}>
-                        <Button type="link" className={styles.FileButton}>
-                            From Server
-                        </Button>
-                    </Option>
-                    {this.props.className && (
-                        <Option value="3" onClick={this.handleGuideListModalOpen}>
-                            <Button type="link" className={styles.FileButton}>
-                                Attach Guide
-                            </Button>
-                        </Option>
+                    <MenuItem disabled value="placeholder">
+                        <Button component="span">Add</Button>
+                    </MenuItem>
+                    <MenuItem value="From Local">
+                        <label htmlFor="contained-button-file">
+                            <input
+                                id="contained-button-file"
+                                type="file"
+                                multiple
+                                accept=".png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf"
+                                style={{ display: 'none' }}
+                                onChange={onLocalAttach}
+                            />
+                            <Button component="span">From Local</Button>
+                        </label>
+                    </MenuItem>
+                    <MenuItem value="From Server" onClick={handleResourceListModalOpen}>
+                        <Button component="span">From Server</Button>
+                    </MenuItem>
+                    {props.className && (
+                        <MenuItem value="Attach Guide" onClick={handleGuideListModalOpen}>
+                            <Button component="span">Attach Guide</Button>
+                        </MenuItem>
                     )}
                 </Select>
-                <AttachModal
-                    handleOnCancel={this.handlePreviewModalCancel}
-                    isVisible={this.state.previewModalVisible}
-                    type={this.state.previewType}
-                    url={this.state.previewUrl}
-                />
-                <Modal
-                    centered
-                    destroyOnClose
-                    onCancel={this.handleResourceListModalCancel}
-                    onOk={this.handleModalOk}
-                    visible={this.state.resourceListModalVisible}
-                    okButtonProps={{
-                        disabled: !this.state.selectedResources.length > 0,
-                        icon: 'plus',
-                    }}
-                    cancelButtonProps={{ icon: 'close' }}
-                    okText="Add"
-                    cancelText="Close"
+            </FormControl>
+            <AttachableResourceModal
+                isOpen={resourceListModalVisible}
+                onClose={handleResourceListModalOpen}
+                onAdd={handleModalOk}
+            />
+            {guideListModalVisible && (
+                <AttachGuideModal
+                    visible={guideListModalVisible}
                     width="60%"
-                >
-                    <AttachableResourceTable
-                        onSelect={this.handleSelect}
-                        selectedResources={this.state.selectedResources}
-                    />
-                </Modal>
-                {this.state.guideListModalVisible && (
-                    <AttachGuideModal
-                        visible={this.state.guideListModalVisible}
-                        width="60%"
-                        onCancel={this.handleGuideListModalCancel}
-                        onRowClick={this.handleGuideAttach}
-                    />
-                )}
-            </React.Fragment>
-        );
-    }
-}
+                    onCancel={handleResourceListModalOpen}
+                    onRowClick={handleGuideAttach}
+                />
+            )}
+        </>
+    );
+};
 
-function mapStateToProps({ guide_mode, is_modifying }) {
-    return {
-        guide_mode,
-        is_modifying,
-    };
-}
-
-export default connect(mapStateToProps)(FileUploader);
+export default FileUploader;

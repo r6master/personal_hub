@@ -1,25 +1,28 @@
-import { Dialog } from '@mui/material';
 import React from 'react';
 import Preview from '../Preview';
-import CloseButton from '../Common/Button/Cross';
+import ModalBaseFrame from '../Common/Modal/BaseFrame';
 
 function AttachModal(props) {
     const { thumbnail_url, type, url, isVisible, handleOnCancel } = props;
 
     const getModalBodyHeight = () => {
-        if (type?.includes('image')) return { height: '80vh' };
-        else return { height: '100%' };
+        if (type?.includes('image')) return '80vh';
+        else return '100%';
     };
 
+    const renderContents = (
+        <div style={{ height: getModalBodyHeight(), width: '90%', margin: 'auto' }}>
+            <Preview thumbnail_url={thumbnail_url} type={type} url={url} width="100%" />
+        </div>
+    );
+
     return (
-        <Dialog open={isVisible} fullWidth>
-            <div style={getModalBodyHeight()}>
-                <div style={{ position: 'absolute', right: '0' }}>
-                    <CloseButton onClick={handleOnCancel} />
-                </div>
-                <Preview thumbnail_url={thumbnail_url} type={type} url={url} width="100%" />
-            </div>
-        </Dialog>
+        <ModalBaseFrame
+            isOpen={isVisible}
+            contents={renderContents}
+            onClick={handleOnCancel}
+            isClose={true}
+        />
     );
 }
 

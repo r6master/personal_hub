@@ -7,15 +7,12 @@ import {
     changeGuideInput,
     deleteGuideAttach,
 } from '../../../actions';
-import TextField from '@material-ui/core/TextField';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
-import CloseIcon from '@mui/icons-material/Close';
-import { AttachRemoveIcon } from '../Style/GuideStyle';
-import { IconButton } from '@mui/material';
-import FileUploader from '../../FileUploader/FileUploader_WIP';
-// import FileUploader from '../../FileUploader';
+import FileUploader from '../../FileUploader/FileUploader';
 import Attach from '../../Attach';
 import GuideCard from './GuideCard';
+import CloseIcon from '../../Common/Button/Cross';
+
 function Summary(props) {
     const dispatch = useDispatch();
 
@@ -38,12 +35,6 @@ function Summary(props) {
             Array.from(attaches).forEach(attach => dispatch(addGuideAttach(attach)));
         }
     };
-    // const handleLocalAttach = ({ file }) => {
-    //     console.log(file);
-    //     // console.log(e.target.files[0]);
-    //     // console.log(e.target.values);
-    //     dispatch(addGuideAttach(file));
-    // };
 
     const handleServerAttach = file => {
         dispatch(addGuideAttachFromServer(file));
@@ -69,16 +60,15 @@ function Summary(props) {
         return data.map(({ thumbnail_url, title, type, uid, url }) => (
             <Attach key={uid} thumbnail_url={thumbnail_url} type={type} url={url}>
                 {(guide_mode === 'CREATE' || is_modifying) && (
-                    <IconButton sx={AttachRemoveIcon} onClick={() => dispatch(onClick(uid))}>
-                        <CloseIcon />
-                    </IconButton>
+                    <div className="AttachRemoveButton">
+                        <CloseIcon size="1rem" color="red" onClick={() => dispatch(onClick(uid))} />
+                    </div>
                 )}
-                <TextField
+                <input
+                    className="AttachTitle"
+                    type="text"
                     value={title}
-                    InputProps={{
-                        disableUnderline: true,
-                        readOnly: guide_mode === 'CREATE' || is_modifying ? false : true,
-                    }}
+                    readOnly={guide_mode === 'CREATE' || is_modifying ? false : true}
                     onChange={e =>
                         dispatch(
                             changeGuideAttachTitle({
@@ -130,7 +120,6 @@ function Summary(props) {
                         onServerAttach={handleServerAttach}
                         onRemove={handleAttachRemove}
                     />
-                    {/* <Grid container>{renderAttaches(attaches, deleteGuideAttach)}</Grid> */}
                     <div className="AttachContainer">
                         {renderAttaches(attaches, deleteGuideAttach)}
                     </div>

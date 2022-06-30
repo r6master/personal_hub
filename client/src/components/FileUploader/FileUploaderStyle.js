@@ -11,5 +11,6 @@ export const UploaderSelectStyle = {
     height: '2rem',
     '& .Mui-disabled': {
         backgroundColor: '#F5F5F5',
+        padding: 'unset',
     },
 };

@@ -3,10 +3,23 @@
     align-items: center;
 }
 
+/* Attach */
 .AttachContainer{
     display: flex;
     flex-wrap: wrap;
 }
+
+.AttachTitle{
+    border: 0;
+    width: 95%;
+}
+
+.AttachRemoveButton {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+/* End Attach */
 
 /* Guide Grid */
 .GuideGridContainer{
