@@ -1,5 +1,4 @@
 import * as React from 'react';
-import styles from '../Style/Common.module.css';
 const ContentPlus = props => {
     return (
         <svg

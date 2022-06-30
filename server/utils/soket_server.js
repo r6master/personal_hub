@@ -11,7 +11,6 @@ const io = new Server();
 const onlineUser = [];
 const query = require("../query");
 const {
-  randomString,
   randomColor
 } = require("../utils/random_string");
 const storage = require("../utils/storage");
@@ -189,12 +188,12 @@ io.on("connection", (socket) => {
               control_data.data
             );
 
-            if(control_data.mode === 'timeline') return;
+            if(control_data.mode === 'timeline' && control_data.mode.state === 'playing') return;
             
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
-                content_id: control.rows[0].content_id,
+                content_id: control.rows[0].space_content_id,
                 mode: control.rows[0].mode,
                 data: control.rows[0].data,
               },

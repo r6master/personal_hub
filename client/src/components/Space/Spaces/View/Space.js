@@ -1,4 +1,4 @@
-import React, { useEffect, createRef } from 'react';
+import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { authorizeRequest } from '../../../../utils/token';
@@ -42,7 +42,6 @@ import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -61,6 +60,7 @@ const Space = props => {
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [content, setContent] = React.useState(null);
+    const [isLoading, setIsLoading] = React.useState(false);
     const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -89,7 +89,7 @@ const Space = props => {
         }
     };
 
-    useEffect(() => {
+    React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
 
@@ -116,7 +116,7 @@ const Space = props => {
         }
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
         let contents = space.contents;
@@ -140,15 +140,19 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-    }, [space && space.contents]);
+    }, [space.contents]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(
                 space.users.find(element => element.user_id === currentUser.data.id).has_control,
             );
         }
-    }, [space && space.users]);
+    }, [space.users]);
+
+    const syncLoading = (value) =>{
+        setIsLoading(value)
+    }
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -211,14 +215,40 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatars = () => {
+    const renderingAvatar = () => {
         if (!space.users) return;
 
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
                 let tempAvatar = null;
-                tempAvatar = <UserAvatar user={space.users[i]} />;
+                if (space.users[i].profile_url === null) {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                                fontSize: '12px',
+                                bgcolor: space.users[i].profile_color,
+                            }}
+                        >
+                            {space.users[i].first_name[0].toUpperCase()}
+                            {space.users[i].last_name[0].toUpperCase()}
+                        </Avatar>
+                    );
+                } else {
+                    tempAvatar = (
+                        <Avatar
+                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
+                            src={space.users[i].profile_url}
+                            sx={{
+                                width: '32px',
+                                height: '32px',
+                            }}
+                        />
+                    );
+                }
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -360,81 +390,10 @@ const Space = props => {
         }
     };
 
-    const renderContentViewer = () => {
-        let result = [];
-        for (let i = 0; i < space.contents.length; i++) {
-            switch (space.contents[i].type) {
-                case types.AR_CAM_TOOL || types.MODEL_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
-                        </div>,
-                    );
-                    break;
-
-                case types.IMAGE_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <ImageViewer
-                                content={space.contents[i]}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        </div>,
-                    );
-                    break;
-
-                case types.PDF_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <PDFViewer
-                                content={space.contents[i]}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        </div>,
-                    );
-
-                    break;
-
-                case types.VIDEO_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <VideoViewer content={space.contents[i]} isControl={isControl} />
-                        </div>,
-                    );
-                    break;
-            }
-        }
-        return result;
-    };
-
     return (
         <>
             <div className="SpaceContainer">
-                {space !== {} && space !== null && (
+                {space !== {} && (
                     <div className="TopBarContainer">
                         <button id="ContentsButton" onClick={handleContentsOptionClick}>
                             {isContentsOption ? (
@@ -449,29 +408,15 @@ const Space = props => {
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label className="H6">
-                                    {space.title}
-                                    <span class="tooltip-text">{space.title}</span>
-                                </label>
-                                <CopyToClipboard
-                                    // text={`${window.location.href.split('=')[0]}=${
-                                    //     spaces.space.address
-                                    // }`}
-                                    text={space.address}
-                                >
-                                    <CopyButton
-                                        onClick={() => {
-                                            return;
-                                        }}
-                                    />
-                                </CopyToClipboard>
+                                <label className="H6">{space.title}</label>
                             </div>
                             <label className="MediumLabel">
                                 {space.users && space.users.length} Participants
                             </label>
                         </div>
                         <div className="AvatarList">
-                            {renderAvatars()}
+                            {renderingAvatar()}
+
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -554,6 +499,7 @@ const Space = props => {
                                     <div className="CrownFrame">
                                         <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
                                     </div>
+                                    {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
                             <div className="SubScreenBox">
@@ -570,8 +516,42 @@ const Space = props => {
                             </div>
                         </div>
                     )}
+                    {content &&
+                        content.activate &&
+                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
+                        isControl && (
+                            <RemoveCamViewer
+                                content={content}
+                                isControl={isControl}
+                            />
+                        )}
                     <div ref={ref} className="ContentsScreen">
-                        {space.contents && renderContentViewer()}
+                        {content && content.activate && content.type === types.VIDEO_TOOL && (
+                            <VideoViewer
+                                content={content}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        )}
+
+                        {content && content.activate && content.type === types.IMAGE_TOOL && (
+                            <ImageViewer
+                                content={content}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        )}
+                        {(isLoading || (content && content.activate && content.type === types.PDF_TOOL)) && (
+                            <PDFViewer
+                                content={content}
+                                isControl={isControl}
+                                syncLoading={syncLoading}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        )}
                         {!isContents && (
                             <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
                         )}

@@ -32,9 +32,7 @@ import MarkUpQuestionIcon from '../../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
-import { ActionCreators } from 'redux-undo';
-import { sendDataDataChannel } from '../../../webrtcSocket';
+import { setSpaceToolBarOption } from '../../../../../../actions';
 import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
 
 const ToolBar = props => {

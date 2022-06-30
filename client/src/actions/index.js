@@ -4,36 +4,32 @@ import * as types from './types';
 import { authorizeRequest, fetchToken } from '../utils/token';
 import { getBase64Async } from '../utils/getBase64Async';
 
-export const fetchResourceList =
-    ({ keyword, type, page, limit }) =>
-    async dispatch => {
-        dispatch({ type: types.FETCH_RESOURCE_LIST_REQUEST, payload: true });
-        const request = await axios.get(
-            `/api/resources?type=${type}&keyword=${keyword}&page=${page}&limit=${limit}`,
-            authorizeRequest(),
-        );
-        const { is_success, result, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.FETCH_RESOURCE_LIST_SUCCESS,
-                payload: result,
-            });
-            return result;
-        } else {
-            dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
-        }
-    };
+export const setResources = resources => async dispatch => {
+    dispatch({
+        type: types.SET_RESOURCES,
+        payload: resources,
+    });
+};
 
-export const resetResourceList = () => ({
-    type: types.RESET_RESOURCE_LIST,
+export const resetResources = () => ({
+    type: types.RESET_RESOURCES,
 });
 
-// export const fetchResourceData = (id, privacy_level) => async dispatch => {
+export const setResource = resource => async dispatch => {
+    dispatch({
+        type: types.SET_RESOURCE,
+        payload: resource,
+    });
+};
+
+export const resetResource = () => ({
+    type: types.RESET_RESOURCE,
+});
+
 export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
     const request = await axios.get(
         `/api/resource?id=${id}`,
-        // `/api/resource?id=${id}&privacy_level=${privacy_level}`,
         authorizeRequest(),
     );
     const { is_success, resource, message } = request.data;
@@ -61,20 +57,11 @@ export const deleteResource = id => ({
     payload: id,
 });
 
-export const resetDeleteResource = () => ({
-    type: types.RESET_DELETE_RESOURCE,
-    payload: false,
-});
-
-export const updateResource = () => ({
+export const updateResource = (resource) => ({
     type: types.UPDATE_RESOURCE,
-    payload: true,
+    payload: resource,
 });
 
-export const resetUpdateResource = () => ({
-    type: types.RESET_UPDATE_RESOURCE,
-    payload: false,
-});
 export const updateGuideList = () => ({
     type: types.UPDATE_GUIDE_LIST,
     payload: true,
@@ -946,11 +933,8 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
                 unreadCount: result.total_count,
             },
         });
-    } else {
-        dispatch({ type: types.FETCH_RESOURCE_LIST_FAIL, payload: message });
     }
 };
-
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
@@ -1946,12 +1930,12 @@ export const resetContentControl = () => ({
 });
 
 // Users
-export const setUsers = (users) => ({
+export const setUsers = users => ({
     type: types.SET_USERS,
     payload: users,
 });
 
-export const updateUser = (user) => ({
+export const updateUser = user => ({
     type: types.UPDATE_USER,
     payload: user,
 });

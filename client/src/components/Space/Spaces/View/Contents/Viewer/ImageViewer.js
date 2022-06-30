@@ -95,12 +95,14 @@ const ImageViewer = props => {
         } else {
             eventOff();
             fabricObject.discardActiveObject();
+            setTextSubToolOption({ ...textSubToolOption, isView: false });
         }
     }, [fabricObject, isControl]);
 
     // markup 동기화 logic
     React.useEffect(() => {
         if (fabricObject === null) return;
+        console.log(content.id)
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
@@ -185,7 +187,7 @@ const ImageViewer = props => {
                     attribute: null,
                     data: null,
                 };
-                sendDataDataChannel(JSON.stringify(data));
+                sendDataDataChannel(JSON.stringify(data), null);
 
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
@@ -693,7 +695,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaser = event => {
@@ -714,7 +716,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaserEnd = event => {
@@ -735,7 +737,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -812,7 +814,6 @@ const ImageViewer = props => {
                 };
                 addMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
-                fabricObject.discardActiveObject();
             } else {
                 fabricObject.remove(target);
             }
@@ -902,7 +903,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
+                object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
@@ -917,11 +918,6 @@ const ImageViewer = props => {
                 renderObjectConrol(object);
             }
             canvas.add(object);
-        }
-
-        if (toolBarOption.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
         }
 
         object.setCoords();
@@ -953,7 +949,15 @@ const ImageViewer = props => {
             }
         });
 
-        canvas.renderAll();
+        if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            renderObjectConrol(object);
+            canvas.setActiveObject(object);
+            canvas.renderAll();
+        }
+        else{
+            canvas.renderAll();
+        }
     };
 
     const removeObject = id => {

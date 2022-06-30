@@ -4,12 +4,18 @@ import { Stack } from '@mui/material';
 import styles from './Style/Resource.module.css';
 import { Tabs, Tab, IconButton, Button } from '@mui/material';
 import {
-    fetchResourceData,
-    fetchResourceList,
+    setResources,
+    resetResources,
+    setResource,
+    resetResource,
     likeResource,
-    resetResourceData,
     resetResourceLike,
+    setUsers,
     unlikeResource,
+    changeResourceGroup,
+    fetchResourceGroup,
+    resetResourceGroup,
+    updateResource,
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
@@ -17,46 +23,49 @@ import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
-import AddResourceModal from '../Modals/AddResourceModal';
+import PageLoading from '../Common/ETC/PageLoading';
+import AddResourceModalTemp from './AddResourceModal';
 import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
-import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest } from '../../utils/token';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
+import AssignGroupModal from '../Modals/AssignGroupModal';
 
 const ResourceList = () => {
-    console.count('resource count');
     const dispatch = useDispatch();
     const history = useHistory();
-
-    // const current_user = useSelector(state => state.current_user);
     const currentUserID = useSelector(state => state.current_user.data.id);
-    const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
     const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
     const resource_group = useSelector(state => state.resource_group);
-
-    const resourceID = useSelector(state => state.resource.data.id);
-    const isResourcesDeleted = useSelector(state => state.resources.is_deleted);
-    const isResourcesUpdated = useSelector(state => state.resources.is_updated);
+    const resource = useSelector(state => state.resources.resource);
+    const resources = useSelector(state => state.resources.resources);
+    const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [isGroupPath, setIsGroupPath] = React.useState(false);
+    const [groupPath, setGroupPath] = React.useState('');
+    const [searchParam, setSearchParam] = React.useState({
+        type: 'model',
+        keyword: null,
+        sort_key: 'title',
+        sort_order: 'DESC',
+    });
+    const [pageParam, setPageParam] = React.useState({
+        limit: 10,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    });
 
     // Table related states
-    const [type, setType] = useState('model');
-    const [data, setData] = useState(null);
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
     const [viewMode, setViewMode] = useState('listView');
     const [searchKeyword, setSearchKeyword] = useState('');
 
     // Add modal related states
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [attach, setAttach] = useState([]);
-    const [thumbnailFile, setThumbnailFile] = useState(null);
-    const formRef = useRef();
 
     const [notification, setNotification] = useState({
         open: false,
@@ -126,51 +135,121 @@ const ResourceList = () => {
         },
     ];
 
-    useEffect(() => {
-        handleTableDataFetch();
-    }, [type]);
+    React.useEffect(() => {
+        fetchResources(searchParam, pageParam);
+        return () => {
+            dispatch(resetResources());
+            dispatch(resetResource());
+        };
+    }, []);
 
-    useEffect(() => {
-        if (isResourcesDeleted) {
-            handleTableDataFetch();
-        }
-    }, [isResourcesDeleted]);
+    const handlePageLoad = () => {
+        setIsLoading(prev => !prev);
+    };
 
-    useEffect(() => {
-        if (isResourcesUpdated) {
-            handleTableDataFetch();
-        }
-    }, [isResourcesUpdated]);
+    const initParam = () => {
+        let paramSearch = {
+            ...searchParam,
+            keyword: null,
+        };
+        let paramPage = {
+            ...pageParam,
+            totalCount: 0,
+            currentPage: 0,
+            totalPage: 0,
+        };
+        setSearchParam(paramSearch);
+        setPageParam(paramPage);
 
-    useEffect(() => {
-        if (page !== 0) {
-            handleTableDataFetch();
+        return { paramSearch, paramPage };
+    };
+
+    const fetchResources = async (paramSearch, paramPage) => {
+        const request = await axios.get(
+            `/api/resources?type=${paramSearch.type}&keyword=${paramSearch.keyword}&page=${paramPage.currentPage}&limit=${paramPage.limit}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}`,
+            authorizeRequest(),
+        );
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            dispatch(resetResources());
+            setPageParam({
+                limit: result.limit,
+                totalCount: result.total_count,
+                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
+                currentPage: parseInt(result.page),
+            });
+            dispatch(setResources(result.resources));
+        } else {
         }
-    }, [page]);
+    };
+
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setUsers(result.users));
+        }
+    };
+
+    // GROUP Asssignment related functions //
+    const handleGroupModalOpen = () => {
+        setIsAddModalVisible(false);
+        setIsGroupModalVisible(true);
+        setIsGroupPath(false);
+    };
+
+    const handleGroupModalCancel = () => {
+        setIsAddModalVisible(true);
+        setIsGroupModalVisible(false);
+        setIsGroupPath(true);
+    };
+
+    const handleGroupChange = () => {};
+
+    const handleGroupPath = () => {
+        let path = '';
+
+        resource_group.data.forEach(async group => {
+            const request = await axios.get(
+                `/api/group_hierarchy?group_id=${group}`,
+                authorizeRequest(),
+            );
+
+            path = `${request.data.path} \n ${path}`;
+            setGroupPath(path);
+        });
+    };
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
 
-    const handleTypeChange = (event, newValue) => {
-        setType(newValue);
-        setPage(0);
-        setData(null);
-        dispatch(resetResourceData());
+    const handleNotificationOpen = notification => {
+        setNotification(notification);
     };
 
-    const handlePageChange = (event, newPage) => {
-        setPage(newPage);
+    const handleTypeChange = (event, newValue) => {
+        let tempParams = initParam();
+        let paramSearch = { ...tempParams.paramSearch, type: newValue };
+        fetchResources(paramSearch, tempParams.paramPage);
+        setSearchParam(paramSearch);
     };
 
     const handleSearch = async keyword => {
-        setPage(0);
+        let paramSearch = { ...searchParam, keyword: keyword };
+        setSearchParam(paramSearch);
+        fetchResources(paramSearch, pageParam);
+    };
+
+    const handleKeywordChange = keyword => {
         setSearchKeyword(keyword);
-        handleTableDataFetch({ keyword });
     };
 
     const handleCancelSearch = async () => {
-        handleTableDataFetch();
+        fetchResources(searchParam, pageParam);
     };
 
     const handleViewModeClick = () => {
@@ -181,149 +260,43 @@ const ResourceList = () => {
         }
     };
 
-    const handleCardClick = async (_e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchResourceData(dataId));
-        setSelectedRow(dataId);
-    };
-
-    const handleRowsPerPageChange = async event => {
-        setRowsPerPage(parseInt(event.target.value, 10));
-        setPage(0);
-        await handleTableDataFetch({ keyword: searchKeyword });
-    };
-
-    const handleRowClick = async (e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchResourceData(dataId));
-        setSelectedRow(dataId);
+    const handleResourceItemClick = async (e, data) => {
+        if (selectedRow === data.id) return;
+        const request = await axios.get(`/api/resource?id=${data.id}`, authorizeRequest());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setResource(result));
+            dispatch(updateResource(result))
+        }
+        fetchContentAccess(data.type, data.id);
+        setSelectedRow(data.id);
     };
 
     const handleDoubleClick = (id, type) => {
         history.push(`/resource/view/id=${id}&type=${type}`);
     };
 
-    const handleTableDataFetch = async ({ keyword = null } = {}) => {
-        const request = await dispatch(
-            fetchResourceList({
-                type,
-                keyword,
-                page: 0,
-                limit: null,
-            }),
-        );
-
-        setData({
-            data: request.resources,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
-            totalCount: parseInt(request.total_count),
-        });
-    };
-
-    // Modal Related Functions //
-    const handleAttachChange = attach => {
-        setAttach(attach);
-    };
-    const handleAttachReset = attach => {
-        setAttach([]);
-    };
-
-    const handleThumbnailChange = file => {
-        const { originFileObj } = file[0];
-        setThumbnailFile(originFileObj);
-    };
-
-    const handleThumbnailReset = () => {
-        setThumbnailFile(null);
-    };
-
     const handleModalVisibility = () => {
         setIsAddModalVisible(!isAddModalVisible);
     };
 
-    const handleFormSubmit = thumbnail => {
-        const { form } = formRef.current.props;
+    const handleChangePage = value => {
+        let result = {
+            ...pageParam,
+            currentPage: value,
+        };
+        fetchResources(searchParam, result);
+        setPageParam(result);
+    };
 
-        form.validateFields(async (err, value) => {
-            if (!err) {
-                setIsSubmitting(true);
-                if (attach.length === 0) {
-                    setIsSubmitting(false);
-                    setNotification({
-                        open: true,
-                        message: 'At least one file must be selected',
-                        type: 'warning',
-                    });
-                }
-
-                // const { id, company_id } = current_user.data;
-                const { title, description } = value;
-                const { name, originFileObj, size } = attach[0];
-                // const { group: groupPrivacyLevel } = privacy_level;
-
-                const formData = {
-                    company_id: currentUserCompanyID,
-                    description,
-                    name,
-                    privacy_level: value.privacy_level,
-                    size,
-                    thumbnail_file: thumbnail,
-                    title,
-                    blob: await getBase64Async(originFileObj),
-                    type,
-                    updator_id: currentUserID,
-                };
-
-                let request;
-
-                if (value.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
-                    setIsSubmitting(false);
-                    setNotification({
-                        open: true,
-                        message: 'You must select at least one group for this resource',
-                        type: 'warning',
-                    });
-                    return;
-                }
-
-                request = await axios.post('/api/resource', formData, authorizeRequest());
-                const { is_success } = request.data;
-                if (!is_success) {
-                    setNotification({
-                        open: true,
-                        message: 'Resource could not be added',
-                        type: 'error',
-                    });
-                    handleModalVisibility();
-                    return;
-                }
-
-                if (value.privacy_level === groupPrivacyLevel) {
-                    await axios.post(
-                        '/api/resource_group_info',
-                        {
-                            resource_id: request.data.id,
-                            groups: resource_group.data,
-                        },
-                        authorizeRequest(),
-                    );
-                }
-
-                resetResourceData();
-                setSelectedRow('');
-                handleModalVisibility();
-                setNotification({
-                    open: true,
-                    message: 'Resource has been added',
-                    type: 'success',
-                });
-
-                setAttach([]);
-                setIsSubmitting(false);
-                handleTableDataFetch();
-            }
-        });
+    const handleChangeSort = (sortKey, sortOrder) => {
+        let paramSearch = {
+            ...searchParam,
+            sort_key: sortKey === 'creator' ? 'first_name' : sortKey,
+            sort_order: sortOrder,
+        };
+        fetchResources(paramSearch, pageParam);
+        setSearchParam(paramSearch);
     };
 
     const renderCardActions = cardData => {
@@ -346,7 +319,6 @@ const ResourceList = () => {
                                 }),
                             );
                             await dispatch(resetResourceLike());
-                            handleTableDataFetch();
                         }}
                     >
                         {like_count}
@@ -363,7 +335,6 @@ const ResourceList = () => {
                                 }),
                             );
                             await dispatch(resetResourceLike());
-                            handleTableDataFetch();
                         }}
                     >
                         {like_count}
@@ -380,6 +351,55 @@ const ResourceList = () => {
         );
     };
 
+    const handleAddResource = async(values) => {
+        try{
+            let request;
+            if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+                setNotification({
+                    open: true,
+                    message: 'You must select at least one group for this resource',
+                    type: 'warning',
+                });
+                return;
+            }
+            request = await axios.post('/api/resource', values, authorizeRequest());
+            const { is_success, result } = request.data;
+            if (!is_success) {
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                return;
+            }
+            if (values.privacy_level === groupPrivacyLevel) {
+                await axios.post(
+                    '/api/resource_group_info',
+                    {
+                        resource_id: request.data.id,
+                        groups: resource_group.data,
+                    },
+                    authorizeRequest(),
+                );
+            }
+            dispatch(resetResource());
+            handleResourceItemClick(null, {id: result});
+            setSelectedRow('');
+            setNotification({
+                open: true,
+                message: 'Resource has been added',
+                type: 'success',
+            });
+        }
+        catch(e){
+            setNotification({
+                open: true,
+                message: e.message,
+                type: 'error',
+            });
+        }
+    };
+
     return (
         <Stack
             direction="row"
@@ -389,13 +409,19 @@ const ResourceList = () => {
             sx={{ height: '100%' }}
         >
             <div className="TableContainer">
-                <Tabs value={type} onChange={handleTypeChange}>
+                <Tabs value={searchParam.type} onChange={handleTypeChange}>
                     {TABLABEL.map(label => {
                         return <Tab label={label.label} value={label.key} key={label.key} />;
                     })}
                 </Tabs>
                 <div className="TableToolBar">
-                    <SearchBox onKeyPress={handleSearch} onCancel={handleCancelSearch} />
+                    <SearchBox
+                        onKeyPress={handleSearch}
+                        onCancel={handleCancelSearch}
+                        searchType="content"
+                        keyword={searchKeyword}
+                        onChangeKeyword={handleKeywordChange}
+                    />
                     <div className="ToolBarRight">
                         <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
                         <IconButton onClick={handleModalVisibility}>
@@ -403,62 +429,68 @@ const ResourceList = () => {
                         </IconButton>
                     </div>
                 </div>
-                {/* <ResourceTable height="69vh" /> */}
-                {data &&
+                {resources &&
                     (viewMode === 'listView' ? (
                         <Table
-                            tableData={data}
+                            data={resources}
                             columnList={COLUMNS}
-                            // actions={true}
-                            actions={<MenuIcon fetchData={handleTableDataFetch} />}
-                            onPageChange={handlePageChange}
-                            onRowsPerPageChange={handleRowsPerPageChange}
-                            onRowClick={handleRowClick}
+                            actions={
+                                <MenuIcon
+                                    fetchData={() => fetchResources(searchParam, pageParam)}
+                                />
+                            }
+                            onRowClick={handleResourceItemClick}
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
-                            page={page}
-                            rowsPerPage={rowsPerPage}
+                            page={pageParam}
+                            onPageChange={handleChangePage}
+                            onChangeSort={handleChangeSort}
                         />
                     ) : (
                         <CardView
-                            cardData={data}
+                            cardData={resources}
                             actions={renderCardActions}
-                            onClick={handleCardClick}
+                            onClick={handleResourceItemClick}
                             selectedCard={selectedRow}
-                            page={page}
-                            onPageChange={handlePageChange}
-                            rowsPerPage={rowsPerPage}
-                            onRowsPerPageChange={handleRowsPerPageChange}
+                            onPageChange={handleChangePage}
+                            page={pageParam}
                         />
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <DetailCardContainer title={'Detail'} isContent={resourceID ? true : false}>
-                    <ResourceDetailContent />
+                <DetailCardContainer title={'Detail'} isContent={resource.id ? true : false}>
+                    <ResourceDetailContent
+                        onResourceItemClick={handleResourceItemClick}
+                        onNotificationOpen={handleNotificationOpen}
+                    />
                 </DetailCardContainer>
             </div>
-            {isAddModalVisible && (
-                <AddResourceModal
-                    attach={attach}
-                    isSubmitting={isSubmitting}
-                    isVisible={isAddModalVisible}
-                    onAttachChange={handleAttachChange}
-                    onAttachReset={handleAttachReset}
-                    onFormSubmit={handleFormSubmit}
-                    onResourceModalOpen={handleModalVisibility}
-                    onResourceModalClose={handleModalVisibility}
-                    onThumbnailChange={handleThumbnailChange}
-                    onThumbnailReset={handleThumbnailReset}
-                    resourceType={type}
-                    wrappedComponentRef={formRef}
-                />
-            )}
+            <AddResourceModalTemp
+                isOpen={isAddModalVisible}
+                onLoad={handlePageLoad}
+                onAddResource={handleAddResource}
+                onClose={handleModalVisibility}
+                onGroupModalOpen={handleGroupModalOpen}
+                resourceType={searchParam.type}
+            />
+            <AssignGroupModal
+                visible={isGroupModalVisible}
+                onCancel={handleGroupModalCancel}
+                onGroupChange={handleGroupChange}
+                handleGroupPath={handleGroupPath}
+                item={resource_group.data}
+                onFetchGroup={fetchResourceGroup}
+                onResetGroup={resetResourceGroup}
+                onChangeGroup={changeResourceGroup}
+                modalType="asset"
+            />
             <Notification
                 visible={notification.open}
                 type={notification.type}
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+            {isLoading && <PageLoading />}
         </Stack>
     );
 };

@@ -5,9 +5,9 @@ import { useParams, useHistory } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Col, Row, Typography, notification, Menu } from 'antd';
 import {
-    fetchResourceData,
+    setResource,
+    resetResource,
     resetResourceCommentsList,
-    resetResourceData,
     resetRelatedArc,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
@@ -24,13 +24,71 @@ const ResourceView = () => {
     const [menu, setMenu] = useState('comments');
     const { id, type } = useParams();
     const dispatch = useDispatch();
-    const { data, is_fetching } = useSelector(state => state.resource);
+    const data = useSelector(state => state.resources.resource);
     const privacy_level = useSelector(state => state.privacy_level);
     const history = useHistory();
     const handleMenuChange = ({ key }) => setMenu(key);
     const [pdf, setPdf] = useState(null);
     const [numPages, setNumPages] = useState(null);
-    // const [pageNumber, setPageNumber] = useState(1);
+
+    const resourceAccessibility = useCallback(
+        async resource_id => {
+            const request = await axios.get(
+                `/api/resource_accessiblity?id=${resource_id}`,
+                authorizeRequest(),
+            );
+            const { is_success, is_accessible } = request.data;
+            if (is_success) {
+                if (!is_accessible) {
+                    history.push(`/resource/list`);
+                    notification.warning({
+                        message: 'Unable to connect',
+                        description: 'You do not have access rights.',
+                    });
+                }
+            } else {
+                notification.error({
+                    message: 'Unexpected error',
+                    description: 'There was an error while fetching the Resource data',
+                });
+            }
+        },
+        [history],
+    );
+
+    const resourcePdf = useCallback(async () => {
+        const request = await axios.get(`/api/resource_pdf?id=${id}`, authorizeRequest());
+        const { is_success, pdf } = request.data;
+        if (is_success) {
+            setPdf(pdf);
+        } else {
+            notification.error({
+                message: 'Unexpected error',
+                description: 'There was an error while fetching the Resource data',
+            });
+        }
+    }, [history]);
+
+    useEffect(async () => {
+        const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setResource(result));
+        }
+        resourceAccessibility(id);
+
+        if (type === 'pdf') {
+            resourcePdf();
+        }
+    }, [id, dispatch, resourceAccessibility, resourcePdf]);
+
+    useEffect(() => {
+        return () => {
+            dispatch(resetResource());
+            dispatch(resetResourceCommentsList());
+            dispatch(resetRelatedArc());
+        };
+    }, [dispatch]);
 
     function onDocumentLoadSuccess({ numPages }) {
         setNumPages(numPages);
@@ -83,68 +141,6 @@ const ResourceView = () => {
             </Typography>
         );
     };
-
-    const resourceAccessibility = useCallback(
-        async resource_id => {
-            const request = await axios.get(
-                `/api/resource_accessiblity?id=${resource_id}`,
-                authorizeRequest(),
-            );
-            const { is_success, is_accessible } = request.data;
-            if (is_success) {
-                if (!is_accessible) {
-                    history.push(`/resource/list`);
-                    notification.warning({
-                        message: 'Unable to connect',
-                        description: 'You do not have access rights.',
-                    });
-                }
-            } else {
-                notification.error({
-                    message: 'Unexpected error',
-                    description: 'There was an error while fetching the Resource data',
-                });
-            }
-        },
-        [history],
-    );
-
-    const resourcePdf = useCallback(async () => {
-        const request = await axios.get(`/api/resource_pdf?id=${id}`, authorizeRequest());
-        const { is_success, pdf } = request.data;
-        if (is_success) {
-            setPdf(pdf);
-        } else {
-            notification.error({
-                message: 'Unexpected error',
-                description: 'There was an error while fetching the Resource data',
-            });
-        }
-    }, [history]);
-
-    useEffect(() => {
-        const fetchResource = async () => await dispatch(fetchResourceData(id, privacy_level));
-        fetchResource();
-        resourceAccessibility(id);
-
-        if (type === 'pdf') {
-            resourcePdf();
-        }
-    }, [id, dispatch, resourceAccessibility, resourcePdf]);
-
-    useEffect(() => {
-        return () => {
-            dispatch(resetResourceData());
-            dispatch(resetResourceCommentsList());
-            dispatch(resetRelatedArc());
-        };
-    }, [dispatch]);
-
-    if (is_fetching) {
-        return (
-            <Loader height={'90vh'} delay={1000} tip="Please wait while fetching guide data..." />
-        );
-    }
 
     return (
         <Row gutter={14} className={styles.ViewContainer}>

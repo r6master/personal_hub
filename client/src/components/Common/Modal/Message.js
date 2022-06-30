@@ -23,7 +23,7 @@ const Message = props => {
         </article>
     );
     const renderButton = (
-        <>
+        <div className='MessageActionContainer'>
             <div>
                 <ButtonBaseFrame
                     onClick={handleClose}
@@ -33,6 +33,8 @@ const Message = props => {
                     baseColor='#8F90A6'
                     loadingPosition="start"
                     title="Cancel"
+                    width={93}
+                    height={33}
                 />
             </div>
             <div>
@@ -44,9 +46,11 @@ const Message = props => {
                     baseColor={okButtonColor ?  okButtonColor: "#3E7BFA"}
                     loadingPosition="start"
                     title={okButtonName ? okButtonName : "OK"}
+                    width={93}
+                    height={33}
                 />
             </div>
-        </>
+        </div>
     );
 
     return (

@@ -8,6 +8,7 @@ const SearchFrame = props => {
     const {
         isOpen,
         title,
+        icon,
         searchType,
         selectItems,
         onChangeKeyword,
@@ -56,6 +57,7 @@ const SearchFrame = props => {
         <BaseFrame
             isOpen={isOpen}
             isClose={true}
+            icon={icon}
             onClick={onClose}
             title={title ? title : ''}
             contents={renderContents}

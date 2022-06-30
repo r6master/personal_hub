@@ -1,45 +1,55 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Delete, MoreVert, PhotoCamera } from '@mui/icons-material';
-import { Input, IconButton, FormControl, Select, MenuItem } from '@mui/material';
+import {
+    Input,
+    IconButton,
+    FormControl,
+    Select,
+    MenuItem,
+    Avatar,
+    AvatarGroup,
+} from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest, fetchToken } from '../../utils/token';
 import {
-    DeleteButton,
     FormControlStyle,
     GroupButtonStyle,
     MenuPropsStyle,
     SelectStyle,
 } from './Style/ResourceStyle';
-
 import {
     changeResourceGroup,
-    fetchResourceData,
     fetchResourceGroup,
-    resetResourceData,
     resetResourceGroup,
-    resetUpdateResource,
-    updateResource,
+    deleteResource,
+    fetchPrivacyLevelData,
 } from '../../actions';
 import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
-import Notification from '../Common/ETC/Notification';
-import DeleteContentModal from '../Modals/DeleteContentModal';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import UserPlus from '../Common/Icon/UserPlus';
+import ResourceAccessModal from './ResourceAccessModal';
+import DeleteIcon from '@mui/icons-material/Delete';
+import CloseIcon from '@mui/icons-material/Close';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import MessageModal from '../Common/Modal/Message';
 import './Style/Resource.css';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
-    // const { data } = props;
-
+    const { onNotificationOpen, onResourceItemClick } = props;
     const dispatch = useDispatch();
-    const data = useSelector(state => state.resource.data);
+    const data = useSelector(state => state.resources.resource);
+    const resources = useSelector(state => state.resources.resources);
     const privacy_level = useSelector(state => state.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
-
+    const accessList = useSelector(state => state.users.users);
+    const [isVisible, setIsVisible] = useState(false);
     const [values, setValues] = useState({
         title: data?.title,
         description: data?.description,
@@ -50,18 +60,23 @@ const ResourceDetailContent = props => {
     const [pdfUrl, setPdfUrl] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
-    const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
     const [isGroupChanged, setIsGroupChanged] = useState(false);
     const [isGroupPath, setIsGroupPath] = useState(false);
     const [groupPath, setGroupPath] = useState('');
-    const [notification, setNotification] = useState({
-        open: false,
+    const [modalMessage, setModelMessage] = React.useState({
+        isOpen: false,
+        title: '',
         message: null,
-        type: null,
+        targetObject: null,
     });
 
     useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
+    }, []);
+
+    useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
         setThumbnailUrl(
             data.type === 'image'
                 ? `${data.url}`
@@ -75,7 +90,7 @@ const ResourceDetailContent = props => {
             description: data.description,
             privacy_level: data.privacy_level,
         });
-    }, [data]);
+    }, [data, resources]);
 
     useEffect(() => {
         data.id && dispatch(fetchResourceGroup(data.id));
@@ -85,14 +100,14 @@ const ResourceDetailContent = props => {
     }, [data.id]);
 
     useEffect(() => {
-        if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
+        if (data.privacy_level === 'GROUP') setIsGroupPath(true);
     }, [data.privacy_level]);
 
     const handleInputChange = event => {
         const { name, value } = event.target;
         setIsEditing(true);
 
-        if (value === privacy_level.group) handleGroupModalOpen();
+        if (value === 'GROUP') handleGroupModalOpen();
 
         setValues({
             ...values,
@@ -100,8 +115,11 @@ const ResourceDetailContent = props => {
         });
     };
 
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
+    const privacyLevelTextToUUID = privacyLevel => {
+        if (privacyLevel === 'COMPANY') return privacy_level.company;
+        if (privacyLevel === 'GROUP') return privacy_level.group;
+        if (privacyLevel === 'PRIVATE') return privacy_level.private;
+        if (privacyLevel === 'PUBLIC') return privacy_level.public;
     };
 
     const handleChangeThumbnail = async event => {
@@ -112,9 +130,9 @@ const ResourceDetailContent = props => {
     };
 
     const handleThumbnailDelete = event => {
-        setThumbnailUrl(null);
+        setThumbnailUrl('/icon/image.png');
         setThumbnail(null);
-        isGroupChanged(true);
+        setIsEditing(true);
     };
 
     // GROUP Asssignment related functions //
@@ -179,7 +197,7 @@ const ResourceDetailContent = props => {
     const editGroupInfo = async () => {
         const { id } = data;
 
-        if (values.privacy_level !== privacy_level.group) {
+        if (values.privacy_level !== 'GROUP') {
             const request = await axios.delete('/api/resource_group_info', {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { id },
@@ -207,13 +225,15 @@ const ResourceDetailContent = props => {
     ///////
 
     const handleSave = async () => {
-        const { title, description, privacy_level } = values;
+        const { title, description } = values;
         const { id, thumbnail_url, type } = data;
+
+        const privacyLevelUUID = privacyLevelTextToUUID(values.privacy_level);
 
         const formData = {
             title,
             description,
-            privacy_level,
+            privacy_level: privacyLevelUUID,
             id,
             type,
             thumbnail,
@@ -224,43 +244,26 @@ const ResourceDetailContent = props => {
         editGroupInfo();
 
         const request = await axios.put('/api/resource', formData, authorizeRequest());
-        const { is_success } = request.data;
+        const { is_success, result } = request.data;
 
         if (is_success) {
-            dispatch(updateResource());
-
             setIsModifying(false);
             setIsEditing(true);
-            resetUpdateResource();
-
-            setNotification({
+            onResourceItemClick(null, { id: result });
+            onNotificationOpen({
                 open: true,
                 message: 'Resource successfully updated',
                 type: 'success',
             });
-
-            // initialValues.current = values;
-
-            dispatch(resetUpdateResource());
-            dispatch(fetchResourceData(id, privacy_level));
         } else {
             setIsModifying(false);
             setIsEditing(true);
-            setNotification({
+            onNotificationOpen({
                 open: true,
                 message: 'Resource could not be modified',
                 type: 'error',
             });
         }
-    };
-
-    const handleOnOk = () => {
-        setIsDeleteModalVisible(!isDeleteModalVisible);
-        resetResourceData();
-    };
-
-    const handleOnCancel = () => {
-        setIsDeleteModalVisible(false);
     };
 
     const handleEditClick = () => {
@@ -270,12 +273,57 @@ const ResourceDetailContent = props => {
 
     const handleCancelClick = () => {
         setIsModifying(false);
-        // setValues(initialValues.current);
         setValues({});
     };
 
-    const onClickDelete = () => {
-        setIsDeleteModalVisible(!isDeleteModalVisible);
+    const handleDeleteModalOpen = () => {
+        setModelMessage({
+            isOpen: true,
+            title: 'Remove User',
+            message: (
+                <>
+                    <WarningAmberIcon fontSize="small" color="warning" />
+                    <label>Are you sure you want to delete this resource?</label>
+                </>
+            ),
+            onClick: () => handleRemoveResource(data),
+            targetObject: `Resource: ${data.title}`,
+            okButtonColor: '#FF3B3B',
+            okButtonName: 'Delete',
+            okIcon: <DeleteIcon />,
+        });
+    };
+
+    const handleRemoveResource = async resource => {
+        const request = await axios.delete('/api/resource', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: resource.id },
+        });
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(deleteResource(result));
+            onNotificationOpen({
+                open: true,
+                message: 'Resource has been deleted successfully',
+                type: 'success',
+            });
+        } else {
+            onNotificationOpen({
+                open: true,
+                message: 'Resource could not be deleted',
+                type: 'error',
+            });
+        }
+        handleCloseMessageModal();
+    };
+
+    const handleCloseMessageModal = async () => {
+        setModelMessage({ ...MessageModal, isOpen: false });
+    };
+
+    const handleModalVisibility = () => {
+        setIsVisible(!isVisible);
+        setIsEditing(true);
     };
 
     const renderFileSize = () => {
@@ -331,11 +379,7 @@ const ResourceDetailContent = props => {
                                         <PhotoCamera sx={{ color: 'blue' }} />
                                     </IconButton>
                                 </label>
-                                <IconButton
-                                    style={DeleteButton}
-                                    onClick={handleThumbnailDelete}
-                                    component="span"
-                                >
+                                <IconButton onClick={handleThumbnailDelete} component="span">
                                     <Delete />
                                 </IconButton>
                             </span>
@@ -346,11 +390,7 @@ const ResourceDetailContent = props => {
             default:
                 return (
                     <div className="ThumbnailBox">
-                        <img
-                            alt="attachment"
-                            // className={styles.ThumbnailImage}
-                            src={thumbnailUrl}
-                        />
+                        <img alt="attachment" src={thumbnailUrl} />
                     </div>
                 );
         }
@@ -399,16 +439,12 @@ const ResourceDetailContent = props => {
                                 MenuProps={MenuPropsStyle}
                                 name={'privacy_level'}
                             >
-                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
-                                {/* <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem> */}
+                                <MenuItem value={'PUBLIC'}>PUBLIC</MenuItem>
+                                <MenuItem value={'COMPANY'}>COMPANY</MenuItem>
+                                <MenuItem value={'GROUP'}>GROUP</MenuItem>
+                                <MenuItem value={'PRIVATE'}>PRIVATE</MenuItem>
                             </Select>
-                            {values.privacy_level === privacy_level.group && (
+                            {values.privacy_level === 'GROUP' && (
                                 <IconButton
                                     onClick={handleGroupModalOpen}
                                     disabled={!isModifying}
@@ -511,7 +547,7 @@ const ResourceDetailContent = props => {
                                     ? false
                                     : true
                             }
-                            onClick={onClickDelete}
+                            onClick={handleDeleteModalOpen}
                         />
                     )}
                 </>
@@ -523,18 +559,46 @@ const ResourceDetailContent = props => {
         <>
             {data.type && <div className="ThumbnailContainer">{renderThumbnail(data.type)}</div>}
             {renderResourceDetail(data)}
+            <div className="ContentAccess">
+                <div className="ContentAccessTop">
+                    <span className="H8">Additional Access</span>
+
+                    {isModifying && (
+                        <ButtonBaseFrame
+                            title="Manage Access"
+                            width={'150px'}
+                            baseColor={'#1890FF'}
+                            fontColor={'white'}
+                            height={'35px'}
+                            onClick={handleModalVisibility}
+                            isDisabled={!isModifying}
+                        />
+                    )}
+                </div>
+                <div className="ContentAccessBottom">
+                    {accessList && (
+                        <>
+                            <AvatarGroup>
+                                {accessList.map(user => (
+                                    <UserAvatar user={user} key={user.id} />
+                                ))}
+                            </AvatarGroup>
+                            {accessList.length !== 0 && (
+                                <Avatar
+                                    alt="total users"
+                                    sx={{
+                                        width: '32px',
+                                        height: '32px',
+                                    }}
+                                >
+                                    {`+${accessList.length}`}
+                                </Avatar>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
             {renderButtons()}
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
-            <DeleteContentModal
-                visible={isDeleteModalVisible}
-                onOk={handleOnOk}
-                onCancel={handleOnCancel}
-            />
             {resource_group && (
                 <AssignGroupModal
                     visible={isGroupModalVisible}
@@ -545,9 +609,29 @@ const ResourceDetailContent = props => {
                     onFetchGroup={fetchResourceGroup}
                     onResetGroup={resetResourceGroup}
                     onChangeGroup={changeResourceGroup}
-                    modalType="guide"
+                    modalType="asset"
                 />
             )}
+            {data && (
+                <MessageModal
+                    title={modalMessage.title}
+                    message={modalMessage.message}
+                    targetObject={modalMessage.targetObject}
+                    visible={modalMessage.isOpen}
+                    width="25rem"
+                    onClick={modalMessage.onClick}
+                    onClose={handleCloseMessageModal}
+                    cancelIcon={<CloseIcon />}
+                    okIcon={modalMessage.okIcon}
+                    okButtonName={modalMessage.okButtonName}
+                    okButtonColor={modalMessage.okButtonColor}
+                />
+            )}
+            <ResourceAccessModal
+                isOpen={isVisible}
+                onClick={handleModalVisibility}
+                onClose={handleModalVisibility}
+            />
         </>
     );
 };

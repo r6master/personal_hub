@@ -1,8 +1,8 @@
 const logger = require("./logger")("api_filter.js");
 
 const sortKeys = {
+  resource: ["type", "title", "description", "first_name", "size", "download_count", "like_count", "comment_count"],
   content: ["type", "title", "time_create", "first_name"],
-  resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
   user: ["first_name", "last_name", "email", "time_access", "ip_address",  "module_name", "status"],
 };
