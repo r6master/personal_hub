@@ -114,7 +114,6 @@ module.exports = (app) => {
       }
 
       logger.info("Content list requested");
-      logger.info("Content list requested result: " + JSON.stringify(result));
       return res.status(200).send({
         is_success: true,
         result: {
