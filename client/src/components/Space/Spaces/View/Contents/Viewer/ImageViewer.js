@@ -102,6 +102,7 @@ const ImageViewer = props => {
     // markup 동기화 logic
     React.useEffect(() => {
         if (fabricObject === null) return;
+        console.log(content.id)
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
@@ -902,7 +903,6 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                console.log(markup.data.text.join())
                 object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,

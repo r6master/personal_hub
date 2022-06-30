@@ -8,12 +8,14 @@ import HorizontalMenu from '../Common/Button/HorizontalMenu';
 import Notification from '../Common/ETC/Notification';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
+import UserPlus from '../Common/Icon/UserPlus';
+import './Style/Resource.css'
 
 const ResourceAccessModal = props => {
     const { isOpen, onClick, onClose } = props;
 
     const dispatch = useDispatch();
-    const resourceData = useSelector(state => state.resource.data);
+    const resourceData = useSelector(state => state.resources.resource);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const accessList = useSelector(state => state.users.users);
 
@@ -102,6 +104,7 @@ const ResourceAccessModal = props => {
     };
 
     const handleListSearch = async value => {
+        console.log(value)
         setKeyword(value);
         setSearchList([]);
         if (value === '') return;
@@ -121,6 +124,7 @@ const ResourceAccessModal = props => {
         const { is_success, result } = request.data;
 
         if (is_success) {
+            console.log(result)
             result.users.forEach(user => {
                 resultSearchList.push(
                     <button
@@ -192,10 +196,17 @@ const ResourceAccessModal = props => {
         setKeyword('');
     };
 
+    const renderTitle = (
+        <div className="ContentAccessModalTitle">
+            <label>Additional Accesss</label>
+        </div>
+    );
+
     return (
         <>
             <SearchFrameModal
-                title="Assign User"
+                title={renderTitle}
+                icon={<UserPlus size={34} color='#3E7BFA'/>}
                 searchType="user"
                 isOpen={isOpen}
                 onClose={onClose}

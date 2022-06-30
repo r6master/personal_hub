@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Delete, MoreVert, PhotoCamera } from '@mui/icons-material';
-import { Input, IconButton, FormControl, Select, MenuItem } from '@mui/material';
+import {
+    Input,
+    IconButton,
+    FormControl,
+    Select,
+    MenuItem,
+    Avatar,
+    AvatarGroup,
+} from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -16,12 +24,14 @@ import {
     fetchResourceGroup,
     resetResourceGroup,
     deleteResource,
-    fetchPrivacyLevelData
+    fetchPrivacyLevelData,
 } from '../../actions';
 import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import AssignGroupModal from '../Modals/AssignGroupModal';
-import ResourceAccess from './ResourceAccess';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import UserPlus from '../Common/Icon/UserPlus';
+import ResourceAccessModal from './ResourceAccessModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
@@ -38,6 +48,8 @@ const ResourceDetailContent = props => {
     const currentUserID = useSelector(state => state.current_user.data.id);
     const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
+    const accessList = useSelector(state => state.users.users);
+    const [isVisible, setIsVisible] = useState(false);
     const [values, setValues] = useState({
         title: data?.title,
         description: data?.description,
@@ -62,10 +74,6 @@ const ResourceDetailContent = props => {
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
     }, []);
-
-    useEffect(() => {
-        console.log(privacy_level)
-    }, [privacy_level]);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -241,7 +249,7 @@ const ResourceDetailContent = props => {
         if (is_success) {
             setIsModifying(false);
             setIsEditing(true);
-            onResourceItemClick(null, {id: result});
+            onResourceItemClick(null, { id: result });
             onNotificationOpen({
                 open: true,
                 message: 'Resource successfully updated',
@@ -313,6 +321,11 @@ const ResourceDetailContent = props => {
         setModelMessage({ ...MessageModal, isOpen: false });
     };
 
+    const handleModalVisibility = () => {
+        setIsVisible(!isVisible);
+        setIsEditing(true);
+    };
+
     const renderFileSize = () => {
         const { size } = data;
         const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
@@ -366,10 +379,7 @@ const ResourceDetailContent = props => {
                                         <PhotoCamera sx={{ color: 'blue' }} />
                                     </IconButton>
                                 </label>
-                                <IconButton
-                                    onClick={handleThumbnailDelete}
-                                    component="span"
-                                >
+                                <IconButton onClick={handleThumbnailDelete} component="span">
                                     <Delete />
                                 </IconButton>
                             </span>
@@ -549,7 +559,45 @@ const ResourceDetailContent = props => {
         <>
             {data.type && <div className="ThumbnailContainer">{renderThumbnail(data.type)}</div>}
             {renderResourceDetail(data)}
-            <ResourceAccess isModifying={isModifying} />
+            <div className="ContentAccess">
+                <div className="ContentAccessTop">
+                    <span className="H8">Additional Access</span>
+
+                    {isModifying && (
+                        <ButtonBaseFrame
+                            title="Manage Access"
+                            width={'150px'}
+                            baseColor={'#1890FF'}
+                            fontColor={'white'}
+                            height={'35px'}
+                            onClick={handleModalVisibility}
+                            isDisabled={!isModifying}
+                        />
+                    )}
+                </div>
+                <div className="ContentAccessBottom">
+                    {accessList && (
+                        <>
+                            <AvatarGroup>
+                                {accessList.map(user => (
+                                    <UserAvatar user={user} key={user.id} />
+                                ))}
+                            </AvatarGroup>
+                            {accessList.length !== 0 && (
+                                <Avatar
+                                    alt="total users"
+                                    sx={{
+                                        width: '32px',
+                                        height: '32px',
+                                    }}
+                                >
+                                    {`+${accessList.length}`}
+                                </Avatar>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
             {renderButtons()}
             {resource_group && (
                 <AssignGroupModal
@@ -579,6 +627,11 @@ const ResourceDetailContent = props => {
                     okButtonColor={modalMessage.okButtonColor}
                 />
             )}
+            <ResourceAccessModal
+                isOpen={isVisible}
+                onClick={handleModalVisibility}
+                onClose={handleModalVisibility}
+            />
         </>
     );
 };

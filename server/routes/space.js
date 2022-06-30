@@ -439,7 +439,11 @@ module.exports = (app) => {
 
             return res.status(201).send({
                 is_success: true,
-                id: id,
+                result: {
+                    id: id,
+                    markups: arrStrMarkups,
+                    controls: arrStrControls
+                },
                 message: "",
             });
         } catch (err) {

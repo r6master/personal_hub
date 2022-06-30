@@ -1,7 +1,5 @@
 import * as React from 'react';
 import SearchFrameModal from './SearchFrame';
-import { Avatar } from '@mui/material';
-import { randomColor } from '../../../utils/randomValue';
 import '../Style/Common.css';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 
@@ -51,10 +49,10 @@ const AddAssignUserModal = props => {
                     <button className="SearchList" onClick={() => handleAddAssignUser(element)}>
                         <UserAvatar user={element} />
                         <div className="SearchTitle UserSearchTitle">
-                            <label className="Body16">
+                            <div className="UserName H8">
                                 {element.first_name + ' ' + element.last_name}
-                            </label>
-                            <label className="Body14">{element.email}</label>
+                            </div>
+                            <div className="Email SmallLabel">{element.email}</div>
                         </div>
                     </button>,
                 );
