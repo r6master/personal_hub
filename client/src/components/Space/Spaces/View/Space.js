@@ -150,9 +150,9 @@ const Space = props => {
         }
     }, [space.users]);
 
-    const syncLoading = (value) =>{
-        setIsLoading(value)
-    }
+    const syncLoading = value => {
+        setIsLoading(value);
+    };
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -516,59 +516,33 @@ const Space = props => {
                             </div>
                         </div>
                     )}
-                    {content &&
-                        content.activate &&
-                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
-                        isControl && (
-                            <RemoveCamViewer
-                                content={content}
-                                isControl={isControl}
-                            />
-                        )}
                     <div ref={ref} className="ContentsScreen">
-                        {content && content.activate && content.type === types.VIDEO_TOOL && (
-                            <VideoViewer
-                                content={content}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
-
-                        {content && content.activate && content.type === types.IMAGE_TOOL && (
-                            <ImageViewer
-                                content={content}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
-                        {(isLoading || (content && content.activate && content.type === types.PDF_TOOL)) && (
-                            <PDFViewer
-                                content={content}
-                                isControl={isControl}
-                                syncLoading={syncLoading}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
                         {!isContents && (
                             <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
                         )}
                         {space.users && (
-                            <WebRTC
-                                handleNotificationOpen={handleNotificationOpen}
-                                isContents={
-                                    content &&
+                            <div className="CAMFrame">
+                                {content &&
                                     content.activate &&
-                                    (content.type === types.MODEL_TOOL ||
-                                        content.type === types.AR_CAM_TOOL)
-                                }
-                                webRTCOption={webRTCOption}
-                                spaceID={space.id}
-                                currentUser={currentUser.data.id}
-                                getImage={getImage}
-                            />
+                                    (content.type === types.AR_CAM_TOOL ||
+                                        content.type === types.MODEL_TOOL) &&
+                                    isControl && (
+                                        <RemoveCamViewer content={content} isControl={isControl} />
+                                    )}
+                                <WebRTC
+                                    handleNotificationOpen={handleNotificationOpen}
+                                    isContents={
+                                        content &&
+                                        content.activate &&
+                                        (content.type === types.MODEL_TOOL ||
+                                            content.type === types.AR_CAM_TOOL)
+                                    }
+                                    webRTCOption={webRTCOption}
+                                    spaceID={space.id}
+                                    currentUser={currentUser.data.id}
+                                    getImage={getImage}
+                                />
+                            </div>
                         )}
                     </div>
                     <div className="ChatContainer">

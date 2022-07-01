@@ -818,6 +818,11 @@ input[type=radio]+label>img {
   margin-right: 1rem;
 }
 
+.ContentsContainer .CAMFrame {
+  width: 100%;
+  height: 100%;
+}
+
 .SpaceInfoLayout {
   margin-left: 2rem;
   margin-right: 2rem;
@@ -1019,9 +1024,6 @@ input[type=radio]+label>img {
 .GetMasterButtonContainer {
   display: flex;
   flex-direction: row;
-  /* width: auto;
-  height: auto; */
-  /* background: #3E7BFA; */
   width: 273px;
   height: 64px;
   background: #185AE1;
@@ -1122,7 +1124,6 @@ input[type=radio]+label>img {
   height: 100%;
   box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.13);
   border-radius: 1rem;
-  margin: 0.625rem;
   background-color: rgba(255, 255, 255, 0.7);
 }
 
