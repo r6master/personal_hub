@@ -25,8 +25,6 @@ dotenv.config({
     )
   });
 
-console.log(process.env.NODE_ENV)
-
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 Minutes
     max: 100, // 100 login attempts
@@ -37,11 +35,11 @@ require('./server/services/passport');
 app.use(cors());
 app.use(helmet());
 app.use(express.json({
-    limit: '100mb'
+    limit: '500mb'
 }));
 app.use(express.urlencoded({
     extended: true,
-    limit: '100mb'
+    limit: '500mb'
 }));
 app.use(express.static(keys.path_resource));
 app.use('/api/login', apiLimiter);

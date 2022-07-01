@@ -1,74 +1,75 @@
 import * as React from 'react';
+import axios from 'axios';
+import { authorizeRequest } from '../../../utils/token';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameModal from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
-import { randomColor } from '../../../utils/randomValue';
 import {
     TableContainer,
     Table,
     TableHead,
     TableRow,
     TableCell,
-    TableBody,
-    Avatar,
+    TableBody
 } from '@mui/material';
 import Pagination from '../../Common/ETC/Pagination';
+import UserAvatar from '../../Common/ETC/UserAvatar';
+import { getLocalTime } from '../../../utils/getLocalTime';
 
 const AccessLogModal = props => {
     const { isOpen, onClose, user } = props;
-    const [searchParam, setSearchParam] = React.useState(null);
+    const [accessLog, setAccessLog] = React.useState([]);
+    const [searchParam, setSearchParam] = React.useState({
+        user_id: null,
+        sort_key: 'time_access',
+        sort_order: 'DESC',
+    });
     const [pageParam, setPageParam] = React.useState({
-        limit: 2,
+        limit: 5,
         totalCount: 0,
         currentPage: 0,
         totalPage: 0,
     });
+
+    React.useEffect(()=>{
+        let searchOption = { ...searchParam, user_id: user.id };
+        fetchLogs(searchOption, pageParam);
+        setSearchParam(searchOption);
+    },[user])
+
+    const fetchLogs = async (paramSearch, paramPage) => {
+        const request = await axios.get(
+            `/api/personal_access_log?user_id=${paramSearch.user_id}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
+            authorizeRequest(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setPageParam({
+                limit: result.limit,
+                totalCount: result.total_count,
+                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
+                currentPage: parseInt(result.page),
+            });
+            setAccessLog(result.logs)
+        }
+    };
 
     const handleChangePage = value => {
         let result = {
             ...pageParam,
             currentPage: value,
         };
+        fetchLogs(searchParam, result);
         setPageParam(result);
-    };
-
-    const renderAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '50px',
-                        height: '50px',
-                        fontSize: '20px',
-                        bgcolor: randomColor(user.first_name + user.last_name),
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '50px',
-                        height: '50px',
-                    }}
-                />
-            );
-        }
-        return tempAvatar;
     };
 
     const renderAccessLog = (
         <div className="AccessLogContainer">
             <div className="Profile">
-                <div>{renderAvatar(user)}</div>
+                <div>
+                    <UserAvatar user={user} />
+                </div>
                 <div className="Label">
                     <label className="H8">{user.first_name + ' ' + user.last_name}</label>
                     <label className="Body16">{user.email}</label>
@@ -80,13 +81,31 @@ const AccessLogModal = props => {
                         <TableHead>
                             <TableRow>
                                 <TableCell align="left">Time</TableCell>
+                                <TableCell align="left">IP</TableCell>
                                 <TableCell align="left">Device</TableCell>
                             </TableRow>
                         </TableHead>
-                        <TableBody></TableBody>
+                        <TableBody>
+                        {accessLog.length > 0 &&
+                                accessLog.map(row => (
+                                    <TableRow
+                                        sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                                    >
+                                        <TableCell align="left">
+                                            {row.time_access && (
+                                                <>
+                                                    {getLocalTime(row.time_access).fullDate}
+                                                </>
+                                            )}
+                                        </TableCell>
+                                        <TableCell align="left">{row.ip_address}</TableCell>
+                                        <TableCell align="left">{row.module_name}</TableCell>
+                                    </TableRow>
+                                ))}
+                        </TableBody>
                     </Table>
                 </TableContainer>
-                <Pagination page={pageParam} onChangePage={handleChangePage} />
+                {pageParam.totalPage > 0 && <Pagination page={pageParam} onChangePage={handleChangePage} />}
             </div>
             <div className="Footer">
                 <ButtonBaseFrame
@@ -110,8 +129,8 @@ const AccessLogModal = props => {
                 title="User Access Log"
                 contents={renderAccessLog}
                 isOpen={isOpen}
-                width="31.25rem"
-                height="28.875rem"
+                width="36.25rem"
+                height="36.875rem"
             />
         </>
     );

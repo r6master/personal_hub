@@ -1,8 +1,7 @@
 import * as React from 'react';
 import SearchFrameModal from './SearchFrame';
-import { Avatar } from '@mui/material';
-import { randomColor } from '../../../utils/randomValue';
 import '../Style/Common.css';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const AddAssignUserModal = props => {
     const { isOpen, onClick, onClose, onFetchList, searchParam } = props;
@@ -13,38 +12,6 @@ const AddAssignUserModal = props => {
     React.useEffect(() => {
         if (!isOpen) setAddUser({});
     }, [isOpen]);
-
-    const renderAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        fontSize: '12px',
-                        bgcolor: randomColor(user.first_name + user.last_name),
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />
-            );
-        }
-        return tempAvatar;
-    };
 
     const handleChangeKeyword = value => {
         setKeyword(value);
@@ -80,12 +47,12 @@ const AddAssignUserModal = props => {
             result.users.map(element => {
                 resultSearchList.push(
                     <button className="SearchList" onClick={() => handleAddAssignUser(element)}>
-                        {renderAvatar(element)}
+                        <UserAvatar user={element} />
                         <div className="SearchTitle UserSearchTitle">
-                            <label className="Body16">
+                            <div className="UserName H8">
                                 {element.first_name + ' ' + element.last_name}
-                            </label>
-                            <label className="Body14">{element.email}</label>
+                            </div>
+                            <div className="Email SmallLabel">{element.email}</div>
                         </div>
                     </button>,
                 );

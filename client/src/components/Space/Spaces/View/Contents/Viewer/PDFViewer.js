@@ -29,7 +29,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, height } = props;
+    const { content, isControl, width, height, syncLoading } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -44,6 +44,7 @@ const PDFViewer = props => {
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isScroll, setIsScroll] = React.useState(true);
     let lastClientX;
     let lastClientY;
     var isDrag = false;
@@ -76,17 +77,12 @@ const PDFViewer = props => {
             window.removeEventListener('resize', windowResizeCanvas);
             delete window.laser;
             delete window.lastPoint;
-            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
-                fabricObjects[i].discardActiveObject();
-            }
         };
     }, []);
 
     React.useEffect(() => {
         if (!fabricObjects) return;
-        window.addEventListener('resize', () =>
-            windowResizeCanvas(fabricObjects),
-        );
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
         return () => {
             window.removeEventListener('resize', windowResizeCanvas);
         };
@@ -316,7 +312,7 @@ const PDFViewer = props => {
         }
     }, [toolBarOption]);
 
-    const windowResizeCanvas = (canvases) => {
+    const windowResizeCanvas = canvases => {
         if (!canvases) return;
         for (let i = 1; i <= Object.keys(canvases).length; i++) {
             if (!canvases[i]) return;
@@ -337,8 +333,9 @@ const PDFViewer = props => {
             let x = 0;
             let y = 0;
 
-            document.getElementById('page' + i).style.height =
-                originImages[i].height * ratio + 10 + 'px';
+            if (document.getElementById('page' + i) !== null)
+                document.getElementById('page' + i).style.height =
+                    originImages[i].height * ratio + 10 + 'px';
 
             canvases[i].zoomToPoint(
                 {
@@ -353,13 +350,17 @@ const PDFViewer = props => {
     };
 
     const handleScrollPage = e => {
+        if (!isScroll) {
+            setIsScroll(true);
+            return;
+        }
         const scrollY = pdfViewerRef.current.scrollTop;
 
         // 이전의 스크롤 위치 비교
         const direction = scrollY > lastScrollY;
         setLastScrollY(scrollY);
         if (direction) {
-            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)))) {
+            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)),'above')) {
                 setPage({
                     ...page,
                     currentPage: page.currentPage + 1,
@@ -378,16 +379,24 @@ const PDFViewer = props => {
     const checkVisible = (elm, eva) => {
         try {
             if (elm.offsetTop === null) return;
+            
             eva = eva || 'object visible';
             var viewportHeight = pdfViewerRef.current.clientHeight, // Viewport Height
                 scrolltop = pdfViewerRef.current.scrollTop, // Scroll Top
                 y = elm.offsetTop,
                 elementHeight = elm.clientHeight;
 
+                console.log(y < viewportHeight + scrolltop &&
+                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01)
+                    console.log(y)
+                        console.log(scrolltop)
+                        console.log(elementHeight)
+                        console.log(scrolltop - elementHeight)
+
             if (eva == 'object visible')
                 return (
                     y < viewportHeight + scrolltop &&
-                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01
+                    y > scrolltop - elementHeight
                 );
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
@@ -423,6 +432,7 @@ const PDFViewer = props => {
     // pdf page render
     const renderPDF = async () => {
         setIsLoading(true);
+        syncLoading(true);
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.url);
         return loadingTask.promise.then(pdf => {
@@ -457,6 +467,7 @@ const PDFViewer = props => {
 
                         if (i === pdf.numPages) {
                             setIsLoading(false);
+                            syncLoading(false);
                         }
                     });
                 });
@@ -468,10 +479,9 @@ const PDFViewer = props => {
         try {
             let result = fabricObjects;
             let images = originImages;
-            var background = object.toDataURL('image/png');
+            var background = object.toDataURL('image/png', 0.5);
             var canvas = new fabric.Canvas(object.id, {
                 width: width,
-                height: height,
             });
 
             fabric.Image.fromURL(
@@ -518,8 +528,9 @@ const PDFViewer = props => {
                         y: y,
                     };
 
-                    document.getElementById('page' + index).style.height =
-                        image.height * ratio + 10 + 'px';
+                    if (document.getElementById('page' + index) !== null)
+                        document.getElementById('page' + index).style.height =
+                            image.height * ratio + 10 + 'px';
 
                     if (index === 1) {
                         dispatch(resetContentMarkUps());
@@ -563,8 +574,7 @@ const PDFViewer = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    };
-    /**End pdf render logic */
+    }; /**End pdf render logic */
 
     //object 등록 event
     const handleAddedObject = e => {
@@ -600,6 +610,7 @@ const PDFViewer = props => {
 
     //page move event
     const handleControlPage = value => {
+        setIsScroll(false);
         setPage({
             ...page,
             currentPage: value,
@@ -1068,7 +1079,7 @@ const PDFViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
+                object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,

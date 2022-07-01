@@ -227,10 +227,10 @@ const InfoModal = props => {
                 title="Space Info"
                 contents={renderContents}
                 isOpen={isOpen}
+                isClose={true}
                 onClick={onClose}
                 width="690px"
                 height="462px"
-                isClose={true}
             />
             <BaseFrame
                 icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}

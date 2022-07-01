@@ -15,12 +15,11 @@ import {
     setSpaceData,
 } from '../../../actions';
 import PublicIcon from '@mui/icons-material/Public';
-import { Avatar } from '@mui/material';
-import { randomColor } from '../../../utils/randomValue';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
 import { useHistory } from 'react-router-dom';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const Lobby = () => {
     const dispatch = useDispatch();
@@ -79,38 +78,6 @@ const Lobby = () => {
         });
     };
 
-    const renderAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        fontSize: '12px',
-                        bgcolor: randomColor(user.first_name + user.last_name),
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />
-            );
-        }
-        return tempAvatar;
-    };
-
     const searchSpaceList = async (paramSearch, paramPage) => {
         dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
@@ -119,7 +86,7 @@ const Lobby = () => {
             setPageParam({
                 limit: result.limit,
                 totalCount: result.total_count,
-                totalPage: Math.ceil(result.total_count / result.limit),
+                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
             });
             dispatch(addSpaceListData(result.spaces));
@@ -127,6 +94,7 @@ const Lobby = () => {
     };
 
     const handleSearchList = async value => {
+        if (isDetail) handleDetailSearchCancel();
         setKeyword(value);
         setSearchList([]);
         if (value === '') return;
@@ -157,7 +125,13 @@ const Lobby = () => {
                             >
                                 <PublicIcon />
                                 <div className="SearchTitle">{element.title}</div>
-                                {renderAvatar(element)}
+                                <UserAvatar
+                                    user={{
+                                        first_name: element.first_name,
+                                        last_name: element.last_name,
+                                        profile_url: element.profile_url,
+                                    }}
+                                />
                             </button>,
                         );
                     });
@@ -175,7 +149,7 @@ const Lobby = () => {
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
-            `/api/spaces?content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
+            `/api/spaces?duration=${searchParam.duration}&privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
             authorizeRequest(),
         );
         return request.data;
@@ -213,6 +187,7 @@ const Lobby = () => {
     };
 
     const handleSearch = value => {
+        console.log(searchParam);
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -292,7 +267,7 @@ const Lobby = () => {
                     </div>
                     <div>
                         <ButtonBaseFrame
-                            onClick={() => handleSearch(searchParam.keyword)}
+                            onClick={() => handleSearch(keyword)}
                             icon={<CheckIcon />}
                             isOutlined={true}
                             isLoading={false}
@@ -308,10 +283,11 @@ const Lobby = () => {
 
     const handleDetailSearchCancel = () => {
         let result = isDetail;
+
         if (isDetail) {
-            initParam();
             result = false;
         } else {
+            setSearchList([]);
             result = true;
         }
         setIsDetail(result);

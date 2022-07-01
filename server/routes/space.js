@@ -65,7 +65,7 @@ module.exports = (app) => {
             sort_key = apiFilter.validateSortKey("content", sort_key);
 
             //1. get space list
-            total_count = await query.get_space_count({
+        total_count = await query.get_space_count({
                 user_id: id,
                 content_type,
                 keyword,
@@ -439,7 +439,11 @@ module.exports = (app) => {
 
             return res.status(201).send({
                 is_success: true,
-                id: id,
+                result: {
+                    id: id,
+                    markups: arrStrMarkups,
+                    controls: arrStrControls
+                },
                 message: "",
             });
         } catch (err) {

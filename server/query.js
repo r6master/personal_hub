@@ -443,9 +443,37 @@ const query = {
     keyword,
     creator_name,
     privacy_level,
+    sort_key,
+    sort_order,
     page,
     limit,
   }) => {
+    console.log(`
+    SELECT * 
+    FROM get_accessible_resource_list(${user_id})
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ""}
+    ${
+      keyword
+        ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${
+      creator_name
+        ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+    ${sort_key ? `ORDER BY ${sort_key}` : ""}
+    ${sort_key && sort_order ? sort_order : ""}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+`)
     return pool.query(
       `
         SELECT * 
@@ -469,6 +497,8 @@ const query = {
             : ""
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${sort_key ? `ORDER BY ${sort_key}` : ""}
+        ${sort_key && sort_order ? sort_order : ""}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
       [user_id]
@@ -565,7 +595,7 @@ const query = {
     id,
   }) =>
     pool.query(
-      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id, folder, thumbnail_name",
+      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id",
       [title, description, privacy_level, id, thumbnail_name]
     ),
   get_group_list: (company_id) =>
@@ -811,23 +841,7 @@ const query = {
                 $11 as thumbnail_name
             FROM   content_type AS CT 
             WHERE CT.name = $3
-            on conflict
-                        (
-                            id
-                        )
-            do UPDATE
-            set    updator_id = $2,
-                type = ( SELECT CT.id
-                    FROM content_type AS CT 
-                WHERE CT.name = $3 ),
-                title = $4,
-                description = $5,
-                company_id = $6,
-                privacy_level = $7,
-                file_name = $8,
-                size = $9,
-                folder = $10,
-                thumbnail_name=$11 returning id`,
+            returning id`,
       [
         uuid,
         updator_id,
@@ -2229,6 +2243,62 @@ const query = {
       "INSERT INTO user_log (user_id, module_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
       [user_id, module_id, ip_address, mac_address]
     ),
+  get_personal_access_log: (user_id, sort_key, sort_order, page, limit) =>
+    pool.query(
+      `
+      SELECT 
+        UL.time_access, UL.ip_address, MD.name AS module_name
+      FROM user_log AS UL
+      LEFT OUTER JOIN module AS MD
+        ON MD.id = UL.module_id
+      WHERE UL.user_id = $1
+      ${sort_key ? `ORDER BY ${sort_key}` : ""}
+      ${sort_key && sort_order ? sort_order : ""}
+      OFFSET ${page * limit} LIMIT ${limit}
+      `,
+      [user_id]
+    ),
+  get_personal_access_count: (user_id) =>
+    pool.query(
+      `
+      SELECT count(id) AS total_count
+    	FROM user_log
+    	 WHERE user_id = $1
+      `,
+      [user_id]
+    ),
+  get_company_access_log: (company_id, sort_key, sort_order, page, limit) =>
+    pool.query(
+      `
+      SELECT
+      US.first_name, US.last_name, US.email, US.profile_url,
+      CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
+        WHEN US.is_banned = TRUE THEN 'Suspended'
+          ELSE 'Active' END AS status,
+        UL.time_access, MD.name AS module_name
+      FROM user_log AS UL
+      JOIN users AS US
+        ON US.id = UL.user_id
+      LEFT OUTER JOIN module AS MD
+        ON MD.id = UL.module_id
+      WHERE US.company_id = $1
+      ${sort_key ? `ORDER BY ${sort_key}` : ""}
+      ${sort_key && sort_order ? sort_order : ""}
+      OFFSET ${page * limit} LIMIT ${limit}
+      `,
+      [company_id]
+    ),
+  get_company_access_count: (company_id) =>
+    pool.query(
+      `
+      SELECT count(UL.id) AS total_count
+      FROM user_log AS UL
+      JOIN users AS US
+        ON US.id = UL.user_id
+      WHERE US.company_id = $1
+      `,
+      [company_id]
+    ),
   save_device_token: (user_id, module_id, token) =>
     pool.query(
       `
@@ -3366,14 +3436,15 @@ const query = {
   ) =>
     pool.query(
       `
-      SELECT target_user_id as id, email, company_name, first_name, last_name
+      SELECT target_user_id as id, email, company_name, first_name, last_name, profile_url
         FROM
         (
           SELECT uf.target_user_id,
           us.email,
           c.NAME AS company_name,
           us.first_name,
-          us.last_name
+          us.last_name,
+          us.profile_url
           FROM   user_favorite uf
               INNER JOIN users us
                       ON uf.target_user_id = us.id

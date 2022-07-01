@@ -76,6 +76,7 @@ class Profile extends Component {
                     blob: this.state.blob,
                     is_avatar_changed: this.state.isAvatarChanged,
                 };
+
                 const request = await axios.put('/api/profile', formData, authorizeRequest());
                 const { is_success } = request.data;
                 if (is_success) {

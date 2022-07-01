@@ -3,15 +3,7 @@ import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCompanyList, setUsers, resetUsers, updateUser } from '../../../actions';
-import {
-    TableContainer,
-    Table,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableBody,
-    Avatar,
-} from '@mui/material';
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import SearchBox from '../../Common/ETC/SearchBox';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
 import * as constants from './UserConstant';
@@ -21,7 +13,6 @@ import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';
 import QuestionButton from '../../Common/Button/Question';
 import MessageModal from '../../Common/Modal/Message';
-import { randomColor } from '../../../utils/randomValue';
 import Notification from '../../Common/ETC/Notification';
 import AccessLogModal from './AccessLogModal';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -30,6 +21,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckIcon from '@mui/icons-material/Check';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import AddAssignUserModal from '../../Common/Modal/AddAssignUserModal';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
@@ -77,18 +69,16 @@ const UserManagement = () => {
         if (current_user.is_system_admin) {
             await dispatch(fetchCompanyList());
         }
-        
     }, []);
 
     React.useEffect(async () => {
         let company_id = null;
-        if (companies.length === 0){
+        if (companies.length === 0) {
             company_id = current_user.company_id;
-        }
-        else{
+        } else {
             company_id = companies[0].id;
         }
-        
+
         let searchOption = { ...searchParam, company_id: company_id };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
@@ -152,11 +142,10 @@ const UserManagement = () => {
             setPageParam({
                 limit: result.limit,
                 totalCount: result.total_count,
-                totalPage: Math.ceil(result.total_count / result.limit),
+                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
             });
             dispatch(setUsers(result.users));
-        } else {
         }
     };
 
@@ -343,7 +332,7 @@ const UserManagement = () => {
         setIsAddAssignUser(result);
     };
 
-    const handleAddAssignUser = async (user_id) => {
+    const handleAddAssignUser = async user_id => {
         if (user_id === undefined || user_id === null) {
             handleNotificationOpen('Please enter user id.', 'error');
         } else {
@@ -362,38 +351,6 @@ const UserManagement = () => {
             }
         }
         handleAddAssignUserOpenClick();
-    };
-
-    const renderAvatar = user => {
-        let tempAvatar = null;
-        if (user.profile_url === null) {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                        fontSize: '12px',
-                        bgcolor: randomColor(user.first_name + user.last_name),
-                    }}
-                >
-                    {user.first_name[0].toUpperCase()}
-                    {user.last_name[0].toUpperCase()}
-                </Avatar>
-            );
-        } else {
-            tempAvatar = (
-                <Avatar
-                    alt={user.first_name[0] + user.last_name[0]}
-                    src={user.profile_url}
-                    sx={{
-                        width: '32px',
-                        height: '32px',
-                    }}
-                />
-            );
-        }
-        return tempAvatar;
     };
 
     const handleAccessLogOpen = () => {
@@ -478,8 +435,13 @@ const UserManagement = () => {
                                     >
                                         <TableCell component="th" scope="row">
                                             <div className="UserTitleContainer">
-                                                {renderAvatar(row)}
-                                                {row.first_name + row.last_name}
+                                                <UserAvatar user={row} />
+                                                <div className="UserTitle">
+                                                    <label className="Body14">
+                                                        {row.first_name + ' ' + row.last_name}
+                                                    </label>
+                                                    <label className="Body12">{row.email}</label>
+                                                </div>
                                             </div>
                                         </TableCell>
                                         <TableCell align="left">
@@ -529,7 +491,9 @@ const UserManagement = () => {
                         </TableBody>
                     </Table>
                 </TableContainer>
-                <Pagination page={pageParam} onChangePage={handleChangePage} />
+                {pageParam.totalPage > 0 && (
+                    <Pagination page={pageParam} onChangePage={handleChangePage} />
+                )}
                 {user && (
                     <MessageModal
                         title={modalMessage.title}
