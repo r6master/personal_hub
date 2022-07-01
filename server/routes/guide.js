@@ -55,7 +55,6 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-
     try {
       let total_count;
       let guide_list;
@@ -411,6 +410,8 @@ module.exports = (app) => {
 
   app.put("/api/guide", AUTHENTICATE, async (req, res) => {
     try {
+      console.log(req.body);
+
       await query.modify_guide(req.body);
       await query.modify_warning(req.body.id, req.body.warning_description);
       await query.delete_guide_attach(req.body.id);

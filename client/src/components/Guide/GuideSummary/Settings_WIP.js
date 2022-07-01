@@ -6,7 +6,7 @@ import Setting from '../../Common/Icon/Settings';
 import GuideCard from './GuideCard';
 import '../Style/Guide.css';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
-import { setDefaultGuidePrivacyLevel } from '../../../actions';
+import { changeGuideInput, resetGuideGroup, setDefaultGuidePrivacyLevel } from '../../../actions';
 
 function Settings(props) {
     const dispatch = useDispatch();
@@ -64,11 +64,16 @@ function Settings(props) {
         setTypeChecked(e.target.value);
     };
 
-    const handleSelect = (optionType, value) => {
-        console.log(optionType, value);
+    const handlePrivacyLevelChange = (optionType, value) => {
+        resetGuideGroup();
+        if (value === privacy_level.group) {
+        } else {
+        }
         setPrivacyLevel({
             [optionType]: value,
         });
+        dispatch(changeGuideInput(value, 'privacy_level'));
+        console.log(value);
     };
 
     const renderContent = (
@@ -121,8 +126,7 @@ function Settings(props) {
                         item={selectItem}
                         optionType={'privacy_level'}
                         activateOption={privacyLevel.privacy_level}
-                        // activateOption={'224f542f-5389-4417-be6d-75c5b09e0ff5'}
-                        onClick={handleSelect}
+                        onClick={handlePrivacyLevelChange}
                     />
                 )}
             </div>

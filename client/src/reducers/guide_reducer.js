@@ -124,6 +124,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_GUIDE_DATA:
             return INITIAL_STATE;
         case CHANGE_GUIDE_INPUT:
+            console.log(payload);
             return {
                 ...state,
                 data: {

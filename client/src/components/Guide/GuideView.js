@@ -65,7 +65,7 @@ const GuideView = props => {
                 request = await dispatch(fetchGuideData(params.id));
                 await dispatch(fetchGuideGroup(params.id));
             }
-
+            console.log({ request });
             return request;
         };
 

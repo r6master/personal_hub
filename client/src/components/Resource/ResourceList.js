@@ -35,6 +35,7 @@ import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 
 const ResourceList = () => {
+    console.count('count');
     const dispatch = useDispatch();
     const history = useHistory();
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -266,7 +267,7 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
-            dispatch(updateResource(result))
+            dispatch(updateResource(result));
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
@@ -351,8 +352,8 @@ const ResourceList = () => {
         );
     };
 
-    const handleAddResource = async(values) => {
-        try{
+    const handleAddResource = async values => {
+        try {
             let request;
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
@@ -383,15 +384,14 @@ const ResourceList = () => {
                 );
             }
             dispatch(resetResource());
-            handleResourceItemClick(null, {id: result});
+            handleResourceItemClick(null, { id: result });
             setSelectedRow('');
             setNotification({
                 open: true,
                 message: 'Resource has been added',
                 type: 'success',
             });
-        }
-        catch(e){
+        } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,

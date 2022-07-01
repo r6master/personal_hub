@@ -305,7 +305,7 @@ const ARCList = () => {
                 {data &&
                     (viewMode === 'listView' ? (
                         <Table
-                            tableData={data}
+                            data={data.data}
                             onRowClick={handleRowClick}
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
@@ -319,7 +319,7 @@ const ARCList = () => {
                         />
                     ) : (
                         <CardView
-                            cardData={data}
+                            data={data.data}
                             actions={renderCardActions}
                             onClick={handleCardClick}
                             selectedCard={selectedRow}

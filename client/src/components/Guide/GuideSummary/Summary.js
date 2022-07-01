@@ -22,7 +22,7 @@ function Summary(props) {
     const description = useSelector(state => state.guide.data.description);
     const attaches = useSelector(state => state.guide.data.attaches);
     const guide_time = useSelector(state =>
-        state.guide?.data.steps.reduce((acc, curr) => acc + curr.expected_time, 0),
+        state.guide?.data.steps?.reduce((acc, curr) => acc + curr.expected_time, 0),
     );
 
     const handleInputChange = e => {
@@ -57,7 +57,7 @@ function Summary(props) {
     };
 
     const renderAttaches = (data, onClick) => {
-        return data.map(({ thumbnail_url, title, type, uid, url }) => (
+        return data?.map(({ thumbnail_url, title, type, uid, url }) => (
             <Attach key={uid} thumbnail_url={thumbnail_url} type={type} url={url}>
                 {(guide_mode === 'CREATE' || is_modifying) && (
                     <div className="AttachRemoveButton">

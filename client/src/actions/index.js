@@ -28,10 +28,7 @@ export const resetResource = () => ({
 
 export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/resource?id=${id}`,
-        authorizeRequest(),
-    );
+    const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
     const { is_success, resource, message } = request.data;
     if (is_success) {
         return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: resource });
@@ -57,7 +54,7 @@ export const deleteResource = id => ({
     payload: id,
 });
 
-export const updateResource = (resource) => ({
+export const updateResource = resource => ({
     type: types.UPDATE_RESOURCE,
     payload: resource,
 });
