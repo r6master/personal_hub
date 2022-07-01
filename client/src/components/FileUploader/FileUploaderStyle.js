@@ -7,7 +7,7 @@ export const UploaderStyle = {
 };
 
 export const UploaderSelectStyle = {
-    width: '15%',
+    width: '11rem',
     height: '2rem',
     '& .Mui-disabled': {
         backgroundColor: '#F5F5F5',

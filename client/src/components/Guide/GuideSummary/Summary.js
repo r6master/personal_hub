@@ -130,12 +130,8 @@ function Summary(props) {
     return (
         <>
             <GuideCard
-                title={
-                    <>
-                        <AccountTreeIcon fontSize="small" />
-                        Summary
-                    </>
-                }
+                title="Summary"
+                titleIcon={<AccountTreeIcon fontSize="small" />}
                 borderColor="#1890ff"
                 content={renderCardContent()}
             />

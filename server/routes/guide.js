@@ -71,8 +71,6 @@ module.exports = (app) => {
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
 
-      console.log(type);
-
       total_count = await query.get_guide_count({
         user_id: id,
         type,
@@ -413,7 +411,6 @@ module.exports = (app) => {
 
   app.put("/api/guide", AUTHENTICATE, async (req, res) => {
     try {
-      console.log(req.body.type);
       await query.modify_guide(req.body);
       await query.modify_warning(req.body.id, req.body.warning_description);
       await query.delete_guide_attach(req.body.id);

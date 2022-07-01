@@ -92,3 +92,27 @@
     flex-direction: column;
 }
 /* End Guide Card */
+
+/* Settings */
+.CardBody .SettingLabel{
+    height: 3rem;
+    display: flex;
+    align-items: center;
+}
+
+.RadioGroups {
+    gap: 1rem;
+    display: flex;
+}
+.RadioGroups label{
+    gap: .3rem;
+    display: flex;
+}
+.RadioGroups label span{
+  font-weight: 500;
+}
+
+.SettingRadio{
+    margin-bottom: 3rem;
+}
+/* End Settings */
