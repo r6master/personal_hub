@@ -16,9 +16,21 @@ export const subscribeSocket = (dispatch, closeSpace) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
-    socket.on('command', data => {
+    socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
+                const contents = data.space.contents;
+                await Promise.all(
+                    contents.map(async element => {
+                        element.markups = await Promise.all(
+                            element.markups.map(item => {
+                                return JSON.parse(item);
+                            }),
+                        );
+                        return element;
+                    }),
+                );
+
                 if (data.space.contents && data.space.contents.length !== 0) {
                     const last_use_content = data.space.contents.reduce(function (prev, current) {
                         return prev.last_time_use > current.last_time_use ? prev : current;
@@ -70,18 +82,36 @@ export const subscribeSocket = (dispatch, closeSpace) => {
         console.log(data);
     });
 
-    socket.on('content_control', data => {
+    socket.on('content_control', async data => {
         switch (data.type) {
-            case 'open_content':
+            case 'open_content': {
                 dispatch(updateSpaceContent({ ...data.content, activate: true }));
                 break;
+            }
 
-            case 'activate_content':
+            case 'activate_content': {
+                const content = data;
+                content.markups = await Promise.all(
+                    content.markups.map(element => {
+                        return JSON.parse(element);
+                    }),
+                );
+                content.controls = await Promise.all(
+                    content.controls.map(element => {
+                        return JSON.parse(element);
+                    }),
+                );
+
                 dispatch(
-                    updateSpaceContent({ id: data.id, activate: true, markups: data.markups }),
+                    updateSpaceContent({
+                        id: content.id,
+                        controls: content.controls,
+                        markups: content.markups,
+                        activate: true,
+                    }),
                 );
                 break;
-
+            }
             case 'close_content':
                 dispatch(removeSpaceContent(data.id));
                 break;
