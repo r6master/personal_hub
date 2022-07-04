@@ -3,9 +3,10 @@ import React from 'react';
 import Settings from './Settings_WIP';
 // import Settings from './Settings';
 import Tools from './Tools';
-import Warning from './Warning';
+// import Warning from './Warning';
 import Summary from './Summary';
 import '../Style/Guide.css';
+import Warning from './Warning_WIP';
 
 const GuideSummary = () => (
     <div className="GuideGridContainer">

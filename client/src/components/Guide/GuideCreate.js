@@ -61,7 +61,6 @@ class GuideCreate extends Component {
             thumbnail_url,
             warning: { attaches: warning_attach, description: warning_description },
         } = this.props.guide.data;
-
         if (!title) {
             this.setState({ isSubmitting: false });
             return notification.warning({ message: 'Guide title cannot be empty' });
@@ -240,7 +239,9 @@ class GuideCreate extends Component {
                 return this.props.history.push('/guide/list');
             } else {
                 this.setState({ isSubmitting: false });
-                return notification.warning({ message: request.data.message || 'Error occured while createing guide' });
+                return notification.warning({
+                    message: request.data.message || 'Error occured while createing guide',
+                });
             }
         }
     }

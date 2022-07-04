@@ -62,7 +62,11 @@ const BaseFrame = props => {
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div className="text">{activateOption ? item.find(element=>element.type ===activateOption)?.name : title}</div>
+                <div className="text">
+                    {activateOption
+                        ? item.find(element => element.type === activateOption)?.name
+                        : title}
+                </div>
                 <ul className="option-list">
                     {item.map(element => (
                         <li

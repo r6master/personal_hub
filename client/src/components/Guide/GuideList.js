@@ -199,8 +199,9 @@ const GuideList = () => {
                 type,
                 privacy_level,
                 keyword,
-                page: pageParam.currentPage,
-                limit: pageParam.limit,
+                // page: pageParam.currentPage,
+                page: 0,
+                limit: null,
             }),
         );
         console.log(request);

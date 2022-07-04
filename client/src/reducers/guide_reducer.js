@@ -157,8 +157,8 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                             size: payload.file.size,
                             title: payload.file.name,
                             type: payload.file.type,
-                            uid: payload.file.lastModified,
-                            // uid: payload.file.uid,
+                            // uid: payload.file.lastModified,
+                            uid: payload.file.uid,
                             url: payload.preview,
                         },
                     ],
@@ -193,6 +193,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 is_modifying_guide: true,
             };
         case ADD_WARNING_ATTACH:
+            console.log(payload);
             return {
                 ...state,
                 data: {
@@ -202,7 +203,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                         attaches: [
                             ...state.data.warning.attaches,
                             {
-                                originFileObj: payload.file,
+                                originFileObj: payload,
                                 size: payload.file.size,
                                 title: payload.file.name,
                                 type: payload.file.type,

@@ -65,7 +65,7 @@ const GuideView = props => {
                 request = await dispatch(fetchGuideData(params.id));
                 await dispatch(fetchGuideGroup(params.id));
             }
-            console.log({ request });
+
             return request;
         };
 
@@ -114,7 +114,6 @@ const GuideView = props => {
             id: guide_id,
             warning: { attaches: warning_attach, description: warning_description },
         } = guide;
-
         if (!title) {
             setIsSubmitting(false);
             setNotification({

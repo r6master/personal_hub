@@ -12,7 +12,7 @@ import FileUploader from '../../FileUploader/FileUploader';
 import Attach from '../../Attach';
 import GuideCard from './GuideCard';
 import CloseIcon from '../../Common/Button/Cross';
-
+import { v4 as uuid_v4 } from 'uuid';
 function Summary(props) {
     const dispatch = useDispatch();
 
@@ -31,8 +31,12 @@ function Summary(props) {
 
     const handleLocalAttach = e => {
         const attaches = e.target.files;
+        console.log('guide file', attaches);
         if (attaches.length !== 0) {
-            Array.from(attaches).forEach(attach => dispatch(addGuideAttach(attach)));
+            Array.from(attaches).forEach(attach => {
+                attach.uid = uuid_v4();
+                dispatch(addGuideAttach(attach));
+            });
         }
     };
 
@@ -105,7 +109,7 @@ function Summary(props) {
                     </label>
                     <textarea
                         type="text"
-                        id="description"
+                        // id="description"
                         name="description"
                         value={description}
                         disabled={guide_mode === 'VIEW' && !is_modifying}
@@ -119,6 +123,7 @@ function Summary(props) {
                         onLocalAttach={handleLocalAttach}
                         onServerAttach={handleServerAttach}
                         onRemove={handleAttachRemove}
+                        attachType={'guide'}
                     />
                     <div className="AttachContainer">
                         {renderAttaches(attaches, deleteGuideAttach)}

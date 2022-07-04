@@ -6,7 +6,7 @@ import AttachGuideModal from '../Modals/AttachGuideModal';
 import AttachableResourceModal from './AttachableResourceModal';
 
 const FileUploader = props => {
-    const { onLocalAttach, onServerAttach, onGuideAttach } = props;
+    const { onLocalAttach, onServerAttach, onGuideAttach, attachType } = props;
 
     const guide_mode = useSelector(state => state.guide_mode);
     const is_modifying = useSelector(state => state.is_modifying);
@@ -52,13 +52,14 @@ const FileUploader = props => {
                         <Button component="span">Add</Button>
                     </MenuItem>
                     <MenuItem value="From Local">
-                        <label htmlFor="contained-button-file">
+                        <label htmlFor={attachType}>
                             <input
-                                id="contained-button-file"
+                                id={attachType}
                                 type="file"
                                 multiple
                                 accept=".png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf"
                                 style={{ display: 'none' }}
+                                onClick={e => (e.target.value = null)}
                                 onChange={onLocalAttach}
                             />
                             <Button component="span">From Local</Button>

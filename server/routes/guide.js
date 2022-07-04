@@ -88,7 +88,6 @@ module.exports = (app) => {
         page,
         limit,
       });
-
       logger.info("Guide list requested");
       return res.status(200).send({
         is_success: true,
@@ -289,6 +288,7 @@ module.exports = (app) => {
   app.post("/api/guide", AUTHENTICATE, async (req, res) => {
     try {
       //get type id
+      console.log(req.body.type);
       const type_result = await query.get_content_type_id(req.body.type);
 
       if (type_result.rowCount == 0) {
@@ -410,8 +410,6 @@ module.exports = (app) => {
 
   app.put("/api/guide", AUTHENTICATE, async (req, res) => {
     try {
-      console.log(req.body);
-
       await query.modify_guide(req.body);
       await query.modify_warning(req.body.id, req.body.warning_description);
       await query.delete_guide_attach(req.body.id);
