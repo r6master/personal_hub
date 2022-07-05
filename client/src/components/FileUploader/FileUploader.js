@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { MenuItem, FormControl, Button, Select } from '@mui/material';
-import { UploaderStyle, UploaderSelectStyle } from './FileUploaderStyle';
+import { UploaderStyle, UploaderSelectStyle, UploaderMenuListStyle } from './FileUploaderStyle';
 import AttachGuideModal from '../Modals/AttachGuideModal';
 import AttachableResourceModal from './AttachableResourceModal';
 

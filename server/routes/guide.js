@@ -288,7 +288,6 @@ module.exports = (app) => {
   app.post("/api/guide", AUTHENTICATE, async (req, res) => {
     try {
       //get type id
-      console.log(req.body.type);
       const type_result = await query.get_content_type_id(req.body.type);
 
       if (type_result.rowCount == 0) {

@@ -14,3 +14,16 @@ export const UploaderSelectStyle = {
         padding: 'unset',
     },
 };
+
+export const UploaderMenuListStyle = {
+    PaperProps: {
+        sx: {
+            color: 'black',
+            '& .MuiMenuItem-root': {
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '.7rem, 1.25rem',
+            },
+        },
+    },
+};

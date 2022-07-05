@@ -61,6 +61,7 @@ class GuideCreate extends Component {
             thumbnail_url,
             warning: { attaches: warning_attach, description: warning_description },
         } = this.props.guide.data;
+
         if (!title) {
             this.setState({ isSubmitting: false });
             return notification.warning({ message: 'Guide title cannot be empty' });

@@ -473,7 +473,7 @@ const query = {
     ${sort_key ? `ORDER BY ${sort_key}` : ""}
     ${sort_key && sort_order ? sort_order : ""}
     ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-`)
+`);
     return pool.query(
       `
         SELECT * 

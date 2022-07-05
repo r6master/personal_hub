@@ -122,4 +122,9 @@
 .SettingRadio{
     margin-bottom: 3rem;
 }
+
+.SelectBox{
+    display: flex;
+    /* flex-direction: column; */
+}
 /* End Settings */

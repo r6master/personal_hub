@@ -54,7 +54,7 @@ const Lobby = () => {
         dispatch(fetchPrivacyLevelData());
         return () => {
             setKeyword('');
-            dispatch(resetPrivacyLevel());
+            // dispatch(resetPrivacyLevel());
         };
     }, []);
 
