@@ -43,10 +43,10 @@ export const fetchResourceData = id => async dispatch => {
 export const fetchCompanyList = () => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
     const request = await axios.get('/api/companies', authorizeRequest());
-    const { is_success, companies, message } = request.data;
+    const { is_success, result, message } = request.data;
     if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: companies });
-        return companies;
+        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: result.companies });
+        return result.companies;
     } else {
         dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: message });
     }

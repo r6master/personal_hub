@@ -81,7 +81,7 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
+    app.get('/api/companies', AUTHENTICATE, async (req, res) => {
         let {
             keyword,
             sort_key,

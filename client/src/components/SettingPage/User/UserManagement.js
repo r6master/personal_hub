@@ -6,7 +6,7 @@ import { fetchCompanyList, setUsers, resetUsers, updateUser } from '../../../act
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import SearchBox from '../../Common/ETC/SearchBox';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
-import * as constants from './UserConstant';
+import * as types from './types';
 import axios from 'axios';
 import { authorizeRequest, fetchToken } from '../../../utils/token';
 import Pagination from '../../Common/ETC/Pagination';
@@ -47,7 +47,7 @@ const UserManagement = () => {
     });
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
-        status: constants.userStatus[0],
+        status: types.userStatus[0],
         keyword: null,
         sort_key: 'time_create',
         sort_order: 'DESC',
@@ -294,8 +294,8 @@ const UserManagement = () => {
                 updateUser({
                     ...user,
                     status: user.is_banned
-                        ? constants.userStatus[1].name
-                        : constants.userStatus[2].name,
+                        ? types.userStatus[1].name
+                        : types.userStatus[2].name,
                     is_banned: !user.is_banned,
                 }),
             );
@@ -395,7 +395,7 @@ const UserManagement = () => {
                             title="Content Type"
                             width="160px"
                             height="2.25rem"
-                            item={constants.userStatus}
+                            item={types.userStatus}
                             icon={null}
                             onClick={handleSelectStatus}
                             optionType="status"

@@ -1,156 +1,120 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { Result } from 'antd';
-import AddCompanyModal from '../../Modals/AddCompanyModal';
-import CompanyDetailCard from './CompanyDetailCard';
-import DataTable from '../../DataTable';
-import { fetchCompanyData, fetchCompanyList, resetCompanyList } from '../../../actions';
-import withAuth from '../../../hocs/withAuth';
-import styles from '../Style/Company.module.css';
-import { Stack } from '@mui/material';
+import * as React from 'react';
+import '../Style/Company.css';
+import SearchBox from '../../Common/ETC/SearchBox';
 
-const columns = [
-    {
-        title: 'NAME',
-        field: 'name',
-        cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: 200,
-        },
-    },
-    {
-        title: 'DESCRIPTION',
-        field: 'description',
-        cellStyle: {
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            maxWidth: 200,
-        },
-    },
-    {
-        title: 'DOMAIN',
-        render: ({ domain }) => {
-            if (domain) {
-                if (domain.length > 1)
-                    return (
-                        <span>
-                            {domain[0].name} + {domain.length - 1}
-                        </span>
-                    );
-                else return <span>{domain[0].name}</span>;
-            }
-        },
-    },
-    {
-        title: 'USERS',
-        field: 'users_count',
-    },
-];
+const CompanyList = () => {
+    const [keyword, setKeyword] = React.useState('');
+    const [searchParam, setSearchParam] = React.useState({
+        keyword: null,
+        sort_key: 'time_create',
+        sort_order: 'DESC',
+    });
+    const [pageParam, setPageParam] = React.useState({
+        limit: 8,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    });
 
-class CompanyList extends Component {
-    constructor(props) {
-        super(props);
-        this.state = { addModalVisible: false };
-        this.handleAddModalCancel = this.handleAddModalCancel.bind(this);
-        this.handleAddModalOk = this.handleAddModalOk.bind(this);
-        this.handleRowClick = this.handleRowClick.bind(this);
-        this.renderActions = this.renderActions.bind(this);
-    }
-
-    componentDidMount() {
-        const { is_system_admin } = this.props.current_user.data;
-        if (is_system_admin) this.props.fetchCompanyList();
-    }
-
-    handleAddModalOk() {
-        this.setState({ addModalVisible: false });
-    }
-
-    handleAddModalCancel() {
-        this.setState({ addModalVisible: false });
-    }
-
-    handleRowClick({ id }) {
-        this.props.fetchCompanyData(id);
-    }
-
-    renderActions() {
-        if (this.props.current_user.data.is_system_admin) {
-            return [
-                {
-                    icon: 'add',
-                    iconProps: { style: { color: '#1890ff' } },
-                    tooltip: 'Add Company',
-                    isFreeAction: true,
-                    onClick: () => this.setState({ addModalVisible: true }),
+    const fetchUsers = async (paramSearch, paramPage) => {
+        const request = await axios.get(
+            `/api/companies`,
+            {
+                params: {
+                    keyword: paramSearch.keyword,
+                    sort_key: paramSearch.name,
+                    sort_order: paramSearch.sort_order,
+                    page: paramPage.currentPage,
+                    limit: paramPage.limit,
                 },
-            ];
-        } else {
-            return null;
-        }
-    }
-
-    render() {
-        const { is_system_admin } = this.props.current_user.data;
-
-        if (!is_system_admin) {
-            return (
-                <Result
-                    status="warning"
-                    subTitle="You do not have permission to access this page"
-                    title="Access Denied"
-                />
-            );
-        }
-
-        return (
-            <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
-                <div className={styles.TableContainer}>
-                    <DataTable
-                        actions={this.renderActions()}
-                        columns={columns}
-                        data={
-                            is_system_admin ? this.props.companies.data : [this.props.company.data]
-                        }
-                        height="75vh"
-                        isLoading={
-                            is_system_admin
-                                ? this.props.companies.is_fetching
-                                : this.props.company.is_fetching
-                        }
-                        onComponentUnmount={this.props.resetCompanyList}
-                        onRowClick={this.handleRowClick}
-                    />
-                </div>
-                <div className={styles.DetailCardHeight}>
-                    <CompanyDetailCard />
-                </div>
-                <AddCompanyModal
-                    onCancel={this.handleAddModalCancel}
-                    onOk={this.handleAddModalOk}
-                    onSuccess={this.handleAddCompanySuccess}
-                    visible={this.state.addModalVisible}
-                />
-            </Stack>
+            },
+            authorizeRequest(),
         );
-    }
-}
-
-function mapStateToProps({ company, companies, current_user }) {
-    return {
-        company,
-        companies,
-        current_user,
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(resetUsers());
+            setPageParam({
+                limit: result.limit,
+                totalCount: result.total_count,
+                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
+                currentPage: parseInt(result.page),
+            });
+            dispatch(setUsers(result.users));
+        }
     };
-}
 
-export default withAuth(
-    connect(mapStateToProps, {
-        fetchCompanyData,
-        fetchCompanyList,
-        resetCompanyList,
-    })(CompanyList),
-);
+    const initParam = () => {
+        let paramSearch = {
+            ...searchParam,
+            keyword: null,
+            sort_key: 'time_create',
+            sort_order: 'DESC',
+        };
+        let paramPage = {
+            ...pageParam,
+            totalCount: 0,
+            currentPage: 0,
+            totalPage: 0,
+        };
+        setSearchParam(paramSearch);
+        setPageParam(paramPage);
+
+        return { paramSearch, paramPage };
+    };
+
+    const handleChangeKeyword = value => {
+        setKeyword(value);
+    };
+
+    const handleSearchList = async value => {
+        let searchOption = searchParam;
+        let searchPageOption = pageParam;
+        if (value === '') {
+            searchOption = initParam().paramSearch;
+            searchPageOption = initParam().paramPage;
+        }
+        setKeyword(value);
+        searchOption = {
+            ...searchOption,
+            keyword: value === '' ? null : value,
+        };
+        searchPageOption = {
+            ...searchPageOption,
+            currentPage: 0,
+        };
+
+        setSearchParam(searchOption);
+        setPageParam(searchPageOption);
+
+        await fetchUsers(searchOption, searchPageOption);
+    };
+
+    return (
+        <div className="UserContainer">
+            <div className="H8 UserLabel">
+                <label>Company : 5</label>
+                <div className="SearchContainer">
+                    <div className="OptionFrame">
+                        <SearchBox
+                            width="15.54rem"
+                            height="2.5rem"
+                            isDetailSearchOption={false}
+                            isDetailSearchWindow={false}
+                            searchType={'User'}
+                            onKeyPress={handleSearchList}
+                            onSearchList={null}
+                            searchList={[]}
+                            keyword={keyword}
+                            onChangeKeyword={handleChangeKeyword}
+                            detailSearchComponent={null}
+                            onDetailSearchCancel={null}
+                            onDetailSearchClick={null}
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default CompanyList;
