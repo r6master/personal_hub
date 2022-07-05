@@ -53,16 +53,111 @@ const query = {
     pool.query("DELETE FROM user_group WHERE id = $1", [id]),
   get_company_by_value: (key, value) =>
     pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
-  get_company_list: () =>
+
+  get_company_list_count: ({
+      keyword,
+    }) =>
     pool.query(`
-    SELECT CP.id, CP.name, CP.description, CP.logo_url, CP.group_level,
-    CD.domain
-    FROM company AS CP
-    LEFT OUTER JOIN company_domain AS CD ON CD.company_id = CP.id
-    ORDER BY LOWER(CP.name) ASC
+      SELECT count(c.id) AS total_count
+      FROM   company as c
+      INNER JOIN company_domain AS cd
+      ON c.id = cd.company_id
+      WHERE  1 = 1
+      ${
+        keyword
+          ? `AND
+          (LOWER(c.NAME) LIKE LOWER('%${keyword}%') OR
+          LOWER(cd.domain) LIKE LOWER('%${keyword}%')
+          )`
+          : ""
+      }
+    `),
+
+  get_company_list: ({
+      keyword,
+      sort_key,
+      sort_order,
+      page,
+      limit,
+    }) =>
+    pool.query(`
+    SELECT c.id,
+            c.NAME,
+            p."name" AS plan_name,
+            u.email,
+            u.first_name,
+            u.last_name,
+            u.manager_count,
+            c.time_from,
+            c.time_to
+      FROM   company AS c
+            INNER JOIN company_domain AS cd
+            ON c.id = cd.company_id
+            INNER JOIN PLAN AS p
+                    ON c.plan_id = p.id
+            INNER JOIN (SELECT mn.company_id,
+                                email,
+                                first_name,
+                                last_name,
+                                manager_count
+                        FROM   (SELECT company_id,
+                                        email,
+                                        first_name,
+                                        last_name,
+                                        Row_number()
+                                          OVER(
+                                            partition BY company_id
+                                            ORDER BY first_name) AS rn
+                                FROM   users
+                                WHERE  is_company_admin = true) AS mn
+                                INNER JOIN (SELECT company_id,
+                                                  Count(company_id) AS manager_count
+                                            FROM   users
+                                            WHERE  is_company_admin = true
+                                            GROUP  BY company_id) AS uc
+                                        ON mn.company_id = uc.company_id
+                        WHERE  rn = 1) AS u
+                    ON c.id = u.company_id
+      WHERE  1 = 1
+    ${
+      keyword
+        ? `AND
+        (LOWER(c.NAME) LIKE LOWER('%${keyword}%') OR
+        LOWER(cd.domain) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${sort_key ? `ORDER BY ${sort_key}` : ""}
+    ${sort_key && sort_order ? sort_order : ""}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
   `),
+
   get_company_info: (company_id) =>
-    pool.query("SELECT * FROM get_company_info($1)", [company_id]),
+    pool.query(`SELECT c.NAME,
+                    c.description,
+                    p."name" AS plan_name,
+                    c.time_from,
+                    c.time_to,
+                    u.user_count,
+                    c.logo_url
+                FROM   company AS c
+                    INNER JOIN PLAN AS p
+                            ON c.plan_id = p.id
+                    INNER JOIN (SELECT company_id,
+                                      Count(id) AS user_count
+                                FROM   users
+                                GROUP  BY company_id) AS u
+                            ON c.id = u.company_id 
+                    where c.id=$1`, [company_id]),
+
+  get_company_managers: (company_id) =>
+    pool.query(`SELECT email,
+                      first_name,
+                      last_name
+                  FROM   users
+                  WHERE  is_company_admin = true
+                  AND    company_id=$1`, [company_id]),
+
   get_all_resource_list: () =>
     pool.query(`
     SELECT 
@@ -456,32 +551,6 @@ const query = {
     page,
     limit,
   }) => {
-    console.log(`
-    SELECT * 
-    FROM get_accessible_resource_list(${user_id})
-    WHERE 1=1
-    ${type ? `AND type = '${type}'` : ""}
-    ${
-      keyword
-        ? `AND
-        (LOWER(title) LIKE LOWER('%${keyword}%') OR
-        LOWER(description) LIKE LOWER('%${keyword}%')
-        )`
-        : ""
-    }
-    ${
-      creator_name
-        ? `AND
-        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
-        LOWER(last_name) LIKE LOWER('%${keyword}%')
-        )`
-        : ""
-    }
-    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
-    ${sort_key ? `ORDER BY ${sort_key}` : ""}
-    ${sort_key && sort_order ? sort_order : ""}
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
-`)
     return pool.query(
       `
         SELECT * 
@@ -737,15 +806,61 @@ const query = {
       "DELETE FROM company_module WHERE company_id = $1 AND module_id = $2",
       [company_id, module_id]
     ),
-  create_company: (name, description, logo_url) =>
+
+  get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
-      "INSERT INTO company (name, description, logo_url) VALUES ($1, $2, $3) RETURNING *",
-      [name, description, logo_url]
+      `
+        SELECT id, email, first_name, last_name, profile_url
+        FROM get_company_assignable_user_list($1, $2)
+        WHERE 
+            is_company_admin = false and
+            (LOWER(first_name) like LOWER('%${keyword}%') OR
+            LOWER(last_name) like LOWER('%${keyword}%') OR
+            LOWER(email) like LOWER('%${keyword}%'))
+        LIMIT $3
+        `,
+      [user_id, company_id, limit]
     ),
-  update_company_info: (company_id, name, description, logo_url) =>
+  create_company: (name,
+      description,
+      logo_url,
+      plan_name,
+      time_from,
+      time_to) =>
     pool.query(
-      "UPDATE company SET name = $2, description = $3, logo_url = $4 WHERE id = $1",
-      [company_id, name, description, logo_url]
+      `INSERT INTO company (name, description, logo_url, plan_id, time_from, time_to)
+       SELECT $1 as name,
+              $2 as description,
+              $3 as logo_url,
+              p.id as plan_id,
+              $5 as time_from,
+              $6 as time_to
+       FROM plan as p
+       WHERE p.name = $4
+      RETURNING *`,
+      [name, description, logo_url, plan_name, time_from, time_to]
+    ),
+  update_company_info: (
+      company_id,
+      name,
+      description,
+      logo_url,
+      plan_name,
+      time_from,
+      time_to) =>
+    pool.query(
+      `UPDATE company as c
+       SET name = $2, description = $3, logo_url = $4, plan_id = p.id, time_from=$6, time_to=$7
+       FROM (select id from plan where name = $5) as p
+       WHERE c.id = $1`,
+      [company_id,
+        name,
+        description,
+        logo_url,
+        plan_name,
+        time_from,
+        time_to
+      ]
     ),
   create_guide: ({
       type,
@@ -2747,6 +2862,16 @@ const query = {
         WHERE id = $2 AND company_id = $1;
         `,
       [company_id, user_id]
+    ),
+  update_company_manager_user: (user_id, is_company_admin) =>
+    pool.query(
+      `
+        UPDATE users
+        SET is_company_admin = $2
+        WHERE id = $1
+        returning *
+        `,
+      [user_id, is_company_admin]
     ),
   DELETE_get_assign_user_list_by_company_id: (company_id, email) => {
     let strEmail = "";

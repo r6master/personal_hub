@@ -5,6 +5,7 @@ const sortKeys = {
   content: ["type", "title", "time_create", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
   user: ["first_name", "last_name", "email", "time_access", "ip_address",  "module_name", "status"],
+  company: ["first_name", "name", "plan_name",  "user_count", "time_from"],
 };
 
 function checkSortKey(table, key) {
