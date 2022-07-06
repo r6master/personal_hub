@@ -38,7 +38,8 @@ class Tools extends Component {
             id: null,
             title: '',
             type: 'etc',
-            url: 'image/etc/etc.png',
+            url: '/icon/etc.png',
+            // url: 'image/etc/etc.png',
         });
     }
 

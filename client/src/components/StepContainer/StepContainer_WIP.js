@@ -2,11 +2,12 @@ import React from 'react';
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectStep, selectTask, selectToolbar } from '../../actions';
-import { SortableElement, SortableHandle } from 'react-sortable-hoc';
+import { SortableContainer } from 'react-sortable-hoc';
 import StepListItem from './StepListItem_WIP';
 // import StepListItem from './StepListItem';
 import './StepContainer.css';
-import StepDetail from './StepDetail';
+import StepDetail from './StepDetail_WIP';
+// import StepDetail from './StepDetail';
 
 const StepContainer = props => {
     const { isReport } = props;
@@ -20,10 +21,9 @@ const StepContainer = props => {
             dispatch(selectToolbar('list-step-1'));
         }
     }, []);
-    const SortableStepElement = SortableElement(StepListItem);
     const renderStepListItem = () => {
         return steps.map(({ expected_time, sequence, tasks, title }, index) => (
-            <SortableStepElement
+            <StepListItem
                 expectedTime={expected_time}
                 index={index}
                 key={sequence}
@@ -46,4 +46,4 @@ const StepContainer = props => {
     );
 };
 
-export default StepContainer;
+export default SortableContainer(StepContainer);

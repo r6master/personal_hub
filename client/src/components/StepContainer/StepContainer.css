@@ -84,3 +84,47 @@
     flex-direction: column;
   }
 /* End Step List Item */
+
+
+/* Task List Container */
+.TaskListContainer {
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  margin: 0.3em 0;
+  padding: 0.5em;
+  border: 1px solid #e8e8e8;
+  border-radius: 0.5em;
+}
+
+.TaskTitle,
+.ActiveTaskTitle {
+  margin-left: 1em;
+  font-size: 14px;
+}
+
+.ActiveTaskTitle {
+  color: #a2d2ff;
+}
+
+.TaskTitle {
+  color: #000000;
+}
+
+/* End Task List Container */
+
+
+/* Step Detail */
+.StepDetail {
+  cursor: pointer;
+  padding: 1em;
+}
+
+.ActiveStepDetail {
+  border: none;
+  border-top: 0.5em solid #1890ff;
+  transition: all 0.2s ease-in-out;
+}
+/* End Step Detail */

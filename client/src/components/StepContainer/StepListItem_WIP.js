@@ -1,32 +1,28 @@
+import React, { useState } from 'react';
 import { DragHandle, ExpandMore } from '@mui/icons-material';
-import { IconButton } from '@mui/material';
-import { AccordionDetails } from '@mui/material';
-import { Tooltip } from '@mui/material';
-import { AccordionSummary } from '@mui/material';
-import { Accordion } from '@mui/material';
-import React from 'react';
-import { useState } from 'react';
+import { IconButton, AccordionDetails, Tooltip, AccordionSummary, Accordion } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { SortableHandle } from 'react-sortable-hoc';
+import { SortableElement, SortableHandle } from 'react-sortable-hoc';
 import { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar } from '../../actions';
-import PlusCircle from '../Common/Button/PlusCircle';
-import TaskListItem from './TaskListItem';
+import TaskListItem from './TaskListItem_WIP';
+import { useEffect } from 'react';
+// import TaskListItem from './TaskListItem';
 
 const DragHandleIcon = SortableHandle(() => <DragHandle className={'DragIcon'} />);
 
 function StepListItem(props) {
-    const { expectedTime, index, length, stepIndex, stepSequence, tasks, title } = props;
+    const { length, stepIndex, stepSequence, tasks, title } = props;
 
     const dispatch = useDispatch();
     const guide_mode = useSelector(state => state.guide_mode);
-    const is_modifying = useSelector(state => state.guide_mode);
+    const is_modifying = useSelector(state => state.is_modifying);
     const selected_step = useSelector(state => state.selected_step);
     const selected_toolbar = useSelector(state => state.selected_toolbar);
 
     const [accordionExpanded, setAccordionExpanded] = useState(false);
 
     const handleExpandIconClick = () => {
-        setAccordionExpanded(!accordionExpanded);
+        setAccordionExpanded(prev => !prev);
     };
 
     const handleListClick = () => {
@@ -69,8 +65,8 @@ function StepListItem(props) {
                 disabled: false,
                 url: '/icon/cluster.png',
                 onClick: async () => {
-                    await addTask(stepSequence, tasks.length);
-                    await selectTask(stepSequence, tasks.length, tasks.length);
+                    await dispatch(addTask(stepSequence, tasks.length));
+                    await dispatch(selectTask(stepSequence, tasks.length, tasks.length));
                     // onScrollToNewTask();
                 },
             },
@@ -147,4 +143,4 @@ function StepListItem(props) {
     );
 }
 
-export default StepListItem;
+export default SortableElement(StepListItem);

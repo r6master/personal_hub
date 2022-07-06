@@ -2,7 +2,6 @@ import { Tab } from '@mui/material';
 import { Tabs } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import StepContainer from '../StepContainer/StepContainer_WIP';
-import { SortableContainer } from 'react-sortable-hoc';
 // import StepContainer from '../StepContainer';
 import GuideSummary from './GuideSummary';
 import axios from 'axios';
@@ -302,10 +301,10 @@ const GuideView = props => {
             sequence: i + 1,
         }));
 
-        sortSteps(movedArray);
-        selectStep(newIndex + 1, newIndex);
-        selectTask(newIndex + 1);
-        selectToolbar(`list-step-${newIndex + 1}`);
+        dispatch(sortSteps(movedArray));
+        dispatch(selectStep(newIndex + 1, newIndex));
+        dispatch(selectTask(newIndex + 1));
+        dispatch(selectToolbar(`list-step-${newIndex + 1}`));
     };
 
     const typeTextToUUID = type => {
@@ -359,7 +358,7 @@ const GuideView = props => {
         return true;
     };
 
-    const SortableStepContainer = SortableContainer(StepContainer);
+    // const SortableStepContainer = SortableContainer(StepContainer);
 
     return (
         <>
@@ -390,8 +389,8 @@ const GuideView = props => {
             </div>
             {tabValue === 'summary' && <GuideSummary />}
             {tabValue === 'steps' && (
-                // <StepContainer
-                <SortableStepContainer
+                // <SortableStepContainer
+                <StepContainer
                     useDragHandle
                     distance={2}
                     isReport={isReport}
