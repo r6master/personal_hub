@@ -2,11 +2,14 @@ import * as React from 'react';
 import '../Style/Company.css';
 import { useDispatch, useSelector } from 'react-redux';
 import SearchBox from '../../Common/ETC/SearchBox';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 import axios from 'axios';
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import * as types from './types';
 import { authorizeRequest } from '../../../utils/token';
 import { setCompanies, resetCompanies } from '../../../actions';
+import { getLocalTime } from '../../../utils/getLocalTime';
+import QuestionButton from '../../Common/Button/Question';
 
 const CompanyList = () => {
     const dispatch = useDispatch();
@@ -184,16 +187,15 @@ const CompanyList = () => {
                                                     </div>
                                                 </div>
                                             </TableCell>
-                                            <TableCell align="left">{row.users_count}</TableCell>
+                                            <TableCell align="left">{row.user_count}</TableCell>
                                             <TableCell align="left">
-                                                {row.time_access && (
+                                                {row.time_from && (
                                                     <>
-                                                        {getLocalTime(row.time_access).fullDate}
+                                                        {`${getLocalTime(row.time_from).fullDate} ~ ${getLocalTime(row.time_to).fullDate}`}
                                                         <QuestionButton
                                                             color="#3E7BFA"
                                                             onClick={() => {
-                                                                setUser(row);
-                                                                handleAccessLogOpen();
+                                                                
                                                                 return;
                                                             }}
                                                         />
