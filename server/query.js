@@ -92,7 +92,8 @@ const query = {
                                 email,
                                 first_name,
                                 last_name,
-                                manager_count
+                                manager_count,
+                                user_count
                         FROM   (SELECT company_id,
                                         email,
                                         first_name,
@@ -108,8 +109,14 @@ const query = {
                                                   Count(company_id) AS manager_count
                                             FROM   users
                                             WHERE  is_company_admin = true
-                                            GROUP  BY company_id) AS uc
-                                        ON mn.company_id = uc.company_id
+                                            GROUP  BY company_id) AS mc
+                                        ON mn.company_id = mc.company_id
+
+                                 INNER JOIN (SELECT company_id,
+                                          Count(company_id) AS user_count
+                                    FROM   users
+                                    GROUP  BY company_id) AS uc
+                                ON mn.company_id = uc.company_id
                         WHERE  rn = 1) AS u
                     ON c.id = u.company_id
       WHERE  1 = 1
