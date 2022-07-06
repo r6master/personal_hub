@@ -83,6 +83,7 @@ const query = {
             u.first_name,
             u.last_name,
             u.manager_count,
+            u.user_count,
             c.time_from,
             c.time_to
       FROM   company AS c
