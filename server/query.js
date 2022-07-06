@@ -842,7 +842,8 @@ const query = {
       `UPDATE company as c
        SET name = $2, description = $3, logo_url = $4, plan_id = p.id, time_from=$6, time_to=$7
        FROM (select id from plan where name = $5) as p
-       WHERE c.id = $1`,
+       WHERE c.id = $1
+       returning *`,
       [company_id,
         name,
         description,

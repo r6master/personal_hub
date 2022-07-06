@@ -214,6 +214,7 @@ module.exports = app => {
             logger.info(`Company created: ${new_company.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
+                result: new_company.rows[0],
                 message: 'Company has been created'
             });
         } catch (err) {
@@ -273,7 +274,7 @@ module.exports = app => {
                 await storage.deleteFile(`${logo_url}`);
             }
 
-            await query.update_company_info(
+            const company = await query.update_company_info(
                 company_id,
                 name,
                 description,
@@ -285,7 +286,7 @@ module.exports = app => {
             logger.info(`Company modified: ${company_id}`);
             return res.status(200).send({
                 is_success: true,
-                company_id: company_id,
+                result: company.rows[0],
                 message: 'Company info has been modified',
             });
         } catch (err) {
@@ -316,6 +317,7 @@ module.exports = app => {
                 .status(201)
                 .send({
                     is_success: true,
+                    result: id,
                     message: `Company ID: ${id} has been deleted`
                 });
         } catch (err) {
