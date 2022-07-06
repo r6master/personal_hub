@@ -40,18 +40,6 @@ export const fetchResourceData = id => async dispatch => {
     }
 };
 
-export const fetchCompanyList = () => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
-    const request = await axios.get('/api/companies', authorizeRequest());
-    const { is_success, result, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: result.companies });
-        return result.companies;
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: message });
-    }
-};
-
 export const deleteResource = id => ({
     type: types.DELETE_RESOURCE,
     payload: id,
@@ -87,14 +75,6 @@ export const fetchCurrentUserData = () => async dispatch => {
     }
 };
 
-export const resetCompanyList = () => ({
-    type: types.RESET_COMPANY_LIST,
-});
-
-export const addCompanyList = data => ({
-    type: types.ADD_COMPANY_LIST,
-    payload: data,
-});
 
 export const fetchCompanyData = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
@@ -1749,15 +1729,6 @@ export const changeProductGroup = data => ({
     payload: data,
 });
 
-export const setCompanyID = company_id => ({
-    type: types.SET_COMPANY_ID,
-    payload: company_id,
-});
-
-export const resetCompanyID = () => ({
-    type: types.RESET_COMPANY_ID,
-});
-
 export const setProductExpandedKey = data => ({
     type: types.SET_PRODUCT_EXPANDED_KEY,
     payload: data,
@@ -1943,3 +1914,14 @@ export const updateUser = user => ({
 export const resetUsers = () => ({
     type: types.RESET_USERS,
 });
+
+// Companies
+export const setCompanies = (companies) => ({
+    type: types.SET_COMPANIES,
+    payload: companies,
+});
+
+export const resetCompanies = () => ({
+    type: types.RESET_COMPANIES,
+});
+

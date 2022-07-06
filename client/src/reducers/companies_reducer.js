@@ -1,61 +1,23 @@
 import {
-  FETCH_COMPANY_LIST_REQUEST,
-  FETCH_COMPANY_LIST_SUCCESS,
-  FETCH_COMPANY_LIST_FAIL,
-  RESET_COMPANY_LIST,
-  SET_COMPANY_ID,
-  RESET_COMPANY_ID,
-  ADD_COMPANY_LIST
+  SET_COMPANIES,
+  RESET_COMPANIES,
 } from "../actions/types";
 
 const INITIAL_STATE = {
-  data: [],
-  selected_company_id: "",
-  is_fetching: false,
-  error_msg: null,
+  companies: [],
 };
 
 const companiesReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
-    case FETCH_COMPANY_LIST_REQUEST:
+    case SET_COMPANIES:
       return {
         ...state,
-        is_fetching: payload,
+        companies: payload,
       };
-    case FETCH_COMPANY_LIST_SUCCESS:
+    case RESET_COMPANIES:
       return {
         ...state,
-        data: payload,
-        is_fetching: false,
-        error_msg: null,
-      };
-    case FETCH_COMPANY_LIST_FAIL:
-      return {
-        ...state,
-        data: [],
-        is_fetching: false,
-        error_msg: payload,
-      };
-    case RESET_COMPANY_LIST:
-      return INITIAL_STATE;
-
-    case ADD_COMPANY_LIST:
-      let resultData = state.data;
-      resultData.push(payload);
-      return {
-        ...state,
-        data: resultData,
-      };
-
-    case SET_COMPANY_ID:
-      return {
-        ...state,
-        selected_company_id: payload,
-      };
-    case RESET_COMPANY_ID:
-      return {
-        ...state,
-        selected_company_id: "",
+        companies: [],
       };
     default:
       return state;

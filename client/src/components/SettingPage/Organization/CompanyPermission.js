@@ -6,14 +6,12 @@ import { Button, Checkbox, notification } from 'antd';
 import {
     addRolePermissions,
     deleteRolePermissions,
-    fetchCompanyList,
     fetchPermissions,
     fetchRolePermissions,
     resetPermissions,
     resetRolePermissions,
 } from '../../../actions';
-import Loader from '../../Loader';
-import CompanyFilterDropdown from '../../CompanyFilterDropdown';
+import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { authorizeRequest } from '../../../utils/token';
 import styles from '../Style/Organization.module.css';
 
@@ -46,18 +44,9 @@ class CompanyPermission extends Component {
     }
 
     async componentDidMount() {
-        const { company_id, is_system_admin } = this.props.current_user.data;
-        if (is_system_admin) {
-            const request = await this.props.fetchCompanyList();
-            if (request.length > 0) {
-                this.props.fetchPermissions(request[0].id);
-                this.props.fetchRolePermissions(request[0].id);
-                this.setState({ selectedCompanyId: request[0].id });
-            }
-        } else {
-            this.props.fetchPermissions(company_id);
-            this.props.fetchRolePermissions(company_id);
-        }
+        const { company_id } = this.props.current_user.data;
+        this.props.fetchPermissions(company_id);
+        this.props.fetchRolePermissions(company_id);
     }
 
     componentWillUnmount() {
@@ -65,10 +54,10 @@ class CompanyPermission extends Component {
         this.props.resetRolePermissions();
     }
 
-    handleCompanySelect(id) {
-        this.setState({ isChanged: false, selectedCompanyId: id });
-        this.props.fetchPermissions(id);
-        this.props.fetchRolePermissions(id);
+    handleCompanySelect(element) {
+        this.setState({ isChanged: false, selectedCompanyId: element.id });
+        this.props.fetchPermissions(element.id);
+        this.props.fetchRolePermissions(element.id);
     }
 
     handlePermissionSelect({ e, role_id, name, parent_id, childRows }) {
@@ -303,36 +292,28 @@ class CompanyPermission extends Component {
     render() {
         return (
             <div className={styles.Container}>
-                {this.props.current_user.data.is_system_admin &&
-                !this.props.companies.data.length ? (
-                    <Loader delay={1000} height="100%" tip="" />
-                ) : (
-                    <React.Fragment>
-                        <CompanyFilterDropdown
-                            companyList={this.props.companies.data}
-                            onSelect={this.handleCompanySelect}
-                        />
-                        <MaterialTable
-                            columns={
-                                this.props.permissions.data.length > 0
-                                    ? this.getTableColumns()
-                                    : [{ title: '', cellStyle: { textAlign: 'center' } }]
-                            }
-                            components={this.getTableComponents()}
-                            data={this.props.permissions.data}
-                            isLoading={
-                                this.props.role_permissions.is_fetching ||
-                                this.props.permissions.is_fetching
-                            }
-                            localization={this.getTableLocalization()}
-                            options={tableOptions}
-                            parentChildData={(rowData, rows) =>
-                                rows.find(row => row.id === rowData.parent_id)
-                            }
-                            style={tableStyle}
-                        />
-                    </React.Fragment>
-                )}
+                <React.Fragment>
+                    <CompanyFilterDropdown onChange={this.handleCompanySelect} />
+                    <MaterialTable
+                        columns={
+                            this.props.permissions.data.length > 0
+                                ? this.getTableColumns()
+                                : [{ title: '', cellStyle: { textAlign: 'center' } }]
+                        }
+                        components={this.getTableComponents()}
+                        data={this.props.permissions.data}
+                        isLoading={
+                            this.props.role_permissions.is_fetching ||
+                            this.props.permissions.is_fetching
+                        }
+                        localization={this.getTableLocalization()}
+                        options={tableOptions}
+                        parentChildData={(rowData, rows) =>
+                            rows.find(row => row.id === rowData.parent_id)
+                        }
+                        style={tableStyle}
+                    />
+                </React.Fragment>
             </div>
         );
     }
@@ -351,7 +332,6 @@ function mapStateToProps({ companies, current_user, permissions, role_permission
 export default connect(mapStateToProps, {
     addRolePermissions,
     deleteRolePermissions,
-    fetchCompanyList,
     fetchPermissions,
     fetchRolePermissions,
     resetPermissions,

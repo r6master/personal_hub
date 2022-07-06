@@ -1,0 +1,46 @@
+export const companyColumnList = [
+    {
+        id: 'title',
+        label: 'TITLE',
+        minWidth: 300,
+        maxWidth: 300,
+        width: '15%',
+        align: 'left',
+    },
+    {
+        id: 'description',
+        label: 'DESCRIPTION',
+        minWidth: 150,
+        maxWidth: 150,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'creator',
+        label: 'CREATOR',
+        maxWidth: 120,
+        minWidth: 120,
+        align: 'center',
+    },
+    {
+        id: 'download_count',
+        label: 'DOWNLOADS',
+        maxWidth: 150,
+        minWidth: 150,
+        align: 'center',
+    },
+    {
+        id: 'like_count',
+        label: 'LIKES',
+        maxWidth: 100,
+        minWidth: 100,
+        align: 'center',
+    },
+    {
+        id: 'comment_count',
+        label: 'COMMENTS',
+        maxWidth: 100,
+        minWidth: 100,
+        align: 'center',
+    },
+];

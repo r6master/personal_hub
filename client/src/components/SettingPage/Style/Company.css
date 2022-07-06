@@ -1,5 +1,5 @@
 /*CompanyList*/
-.UserContainer {
+.CompanyContainer {
     background-color: #ffffff;
     height: 100%;
     padding: 0.5em 0.8em;
@@ -8,7 +8,17 @@
     overflow-y: auto;
 }
 
-.UserContainer .UserLabel {
+.CompanyContainer .CompanyLabel {
     margin: 0.5rem;
+}
+
+.CompanyContainer .SearchContainer {
+    display: flex;
+    flex-direction: row;
+    margin-left: 0.25rem;
+}
+
+.CompanyContainer .SearchContainer .OptionFrame {
+    margin-right: 0.8rem;
 }
 /*End CompanyList*/

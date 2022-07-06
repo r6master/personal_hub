@@ -3,29 +3,56 @@ import TextField from '@mui/material/TextField';
 import { Autocomplete } from '@mui/material';
 import { CompanyListStyle } from '../Style/CommonComponentStyle';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
+import { setCompanies, resetCompanies } from '../../../actions';
+import { useDispatch, useSelector } from 'react-redux';
+import { authorizeRequest } from '../../../utils/token';
+import axios from 'axios';
 
 const CompanyFilterDropdown = props => {
-    const { data, onChange } = props;
-    
+    const dispatch = useDispatch();
+    const companies = useSelector(state => state.companies.companies);
+    const { onChange } = props;
+
+    React.useEffect(() => {
+        if (!companies || companies.length === 0) {
+            fetchCompanies();
+        }
+        return () => {
+            dispatch(resetCompanies());
+        };
+    }, []);
+
+    const fetchCompanies = async () => {
+        const request = await axios.get(`/api/companies`, authorizeRequest());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setCompanies(result.companies));
+        }
+    };
+
     const handleClick = (event, value) => {
         if (value === null) return;
         onChange(value);
     };
 
     return (
-        <Autocomplete
-            disablePortal
-            size="small"
-            id="combo-box-demo"
-            options={data}
-            getOptionLabel={option => option.name}
-            defaultValue={data[0]}
-            disableClearable={true}
-            popupIcon={<KeyboardArrowDownOutlinedIcon />}
-            onChange={handleClick}
-            style={CompanyListStyle}
-            renderInput={params => <TextField {...params} label={'Company'} />}
-        />
+        <>
+            {companies && companies.length > 0 && (
+                <Autocomplete
+                    disablePortal
+                    size="small"
+                    id="combo-box-demo"
+                    options={companies}
+                    getOptionLabel={option => option.name}
+                    defaultValue={companies[0]}
+                    disableClearable={true}
+                    popupIcon={<KeyboardArrowDownOutlinedIcon />}
+                    onChange={handleClick}
+                    style={CompanyListStyle}
+                    renderInput={params => <TextField {...params} label={'Company'} />}
+                />
+            )}
+        </>
     );
 };
 

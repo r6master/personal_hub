@@ -1,12 +1,21 @@
 import * as React from 'react';
 import '../Style/Company.css';
+import { useDispatch, useSelector } from 'react-redux';
 import SearchBox from '../../Common/ETC/SearchBox';
+import axios from 'axios';
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
+import * as types from './types';
+import { authorizeRequest } from '../../../utils/token';
+import { setUsers, resetUsers } from '../../../actions';
 
 const CompanyList = () => {
+    const dispatch = useDispatch();
+    const companies = useSelector(state => state.companies.companies);
     const [keyword, setKeyword] = React.useState('');
+    const [selectedRow, setSelectedRow] = React.useState('');
     const [searchParam, setSearchParam] = React.useState({
         keyword: null,
-        sort_key: 'time_create',
+        sort_key: 'name',
         sort_order: 'DESC',
     });
     const [pageParam, setPageParam] = React.useState({
@@ -89,9 +98,25 @@ const CompanyList = () => {
         await fetchUsers(searchOption, searchPageOption);
     };
 
+    const handleRowClick = async (e, data) => {};
+
+    const handleDoubleClick = id => {};
+
+    const handleChangePage = value => {};
+
+    const handleChangeSort = (sortKey, sortOrder) => {
+        let paramSearch = {
+            ...searchParam,
+            sort_key: sortKey === 'creator' ? 'first_name' : sortKey,
+            sort_order: sortOrder,
+        };
+        //fetchResources(paramSearch, pageParam);
+        setSearchParam(paramSearch);
+    };
+
     return (
-        <div className="UserContainer">
-            <div className="H8 UserLabel">
+        <div className="CompanyContainer">
+            <div className="H8 CompanyLabel">
                 <label>Company : 5</label>
                 <div className="SearchContainer">
                     <div className="OptionFrame">
@@ -100,7 +125,7 @@ const CompanyList = () => {
                             height="2.5rem"
                             isDetailSearchOption={false}
                             isDetailSearchWindow={false}
-                            searchType={'User'}
+                            searchType={'Company'}
                             onKeyPress={handleSearchList}
                             onSearchList={null}
                             searchList={[]}
@@ -112,6 +137,88 @@ const CompanyList = () => {
                         />
                     </div>
                 </div>
+                {companies && (
+                    <TableContainer>
+                        <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Name</TableCell>
+                                    <TableCell align="left">Plan</TableCell>
+                                    <TableCell align="left">Manager</TableCell>
+                                    <TableCell align="right">Users</TableCell>
+                                    <TableCell align="left">Period</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {/* {users.length > 0 &&
+                                    users.map(row => (
+                                        <TableRow
+                                            key={row.first_name}
+                                            sx={{
+                                                '&:last-child td, &:last-child th': { border: 0 },
+                                            }}
+                                        >
+                                            <TableCell component="th" scope="row">
+                                                <div className="UserTitleContainer">
+                                                    <UserAvatar user={row} />
+                                                    <div className="UserTitle">
+                                                        <label className="Body14">
+                                                            {row.first_name + ' ' + row.last_name}
+                                                        </label>
+                                                        <label className="Body12">
+                                                            {row.email}
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell align="left">
+                                                {row.time_access && (
+                                                    <>
+                                                        {getLocalTime(row.time_access).fullDate}
+                                                        <QuestionButton
+                                                            color="#3E7BFA"
+                                                            onClick={() => {
+                                                                setUser(row);
+                                                                handleAccessLogOpen();
+                                                                return;
+                                                            }}
+                                                        />
+                                                    </>
+                                                )}
+                                            </TableCell>
+                                            <TableCell align="left">{row.status}</TableCell>
+                                            <TableCell align="left">
+                                                <div className="MoreOption">
+                                                    <MoreOption
+                                                        onClick={() => {
+                                                            setUser(row);
+                                                            handleFilterOpenClick();
+                                                        }}
+                                                    />
+                                                    {user && user.id === row.id && isMoreOption && (
+                                                        <div
+                                                            className={
+                                                                isMoreOption
+                                                                    ? 'OptionDropDown'
+                                                                    : 'OptionDropDownNone'
+                                                            }
+                                                        >
+                                                            <div
+                                                                className="DropBox"
+                                                                onMouseLeave={handleFilterOpenClick}
+                                                            >
+                                                                {renderMoreOption(user)}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))} */}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
             </div>
         </div>
     );

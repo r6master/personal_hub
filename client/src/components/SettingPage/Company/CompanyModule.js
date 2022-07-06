@@ -5,7 +5,6 @@ import { Button, Icon, Result, Table, notification } from 'antd';
 import Loader from '../../Loader';
 import {
     changeCompanyModules,
-    fetchCompanyList,
     fetchCompanyModules,
     fetchModules,
     resetCompanyModules,
@@ -34,13 +33,10 @@ class CompanyModule extends Component {
     }
 
     async componentDidMount() {
-        const { is_system_admin } = this.props.current_user.data;
+        const { company_id, is_system_admin } = this.props.current_user.data;
         if (is_system_admin) {
-            const request = await this.props.fetchCompanyList();
-            if (request.length > 0) {
-                this.props.fetchCompanyModules(request[0].id);
-                this.setState({ selectedCompanyId: request[0].id });
-            }
+            this.props.fetchCompanyModules(company_id);
+            this.setState({ selectedCompanyId: company_id });
         }
         this.props.fetchModules();
         this.setState({ isMounted: true });
@@ -106,7 +102,7 @@ class CompanyModule extends Component {
     renderContent() {
         return (
             <React.Fragment>
-                <CompanyFilterDropdown onChange={this.handleSelect} data={this.props.companies.data} />
+                <CompanyFilterDropdown onChange={this.handleSelect} />
                 {this.renderModulesTable()}
                 <Button
                     disabled={!this.state['isChanged' || 'loading']}
@@ -132,13 +128,7 @@ class CompanyModule extends Component {
             );
         }
 
-        return (
-            <div className={styles.ModuleContainer}>
-                {this.props.current_user.data.is_system_admin && !this.props.companies.data.length
-                    ? this.renderLoader()
-                    : this.renderContent()}
-            </div>
-        );
+        return <div className={styles.ModuleContainer}>{this.renderContent()}</div>;
     }
 }
 
@@ -154,7 +144,6 @@ function mapStateToProps({ companies, company_modules, current_user, modules }) 
 export default withAuth(
     connect(mapStateToProps, {
         changeCompanyModules,
-        fetchCompanyList,
         fetchCompanyModules,
         fetchModules,
         resetCompanyModules,

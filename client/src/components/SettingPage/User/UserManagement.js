@@ -2,7 +2,7 @@ import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchCompanyList, setUsers, resetUsers, updateUser } from '../../../actions';
+import { setUsers, resetUsers, updateUser } from '../../../actions';
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import SearchBox from '../../Common/ETC/SearchBox';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
@@ -66,14 +66,8 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
-        if (current_user.is_system_admin) {
-            await dispatch(fetchCompanyList());
-        }
-    }, []);
-
-    React.useEffect(async () => {
         let company_id = null;
-        if (companies.length === 0) {
+        if (current_user.is_system_admin) {
             company_id = current_user.company_id;
         } else {
             company_id = companies[0].id;
@@ -293,9 +287,7 @@ const UserManagement = () => {
             dispatch(
                 updateUser({
                     ...user,
-                    status: user.is_banned
-                        ? types.userStatus[1].name
-                        : types.userStatus[2].name,
+                    status: user.is_banned ? types.userStatus[1].name : types.userStatus[2].name,
                     is_banned: !user.is_banned,
                 }),
             );
@@ -366,9 +358,7 @@ const UserManagement = () => {
     return (
         <>
             <div className="UserContainer">
-                {current_user.is_system_admin && companies.length > 0 && (
-                    <CompanyFilterDropdown data={companies} onChange={handleCompanySelect} />
-                )}
+                <CompanyFilterDropdown onChange={handleCompanySelect} />
                 <div className="H8 UserLabel">
                     <label>User : {pageParam.totalCount} (limit : 300)</label>
                 </div>
