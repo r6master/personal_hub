@@ -6,7 +6,7 @@ import axios from 'axios';
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import * as types from './types';
 import { authorizeRequest } from '../../../utils/token';
-import { setUsers, resetUsers } from '../../../actions';
+import { setCompanies, resetCompanies } from '../../../actions';
 
 const CompanyList = () => {
     const dispatch = useDispatch();
@@ -25,30 +25,33 @@ const CompanyList = () => {
         totalPage: 0,
     });
 
-    const fetchUsers = async (paramSearch, paramPage) => {
-        const request = await axios.get(
-            `/api/companies`,
-            {
-                params: {
-                    keyword: paramSearch.keyword,
-                    sort_key: paramSearch.name,
-                    sort_order: paramSearch.sort_order,
-                    page: paramPage.currentPage,
-                    limit: paramPage.limit,
-                },
+    React.useEffect(() => {
+        fetchCompanies(searchParam, pageParam);
+        // setSearchParam(searchOption);
+        // setSearchAssignableParam({ ...searchAssignableParam, company_id: company_id });
+    }, []);
+
+    const fetchCompanies = async (paramSearch, paramPage) => {
+        const request = await axios.get(`/api/companies`, {
+            params: {
+                keyword: paramSearch.keyword,
+                sort_key: paramSearch.name,
+                sort_order: paramSearch.sort_order,
+                page: paramPage.currentPage,
+                limit: paramPage.limit,
             },
-            authorizeRequest(),
-        );
+            headers: authorizeRequest().headers,
+        });
         const { is_success, result } = request.data;
         if (is_success) {
-            dispatch(resetUsers());
+            dispatch(resetCompanies());
             setPageParam({
                 limit: result.limit,
                 totalCount: result.total_count,
                 totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
             });
-            dispatch(setUsers(result.users));
+            dispatch(setCompanies(result.companies));
         }
     };
 
@@ -95,7 +98,7 @@ const CompanyList = () => {
         setSearchParam(searchOption);
         setPageParam(searchPageOption);
 
-        await fetchUsers(searchOption, searchPageOption);
+        await fetchCompanies(searchOption, searchPageOption);
     };
 
     const handleRowClick = async (e, data) => {};
@@ -117,7 +120,7 @@ const CompanyList = () => {
     return (
         <div className="CompanyContainer">
             <div className="H8 CompanyLabel">
-                <label>Company : 5</label>
+                <label>Company : {companies ? companies.length : 0}</label>
                 <div className="SearchContainer">
                     <div className="OptionFrame">
                         <SearchBox
@@ -150,17 +153,27 @@ const CompanyList = () => {
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {/* {users.length > 0 &&
-                                    users.map(row => (
+                                {companies.length > 0 &&
+                                    companies.map(row => (
                                         <TableRow
-                                            key={row.first_name}
+                                            key={row.name}
                                             sx={{
                                                 '&:last-child td, &:last-child th': { border: 0 },
                                             }}
                                         >
-                                            <TableCell component="th" scope="row">
+                                            <TableCell component="th" scope="row" align="left">
+                                                {row.name}
+                                            </TableCell>
+                                            <TableCell align="left">{row.plan_name}</TableCell>
+                                            <TableCell scope="row">
                                                 <div className="UserTitleContainer">
-                                                    <UserAvatar user={row} />
+                                                    <UserAvatar
+                                                        user={{
+                                                            first_name: row.first_name,
+                                                            last_name: row.last_name,
+                                                            profile_url: row.profile_url,
+                                                        }}
+                                                    />
                                                     <div className="UserTitle">
                                                         <label className="Body14">
                                                             {row.first_name + ' ' + row.last_name}
@@ -171,6 +184,7 @@ const CompanyList = () => {
                                                     </div>
                                                 </div>
                                             </TableCell>
+                                            <TableCell align="left">{row.users_count}</TableCell>
                                             <TableCell align="left">
                                                 {row.time_access && (
                                                     <>
@@ -186,35 +200,8 @@ const CompanyList = () => {
                                                     </>
                                                 )}
                                             </TableCell>
-                                            <TableCell align="left">{row.status}</TableCell>
-                                            <TableCell align="left">
-                                                <div className="MoreOption">
-                                                    <MoreOption
-                                                        onClick={() => {
-                                                            setUser(row);
-                                                            handleFilterOpenClick();
-                                                        }}
-                                                    />
-                                                    {user && user.id === row.id && isMoreOption && (
-                                                        <div
-                                                            className={
-                                                                isMoreOption
-                                                                    ? 'OptionDropDown'
-                                                                    : 'OptionDropDownNone'
-                                                            }
-                                                        >
-                                                            <div
-                                                                className="DropBox"
-                                                                onMouseLeave={handleFilterOpenClick}
-                                                            >
-                                                                {renderMoreOption(user)}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </TableCell>
                                         </TableRow>
-                                    ))} */}
+                                    ))}
                             </TableBody>
                         </Table>
                     </TableContainer>
