@@ -62,14 +62,8 @@ const ImageViewer = props => {
         );
         setIsLoading(false);
         return () => {
-            dispatch(resetContentMarkUps());
-            initTextSubToolOption();
-            dispatch(resetContentMarkUps());
-            dispatch(ActionCreators.clearHistory());
+            historyMarkups();
             window.removeEventListener('resize', windowResizeCanvas);
-            if (fabricObject !== null) fabricObject.discardActiveObject();
-            delete window.laser;
-            delete window.lastPoint;
         };
     }, []);
 
@@ -102,7 +96,6 @@ const ImageViewer = props => {
     // markup 동기화 logic
     React.useEffect(() => {
         if (fabricObject === null) return;
-        console.log(content.id)
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
@@ -279,6 +272,15 @@ const ImageViewer = props => {
         }
     }, [toolBarOption.option]);
 
+    const historyMarkups = () => {
+        dispatch(resetContentMarkUps());
+        initTextSubToolOption();
+        dispatch(ActionCreators.clearHistory());
+        if (fabricObject !== null) fabricObject.discardActiveObject();
+        delete window.laser;
+        delete window.lastPoint;
+    };
+
     //eventOff
     const eventOff = () => {
         fabricObject.defaultCursor = 'default';
@@ -366,18 +368,10 @@ const ImageViewer = props => {
                 dispatch(resetContentMarkUps());
                 if (content.markups.length !== 0) {
                     content.markups.map(element => {
-                        let markup = JSON.parse(element);
-                        let markup_data = {
-                            content_id: content.id,
-                            id: markup.id,
-                            mode: markup.mode,
-                            attribute: markup.attribute,
-                            data: markup.data,
-                        };
-                        dispatch(addContentMarkUps(markup_data));
+                        dispatch(addContentMarkUps(element));
                         addObject(
                             canvas,
-                            markup_data,
+                            element,
                             { x: x, y: y },
                             ratio,
                             image.width,
@@ -954,8 +948,7 @@ const ImageViewer = props => {
             renderObjectConrol(object);
             canvas.setActiveObject(object);
             canvas.renderAll();
-        }
-        else{
+        } else {
             canvas.renderAll();
         }
     };
@@ -1071,7 +1064,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer">
-                <canvas id="fabricCanvas" ref={canvasRef}></canvas>
+                <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar

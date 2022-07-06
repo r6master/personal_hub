@@ -239,7 +239,7 @@ const AddResourceModal = props => {
                 </label>
                 {privacy_level && (
                     <SelectBaseFrame
-                        title={'Public'}
+                        title={'Privacy Level'}
                         width="20rem"
                         item={privacyLevelItem}
                         optionType={'privacy_level'}

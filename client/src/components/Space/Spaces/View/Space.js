@@ -29,6 +29,7 @@ import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentSubScreen from './Contents/ContentSubScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
@@ -150,9 +151,9 @@ const Space = props => {
         }
     }, [space.users]);
 
-    const syncLoading = (value) =>{
-        setIsLoading(value)
-    }
+    const syncLoading = value => {
+        setIsLoading(value);
+    };
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -221,34 +222,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                let tempAvatar = null;
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -390,6 +364,56 @@ const Space = props => {
         }
     };
 
+    const renderContents = () => {
+        if(!space.contents) return
+        let result = [];
+        for (let i = 0; i < space.contents.length; i++) {
+            switch (space.contents[i].type) {
+                case types.IMAGE_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                            <ImageViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.PDF_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                            <PDFViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                syncLoading={syncLoading}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.VIDEO_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                            <VideoViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+            }
+        }
+
+        return result;
+    };
+
     return (
         <>
             <div className="SpaceContainer">
@@ -516,59 +540,34 @@ const Space = props => {
                             </div>
                         </div>
                     )}
-                    {content &&
-                        content.activate &&
-                        (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) &&
-                        isControl && (
-                            <RemoveCamViewer
-                                content={content}
-                                isControl={isControl}
-                            />
-                        )}
                     <div ref={ref} className="ContentsScreen">
-                        {content && content.activate && content.type === types.VIDEO_TOOL && (
-                            <VideoViewer
-                                content={content}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
-
-                        {content && content.activate && content.type === types.IMAGE_TOOL && (
-                            <ImageViewer
-                                content={content}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
-                        {(isLoading || (content && content.activate && content.type === types.PDF_TOOL)) && (
-                            <PDFViewer
-                                content={content}
-                                isControl={isControl}
-                                syncLoading={syncLoading}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
-                        )}
                         {!isContents && (
-                            <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
+                            <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
                         {space.users && (
-                            <WebRTC
-                                handleNotificationOpen={handleNotificationOpen}
-                                isContents={
-                                    content &&
+                            <div className="Contents">
+                                {renderContents()}
+                                {content &&
                                     content.activate &&
-                                    (content.type === types.MODEL_TOOL ||
-                                        content.type === types.AR_CAM_TOOL)
-                                }
-                                webRTCOption={webRTCOption}
-                                spaceID={space.id}
-                                currentUser={currentUser.data.id}
-                                getImage={getImage}
-                            />
+                                    (content.type === types.AR_CAM_TOOL ||
+                                        content.type === types.MODEL_TOOL) &&
+                                    isControl && (
+                                        <RemoveCamViewer content={content} isControl={isControl} />
+                                    )}
+                                <WebRTC
+                                    handleNotificationOpen={handleNotificationOpen}
+                                    isContents={
+                                        content &&
+                                        content.activate &&
+                                        (content.type === types.MODEL_TOOL ||
+                                            content.type === types.AR_CAM_TOOL)
+                                    }
+                                    webRTCOption={webRTCOption}
+                                    spaceID={space.id}
+                                    currentUser={currentUser.data.id}
+                                    getImage={getImage}
+                                />
+                            </div>
                         )}
                     </div>
                     <div className="ChatContainer">

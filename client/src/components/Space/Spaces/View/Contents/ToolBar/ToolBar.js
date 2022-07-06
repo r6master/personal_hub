@@ -958,14 +958,14 @@ const ToolBar = props => {
                         <div className="ToolBarButton">
                             <AllRemoveButton
                                 color={
-                                    contentMarkups.present.content_markups.length !== 0 ||
+                                    content.markups.length !== 0 ||
                                     toolType === types.AR_CAM_TOOL ||
                                     toolType === types.MODEL_TOOL
                                         ? ColorTypes.WHITE
                                         : 'rgba(255, 255, 255, 0.5)'
                                 }
                                 disabled={
-                                    contentMarkups.present.content_markups.length === 0 &&
+                                    content.markups.length === 0 &&
                                     toolType !== types.AR_CAM_TOOL &&
                                     toolType !== types.MODEL_TOOL
                                 }
