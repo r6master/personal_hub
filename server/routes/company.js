@@ -113,6 +113,15 @@ module.exports = app => {
                 limit,
             });
 
+            await Promise.all(
+                company_list.rows.map(async (element) => {
+                    if (element.profile_url !== null) {
+                        element.profile_url = await storage.convertResourceAddress(
+                            element.profile_url
+                        );
+                    }
+                }));
+
             return res.status(200).send({
                 is_success: true,
                 result: {
