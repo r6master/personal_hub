@@ -60,15 +60,10 @@ const query = {
     pool.query(`
       SELECT count(c.id) AS total_count
       FROM   company as c
-      INNER JOIN company_domain AS cd
-      ON c.id = cd.company_id
       WHERE  1 = 1
       ${
         keyword
-          ? `AND
-          (LOWER(c.NAME) LIKE LOWER('%${keyword}%') OR
-          LOWER(cd.domain) LIKE LOWER('%${keyword}%')
-          )`
+          ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')`
           : ""
       }
     `),
@@ -91,8 +86,6 @@ const query = {
             c.time_from,
             c.time_to
       FROM   company AS c
-            INNER JOIN company_domain AS cd
-            ON c.id = cd.company_id
             INNER JOIN PLAN AS p
                     ON c.plan_id = p.id
             INNER JOIN (SELECT mn.company_id,
@@ -121,10 +114,7 @@ const query = {
       WHERE  1 = 1
     ${
       keyword
-        ? `AND
-        (LOWER(c.NAME) LIKE LOWER('%${keyword}%') OR
-        LOWER(cd.domain) LIKE LOWER('%${keyword}%')
-        )`
+        ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')`
         : ""
     }
     ${sort_key ? `ORDER BY ${sort_key}` : ""}
