@@ -97,6 +97,7 @@ const query = {
                                         email,
                                         first_name,
                                         last_name,
+                                        profile_url,
                                         Row_number()
                                           OVER(
                                             partition BY company_id
