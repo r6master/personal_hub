@@ -26,12 +26,14 @@ function Summary(props) {
     );
 
     const handleInputChange = e => {
+        const scrollHeight = e.target.scrollHeight;
+        if (e.target.nodeName === 'TEXTAREA')
+            e.target.style.setProperty('height', `${scrollHeight}px`);
         dispatch(changeGuideInput(e.target.value, e.target.name));
     };
 
     const handleLocalAttach = e => {
         const attaches = e.target.files;
-        console.log('guide file', attaches);
         if (attaches.length !== 0) {
             Array.from(attaches).forEach(attach => {
                 attach.uid = uuid_v4();

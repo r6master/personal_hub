@@ -1,20 +1,35 @@
+import { IconButton } from '@mui/material';
+import { Button } from '@mui/material';
 import React from 'react';
 import { useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+    addGuideToStep,
     addStep,
+    addStepAttach,
+    addStepAttachFromServer,
     addTask,
+    changeStepAttachTitle,
     changeStepInput,
+    deleteAllStepAttach,
     deleteStep,
+    deleteStepAttach,
     selectStep,
     selectTask,
     selectToolbar,
 } from '../../actions';
 import { getSelectedStepState } from '../../selectors';
+import CloseIcon from '../Common/Button/Cross';
 import Toolbar from '../Toolbar';
+import { v4 as uuid_v4 } from 'uuid';
+import FileUploader from '../FileUploader';
+import Attach from '../Attach';
+import TaskDetail from './TaskDetail_WIP';
+import { useEffect } from 'react';
+// import TaskDetail from './TaskDetail';
 
 const StepDetail = props => {
-    const { expectedTime, index, length, stepIndex, stepSequence, tasks, title } = props;
+    const { length, isReport } = props;
 
     const stepRef = useRef();
     const dispatch = useDispatch();
@@ -24,6 +39,16 @@ const StepDetail = props => {
     const selected_step = useSelector(state => state.selected_step);
     const selected_toolbar = useSelector(state => state.selected_toolbar);
 
+    useEffect(() => {
+        onScrollToStep();
+    }, []);
+
+    const onScrollToStep = () => {
+        if (stepRef.current && selected_toolbar === `list-step-${selected_step.sequence}`) {
+            stepRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
     const handleDetailClick = () => {
         dispatch(selectStep(selected_step.sequence, selected_step.index));
         dispatch(selectTask(selected_step.sequence, '', ''));
@@ -31,12 +56,44 @@ const StepDetail = props => {
     };
 
     const handleInputChange = e => {
+        const scrollHeight = e.target.scrollHeight;
+        if (e.target.nodeName === 'TEXTAREA')
+            e.target.style.setProperty('height', `${scrollHeight}px`);
+
         dispatch(changeStepInput(e.target.name, e.target.value, selected_step.sequence));
     };
 
     const onScrollToNewTask = () => {
         const activeTask = document.getElementById('active-task-detail');
         activeTask.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    const handleLocalAttach = e => {
+        const attaches = e.target.files;
+
+        if (attaches.length !== 0) {
+            Array.from(attaches).forEach(attach => {
+                attach.uid = uuid_v4();
+                dispatch(addStepAttach(attach, selected_step.sequence));
+            });
+        }
+    };
+
+    const handleServerAttach = file => {
+        dispatch(addStepAttachFromServer(file, selected_step.sequence));
+    };
+
+    const handleGuideAttach = guide => {
+        dispatch(addGuideToStep(guide, selected_step.sequence));
+    };
+
+    const handleAttachRemove = ({ uid }) => {
+        dispatch(deleteStepAttach(uid, selected_step.sequence));
+    };
+
+    const handleDeleteAttach = () => {
+        dispatch(changeStepInput('has_attachments', false, selected_step.sequence));
+        dispatch(deleteAllStepAttach(selected_step.sequence));
     };
 
     const renderExpectedTime = () => {
@@ -65,6 +122,100 @@ const StepDetail = props => {
                     onFocus={e => e.target.select()}
                 />
             </div>
+        );
+    };
+
+    const renderAttaches = (data, onClick) => {
+        return data?.map(({ thumbnail_url, title, type, uid, url }) => (
+            <Attach key={uid} thumbnail_url={thumbnail_url} type={type} url={url}>
+                {(guide_mode === 'CREATE' || is_modifying) && (
+                    <div className="AttachRemoveButton">
+                        <CloseIcon
+                            size="1rem"
+                            color="red"
+                            onClick={() => dispatch(onClick(uid, selected_step.sequence))}
+                        />
+                    </div>
+                )}
+                <input
+                    className="AttachTitle"
+                    type="text"
+                    value={title}
+                    readOnly={guide_mode === 'CREATE' || is_modifying ? false : true}
+                    onChange={e =>
+                        dispatch(
+                            changeStepAttachTitle({
+                                uid,
+                                sequence: selected_step.sequence,
+                                title: e.target.value,
+                            }),
+                        )
+                    }
+                />
+            </Attach>
+        ));
+    };
+
+    const renderUpload = () => {
+        return (
+            <div className="FileUploader">
+                <label className="H8">Attachment:</label>
+                <div className="StepAttachBox">
+                    <FileUploader
+                        className="step-attachments"
+                        attachType="step-attachments"
+                        onLocalAttach={handleLocalAttach}
+                        onServerAttach={handleServerAttach}
+                        onRemove={handleAttachRemove}
+                        onGuideAttach={handleGuideAttach}
+                        // attachType={'guide'}
+                    />
+                    {(guide_mode === 'CREATE' || is_modifying) && (
+                        // <IconButton className='CancelAttachBtn'  size='small'>
+
+                        // </IconButton>
+                        <CloseIcon size="1rem" color="red" onClick={handleDeleteAttach} />
+                    )}
+                </div>
+                <div className="AttachContainer">
+                    {renderAttaches(step.attaches, deleteStepAttach)}
+                </div>
+            </div>
+        );
+    };
+
+    const renderTaskDetail = () => {
+        return step.tasks.map(
+            (
+                {
+                    actions,
+                    attaches,
+                    description,
+                    has_attachments,
+                    is_mandatory,
+                    sequence,
+                    title,
+                    type,
+                },
+                index,
+            ) => (
+                <TaskDetail
+                    actions={actions}
+                    attaches={attaches}
+                    description={description}
+                    hasAttachments={has_attachments}
+                    isMandatory={is_mandatory}
+                    isReport={isReport}
+                    key={sequence}
+                    stepIndex={selected_step.index}
+                    stepSequence={selected_step.sequence}
+                    tasks={step.tasks}
+                    taskIndex={index}
+                    taskSequence={sequence}
+                    taskType={type}
+                    title={title}
+                />
+            ),
         );
     };
 
@@ -112,7 +263,11 @@ const StepDetail = props => {
                 onClick: async () => {
                     await dispatch(addTask(selected_step.sequence, step.tasks.length));
                     await dispatch(
-                        selectTask(selected_step.sequence, step.tasks.length, step.tasks.length),
+                        selectTask(
+                            selected_step.sequence,
+                            step.tasks.length + 1,
+                            step.tasks.length,
+                        ),
                     );
                     onScrollToNewTask();
                 },
@@ -162,6 +317,8 @@ const StepDetail = props => {
                             step.expected_time > 0 ||
                             step.expected_time !== null) &&
                             renderExpectedTime()}
+                        {(step.has_attachments || step.attaches.length > 0) && renderUpload()}
+                        {renderTaskDetail()}
                     </div>
                     {selected_toolbar === `detail-step-${selected_step.sequence}` &&
                         (guide_mode === 'CREATE' || is_modifying) &&

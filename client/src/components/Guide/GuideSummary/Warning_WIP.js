@@ -21,12 +21,14 @@ const Warning = props => {
     const warning = useSelector(state => state.guide.data.warning);
 
     const handleWarningInputChange = e => {
+        const scrollHeight = e.target.scrollHeight;
+        if (e.target.nodeName === 'TEXTAREA')
+            e.target.style.setProperty('height', `${scrollHeight}px`);
         dispatch(changeWarningInput(e.target.value, e.target.name));
     };
 
     const handleLocalAttach = e => {
         const attaches = e.target.files;
-        console.log('warning file', attaches);
         if (attaches.length !== 0) {
             Array.from(attaches).forEach(attach => {
                 attach.uid = uuid_v4();

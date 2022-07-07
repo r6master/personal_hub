@@ -74,12 +74,7 @@
   margin: 0 0.5rem;
 }
 
-.Toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-}
+
 
 .Column {
   margin: 0.5rem 0;
