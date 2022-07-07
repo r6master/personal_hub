@@ -440,48 +440,53 @@ const PDFViewer = props => {
 
     // pdf page render
     const renderPDF = async () => {
-        setIsLoading(true);
-        syncLoading(true);
-        const pdfjsLib = await getPdfHandler();
-        const loadingTask = pdfjsLib.getDocument(content.url);
-        return loadingTask.promise.then(pdf => {
-            let scale = 1;
-            setPage({
-                ...page,
-                totalPage: pdf.numPages,
-            });
-            for (let i = 1; i <= pdf.numPages; i++) {
-                pdf.getPage(i).then(async function (page) {
-                    let div = document.createElement('div');
-                    div.className = 'pdf-canvas';
-                    div.id = 'page' + i;
-                    div.name = 'page' + i;
-                    pdfViewerRef.current.appendChild(div);
-                    let viewport = page.getViewport({ scale: scale });
-                    let canvas = document.createElement('canvas');
-                    div.appendChild(canvas);
-                    canvas.id = 'page-' + i + '-canvas';
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-                    let context = canvas.getContext('2d');
-                    let renderContext = {
-                        canvasContext: context,
-                        viewport: viewport,
-                    };
-
-                    let renderTask = page.render(renderContext);
-                    renderTask.promise.then(function () {
-                        console.log(`render page : ${i}`);
-                        initFabric(pdfjsLib, i, canvas, pdf.numPages);
-
-                        if (i === pdf.numPages) {
-                            setIsLoading(false);
-                            syncLoading(false);
-                        }
-                    });
+        try {
+            setIsLoading(true);
+            syncLoading(true);
+            const pdfjsLib = await getPdfHandler();
+            const loadingTask = pdfjsLib.getDocument(content.url);
+            return loadingTask.promise.then(pdf => {
+                let scale = 1;
+                setPage({
+                    ...page,
+                    totalPage: pdf.numPages,
                 });
-            }
-        });
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    pdf.getPage(i).then(async function (page) {
+                        let div = document.createElement('div');
+                        div.className = 'pdf-canvas';
+                        div.id = 'page' + i;
+                        div.name = 'page' + i;
+                        if (!pdfViewerRef.current) return;
+                        pdfViewerRef.current.appendChild(div);
+                        let viewport = page.getViewport({ scale: scale });
+                        let canvas = document.createElement('canvas');
+                        div.appendChild(canvas);
+                        canvas.id = 'page-' + i + '-canvas';
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+                        let context = canvas.getContext('2d');
+                        let renderContext = {
+                            canvasContext: context,
+                            viewport: viewport,
+                        };
+
+                        let renderTask = page.render(renderContext);
+                        renderTask.promise.then(function () {
+                            console.log(`render page : ${i}`);
+                            initFabric(pdfjsLib, i, canvas, pdf.numPages);
+
+                            if (i === pdf.numPages) {
+                                setIsLoading(false);
+                                syncLoading(false);
+                            }
+                        });
+                    });
+                }
+            });
+        } catch (ex) {
+            console.log(ex.message);
+        }
     };
     // fabric canvas render
     const initFabric = (pdfjsLib, index, object, totalPage) => {

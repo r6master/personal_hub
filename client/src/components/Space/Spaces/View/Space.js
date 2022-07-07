@@ -33,7 +33,7 @@ import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentSubScreen from './Contents/ContentSubScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
-import { unsubscribeConnection } from '../webrtcSocket';
+import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
@@ -105,8 +105,6 @@ const Space = props => {
             }
 
             return () => {
-                unsubscribeSocket();
-                unsubscribeConnection(currentUser.data.id);
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -216,12 +214,13 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
+                if (!space.users[i]) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
@@ -289,7 +288,6 @@ const Space = props => {
     };
 
     const handleArCAMClick = async () => {
-        console.log({ space: space.id });
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },
@@ -343,7 +341,8 @@ const Space = props => {
             { space_id: space.id },
             authorizeRequest(),
         );
-        dispatch(resetSpaceChat());
+        unsubscribeSocket();
+        leaveConnectSokcet(space.id, currentUser.data.id);
         unsubscribeConnection(currentUser.data.id);
         history.push(`/space/lobby`);
     };
@@ -360,18 +359,21 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
+            unsubscribeSocket();
+            leaveConnectSokcet(space.id, currentUser.data.id);
+            unsubscribeConnection(currentUser.data.id);
             history.push(`/space/lobby`);
         }
     };
 
     const renderContents = () => {
-        if(!space.contents) return
+        if (!space.contents) return;
         let result = [];
         for (let i = 0; i < space.contents.length; i++) {
             switch (space.contents[i].type) {
                 case types.IMAGE_TOOL:
                     result.push(
-                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <ImageViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
@@ -384,7 +386,7 @@ const Space = props => {
 
                 case types.PDF_TOOL:
                     result.push(
-                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <PDFViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
@@ -398,7 +400,7 @@ const Space = props => {
 
                 case types.VIDEO_TOOL:
                     result.push(
-                        <div className={space.contents[i].activate? 'ContentOn':'ContentOff'}>
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <VideoViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
@@ -439,7 +441,7 @@ const Space = props => {
                             </label>
                         </div>
                         <div className="AvatarList">
-                            {renderingAvatar()}
+                            {renderAvatar()}
 
                             <div className="Avatar">
                                 <AddUsersButton

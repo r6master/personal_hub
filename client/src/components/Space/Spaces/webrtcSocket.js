@@ -97,7 +97,7 @@ export const subscribeConnection = (space_id, currentUser) => {
 
         // state.current = STATE_LEFT;
 
-        disconnectWebrtc(userID, currentUser, peerConnections, dataChannels);
+        disconnectWebrtc(data.userID, currentUser, peerConnections, dataChannels);
 
         console.log(`${userID} left space`);
     });
@@ -165,7 +165,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             };
 
             remoteSteams.push(user);
-            dispatch(updateSpaceUser(user));
+            if (user !== undefined) dispatch(updateSpaceUser(user));
         };
 
         const createPeerConnection = (targetUser, localStream) => {
