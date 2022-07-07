@@ -1,4 +1,5 @@
 import React from 'react';
+import { Tooltip } from '@mui/material';
 import '../../../Style/Spaces.css';
 import CamIcon from '../../../../Common/Icon/Cam';
 import TrashIcon from '../../../../Common/Button/Trash';
@@ -14,13 +15,22 @@ import GIF from '../../../../Common/Icon/GIFContent';
 import PNG from '../../../../Common/Icon/PNGContent';
 import JPG from '../../../../Common/Icon/JPGContent';
 import ZIP from '../../../../Common/Icon/ZIPContent';
-import {updateSpaceContent} from '../../../../../actions'
+import { updateSpaceContent } from '../../../../../actions';
 import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
-     const dispatch = useDispatch();
+    const dispatch = useDispatch();
     const { content, onClick, currentUser, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
+    const [title, setTitle] = React.useState('');
+
+    React.useEffect(() => {
+        setTitle(
+            content.type !== types.AR_CAM_TOOL
+                ? content.title
+                : `${content.first_name} ${content.last_name}`,
+        );
+    }, [title]);
 
     const handleActivateContent = async () => {
         const request = await axios.put(
@@ -32,11 +42,6 @@ const ContentSubScreen = props => {
 
         if (!is_success) {
             handleNotificationOpen(message, 'error');
-        }
-        else{
-            dispatch(
-                updateSpaceContent({ id: result.id, activate: true, markups: result.markups, controls: result.controls }),
-            );
         }
     };
 
@@ -75,19 +80,19 @@ const ContentSubScreen = props => {
                 {content.screenShot && <img src={content.screenShot} alt={'Screenshot'} />}
             </div>
             <div className="ContentScreenTitleContainer">
-                {renderContentIcon(content)}
-                <label className="Body14">
-                    {content.type !== types.AR_CAM_TOOL
-                        ? content.title
-                        : `${content.first_name} ${content.last_name}`}
-                </label>
-                {content.user_id === currentUser && (
-                    <TrashIcon
-                        size={18}
-                        color={ColorTypes.ICON_GRAY}
-                        onClick={() => onClick(content.id)}
-                    />
-                )}
+                <div className="Icon">{renderContentIcon(content)}</div>
+                <Tooltip title={title}>
+                    <div className="TitleFrame">{title}</div>
+                </Tooltip>
+                <div className="Icon">
+                    {content.user_id === currentUser && (
+                        <TrashIcon
+                            size={18}
+                            color={ColorTypes.ICON_GRAY}
+                            onClick={() => onClick(content.id)}
+                        />
+                    )}
+                </div>
             </div>
         </div>
     );

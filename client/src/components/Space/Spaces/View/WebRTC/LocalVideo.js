@@ -115,52 +115,12 @@ const LocalVideo = props => {
         }
     };
 
-    const getCoordinates = e => {
-        let x = e.nativeEvent.offsetX / touchRef.current.offsetWidth;
-        let y = e.nativeEvent.offsetY / touchRef.current.offsetHeight;
-        return { x: x, y: y };
-    };
-
-    const handelClick = e => {
-        let data = {
-            type: 'pointing',
-            pointing: 'Click',
-            position: getCoordinates(e),
-        };
-    };
-
-    const handelMouseUp = e => {
-        setIsDragMove(false);
-    };
-
-    const handelMouseDown = e => {
-        let data = {
-            type: 'pointing',
-            pointing: 'MoveDone',
-            position: getCoordinates(e),
-        };
-        setIsDragMove(true);
-        dispatch(
-            setContentMarkUp({
-                option: toolBarOption,
-                pointing: data,
-            }),
-        );
-    };
-
-    const handelMouseMove = e => {
-    };
-
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
             <video playsInline autoPlay muted ref={videoStream}></video>
             <div
                 ref={touchRef}
                 id="touchFrame"
-                onClick={e=>toolBarOption.mode === types.STAMP_TOOL && handelClick(e)}
-                onMouseMove={e => isDragMove && handelMouseMove(e)}
-                onMouseUp={handelMouseUp}
-                onMouseDown={handelMouseDown}
             ></div>
         </div>
     );

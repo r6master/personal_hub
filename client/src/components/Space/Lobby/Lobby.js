@@ -140,9 +140,6 @@ const Lobby = () => {
 
             case types.MAIN_MENU_CONTENT:
                 break;
-
-            case types.MAIN_MENU_COMMUNITY:
-                break;
         }
         setSearchList(resultSearchList);
     };

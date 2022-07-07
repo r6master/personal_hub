@@ -120,76 +120,86 @@ const PDFViewer = props => {
 
     // markup 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0) return;
-        if (contentMarkup.content_markup.content_id !== content.id) return;
-        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
-            return;
-        }
-
-        fabricObjects[contentMarkup.content_markup.data.page].off('object:added');
-        fabricObjects[contentMarkup.content_markup.data.page].off('object:removed');
-
-        if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
-            fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
-        }
-
-        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
-            switch (contentMarkup.content_markup.data.event) {
-                case 'StartMove':
-                    drawLaserStart(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                    );
-                    break;
-
-                case 'Moving':
-                    drawLaser(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                        contentMarkup.content_markup.data.page,
-                        offset,
-                    );
-                    break;
-
-                case 'MoveDone':
-                    drawLaserEnd(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                    );
-                    break;
+        try {
+            if (Object.keys(fabricObjects).length === 0) return;
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
+                cleanObject();
+                dispatch(resetSpaceContentMarkup(content.id));
+                return;
             }
-            return;
-        }
 
-        if (
-            contentMarkup.content_markup.mode === types.PEN_TOOL ||
-            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
-            contentMarkup.content_markup.mode === types.TEXT_TOOL
-        ) {
-            addObject(
-                fabricObjects[contentMarkup.content_markup.data.page],
-                contentMarkup.content_markup,
-                offset,
-                zoom * 0.01,
-                originImages[contentMarkup.content_markup.data.page].width,
-                originImages[contentMarkup.content_markup.data.page].height,
+            fabricObjects[contentMarkup.content_markup.data.page].off('object:added');
+            fabricObjects[contentMarkup.content_markup.data.page].off('object:removed');
+
+            if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
+                fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
+            }
+
+            if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
+                switch (contentMarkup.content_markup.data.event) {
+                    case 'StartMove':
+                        drawLaserStart(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                        );
+                        break;
+
+                    case 'Moving':
+                        drawLaser(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                            contentMarkup.content_markup.data.page,
+                            offset,
+                        );
+                        break;
+
+                    case 'MoveDone':
+                        drawLaserEnd(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                        );
+                        break;
+                }
+                return;
+            }
+
+            if (
+                contentMarkup.content_markup.mode === types.PEN_TOOL ||
+                contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
+                contentMarkup.content_markup.mode === types.TEXT_TOOL
+            ) {
+                addObject(
+                    fabricObjects[contentMarkup.content_markup.data.page],
+                    contentMarkup.content_markup,
+                    offset,
+                    zoom * 0.01,
+                    originImages[contentMarkup.content_markup.data.page].width,
+                    originImages[contentMarkup.content_markup.data.page].height,
+                );
+                dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+            }
+
+            if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
+                removeObject(
+                    contentMarkup.content_markup.id,
+                    contentMarkup.content_markup.data.page,
+                );
+                dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
+            }
+
+            fabricObjects[contentMarkup.content_markup.data.page].on(
+                'object:added',
+                handleAddedObject,
             );
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+            fabricObjects[contentMarkup.content_markup.data.page].on(
+                'object:removed',
+                hadleRemoveObject,
+            );
+            fabricObjects[contentMarkup.content_markup.data.page].renderAll();
+        } catch (ex) {
+            console.log(ex);
         }
-
-        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
-            removeObject(contentMarkup.content_markup.id, contentMarkup.content_markup.data.page);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        fabricObjects[contentMarkup.content_markup.data.page].on('object:added', handleAddedObject);
-        fabricObjects[contentMarkup.content_markup.data.page].on(
-            'object:removed',
-            hadleRemoveObject,
-        );
-        fabricObjects[contentMarkup.content_markup.data.page].renderAll();
     }, [contentMarkup]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
@@ -360,7 +370,7 @@ const PDFViewer = props => {
         const direction = scrollY > lastScrollY;
         setLastScrollY(scrollY);
         if (direction) {
-            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)),'above')) {
+            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)), 'above')) {
                 setPage({
                     ...page,
                     currentPage: page.currentPage + 1,
@@ -379,25 +389,24 @@ const PDFViewer = props => {
     const checkVisible = (elm, eva) => {
         try {
             if (elm.offsetTop === null) return;
-            
+
             eva = eva || 'object visible';
             var viewportHeight = pdfViewerRef.current.clientHeight, // Viewport Height
                 scrolltop = pdfViewerRef.current.scrollTop, // Scroll Top
                 y = elm.offsetTop,
                 elementHeight = elm.clientHeight;
 
-                console.log(y < viewportHeight + scrolltop &&
-                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01)
-                    console.log(y)
-                        console.log(scrolltop)
-                        console.log(elementHeight)
-                        console.log(scrolltop - elementHeight)
+            console.log(
+                y < viewportHeight + scrolltop &&
+                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01,
+            );
+            console.log(y);
+            console.log(scrolltop);
+            console.log(elementHeight);
+            console.log(scrolltop - elementHeight);
 
             if (eva == 'object visible')
-                return (
-                    y < viewportHeight + scrolltop &&
-                    y > scrolltop - elementHeight
-                );
+                return y < viewportHeight + scrolltop && y > scrolltop - elementHeight;
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
             console.log(e.message);

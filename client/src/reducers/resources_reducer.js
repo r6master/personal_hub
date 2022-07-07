@@ -30,8 +30,9 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
                 resource: payload,
             };
         case UPDATE_RESOURCE: {
-            let resources = state.resources.filter(element => element.id !== payload.id);
-            resources.push(payload);
+            let resources = state.resources;
+            const idx = resources.findIndex(element => element.id === payload.id);
+            resources[idx] = payload;
             return {
                 ...state,
                 resources: resources,
@@ -107,3 +108,4 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
 }
 
 export default resourcesReducer;
+

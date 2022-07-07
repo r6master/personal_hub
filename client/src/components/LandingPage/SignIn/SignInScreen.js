@@ -9,9 +9,9 @@ function SignInScreen(props) {
         <>
             <EntryPage imgSrc={props.imgSrc} isSignIn={true}>
                 <div className="Header">
-                    <span className="H2">Sign in to zinnoVERSE!</span>
+                    <span className="H2">Sign in to zinnoSPACE!</span>
                     <span className="H8" style={{ width: '18.125rem', color: '#8692A6' }}>
-                        Empowering Field Workforce with zinnoVERSE
+                        Empowering Field Workforce with zinnoSPACE
                     </span>
                     <Divider sx={{ margin: '1.118rem 0' }} />
                 </div>
