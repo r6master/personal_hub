@@ -14,6 +14,7 @@ const {
     activateContents,
     closeContents,
     requestOpenContents,
+    exitUser
 } = require("../utils/soket_server");
 const {
     randomString,
@@ -65,7 +66,7 @@ module.exports = (app) => {
             sort_key = apiFilter.validateSortKey("content", sort_key);
 
             //1. get space list
-        total_count = await query.get_space_count({
+            total_count = await query.get_space_count({
                 user_id: id,
                 content_type,
                 keyword,
@@ -605,6 +606,19 @@ module.exports = (app) => {
 
             // 3. space에 사용자가 있는지 확인
             const user_count = await query.get_space_remain_user_count(space_id);
+
+            const content = await query.update_last_use_content_camera(
+                space_id,
+                id
+            );
+
+            if (content.rows.length > 0) {
+                content.rows.map((element) => {
+                    closeContents(space_id, element.space_content_id)
+                });
+            }
+
+            exitUser(space_id, id)
 
             // 3-1. space에 사용자가 없다면 space 종료
             if (user_count.rows[0].user_count <= 0) {

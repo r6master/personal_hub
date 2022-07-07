@@ -188,8 +188,12 @@ io.on("connection", (socket) => {
               control_data.data
             );
 
-            if(control_data.mode === 'timeline' && control_data.mode.state === 'playing') return;
-            
+            if (
+              control_data.mode === "timeline" &&
+              control_data.mode.state === "playing"
+            )
+              return;
+
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
@@ -249,42 +253,26 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-        const idx = onlineUser.findIndex(
-          (element) => element.socket_id === socket.id
-        );
 
-        // 2. 나가기 시간 DB 데이터 저장
-        await query.exit_user_space(
-          onlineUser[idx].space_id,
-          onlineUser[idx].user_id
-        );
-
-        const content = await query.update_last_use_content_camera(
-          onlineUser[idx].space_id,
-          onlineUser[idx].user_id
-        );
-
-        if (content.rows.length > 0) {
-          content.rows.map((element) => {
-            io.sockets.in(onlineUser[idx].space_id).emit("content_control", {
-              type: "close_content",
-              id: element.space_content_id,
-            });
-          });
-        }
-
-        io.in(socket.id).socketsLeave(onlineUser[idx].space_id);
-        io.sockets.in(onlineUser[idx].space_id).emit("command", {
-          type: "exit",
-          id: onlineUser[idx].user_id,
-        });
-        onlineUser.splice(idx, 1);
       });
     } catch (error) {
       logger.error(`Error socket: ${error}`);
     }
   });
 });
+
+exports.exitUser = (space_id, user_id) => {
+  const idx = onlineUser.findIndex(
+    (element) => element.space_id === space_id && element.user_id === user_id
+  );
+
+  io.in(onlineUser[idx].socket_id).socketsLeave(onlineUser[idx].space_id);
+  io.sockets.in(space_id).emit("command", {
+    type: "exit",
+    id: user_id,
+  });
+  onlineUser.splice(idx, 1);
+};
 
 exports.editRoom = (space_id, space) => {
   io.sockets.in(space_id).emit("command", {
@@ -304,16 +292,16 @@ exports.openContent = (space_id, space_content, user_id) => {
 };
 
 exports.requestOpenContents = (space_id, resource_id, target_user_id) => {
-  const user = onlineUser.filter((element) => element.user_id === target_user_id && element.space_id === space_id);
-  user.map(element => {
-    io.in(
-      element.socket_id
-    ).emit("content_control", {
+  const user = onlineUser.filter(
+    (element) =>
+    element.user_id === target_user_id && element.space_id === space_id
+  );
+  user.map((element) => {
+    io.in(element.socket_id).emit("content_control", {
       type: "request_open_content",
       resource_id: resource_id,
     });
-  })
-
+  });
 };
 
 exports.activateContents = (space_id, user_id, id, controls, markups) => {
