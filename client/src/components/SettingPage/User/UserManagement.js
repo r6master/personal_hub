@@ -389,7 +389,7 @@ const UserManagement = () => {
                             icon={null}
                             onClick={handleSelectStatus}
                             optionType="status"
-                            activateOption={searchParam.status}
+                            activateOption={searchParam.status.type}
                         />
                     </div>
                     <div className="ButtonFrame">
