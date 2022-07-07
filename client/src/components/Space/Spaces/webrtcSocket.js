@@ -109,7 +109,6 @@ export const joinWebRTC = (spaceID, userID) => {
 };
 
 export const unsubscribeConnection = currentUser => {
-    disconnectWebrtc(currentUser, currentUser, peerConnections, dataChannels);
     if (connect) connect.disconnect();
 };
 
