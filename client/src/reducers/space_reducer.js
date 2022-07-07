@@ -67,6 +67,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case UPDATE_SPACE_USER: {
+            if(payload === undefined || !state.space) return
             let user = state.space.users.find(element => element.user_id === payload.user_id);
 
             if (!user) {

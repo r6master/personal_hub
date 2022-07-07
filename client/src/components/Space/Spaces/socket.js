@@ -49,6 +49,7 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 break;
 
             case 'join':
+                if (data.user !== undefined) 
                 dispatch(updateSpaceUser(data.user));
                 break;
 
@@ -76,6 +77,7 @@ export const subscribeSocket = (dispatch, closeSpace) => {
     socket.on('content_master', data => {
         switch (data.type) {
             case 'take_control':
+                if (data.user !== undefined) 
                 dispatch(updateSpaceUser(data.target));
                 break;
         }
