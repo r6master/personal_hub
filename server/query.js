@@ -3149,15 +3149,13 @@ const query = {
     ),
   get_space_content_markups: (space_content_id) =>
     pool.query(
-      `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data", m."name" as module_name
-            from content_markup as cm
-            right outer join space_contents as sc
-            on cm.space_content_id = sc.id
-            inner join space_users as su
-            on su.user_id = sc.user_id
-            inner join module as m
-            on su.module_id = m.id
-            where cm.space_content_id = $1`,
+      `SELECT cm.id,
+            cm.space_content_id,
+            cm.mode,
+            cm."attribute",
+            cm."data"
+      FROM   content_markup AS cm
+      WHERE  cm.space_content_id = $1`,
       [space_content_id]
     ),
 

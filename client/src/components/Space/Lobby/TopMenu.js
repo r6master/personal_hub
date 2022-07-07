@@ -1,6 +1,6 @@
 import React from 'react';
 import '../Style/Lobby.css';
-import ZinnoVerseIcon from '../../Common/Icon/ZinnoVerse';
+import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import SettingButton from '../../Common/Button/Setting';
 import AlarmButton from '../../Common/Button/Alarm';
 import * as ColorTypes from '../../Common/Style/ColorType';
@@ -66,7 +66,7 @@ const TopMenu = props => {
     return (
         <div className="TopMenu">
             <div className="LogoContainer">
-                <ZinnoVerseIcon />
+                <ZinnoSpaceLobby />
             </div>
             <div className="MenuContainer">
                 {menu.map(element => (

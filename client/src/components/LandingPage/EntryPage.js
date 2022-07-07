@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import BaseFrame from '../Common/Modal/BaseFrame';
 import TermsOfService from '../TermsOfService/TermsOfService';
-// import { EntryStackStyle } from './Style/LandingStyle';
+import ZinnoSpace from '../Common/Icon/ZinnoSpace'
 import { Link } from 'react-router-dom';
 import './Style/EntryPage.css';
 
@@ -18,7 +18,7 @@ function EntryPage(props) {
 
     const SignInTop = (
         <div className="EntryTop H8">
-            <span>Are you new to zinnoVERSE?</span>
+            <span>Are you new to zinnoSPACE?</span>
             <Link to="/signup" underline="hover">
                 Sign Up
             </Link>
@@ -38,8 +38,7 @@ function EntryPage(props) {
         <div className="EntryPageContainer">
             <div className="ImgContainer">
                 <div className="ZinnoverseIcon">
-                    <img src="/icon/Light.svg" alt="z-verse-icon" />
-                    <img src="/icon/ZINNO_VERSE.svg" alt="ZINNO_VERSE" />
+                    <ZinnoSpace />
                 </div>
                 <img className="Img" alt="front" src={props.imgSrc} />
             </div>
