@@ -11,7 +11,7 @@ import axios from 'axios';
 const CompanyFilterDropdown = props => {
     const dispatch = useDispatch();
     const companies = useSelector(state => state.companies.companies);
-    const { onChange } = props;
+    const { onChange, defaultValue } = props;
 
     React.useEffect(() => {
         if (!companies || companies.length === 0) {
@@ -44,7 +44,7 @@ const CompanyFilterDropdown = props => {
                     id="combo-box-demo"
                     options={companies}
                     getOptionLabel={option => option.name}
-                    defaultValue={companies[0]}
+                    defaultValue={defaultValue ? companies.find(element=>element.id === defaultValue) : companies[0]}
                     disableClearable={true}
                     popupIcon={<KeyboardArrowDownOutlinedIcon />}
                     onChange={handleClick}

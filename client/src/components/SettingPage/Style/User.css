@@ -110,6 +110,8 @@
 .UserContainer .MoreOption .DropBox {
     position: absolute;
     background: #FFFFFF;
+    left: auto;
+    right: 0;
     border-radius: .4em;
     height: auto;
     width: 10rem;

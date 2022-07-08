@@ -87,9 +87,9 @@ const query = {
             c.time_from,
             c.time_to
       FROM   company AS c
-            INNER JOIN PLAN AS p
+            LEFT OUTER JOIN PLAN AS p
                     ON c.plan_id = p.id
-            INNER JOIN (SELECT mn.company_id,
+            LEFT OUTER JOIN (SELECT mn.company_id,
                                 email,
                                 first_name,
                                 last_name,
@@ -2801,7 +2801,7 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, status, is_banned
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned
         FROM
         (
             SELECT 
@@ -2809,12 +2809,15 @@ const query = {
                 UL.time_access, MD.name AS module_name,
                 CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
                 WHEN US.is_banned = TRUE THEN 'Suspended'
-                ELSE 'Active' END AS status
+                ELSE 'Active' END AS status,
+                C.name AS company_name
             FROM users AS US
             LEFT OUTER JOIN user_log AS UL
                 ON UL.user_id = US.id
             LEFT OUTER JOIN module AS MD
                 ON MD.id = UL.module_id
+            LEFT OUTER JOIN company AS C
+                ON US.company_id = C.id
             WHERE US.company_id = $1
             ${
               status === "active"
