@@ -17,28 +17,27 @@ import {
     Tooltip,
 } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
-import { authorizeRequest } from '../../../utils/token';
-import { setCompanies, resetCompanies } from '../../../actions';
+import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { setCompanies, resetCompanies, deleteCompany, updateCompany } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import AddCompanyModal from './AddCompany';
+import AddCompanyModal from './AddCompanyModal';
+import CloseIcon from '@mui/icons-material/Close';
+import MessageModal from '../../Common/Modal/Message';
+import DeleteIcon from '@mui/icons-material/Delete';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import * as types from './types';
 
-const CompanyList = () => {
+const CompanyList = props => {
     const dispatch = useDispatch();
-    const companies = useSelector(state => state.companies.companies);
+    const { companies, onNotificationOpen, onOpenInformation } = props;
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
     const [isAddCompany, setIsAddCompany] = React.useState(false);
-    const [selectedRow, setSelectedRow] = React.useState('');
     const [company, setCompany] = React.useState(null);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        message: null,
-        type: null,
-    });
+
     const [searchParam, setSearchParam] = React.useState({
         keyword: null,
         sort_key: 'name',
@@ -50,12 +49,18 @@ const CompanyList = () => {
         currentPage: 0,
         totalPage: 0,
     });
+    const [modalMessage, setModelMessage] = React.useState({
+        isOpen: false,
+        title: '',
+        message: null,
+        targetObject: null,
+    });
 
     React.useEffect(() => {
         fetchCompanies(searchParam, pageParam);
-        // setSearchParam(searchOption);
-        // setSearchAssignableParam({ ...searchAssignableParam, company_id: company_id });
     }, []);
+
+    
 
     const fetchCompanies = async (paramSearch, paramPage) => {
         const request = await axios.get(`/api/companies`, {
@@ -149,15 +154,15 @@ const CompanyList = () => {
         if (handleMoreOptionOpenClick !== undefined) handleMoreOptionOpenClick(result);
     };
 
-    const handleRowClick = async (e, data) => {};
-
-    const handleDoubleClick = id => {};
+    const handleCloseMessageModal = async () => {
+        setModelMessage({ ...MessageModal, isOpen: false });
+    };
 
     const onChangeSort = (event, property) => {
         let paramSearch = {
             ...searchParam,
             sort_key: property,
-            sort_order: searchParam.sort_order === types.ASC? types.DESC : types.ASC,
+            sort_order: searchParam.sort_order === types.ASC ? types.DESC : types.ASC,
         };
         fetchCompanies(paramSearch, pageParam);
         setSearchParam(paramSearch);
@@ -173,22 +178,125 @@ const CompanyList = () => {
         setIsAddCompany(result);
     };
 
-    const renderMoreOption = user => {
+    const renderMoreOption = company => {
+        const handleRemoveCompanyModal = () => {
+            setModelMessage({
+                isOpen: true,
+                title: 'Remove Company',
+                message: (
+                    <>
+                        <WarningAmberIcon fontSize="small" color="warning" />
+                        <label>Do you really want to remove?</label>
+                    </>
+                ),
+                onClick: () => handleRemoveCompany(company),
+                targetObject: `Company: ${company.name}`,
+                okButtonColor: '#FF3B3B',
+                okButtonName: 'Delete',
+                okIcon: <DeleteIcon />,
+            });
+        };
+
         return (
             <>
                 <a
                     key="CompanyInformation"
                     data-value="CompanyInformation"
                     id="CompanyInformation"
-                    onClick={null}
+                    onClick={()=>onOpenInformation(company.id)}
                 >
                     Information
                 </a>
-                <a key="DeleteCompany" data-value="DeleteCompany" id="DeleteCompany" onClick={null}>
+                <a
+                    key="DeleteCompany"
+                    data-value="DeleteCompany"
+                    id="DeleteCompany"
+                    onClick={() => handleRemoveCompanyModal(company)}
+                >
                     Delete
                 </a>
             </>
         );
+    };
+
+    const handleAddCompany = async values => {
+        if (!values.name || values.name === '') {
+            onNotificationOpen({
+                open: true,
+                message: 'A name is required.',
+                type: 'error',
+            });
+            return;
+        }
+
+        if (!values.time_from || values.time_from === '') {
+            onNotificationOpen({
+                open: true,
+                message: 'Period is required.',
+                type: 'error',
+            });
+            return;
+        }
+
+        if (!values.time_to || values.time_to === '') {
+            onNotificationOpen({
+                open: true,
+                message: 'Period is required.',
+                type: 'error',
+            });
+            return;
+        }
+
+        if (values.time_from > values.time_to) {
+            onNotificationOpen({
+                open: true,
+                message: 'The start time cannot be greater than the end time.',
+                type: 'error',
+            });
+            return;
+        }
+
+        const request = await axios.post('/api/company', values, authorizeRequest());
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            handleAddCompanyOpenClick();
+            onNotificationOpen({
+                open: true,
+                message: 'Company has been added',
+                type: 'success',
+            });
+            onOpenInformation(result.id);
+        } else {
+            handleAddCompanyOpenClick();
+            onNotificationOpen({
+                open: true,
+                message: message,
+                type: 'error',
+            });
+        }
+    };
+
+    const handleRemoveCompany = async company => {
+        const request = await axios.delete('/api/company', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: company.id },
+        });
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(deleteCompany(result));
+            onNotificationOpen({
+                open: true,
+                message: 'Company has been deleted successfully',
+                type: 'success',
+            });
+        } else {
+            onNotificationOpen({
+                open: true,
+                message: 'Company could not be deleted',
+                type: 'error',
+            });
+        }
+        handleCloseMessageModal();
     };
 
     const renderTableHeader = props => {
@@ -209,11 +317,17 @@ const CompanyList = () => {
                             maxWidth: column.maxWidth,
                             width: column.width,
                         }}
-                        sortDirection={paramSearch.sort_key === column.id ? paramSearch.sort_order : false}
+                        sortDirection={
+                            paramSearch.sort_key === column.id ? paramSearch.sort_order : false
+                        }
                     >
                         <TableSortLabel
                             active={paramSearch.sort_key === column.id}
-                            direction={paramSearch.sort_key === column.id ? paramSearch.sort_order : types.ASC}
+                            direction={
+                                paramSearch.sort_key === column.id
+                                    ? paramSearch.sort_order
+                                    : types.ASC
+                            }
                             onClick={createSortHandler(column.id)}
                         >
                             {column.label}
@@ -230,7 +344,7 @@ const CompanyList = () => {
     };
 
     return (
-        <div className="CompanyContainer">
+        <div className="CompanyListContainer">
             <div className="H8 CompanyLabel">
                 <label>Company : {companies ? pageParam.totalCount : 0}</label>
                 <div className="SearchContainer">
@@ -268,7 +382,12 @@ const CompanyList = () => {
                     <TableContainer>
                         <Table sx={{ minWidth: 650 }} aria-label="simple table">
                             <TableHead>
-                                <TableRow>{renderTableHeader({columns: types.COLUMNS, paramSearch: searchParam})}</TableRow>
+                                <TableRow>
+                                    {renderTableHeader({
+                                        columns: types.COLUMNS,
+                                        paramSearch: searchParam,
+                                    })}
+                                </TableRow>
                             </TableHead>
                             <TableBody>
                                 {companies.length > 0 &&
@@ -369,6 +488,27 @@ const CompanyList = () => {
                     <Pagination page={pageParam} onChangePage={handleChangePage} />
                 )}
             </div>
+            {company && (
+                <MessageModal
+                    title={modalMessage.title}
+                    message={modalMessage.message}
+                    targetObject={modalMessage.targetObject}
+                    visible={modalMessage.isOpen}
+                    width="25rem"
+                    onClick={modalMessage.onClick}
+                    onClose={handleCloseMessageModal}
+                    cancelIcon={<CloseIcon />}
+                    okIcon={modalMessage.okIcon}
+                    okButtonName={modalMessage.okButtonName}
+                    okButtonColor={modalMessage.okButtonColor}
+                />
+            )}
+            <AddCompanyModal
+                isOpen={isAddCompany}
+                onClose={handleAddCompanyOpenClick}
+                onNotificationOpen={onNotificationOpen}
+                onAddCompany={handleAddCompany}
+            />
         </div>
     );
 };

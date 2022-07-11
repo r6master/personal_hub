@@ -28,10 +28,7 @@ export const resetResource = () => ({
 
 export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/resource?id=${id}`,
-        authorizeRequest(),
-    );
+    const request = await axios.get(`/api/resource?id=${id}`, authorizeRequest());
     const { is_success, resource, message } = request.data;
     if (is_success) {
         return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: resource });
@@ -45,7 +42,7 @@ export const deleteResource = id => ({
     payload: id,
 });
 
-export const updateResource = (resource) => ({
+export const updateResource = resource => ({
     type: types.UPDATE_RESOURCE,
     payload: resource,
 });
@@ -74,7 +71,6 @@ export const fetchCurrentUserData = () => async dispatch => {
         dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: message });
     }
 };
-
 
 export const fetchCompanyData = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
@@ -1916,7 +1912,7 @@ export const resetUsers = () => ({
 });
 
 // Companies
-export const setCompanies = (companies) => ({
+export const setCompanies = companies => ({
     type: types.SET_COMPANIES,
     payload: companies,
 });
@@ -1925,3 +1921,31 @@ export const resetCompanies = () => ({
     type: types.RESET_COMPANIES,
 });
 
+export const updateCompany = (company) => ({
+    type: types.UPDATE_COMPANY,
+    payload: company
+});
+
+export const setCompany = () => ({
+    type: types.SET_COMPANY,
+});
+
+export const resetCompany = (company) => ({
+    type: types.RESET_COMPANY,
+    payload: company
+});
+
+export const deleteCompany = (company_id)=>({
+    type: types.DELETE_COMPANY,
+    payload: company_id
+})
+
+// Plans
+export const setPlans = plans => ({
+    type: types.SET_PLNAS,
+    payload: plans,
+});
+
+export const resetPlans = () => ({
+    type: types.RESET_PLANS,
+});

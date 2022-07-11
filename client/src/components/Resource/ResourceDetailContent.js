@@ -30,7 +30,6 @@ import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import UserPlus from '../Common/Icon/UserPlus';
 import ResourceAccessModal from './ResourceAccessModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';

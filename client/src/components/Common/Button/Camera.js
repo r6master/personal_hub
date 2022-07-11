@@ -1,13 +1,23 @@
 import * as React from 'react';
-import {
-    InputDisplayNone
-} from '../Style/CommonComponentStyle';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import IconButton from '@mui/material/Button';
+import { IconButton, Input } from '@mui/material';
+import CameraIcon from '../Icon/Camera';
 
 const Camera = props => {
-    const handleChange = (event) => {
-        props.onChange(event);
+    const { size, color, onChange } = props;
+
+    let iconSize = 24;
+    let iconColor = '#3E7BFA';
+
+    if (size) {
+        iconSize = size;
+    }
+
+    if (color) {
+        iconColor = color;
+    }
+
+    const handleChange = event => {
+        onChange(event);
     };
 
     return (
@@ -16,11 +26,11 @@ const Camera = props => {
                 accept="image/*"
                 id="icon-button-file"
                 type="file"
+                style={{ display: 'none' }}
                 onChange={handleChange}
-                style={InputDisplayNone}
             />
-            <IconButton color="primary" aria-label="upload picture" component="span">
-                <PhotoCameraIcon />
+            <IconButton component="span">
+                <CameraIcon size={iconSize} color={iconColor} />
             </IconButton>
         </label>
     );

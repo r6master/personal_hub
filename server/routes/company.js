@@ -150,9 +150,12 @@ module.exports = app => {
                 id
             );
 
-            await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
-                company_data.rows[0].logo_url
-            ));
+            if(company_data.rows[0].logo_url){
+                await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
+                    company_data.rows[0].logo_url
+                ));
+            }
+            
 
             company_data.rows[0].managers = company_managers.rows
 
@@ -176,13 +179,16 @@ module.exports = app => {
                 blob,
                 name,
                 description,
-                plan_name,
+                plan_id,
                 time_from,
                 time_to
             } = req.body;
 
             name = apiFilter.validateFilter(name);
             description = apiFilter.validateFilter(description);
+            plan_id = apiFilter.validateFilter(plan_id);
+            time_from = apiFilter.validateFilter(time_from);
+            time_to = apiFilter.validateFilter(time_to);
 
             const company = await query.get_company_by_value(
                 'name',
@@ -213,9 +219,9 @@ module.exports = app => {
                     uuid
                 } = extractedFile;
                 const url = `${folder}/${uuid}/${fileName}`;
-                new_company = await query.create_company(name, description, url, plan_name, time_from, time_to);
+                new_company = await query.create_company(name, description, url, plan_id, time_from, time_to);
             } else {
-                new_company = await query.create_company(name, description, null, plan_name, time_from, time_to);
+                new_company = await query.create_company(name, description, null, plan_id, time_from, time_to);
             }
 
             await query.init_company_setting(new_company.rows[0].id);
@@ -230,7 +236,7 @@ module.exports = app => {
             logger.error(`Error while creating new company: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: message.err
+                message: err.message
             });
         }
     });
@@ -245,7 +251,7 @@ module.exports = app => {
                 is_logo_changed,
                 logo_url,
                 name,
-                plan_name,
+                plan_id,
                 time_from,
                 time_to
             } = req.body;
@@ -288,7 +294,7 @@ module.exports = app => {
                 name,
                 description,
                 new_logo_url,
-                plan_name,
+                plan_id,
                 time_from,
                 time_to
             );

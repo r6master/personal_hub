@@ -26,7 +26,7 @@ const CompanyFilterDropdown = props => {
         const request = await axios.get(`/api/companies`, authorizeRequest());
         const { is_success, result } = request.data;
         if (is_success) {
-            dispatch(setCompanies(result.companies));
+            dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
         }
     };
 
@@ -44,7 +44,11 @@ const CompanyFilterDropdown = props => {
                     id="combo-box-demo"
                     options={companies}
                     getOptionLabel={option => option.name}
-                    defaultValue={defaultValue ? companies.find(element=>element.id === defaultValue) : companies[0]}
+                    defaultValue={
+                        defaultValue
+                            ? companies.find(element => element.id === defaultValue)
+                            : companies[0]
+                    }
                     disableClearable={true}
                     popupIcon={<KeyboardArrowDownOutlinedIcon />}
                     onChange={handleClick}

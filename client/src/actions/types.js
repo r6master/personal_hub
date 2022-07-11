@@ -328,4 +328,12 @@ export const RESET_SPACE_CONTENT_MARKUP = 'RESET_SPACE_CONTENT_MARKUP';
 
 //CompanyReducer
 export const SET_COMPANIES = 'SET_COMPANIES';
+export const UPDATE_COMPANY = 'UPDATE_COMPANY';
 export const RESET_COMPANIES = 'RESET_COMPANIES';
+export const SET_COMPANY = 'SET_COMPANY';
+export const RESET_COMPANY = 'RESET_COMPANY';
+export const DELETE_COMPANY = 'DELETE_COMPANY';
+
+//PlanReducer
+export const SET_PLNAS = 'SET_PLANS';
+export const RESET_PLANS = 'RESET_PLANS';

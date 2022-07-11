@@ -36,10 +36,10 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
-    const current_user = useSelector(state => state.current_user.data);
     const users = useSelector(state => state.users.users);
     const dispatch = useDispatch();
     const [keyword, setKeyword] = React.useState('');
+    const [company, setCompany] = React.useState(null);
     const [modalMessage, setModelMessage] = React.useState({
         isOpen: false,
         title: '',
@@ -76,10 +76,9 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
-        let searchOption = { ...searchParam, company_id: current_user.company_id };
-        fetchUsers(searchOption, pageParam);
-        setSearchParam(searchOption);
-        setSearchAssignableParam({ ...searchAssignableParam, company_id: current_user.company_id });
+        if (companies.length === 0) return;
+        fetchUsers(searchParam, pageParam);
+        setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
 
     const initParam = () => {
@@ -117,13 +116,18 @@ const UserManagement = () => {
     const handleCompanySelect = element => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().paramSearch, company_id: element.id };
+        setCompany(element)
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
         setKeyword('');
     };
 
     const handleSelectStatus = (prop, element) => {
-        let searchOption = { ...searchParam, status: { type: element } };
+        console.log(prop);
+        let searchOption =
+            prop === 'status'
+                ? { ...searchParam, status: { type: element } }
+                : { ...searchParam, [prop]: element };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
     };
@@ -420,7 +424,9 @@ const UserManagement = () => {
                     defaultValue={searchParam.company_id}
                 />
                 <div className="H8 UserLabel">
-                    <label>User : {pageParam.totalCount} (limit : 300)</label>
+                    <label>
+                        User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}
+                    </label>
                 </div>
                 <div className="SearchContainer">
                     <div className="OptionFrame">

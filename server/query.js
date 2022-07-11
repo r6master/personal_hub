@@ -79,6 +79,7 @@ const query = {
     SELECT c.id,
             c.NAME,
             p."name" AS plan_name,
+            p.max_user,
             u.email,
             u.first_name,
             u.last_name,
@@ -132,17 +133,18 @@ const query = {
   `),
 
   get_company_info: (company_id) =>
-    pool.query(`SELECT c.NAME,
+    pool.query(`SELECT C.id,
+                    c.NAME,
                     c.description,
-                    p."name" AS plan_name,
+                    p.id AS plan_id,
                     c.time_from,
                     c.time_to,
                     u.user_count,
                     c.logo_url
                 FROM   company AS c
-                    INNER JOIN PLAN AS p
+                    LEFT OUTER JOIN PLAN AS p
                             ON c.plan_id = p.id
-                    INNER JOIN (SELECT company_id,
+                    LEFT OUTER JOIN (SELECT company_id,
                                       Count(id) AS user_count
                                 FROM   users
                                 GROUP  BY company_id) AS u
@@ -823,7 +825,7 @@ const query = {
   create_company: (name,
       description,
       logo_url,
-      plan_name,
+      plan_id,
       time_from,
       time_to) =>
     pool.query(
@@ -831,33 +833,30 @@ const query = {
        SELECT $1 as name,
               $2 as description,
               $3 as logo_url,
-              p.id as plan_id,
+              $4 as plan_id,
               $5 as time_from,
               $6 as time_to
-       FROM plan as p
-       WHERE p.name = $4
       RETURNING *`,
-      [name, description, logo_url, plan_name, time_from, time_to]
+      [name, description, logo_url, plan_id, time_from, time_to]
     ),
   update_company_info: (
       company_id,
       name,
       description,
       logo_url,
-      plan_name,
+      plan_id,
       time_from,
       time_to) =>
     pool.query(
       `UPDATE company as c
-       SET name = $2, description = $3, logo_url = $4, plan_id = p.id, time_from=$6, time_to=$7
-       FROM (select id from plan where name = $5) as p
+       SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7
        WHERE c.id = $1
        returning *`,
       [company_id,
         name,
         description,
         logo_url,
-        plan_name,
+        plan_id,
         time_from,
         time_to
       ]
@@ -2765,7 +2764,8 @@ const query = {
                     ON UL.user_id = US.id
                 LEFT OUTER JOIN module AS MD
                     ON MD.id = UL.module_id
-                WHERE US.company_id = $1
+                WHERE 1=1
+                ${company_id ? `AND US.company_id = '${company_id}'` : ""}
                 ${
                   status === "active"
                     ? " AND US.is_email_auth = TRUE AND US.is_banned = FALSE"
@@ -2787,7 +2787,7 @@ const query = {
                 }
             ) AS INNER_TABLE
             `,
-      [company_id]
+      []
     );
   },
   get_company_user: (
@@ -2818,7 +2818,8 @@ const query = {
                 ON MD.id = UL.module_id
             LEFT OUTER JOIN company AS C
                 ON US.company_id = C.id
-            WHERE US.company_id = $1
+            WHERE 1=1
+            ${company_id ? `AND US.company_id = '${company_id}'` : ""}
             ${
               status === "active"
                 ? " AND US.is_email_auth = TRUE AND US.is_banned = FALSE"
@@ -2844,7 +2845,7 @@ const query = {
           ${sort_key && sort_order ? sort_order : ""}
           ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
         `,
-      [company_id]
+      []
     );
   },
   assign_company_user: (company_id, user_id) =>
@@ -3660,6 +3661,13 @@ const query = {
         AND    target_user_id = $2 returning target_user_id`,
       [id, target_id]
     ),
+
+  get_plan_list: () =>
+    pool.query(`
+    SELECT id, name
+    FROM plan
+    ORDER BY name desc
+    `),
 };
 
 module.exports = query;
