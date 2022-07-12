@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
@@ -88,7 +88,7 @@ const ResourceView = () => {
         async resource_id => {
             const request = await axios.get(
                 `/api/resource_accessiblity?id=${resource_id}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, is_accessible } = request.data;
             if (is_success) {
@@ -110,7 +110,7 @@ const ResourceView = () => {
     );
 
     const resourcePdf = useCallback(async () => {
-        const request = await axios.get(`/api/resource_pdf?id=${id}`, authorizeRequest());
+        const request = await axios.get(`/api/resource_pdf?id=${id}`, await checkTokenExpire());
         const { is_success, pdf } = request.data;
         if (is_success) {
             setPdf(pdf);

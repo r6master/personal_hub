@@ -18,7 +18,7 @@ import {
   fetchCompanyList,
   resetDomainList,
 } from '../../../actions';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 
@@ -85,7 +85,7 @@ class CompanyDomain extends Component {
         const request = await axios.post(
           '/api/company_domain',
           formData,
-          authorizeRequest()
+          await checkTokenExpire()
         );
         const {is_success, message, company_domain} = request.data
         if(is_success){

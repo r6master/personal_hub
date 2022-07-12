@@ -4,6 +4,7 @@ const query = require('../query');
 const jwt = require('jsonwebtoken');
 const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
 const authorization = require('../services/authorization');
+const authentication = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('auth.js');
 const {
@@ -31,7 +32,7 @@ module.exports = app => {
         async (req, res) => {
             const {
                 id,
-                email,
+                refresh_token,
             } = req.user;
             let {
                 module_name,
@@ -39,66 +40,54 @@ module.exports = app => {
                 mac_address,
                 device_token
             } = req.body;
+            try {
+                //filter
+                device_token = apiFilter.validateFilter(device_token);
 
-            //filter
-            device_token = apiFilter.validateFilter(device_token);
+                //AUTHORIZATION STAGE
+                //1. check module
+                const moduleID = await authorization.checkModuleAccessibility(module_name, id);
 
-            const moduleID = authorization.checkModuleAccessibility(module_name, id);
-            //module aceessiblity check
-            // const module_id_result = await query.get_module_id(module_name);
+                //2. retrieve features
+                const featureList = await authorization.getAccessibleFeature(id);
 
-            // if (module_id_result.rowCount == 0) {
-            //     logger.debug(`Can not find module: ${module_name}`);
-            //     return res
-            //         .status(200)
-            //         .send({
-            //             is_success: false,
-            //             message: `Can not find module: ${module_name}`
-            //         });
-            // }
-            // let module_id = module_id_result.rows[0].id;
+                // LOGGING STAGE
+                //0. register refresh token
+                await query.set_refresh_token(id, refresh_token);
 
-            // const module_accessibility = await query.check_module_accessibility(
-            //     id,
-            //     module_id
-            // );
-
-            // if (!module_accessibility.rows[0].check_module_accessibility) {
-            //     logger.debug(`You don't have an access to ${module_name}: ${email}`);
-            //     return res
-            //         .status(200)
-            //         .send({
-            //             is_success: false,
-            //             message: `You don't have an access to ${module_name}`
-            //         });
-            // }
-
-            // Logging Stage
-            //1. register device token
-            if (device_token) {
-                //save token
-                const result = await query.save_device_token(id, module_id, device_token);
-                if (result.rowCount > 0) {
-                    logger.info(`token updated (UID:${id})`);
+                //1. register device token
+                if (device_token) {
+                    //save token
+                    const result = await query.save_device_token(id, module_id, device_token);
+                    if (result.rowCount > 0) {
+                        logger.info(`token updated (UID:${id})`);
+                    }
                 }
+
+                //2. Save log info to db
+                await query.create_user_log({
+                    user_id: id,
+                    module_id: moduleID,
+                    ip_address,
+                    mac_address,
+                });
+
+                logger.info(`${req.user.email} logged in`);
+
+                // Send token back to client
+                return res.status(200).send({
+                    is_success: true,
+                    ...req.user,
+                    feature_list: featureList,
+                    message: '',
+                });
+            } catch (error) {
+                logger.error(`Login error : ${error.message}`);
+                return res.status(200).send({
+                    is_success: false,
+                    message: error.message,
+                });
             }
-
-            //2. Save log info to db
-            await query.create_user_log({
-                ip_address,
-                mac_address,
-                module_id: moduleID,
-                user_id: id,
-            });
-
-            logger.info(`${req.user.email} logged in`);
-            // Send token back to client
-            return res.status(200).send({
-                is_success: true,
-                ...req.user,
-                module_id: moduleID,
-                message: '',
-            });
         }
     );
 
@@ -163,13 +152,31 @@ module.exports = app => {
         }
     });
 
-    app.get('/api/logout', (req, res) => {
-        logger.info('User logout');
-        req.logout();
-        res.status(200).send({
-            is_success,
-            message: 'You have successfully logged out',
-        });
+    app.get('/api/logout', async (req, res) => {
+        try {
+            const authHeader = req.headers.authorization;
+            
+            if (authHeader.startsWith("Bearer ")){
+                const payload = authentication.decodeToken(authHeader.slice(7));
+
+                // remove refresh token
+                await query.set_refresh_token(payload.email, null);
+
+                logger.info(`refresh token removed : ${payload.email}`);
+            }
+
+            logger.info(`User logout`);
+            req.logout();
+            res.status(200).send({
+                is_success: true,
+                message: 'You have successfully logged out',
+            });
+        } catch (error) {
+            res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
     });
 
     app.get(
@@ -372,6 +379,28 @@ module.exports = app => {
 
         } catch (e) {
             logger.error(`QR login: ${e.message}`);
+            res.status(200).send({
+                is_success: false,
+                message: e.message,
+            });
+        }
+    });
+
+    app.put('/api/refresh_token', AUTHENTICATE, async (req, res) => {
+        try {
+            const email = req.user.email;
+            const refreshToken = req.body.refreshToken;
+            const token = await authentication.createRefreshToken(email, refreshToken);
+
+            logger.info(`${email} issued refresh token`);
+
+            res.status(200).send({
+                is_success: true,
+                result: {
+                    token
+                }
+            });
+        } catch (e) {
             res.status(200).send({
                 is_success: false,
                 message: e.message,

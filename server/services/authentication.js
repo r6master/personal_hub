@@ -6,10 +6,11 @@ const JwtStrategy = require('passport-jwt').Strategy;
 const CustomStrategy = require('passport-custom').Strategy;
 const ExtractJwt = require('passport-jwt').ExtractJwt;
 const jwt = require('jsonwebtoken');
+const jwtDecode = require('jwt-decode');
 
 const bcrypt = require('bcryptjs');
 const query = require('../query');
-const storage = require("../utils/storage");
+
 const logger = require('../utils/logger')('passport.js');
 
 const TOKEN_EXPIRETAION = '6h';
@@ -25,13 +26,10 @@ const jwtOptions = {
     passReqToCallback: true,
 };
 
-const createAccessToken = async(userInfo) => {
+const createAccessToken = async(email) => {
     try {
         const token = await jwt.sign({
-            premiumAccount: true,
-            email: userInfo.email,
-            module_id: userInfo.module_id,
-            device_token: userInfo.device_token
+            email
         },
         serviceAccount.private_key, {
             expiresIn: TOKEN_EXPIRETAION});
@@ -43,9 +41,71 @@ const createAccessToken = async(userInfo) => {
     } 
 }
 
+const createRefreshToken = async(id) => {
+    try {
+        const token = await jwt.sign({
+            id
+        },
+        serviceAccount.private_key);
+        
+        return token;
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    } 
+}
+
+const renewToken = async(email, compareToken) => {
+    try {
+        // Find user by email from db and get user's company & role
+        const result = await query.get_user_by_value('email', email);
+
+        if (result.rowCount == 0) {
+            const error = new Error(`Can't find matched refresh token`);
+            throw error;
+        }
+
+        if (result.rows[0].refresh_token == compareToken) {
+            const token = await createAccessToken(email);
+
+            return token;
+        } else {
+            const error = new Error(`Refresh token is not matched`);
+            throw error;
+        }
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    } 
+}
+
+const checkTokenExpire = (expirationTime) => {
+    try { 
+        const currentTime = new Date() / 1000;
+
+        if (currentTime > expirationTime) {
+            const message = 'Token is expired, Please login again';
+            logger.debug(message);
+            const error = new Error(message);
+
+            throw error;
+        }
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    } 
+}
+
+const decodeToken = (token) => {
+    return jwtDecode(token);
+}
+
 passport.use(
     new JwtStrategy(jwtOptions, async (req, payload, done) => {
         try {
+            //check token expire
+            checkTokenExpire(payload.exp);
+
             // Find user by email from db and get user's company & role
             const user = await query.get_user_by_value('email', payload.email);
 
@@ -54,58 +114,19 @@ passport.use(
                 const err = {
                     token: null,
                     iat: null,
-                    message: "Provided email is not found",
+                    message: "Invalid user information",
                 };
                 return done(err);
-            } else {
-                // Set req.user to user_data. Any routes that use passport.authenticate('jwt') middleware can now have access to req.user object
-                req.user = user.rows[0];
-                req.user['module_id'] = payload.module_id;
-                req.user['ip_address'] = payload.ip_address;
-                req.user['mac_address'] = payload.mac_address;
-                req.user['device_token'] = payload.device_token;
-
-                // convert resource's url to real address
-                req.user.profile_url = await storage.convertResourceAddress(
-                    req.user.profile_url
-                );
-
-                let group_roles;
-
-                if (req.user.is_system_admin) {
-                    group_roles = await query.get_all_groups();
-                } else {
-                    group_roles = await query.get_all_groups_by_company_id(
-                        req.user.company_id
-                    );
-                }
-                const all_menus = await query.get_accessible_menu_list(req.user.id);
-                const get_menu_by_level = (menu_type) =>
-                    all_menus.rows.filter(({
-                        type
-                    }) => type === menu_type);
-                const level_1_menus = get_menu_by_level("MENU_L1");
-                const level_2_menus = get_menu_by_level("MENU_L2");
-                const level_3_menus = get_menu_by_level("MENU_L3");
-                const buttons = all_menus.rows.filter(({
-                    type
-                }) => type === "BUTTON");
-                const user_data = {
-                    ...req.user,
-                    group_roles: group_roles.rows,
-                    menu: {
-                        level_1_menus,
-                        level_2_menus,
-                        level_3_menus,
-                        buttons,
-                    },
-                };
-                const {
-                    password,
-                    ...user_info
-                } = user_data;
-                return done(null, user_info);
             }
+
+            //FIXME: ADD MENU ACCESSIBLITITY HERE IF NEEDED
+
+            const {
+                password,
+                ...user_info
+            } = user.rows[0];
+            return done(null, user_info);
+            
         } catch (err) {
             return done(err);
         }
@@ -153,9 +174,10 @@ passport.use(
                     
                     if(authError == null) {
                         // create access token
-                        const token = await createAccessToken(basicUserInfo);
+                        const token = await createAccessToken(basicUserInfo.email);
+                        const refreshToken = await createRefreshToken(basicUserInfo.id);
                         
-                        return done(null, {...basicUserInfo, token});
+                        return done(null, {...basicUserInfo, token, refresh_token: refreshToken});
                     }
                 } else {
                     authError = {message: 'Can not find matched email address'};
@@ -226,3 +248,8 @@ passport.use('qr', new CustomStrategy(
         }
     }
 ));
+
+module.exports = {
+    renewToken,
+    decodeToken
+}

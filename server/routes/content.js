@@ -4,6 +4,7 @@ const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
 const AUTHENTICATE = passport.authenticate("jwt", {
   session: false,
+  failureRedirect: '/'
 });
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");

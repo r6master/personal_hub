@@ -5,7 +5,7 @@ import TopMenu from './TopMenu';
 import PageLoading from '../../Common/ETC/PageLoading';
 import * as types from '../Spaces/type';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     addSpaceListData,
@@ -152,7 +152,7 @@ const Lobby = () => {
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
             `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         return request.data;
     };

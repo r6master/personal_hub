@@ -4,7 +4,7 @@ import { Delete, MoreVert, PhotoCamera } from '@mui/icons-material';
 import { Input, IconButton, FormControl, Select, MenuItem } from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import {
     DeleteButton,
     FormControlStyle,
@@ -138,7 +138,7 @@ const ResourceDetailContent = props => {
         resource_group.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -197,7 +197,7 @@ const ResourceDetailContent = props => {
             await axios.post(
                 '/api/resource_group_info',
                 { resource_id: id, groups: resource_group },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
         } else {
             setIsModifying(false);
@@ -223,7 +223,7 @@ const ResourceDetailContent = props => {
 
         editGroupInfo();
 
-        const request = await axios.put('/api/resource', formData, authorizeRequest());
+        const request = await axios.put('/api/resource', formData, await checkTokenExpire());
         const { is_success } = request.data;
 
         if (is_success) {

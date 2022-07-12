@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import { notification, Tree, Icon } from 'antd';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './ARCList.module.css';
 
 const { TreeNode } = Tree;
@@ -48,7 +48,7 @@ const AssetLIst = () => {
     const fetchData = async guide_id => {
         const request = await axios.get(
             `/api/arc_asset_list?guide_id=${guide_id}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, arc_asset_list } = request.data;
         if (is_success) {

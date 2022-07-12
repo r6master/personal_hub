@@ -3,7 +3,7 @@ import axios from 'axios';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchContentAccess } from '../../../actions';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import Notification from '../ETC/Notification';
 import BaseFrame from '../Modal/BaseFrame';
 import SearchBox from '../ETC/SearchBox';
@@ -61,7 +61,7 @@ const ContentAccessModal = props => {
                 keyword: value,
                 limit: 5,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
 
         const { is_success, result } = request.data;
@@ -134,7 +134,7 @@ const ContentAccessModal = props => {
         const request = await axios.put(
             '/api/contents_additional_access',
             { type: contentData.type, content_id: contentData.id, user_id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {

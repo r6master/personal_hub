@@ -1,7 +1,7 @@
 import React, { useEffect, createRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import {
     confirmSpaceChat,
     resetSpace,
@@ -172,7 +172,7 @@ const Space = props => {
             const request = await axios.put(
                 '/api/space_join',
                 { space_id: spaceId, address: space.address },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, space_id } = request.data;
 
@@ -192,7 +192,7 @@ const Space = props => {
         const request = await axios.put(
             '/api/space_take_control',
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -289,7 +289,7 @@ const Space = props => {
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -309,7 +309,7 @@ const Space = props => {
         const request = await axios.put(
             '/api/space_content_remove',
             { space_id: space.id, id: content_id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -337,7 +337,7 @@ const Space = props => {
         await axios.put(
             `/api/space_exit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         dispatch(resetSpaceChat());
         unsubscribeConnection(currentUser.data.id);
@@ -352,7 +352,7 @@ const Space = props => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {

@@ -10,7 +10,7 @@ import {
     changeGuideGroup,
 } from '../../../actions';
 import styles from '../Style/Guide.module.css';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 
 const { Option } = Select;
@@ -88,7 +88,7 @@ class Settings extends Component {
         for (let i = 0; i < this.props.guide_group.data.length; i++) {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             path = request.data.path + '\n' + path;
             this.setState({ groupPath: path });

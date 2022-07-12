@@ -29,7 +29,7 @@ import {
 import CustomTree from '../../../Util/CustomTree';
 import AddProductModal from '../../../Modals/AddProductModal';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import ProductManagementDetailCard from './ProductManagementDetailCard';
 import ProductManagementTable from './ProductManagementTable';
 
@@ -166,7 +166,7 @@ const ProductManagement = () => {
                     level: level,
                     product_company_id: products.selected_product_company_id,
                 },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, product } = request.data;
             if (is_success) {

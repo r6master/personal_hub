@@ -21,7 +21,7 @@ import AddResourceModal from '../Modals/AddResourceModal';
 import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
@@ -287,7 +287,7 @@ const ResourceList = () => {
                     return;
                 }
 
-                request = await axios.post('/api/resource', formData, authorizeRequest());
+                request = await axios.post('/api/resource', formData, await checkTokenExpire());
                 const { is_success } = request.data;
                 if (!is_success) {
                     setNotification({
@@ -306,7 +306,7 @@ const ResourceList = () => {
                             resource_id: request.data.id,
                             groups: resource_group.data,
                         },
-                        authorizeRequest(),
+                        await checkTokenExpire(),
                     );
                 }
 
