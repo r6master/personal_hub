@@ -225,4 +225,7 @@
   margin-right: 0.5em;
 }
 
+.RemoveExpectedTime{
+  display: flex;
+}
 /* End Task Detail */

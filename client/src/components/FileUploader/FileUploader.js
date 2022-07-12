@@ -49,7 +49,9 @@ const FileUploader = props => {
                     disabled={guide_mode === 'VIEW' && !is_modifying}
                 >
                     <MenuItem disabled value="placeholder">
-                        <Button component="span">Add</Button>
+                        <Button component="span" disabled={guide_mode === 'VIEW' && !is_modifying}>
+                            Add
+                        </Button>
                     </MenuItem>
                     <MenuItem value="From Local">
                         <label htmlFor={attachType}>
@@ -61,12 +63,19 @@ const FileUploader = props => {
                                 style={{ display: 'none' }}
                                 onClick={e => (e.target.value = null)}
                                 onChange={onLocalAttach}
+                                disabled={guide_mode === 'VIEW' && !is_modifying}
                             />
                             <Button component="span">From Local</Button>
                         </label>
                     </MenuItem>
                     <MenuItem value="From Server" onClick={handleResourceListModalOpen}>
-                        <Button component="span">From Server</Button>
+                        <Button
+                            component="span"
+                            color="primary"
+                            disabled={guide_mode === 'VIEW' && !is_modifying}
+                        >
+                            From Server
+                        </Button>
                     </MenuItem>
                     {props.className && (
                         <MenuItem value="Attach Guide" onClick={handleGuideListModalOpen}>

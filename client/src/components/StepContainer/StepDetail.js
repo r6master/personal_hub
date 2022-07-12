@@ -98,25 +98,51 @@ const StepDetail = props => {
                 <label className="H8" htmlFor="expected_time">
                     Expected Time (min):
                 </label>
-                <input
-                    min="0"
-                    max="1000"
-                    type="number"
-                    id="expected_time"
-                    name="expected_time"
-                    value={step.expected_time || 0}
-                    disabled={guide_mode === 'VIEW' && !is_modifying}
-                    onChange={e => {
-                        dispatch(
-                            changeStepInput(
-                                'expected_time',
-                                e.target.value,
-                                selected_step.sequence,
-                            ),
-                        );
-                    }}
-                    onFocus={e => e.target.select()}
-                />
+                <div className="RemoveExpectedTime">
+                    <input
+                        min="0"
+                        max="1000"
+                        type="number"
+                        id="expected_time"
+                        name="expected_time"
+                        value={step.expected_time || 0}
+                        disabled={guide_mode === 'VIEW' && !is_modifying}
+                        onChange={e => {
+                            dispatch(
+                                changeStepInput(
+                                    'expected_time',
+                                    e.target.value,
+                                    selected_step.sequence,
+                                ),
+                            );
+                        }}
+                        onFocus={e => e.target.select()}
+                    />
+                    {(guide_mode === 'CREATE' || (guide_mode === 'VIEW' && is_modifying)) && (
+                        <div>
+                            <CloseIcon
+                                size="1rem"
+                                color="red"
+                                onClick={() => {
+                                    dispatch(
+                                        changeStepInput(
+                                            'has_expected_time',
+                                            false,
+                                            selected_step.sequence,
+                                        ),
+                                    );
+                                    dispatch(
+                                        changeStepInput(
+                                            'expected_time',
+                                            null,
+                                            selected_step.sequence,
+                                        ),
+                                    );
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
             </div>
         );
     };
