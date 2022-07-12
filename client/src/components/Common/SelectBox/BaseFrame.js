@@ -4,7 +4,8 @@ import * as ColorTypes from '../Style/ColorType';
 import ChevronDownIcon from '../Icon/ChevronDown';
 
 const BaseFrame = props => {
-    const { title, item, icon, activateOption, onClick, optionType, width, height } = props;
+    const { title, item, icon, activateOption, onClick, optionType, width, height, disabled } =
+        props;
     const [isOption, setIsOption] = React.useState(false);
     const [text, setText] = React.useState(null);
     const [defaultWidth, setDefaultWidth] = React.useState('auto');
@@ -53,10 +54,22 @@ const BaseFrame = props => {
         setIsOption(false);
     };
 
+    const isActivated = () => {
+        if (isOption) return 'selectActivate';
+
+        return 'select';
+    };
+
+    const isDisabled = () => {
+        if (disabled) return 'SelectDisabled';
+        return '';
+    };
+
     return (
         <section id="ComboBaseFrame">
             <div
-                className={isOption ? 'selectActivate' : 'select'}
+                // className={isOption ? 'selectActivate' : 'select'}
+                className={`${isActivated()} ${isDisabled()}`}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >

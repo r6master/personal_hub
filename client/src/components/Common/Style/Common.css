@@ -165,6 +165,11 @@
   left: -0.063px;
   z-index: 1;
 }
+.SelectBox #ComboBaseFrame .SelectDisabled {
+  pointer-events: none;
+background-color: #f5f5f5;
+color: rgba(0,0,0,.38);
+}
 
 #ComboBaseFrame .select .ExpandButton {
   display: flex;

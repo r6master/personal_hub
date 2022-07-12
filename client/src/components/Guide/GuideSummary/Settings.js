@@ -190,6 +190,7 @@ function Settings(props) {
                             optionType={'privacy_level'}
                             activateOption={privacyLevel.privacy_level}
                             onClick={handlePrivacyLevelChange}
+                            disabled={guide_mode === 'VIEW' && !is_modifying}
                         />
                         {(isGroupBtnVisible || guide_privacy_level === privacy_level.group) && (
                             <IconButton

@@ -211,12 +211,12 @@
   margin: 0 1em 0 1em;
 }
 
-.RadioContainer {
+.RadioContainer, .CheckContainer {
   margin-top: 0.5em;
   margin-bottom: 0.5em;
   gap: .5rem;
 }
-.RadioBox{
+.ActionBox{
   display: flex;
   flex-direction: column;
 }

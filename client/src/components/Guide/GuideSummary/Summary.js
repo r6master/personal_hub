@@ -92,7 +92,7 @@ function Summary(props) {
         return (
             <div className="CardBody">
                 <div className="CardInput">
-                    <label className="H8" htmlFor="title">
+                    <label className="H8 Required" htmlFor="title">
                         Title:
                     </label>
                     <input

@@ -9,7 +9,7 @@ function ActionItem(props) {
         actionIndex,
         actionSequence,
         isReport,
-        key,
+
         multiple,
         result,
         stepSequence,
@@ -24,10 +24,11 @@ function ActionItem(props) {
     const guide_mode = useSelector(state => state.guide_mode);
 
     const handleInputChange = e => {
-        changeActionInput(e.target.value, actionSequence, taskSequence, stepSequence);
+        dispatch(changeActionInput(e.target.value, actionSequence, taskSequence, stepSequence));
     };
 
-    const handleInputNumberChange = value => {
+    const handleInputNumberChange = e => {
+        const value = e.target.value;
         dispatch(changeActionInput(value, actionSequence, taskSequence, stepSequence));
     };
 
@@ -56,8 +57,7 @@ function ActionItem(props) {
                     placeholder="number"
                     min={0}
                     onChange={handleInputNumberChange}
-                    defaultValue={0}
-                    value={title || result}
+                    value={title || result || 0}
                 />
             );
         }

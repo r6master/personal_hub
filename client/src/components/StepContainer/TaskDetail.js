@@ -370,7 +370,7 @@ function TaskDetail(props) {
                     <span>{`Task ${taskSequence} of ${tasks.length}`}</span>
                 </div>
                 <div className="CardInput">
-                    <label className="H8" htmlFor="title">
+                    <label className="H8 Required" htmlFor="title">
                         Title:
                     </label>
                     <textarea
@@ -416,9 +416,9 @@ function TaskDetail(props) {
                             Actions:
                         </label>
                         {taskType === 'RADIO' ? (
-                            <div className="RadioBox">{renderRadioActionItem()}</div>
+                            <div className="ActionBox">{renderRadioActionItem()}</div>
                         ) : taskType === 'CHECK' ? (
-                            renderCheckActionItem()
+                            <div className="ActionBox"> {renderCheckActionItem()}</div>
                         ) : (
                             renderActionItem()
                         )}
