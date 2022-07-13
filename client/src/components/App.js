@@ -17,7 +17,8 @@ import queryString from 'query-string';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
-const ARCView = lazy(() => import('./ARCList/ARCView'));
+const ARCView = lazy(() => import('./ARCList/ARCView_WIP'));
+// const ARCView = lazy(() => import('./ARCList/ARCView'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyList = lazy(() => import('./SettingPage/Company/CompanyList'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));

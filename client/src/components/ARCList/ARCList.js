@@ -97,6 +97,13 @@ const ARCList = () => {
     });
     const [viewMode, setViewMode] = useState('listView');
 
+    const [pageParam, setPageParam] = useState({
+        limit: 10,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    });
+
     useEffect(() => {
         handleTableDataFetch();
     }, []);
@@ -134,18 +141,22 @@ const ARCList = () => {
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
-                page: 0,
                 privacy_level,
                 keyword,
+                page: 0,
                 limit: null,
             }),
         );
-
+        console.log('req', request);
         setData({
             data: request.guides,
-            // page: parseInt(request.page),
-            // limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
+        });
+        setPageParam({
+            limit: request.limit,
+            totalCount: request.total_count,
+            totalPage: Math.ceil(request.total_count / parseInt(request.limit)),
+            currentPage: parseInt(request.page),
         });
     };
 
@@ -311,7 +322,7 @@ const ARCList = () => {
                             selectedRow={selectedRow}
                             columnList={columnList}
                             actions={<MenuIcon fetchLike={handleTableDataFetch} />}
-                            page={page}
+                            page={pageParam}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}
                             onRowsPerPageChange={handleChangeRowsPerPage}

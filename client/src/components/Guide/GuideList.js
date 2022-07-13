@@ -198,7 +198,6 @@ const GuideList = () => {
                 limit: null,
             }),
         );
-        console.log(request);
         resetGuideData();
         setSelectedRow(null);
         setData({
@@ -258,15 +257,15 @@ const GuideList = () => {
                     {data &&
                         (viewMode === 'listView' ? (
                             <Table
-                                columnList={columns}
                                 data={data.data}
                                 onRowClick={handleRowClick}
                                 onDoubleClick={handleDoubleClick}
-                                onPageChange={handlePageChange}
-                                onRowsPerPageChange={handleRowsPerPageChange}
                                 selectedRow={selectedRow}
+                                columnList={columns}
                                 page={pageParam}
+                                onPageChange={handlePageChange}
                                 rowsPerPage={rowsPerPage}
+                                onRowsPerPageChange={handleRowsPerPageChange}
                             />
                         ) : (
                             <CardView
