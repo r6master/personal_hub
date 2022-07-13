@@ -228,4 +228,8 @@
 .RemoveExpectedTime{
   display: flex;
 }
+
+.taskAttachBox{
+  display: flex;
+}
 /* End Task Detail */

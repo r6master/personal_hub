@@ -96,12 +96,6 @@ const GuideList = () => {
         }
     }, [guides.is_deleted]);
 
-    // useEffect(() => {
-    //     if (page !== 0) {
-    //         handleTableDataFetch();
-    //     }
-    // }, [page]);
-
     useEffect(() => {
         return () => {
             dispatch(resetGuideData());

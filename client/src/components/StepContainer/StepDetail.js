@@ -190,12 +190,8 @@ const StepDetail = props => {
                         onServerAttach={handleServerAttach}
                         onRemove={handleAttachRemove}
                         onGuideAttach={handleGuideAttach}
-                        // attachType={'guide'}
                     />
                     {(guide_mode === 'CREATE' || is_modifying) && (
-                        // <IconButton className='CancelAttachBtn'  size='small'>
-
-                        // </IconButton>
                         <CloseIcon size="1rem" color="red" onClick={handleDeleteAttach} />
                     )}
                 </div>

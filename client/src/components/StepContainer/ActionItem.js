@@ -9,7 +9,6 @@ function ActionItem(props) {
         actionIndex,
         actionSequence,
         isReport,
-
         multiple,
         result,
         stepSequence,

@@ -1,22 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { MenuItem, FormControl, Button, Select } from '@mui/material';
-import { UploaderStyle, UploaderSelectStyle } from './FileUploaderStyle';
 import AttachGuideModal from '../Modals/AttachGuideModal';
 import AttachableResourceModal from './AttachableResourceModal';
+import BaseFrame from '../Common/SelectBox/BaseFrame';
 
 const FileUploader = props => {
     const { onLocalAttach, onServerAttach, onGuideAttach, attachType } = props;
 
+    const inputRef = useRef();
+    const serverRef = useRef();
+    const guideRef = useRef();
+
     const guide_mode = useSelector(state => state.guide_mode);
     const is_modifying = useSelector(state => state.is_modifying);
 
-    const [value, setValue] = useState('placeholder');
     const [resourceListModalVisible, setResourceListModalVisible] = useState(false);
     const [guideListModalVisible, setGuideListModalVisible] = useState(false);
+    const [value, setValue] = useState({ storage: '' });
 
-    const handleSelect = e => {
-        setValue(e.target.value);
+    const items = [
+        { type: 'local', name: 'FROM LOCAL' },
+        { type: 'server', name: 'FROM SERVER' },
+        ...(props.className ? [{ type: 'guide', name: 'ATTACH GUIDE' }] : []),
+    ];
+
+    const handleStorageSelect = (optionType, value) => {
+        setValue({ [optionType]: value });
+        switch (value) {
+            case 'local':
+                inputRef.current.click();
+                break;
+            case 'server':
+                serverRef.current.click();
+                break;
+            case 'guide':
+                guideRef.current.click();
+                break;
+        }
     };
 
     const handleResourceListModalOpen = () => {
@@ -40,50 +60,36 @@ const FileUploader = props => {
 
     return (
         <>
-            <FormControl sx={UploaderStyle}>
-                <Select
-                    sx={UploaderSelectStyle}
-                    label="Add"
-                    value={value}
-                    onChange={handleSelect}
-                    disabled={guide_mode === 'VIEW' && !is_modifying}
-                >
-                    <MenuItem disabled value="placeholder">
-                        <Button component="span" disabled={guide_mode === 'VIEW' && !is_modifying}>
-                            Add
-                        </Button>
-                    </MenuItem>
-                    <MenuItem value="From Local">
-                        <label htmlFor={attachType}>
-                            <input
-                                id={attachType}
-                                type="file"
-                                multiple
-                                accept=".png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf"
-                                style={{ display: 'none' }}
-                                onClick={e => (e.target.value = null)}
-                                onChange={onLocalAttach}
-                                disabled={guide_mode === 'VIEW' && !is_modifying}
-                            />
-                            <Button component="span">From Local</Button>
-                        </label>
-                    </MenuItem>
-                    <MenuItem value="From Server" onClick={handleResourceListModalOpen}>
-                        <Button
-                            component="span"
-                            color="primary"
-                            disabled={guide_mode === 'VIEW' && !is_modifying}
-                        >
-                            From Server
-                        </Button>
-                    </MenuItem>
-                    {props.className && (
-                        <MenuItem value="Attach Guide" onClick={handleGuideListModalOpen}>
-                            <Button component="span">Attach Guide</Button>
-                        </MenuItem>
-                    )}
-                </Select>
-            </FormControl>
+            <BaseFrame
+                title={'ADD'}
+                width="11rem"
+                item={items}
+                optionType={'storage'}
+                activateOption={value.storage}
+                onClick={handleStorageSelect}
+                disabled={guide_mode === 'VIEW' && !is_modifying}
+            />
+            <input
+                type="file"
+                multiple
+                accept=".png, .jpg, .jpeg, .mp3,.wav,.ogg,.mp4,.avi,.mov,.wmv,.pdf"
+                style={{ display: 'none' }}
+                onClick={e => (e.target.value = null)}
+                onChange={onLocalAttach}
+                ref={inputRef}
+            />
+            <input
+                type={'button'}
+                style={{ display: 'none' }}
+                onClick={handleResourceListModalOpen}
+                ref={serverRef}
+            />
+            <input
+                type={'button'}
+                style={{ display: 'none' }}
+                onClick={handleGuideListModalOpen}
+                ref={guideRef}
+            />
             <AttachableResourceModal
                 isOpen={resourceListModalVisible}
                 onClose={handleResourceListModalOpen}
@@ -93,7 +99,7 @@ const FileUploader = props => {
                 <AttachGuideModal
                     visible={guideListModalVisible}
                     width="60%"
-                    onCancel={handleResourceListModalOpen}
+                    onCancel={handleGuideListModalOpen}
                     onRowClick={handleGuideAttach}
                 />
             )}

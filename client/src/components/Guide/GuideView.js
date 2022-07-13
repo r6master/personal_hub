@@ -2,7 +2,6 @@ import { Tab } from '@mui/material';
 import { Tabs } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import StepContainer from '../StepContainer';
-// import StepContainer from '../StepContainer';
 import GuideSummary from './GuideSummary';
 import axios from 'axios';
 import { authorizeRequest, fetchToken } from '../../utils/token';
@@ -358,8 +357,6 @@ const GuideView = props => {
         return true;
     };
 
-    // const SortableStepContainer = SortableContainer(StepContainer);
-
     return (
         <>
             <div className="GuideMenuContainer">
@@ -389,7 +386,6 @@ const GuideView = props => {
             </div>
             {tabValue === 'summary' && <GuideSummary />}
             {tabValue === 'steps' && (
-                // <SortableStepContainer
                 <StepContainer
                     useDragHandle
                     distance={2}

@@ -141,7 +141,7 @@ function Settings(props) {
     const renderContent = (
         <div className="CardBody">
             <div className="SettingRadio" id="type">
-                <label htmlFor="type" className="SettingLabel SpaceAlarm">
+                <label htmlFor="type" className="SettingLabel H8">
                     Type :
                 </label>
                 <div className="RadioGroups">
@@ -178,7 +178,7 @@ function Settings(props) {
                 </div>
             </div>
             <div className="SettingSelectBox">
-                <label htmlFor="type" className="SettingLabel SpaceAlarm">
+                <label htmlFor="type" className="SettingLabel H8">
                     Privacy Level :
                 </label>
                 {selectItems.length !== 0 && (
