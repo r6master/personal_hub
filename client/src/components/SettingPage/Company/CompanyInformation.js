@@ -224,7 +224,7 @@ const CompanyInformation = props => {
     };
 
     const handleOnPressAddManager = () => {
-        if(!addUser) return
+        if (!addUser) return;
         setKeyword(addUser.email);
         setSearchManagerList([]);
     };
@@ -419,7 +419,7 @@ const CompanyInformation = props => {
                 </div>
             </div>
             <div className="Conatainer">
-                <label className="H8">{`User: ${company.user_count ? company.user_count : 0}`}</label>
+                <label className="H8">{`User: ${company.user_count}`}</label>
             </div>
         </div>
     );

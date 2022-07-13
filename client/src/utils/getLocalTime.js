@@ -18,17 +18,18 @@ export const getLocalTime = date => {
   );
   const hours = utcDate.getHours();
   newDate.setHours(hours);
-  const fullDate = newDate.toLocaleString();
+  const fullDateTime = newDate.toLocaleString();
+  const fullDate = newDate.toLocaleDateString();
 
   if (diffDays === 0) {
-    return { daysAgo: 'Today', fullDate };
+    return { daysAgo: 'Today', fullDateTime, fullDate };
   } else if (diffDays === 1) {
-    return { daysAgo: 'Yesterday', fullDate };
+    return { daysAgo: 'Yesterday', fullDateTime, fullDate };
   } else if (diffDays === 7) {
-    return { daysAgo: 'Last Week', fullDate };
+    return { daysAgo: 'Last Week', fullDateTime, fullDate };
   } else if (diffDays < 2) {
-    return { daysAgo: `${diffDays} days ago`, fullDate };
+    return { daysAgo: `${diffDays} days ago`, fullDateTime, fullDate };
   } else {
-    return { daysAgo: null, fullDate };
+    return { daysAgo: null, fullDateTime, fullDate };
   }
 };

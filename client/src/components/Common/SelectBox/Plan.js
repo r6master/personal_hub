@@ -24,7 +24,7 @@ const Plan = props => {
                 plans.map(element => {
                     return {
                         type: element.id,
-                        name: element.name.charAt(0).toUpperCase() + element.name.slice(1),
+                        name: element.name,
                     };
                 }),
             );

@@ -84,7 +84,7 @@ const query = {
             u.first_name,
             u.last_name,
             u.manager_count,
-            u.user_count,
+            COALESCE(u.user_count, 0) as user_count,
             c.time_from,
             c.time_to
       FROM   company AS c
@@ -139,7 +139,7 @@ const query = {
                     p.id AS plan_id,
                     c.time_from,
                     c.time_to,
-                    u.user_count,
+                    COALESCE(u.user_count, 0) as user_count,
                     c.logo_url
                 FROM   company AS c
                     LEFT OUTER JOIN PLAN AS p
