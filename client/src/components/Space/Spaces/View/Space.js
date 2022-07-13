@@ -548,12 +548,10 @@ const Space = props => {
                         )}
                         <div
                             className="Contents"
-                            style={
-                                space.contents &&
-                                space.contents.length > 0 && {
-                                    height: '0rem',
-                                }
-                            }
+                            style={{
+                                display:
+                                    space.contents && space.contents.length > 0 ? 'flex' : 'none',
+                            }}
                         >
                             {renderContents()}
                             {content &&
