@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { authorizeRequest, fetchToken } from '../../../utils/token';
-import { setCompanies, resetCompanies, deleteCompany, updateCompany } from '../../../actions';
+import { setCompanies, resetCompanies, deleteCompany } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';

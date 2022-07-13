@@ -151,13 +151,15 @@ const query = {
                             ON c.id = u.company_id 
                     where c.id=$1`, [company_id]),
 
-  get_company_managers: (company_id) =>
-    pool.query(`SELECT email,
+  get_company_managers: (company_id, user_id) =>
+    pool.query(`SELECT id,
+                      email,
                       first_name,
-                      last_name
+                      last_name,
+                      profile_url
                   FROM   users
-                  WHERE  is_company_admin = true
-                  AND    company_id=$1`, [company_id]),
+                  WHERE  is_company_admin = true and id not in ($2)
+                  AND    company_id=$1`, [company_id, user_id]),
 
   get_all_resource_list: () =>
     pool.query(`
@@ -812,8 +814,10 @@ const query = {
     pool.query(
       `
         SELECT id, email, first_name, last_name, profile_url
-        FROM get_company_assignable_user_list($1, $2)
-        WHERE 
+        FROM users
+        WHERE
+            id not in ($1) and
+            company_id = $2 and
             is_company_admin = false and
             (LOWER(first_name) like LOWER('%${keyword}%') OR
             LOWER(last_name) like LOWER('%${keyword}%') OR

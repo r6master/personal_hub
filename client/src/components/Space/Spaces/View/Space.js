@@ -546,7 +546,7 @@ const Space = props => {
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
-                        {space.users && (
+                        {space.contents && space.contents.length > 0 && space.users && (
                             <div className="Contents">
                                 {renderContents()}
                                 {content &&

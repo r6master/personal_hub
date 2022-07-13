@@ -36,6 +36,7 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
     const companies = useSelector(state => state.companies.companies);
+    const currentUser = useSelector(state => state.current_user.data);
     const users = useSelector(state => state.users.users);
     const dispatch = useDispatch();
     const [keyword, setKeyword] = React.useState('');
@@ -74,6 +75,21 @@ const UserManagement = () => {
         keyword: '',
         limit: 10,
     });
+
+    React.useEffect(async () => {
+        if (currentUser.is_system_admin) {
+            if (companies.length === 0) return;
+            fetchUsers(searchParam, pageParam);
+            setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
+        } else {
+            if (companies.length === 0) return;
+            fetchUsers({ ...searchParam, company_id: currentUser.company_id }, pageParam);
+            setSearchAssignableParam({
+                ...searchAssignableParam,
+                company_id: currentUser.company_id,
+            });
+        }
+    }, [companies]);
 
     React.useEffect(async () => {
         if (companies.length === 0) return;
@@ -116,7 +132,7 @@ const UserManagement = () => {
     const handleCompanySelect = element => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().paramSearch, company_id: element.id };
-        setCompany(element)
+        setCompany(element);
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
         setKeyword('');
@@ -419,10 +435,12 @@ const UserManagement = () => {
     return (
         <>
             <div className="UserContainer">
-                <CompanyFilterDropdown
-                    onChange={handleCompanySelect}
-                    defaultValue={searchParam.company_id}
-                />
+                {currentUser.is_system_admin && (
+                    <CompanyFilterDropdown
+                        onChange={handleCompanySelect}
+                        defaultValue={searchParam.company_id}
+                    />
+                )}
                 <div className="H8 UserLabel">
                     <label>
                         User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}

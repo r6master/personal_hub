@@ -3,8 +3,8 @@ import '../Style/Company.css';
 import { useDispatch, useSelector } from 'react-redux';
 import CompanyList from './CompanyList';
 import CompanyInformation from './CompanyInformation';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
-import { setCompanies, resetCompanies, deleteCompany, updateCompany } from '../../../actions';
+import { authorizeRequest } from '../../../utils/token';
+import { updateCompany } from '../../../actions';
 import axios from 'axios';
 import Notification from '../../Common/ETC/Notification';
 
@@ -21,9 +21,7 @@ const CompanyManagement = () => {
 
     React.useEffect(() => {
         if (currentUser.is_system_admin) {
-            //setIsInformation(false);
-            fetchCompany(currentUser.company_id);
-            setIsInformation(true);
+            setIsInformation(false);
         } else {
             fetchCompany(currentUser.company_id);
             setIsInformation(true);
@@ -65,6 +63,7 @@ const CompanyManagement = () => {
                             company={companies.company}
                             onFetchCompany={fetchCompany}
                             onNotificationOpen={handleNotificationOpen}
+                            isSystemAdmin={currentUser.is_system_admin}
                         />
                     )}
                 </>

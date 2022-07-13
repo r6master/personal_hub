@@ -12,6 +12,9 @@ const storage = require("../utils/storage");
 
 module.exports = app => {
     app.get('/api/company_manager_assignable_users', AUTHENTICATE, async (req, res) => {
+        const {
+            id
+        } = req.user
         let {
             company_id,
             keyword,
@@ -147,17 +150,24 @@ module.exports = app => {
         try {
             let company_data = await query.get_company_info(id);
             const company_managers = await query.get_company_managers(
-                id
+                id, req.user.id
             );
 
-            if(company_data.rows[0].logo_url){
+            if (company_data.rows[0].logo_url) {
                 await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
                     company_data.rows[0].logo_url
                 ));
             }
-            
 
-            company_data.rows[0].managers = company_managers.rows
+
+            company_data.rows[0].managers = await Promise.all(company_managers.rows.map(async (element) => {
+                if (element.profile_url !== null) {
+                    element.profile_url = await storage.convertResourceAddress(
+                        element.profile_url
+                    );
+                }
+                return element
+            }));
 
             return res.status(200).send({
                 is_success: true,
@@ -167,7 +177,7 @@ module.exports = app => {
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });
