@@ -546,31 +546,37 @@ const Space = props => {
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
-                        {space.contents && space.contents.length > 0 && space.users && (
-                            <div className="Contents">
-                                {renderContents()}
-                                {content &&
+                        <div
+                            className="Contents"
+                            style={
+                                space.contents &&
+                                space.contents.length > 0 && {
+                                    height: '0rem',
+                                }
+                            }
+                        >
+                            {renderContents()}
+                            {content &&
+                                content.activate &&
+                                (content.type === types.AR_CAM_TOOL ||
+                                    content.type === types.MODEL_TOOL) &&
+                                isControl && (
+                                    <RemoveCamViewer content={content} isControl={isControl} />
+                                )}
+                            <WebRTC
+                                handleNotificationOpen={handleNotificationOpen}
+                                isContents={
+                                    content &&
                                     content.activate &&
-                                    (content.type === types.AR_CAM_TOOL ||
-                                        content.type === types.MODEL_TOOL) &&
-                                    isControl && (
-                                        <RemoveCamViewer content={content} isControl={isControl} />
-                                    )}
-                                <WebRTC
-                                    handleNotificationOpen={handleNotificationOpen}
-                                    isContents={
-                                        content &&
-                                        content.activate &&
-                                        (content.type === types.MODEL_TOOL ||
-                                            content.type === types.AR_CAM_TOOL)
-                                    }
-                                    webRTCOption={webRTCOption}
-                                    spaceID={space.id}
-                                    currentUser={currentUser.data.id}
-                                    getImage={getImage}
-                                />
-                            </div>
-                        )}
+                                    (content.type === types.MODEL_TOOL ||
+                                        content.type === types.AR_CAM_TOOL)
+                                }
+                                webRTCOption={webRTCOption}
+                                spaceID={space.id}
+                                currentUser={currentUser.data.id}
+                                getImage={getImage}
+                            />
+                        </div>
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
