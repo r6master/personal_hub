@@ -38,7 +38,7 @@ module.exports = (app) => {
       logger.error(`Error while fetching guide accessiblity: ${error}`);
       return res.status(200).send({
         is_success: false,
-        message: err.message,
+        message: error.message,
       });
     }
   });

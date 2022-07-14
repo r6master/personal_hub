@@ -9,7 +9,8 @@ import { authorizeRequest } from '../../utils/token';
 import Notification from '../Common/ETC/Notification';
 import styles from './ARCList.module.css';
 import AssetLIst from './AssetList';
-import CommentList from './CommentList';
+import CommentList from './CommentList_WIP';
+// import CommentList from './CommentList';
 import HistoryList from './HistoryList';
 import './Styles/ARC.css';
 
@@ -182,7 +183,7 @@ function ARCView_WIP(props) {
             </div>
             <div className="arc-col-2 ArcViewContainer">
                 <Tabs value={selectedTab} onChange={handleTabChange}>
-                    {guide.steps.length > 0 && <Tab label="Steps & Tasks" value="steps" />}
+                    {guide.steps?.length > 0 && <Tab label="Steps & Tasks" value="steps" />}
                     <Tab label={`Comments (${comment_count || 0})`} value="comments" />
                     <Tab label="History" value="history" />
                     <Tab label="AssetList" value="assetList" />
