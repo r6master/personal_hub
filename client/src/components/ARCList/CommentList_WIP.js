@@ -1,25 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import UserAvatar from '../Common/ETC/UserAvatar';
-import Comment from './Comment';
-import ReactLoading from 'react-loading';
-import styles from './ARCList.module.css';
-import { useEffect } from 'react';
 import { fetchComments } from '../../actions';
-import { useState } from 'react';
+import { getLocalTime } from '../../utils/getLocalTime';
+import { Avatar, Popper } from '@mui/material';
+import { authorizeRequest, fetchToken } from '../../utils/token';
+import { CommenterAvatar } from './Styles/ARCStyle';
+import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import EditIcon from '@mui/icons-material/Edit';
+import axios from 'axios';
 import Save from '../Common/Icon/Save';
 import Cross from '../Common/Icon/Cross';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EnterIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import ErrorIcon from '@mui/icons-material/Error';
-import { getLocalTime } from '../../utils/getLocalTime';
-import { Avatar } from '@mui/material';
-import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
-import { Popper } from '@mui/material';
-import BaseFrame from '../Common/Button/BaseFrame';
-import { CommenterAvatar } from './Styles/ARCStyle';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import ReactLoading from 'react-loading';
+import styles from './ARCList.module.css';
+import Notification from '../Common/ETC/Notification';
 
 const CommentList_WIP = props => {
     const dispatch = useDispatch();
@@ -35,31 +32,42 @@ const CommentList_WIP = props => {
     const [selectedParentId, setSelectedParentId] = useState(null);
     const [selectedCommentId, setSelectedCommentId] = useState(null);
     const [isEditingMode, setIsEditingMode] = useState(false);
-    const [isPosting, setIsPosting] = useState(false);
-    const [isReplying, setIsReplying] = useState(false);
+
     const [isModifying, setIsModifying] = useState(false);
-    const [showDeletePopup, setShowDeletePopup] = useState(false);
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     useEffect(() => {
         const getComments = async () =>
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
-        getComments();
+        if (guide.data.id) {
+            getComments();
+        }
     }, [guide.data.id, showLoadMore, fetchComments]);
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
+    const handleNewComment = e => {
+        if (e.key === 'Enter') {
+            return !newComment || /^ *$/.test(newComment) ? null : handlePost();
+        }
+    };
+    const handleReply = e => {
+        if (e.key === 'Enter') return !reply || /^ *$/.test(reply) ? null : handlePost();
+    };
 
     const handleEditComment = (e, id) => {
         if (e.key === 'Enter') {
             return !editComment || /^ *$/.test(editComment) ? null : handleEdit(id);
         }
     };
-    const handleNewComment = e => {
-        if (e.key === 'Enter') {
-            console.log('dd');
-            return !newComment || /^ *$/.test(newComment) ? null : handlePost();
-        }
-    };
 
     const handlePost = async () => {
-        selectedParentId ? setIsReplying(true) : setIsPosting(true);
         const formData = {
             guide_id: guide.data.id,
             parent_id: selectedParentId,
@@ -77,7 +85,6 @@ const CommentList_WIP = props => {
             // });
         }
         setSelectedParentId(null);
-        selectedParentId ? setIsReplying(false) : setIsPosting(false);
         selectedParentId ? setReply('') : setNewComment('');
     };
 
@@ -92,10 +99,12 @@ const CommentList_WIP = props => {
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
         } catch (err) {
-            // notification.error({
-            //     message: 'Comment update error',
-            //     description: 'There was an error while trying to update the comment',
-            // });
+            setNotification({
+                open: true,
+                message:
+                    'Comment update error - There was an error while trying to update the comment',
+                type: 'error',
+            });
         }
         setIsEditingMode(false);
         setIsModifying(false);
@@ -111,10 +120,12 @@ const CommentList_WIP = props => {
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
         } catch (err) {
-            // notification.error({
-            //     message: 'Comment delete error',
-            //     description: 'There was an error while trying to delete the comment',
-            // });
+            setNotification({
+                open: true,
+                message:
+                    'Comment delete error - There was an error while trying to delete the comment',
+                type: 'error',
+            });
         }
         setIsModifying(false);
     };
@@ -173,6 +184,8 @@ const CommentList_WIP = props => {
         const ReplyAction = () =>
             selectedCommentId !== comment_id ? (
                 <span
+                    key={comment_id}
+                    className="commentAction"
                     onClick={() => {
                         setMentionedUser({ id: commenter_id, name: commenter });
                         setSelectedParentId(parent_id || comment_id);
@@ -183,23 +196,29 @@ const CommentList_WIP = props => {
                     <EnterIcon sx={{ fontSize: 16 }} /> Reply
                 </span>
             ) : null;
+
         const EditOrSave = () => {
             if (commenter_id !== current_user.data.id) return null;
             if (selectedCommentId === comment_id && isEditingMode) {
                 return (
                     <span
+                        key={comment_id}
                         onClick={() => handleEdit(comment_id)}
                         className={
-                            !editComment || /^ *$/.test(editComment) ? styles.DisabledAction : ''
+                            !editComment || /^ *$/.test(editComment)
+                                ? `${styles.DisabledAction} commentAction`
+                                : 'commentAction'
                         }
                     >
-                        <Save size={'16px'} />
+                        <Save size={'16px'} /> Save
                     </span>
                 );
             }
 
             return (
                 <span
+                    key={comment_id}
+                    className="commentAction"
                     onClick={() => {
                         setSelectedCommentId(comment_id);
                         setSelectedParentId(null);
@@ -230,19 +249,20 @@ const CommentList_WIP = props => {
             if (selectedCommentId === comment_id && isEditingMode) {
                 return (
                     <span
+                        className="commentAction"
                         onClick={() => {
                             setSelectedCommentId(null);
                             setEditComment('');
                             setIsEditingMode(false);
                         }}
                     >
-                        <Cross size="1rem" /> Cancel
+                        <Cross size=".8rem" /> Cancel
                     </span>
                 );
             }
             return (
                 <>
-                    <span id={comment_id} onClick={openDeletePopup}>
+                    <span className="commentAction" onClick={openDeletePopup} key={comment_id}>
                         <DeleteIcon sx={{ fontSize: 16 }} /> Delete
                     </span>
                     <Popper anchorEl={anchorEl} open={open} placement={'top'}>
@@ -251,14 +271,14 @@ const CommentList_WIP = props => {
                                 <ErrorIcon /> Are you sure you want to delete this comment?
                             </span>
                             <div className="PopupButtons">
-                                <BaseFrame
+                                <ButtonBaseFrame
                                     title="No"
                                     width="30px"
                                     height={'30px'}
                                     baseColor="gray"
                                     onClick={closeDeletePopup}
                                 />
-                                <BaseFrame
+                                <ButtonBaseFrame
                                     title="Yes"
                                     width="30px"
                                     height={'30px'}
@@ -272,34 +292,40 @@ const CommentList_WIP = props => {
             );
         };
 
-        // if (isModifying && selectedCommentId === comment_id) {
-        //     return [<Icon type="loading" />];
-        // }
+        if (isModifying && selectedCommentId === comment_id) {
+            return [<ReactLoading type="spinningBubbles" color="#000" height={60} width={60} />];
+        }
         return [<ReplyAction />, <EditOrSave />, <DeleteOrCancel />];
     };
 
     const renderComment = ({
+        id,
         profile_url,
         commenter,
         time_commented,
-        id,
         comment,
         commenter_id,
+        parent_id,
+        mentioned_user,
     }) => {
         return (
-            <div className="CommentBox">
+            <div className={parent_id ? 'Comment ChildComment' : 'Comment'} key={id}>
                 <div className="CommenterAvatar">{getCommentAvatar(profile_url, commenter)}</div>
-                <div>
+                <div className="CommentDetails">
                     <div className="CommentAuthor">
                         {getCommentAuthor(commenter, time_commented)}
                     </div>
-                    <div className="CommentContent">{getCommentContent(id, comment)}</div>
+                    <div className="CommentContent">
+                        {parent_id
+                            ? getCommentContent(id, comment, mentioned_user)
+                            : getCommentContent(id, comment)}
+                    </div>
                     <div className="CommentActions">
                         {getCommentActions({
                             comment,
                             commenter,
                             commenter_id,
-                            parent_id: null,
+                            parent_id,
                             comment_id: id,
                         })}
                     </div>
@@ -307,6 +333,28 @@ const CommentList_WIP = props => {
             </div>
         );
     };
+
+    const renderReplyInput = id =>
+        selectedParentId === id && (
+            <div className={styles.InputContainer}>
+                <UserAvatar user={current_user.data} />
+                <div className="ReplyInput">
+                    {mentionedUser && (
+                        <div className="MentionedUser">{`@${mentionedUser.name}`}</div>
+                    )}
+                    <input
+                        autoFocus
+                        autoComplete="off"
+                        className={styles.Input}
+                        type="text"
+                        placeholder="Add a reply..."
+                        value={reply}
+                        onChange={e => setReply(e.target.value)}
+                        onKeyDown={handleReply}
+                    />
+                </div>
+            </div>
+        );
 
     return (
         <>
@@ -342,22 +390,33 @@ const CommentList_WIP = props => {
                 {comments.data.length === 0 && (
                     <p className={styles.NoCommentsText}>Be the first person to comment</p>
                 )}
-                {comments.data.map(
-                    // ({
-                    //     id,
-                    //     comment,
-                    //     commenter,
-                    //     commenter_id,
-                    //     profile_url,
-                    //     time_commented,
-                    //     children,
-                    // }) => (
-                    comment => (
-                        // <Comment comment={comment} handleReplyAction={handleReplyAction} />
-                        <>{renderComment(comment)}</>
-                    ),
+                {comments.data.map(comment => (
+                    <div className="CommentBox" key={comment.id}>
+                        {renderComment(comment)}
+                        {comment.children.map(child => renderComment(child))}
+                        {renderReplyInput(comment.id)}
+                    </div>
+                ))}
+                {comments.total_count > 10 && showLoadMore && (
+                    <div className={styles.LoadMoreContainer}>
+                        <ButtonBaseFrame
+                            title="Load More"
+                            onClick={async () => {
+                                await dispatch(fetchComments(guide.data.id, null));
+                                setShowLoadMore(false);
+                            }}
+                            width="6rem"
+                            height="30px"
+                        />
+                    </div>
                 )}
             </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </>
     );
 };

@@ -162,11 +162,26 @@
     /* CommentList */
       .CommentBox{
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         margin-bottom: .5rem;
         background-color: #f0f4fb;
         padding: 1rem 0.5rem;
         border-radius: 1rem;
+      }
+      
+      .Comment{
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 2rem;
+      }
+
+      .ChildComment {
+        margin-left: 4rem;
+      
+      }
+
+      .CommentContent{
+        margin-bottom: .5rem;
       }
 
       .CommentActions{
@@ -196,4 +211,36 @@
         margin-left: auto;
         margin-top: .5rem;
       }
+
+      .ReplyInput{
+        width: 100%;
+        display: flex;
+        margin-left: 1rem;
+      }
+
+      .ReplyInput input{
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        width: 100%;
+        margin-left: unset;
+      }
+
+      .MentionedUser{
+        display: flex;
+        align-items: center;
+        border-radius: 1.5em 0 0 1.5em;
+        background-color: #1890ff;
+        color: #ffffff;
+        padding: .5rem;
+        white-space: nowrap;
+        
+      }
+      .CommentDetails{
+        width: 100%;
+      }
+
+      .commentAction:hover{
+        cursor: pointer;
+      }
     /* EndCommentList */
+
