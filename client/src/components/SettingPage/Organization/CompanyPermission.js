@@ -11,8 +11,9 @@ import {
     resetPermissions,
     resetRolePermissions,
 } from '../../../actions';
-import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
-import { authorizeRequest } from '../../../utils/token';
+import Loader from '../../Loader';
+import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
+import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
 
 const tableStyle = { boxShadow: 'none' };
@@ -140,7 +141,7 @@ class CompanyPermission extends Component {
         const request = await axios.post(
             '/api/role_permission',
             this.props.role_permissions.data,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {

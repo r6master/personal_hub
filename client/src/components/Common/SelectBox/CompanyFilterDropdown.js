@@ -5,7 +5,7 @@ import { CompanyListStyle } from '../Style/CommonComponentStyle';
 import KeyboardArrowDownOutlinedIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
 import { setCompanies, resetCompanies } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 
 const CompanyFilterDropdown = props => {
@@ -23,7 +23,7 @@ const CompanyFilterDropdown = props => {
     }, []);
 
     const fetchCompanies = async () => {
-        const request = await axios.get(`/api/companies`, authorizeRequest());
+        const request = await axios.get(`/api/companies`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));

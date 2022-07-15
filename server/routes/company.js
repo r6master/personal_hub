@@ -1,9 +1,7 @@
 const passport = require('passport');
 const fs = require('fs');
 const query = require('../query');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const create_file = require('../utils/create_file');
 const keys = require('../../config/keys');

@@ -11,7 +11,7 @@ import {
     setGroupCompanyItem,
 } from '../../../../actions';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 
@@ -237,7 +237,7 @@ const GroupManagementTable = () => {
         await axios.post(
             '/api/product_info_group',
             { product_id: products.selected_product_item.id, groups: products.product_group },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         dispatch(fetchProductGroupData(products.selected_product_item.id));
     };

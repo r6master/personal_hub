@@ -18,7 +18,7 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
 import * as types from './types';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';
 import QuestionButton from '../../Common/Button/Question';
@@ -151,7 +151,7 @@ const UserManagement = () => {
     const fetchUsers = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/company_user?company_id=${paramSearch.company_id}&status=${paramSearch.status.type}&keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -169,7 +169,7 @@ const UserManagement = () => {
     const fetchAssignableList = async searchParam => {
         const request = await axios.get(
             `/api/company_assignable_users?company_id=${searchParam.company_id}&keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         return request.data;
     };
@@ -311,7 +311,7 @@ const UserManagement = () => {
         const request = await axios.put(
             user.is_banned ? '/api/unsuspend_user' : '/api/suspend_user',
             { id: user.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
         if (is_success) {
@@ -364,7 +364,7 @@ const UserManagement = () => {
             const request = await axios.put(
                 '/api/company_user',
                 { company_id: searchParam.company_id, user_id: user_id },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, message } = request.data;
             if (is_success) {

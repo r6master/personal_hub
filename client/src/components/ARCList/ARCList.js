@@ -30,7 +30,7 @@ import {
 import './Styles/ARC.css';
 import MenuIcon from './MenuIcon';
 import Axios from 'axios';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 
 const ARCList = () => {
     const columnList = [
@@ -152,7 +152,7 @@ const ARCList = () => {
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await Axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {

@@ -15,7 +15,7 @@ import {
     fetchCompanyRoles,
     resetCompanyRoles,
 } from '../../../actions';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Company.module.css';
 
 const tableStyles = {
@@ -172,7 +172,7 @@ class CompanyRole extends Component {
         const request = await axios.put(
             '/api/company_role',
             { data: this.props.company_roles.data },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message, description } = request.data;
         const notificationType = is_success ? 'success' : 'error';

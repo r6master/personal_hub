@@ -6,7 +6,7 @@ import TrashIcon from '../../../../Common/Button/Trash';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../../utils/token';
+import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
 import PDF from '../../../../Common/Icon/PDFContent';
 import Model from '../../../../Common/Icon/3DContent';
@@ -36,7 +36,7 @@ const ContentSubScreen = props => {
         const request = await axios.put(
             '/api/space_content_activate',
             { space_id: space.id, id: content.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message, result } = request.data;
 

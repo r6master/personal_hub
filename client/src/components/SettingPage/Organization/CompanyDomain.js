@@ -3,8 +3,14 @@ import { connect } from 'react-redux';
 import { Button, Form, Icon, Input, Modal, Typography, notification } from 'antd';
 import axios from 'axios';
 import Loader from '../../Loader';
-import { addDomain, deleteDomain, fetchCompanyDomains, resetDomainList } from '../../../actions';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import {
+  addDomain,
+  deleteDomain,
+  fetchCompanyDomains,
+  fetchCompanyList,
+  resetDomainList,
+} from '../../../actions';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 
@@ -63,7 +69,7 @@ class CompanyDomain extends Component {
                 const request = await axios.post(
                     '/api/company_domain',
                     formData,
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
                 const { is_success, message, company_domain } = request.data;
                 if (is_success) {

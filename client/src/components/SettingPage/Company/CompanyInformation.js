@@ -7,7 +7,7 @@ import SearchBox from '../../Common/ETC/SearchBox';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import '../Style/Company.css';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -67,7 +67,7 @@ const CompanyInformation = props => {
                 keyword: paramSearch.keyword,
                 limit: paramSearch.limit,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
         return request;
     };
@@ -114,7 +114,7 @@ const CompanyInformation = props => {
                 time_from: new Date(values.time_from).toISOString(),
                 time_to: new Date(values.time_to).toISOString(),
             },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
 
@@ -174,7 +174,7 @@ const CompanyInformation = props => {
         const request = await axios.put(
             '/api/company_manager_user',
             { user_id: user.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
 
         const { is_success, message } = request.data;

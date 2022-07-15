@@ -25,9 +25,7 @@ const multerStorage = multer.diskStorage({
 const upload = multer({
   multerStorage,
 }).single("file");
-const AUTHENTICATE = passport.authenticate("jwt", {
-  session: false,
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const logger = require("../utils/logger")("resource.js");
 
 module.exports = (app) => {

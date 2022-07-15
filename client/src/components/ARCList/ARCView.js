@@ -17,7 +17,7 @@ import {
     sortSteps,
 } from '../../actions';
 import Loader from '../Loader';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getLocalTime } from '../../utils/getLocalTime';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './ARCList.module.css';
@@ -47,7 +47,7 @@ class ARCView extends Component {
     async arcAccessibility(guide_id) {
         const request = await axios.get(
             `/api/guide_accessiblity?id=${guide_id}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, is_accessible } = request.data;
         if (is_success) {
@@ -259,7 +259,7 @@ class ARCView extends Component {
                 await axios.post(
                     '/api/guide_group_info',
                     { guide_id, groups: this.props.guide_group.data },
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
             } else {
                 this.setState({ isSubmitting: false });
@@ -273,7 +273,7 @@ class ARCView extends Component {
                 data: { guide_id },
             });
         }
-        const request = await axios.put('/api/guide', formData, authorizeRequest());
+        const request = await axios.put('/api/guide', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             this.setState({ isSubmitting: false });

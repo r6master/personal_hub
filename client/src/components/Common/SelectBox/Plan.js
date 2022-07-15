@@ -1,6 +1,6 @@
 import * as React from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import SelectBaseFrame from './BaseFrame';
 import { setPlans, resetPlans } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -32,7 +32,7 @@ const Plan = props => {
     }, [plans]);
 
     const fetchPlan = async () => {
-        const request = await axios.get(`/api/plans`, authorizeRequest());
+        const request = await axios.get(`/api/plans`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setPlans(result));

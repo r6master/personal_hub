@@ -1,7 +1,7 @@
 const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('products.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = app => {
   app.get('/api/products', AUTHENTICATE, async (req, res) => {

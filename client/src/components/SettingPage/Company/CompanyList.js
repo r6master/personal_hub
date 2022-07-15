@@ -17,7 +17,7 @@ import {
     Tooltip,
 } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import { setCompanies, resetCompanies, deleteCompany } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import Pagination from '../../Common/ETC/Pagination';
@@ -71,7 +71,7 @@ const CompanyList = props => {
                 page: paramPage.currentPage,
                 limit: paramPage.limit,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
         const { is_success, result } = request.data;
         if (is_success) {
@@ -256,7 +256,7 @@ const CompanyList = props => {
             return;
         }
 
-        const request = await axios.post('/api/company', values, authorizeRequest());
+        const request = await axios.post('/api/company', values, await checkTokenExpire());
         const { is_success, result, message } = request.data;
         if (is_success) {
             handleAddCompanyOpenClick();

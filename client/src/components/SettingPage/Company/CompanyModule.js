@@ -9,7 +9,7 @@ import {
     fetchModules,
     resetCompanyModules,
 } from '../../../actions';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import withAuth from '../../../hocs/withAuth';
 import styles from '../Style/Company.module.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
@@ -57,7 +57,7 @@ class CompanyModule extends Component {
             company_id: this.state.selectedCompanyId,
             modules: this.props.company_modules.data,
         };
-        const request = await axios.post('/api/company_module', formData, authorizeRequest());
+        const request = await axios.post('/api/company_module', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             notification.success({ message: 'Modules have been saved successfully' });

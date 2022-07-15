@@ -14,6 +14,7 @@ import {
 } from '../actions';
 
 import queryString from 'query-string';
+import { setToken, setRefreshToken } from '../utils/auth';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
@@ -70,12 +71,13 @@ class App extends Component {
 
     // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
     async componentDidMount() {
-        const params = new URLSearchParams(window.location.search);
-        let token = params.get('token');
-        if (token) {
-            localStorage.setItem('__ZINNOHUB_TOKEN__', token);
-            window.location.replace('/');
-        }
+        // const params = new URLSearchParams(window.location.search);
+        // let token = params.get('token');
+        // if (token) {
+        //     setToken(token);
+        //     console.log('token saved from app.js');
+        //     window.location.replace('/');
+        // }
 
         await this.props.fetchCurrentUserData();
         //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
@@ -118,10 +120,8 @@ class App extends Component {
                                                             icon="logout"
                                                             onClick={async () => {
                                                                 await axios.get('/api/logout');
-                                                                localStorage.setItem(
-                                                                    '__ZINNOHUB_TOKEN__',
-                                                                    '',
-                                                                );
+                                                                setToken('');
+                                                                setRefreshToken('');
                                                                 window.location.href = '/';
                                                             }}
                                                         >

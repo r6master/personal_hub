@@ -3,7 +3,7 @@ import '../Style/Company.css';
 import { useDispatch, useSelector } from 'react-redux';
 import CompanyList from './CompanyList';
 import CompanyInformation from './CompanyInformation';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import { updateCompany } from '../../../actions';
 import axios from 'axios';
 import Notification from '../../Common/ETC/Notification';
@@ -33,7 +33,7 @@ const CompanyManagement = () => {
             params: {
                 id: company_id,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
         const { is_success, result } = request.data;
         if (is_success) {
