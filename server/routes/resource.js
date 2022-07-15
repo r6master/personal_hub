@@ -80,8 +80,8 @@ module.exports = (app) => {
       keyword = apiFilter.validateFilter(keyword, false);
       page = apiFilter.validateFilter(page, false);
       limit = apiFilter.validateFilter(limit, false);
-
       sort_key = apiFilter.validateSortKey("resource", sort_key);
+      sort_order = apiFilter.validateSortOrder(sort_order);
 
       total_count = await query.get_resource_count({
         user_id: id,

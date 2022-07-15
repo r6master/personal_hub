@@ -144,20 +144,6 @@ const CreateModal = props => {
                         <label>Space Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
-                    {/* <div className="CreatePublicSpace">
-                        <FormControlLabel
-                            label="Use as a public space"
-                        
-                            control={
-                                <Checkbox
-                                    sx={{ color: '#1876D2', padding: 'unset' }}
-                                    onChange={handleCheckBox}
-                                    checked={isPublic}
-                                    size="small"
-                                />
-                            }
-                        />
-                    </div> */}
                     <div className="CreateDescription">
                         <label className="MediumLabel">Space Description</label>
                         <textarea

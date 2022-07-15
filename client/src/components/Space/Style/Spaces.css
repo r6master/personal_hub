@@ -939,8 +939,7 @@ input[type=radio]+label>img {
 }
 
 .SubScreenBox {
-  display: flex;
-  flex-direction: column;
+  display: block;
   overflow: auto;
   height: 80%;
   scrollbar-width: none;
@@ -1073,6 +1072,7 @@ input[type=radio]+label>img {
 
 .ContentsContainer .ContentsSelect .ContentScreenContainer {
   width: 12.5rem;
+  height: 9.375rem;
   background: #D8D8D8;
   border-radius: 0.5rem;
   margin-top: 1.5rem;
@@ -1081,6 +1081,7 @@ input[type=radio]+label>img {
 
 .ContentsContainer .ContentsSelect .ContentScreenContainerActivate {
   width: 12.688rem;
+  height: 9.563rem;
   background: #D8D8D8;
   border-radius: 0.5rem;
   margin-top: 1.5rem;

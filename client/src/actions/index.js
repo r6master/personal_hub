@@ -40,24 +40,12 @@ export const fetchResourceData = id => async dispatch => {
     }
 };
 
-export const fetchCompanyList = () => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_LIST_REQUEST, payload: true });
-    const request = await axios.get('/api/companies', await checkTokenExpire());
-    const { is_success, companies, message } = request.data;
-    if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_LIST_SUCCESS, payload: companies });
-        return companies;
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_LIST_FAIL, payload: message });
-    }
-};
-
 export const deleteResource = id => ({
     type: types.DELETE_RESOURCE,
     payload: id,
 });
 
-export const updateResource = (resource) => ({
+export const updateResource = resource => ({
     type: types.UPDATE_RESOURCE,
     payload: resource,
 });
@@ -87,15 +75,6 @@ export const fetchCurrentUserData = () => async dispatch => {
         dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: message });
     }
 };
-
-export const resetCompanyList = () => ({
-    type: types.RESET_COMPANY_LIST,
-});
-
-export const addCompanyList = data => ({
-    type: types.ADD_COMPANY_LIST,
-    payload: data,
-});
 
 export const fetchCompanyData = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
@@ -1750,15 +1729,6 @@ export const changeProductGroup = data => ({
     payload: data,
 });
 
-export const setCompanyID = company_id => ({
-    type: types.SET_COMPANY_ID,
-    payload: company_id,
-});
-
-export const resetCompanyID = () => ({
-    type: types.RESET_COMPANY_ID,
-});
-
 export const setProductExpandedKey = data => ({
     type: types.SET_PRODUCT_EXPANDED_KEY,
     payload: data,
@@ -1943,4 +1913,43 @@ export const updateUser = user => ({
 
 export const resetUsers = () => ({
     type: types.RESET_USERS,
+});
+
+// Companies
+export const setCompanies = companies => ({
+    type: types.SET_COMPANIES,
+    payload: companies,
+});
+
+export const resetCompanies = () => ({
+    type: types.RESET_COMPANIES,
+});
+
+export const updateCompany = (company) => ({
+    type: types.UPDATE_COMPANY,
+    payload: company
+});
+
+export const setCompany = () => ({
+    type: types.SET_COMPANY,
+});
+
+export const resetCompany = (company) => ({
+    type: types.RESET_COMPANY,
+    payload: company
+});
+
+export const deleteCompany = (company_id)=>({
+    type: types.DELETE_COMPANY,
+    payload: company_id
+})
+
+// Plans
+export const setPlans = plans => ({
+    type: types.SET_PLNAS,
+    payload: plans,
+});
+
+export const resetPlans = () => ({
+    type: types.RESET_PLANS,
 });

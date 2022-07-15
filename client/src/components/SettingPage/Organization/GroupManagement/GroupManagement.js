@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Button, Form, notification, Row, Col } from 'antd';
 import {
-    fetchCompanyList,
     fetchGroupData,
     setGroupItem,
     fetchCompanyRoles,
@@ -21,15 +20,13 @@ import {
     resetGroupHierarchyData,
     resetGroupData,
     resetUserGroup,
-    resetCompanyID,
     setGroupExpandedKey,
     resetGroupExpandedKey,
     setGroupSelectKey,
     resetGroupSelectKey,
 } from '../../../../actions';
 import { checkTokenExpire } from '../../../../utils/auth';
-import CompanyFilterDropdownGroup from '../../../CompanyFilterDropdown/CompanyFilterDropdownGroup';
-import Loader from '../../../Loader';
+import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import styles from '../../Style/Organization.module.css';
 import GroupManagementTable from './GroupManagementTable';
 import GroupManagementDetailCard from './GroupManagementDetailCard';
@@ -61,16 +58,7 @@ class GroupManagement extends Component {
             this.pageMoveSelect(this.props.groups.selected_group_company_item);
         } else {
             // 시스템 어드민일시 회사 목록 요청
-            if (is_system_admin) {
-                const request = await this.props.fetchCompanyList();
-
-                // 회사 목록이 1개 이상일시 첫번째 회사 선택
-                if (request.length > 0) {
-                    this.handleSelect(request[0].id);
-                }
-            } else {
-                this.handleSelect(company_id);
-            }
+            this.handleSelect({ id: company_id });
         }
     }
 
@@ -97,12 +85,12 @@ class GroupManagement extends Component {
 
     groupItemFormRef = formRef => (this.formRef = formRef);
 
-    handleSelect(id) {
+    handleSelect(element) {
         this.handleTableData(null);
         this.props.resetSelectedGroupItem();
-        this.fetchGroupData(id);
-        this.props.fetchCompanyRoles(id);
-        this.props.setGroupCompanyItem(id);
+        this.fetchGroupData(element.id);
+        this.props.fetchCompanyRoles(element.id);
+        this.props.setGroupCompanyItem(element.id);
         this.setState({
             isModifying: false,
         });
@@ -185,10 +173,6 @@ class GroupManagement extends Component {
         });
     }
 
-    renderLoader() {
-        return <Loader height="100%" delay={500} tip="" />;
-    }
-
     async handleTableData(group_id) {
         if (group_id === null) {
             this.props.resetSelectedGroupUserItem();
@@ -227,15 +211,10 @@ class GroupManagement extends Component {
                 <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
                     <div className={styles.ContentContainer}>
                         <React.Fragment>
-                            <CompanyFilterDropdownGroup
-                                companyList={this.props.companies.data}
-                                fetching={
-                                    this.props.company_group.is_fetching || isFetchingGroupData
-                                }
-                                onSelect={this.handleSelect}
-                            />
+                            <CompanyFilterDropdown onChange={this.handleSelect} />
                             <div>
-                                {(this.props.current_user.data.is_system_admin || this.props.current_user.data.is_company_admin) && (
+                                {(this.props.current_user.data.is_system_admin ||
+                                    this.props.current_user.data.is_company_admin) && (
                                     <Button
                                         className={styles.AddItemBtn}
                                         icon="plus"
@@ -284,9 +263,7 @@ class GroupManagement extends Component {
     render() {
         return (
             <div className={styles.GroupContainer}>
-                {this.props.current_user.data.is_system_admin && !this.props.companies.data.length
-                    ? this.renderLoader()
-                    : this.renderContent()}
+                {this.renderContent()}
                 <AddGroupModal
                     isSubmitting={this.state.isSubmitting}
                     onCancel={this.handleAddModalCancel}
@@ -311,7 +288,6 @@ function mapStateToProps({ companies, current_user, company_group, company_roles
 }
 
 export default connect(mapStateToProps, {
-    fetchCompanyList,
     fetchGroupData,
     setGroupItem,
     fetchCompanyRoles,
@@ -330,7 +306,6 @@ export default connect(mapStateToProps, {
     resetGroupHierarchyData,
     resetGroupData,
     resetUserGroup,
-    resetCompanyID,
     setGroupExpandedKey,
     resetGroupExpandedKey,
     setGroupSelectKey,

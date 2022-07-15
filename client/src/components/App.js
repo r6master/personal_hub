@@ -20,7 +20,7 @@ import { setToken, setRefreshToken } from '../utils/auth';
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
-const CompanyList = lazy(() => import('./SettingPage/Company/CompanyList'));
+const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = lazy(() => import('./SettingPage/Organization/CompanyRole'));
@@ -167,8 +167,8 @@ class App extends Component {
                                 />
                                 <Route
                                     exact
-                                    path="/company/list"
-                                    render={props => <CompanyList {...props} />}
+                                    path="/company/management"
+                                    render={props => <CompanyManagement {...props} />}
                                 />
                                 <Route
                                     exact
