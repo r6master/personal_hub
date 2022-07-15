@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import axios from 'axios';
 import { Button, Form, Input, notification } from 'antd';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import styles from './ProfileSecurity.module.css';
 
 class ProfileSecurity extends Component {
@@ -21,7 +21,7 @@ class ProfileSecurity extends Component {
         this.props.form.validateFields(async (err, value) => {
             if (!err) {
                 this.setState({ isSubmitting: true });
-                const request = await axios.put('/api/update_password', value, authorizeRequest());
+                const request = await axios.put('/api/update_password', value, await checkTokenExpire());
                 // const { is_success, message } = request.data;
                 const { is_success } = request.data;
                 if (is_success) {

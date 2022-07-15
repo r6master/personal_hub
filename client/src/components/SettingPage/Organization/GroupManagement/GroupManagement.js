@@ -27,7 +27,7 @@ import {
     setGroupSelectKey,
     resetGroupSelectKey,
 } from '../../../../actions';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import CompanyFilterDropdownGroup from '../../../CompanyFilterDropdown/CompanyFilterDropdownGroup';
 import Loader from '../../../Loader';
 import styles from '../../Style/Organization.module.css';
@@ -170,7 +170,7 @@ class GroupManagement extends Component {
                         level: level,
                         group_company_id: this.props.groups.selected_group_company_item,
                     },
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
                 const { is_success, group } = request.data;
                 if (is_success) {

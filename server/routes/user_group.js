@@ -1,7 +1,7 @@
 const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('user_group.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = app => {
   app.get('/api/user_group', AUTHENTICATE, async (req, res) => {

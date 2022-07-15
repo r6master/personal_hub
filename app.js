@@ -30,7 +30,7 @@ const apiLimiter = rateLimit({
     max: 100, // 100 login attempts
 });
 
-require('./server/services/passport');
+require('./server/services/authentication');
 
 app.use(cors());
 app.use(helmet());

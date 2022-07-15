@@ -10,6 +10,8 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import ResetPasswordForm from '../../ResetPasswordForm/ResetPasswordForm';
+import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
+
 
 function SignInForm(props) {
     const [isVerificationModalVisible, setIsVerificationModalVisible] = useState(false);
@@ -78,9 +80,12 @@ function SignInForm(props) {
             };
 
             const request = await Axios.put('/api/login_v2', formData);
-            const { is_success, message, token } = request.data;
+            const { is_success, message, token, refresh_token, feature_list } = request.data;
             if (is_success) {
-                localStorage.setItem('__ZINNOHUB_TOKEN__', token);
+                setToken(token);
+                setRefreshToken(refresh_token);
+                setMenu(feature_list);
+                console.log('token saved from signin.js');
                 if (rememberEmail === true) {
                     localStorage.setItem('REMEMBER_ME', email);
                 } else {

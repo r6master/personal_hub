@@ -9,7 +9,7 @@ import MasterBadge from '../../Common/ETC/MasterBadge';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 
 const InfoModal = props => {
@@ -32,7 +32,7 @@ const InfoModal = props => {
     }, [space.id]);
 
     const fetchQR = async id => {
-        const request = await axios.get(`/api/space_qr?id=${id}`, authorizeRequest());
+        const request = await axios.get(`/api/space_qr?id=${id}`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             setQr(result + '&module_name=zinnoHUB');

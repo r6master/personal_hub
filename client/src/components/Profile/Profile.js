@@ -12,7 +12,7 @@ import {
     notification,
     Typography,
 } from 'antd';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import ProfileSecurity from './ProfileSecurity';
@@ -76,8 +76,7 @@ class Profile extends Component {
                     blob: this.state.blob,
                     is_avatar_changed: this.state.isAvatarChanged,
                 };
-
-                const request = await axios.put('/api/profile', formData, authorizeRequest());
+                const request = await axios.put('/api/profile', formData, await checkTokenExpire());
                 const { is_success } = request.data;
                 if (is_success) {
                     await this.props.fetchCurrentUserData();
@@ -158,7 +157,8 @@ class Profile extends Component {
             notification[notificationType]({ message, description });
             if (is_success) {
                 await axios.get('/api/logout');
-                localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+                setToken('');
+                setRefreshToken('');
 
                 window.location.href = '/';
             } else {

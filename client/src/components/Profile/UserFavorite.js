@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import SearchBox from '../Common/ETC/SearchBox';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import Pagination from '../Common/ETC/Pagination';
 import MoreOption from '../Common/Button/MoreOption';
 import Notification from '../Common/ETC/Notification';
@@ -88,7 +88,7 @@ const UserFavorite = () => {
     const fetchUsers = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/profile_favorite_users?keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -107,7 +107,7 @@ const UserFavorite = () => {
     const fetchAssignableList = async searchParam => {
         const request = await axios.get(
             `/api/profile_assignable_favorite_users?keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         return request.data;
     };
@@ -209,7 +209,7 @@ const UserFavorite = () => {
             const request = await axios.post(
                 '/api/profile_favorite_user',
                 { target_id: user_id },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, message } = request.data;
             if (is_success) {

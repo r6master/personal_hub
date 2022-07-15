@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import { Button, Input, Modal, notification } from 'antd';
 import { addUserToGroup } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './Modals.module.css';
 
 class AssignUserModal extends Component {
@@ -38,7 +38,7 @@ class AssignUserModal extends Component {
                 ? this.props.selectedCompanyId
                 : this.props.current_user.data.company_id,
         };
-        const request = await axios.post('/api/company_invitation', formData, authorizeRequest());
+        const request = await axios.post('/api/company_invitation', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             notification.success({

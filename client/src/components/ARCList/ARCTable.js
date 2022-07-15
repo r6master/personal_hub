@@ -16,7 +16,7 @@ import numberFormatter from '../../utils/numberFormatter';
 import ARCCard from './ARCCard';
 import MenuIcon from './MenuIcon';
 import styles from './ARCList.module.css';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import axios from 'axios';
 
 const columnStyle = { whiteSpace: 'nowrap', overflow: 'hidden' };
@@ -145,7 +145,7 @@ class ARCTable extends Component {
     async fetchContentAccess(contentType, contentID) {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
