@@ -127,11 +127,6 @@ module.exports = app => {
                 element.profile_url = await storage.convertResourceAddress(
                     element.profile_url
                 );
-            } else {
-                //FIXME : 이부분은 프론트 엔드 영역
-                element["profile_color"] = randomColor(
-                    element.first_name + element.last_name
-                );
             }
         })
     );
@@ -154,10 +149,6 @@ module.exports = app => {
             if (element.profile_url !== null) {
                 element.profile_url = await storage.convertResourceAddress(
                     element.profile_url
-                );
-            } else {
-                element["profile_color"] = randomColor(
-                    element.first_name + element.last_name
                 );
             }
         })

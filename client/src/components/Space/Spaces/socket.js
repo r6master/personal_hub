@@ -1,4 +1,6 @@
-import { io } from 'socket.io-client';
+import {
+    io
+} from 'socket.io-client';
 import {
     changeSpace,
     removeSpaceUser,
@@ -49,11 +51,15 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                 break;
 
             case 'join':
-                if (data.user !== undefined) 
-                dispatch(updateSpaceUser(data.user));
+                if (data.user !== undefined)
+                    dispatch(updateSpaceUser(data.user));
                 break;
 
             case 'close_space':
+                closeSpace();
+                break;
+
+            case 'space_ban_user':
                 closeSpace();
                 break;
 
@@ -77,8 +83,8 @@ export const subscribeSocket = (dispatch, closeSpace) => {
     socket.on('content_master', data => {
         switch (data.type) {
             case 'take_control':
-                if (data.user !== undefined) 
-                dispatch(updateSpaceUser(data.target));
+                if (data.target !== undefined)
+                    dispatch(updateSpaceUser(data.target));
                 break;
         }
         console.log(data);
@@ -87,7 +93,10 @@ export const subscribeSocket = (dispatch, closeSpace) => {
     socket.on('content_control', async data => {
         switch (data.type) {
             case 'open_content': {
-                dispatch(updateSpaceContent({ ...data.content, activate: true }));
+                dispatch(updateSpaceContent({
+                    ...data.content,
+                    activate: true
+                }));
                 break;
             }
 
@@ -138,35 +147,59 @@ export const subscribeSocket = (dispatch, closeSpace) => {
 };
 
 export const chatSocket = (message, user_id) => {
-    socket.emit('message', { message: message, user_id: user_id });
+    socket.emit('message', {
+        message: message,
+        user_id: user_id
+    });
 };
 
 export const joinSocket = (space_id, user_id) => {
-    socket.emit('space_join', { space_id: space_id, user_id: user_id });
+    socket.emit('space_join', {
+        space_id: space_id,
+        user_id: user_id
+    });
 };
 
 export const addMarkup = markup_data => {
-    socket.emit('content_markup', { type: 'add_markup', markup_data });
+    socket.emit('content_markup', {
+        type: 'add_markup',
+        markup_data
+    });
 };
 
 export const updateMarkup = markup_data => {
-    socket.emit('content_markup', { type: 'update_markup', markup_data });
+    socket.emit('content_markup', {
+        type: 'update_markup',
+        markup_data
+    });
 };
 
 export const removeMarkup = markup_data => {
-    socket.emit('content_markup', { type: 'remove_markup', markup_data });
+    socket.emit('content_markup', {
+        type: 'remove_markup',
+        markup_data
+    });
 };
 
 export const clearMarkups = markup_data => {
-    socket.emit('content_markup', { type: 'clean_markup', markup_data });
+    socket.emit('content_markup', {
+        type: 'clean_markup',
+        markup_data
+    });
 };
 
 export const addControl = control_data => {
-    socket.emit('content_control', { type: 'add_control', control_data });
+    socket.emit('content_control', {
+        type: 'add_control',
+        control_data
+    });
 };
 
 export const updateControl = control_data => {
-    socket.emit('content_control', { type: 'update_control', control_data });
+    socket.emit('content_control', {
+        type: 'update_control',
+        control_data
+    });
 };
 
 export const unsubscribeSocket = () => {

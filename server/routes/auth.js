@@ -135,7 +135,6 @@ module.exports = (app) => {
         ...req.user,
         module_id,
         token,
-        profile_color: randomColor(first_name + last_name),
         iat: new Date().getTime(),
         message: "",
       });
@@ -522,7 +521,6 @@ module.exports = (app) => {
           ...req.user,
           module_id,
           token,
-          profile_color: randomColor(first_name + last_name),
           iat: new Date().getTime(),
           message: "",
         });

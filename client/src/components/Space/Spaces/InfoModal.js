@@ -11,6 +11,7 @@ import QRCode from 'qrcode.react';
 import axios from 'axios';
 import { authorizeRequest } from '../../../utils/token';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
@@ -44,7 +45,7 @@ const InfoModal = props => {
         onLoad();
         history.push({
             pathname: `/space/view`,
-            search:`?space_id=${space.id}`
+            search: `?space_id=${space.id}`,
         });
     };
 
@@ -60,7 +61,7 @@ const InfoModal = props => {
         setPassword(e.target.value);
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
@@ -88,33 +89,7 @@ const InfoModal = props => {
                     break;
                 }
 
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -152,7 +127,7 @@ const InfoModal = props => {
                         <label className="Body14">Participant:</label>
                         <div id="IconContent">
                             {space.is_public ? (
-                                <AvatarGroup max={4}>{renderingAvatar()}</AvatarGroup>
+                                <AvatarGroup max={4}>{renderAvatar()}</AvatarGroup>
                             ) : (
                                 <div id="LockIcon">
                                     <LockRoundIcon

@@ -9,6 +9,7 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 import MoreOption from '../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
@@ -26,7 +27,7 @@ const LobbyCard = props => {
         dispatch(setSpaceData(space));
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
@@ -56,33 +57,7 @@ const LobbyCard = props => {
                     result.push(tempAvatar);
                     break;
                 }
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -193,7 +168,7 @@ const LobbyCard = props => {
                         @{`${space.first_name} ${space.last_name}`}
                     </label>
                     <AvatarGroup max={4} className="SpaceUsers">
-                        {renderingAvatar()}
+                        {renderAvatar()}
                     </AvatarGroup>
                 </div>
             </button>
