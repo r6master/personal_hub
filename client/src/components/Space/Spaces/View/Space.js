@@ -1,4 +1,4 @@
-import React, { useEffect, createRef } from 'react';
+import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
@@ -29,10 +29,11 @@ import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentSubScreen from './Contents/ContentSubScreen';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
-import { unsubscribeConnection } from '../webrtcSocket';
+import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
@@ -42,7 +43,6 @@ import CrownIcon from '../../../Common/Icon/Crown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
 import * as types from '../type';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
@@ -61,6 +61,7 @@ const Space = props => {
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [content, setContent] = React.useState(null);
+    const [isLoading, setIsLoading] = React.useState(false);
     const [isContentsOption, setIsContentsOption] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -89,7 +90,7 @@ const Space = props => {
         }
     };
 
-    useEffect(() => {
+    React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
 
@@ -104,8 +105,6 @@ const Space = props => {
             }
 
             return () => {
-                unsubscribeSocket();
-                unsubscribeConnection(currentUser.data.id);
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -116,7 +115,7 @@ const Space = props => {
         }
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
         let contents = space.contents;
@@ -140,15 +139,19 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-    }, [space && space.contents]);
+    }, [space.contents]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
             setIsControl(
                 space.users.find(element => element.user_id === currentUser.data.id).has_control,
             );
         }
-    }, [space && space.users]);
+    }, [space.users]);
+
+    const syncLoading = value => {
+        setIsLoading(value);
+    };
 
     const closeSpace = () => {
         history.push(`/space/lobby`);
@@ -211,14 +214,14 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatars = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                let tempAvatar = null;
-                tempAvatar = <UserAvatar user={space.users[i]} />;
+                if (!space.users[i]) return;
+                let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -285,7 +288,6 @@ const Space = props => {
     };
 
     const handleArCAMClick = async () => {
-        console.log({ space: space.id });
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },
@@ -339,7 +341,8 @@ const Space = props => {
             { space_id: space.id },
             await checkTokenExpire(),
         );
-        dispatch(resetSpaceChat());
+        unsubscribeSocket();
+        leaveConnectSokcet(space.id, currentUser.data.id);
         unsubscribeConnection(currentUser.data.id);
         history.push(`/space/lobby`);
     };
@@ -356,35 +359,21 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
+            unsubscribeSocket();
+            leaveConnectSokcet(space.id, currentUser.data.id);
+            unsubscribeConnection(currentUser.data.id);
             history.push(`/space/lobby`);
         }
     };
 
-    const renderContentViewer = () => {
+    const renderContents = () => {
+        if (!space.contents) return;
         let result = [];
         for (let i = 0; i < space.contents.length; i++) {
             switch (space.contents[i].type) {
-                case types.AR_CAM_TOOL || types.MODEL_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
-                        </div>,
-                    );
-                    break;
-
                 case types.IMAGE_TOOL:
                     result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <ImageViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
@@ -397,13 +386,22 @@ const Space = props => {
 
                 case types.PDF_TOOL:
                     result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <PDFViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                syncLoading={syncLoading}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.VIDEO_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <VideoViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
@@ -411,30 +409,17 @@ const Space = props => {
                             />
                         </div>,
                     );
-
-                    break;
-
-                case types.VIDEO_TOOL:
-                    result.push(
-                        <div
-                            className="Content"
-                            style={{
-                                display: space.contents[i].activate ? 'block' : 'none',
-                            }}
-                        >
-                            <VideoViewer content={space.contents[i]} isControl={isControl} />
-                        </div>,
-                    );
                     break;
             }
         }
+
         return result;
     };
 
     return (
         <>
             <div className="SpaceContainer">
-                {space !== {} && space !== null && (
+                {space !== {} && (
                     <div className="TopBarContainer">
                         <button id="ContentsButton" onClick={handleContentsOptionClick}>
                             {isContentsOption ? (
@@ -449,29 +434,15 @@ const Space = props => {
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label className="H6">
-                                    {space.title}
-                                    <span class="tooltip-text">{space.title}</span>
-                                </label>
-                                <CopyToClipboard
-                                    // text={`${window.location.href.split('=')[0]}=${
-                                    //     spaces.space.address
-                                    // }`}
-                                    text={space.address}
-                                >
-                                    <CopyButton
-                                        onClick={() => {
-                                            return;
-                                        }}
-                                    />
-                                </CopyToClipboard>
+                                <label className="H6">{space.title}</label>
                             </div>
                             <label className="MediumLabel">
                                 {space.users && space.users.length} Participants
                             </label>
                         </div>
                         <div className="AvatarList">
-                            {renderAvatars()}
+                            {renderAvatar()}
+
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -554,6 +525,7 @@ const Space = props => {
                                     <div className="CrownFrame">
                                         <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
                                     </div>
+                                    {/* <img src="/icon/crown.png" /> */}
                                 </button>
                             )}
                             <div className="SubScreenBox">
@@ -571,24 +543,33 @@ const Space = props => {
                         </div>
                     )}
                     <div ref={ref} className="ContentsScreen">
-                        {space.contents && renderContentViewer()}
                         {!isContents && (
-                            <img alt="temp-screen" id="tempScreen" src="/icon/EmptySpace.png" />
+                            <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
                         {space.users && (
-                            <WebRTC
-                                handleNotificationOpen={handleNotificationOpen}
-                                isContents={
-                                    content &&
+                            <div className="Contents">
+                                {renderContents()}
+                                {content &&
                                     content.activate &&
-                                    (content.type === types.MODEL_TOOL ||
-                                        content.type === types.AR_CAM_TOOL)
-                                }
-                                webRTCOption={webRTCOption}
-                                spaceID={space.id}
-                                currentUser={currentUser.data.id}
-                                getImage={getImage}
-                            />
+                                    (content.type === types.AR_CAM_TOOL ||
+                                        content.type === types.MODEL_TOOL) &&
+                                    isControl && (
+                                        <RemoveCamViewer content={content} isControl={isControl} />
+                                    )}
+                                <WebRTC
+                                    handleNotificationOpen={handleNotificationOpen}
+                                    isContents={
+                                        content &&
+                                        content.activate &&
+                                        (content.type === types.MODEL_TOOL ||
+                                            content.type === types.AR_CAM_TOOL)
+                                    }
+                                    webRTCOption={webRTCOption}
+                                    spaceID={space.id}
+                                    currentUser={currentUser.data.id}
+                                    getImage={getImage}
+                                />
+                            </div>
                         )}
                     </div>
                     <div className="ChatContainer">

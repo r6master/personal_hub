@@ -457,9 +457,37 @@ const query = {
     keyword,
     creator_name,
     privacy_level,
+    sort_key,
+    sort_order,
     page,
     limit,
   }) => {
+    console.log(`
+    SELECT * 
+    FROM get_accessible_resource_list(${user_id})
+    WHERE 1=1
+    ${type ? `AND type = '${type}'` : ""}
+    ${
+      keyword
+        ? `AND
+        (LOWER(title) LIKE LOWER('%${keyword}%') OR
+        LOWER(description) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${
+      creator_name
+        ? `AND
+        (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
+        LOWER(last_name) LIKE LOWER('%${keyword}%')
+        )`
+        : ""
+    }
+    ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+    ${sort_key ? `ORDER BY ${sort_key}` : ""}
+    ${sort_key && sort_order ? sort_order : ""}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+`)
     return pool.query(
       `
         SELECT * 
@@ -483,6 +511,8 @@ const query = {
             : ""
         }
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${sort_key ? `ORDER BY ${sort_key}` : ""}
+        ${sort_key && sort_order ? sort_order : ""}
         ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
     `,
       [user_id]
@@ -579,7 +609,7 @@ const query = {
       id,
     }) =>
     pool.query(
-      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id, folder, thumbnail_name",
+      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id",
       [title, description, privacy_level, id, thumbnail_name]
     ),
   get_group_list: (company_id) =>
@@ -825,23 +855,7 @@ const query = {
                 $11 as thumbnail_name
             FROM   content_type AS CT 
             WHERE CT.name = $3
-            on conflict
-                        (
-                            id
-                        )
-            do UPDATE
-            set    updator_id = $2,
-                type = ( SELECT CT.id
-                    FROM content_type AS CT 
-                WHERE CT.name = $3 ),
-                title = $4,
-                description = $5,
-                company_id = $6,
-                privacy_level = $7,
-                file_name = $8,
-                size = $9,
-                folder = $10,
-                thumbnail_name=$11 returning id`,
+            returning id`,
       [
         uuid,
         updator_id,
@@ -3016,15 +3030,13 @@ const query = {
     ),
   get_space_content_markups: (space_content_id) =>
     pool.query(
-      `select cm.id, cm.space_content_id, cm.mode, cm."attribute", cm."data", m."name" as module_name
-            from content_markup as cm
-            right outer join space_contents as sc
-            on cm.space_content_id = sc.id
-            inner join space_users as su
-            on su.user_id = sc.user_id
-            inner join module as m
-            on su.module_id = m.id
-            where cm.space_content_id = $1`,
+      `SELECT cm.id,
+            cm.space_content_id,
+            cm.mode,
+            cm."attribute",
+            cm."data"
+      FROM   content_markup AS cm
+      WHERE  cm.space_content_id = $1`,
       [space_content_id]
     ),
 

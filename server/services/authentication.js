@@ -26,10 +26,11 @@ const jwtOptions = {
     passReqToCallback: true,
 };
 
-const createAccessToken = async(email) => {
+const createAccessToken = async(email, moduleID) => {
     try {
         const token = await jwt.sign({
-            email
+            email,
+            module_id: moduleID
         },
         serviceAccount.private_key, {
             expiresIn: TOKEN_EXPIRETAION});
@@ -55,7 +56,7 @@ const createRefreshToken = async(id) => {
     } 
 }
 
-const renewToken = async(email, compareToken) => {
+const renewToken = async(email, moduleID,  compareToken) => {
     try {
         // Find user by email from db and get user's company & role
         const result = await query.get_user_by_value('email', email);
@@ -66,7 +67,7 @@ const renewToken = async(email, compareToken) => {
         }
 
         if (result.rows[0].refresh_token == compareToken) {
-            const token = await createAccessToken(email);
+            const token = await createAccessToken(email, moduleID);
 
             return token;
         } else {
@@ -100,32 +101,101 @@ const decodeToken = (token) => {
     return jwtDecode(token);
 }
 
+const getUserInformation = async (email) => {
+    try {
+        // Find user by email from db and get user's company & role
+        const user = await query.get_user_by_value('email', email);
+
+        // Send error if user is not found
+        if (user.rowCount === 0) {
+            const error = new Error('Invalid user information');
+            
+            logger.error(error.message);
+            throw error;
+        }
+
+        return user.rows[0];
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    }
+
+}
+
+const checkUserAuth = async(basicUserInfo, passwordCheck) => {
+    try {
+        // If correct email & password is given, login user
+        let authError = null;
+
+        //password match
+        if (passwordCheck instanceof Function) {
+            const match = passwordCheck();
+
+            if (!match) {
+                authError = new Error('Password is incorrect');
+            }
+        }
+        
+        //check email auth
+        if (!basicUserInfo.is_email_auth) {
+            authError = new Error('email is not authrized');
+        }
+        //check ban status
+        if (basicUserInfo.is_banned) {
+            authError = new Error('Account has been suspended');
+        }
+        
+        if (authError != null) {
+            logger.error(authError.message);
+            throw authError;
+        }
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    }
+}
+
+const createTokenSet = async(userID, email, moduleID) => {
+    try {
+        // create access token
+        const token = await createAccessToken(email, moduleID);
+        const refreshToken = await createRefreshToken(userID);
+
+        return {token, refreshToken}
+    } catch (error) {
+        logger.error(error.message);
+        throw error;
+    }
+}
+
+function AUTHENTICATE(request, response, next) {
+    passport.authenticate('jwt', { session: false, failureRedirect: '/' }, async (error, user, info) => {
+        if (error || !user) {
+            logger.debug(error? error.message : info.message);
+            next({statusCode:200, message: error? error.message : info.message});
+        }
+        request.user = user;
+        next();
+    })(request, response, next);   
+}
+
+const AUTHENTICATE_LOCAL = passport.authenticate("local", { session: false });
+
+const AUTHENTICATE_QR = passport.authenticate('qr', { session: false });
+
 passport.use(
     new JwtStrategy(jwtOptions, async (req, payload, done) => {
         try {
-            //check token expire
-            checkTokenExpire(payload.exp);
+            //get user info
+            const user = await getUserInformation(payload.email);
 
-            // Find user by email from db and get user's company & role
-            const user = await query.get_user_by_value('email', payload.email);
-
-            // Send error if user is not found
-            if (user.rowCount === 0) {
-                const err = {
-                    token: null,
-                    iat: null,
-                    message: "Invalid user information",
-                };
-                return done(err);
-            }
-
-            //FIXME: ADD MENU ACCESSIBLITITY HERE IF NEEDED
-
+            // remove password
             const {
                 password,
-                ...user_info
-            } = user.rows[0];
-            return done(null, user_info);
+                ...basicUserInfo
+            } = user;
+
+            return done(null, {... basicUserInfo, module_id: payload.module_id });
             
         } catch (err) {
             return done(err);
@@ -134,58 +204,30 @@ passport.use(
 );
 
 passport.use(
-    new LocalStrategy({
-            usernameField: "email",
+    new LocalStrategy(
+        {
+            usernameField: 'email',
+            passwordField: 'password'
         },
-        async (email, password, done) => {
+        async (inputEmail, inputPassword, done) => {
             try {
-                // Find user by email from db
-                const user = await query.get_user_by_value("email", email);
+                //get user info
+                const user = await getUserInformation(inputEmail);
 
-                // Send error if user is not found
-                if (user.rowCount === 0) {
-                    const err = {
-                        message: "Email is incorrect",
-                    };
-                    return done(err);
-                }
+                //get rid of password
+                const {
+                    password,
+                    ...basicUserInfo
+                } = user;
 
-                // Compare hashed password from DB to password provided by user
-                const match = await bcrypt.compare(password, user.rows[0].password);
+                //check auth
+                await checkUserAuth(basicUserInfo, await bcrypt.compare(password, inputPassword));
 
-                // If correct email & password is given, login user
-                let authError = null;
-
-                if (match) {
-                    //get rid of password
-                    const {
-                        password,
-                        ...basicUserInfo
-                    } = user.rows[0];
-
-                    //check email auth
-                    if (!basicUserInfo.is_email_auth) {
-                        authError = {message: 'Password is incorrect'};
-                    }
-                    //check ban status
-                    if (basicUserInfo.is_banned) {
-                        authError = {message: 'Account has been suspended'};
-                    }
-                    
-                    if(authError == null) {
-                        // create access token
-                        const token = await createAccessToken(basicUserInfo.email);
-                        const refreshToken = await createRefreshToken(basicUserInfo.id);
-                        
-                        return done(null, {...basicUserInfo, token, refresh_token: refreshToken});
-                    }
-                } else {
-                    authError = {message: 'Can not find matched email address'};
-                }
-                //handle auth error
-                logger.debug(`${authError.message} : ${email}`);
-                return done(authError);
+                // // create access token
+                // const token = await createAccessToken(basicUserInfo.email);
+                // const refreshToken = await createRefreshToken(basicUserInfo.id);
                 
+                return done(null, basicUserInfo);
             } catch (err) {
                 return done(err);
             }
@@ -199,50 +241,25 @@ passport.use('qr', new CustomStrategy(
             const {
                 email,
                 password,
-                module_id,
-                ip_address,
-                mac_address,
-                device_token
             } = decodeAES(req.query.qr);
 
-            // Find user by email from db
-            const user = await query.get_user_by_value("email", email);
+            //get user info
+            const user = await getUserInformation(email);
 
-            // Send error if user is not found
-            if (user.rowCount === 0) {
-                const err = {
-                    token: null,
-                    iat: null,
-                    message: "Email is incorrect",
-                };
-                return done(err);
-            }
+            //get rid of password
+            const {
+                userPassword,
+                ...basicUserInfo
+            } = user;
 
-            // Compare hashed password from DB to password provided by user
-            const match = password === user.rows[0].password ? true : false;
+            //check auth
+            await checkUserAuth(basicUserInfo, (password === userPassword ? true : false));
 
-            // If correct email & password is given, login user
-            if (match) {
-                const {
-                    password,
-                    ...rest
-                } = user.rows[0];
-                return done(null, {
-                    ...rest,
-                    module_id: module_id,
-                    ip_address: ip_address,
-                    mac_address: mac_address,
-                    device_token: device_token
-                });
-            }
-
-            // Send error if password provided by user is incorrect
-            const err = {
-                token: null,
-                iat: null,
-                message: "Password is incorrect",
-            };
-            return done(err);
+            // create access token
+            // const token = await createAccessToken(basicUserInfo.email);
+            // const refreshToken = await createRefreshToken(basicUserInfo.id);
+            
+            return done(null, basicUserInfo);
         } catch (err) {
             return done(err);
         }
@@ -251,5 +268,10 @@ passport.use('qr', new CustomStrategy(
 
 module.exports = {
     renewToken,
-    decodeToken
+    decodeToken,
+    createRefreshToken,
+    AUTHENTICATE,
+    AUTHENTICATE_LOCAL,
+    AUTHENTICATE_QR,
+    createTokenSet
 }

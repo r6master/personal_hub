@@ -26,7 +26,7 @@ const AssignGroupModal = props => {
     const onCheck = (checkedKeys, info) => {
         let result = [];
 
-        info.checkedNodes
+        info && info.checkedNodes
             .filter(element => element.props.children.length === 0)
             .forEach(element => {
                 result.push(element.key);

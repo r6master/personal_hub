@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('update_password.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 const config = require('../../config/keys');
 
 module.exports = app => {

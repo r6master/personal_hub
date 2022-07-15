@@ -1,7 +1,5 @@
 const passport = require("passport");
-const AUTHENTICATE = passport.authenticate("jwt", {
-    session: false,
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const firebase = require("../utils/firebase_transporter");
 const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("inapp_notification.js");

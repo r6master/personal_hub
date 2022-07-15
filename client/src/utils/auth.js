@@ -34,7 +34,6 @@ export const extractMenuStructure = () => {
     }
 
     return { level_1_menus, level_2_menus, level_3_menus, buttons };
-    
 }
 
 export const extractMenuByNames = (targetMenu, featureNames) => {

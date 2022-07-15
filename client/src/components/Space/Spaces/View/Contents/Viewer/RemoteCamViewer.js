@@ -12,6 +12,7 @@ const RemoveCamViewer = props => {
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const contentControl = useSelector(state => state.content_control);
     const [isDragMove, setIsDragMove] = React.useState(false);
     const [tempPoints, setTempPoints] = React.useState(null);
     const [pauseScreenSize, setPauseScreenSize] = React.useState({
@@ -20,6 +21,12 @@ const RemoveCamViewer = props => {
     });
     const [isPlay, setIsPlay] = React.useState(false);
     const dispatch = useDispatch();
+
+    React.useEffect(() => {
+        if (contentControl.control.mode === types.PLAY_TOOL) {
+            setIsPlay(contentControl.control.data.isPlay);
+        }
+    }, [contentControl]);
 
     React.useEffect(() => {
         return () => {
@@ -34,7 +41,10 @@ const RemoveCamViewer = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {}) return;
-        sendDataDataChannel(JSON.stringify({ ...toolBarOption, content_id: content.id }));
+        sendDataDataChannel(
+            JSON.stringify({ ...toolBarOption, content_id: content.id }),
+            content.user_id,
+        );
     }, [webRTCOption]);
 
     React.useEffect(() => {
@@ -53,6 +63,7 @@ const RemoveCamViewer = props => {
                         text: toolBarOption.option.text,
                     },
                 }),
+                content.user_id,
             );
         } else if (
             toolBarOption.mode === types.PEN_TOOL ||
@@ -66,6 +77,7 @@ const RemoveCamViewer = props => {
                     attribute: { ...toolBarOption.option, color: toolBarOption.option.color.type },
                     data: null,
                 }),
+                content.user_id,
             );
         } else {
             sendDataDataChannel(
@@ -76,6 +88,7 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 }),
+                content.user_id,
             );
         }
     }, [toolBarOption]);
@@ -102,7 +115,7 @@ const RemoveCamViewer = props => {
                 point: getCoordinates(e),
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), content.user_id);
         if (
             e.type !== 'mousedown' &&
             e.type !== 'mousemove' &&
@@ -145,10 +158,10 @@ const RemoveCamViewer = props => {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
-                    id: null,
-                    mode: types.RESUME_TOOL,
-                    data: null,
+                    mode: types.PLAY_TOOL,
+                    data: { isPlay: isPlay },
                 }),
+                content.user_id,
             );
             setPauseScreenSize({
                 ...pauseScreenSize,
@@ -159,10 +172,10 @@ const RemoveCamViewer = props => {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
-                    id: null,
-                    mode: types.PAUSE_TOOL,
-                    data: null,
+                    mode: types.PLAY_TOOL,
+                    data: { isPlay: isPlay },
                 }),
+                content.user_id,
             );
             setPauseScreenSize({
                 ...pauseScreenSize,
@@ -182,6 +195,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             }),
+            content.user_id,
         );
     };
 
@@ -195,6 +209,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             }),
+            content.user_id,
         );
     };
 
@@ -207,6 +222,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             }),
+            content.user_id,
         );
     };
 

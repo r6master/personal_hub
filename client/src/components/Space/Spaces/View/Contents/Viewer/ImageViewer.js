@@ -62,14 +62,8 @@ const ImageViewer = props => {
         );
         setIsLoading(false);
         return () => {
-            dispatch(resetContentMarkUps());
-            initTextSubToolOption();
-            dispatch(resetContentMarkUps());
-            dispatch(ActionCreators.clearHistory());
+            historyMarkups();
             window.removeEventListener('resize', windowResizeCanvas);
-            if (fabricObject !== null) fabricObject.discardActiveObject();
-            delete window.laser;
-            delete window.lastPoint;
         };
     }, []);
 
@@ -95,6 +89,7 @@ const ImageViewer = props => {
         } else {
             eventOff();
             fabricObject.discardActiveObject();
+            setTextSubToolOption({ ...textSubToolOption, isView: false });
         }
     }, [fabricObject, isControl]);
 
@@ -185,7 +180,7 @@ const ImageViewer = props => {
                     attribute: null,
                     data: null,
                 };
-                sendDataDataChannel(JSON.stringify(data));
+                sendDataDataChannel(JSON.stringify(data), null);
 
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
@@ -277,6 +272,15 @@ const ImageViewer = props => {
         }
     }, [toolBarOption.option]);
 
+    const historyMarkups = () => {
+        dispatch(resetContentMarkUps());
+        initTextSubToolOption();
+        dispatch(ActionCreators.clearHistory());
+        if (fabricObject !== null) fabricObject.discardActiveObject();
+        delete window.laser;
+        delete window.lastPoint;
+    };
+
     //eventOff
     const eventOff = () => {
         fabricObject.defaultCursor = 'default';
@@ -364,18 +368,10 @@ const ImageViewer = props => {
                 dispatch(resetContentMarkUps());
                 if (content.markups.length !== 0) {
                     content.markups.map(element => {
-                        let markup = JSON.parse(element);
-                        let markup_data = {
-                            content_id: content.id,
-                            id: markup.id,
-                            mode: markup.mode,
-                            attribute: markup.attribute,
-                            data: markup.data,
-                        };
-                        dispatch(addContentMarkUps(markup_data));
+                        dispatch(addContentMarkUps(element));
                         addObject(
                             canvas,
-                            markup_data,
+                            element,
                             { x: x, y: y },
                             ratio,
                             image.width,
@@ -693,7 +689,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaser = event => {
@@ -714,7 +710,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
 
     const handleLaserEnd = event => {
@@ -735,7 +731,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data));
+        sendDataDataChannel(JSON.stringify(data), null);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -812,7 +808,6 @@ const ImageViewer = props => {
                 };
                 addMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
-                fabricObject.discardActiveObject();
             } else {
                 fabricObject.remove(target);
             }
@@ -902,7 +897,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
+                object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
@@ -917,11 +912,6 @@ const ImageViewer = props => {
                 renderObjectConrol(object);
             }
             canvas.add(object);
-        }
-
-        if (toolBarOption.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
         }
 
         object.setCoords();
@@ -953,7 +943,14 @@ const ImageViewer = props => {
             }
         });
 
-        canvas.renderAll();
+        if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            renderObjectConrol(object);
+            canvas.setActiveObject(object);
+            canvas.renderAll();
+        } else {
+            canvas.renderAll();
+        }
     };
 
     const removeObject = id => {
@@ -1067,7 +1064,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer">
-                <canvas id="fabricCanvas" ref={canvasRef}></canvas>
+                <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar

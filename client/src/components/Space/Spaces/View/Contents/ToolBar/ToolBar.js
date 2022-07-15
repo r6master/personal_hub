@@ -32,9 +32,7 @@ import MarkUpQuestionIcon from '../../../../../Common/Icon/MarkUpQuestion';
 import MarkUpCheckIcon from '../../../../../Common/Icon/MarkUpCheck';
 import MarkUpXIcon from '../../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption, resetContentMarkUps } from '../../../../../../actions';
-import { ActionCreators } from 'redux-undo';
-import { sendDataDataChannel } from '../../../webrtcSocket';
+import { setSpaceToolBarOption } from '../../../../../../actions';
 import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
 
 const ToolBar = props => {
@@ -960,14 +958,14 @@ const ToolBar = props => {
                         <div className="ToolBarButton">
                             <AllRemoveButton
                                 color={
-                                    contentMarkups.present.content_markups.length !== 0 ||
+                                    content.markups.length !== 0 ||
                                     toolType === types.AR_CAM_TOOL ||
                                     toolType === types.MODEL_TOOL
                                         ? ColorTypes.WHITE
                                         : 'rgba(255, 255, 255, 0.5)'
                                 }
                                 disabled={
-                                    contentMarkups.present.content_markups.length === 0 &&
+                                    content.markups.length === 0 &&
                                     toolType !== types.AR_CAM_TOOL &&
                                     toolType !== types.MODEL_TOOL
                                 }

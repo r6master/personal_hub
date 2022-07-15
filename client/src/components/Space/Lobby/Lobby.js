@@ -15,8 +15,6 @@ import {
     setSpaceData,
 } from '../../../actions';
 import PublicIcon from '@mui/icons-material/Public';
-import { Avatar } from '@mui/material';
-import { randomColor } from '../../../utils/randomValue';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
@@ -142,9 +140,6 @@ const Lobby = () => {
 
             case types.MAIN_MENU_CONTENT:
                 break;
-
-            case types.MAIN_MENU_COMMUNITY:
-                break;
         }
         setSearchList(resultSearchList);
     };
@@ -189,7 +184,7 @@ const Lobby = () => {
     };
 
     const handleSearch = value => {
-        console.log(searchParam)
+        console.log(searchParam);
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -285,7 +280,7 @@ const Lobby = () => {
 
     const handleDetailSearchCancel = () => {
         let result = isDetail;
-        
+
         if (isDetail) {
             result = false;
         } else {

@@ -392,12 +392,13 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  background: #F8F8F8;
 }
 
 .SearchContainer .DropBox {
   width: inherit;
   position: fixed;
-  
+  z-index: 5;
 }
 
 .SearchContainer .SearchDropBox {
@@ -413,8 +414,8 @@
   padding: 0.5rem;
   height: auto;
   border: none;
-  background: #F8F8F8;
   border-radius: 0.25rem;
+  background: #F8F8F8;
 }
 
 .SearchContainer input:focus-visible {
@@ -542,7 +543,6 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 0.5rem;
   align-items: center;
 }
 
@@ -551,13 +551,9 @@
   display: flex;
   flex-direction: row;
   width: 100%;
-  height: 3rem;
+  height: auto;
   justify-content: flex-end;
   align-items: center;
-}
-
-.ModalAction div {
-  margin-right: 0.5rem;
 }
 
 .ModalTitle label {
@@ -600,7 +596,7 @@
 /* End SearchFrame Modal*/
 
 /* CardView */
-.Ellipsis{
+.Ellipsis {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -608,37 +604,47 @@
   color: rgba(0, 0, 0, 0.45);
 }
 
-
+.CardViewContainer{
+  width: 100%;
+  margin-top: 0.625rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  overflow-y: auto;
+}
 /* ENd CardView */
 
 
 
 /* DetailCard */
-.DetailContainer{
+.DetailContainer {
   border-radius: 0.5em;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
-    height: 100%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+  height: 100%;
 }
 
-.DetailHeader{
+.DetailHeader {
   padding: 0 1.5rem;
-  border-bottom: 1px solid #e8e8e8;;
+  border-bottom: 1px solid #e8e8e8;
+  ;
 }
 
-.DetailHeader span { 
+.DetailHeader span {
   display: inline-block;
-  padding: 1rem 0 ;
+  padding: 1rem 0;
 }
 
 .DetailBody {
   height: 90%;
-    overflow-y: auto;
-    overflow-wrap: break-word;
-    padding: 1.5rem;
-    /* min-width: 37rem; */
+  overflow-y: auto;
+  overflow-wrap: break-word;
+  padding: 1.5rem;
+  /* min-width: 37rem; */
   max-width: 40rem;
   width: 100%;
 }
+
 /* End DetailCard */
 
 /* AddAssignUserModal */
@@ -648,4 +654,39 @@
   flex-direction: column;
   align-items: flex-start;
 }
+
 /* End AddAssignUserModal */
+
+/* Table */
+.AvatarFrame {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+
+/* End Table */
+
+/* MessageModal */
+.MessageActionContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  width: 100%;
+  height: 2.5rem;
+}
+.MessageActionContainer div{
+ margin-right: 0.5rem;
+}
+/* End MessageModal */
+
+/* SearchFrame */
+.ButtonFrame{
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  margin-right: 2rem;
+}
+/* End SearchFrame */

@@ -1,70 +1,50 @@
 import {
-    FETCH_RESOURCE_LIST_REQUEST,
-    FETCH_RESOURCE_LIST_SUCCESS,
-    FETCH_RESOURCE_LIST_FAIL,
+    SET_RESOURCES,
+    RESET_RESOURCES,
     DELETE_RESOURCE,
-    RESET_DELETE_RESOURCE,
     UPDATE_RESOURCE,
-    RESET_UPDATE_RESOURCE,
-    RESET_RESOURCE_LIST,
     RESET_RESOURCE_LIKE,
     LIKE_RESOURCE_REQUEST,
     LIKE_RESOURCE_SUCCESS,
     UNLIKE_RESOURCE_REQUEST,
     UNLIKE_RESOURCE_SUCCESS,
+    SET_RESOURCE,
+    RESET_RESOURCE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    data: [],
-    is_added: false,
-    is_deleted: false,
-    is_fetching: false,
-    is_updated: false,
-    page: 0,
-    limit: 0,
-    total_count: 0,
-    error_msg: null,
+    resources: [],
+    resource: {},
 };
 
 function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
     switch (type) {
-        case FETCH_RESOURCE_LIST_REQUEST:
+        case SET_RESOURCES:
             return {
                 ...state,
-                is_fetching: payload,
+                resources: payload,
             };
-        case FETCH_RESOURCE_LIST_SUCCESS:
+        case SET_RESOURCE:
             return {
                 ...state,
-                data: payload.resources,
-                page: parseInt(payload.page),
-                limit: parseInt(payload.limit),
-                total_count: parseInt(payload.total_count),
-                is_fetching: false,
-                error_msg: null,
+                resource: payload,
             };
-        case FETCH_RESOURCE_LIST_FAIL:
+        case UPDATE_RESOURCE: {
+            let resources = state.resources;
+            const idx = resources.findIndex(element => element.id === payload.id);
+            resources[idx] = payload;
             return {
                 ...state,
-                data: [],
-                is_fetching: false,
-                error_msg: payload,
+                resources: resources,
             };
-        case UPDATE_RESOURCE:
-            return {
-                ...state,
-                is_updated: payload,
-            };
-        case RESET_UPDATE_RESOURCE:
-            return {
-                ...state,
-                is_updated: payload,
-            };
+        }
         case DELETE_RESOURCE:
             return {
                 ...state,
-                data: state.data?.filter(resource => resource.id !== payload),
-                is_deleted: true,
+                resources:
+                    state.resources !== [] &&
+                    state.resources.filter(resource => resource.id !== payload),
+                resource: {},
             };
         case LIKE_RESOURCE_REQUEST:
         case UNLIKE_RESOURCE_REQUEST:
@@ -112,16 +92,20 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
                 ...state,
                 is_liked: payload,
             };
-        case RESET_DELETE_RESOURCE:
+        case RESET_RESOURCES:
             return {
                 ...state,
-                is_deleted: payload,
+                resources: [],
             };
-        case RESET_RESOURCE_LIST:
-            return INITIAL_STATE;
+        case RESET_RESOURCE:
+            return {
+                ...state,
+                resource: {},
+            };
         default:
             return state;
     }
 }
 
 export default resourcesReducer;
+

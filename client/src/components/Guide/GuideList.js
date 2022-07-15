@@ -68,6 +68,7 @@ const GuideList = () => {
     const guides = useSelector(state => state.guides);
 
     const [data, setData] = useState(null);
+    const [searchKeyword, setSearchKeyword] = useState('');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
@@ -128,7 +129,6 @@ const GuideList = () => {
 
     const handleCardClick = async (_e, dataId) => {
         if (selectedRow === dataId) return;
-        console.log(dataId);
         await dispatch(fetchGuideData(dataId));
         setIsDetailContent(true);
         setSelectedRow(dataId);
@@ -138,11 +138,11 @@ const GuideList = () => {
         setSelectedRow(index);
     };
 
-    const handleRowClick = (_e, dataId) => {
-        if (selectedRow === dataId) return;
+    const handleRowClick = (_e, data) => {
+        if (selectedRow === data.id) return;
         setIsDetailContent(true);
-        onRowSelect(dataId);
-        dispatch(fetchGuideData(dataId));
+        onRowSelect(data.id);
+        dispatch(fetchGuideData(data.id));
     };
 
     const handleDoubleClick = id => history.push(`/guide/view/${id}`);
@@ -178,6 +178,11 @@ const GuideList = () => {
             totalCount: parseInt(request.total_count),
         });
     };
+
+    const handleKeywordChange = keyword => {
+        setSearchKeyword(keyword);
+    };
+
     return (
         <Stack
             direction="row"
@@ -189,7 +194,13 @@ const GuideList = () => {
             <div className={styles.TableContainer}>
                 <>
                     <div className={styles.TableToolBar}>
-                        <SearchBox onKeyPress={handleKeyPress} onCancel={handleCancel} />
+                        <SearchBox
+                            onKeyPress={handleKeyPress}
+                            onCancel={handleCancel}
+                            searchType="guide"
+                            keyword={searchKeyword}
+                            onChangeKeyword={handleKeywordChange}
+                        />
                         <div className={styles.SelectBoxes}>
                             <BaseFrame
                                 title="ALL"
