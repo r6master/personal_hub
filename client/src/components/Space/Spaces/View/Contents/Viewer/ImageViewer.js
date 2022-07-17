@@ -611,7 +611,17 @@ const ImageViewer = props => {
             lastClientY = e.e.clientY;
 
             let delta = new fabric.Point(deltaX, deltaY);
-            fabricObject.relativePan(delta);
+            //fabricObject.relativePan(delta);
+            //fabricObject.getVpCenter()
+            fabricObject.absolutePan(new fabric.Point(
+                -delta.x - fabricObject.viewportTransform[4],
+                -delta.y - fabricObject.viewportTransform[5]
+              ));
+            console.log(fabricObject.viewportCenterObject)
+            console.log(fabricObject.height)
+            console.log(-delta.x - fabricObject.viewportTransform[4])
+            console.log(-delta.y - fabricObject.viewportTransform[5])
+            fabricObject.renderAll();
             if (fabricObject.trigger) {
                 fabricObject.trigger('moved');
             }
