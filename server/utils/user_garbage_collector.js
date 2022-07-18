@@ -6,9 +6,8 @@ module.exports = (onlineUser) => {
     const users = await query.get_zombie_space_user();
     await Promise.all(
       users.rows.map((element) => {
-        banUser(element.space_id, element.user_id);
         exitUser(element.space_id, element.user_id);
       })
     );
-  }, 10000);
+  }, 1000 * 60 * 60);
 };

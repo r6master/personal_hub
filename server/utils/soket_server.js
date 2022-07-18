@@ -34,7 +34,6 @@ io.on("connection", (socket) => {
     } = data;
 
     try {
-      await query.update_space_user_last_activity(space_id, user_id);
 
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
@@ -133,8 +132,6 @@ io.on("connection", (socket) => {
           message
         } = event;
 
-        await query.update_space_user_last_activity(space.rows[0].id, user_id);
-
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
           message: message,
@@ -147,8 +144,6 @@ io.on("connection", (socket) => {
           user_id,
           message
         } = event;
-
-        await query.update_space_user_last_activity(space.rows[0].id, user_id);
 
         io.in(
           onlineUser.find((element) => element.user_id === user_id).socket_id
@@ -164,8 +159,6 @@ io.on("connection", (socket) => {
           type,
           control_data
         } = event;
-
-        await query.update_space_user_last_activity(space.rows[0].id, user_id);
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -218,7 +211,6 @@ io.on("connection", (socket) => {
           markup_data
         } = event;
 
-        await query.update_space_user_last_activity(space.rows[0].id, user_id);
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -260,7 +252,8 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-
+        console.log(space_id + "-" + user_id)
+        await query.update_space_user_last_activity(space_id, user_id);
       });
     } catch (error) {
       logger.error(`Error socket: ${error}`);
@@ -282,7 +275,6 @@ exports.exitUser = async (space_id, user_id) => {
 };
 
 exports.openContent = async (space_id, space_content, user_id) => {
-  await query.update_space_user_last_activity(space_id, user_id);
   io.sockets.in(space_id).emit("content_control", {
     type: "open_content",
     content: {
@@ -293,7 +285,7 @@ exports.openContent = async (space_id, space_content, user_id) => {
 };
 
 exports.requestOpenContents = async (space_id, user_id, resource_id, target_user_id) => {
-  await query.update_space_user_last_activity(space_id, user_id);
+  
 
   const user = onlineUser.filter(
     (element) =>
@@ -308,7 +300,6 @@ exports.requestOpenContents = async (space_id, user_id, resource_id, target_user
 };
 
 exports.activateContents = async (space_id, user_id, id, controls, markups) => {
-  await query.update_space_user_last_activity(space_id, user_id);
 
   const user = onlineUser.find((element) => element.user_id === user_id);
   try {
@@ -334,8 +325,6 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
 };
 
 exports.closeContents = async (space_id, id, user_id) => {
-  await query.update_space_user_last_activity(space_id, user_id);
-
   io.sockets.in(space_id).emit("content_control", {
     type: "close_content",
     id: id,
@@ -343,7 +332,6 @@ exports.closeContents = async (space_id, id, user_id) => {
 };
 
 exports.closeRoom = async (space_id, user_id) => {
-  await query.update_space_user_last_activity(space_id, user_id);
   io.sockets.in(space_id).emit("command", {
     type: "close_space",
   });
@@ -351,8 +339,6 @@ exports.closeRoom = async (space_id, user_id) => {
 };
 
 exports.banUser = async (space_id, user_id) => {
-  await query.update_space_user_last_activity(space_id, user_id);
-
   const socket_id = onlineUser.find(
     (element) => element.space_id == space_id && element.user_id == user_id
   ).socket_id;
@@ -365,8 +351,6 @@ exports.banUser = async (space_id, user_id) => {
 
 exports.takeControlUser = async (space_id, giver, receiver) => {
   try {
-    await query.update_space_user_last_activity(space_id, receiver.user_id);
-
     let giverUser = null;
     let receiverUser = null;
     if (giver) {

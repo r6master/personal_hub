@@ -3549,7 +3549,9 @@ const query = {
       WHERE id in (SELECT id
         FROM   space_users
         WHERE  Now() - last_activity >= interval '1 HOUR'
-        AND    (time_entry > time_exit OR time_exit IS NULL))
+        AND    (time_entry > time_exit OR time_exit IS NULL)
+        AND    (last_activity > time_entry AND (last_activity > time_exit OR time_exit is null))
+        AND    last_activity IS NOT NULL)
       Returning user_id, space_id`,
       []
     ),
