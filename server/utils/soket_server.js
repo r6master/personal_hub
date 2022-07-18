@@ -252,8 +252,7 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-        console.log(space_id + "-" + user_id)
-        await query.update_space_user_last_activity(space_id, user_id);
+        await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
       logger.error(`Error socket: ${error}`);
