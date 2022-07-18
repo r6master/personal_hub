@@ -11,7 +11,8 @@ import styles from './ARCList.module.css';
 import AssetLIst from './AssetList';
 import CommentList from './CommentList_WIP';
 // import CommentList from './CommentList';
-import HistoryList from './HistoryList';
+// import HistoryList from './HistoryList';
+import HistoryList from './HistoryList_WIP';
 import './Styles/ARC.css';
 
 function ARCView_WIP(props) {

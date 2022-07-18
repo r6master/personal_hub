@@ -293,7 +293,7 @@
   overflow-y: scroll;
 }
 
-.HistoryDetailContainer {
+.HistoryContent {
   display: flex;
   align-items: center;
 }
