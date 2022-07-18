@@ -10,12 +10,14 @@ import DetailSearchModal from './DetailSearchModal';
 import Notifications from './Notifications';
 import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
+import LobbyTable from './LobbyTable';
 
 const Spaces = props => {
     const { onLoad, page, onChangePage } = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);
+    const [selectedRow, setSelectedRow] = useState('');
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -47,6 +49,11 @@ const Spaces = props => {
             );
         }
         return result;
+    };
+
+    const handleRowClick = (e, data) => {
+        if (selectedRow === data.id) return;
+        setSelectedRow(data.id);
     };
 
     const handleOpenClickSpace = () => {
@@ -102,13 +109,15 @@ const Spaces = props => {
                     </label>
                 </div>
                 {spaces.length !== 0 && (
-                    <div className="ContentLayout">
-                        <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
-                        {renderCard()}
-                        {page.totalPage > 0 && (
-                            <Pagination page={page} onChangePage={onChangePage} />
-                        )}
-                    </div>
+                    // <div className="ContentLayout">
+                    //     <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
+                    //     {renderCard()}
+                    //     {page.totalPage > 0 && (
+                    //         <Pagination page={page} onChangePage={onChangePage} />
+                    //     )}
+                    // </div>
+                    <LobbyTable handleRowClick={handleRowClick} />
+                    // <LobbyTable handleRowClick={handleRowClick} />
                 )}
                 {spaces.space !== null && (
                     <InfoModal
