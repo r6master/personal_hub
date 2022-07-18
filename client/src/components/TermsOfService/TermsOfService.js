@@ -1,26 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import styles from './TermsOfService.module.css';
-import { sendMessageToCSharp } from '../../utils/vuplex';
 import { Button, Typography } from '@mui/material';
-// import { useHistory } from 'react-router-dom';
 
 const TermsOfService = props => {
-    const [senderType, setSenderType] = useState();
-
-    function addMessageListener() {
-        window.vuplex.addEventListener('message', function (event) {
-            let json = event.data;
-            sendMessageToCSharp('type', 'JSON received: ' + JSON.parse(json).type);
-            setSenderType(JSON.parse(json).type);
-        });
-    }
-
     useEffect(() => {
-        if (window.vuplex) {
-            addMessageListener();
-        } else {
-            window.addEventListener('vuplexready', addMessageListener);
-        }
         return () => {};
     }, []);
 
@@ -356,16 +339,7 @@ const TermsOfService = props => {
             </Typography>
             <Typography>If you have any questions about these Terms, please contact us.</Typography>
             <Typography>admin@zinnotech.com</Typography>
-            <Button
-                variant="contained"
-                onClick={() =>
-                    window.vuplex
-                        ? senderType === 'login'
-                            ? sendMessageToCSharp(senderType, 'closed')
-                            : props.closeModal()
-                        : props.closeModal()
-                }
-            >
+            <Button variant="contained" onClick={() => props.closeModal()}>
                 OK
             </Button>
         </div>
