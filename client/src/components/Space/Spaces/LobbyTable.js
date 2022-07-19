@@ -9,10 +9,16 @@ import { AvatarGroup } from '@mui/material';
 import { TableBody } from '@mui/material';
 import { TableContainer } from '@mui/material';
 import React from 'react';
+import { useEffect } from 'react';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import UserAvatar from '../../Common/ETC/UserAvatar';
+import PrivateIcon from '../../Common/Icon/Lock';
+import PublicIcon from '../../Common/Icon/Public';
+import { LobbyTableStyle } from '../Style/SpaceStyle';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -24,6 +30,7 @@ const columnEllipsis = {
 function LobbyTable(props) {
     const { handleRowClick, selectedRow } = props;
 
+    const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces.spaces);
     const [anchorEl, setAnchorEl] = useState(null);
 
@@ -54,10 +61,10 @@ function LobbyTable(props) {
         },
         {
             id: 'created',
-            label: 'Created',
+            label: 'Created At',
             maxWidth: 150,
             minWidth: 150,
-            width: '20%',
+            width: '15%',
             align: 'center',
         },
         {
@@ -68,10 +75,66 @@ function LobbyTable(props) {
             width: '15%',
             align: 'center',
         },
+        {
+            id: '',
+            label: '',
+            maxWidth: 50,
+            minWidth: 50,
+            width: '5%',
+            align: 'center',
+        },
     ];
 
-    const handleActionClick = event => setAnchorEl(event.currentTarget);
+    const handleSpaceClick = (e, space) => {
+        handleRowClick(e, space);
+        dispatch(setSpaceData(space));
+    };
+
+    const checkSpacePrivacy = privacyLevel => {
+        switch (privacyLevel) {
+            case 'PRIVATE':
+                return <PrivateIcon />;
+            case 'PUBLIC':
+                return <PublicIcon />;
+            default:
+                return '';
+        }
+    };
+
+    const handleActionClick = event => {
+        event.stopPropagation();
+        setAnchorEl(event.currentTarget);
+    };
     const handleActionClose = () => setAnchorEl(null);
+
+    const formatTimeCreated = timeCreated => {
+        const localTime = getLocalTime(timeCreated);
+        const daysPassed = localTime.daysAgo.split(' ')[0];
+
+        if (localTime.minutesAgo)
+            return localTime.minutesAgo === 1 ? '1 minute' : `${localTime.minutesAgo} minutes`;
+
+        if (localTime.hoursAgo)
+            return localTime?.hoursAgo === 1 ? '1 hour' : `${localTime?.hoursAgo} hours`;
+
+        if (daysPassed > 30) {
+            // 1년이 지나면 연도 표시
+            const longDate = new Date(Date.parse(localTime.fullDate))
+                .toDateString()
+                .split(' ')
+                .splice(1, 3);
+
+            if (daysPassed > 365) return longDate.join(' ');
+
+            return longDate.splice(0, 2).join(' ');
+        }
+
+        if (daysPassed >= 7) {
+            return daysPassed / 7 === 1 ? '1 week ago' : `${Math.floor(daysPassed / 7)} weeks ago`;
+        }
+
+        return localTime.daysAgo;
+    };
 
     const renderTableHeader = columnList => {
         return (
@@ -103,7 +166,10 @@ function LobbyTable(props) {
         return (
             <>
                 <TableCell key={'title'} align={'left'} sx={columnEllipsis}>
-                    {space['title']}
+                    <div className="TableCellContent">
+                        <span className="TableCellTitle">{space['title']}</span>
+                        {checkSpacePrivacy(space.privacy_level)}
+                    </div>
                 </TableCell>
                 <TableCell key={'company_name'} align={'center'} sx={columnEllipsis}>
                     {space['company_name']}
@@ -121,18 +187,18 @@ function LobbyTable(props) {
                     </div>
                 </TableCell>
                 <TableCell key={'created'} align="center">
-                    {getLocalTime(space.time_create).fullDate}
+                    {formatTimeCreated(space.time_create)}
                 </TableCell>
                 <TableCell key={'attendee'} align="center">
                     <div className="AvatarFrame">
                         <AvatarGroup>
                             {space.users.map(user => (
-                                <UserAvatar user={user} size={24} />
+                                <UserAvatar key={user.user_id} user={user} size={24} />
                             ))}
                         </AvatarGroup>
                     </div>
                 </TableCell>
-                <TableCell key={'action'}>
+                <TableCell key={'action'} onClick={e => e.stopPropagation()}>
                     <MoreVert onClick={handleActionClick} />
                     <Menu
                         anchorEl={anchorEl}
@@ -154,10 +220,10 @@ function LobbyTable(props) {
     };
 
     return (
-        <div>
+        <>
             <TableContainer>
-                <Table>
-                    {/* <Table sx={{ maxWidth: 1500 }}> */}
+                {/* <Table> */}
+                <Table sx={LobbyTableStyle}>
                     {renderTableHeader(columnList)}
                     <TableBody>
                         {spaces &&
@@ -174,7 +240,7 @@ function LobbyTable(props) {
                                                 : null
                                         }
                                         hover
-                                        onClick={event => handleRowClick(event, space)}
+                                        onClick={event => handleSpaceClick(event, space)}
                                         //   onDoubleClick={() => onDoubleClick(item.id)}
                                         selected={isItemSelected}
                                     >
@@ -185,7 +251,7 @@ function LobbyTable(props) {
                     </TableBody>
                 </Table>
             </TableContainer>
-        </div>
+        </>
     );
 }
 

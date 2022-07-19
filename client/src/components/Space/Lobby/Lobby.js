@@ -184,7 +184,6 @@ const Lobby = () => {
     };
 
     const handleSearch = value => {
-        console.log(searchParam);
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,

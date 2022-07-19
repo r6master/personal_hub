@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
-import { resetSpaceList } from '../../../actions';
+import { resetSpace, resetSpaceList } from '../../../actions';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
 import DetailSearchModal from './DetailSearchModal';
@@ -54,6 +54,7 @@ const Spaces = props => {
     const handleRowClick = (e, data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
+        setIsSpaceInfo(true);
     };
 
     const handleOpenClickSpace = () => {
@@ -62,6 +63,7 @@ const Spaces = props => {
 
     const handleCloseClickSpace = () => {
         setIsSpaceInfo(false);
+        setSelectedRow('');
     };
 
     const handleOpenCreateSpaceClick = () => {
@@ -100,7 +102,7 @@ const Spaces = props => {
 
     return (
         <div className="SpacesMainLayout">
-            <Notifications />
+            {/* <Notifications /> */}
             <div className="SpacesLayout">
                 <div className="TitleLayout">
                     <label className="H4">Spaces</label>
@@ -116,7 +118,13 @@ const Spaces = props => {
                     //         <Pagination page={page} onChangePage={onChangePage} />
                     //     )}
                     // </div>
-                    <LobbyTable handleRowClick={handleRowClick} />
+                    <div className="TableLayout">
+                        <LobbyTable handleRowClick={handleRowClick} />
+                        {page.totalPage > 0 && (
+                            <Pagination page={page} onChangePage={onChangePage} />
+                        )}
+                    </div>
+
                     // <LobbyTable handleRowClick={handleRowClick} />
                 )}
                 {spaces.space !== null && (

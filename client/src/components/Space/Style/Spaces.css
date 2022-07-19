@@ -2462,3 +2462,24 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END MoreOption Button*/
+
+
+/* Lobby Table */
+.TableLayout{
+  display: flex;
+  flex-direction: column;
+}
+.TableCellContent{
+  display: flex;
+    align-items: center;
+    gap:.6rem
+}
+
+.TableCellTitle{
+  overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 20rem;
+}
+
+/* End Lobby Table */
