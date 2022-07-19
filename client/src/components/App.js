@@ -2,7 +2,7 @@ import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Button, Layout, Result } from 'antd';
+import { Button, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
@@ -41,7 +41,7 @@ const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
 // const SignupForm = lazy(() => import('./SignupForm'));
-const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
+const ResetPasswordForm = lazy(() => import('./ResetPasswordForm/ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
@@ -79,10 +79,12 @@ class App extends Component {
         //     window.location.replace('/');
         // }
 
-        await this.props.fetchCurrentUserData();
-        //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-        await this.props.fetchNotificationsFromFirebase(true);
-        await this.props.fetchPrivacyLevelData();
+        if(window.location.pathname !== '/resetpassword' && window.location.pathname !== '/policy'&& window.location.pathname !== '/signup'){
+            await this.props.fetchCurrentUserData();
+            //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
+            await this.props.fetchNotificationsFromFirebase(true);
+            await this.props.fetchPrivacyLevelData();
+        }
     }
 
     render() {
@@ -273,7 +275,6 @@ class App extends Component {
                                             return (
                                                 <SignUpScreen imgSrc={'/icon/frontImage2.svg'} />
                                             );
-                                            // return <SignupForm {...props} />;
                                         }
                                     }}
                                 />
@@ -312,11 +313,6 @@ class App extends Component {
                                         return <Space space_id={query.space_id} />;
                                     }}
                                 />
-                                {/* <PrivateRouteWithModule
-                                    path="/space/view?space_id=:space_id"
-                                    component={Space}
-                                    featureID={9100}
-                                /> */}
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />
                             </Switch>

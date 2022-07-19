@@ -387,9 +387,6 @@ const ToolBar = props => {
             result -= 10;
         }
 
-        if (result >= 200) {
-            result = 200;
-        }
         if (result < 10) {
             result = 10;
         }
