@@ -93,11 +93,6 @@ module.exports = (app) => {
             //2. map space other info
             for (let i = 0; i < space_list.rows.length; i++) {
                 let space = space_list.rows[i];
-                if (space.thumbnail_url !== null) {
-                    space.thumbnail_url = await storage.convertResourceAddress(
-                        space.thumbnail_url
-                    );
-                }
 
                 let users = await query.get_space_user(space.id);
                 await Promise.all(
@@ -155,15 +150,16 @@ module.exports = (app) => {
             let {
                 title,
                 description,
-                privacy_level,
-                time_start,
-                thumbnail_url
+                privacy_level
             } = req.body;
 
             title = apiFilter.validateFilter(title);
-            time_start = apiFilter.validateFilter(time_start);
-            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
-            privacy_level = apiFilter.validateFilter(privacy_level);
+
+            if(!apiFilter.validateUUIDFilter(privacy_level)){
+                privacy_level = apiFilter.validateFilter(privacy_level);
+                const privacy_level_id = await query.get_privacy_id(privacy_level);
+                privacy_level = privacy_level_id.rows[0].id
+            }
 
             //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
             if (privacy_level == null) {
@@ -178,18 +174,12 @@ module.exports = (app) => {
                 title = `${first_name}'s space`;
             }
 
-            // 4. 방 주소 생성
-            const address = randomString();
-
             // 5. space 생성 정보 저장
             const space = await query.create_space(
                 title,
-                address,
                 privacy_level,
                 description,
                 company_id,
-                thumbnail_url,
-                time_start
             );
 
             // 6. space 생성 user 정보 저장
@@ -201,10 +191,10 @@ module.exports = (app) => {
                 module_id
             );
 
-            logger.info(`Space created: ${address}`);
+            logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
-                address: address,
+                space_id: space.rows[0].id,
                 message: "Space successfully created",
             });
         } catch (err) {
@@ -227,14 +217,25 @@ module.exports = (app) => {
                 description,
                 privacy_level,
                 time_start,
-                thumbnail_url,
             } = req.body;
 
             title = apiFilter.validateFilter(title);
             description = apiFilter.validateFilter(description);
-            privacy_level = apiFilter.validateFilter(privacy_level);
             time_start = apiFilter.validateFilter(time_start);
-            thumbnail_url = apiFilter.validateFilter(thumbnail_url);
+
+            if(!apiFilter.validateUUIDFilter(privacy_level)){
+                privacy_level = apiFilter.validateFilter(privacy_level);
+                privacy_level = await (query.get_privacy_id(privacy_level)).rows[0].id;
+            }
+
+            //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
+            if (privacy_level == null) {
+                //set default privacy level as public
+                const data = await query.get_default_privacy_level();
+                if (data.rowCount > 0) {
+                    privacy_level = data.rows[0].id;
+                }
+            }
 
             if (title == null) {
                 title = `${first_name}'s space`;
@@ -855,12 +856,6 @@ module.exports = (app) => {
             address = apiFilter.validateFilter(address);
             user_id = apiFilter.validateFilter(user_id);
 
-            // 1. space password 확인
-            const passwordResult = await query.get_space_password(space_id, address);
-
-            // 3. 유저 입장정보 저장
-            const spaceId = passwordResult.rows[0].id;
-
             const module_id_result = await query.get_module_id(module_name);
 
             if (module_id_result.rowCount == 0) {
@@ -873,7 +868,7 @@ module.exports = (app) => {
             let module_id = module_id_result.rows[0].id;
 
             await query.insert_user_space(
-                spaceId,
+                space_id,
                 user_id,
                 false,
                 false,
@@ -893,7 +888,7 @@ module.exports = (app) => {
 
             return res.status(200).send({
                 is_success: true,
-                space_id: passwordResult.rows[0].id,
+                space_id: space_id,
                 message: "",
             });
         } catch (e) {

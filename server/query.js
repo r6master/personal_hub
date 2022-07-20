@@ -51,7 +51,7 @@ const query = {
     ),
   remove_user_from_user_group: (id) =>
     pool.query("DELETE FROM user_group WHERE id = $1", [id]),
-  set_refresh_token: (email, token) => 
+  set_refresh_token: (email, token) =>
     pool.query(`
     UPDATE users
     SET refresh_token = ${token ? `'${token}'` : 'null'}
@@ -777,7 +777,7 @@ const query = {
       "INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level",
       [name, description, parent_id, level, company_id]
     ),
-  get_privacy_level: () => pool.query("SELECT * FROM privacy_level"),
+  get_privacy_level: () => pool.query("SELECT id, level, description FROM privacy_level"),
   get_privacy_id: (level) =>
     pool.query("SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);", [
       level,
@@ -2930,34 +2930,25 @@ const query = {
     ),
   create_space: (
       title,
-      address,
       privacy_level,
       description,
       company_id,
-      thumbnail_url,
-      time_start
     ) =>
     pool.query(
       `INSERT INTO space
                 (title,
-                address,
                 privacy_level,
                 description,
-                company_id,
-                thumbnail_url
-                ${time_start ? ", time_start" : ""}
+                company_id
                 )
             VALUES
                 ($1,
                 $2,
                 $3,
-                $4,
-                $5,
-                $6
-                ${time_start ? `, '${time_start}' :: timestamptz` : ""}
+                $4
                 )
             RETURNING id`,
-      [title, address, privacy_level, description, company_id, thumbnail_url]
+      [title, privacy_level, description, company_id]
     ),
   insert_user_space: (space_id, user_id, is_owner, has_control, module_id) => {
     return pool.query(
@@ -3067,12 +3058,10 @@ const query = {
                     u.email,
                     s.time_create,
                     s.time_start,
-                    s.address,
                     su.user_id as creator_id,
                     u.company_id,
                     s.description,
-                    s.privacy_level,
-                    s.thumbnail_url
+                    s.privacy_level
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
@@ -3080,16 +3069,6 @@ const query = {
                             ON su.user_id = u.id
             WHERE  s.id = $1 `,
       [space_id]
-    );
-  },
-  get_space_password: (space_id, address) => {
-    return pool.query(
-      `SELECT id
-            FROM space
-            WHERE ${
-              space_id != null ? `id = '${space_id}'` : `address = '${address}'`
-            }
-            `
     );
   },
   get_space_contents: (space_id) => {
@@ -3537,7 +3516,7 @@ const query = {
   get_qr_data: (user_id) =>
     pool.query(
       `
-            SELECT email
+            SELECT email, password
             FROM   users
             WHERE  id = $1
             `,
@@ -3672,6 +3651,28 @@ const query = {
       [id, target_id]
     ),
 
+  update_space_user_time_disconnect: (space_id, user_id) =>
+    pool.query(
+      `UPDATE space_users 
+      SET time_disconnect = now() 
+      WHERE space_id=$1 and user_id=$2`,
+      [space_id, user_id]
+    ),
+
+  get_zombie_space_user: () =>
+    pool.query(
+      `
+      UPDATE space_users
+      SET time_exit = now()
+      WHERE id in (SELECT id
+        FROM   space_users
+        WHERE  Now() - time_disconnect >= interval '1 HOUR'
+        AND    (time_entry > time_exit OR time_exit IS NULL)
+        AND    (time_disconnect > time_entry AND (time_disconnect > time_exit OR time_exit is null))
+        AND    time_disconnect IS NOT NULL)
+      Returning user_id, space_id`,
+      []
+    ),
   get_plan_list: () =>
     pool.query(`
     SELECT id, name
