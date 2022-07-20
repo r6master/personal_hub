@@ -299,3 +299,123 @@ letter-spacing: 0em;
 
   color: #3E7BFA;
 }
+
+/* 임시 폰트 */
+/* Typography Style */
+.LargeTitle {
+  font-family: SF Pro;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 41px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Title1 {
+  font-family: SF Pro;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 33px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Title2 {
+  font-family: SF Pro;
+  font-size: 22px;
+  font-weight: 590;
+  line-height: 26px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Title3 {
+  font-family: SF Pro;
+  font-size: 20px;
+  font-weight: 510;
+  line-height: 24px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.SmallTitle {
+  font-family: SF Pro;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Headline {
+  font-family: SF Pro;
+  font-size: 17px;
+  font-weight: 510;
+  line-height: 20px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.InputText {
+  font-family: SF Pro;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Body1 {
+  font-family: SF Pro;
+  font-size: 15px;
+  font-weight: 510;
+  line-height: 18px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.ButtonText {
+  font-family: SF Pro;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+
+.DropdownButtonText {
+  font-family: SF Pro;
+  font-size: 14px;
+  font-weight: 510;
+  line-height: 17px;
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+
+.Body {
+  font-family: SF Pro;
+  font-size: 13px;
+  font-weight: 510;
+  line-height: 16px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Caption1 {
+  font-family: SF Pro;
+  font-size: 12px;
+  font-weight: 510;
+  line-height: 14px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+
+.Caption2 {
+  font-family: SF Pro;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 12px;
+  letter-spacing: 0em;
+  text-align: left;
+}
+/* End 임시 폰트 */

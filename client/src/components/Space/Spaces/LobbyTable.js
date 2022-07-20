@@ -1,5 +1,5 @@
 import { MoreVert } from '@mui/icons-material';
-import { Table } from '@mui/material';
+import { Box, Table } from '@mui/material';
 import { TableHead } from '@mui/material';
 import { TableCell } from '@mui/material';
 import { TableRow } from '@mui/material';
@@ -69,7 +69,7 @@ function LobbyTable(props) {
         },
         {
             id: 'attendee',
-            label: 'attendee',
+            label: 'Attendee',
             maxWidth: 100,
             minWidth: 100,
             width: '15%',
@@ -182,7 +182,7 @@ function LobbyTable(props) {
                                 last_name: space.last_name,
                                 profile_url: space.profile_url,
                             }}
-                            size={24}
+                            size={36}
                         />
                     </div>
                 </TableCell>
@@ -193,20 +193,63 @@ function LobbyTable(props) {
                     <div className="AvatarFrame">
                         <AvatarGroup>
                             {space.users.map(user => (
-                                <UserAvatar key={user.user_id} user={user} size={24} />
+                                <UserAvatar key={user.user_id} user={user} size={36} />
                             ))}
                         </AvatarGroup>
                     </div>
                 </TableCell>
                 <TableCell key={'action'} onClick={e => e.stopPropagation()}>
                     <MoreVert onClick={handleActionClick} />
+
                     <Menu
                         anchorEl={anchorEl}
                         keepMounted
                         open={Boolean(anchorEl)}
                         onClose={handleActionClose}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'left',
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'center',
+                        }}
+                        PaperProps={{
+                            style: {
+                                // backgroundColor: 'transparent',
+                                // boxShadow: 'none',
+                                borderRadius: 8,
+                            },
+                        }}
+                        // modifiers={[
+                        //     {
+                        //         name: 'arrow',
+                        //         enabled: true,
+                        //         options: {
+                        //             element: anchorEl,
+                        //         },
+                        //     },
+                        // ]}
                     >
-                        <MenuItem>{'Detail'}</MenuItem>
+                        <Box
+                            sx={{
+                                position: 'relative',
+                                mt: '10px',
+                                '&::before': {
+                                    backgroundColor: 'white',
+                                    content: '""',
+                                    display: 'block',
+                                    position: 'absolute',
+                                    width: 12,
+                                    height: 12,
+                                    top: -6,
+                                    transform: 'rotate(45deg)',
+                                    left: 'calc(50% - 6px)',
+                                },
+                            }}
+                        />
+                        <MenuItem>{'Details'}</MenuItem>
+                        <MenuItem>{'Delete'}</MenuItem>
                     </Menu>
                 </TableCell>
             </>

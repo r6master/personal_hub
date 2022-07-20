@@ -20,7 +20,7 @@ const TopMenu = props => {
         onSearch,
         detailSearchComponent,
         isDetailSearchWindow,
-        onDetailSearchCancel
+        onDetailSearchCancel,
     } = props;
 
     const current_user = useSelector(state => state.current_user);
@@ -81,7 +81,7 @@ const TopMenu = props => {
                     </button>
                 ))}
             </div>
-            <div className="Search">
+            {/* <div className="Search">
                 <SearchBox
                     width="21.54rem"
                     height="2.5rem"
@@ -96,13 +96,13 @@ const TopMenu = props => {
                     detailSearchComponent={detailSearchComponent}
                     isDetailSearchWindow={isDetailSearchWindow}
                     onDetailSearchCancel={onDetailSearchCancel}
-                    dropBoxTopPosition='3.625rem'
+                    dropBoxTopPosition="3.625rem"
                 />
-            </div>
+            </div> */}
 
             <div className="UserTool">
-                <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
-                <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} />
+                {/* <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
+                <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} /> */}
                 <div className="UserData">
                     {renderingAvatar(current_user.data)}
                     <label className="Body16">

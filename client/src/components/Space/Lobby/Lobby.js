@@ -27,10 +27,11 @@ const Lobby = () => {
     const privacy_level = useSelector(state => state.privacy_level);
     const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const [searchList, setSearchList] = useState([]);
     const [keyword, setKeyword] = useState('');
     const [pageParam, setPageParam] = useState({
-        limit: 8,
+        limit: 10,
         totalCount: 0,
         currentPage: 0,
         totalPage: 0,
@@ -71,11 +72,38 @@ const Lobby = () => {
             is_invited: null,
         });
         setPageParam({
-            limit: 8,
+            limit: 10,
             totalCount: 0,
             currentPage: 0,
             totalPage: 0,
         });
+    };
+
+    const refreshSpaces = async () => {
+        const initParam = {
+            searchParam: {
+                content_type: null,
+                keyword: null,
+                creator_name: '',
+                company_name: '',
+                privacy_level: null,
+                duration: null,
+                sort_key: 'time_create',
+                sort_order: 'DESC',
+                is_invited: null,
+            },
+            pageParam: {
+                limit: 10,
+                totalCount: 0,
+                currentPage: 0,
+                totalPage: 0,
+            },
+        };
+        setIsRefreshing(true);
+        const spaceList = await searchSpaceList(initParam.searchParam, initParam.pageParam);
+        if (spaceList) {
+            setIsRefreshing(false);
+        }
     };
 
     const searchSpaceList = async (paramSearch, paramPage) => {
@@ -90,7 +118,9 @@ const Lobby = () => {
                 currentPage: parseInt(result.page),
             });
             dispatch(addSpaceListData(result.spaces));
+            return true;
         }
+        return console.error('Error cannot fetch space list');
     };
 
     const handleSearchList = async value => {
@@ -297,14 +327,14 @@ const Lobby = () => {
                     onClick={handleMenuClick}
                     activateMenu={activateMenu}
                     page={pageParam}
-                    onSearchList={handleSearchList}
-                    searchList={searchList}
-                    searchKeyword={keyword}
-                    onChangeKeyword={handleChangeKeyword}
-                    onSearch={handleSearch}
-                    detailSearchComponent={renderDetailSearch()}
-                    isDetailSearchWindow={isDetail}
-                    onDetailSearchCancel={handleDetailSearchCancel}
+                    // onSearch={handleSearch}
+                    // onSearchList={handleSearchList}
+                    // searchList={searchList}
+                    // searchKeyword={keyword}
+                    // onChangeKeyword={handleChangeKeyword}
+                    // detailSearchComponent={renderDetailSearch()}
+                    // isDetailSearchWindow={isDetail}
+                    // onDetailSearchCancel={handleDetailSearchCancel}
                 />
                 <div className="MainLayout">
                     {activateMenu === types.menu[0].type && (
@@ -312,6 +342,16 @@ const Lobby = () => {
                             onLoad={handlePageLoad}
                             page={pageParam}
                             onChangePage={handleChangePage}
+                            onRefresh={refreshSpaces}
+                            isRefreshing={isRefreshing}
+                            onSearch={handleSearch}
+                            // onSearchList={handleSearchList}
+                            // searchList={searchList}
+                            searchKeyword={keyword}
+                            onChangeKeyword={handleChangeKeyword}
+                            detailSearchComponent={renderDetailSearch()}
+                            isDetailSearchWindow={isDetail}
+                            onDetailSearchCancel={handleDetailSearchCancel}
                         />
                     )}
                 </div>
