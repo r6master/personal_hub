@@ -96,7 +96,7 @@ const Spaces = props => {
             <Notifications />
             <div className="SpacesLayout">
                 <div className="TitleLayout">
-                    <label className="H4">Spaces</label>
+                    <label className="Title1">Spaces</label>
                     <label className="Small SubTitle">
                         메타버스 공간에서 다양한 유저와 함께 컨텐츠를 공유할 수 있는 공간.
                     </label>

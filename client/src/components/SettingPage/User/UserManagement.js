@@ -441,7 +441,7 @@ const UserManagement = () => {
                         defaultValue={searchParam.company_id}
                     />
                 )}
-                <div className="H8 UserLabel">
+                <div className="SmallTitle UserLabel">
                     <label>
                         User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}
                     </label>
@@ -511,7 +511,7 @@ const UserManagement = () => {
                                             <div className="UserTitleContainer">
                                                 <UserAvatar user={row} />
                                                 <div className="UserTitle">
-                                                    <label className="Body14">
+                                                    <label className="DropdownButtonText">
                                                         {row.first_name + ' ' + row.last_name}
                                                     </label>
                                                     <label className="Body12">{row.email}</label>

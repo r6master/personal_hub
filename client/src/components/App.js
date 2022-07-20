@@ -32,7 +32,7 @@ const GroupManagement = lazy(() =>
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
 const GuideView = lazy(() => import('./Guide/GuideView'));
-const Entry = lazy(() => import('./Entry'));
+const Entry = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));

@@ -71,8 +71,8 @@ const AccessLogModal = props => {
                     <UserAvatar user={user} />
                 </div>
                 <div className="Label">
-                    <label className="H8">{user.first_name + ' ' + user.last_name}</label>
-                    <label className="Body16">{user.email}</label>
+                    <label className="SmallTitle">{user.first_name + ' ' + user.last_name}</label>
+                    <label className="DropdownButtonText">{user.email}</label>
                 </div>
             </div>
             <div className="Log">

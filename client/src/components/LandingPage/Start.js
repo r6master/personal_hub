@@ -1,5 +1,5 @@
 import * as React from 'react';
-import './Style/Entry.css';
+import './Style/Start.css';
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
 
 const Start = () => {
@@ -17,8 +17,8 @@ const Start = () => {
                     knowledge at anytime anywhere.
                 </label>
                 <img src='/icon/EntryPage.svg'></img>
-                <button></button>
-                <button></button>
+                <button className='Headline'>Sign In</button>
+                <button className='Headline'>Sign Up With Email</button>
             </div>
             <div className="SideLayout"></div>
         </div>
