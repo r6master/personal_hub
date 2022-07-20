@@ -21,7 +21,7 @@ import arrayMove from 'array-move';
 import Loader from '../Loader';
 import GuideSummary from './GuideSummary';
 import StepContainer from '../StepContainer';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import styles from './Style/Guide.module.css';
 
@@ -48,7 +48,7 @@ class GuideView extends Component {
     async guideAccessibility(guide_id) {
         const request = await axios.get(
             `/api/guide_accessiblity?id=${guide_id}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, is_accessible } = request.data;
         if (is_success) {
@@ -263,7 +263,7 @@ class GuideView extends Component {
                 await axios.post(
                     '/api/guide_group_info',
                     { guide_id, groups: this.props.guide_group.data },
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
             } else {
                 this.setState({ isSubmitting: false });
@@ -277,7 +277,7 @@ class GuideView extends Component {
                 data: { guide_id },
             });
         }
-        const request = await axios.put('/api/guide', formData, authorizeRequest());
+        const request = await axios.put('/api/guide', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             this.setState({ isSubmitting: false });

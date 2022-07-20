@@ -30,7 +30,7 @@ const apiLimiter = rateLimit({
     max: 100, // 100 login attempts
 });
 
-require('./server/services/passport');
+require('./server/services/authentication');
 
 app.use(cors());
 app.use(helmet());
@@ -92,6 +92,7 @@ require('./server/routes/user_role')(app);
 require('./server/routes/assign_user')(app);
 require('./server/routes/space')(app);
 require('./server/routes/inapp_notification')(app);
+require('./server/routes/plan')(app);
 
 app.use((err, _req, res, _next) => {
     // If error code was not provided, default to status code 500

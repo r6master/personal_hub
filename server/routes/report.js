@@ -5,9 +5,7 @@ const query = require('../query');
 const get_daily_report_data = require('../utils/get_daily_report_data');
 const get_daily_progress_data = require('../utils/get_daily_progress_data');
 const logger = require('../utils/logger')('report.js');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const storage = require("../utils/storage");
 
 module.exports = app => {

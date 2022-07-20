@@ -6,7 +6,7 @@ import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import SubTextToolBar from '../ToolBar/SubTextToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import {
     addContentMarkUps,
@@ -630,12 +630,6 @@ const PDFViewer = props => {
             currentPage: value,
         });
 
-        let control_data = {
-            content_id: content.id,
-            mode: types.PAGE_TOOL,
-            data: { page: value },
-        };
-        addControl(control_data);
         setContentControl({
             ...contentControl,
             page: value,

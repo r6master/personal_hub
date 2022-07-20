@@ -13,9 +13,7 @@ const storage = require("../utils/storage");
 const upload = multer({
   storage,
 }).array("files");
-const AUTHENTICATE = passport.authenticate("jwt", {
-  session: false,
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");

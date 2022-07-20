@@ -2,7 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('user.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 const {
   randomColor
 } = require("../utils/random_string");
@@ -54,7 +54,7 @@ module.exports = app => {
        //status : (all | active | suspended | not authorized)
       status = apiFilter.validateFilter(status, false);
       keyword = apiFilter.validateFilter(keyword, false);
-      sort_order = apiFilter.validateSortKey("user", sort_order);
+      sort_order = apiFilter.validateSortOrder(sort_order);
       sort_key = apiFilter.validateSortKey("user", sort_key);
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);

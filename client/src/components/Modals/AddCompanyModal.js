@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import AvatarEditor from 'react-avatar-editor';
 import { Form, Modal, Input, notification, Typography } from 'antd';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './Modals.module.css';
 import IconButton from '@mui/material/IconButton';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
@@ -64,7 +64,7 @@ class AddCompanyModal extends Component {
                         selected_role_company: this.state.selectedRoleCompany,
                     };
                 }
-                const request = await axios.post('/api/company', formData, authorizeRequest());
+                const request = await axios.post('/api/company', formData, await checkTokenExpire());
 
                 const { is_success, message } = request.data;
 

@@ -2,13 +2,23 @@ import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchCompanyList, setUsers, resetUsers, updateUser } from '../../../actions';
-import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
+import { setUsers, resetUsers, updateUser } from '../../../actions';
+import {
+    TableContainer,
+    Table,
+    TableHead,
+    TableRow,
+    TableCell,
+    TableBody,
+    TableSortLabel,
+    Box,
+} from '@mui/material';
+import { visuallyHidden } from '@mui/utils';
 import SearchBox from '../../Common/ETC/SearchBox';
 import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
-import * as constants from './UserConstant';
+import * as types from './types';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';
 import QuestionButton from '../../Common/Button/Question';
@@ -25,11 +35,12 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
 
 const UserManagement = () => {
-    const companies = useSelector(state => state.companies.data);
-    const current_user = useSelector(state => state.current_user.data);
+    const companies = useSelector(state => state.companies.companies);
+    const currentUser = useSelector(state => state.current_user.data);
     const users = useSelector(state => state.users.users);
     const dispatch = useDispatch();
     const [keyword, setKeyword] = React.useState('');
+    const [company, setCompany] = React.useState(null);
     const [modalMessage, setModelMessage] = React.useState({
         isOpen: false,
         title: '',
@@ -47,10 +58,10 @@ const UserManagement = () => {
     });
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
-        status: constants.userStatus[0],
+        status: types.userStatus[0],
         keyword: null,
-        sort_key: 'time_create',
-        sort_order: 'DESC',
+        sort_key: 'first_name',
+        sort_order: types.ASC,
     });
     const [pageParam, setPageParam] = React.useState({
         limit: 8,
@@ -66,23 +77,24 @@ const UserManagement = () => {
     });
 
     React.useEffect(async () => {
-        if (current_user.is_system_admin) {
-            await dispatch(fetchCompanyList());
+        if (currentUser.is_system_admin) {
+            if (companies.length === 0) return;
+            fetchUsers(searchParam, pageParam);
+            setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
+        } else {
+            if (companies.length === 0) return;
+            fetchUsers({ ...searchParam, company_id: currentUser.company_id }, pageParam);
+            setSearchAssignableParam({
+                ...searchAssignableParam,
+                company_id: currentUser.company_id,
+            });
         }
-    }, []);
+    }, [companies]);
 
     React.useEffect(async () => {
-        let company_id = null;
-        if (companies.length === 0) {
-            company_id = current_user.company_id;
-        } else {
-            company_id = companies[0].id;
-        }
-
-        let searchOption = { ...searchParam, company_id: company_id };
-        fetchUsers(searchOption, pageParam);
-        setSearchParam(searchOption);
-        setSearchAssignableParam({ ...searchAssignableParam, company_id: company_id });
+        if (companies.length === 0) return;
+        fetchUsers(searchParam, pageParam);
+        setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
     }, [companies]);
 
     const initParam = () => {
@@ -120,13 +132,18 @@ const UserManagement = () => {
     const handleCompanySelect = element => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().paramSearch, company_id: element.id };
+        setCompany(element);
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
         setKeyword('');
     };
 
     const handleSelectStatus = (prop, element) => {
-        let searchOption = { ...searchParam, status: { type: element } };
+        console.log(prop);
+        let searchOption =
+            prop === 'status'
+                ? { ...searchParam, status: { type: element } }
+                : { ...searchParam, [prop]: element };
         fetchUsers(searchOption, pageParam);
         setSearchParam(searchOption);
     };
@@ -134,7 +151,7 @@ const UserManagement = () => {
     const fetchUsers = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/company_user?company_id=${paramSearch.company_id}&status=${paramSearch.status.type}&keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -152,7 +169,7 @@ const UserManagement = () => {
     const fetchAssignableList = async searchParam => {
         const request = await axios.get(
             `/api/company_assignable_users?company_id=${searchParam.company_id}&keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         return request.data;
     };
@@ -191,6 +208,16 @@ const UserManagement = () => {
         setPageParam(searchPageOption);
 
         await fetchUsers(searchOption, searchPageOption);
+    };
+
+    const onChangeSort = (event, property) => {
+        let paramSearch = {
+            ...searchParam,
+            sort_key: property,
+            sort_order: searchParam.sort_order === types.ASC ? types.DESC : types.ASC,
+        };
+        fetchUsers(paramSearch, pageParam);
+        setSearchParam(paramSearch);
     };
 
     const renderMoreOption = user => {
@@ -284,7 +311,7 @@ const UserManagement = () => {
         const request = await axios.put(
             user.is_banned ? '/api/unsuspend_user' : '/api/suspend_user',
             { id: user.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
         if (is_success) {
@@ -293,9 +320,7 @@ const UserManagement = () => {
             dispatch(
                 updateUser({
                     ...user,
-                    status: user.is_banned
-                        ? constants.userStatus[1].name
-                        : constants.userStatus[2].name,
+                    status: user.is_banned ? types.userStatus[1].name : types.userStatus[2].name,
                     is_banned: !user.is_banned,
                 }),
             );
@@ -339,7 +364,7 @@ const UserManagement = () => {
             const request = await axios.put(
                 '/api/company_user',
                 { company_id: searchParam.company_id, user_id: user_id },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, message } = request.data;
             if (is_success) {
@@ -363,14 +388,63 @@ const UserManagement = () => {
         setIsAccessLogOpen(result);
     };
 
+    const renderTableHeader = props => {
+        const { columns, paramSearch } = props;
+
+        const createSortHandler = property => event => {
+            onChangeSort(event, property);
+        };
+
+        return (
+            <>
+                {columns.map(column => (
+                    <TableCell
+                        key={column.id}
+                        align={column.align}
+                        style={{
+                            minWidth: column.minWidth,
+                            maxWidth: column.maxWidth,
+                            width: column.width,
+                        }}
+                        sortDirection={
+                            paramSearch.sort_key === column.id ? paramSearch.sort_order : false
+                        }
+                    >
+                        <TableSortLabel
+                            active={paramSearch.sort_key === column.id}
+                            direction={
+                                paramSearch.sort_key === column.id
+                                    ? paramSearch.sort_order
+                                    : types.ASC
+                            }
+                            onClick={createSortHandler(column.id)}
+                        >
+                            {column.label}
+                            {paramSearch.sort_key === column.id ? (
+                                <Box component="span" sx={visuallyHidden}>
+                                    {paramSearch.sort_order === types.DESC ? types.DESC : types.ASC}
+                                </Box>
+                            ) : null}
+                        </TableSortLabel>
+                    </TableCell>
+                ))}
+            </>
+        );
+    };
+
     return (
         <>
             <div className="UserContainer">
-                {current_user.is_system_admin && companies.length > 0 && (
-                    <CompanyFilterDropdown data={companies} onChange={handleCompanySelect} />
+                {currentUser.is_system_admin && (
+                    <CompanyFilterDropdown
+                        onChange={handleCompanySelect}
+                        defaultValue={searchParam.company_id}
+                    />
                 )}
                 <div className="H8 UserLabel">
-                    <label>User : {pageParam.totalCount} (limit : 300)</label>
+                    <label>
+                        User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}
+                    </label>
                 </div>
                 <div className="SearchContainer">
                     <div className="OptionFrame">
@@ -395,11 +469,11 @@ const UserManagement = () => {
                             title="Content Type"
                             width="160px"
                             height="2.25rem"
-                            item={constants.userStatus}
+                            item={types.userStatus}
                             icon={null}
                             onClick={handleSelectStatus}
                             optionType="status"
-                            activateOption={searchParam.status}
+                            activateOption={searchParam.status.type}
                         />
                     </div>
                     <div className="ButtonFrame">
@@ -417,13 +491,13 @@ const UserManagement = () => {
                 </div>
 
                 <TableContainer>
-                    <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                    <Table sx={{ minWidth: 650 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell>User</TableCell>
-                                <TableCell align="left">Last Activity</TableCell>
-                                <TableCell align="left">Status</TableCell>
-                                <TableCell align="left"></TableCell>
+                                {renderTableHeader({
+                                    columns: types.COLUMNS,
+                                    paramSearch: searchParam,
+                                })}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -459,6 +533,7 @@ const UserManagement = () => {
                                                 </>
                                             )}
                                         </TableCell>
+                                        <TableCell align="left">{row.company_name}</TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
                                         <TableCell align="left">
                                             <div className="MoreOption">

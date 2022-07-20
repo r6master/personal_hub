@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import { Modal, Select, Typography } from 'antd';
 import DataTable from '../DataTable';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './Modals.module.css';
 
 const { Title } = Typography;
@@ -59,7 +59,7 @@ class AttachGuideModal extends Component {
         this.setState({ isFetching: true });
         const request = await axios.get(
             `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id=${JSON.stringify(group_id)}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, guides } = request.data;
         if (is_success) {
@@ -68,7 +68,7 @@ class AttachGuideModal extends Component {
     }
 
     async handleRowClick(data) {
-        const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
+        const request = await axios.get(`/api/steps?guide_id=${data.id}`, await checkTokenExpire());
         const{is_success, steps} = request.data;
         if(is_success){
             this.setState({

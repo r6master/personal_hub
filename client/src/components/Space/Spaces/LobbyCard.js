@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
@@ -94,7 +94,7 @@ const LobbyCard = props => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {

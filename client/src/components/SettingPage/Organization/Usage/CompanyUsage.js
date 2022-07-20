@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     fetchCompanyUsageChartData,
-    fetchCompanyList,
     fetchCompanyUsageData,
     resetCompanyUsageData,
 } from '../../../../actions';
-import CompanyFilterDropdown from '../../../CompanyFilterDropdown';
-import Loader from '../../../Loader';
+import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import { UsageDatePicker } from '../../Style/OrganizationStyle';
 import styles from '../../Style/Organization.module.css';
 import { TextField } from '@mui/material';
@@ -19,7 +17,7 @@ import ChartType from './ChartType';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
-    const companyList = useSelector(state => state.companies.data);
+    const companies = useSelector(state => state.companies.companies);
     const currentUser = useSelector(state => state.current_user.data);
     const companyUsage = useSelector(state => state.company_usage);
 
@@ -30,32 +28,22 @@ const CompanyUsage = () => {
     const chart_type = companyUsage.chart_type;
 
     useEffect(() => {
+        return () => dispatch(resetCompanyUsageData());
+    }, []);
+
+    React.useEffect(async () => {
         const currentYear = new Date().getFullYear();
         const currentMonth = new Date().getMonth() + 1;
-
-        const fetchData = async () => {
-            if (!currentUser) return;
-
-            if (currentUser.is_system_admin) {
-                const request = await dispatch(fetchCompanyList());
-
-                if (request.length > 0) {
-                    await dispatch(
-                        fetchCompanyUsageData(request[0].id, null, currentYear, currentMonth),
-                    );
-                    setCompanyId(request[0].id);
-                }
-            } else {
-                await dispatch(
-                    fetchCompanyUsageData(currentUser.company_id, null, currentYear, currentMonth),
-                );
-                setCompanyId(currentUser.company_id);
-            }
-        };
-        fetchData();
-
-        return () => dispatch(resetCompanyUsageData());
-    }, [dispatch, currentUser]);
+        if (companies.length > 0 && currentUser.is_system_admin) {
+            dispatch(fetchCompanyUsageData(companies[0].id, null, currentYear, currentMonth));
+            setCompanyId(companies[0].id);
+        } else {
+            dispatch(
+                fetchCompanyUsageData(currentUser.company_id, null, currentYear, currentMonth),
+            );
+            setCompanyId(currentUser.company_id);
+        }
+    }, [companies]);
 
     const handleDateChange = async newValue => {
         setDate(newValue);
@@ -70,11 +58,11 @@ const CompanyUsage = () => {
         );
     };
 
-    const handleSelect = id => {
-        setCompanyId(id);
+    const handleSelect = element => {
+        setCompanyId(element.id);
         dispatch(
             fetchCompanyUsageData(
-                id,
+                element.id,
                 null,
                 new Date(date).getFullYear(),
                 new Date(date).getMonth() + 1,
@@ -84,27 +72,23 @@ const CompanyUsage = () => {
 
     return (
         <div className={styles.Container}>
-            {currentUser.is_system_admin && !companyList.length ? (
-                <Loader delay={1000} height="100%" tip="" />
-            ) : (
-                <>
-                    <CompanyFilterDropdown companyList={companyList} onSelect={handleSelect} />
-                    <LocalizationProvider dateAdapter={AdapterDateFns}>
-                        <DesktopDatePicker
-                            label="Date"
-                            views={['month', 'year']}
-                            value={date}
-                            inputFormat="yyyy-MM"
-                            onChange={handleDateChange}
-                            renderInput={params => (
-                                <TextField {...params} size="small" style={UsageDatePicker} />
-                            )}
-                        />
-                    </LocalizationProvider>
-                    <BarType bar_type={bar_type} />
-                    <ChartType chart_type={chart_type} bar_type={bar_type} date={date} />
-                </>
-            )}
+            <>
+                <CompanyFilterDropdown onChange={handleSelect} />
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                    <DesktopDatePicker
+                        label="Date"
+                        views={['month', 'year']}
+                        value={date}
+                        inputFormat="yyyy-MM"
+                        onChange={handleDateChange}
+                        renderInput={params => (
+                            <TextField {...params} size="small" style={UsageDatePicker} />
+                        )}
+                    />
+                </LocalizationProvider>
+                <BarType bar_type={bar_type} />
+                <ChartType chart_type={chart_type} bar_type={bar_type} date={date} />
+            </>
         </div>
     );
 };

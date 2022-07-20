@@ -1,0 +1,6 @@
+/* ProductManagement */
+.ProductManagementContainer{
+    display: flex;
+    flex-direction: row;
+}
+/* End ProductManagement */

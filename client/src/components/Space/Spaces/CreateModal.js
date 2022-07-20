@@ -4,7 +4,7 @@ import BaseFrame from '../../Common/Modal/BaseFrame';
 import BasicSwitch from '../../Common/Button/BasicSwitch';
 import PlusRoundIcon from '../../Common/Icon/PlusRound';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 // import { Checkbox } from '@mui/material';
 // import { FormControlLabel } from '@mui/material';
@@ -58,7 +58,7 @@ const CreateModal = props => {
     };
 
     const fetchThumbnails = async () => {
-        const request = await axios.get(`/api/space_sample_thumbnail`, authorizeRequest());
+        const request = await axios.get(`/api/space_sample_thumbnail`, await checkTokenExpire());
         const { is_success, thumbnails } = request.data;
         setThumbnails(thumbnails);
 
@@ -105,7 +105,7 @@ const CreateModal = props => {
                 ...values,
                 is_public: values.password ? false : true,
             },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
         if (is_success) {
@@ -144,20 +144,6 @@ const CreateModal = props => {
                         <label>Space Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
-                    {/* <div className="CreatePublicSpace">
-                        <FormControlLabel
-                            label="Use as a public space"
-                        
-                            control={
-                                <Checkbox
-                                    sx={{ color: '#1876D2', padding: 'unset' }}
-                                    onChange={handleCheckBox}
-                                    checked={isPublic}
-                                    size="small"
-                                />
-                            }
-                        />
-                    </div> */}
                     <div className="CreateDescription">
                         <label className="MediumLabel">Space Description</label>
                         <textarea

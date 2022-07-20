@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Form, Typography, Select, Input, notification } from 'antd';
 import Loader from '../Loader';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
     fetchGuideGroup,
@@ -154,7 +154,7 @@ class ARCDetailCard extends Component {
                         await axios.post(
                             '/api/guide_group_info',
                             { guide_id, groups: this.props.guide_group.data },
-                            authorizeRequest(),
+                            await checkTokenExpire(),
                         );
                     } else {
                         this.setState({
@@ -177,7 +177,7 @@ class ARCDetailCard extends Component {
                         this.props.resetGuideGroup();
                     }
                 }
-                const request = await axios.put('/api/arc', formData, authorizeRequest());
+                const request = await axios.put('/api/arc', formData, await checkTokenExpire());
                 const { is_success } = request.data;
                 if (is_success) {
                     this.setState({
@@ -316,7 +316,7 @@ class ARCDetailCard extends Component {
         for (let i = 0; i < this.props.guide_group.data.length; i++) {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             path = request.data.path + '\n' + path;
             this.setState({ groupPath: path });
