@@ -1,26 +1,77 @@
 import * as React from 'react';
 import './Style/Start.css';
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
+import * as types from './types';
+import SubContentFrame from './Content/SubContentFrame';
 
 const Start = () => {
+    const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
+
+    const handleLogoClick = () => {
+        setStatus(types.PAGE_TYPE.landingPage);
+    };
+
+    const handleChangePage = prop => event => {
+        console.log(prop)
+        setStatus(prop);
+    };
+
     return (
         <div className="StartLayout">
             <div className="SideLayout">
-                <div className="LogoFrame">
+                <button className="LogoFrame" onClick={handleLogoClick}>
                     <ZinnoSpace />
+                </button>
+            </div>
+            {(status === types.PAGE_TYPE.signUp || status === types.PAGE_TYPE.signIn) && (
+                <div className="TopLinkFrame">
+                    <label className="Body1 Description">
+                        {status === types.PAGE_TYPE.signUp
+                            ? 'Already Have An Account?'
+                            : 'New to zinnoSPACE?'}
+                    </label>
+                    <a
+                        className="Headline ChangePageButton"
+                        onClick={handleChangePage(
+                            status !== types.PAGE_TYPE.signUp
+                                ? types.PAGE_TYPE.signUp
+                                : types.PAGE_TYPE.signIn,
+                        )}
+                    >
+                        {status === types.PAGE_TYPE.signUp ? 'Sign In' : 'Sign UP'}
+                    </a>
                 </div>
-            </div>
-            <div className="MainLayout">
-                <label className="MainLabel">Welcome to zinnoSPACE</label>
-                <label className="SubLabel">
-                    zinnoSPACE connects people with interactive content <br /> and captures
-                    knowledge at anytime anywhere.
-                </label>
-                <img src='/icon/EntryPage.svg'></img>
-                <button className='Headline'>Sign In</button>
-                <button className='Headline'>Sign Up With Email</button>
-            </div>
-            <div className="SideLayout"></div>
+            )}
+            {status === types.PAGE_TYPE.landingPage ? (
+                <>
+                    <div className="MainLayout">
+                        <label className="MainLabel">Welcome to zinnoSPACE</label>
+                        <label className="SubLabel">
+                            zinnoSPACE connects people with interactive content <br /> and captures
+                            knowledge at anytime anywhere.
+                        </label>
+                        <img src="/icon/EntryPage.svg"></img>
+                        <button
+                            className="Headline"
+                            id="SignIn"
+                            onClick={handleChangePage(types.PAGE_TYPE.signIn)}
+                        >
+                            Sign In
+                        </button>
+                        <button
+                            className="Headline"
+                            id="SignUpWithEmail"
+                            onClick={handleChangePage(types.PAGE_TYPE.signUp)}
+                        >
+                            Sign Up With Email
+                        </button>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <SubContentFrame status={status} onChangePage={handleChangePage}/>
+                </>
+            )}
         </div>
     );
 };

@@ -6,8 +6,6 @@ import PlusRoundIcon from '../../Common/Icon/PlusRound';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-// import { Checkbox } from '@mui/material';
-// import { FormControlLabel } from '@mui/material';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -21,7 +19,6 @@ const CreateModal = props => {
         thumbnail_url: null,
     });
     const [isPassword, setIsPassword] = React.useState(false);
-    // const [isPublic, setIsPublic] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -66,10 +63,6 @@ const CreateModal = props => {
 
         return is_success;
     };
-
-    // const handleCheckBox = () => {
-    //     setIsPublic(!isPublic);
-    // };
 
     const handleCrateSpace = async () => {
         if (values.title === null || values.title === '') {

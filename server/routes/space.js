@@ -1,6 +1,8 @@
 const passport = require("passport");
 const query = require("../query");
-const { AUTHENTICATE } = require('../services/authentication');
+const {
+    AUTHENTICATE
+} = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const {
@@ -35,12 +37,10 @@ module.exports = (app) => {
                 id
             } = req.user;
             let {
-                content_type,
                 keyword,
                 creator_name,
                 company_name,
                 privacy_level,
-                is_invited,
                 duration,
                 sort_key,
                 sort_order,
@@ -52,37 +52,37 @@ module.exports = (app) => {
             let space_list;
 
             // validate filters
-            content_type = apiFilter.validateTypeFilter(content_type);
-            privacy_level = apiFilter.validateFilter(privacy_level, true);
-            is_invited = apiFilter.validateBoolFilter(is_invited);
-            // DURATION AS MINUTE : 60 == 1HR
-            duration = apiFilter.validateFilter(duration);
+            keyword = apiFilter.validateFilter(keyword, false);
             creator_name = apiFilter.validateFilter(creator_name, false);
             company_name = apiFilter.validateFilter(company_name, false);
-            keyword = apiFilter.validateFilter(keyword, false);
-            sort_order = apiFilter.validateSortOrder(sort_order);
+            if (!apiFilter.validateUUIDFilter(privacy_level)) {
+                privacy_level = apiFilter.validateFilter(privacy_level);
+                const privacy_level_id = await query.get_privacy_id(privacy_level);
+                if (privacy_level_id.rows.length > 0)
+                    privacy_level = privacy_level_id.rows[0].id
+            }
+            // DURATION AS MINUTE : 60 == 1HR
+            duration = apiFilter.validateFilter(duration);
             sort_key = apiFilter.validateSortKey("content", sort_key);
+            sort_order = apiFilter.validateSortOrder(sort_order);
+
 
             //1. get space list
             total_count = await query.get_space_count({
                 user_id: id,
-                content_type,
                 keyword,
                 creator_name,
                 company_name,
                 privacy_level,
-                is_invited,
                 duration,
             });
 
             space_list = await query.get_space_list({
                 user_id: id,
-                content_type,
                 keyword,
                 creator_name,
                 company_name,
                 privacy_level,
-                is_invited,
                 duration,
                 sort_key,
                 sort_order,
@@ -93,39 +93,46 @@ module.exports = (app) => {
             //2. map space other info
             for (let i = 0; i < space_list.rows.length; i++) {
                 let space = space_list.rows[i];
+                let creator = await query.get_user_by_value('id', space.creator_id);
+                if (creator.rows[0].profile_url !== null) {
+                    creator.rows[0].profile_url = await storage.convertResourceAddress(
+                        creator.rows[0].profile_url
+                    );
+                }
+                space["creator"] = {
+                    id: creator.rows[0].id,
+                    profile_url: creator.rows[0].profile_url,
+                    first_name: creator.rows[0].first_name,
+                    last_name: creator.rows[0].last_name,
+                };
 
-                let users = await query.get_space_user(space.id);
+                let users = await query.get_space_users(space.id);
+                let user_list = [];
                 await Promise.all(
                     users.rows.map(async (element) => {
                         if (element.profile_url !== null) {
                             element.profile_url = await storage.convertResourceAddress(
                                 element.profile_url
                             );
-                        } else {
-                            element["profile_color"] = randomColor(
-                                element.first_name + element.last_name
-                            );
                         }
+                        user_list.push({
+                            id: element.user_id,
+                            profile_url: element.profile_url,
+                            first_name: element.first_name,
+                            last_name: element.last_name,
+                        })
                     })
                 );
-                space["users"] = users.rows;
-
-                let inviteResult = await query.check_user_is_invited(space.id, id);
-                space["is_invited"] = inviteResult.rows[0].is_invited;
+                space["users"] = user_list;
             }
-
-            //3 get new invited space count
-            const newInvitedCountResult = await query.get_new_invited_count(id);
-            const newInvitedCount = newInvitedCountResult.rows[0].new_invited_spaces;
 
             return res.status(200).send({
                 is_success: true,
                 result: {
                     page,
                     limit,
-                    invite_count: newInvitedCount,
-                    spaces: space_list.rows,
                     total_count: parseInt(total_count.rows[0].total_count),
+                    spaces: space_list.rows,
                 },
                 message: "",
             });
@@ -155,10 +162,11 @@ module.exports = (app) => {
 
             title = apiFilter.validateFilter(title);
 
-            if(!apiFilter.validateUUIDFilter(privacy_level)){
+            if (!apiFilter.validateUUIDFilter(privacy_level)) {
                 privacy_level = apiFilter.validateFilter(privacy_level);
                 const privacy_level_id = await query.get_privacy_id(privacy_level);
-                privacy_level = privacy_level_id.rows[0].id
+                if (privacy_level_id.rows.length > 0)
+                    privacy_level = privacy_level_id.rows[0].id
             }
 
             //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
@@ -215,15 +223,13 @@ module.exports = (app) => {
                 space_id,
                 title,
                 description,
-                privacy_level,
-                time_start,
+                privacy_level
             } = req.body;
 
             title = apiFilter.validateFilter(title);
             description = apiFilter.validateFilter(description);
-            time_start = apiFilter.validateFilter(time_start);
 
-            if(!apiFilter.validateUUIDFilter(privacy_level)){
+            if (!apiFilter.validateUUIDFilter(privacy_level)) {
                 privacy_level = apiFilter.validateFilter(privacy_level);
                 privacy_level = await (query.get_privacy_id(privacy_level)).rows[0].id;
             }
@@ -247,8 +253,6 @@ module.exports = (app) => {
                 title,
                 description,
                 privacy_level,
-                thumbnail_url,
-                time_start
             );
             editRoom(space_id, space.rows[0]);
             return res.status(201).send({
@@ -413,7 +417,6 @@ module.exports = (app) => {
                 id
             } = req.body;
 
-            // 1. address에 해당하는 space 호출
             const space_contents_control = await query.get_space_content_controls(id);
             const space_content_markups = await query.get_space_content_markups(id);
 
@@ -496,16 +499,8 @@ module.exports = (app) => {
 
             let {
                 users,
-                space_id,
-                address
+                space_id
             } = req.body;
-
-            //get space id if null
-            if (!space_id && address) {
-                let result = await query.get_space_id_by_address(address);
-
-                space_id = result.rowCount > 0 ? result.rows[0].id : null;
-            }
 
             if (!space_id) {
                 return res.status(200).send({
@@ -677,43 +672,6 @@ module.exports = (app) => {
         }
     });
 
-    app.put("/api/space_mute_user", AUTHENTICATE, async (req, res) => {
-        try {
-            // 1. 파라미터
-            const {
-                id
-            } = req.user;
-            const {
-                space_id,
-                user_id,
-                is_mute
-            } = req.body;
-
-            //2-1. 권한확인
-            const user = await query.get_space_user_by_space_id_user_id(space_id, id);
-
-            //2-2. space user mute 권한확인
-            if (user.rows[0].has_control || id == user_id) {
-                const space = await query.get_space_by_space_id(space_id);
-                //muteUser(space.rows[0].address, user_id, is_mute);
-                return res.status(201).send({
-                    is_success: true,
-                    message: "",
-                });
-            } else {
-                return res.status(200).send({
-                    is_success: false,
-                    message: "You do not have control.",
-                });
-            }
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
-
     app.put("/api/space_take_control", AUTHENTICATE, async (req, res) => {
         try {
             //1. space_user 정보
@@ -788,31 +746,7 @@ module.exports = (app) => {
                 message: err.message,
             });
         }
-    });
-
-    app.get("/api/space_sample_thumbnail", AUTHENTICATE, async (req, res) => {
-        try {
-            const result = await query.get_space_sample_thumbnail();
-
-            await Promise.all(
-                result.rows.map(async (element) => {
-                    element.path = element.url;
-                    element.url = await storage.convertResourceAddress(element.url);
-                })
-            );
-
-            return res.status(201).send({
-                is_success: true,
-                thumbnails: result.rows,
-                message: "",
-            });
-        } catch (err) {
-            return res.status(200).send({
-                is_success: false,
-                message: err.message,
-            });
-        }
-    });
+    });;
 
     app.get("/api/space_qr", AUTHENTICATE, async (req, res) => {
         try {
@@ -846,14 +780,12 @@ module.exports = (app) => {
         try {
             let {
                 id,
-                address,
                 user_id
             } = decodeAES(req.query.qr);
 
             let module_name = req.query.module_name;
 
             space_id = apiFilter.validateFilter(id);
-            address = apiFilter.validateFilter(address);
             user_id = apiFilter.validateFilter(user_id);
 
             const module_id_result = await query.get_module_id(module_name);

@@ -190,118 +190,102 @@ body {
 
 /* Typography Style */
 .LargeTitle {
-  font-family: SF Pro;
-  font-size: 34px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 400;
-  line-height: 41px;
-  letter-spacing: 0em;
-  text-align: left;
+  font-size: 34px;
+  line-height: 39px;
 }
 
 .Title1 {
-  font-family: SF Pro;
-  font-size: 28px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 700;
-  line-height: 33px;
-  letter-spacing: 0em;
-  text-align: left;
+  font-size: 28px;
+  line-height: 32px;
 }
 
 .Title2 {
-  font-family: SF Pro;
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 700;
   font-size: 22px;
-  font-weight: 590;
-  line-height: 26px;
-  letter-spacing: 0em;
-  text-align: left;
+  line-height: 25px;
 }
 
 .Title3 {
-  font-family: SF Pro;
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 400;
   font-size: 20px;
-  font-weight: 510;
-  line-height: 24px;
-  letter-spacing: 0em;
-  text-align: left;
+  line-height: 23px;
 }
 
 .SmallTitle {
-  font-family: SF Pro;
-  font-size: 18px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 400;
+  font-size: 18px;
   line-height: 21px;
-  letter-spacing: 0em;
-  text-align: left;
 }
 
 .Headline {
-  font-family: SF Pro;
+  font-family: 'Helvetica';
   font-size: 17px;
-  font-weight: 510;
   line-height: 20px;
-  letter-spacing: 0em;
-  text-align: left;
 }
 
 .InputText {
-  font-family: SF Pro;
-  font-size: 16px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 400;
-  line-height: 19px;
-  letter-spacing: 0em;
-  text-align: left;
+  font-size: 16px;
+  line-height: 18px;
 }
 
 .Body1 {
-  font-family: SF Pro;
+  font-family: Helvetica;
   font-size: 15px;
-  font-weight: 510;
-  line-height: 18px;
-  letter-spacing: 0em;
-  text-align: left;
+  font-weight: 400;
+  line-height: 17px;
 }
 
 .ButtonText {
-  font-family: SF Pro;
-  font-size: 14px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 700;
-  line-height: 17px;
-  letter-spacing: -0.025em;
-  text-align: left;
+  font-size: 14px;
+  line-height: 16px;
 }
 
 .DropdownButtonText {
-  font-family: SF Pro;
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 400;
   font-size: 14px;
-  font-weight: 510;
-  line-height: 17px;
-  letter-spacing: -0.025em;
-  text-align: left;
+  line-height: 16px;
 }
 
-.Body {
-  font-family: SF Pro;
+.Body2 {
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 400;
   font-size: 13px;
-  font-weight: 510;
-  line-height: 16px;
-  letter-spacing: 0em;
-  text-align: left;
+  line-height: 15px;
 }
 
 .Caption1 {
-  font-family: SF Pro;
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 400;
   font-size: 12px;
-  font-weight: 510;
   line-height: 14px;
-  letter-spacing: 0em;
-  text-align: left;
 }
 
 .Caption2 {
-  font-family: SF Pro;
-  font-size: 10px;
+  font-family: 'Helvetica';
+  font-style: normal;
   font-weight: 400;
-  line-height: 12px;
-  letter-spacing: 0em;
-  text-align: left;
+  font-size: 10px;
+  line-height: 11px;
 }

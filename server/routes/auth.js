@@ -108,6 +108,62 @@ module.exports = app => {
         }
     });
 
+    app.post("/api/signup", async (req, res, next) => {
+        let { email, password, first_name, last_name } = req.body;
+    
+        first_name = apiFilter.validateFilter(first_name);
+        last_name = apiFilter.validateFilter(last_name);
+    
+        try {
+          // Check if email is already in use
+          const user = await query.get_user_by_value("email", email);
+    
+          // Create user with encrypted password if email is not in use
+          if (user.rowCount === 0) {
+            bcrypt.hash(password, 8, async (err, hash) => {
+              if (err) {
+                return next(err);
+              }
+    
+              const domain = email.split("@")[1];
+              const company_data = await query.get_company_id_by_domain(domain);
+    
+              if (company_data.rowCount === 0) {
+                new_user = await query.create_user(
+                  email,
+                  hash,
+                  first_name,
+                  last_name
+                );
+              } else {
+                new_user = await query.create_user(
+                  email,
+                  hash,
+                  first_name,
+                  last_name,
+                  company_data.rows[0].company_id
+                );
+              }
+    
+              logger.info(`New account created: ${email}`);
+              return res.status(201).send({
+                is_success: true,
+                message: "New account has been created successfully",
+              });
+            });
+          } else {
+            // Send error if email is already in use
+            logger.info(`Email is already in use: ${email}`);
+            return res.status(200).send({
+              is_success: false,
+              message: "Email is already in use",
+            });
+          }
+        } catch (err) {
+          return next(err);
+        }
+      });
+
     app.get(
         '/api/current_user', AUTHENTICATE, (req, res, next)=> {
             try {
