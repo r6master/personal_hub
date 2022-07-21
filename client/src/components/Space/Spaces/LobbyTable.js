@@ -19,7 +19,7 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { LobbyTableStyle } from '../Style/SpaceStyle';
-
+import MoreOption from '../../Common/Button/MoreOption';
 const columnEllipsis = {
     overflow: 'hidden',
     whiteSpace: 'nowrap',
@@ -28,11 +28,16 @@ const columnEllipsis = {
 };
 
 function LobbyTable(props) {
-    const { handleRowClick, selectedRow } = props;
+    const { onRowClick, selectedRow, onDetailsClick } = props;
 
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces.spaces);
     const [anchorEl, setAnchorEl] = useState(null);
+    const [isMoreOptions, setIsMoreOptions] = useState(false);
+
+    useEffect(() => {
+        console.log(selectedRow);
+    }, [selectedRow]);
 
     const columnList = [
         {
@@ -61,7 +66,7 @@ function LobbyTable(props) {
         },
         {
             id: 'created',
-            label: 'Created At',
+            label: 'Created at',
             maxWidth: 150,
             minWidth: 150,
             width: '15%',
@@ -86,9 +91,11 @@ function LobbyTable(props) {
     ];
 
     const handleSpaceClick = (e, space) => {
-        handleRowClick(e, space);
+        onRowClick(e, space);
         dispatch(setSpaceData(space));
     };
+
+    const handleDetailsClick = () => {};
 
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
@@ -101,11 +108,21 @@ function LobbyTable(props) {
         }
     };
 
-    const handleActionClick = event => {
+    const handleActionClick = (event, space) => {
         event.stopPropagation();
+        dispatch(setSpaceData(space));
         setAnchorEl(event.currentTarget);
     };
     const handleActionClose = () => setAnchorEl(null);
+
+    const handleMoreOptionOpenClick = value => {
+        setIsMoreOptions(value);
+    };
+
+    const handleMoreOptions = (e, space) => {
+        onRowClick(e, space);
+        setIsMoreOptions(!isMoreOptions);
+    };
 
     const formatTimeCreated = timeCreated => {
         const localTime = getLocalTime(timeCreated);
@@ -167,12 +184,12 @@ function LobbyTable(props) {
             <>
                 <TableCell key={'title'} align={'left'} sx={columnEllipsis}>
                     <div className="TableCellContent">
-                        <span className="TableCellTitle">{space['title']}</span>
-                        {checkSpacePrivacy(space.privacy_level)}
+                        <span className="TableCellTitle Body1">{space['title']}</span>
+                        <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
                     </div>
                 </TableCell>
                 <TableCell key={'company_name'} align={'center'} sx={columnEllipsis}>
-                    {space['company_name']}
+                    <span className="Body1">{space['company_name']}</span>
                 </TableCell>
                 <TableCell key={'creator'} align="center">
                     <div className="AvatarFrame">
@@ -199,9 +216,30 @@ function LobbyTable(props) {
                     </div>
                 </TableCell>
                 <TableCell key={'action'} onClick={e => e.stopPropagation()}>
-                    <MoreVert onClick={handleActionClick} />
-
-                    <Menu
+                    {/* <MoreVert onClick={e => handleActionClick(e, space)} /> */}
+                    <div className="MoreOption" style={{ position: 'relative' }}>
+                        <MoreOption
+                            isOpenOption={isMoreOptions}
+                            onClick={e => handleMoreOptions(e, space)}
+                        />
+                        <div
+                            className={
+                                isMoreOptions && selectedRow === space.id
+                                    ? 'OptionDropDown'
+                                    : 'OptionDropDownNone'
+                            }
+                            style={{
+                                left: ' -26px',
+                                top: ' 35px',
+                            }}
+                        >
+                            <div className="DropBox">
+                                <div>Details</div>
+                                <div>Delete</div>
+                            </div>
+                        </div>
+                    </div>
+                    {/* <Menu
                         anchorEl={anchorEl}
                         keepMounted
                         open={Boolean(anchorEl)}
@@ -216,41 +254,15 @@ function LobbyTable(props) {
                         }}
                         PaperProps={{
                             style: {
-                                // backgroundColor: 'transparent',
-                                // boxShadow: 'none',
+                                boxShadow: 'rgba(0, 0, 0, 0.16) 0px 1px 4px',
                                 borderRadius: 8,
+                                width: 141,
                             },
                         }}
-                        // modifiers={[
-                        //     {
-                        //         name: 'arrow',
-                        //         enabled: true,
-                        //         options: {
-                        //             element: anchorEl,
-                        //         },
-                        //     },
-                        // ]}
                     >
-                        <Box
-                            sx={{
-                                position: 'relative',
-                                mt: '10px',
-                                '&::before': {
-                                    backgroundColor: 'white',
-                                    content: '""',
-                                    display: 'block',
-                                    position: 'absolute',
-                                    width: 12,
-                                    height: 12,
-                                    top: -6,
-                                    transform: 'rotate(45deg)',
-                                    left: 'calc(50% - 6px)',
-                                },
-                            }}
-                        />
-                        <MenuItem>{'Details'}</MenuItem>
-                        <MenuItem>{'Delete'}</MenuItem>
-                    </Menu>
+                        <MenuItem onClick={onDetailsClick}>{'details'}</MenuItem>
+                        <MenuItem sx={{ color: '#FF3B3B' }}>{'delete'}</MenuItem>
+                    </Menu> */}
                 </TableCell>
             </>
         );

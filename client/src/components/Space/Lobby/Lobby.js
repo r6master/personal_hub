@@ -327,14 +327,6 @@ const Lobby = () => {
                     onClick={handleMenuClick}
                     activateMenu={activateMenu}
                     page={pageParam}
-                    // onSearch={handleSearch}
-                    // onSearchList={handleSearchList}
-                    // searchList={searchList}
-                    // searchKeyword={keyword}
-                    // onChangeKeyword={handleChangeKeyword}
-                    // detailSearchComponent={renderDetailSearch()}
-                    // isDetailSearchWindow={isDetail}
-                    // onDetailSearchCancel={handleDetailSearchCancel}
                 />
                 <div className="MainLayout">
                     {activateMenu === types.menu[0].type && (
@@ -345,8 +337,6 @@ const Lobby = () => {
                             onRefresh={refreshSpaces}
                             isRefreshing={isRefreshing}
                             onSearch={handleSearch}
-                            // onSearchList={handleSearchList}
-                            // searchList={searchList}
                             searchKeyword={keyword}
                             onChangeKeyword={handleChangeKeyword}
                             detailSearchComponent={renderDetailSearch()}

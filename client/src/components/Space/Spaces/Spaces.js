@@ -52,8 +52,8 @@ const Spaces = props => {
     });
 
     useEffect(() => {
-        console.log(isRefreshing);
-    }, [isRefreshing]);
+        console.log(isSpaceInfo);
+    }, [isSpaceInfo]);
     useEffect(() => {
         return () => {
             dispatch(resetSpaceList());
@@ -81,7 +81,7 @@ const Spaces = props => {
     const handleRowClick = (e, data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
-        setIsSpaceInfo(true);
+        // setIsSpaceInfo(true);
     };
 
     const handleOpenClickSpace = () => {
@@ -193,7 +193,11 @@ const Spaces = props => {
                 {spaces.length !== 0 &&
                     (isTableView ? (
                         <div className="TableLayout">
-                            <LobbyTable handleRowClick={handleRowClick} />
+                            <LobbyTable
+                                onRowClick={handleRowClick}
+                                onDetailsClick={handleOpenClickSpace}
+                                selectedRow={selectedRow}
+                            />
                             {page.totalPage > 0 && (
                                 <Pagination page={page} onChangePage={onChangePage} />
                             )}

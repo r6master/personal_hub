@@ -36,7 +36,7 @@ const Pagination = props => {
                 </li>,
             );
         }
-        console.log(result);
+
         return result;
     };
 
