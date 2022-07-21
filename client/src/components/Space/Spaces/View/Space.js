@@ -10,7 +10,6 @@ import {
     resetWebRTCOption,
     updateSpaceContent,
 } from '../../../../actions';
-import { Avatar } from '@mui/material';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
@@ -220,7 +219,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (!space.users[i]) return;
+                if (space.users[i] === {}) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {

@@ -106,10 +106,6 @@ module.exports = (app) => {
                             element.profile_url = await storage.convertResourceAddress(
                                 element.profile_url
                             );
-                        } else {
-                            element["profile_color"] = randomColor(
-                                element.first_name + element.last_name
-                            );
                         }
                     })
                 );
@@ -273,7 +269,7 @@ module.exports = (app) => {
             await query.force_end_content_history(space_id);
 
             //2. space 제거
-            closeRoom(space_id);
+            closeRoom(space_id, req.user.id);
 
             //2. space 종료
             await query.quit_space(space_id);
@@ -468,7 +464,7 @@ module.exports = (app) => {
             );
 
             //2. 화면 동기화
-            closeContents(space_id, content.rows[0].id);
+            closeContents(space_id, content.rows[0].id, req.user.id);
 
             //3. 마지막 사용시간 저장
             await query.update_last_use_content(content.rows[0].id);
@@ -775,7 +771,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
-            requestOpenContents(space_id, resource_id, target_user_id);
+            requestOpenContents(space_id, req.user.id, resource_id, target_user_id);
 
             return res.status(201).send({
                 is_success: true,

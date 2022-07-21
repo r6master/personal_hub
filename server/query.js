@@ -3537,7 +3537,7 @@ const query = {
   get_qr_data: (user_id) =>
     pool.query(
       `
-            SELECT email
+            SELECT email, password
             FROM   users
             WHERE  id = $1
             `,
@@ -3672,6 +3672,28 @@ const query = {
       [id, target_id]
     ),
 
+  update_space_user_time_disconnect: (space_id, user_id) =>
+    pool.query(
+      `UPDATE space_users 
+      SET time_disconnect = now() 
+      WHERE space_id=$1 and user_id=$2`,
+      [space_id, user_id]
+    ),
+
+  get_zombie_space_user: () =>
+    pool.query(
+      `
+      UPDATE space_users
+      SET time_exit = now()
+      WHERE id in (SELECT id
+        FROM   space_users
+        WHERE  Now() - time_disconnect >= interval '1 HOUR'
+        AND    (time_entry > time_exit OR time_exit IS NULL)
+        AND    (time_disconnect > time_entry AND (time_disconnect > time_exit OR time_exit is null))
+        AND    time_disconnect IS NOT NULL)
+      Returning user_id, space_id`,
+      []
+    ),
   get_plan_list: () =>
     pool.query(`
     SELECT id, name
