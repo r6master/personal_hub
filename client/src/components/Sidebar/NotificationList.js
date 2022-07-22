@@ -83,12 +83,11 @@ class NotificationList extends Component {
         // return documents.forEach(doc => doc.ref.delete());
     }
 
-    renderListItem({ id, sender_name, sender_profile_url, create_time, read, description, title }) {
-        const avatarName = `${sender_name.split(' ')[0][0].toUpperCase()}${sender_name
-            .split(' ')[1][0]
-            .toUpperCase()}`;
+    renderListItem({ id, first_name, last_name, profile_url, time_created, time_read, title, desc }) {
+        const avatarName = first_name ? first_name.substring(0,1).toUpperCase() : '' + last_name ? last_name.substring(0,1).toUpperCase() : ''
+        
         const renderTime = () => {
-            const { daysAgo, fullDate } = getLocalTime(create_time);
+            const { daysAgo, fullDate } = getLocalTime(time_created);
             if (daysAgo) {
                 return (
                     <Tooltip title={fullDate}>
@@ -114,19 +113,19 @@ class NotificationList extends Component {
                         }
                         size="small"
                         shape="circle"
-                        type={read ? '' : 'primary'}
-                        onClick={() => this.toggleReadStatus(id, read)}
+                        type={time_read ? '' : 'primary'}
+                        onClick={() => this.toggleReadStatus(id, time_read ? false : true)}
                     />,
                 ]}
             >
                 <List.Item.Meta
                     avatar={
-                        sender_profile_url ? (
-                            <Tooltip title={sender_name} placement="right">
-                                <Avatar src={`/${sender_profile_url}`} />
+                        profile_url ? (
+                            <Tooltip title={first_name + ' ' + last_name} placement="right">
+                                <Avatar src={`/${profile_url}`} />
                             </Tooltip>
                         ) : (
-                            <Tooltip title={sender_name} placement="right">
+                            <Tooltip title={first_name + ' ' + last_name} placement="right">
                                 <Avatar>{avatarName}</Avatar>
                             </Tooltip>
                         )
@@ -134,9 +133,9 @@ class NotificationList extends Component {
                     title={
                         <React.Fragment>
                             <Text strong>{title}</Text>
-                            <Tooltip title={description || ''}>
+                            <Tooltip title={desc || ''}>
                                 <Typography className={styles.NotificationDescription}>
-                                    {description}
+                                    {desc}
                                 </Typography>
                             </Tooltip>
                         </React.Fragment>
