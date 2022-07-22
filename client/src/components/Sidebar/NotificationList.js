@@ -2,9 +2,10 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
-import { Avatar, Button, Icon, List, Typography } from 'antd';
+import { Avatar, Button, Icon, List, Typography, notification } from 'antd';
 import { getLocalTime } from '../../utils/getLocalTime';
-import { fetchToken } from '../../utils/auth';
+import { fetchNotificationsFromFirebase } from '../../actions';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './Sidebar.module.css';
 
 const { Text } = Typography;
@@ -21,66 +22,68 @@ class NotificationList extends Component {
     }
 
     async handleNotificationDelete(id) {
-        //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
         const request = await axios.delete('/api/inapp_noti', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id },
-        });
-        // const { is_success, message } = request.data;
-        // await firebaseStore
-        //   .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-        //   .delete();
+            noti_id: id,
+        }, await checkTokenExpire());
+
+        const { is_success, message } = request.data;
+        if (is_success) {
+            await this.props.fetchNotificationsFromFirebase();
+        } else {
+            notification.error({
+                message: 'Notification status change failed',
+                description: message,
+            });
+        }
     }
 
     async toggleReadStatus(id, read) {
-        //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
         const request = await axios.put('/api/inapp_noti', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id, read },
-        });
-        // const { is_success, message } = request.data;
+            noti_id: id, read
+        }, await checkTokenExpire());
 
-        // if (read) {
-        //   await firebaseStore
-        //     .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-        //     .update({ read: !read, read_time: null });
-        // } else {
-        //   await firebaseStore
-        //     .doc(`/user/${this.props.current_user.data.id}/notification/${id}`)
-        //     .update({ read: !read, read_time: Date.now() });
-        // }
+        const { is_success, message } = request.data;
+        if (is_success) {
+            await this.props.fetchNotificationsFromFirebase();
+        } else {
+            notification.error({
+                message: 'Notification status change failed',
+                description: message,
+            });
+        }
     }
 
     async handleReadAll() {
-        //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
         const request = await axios.put('/api/inapp_noti', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { is_read_all: true },
-        });
-        // const { is_success, message } = request.data;
-        // const documents = await firebaseStore
-        //   .collection('user')
-        //   .doc(this.props.current_user.data.id.toString())
-        //   .collection('notification')
-        //   .get();
-        // return documents.forEach(doc =>
-        //   doc.ref.update({ read: true, read_time: Date.now() })
-        // );
+            is_read_all: true
+        }, await checkTokenExpire());
+
+        const { is_success, message } = request.data;
+        if (is_success) {
+            await this.props.fetchNotificationsFromFirebase();
+        } else {
+            notification.error({
+                message: 'Notification status change failed',
+                description: message,
+            });
+        }
     }
 
     async handleClearAll() {
         //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
         const request = await axios.delete('/api/inapp_noti', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { is_delete_all: true },
-        });
-        // const { is_success, message } = request.data;
-        // const documents = await firebaseStore
-        //   .collection('user')
-        //   .doc(this.props.current_user.data.id.toString())
-        //   .collection('notification')
-        //   .get();
-        // return documents.forEach(doc => doc.ref.delete());
+            is_delete_all: true,
+        }, await checkTokenExpire());
+
+        const { is_success, message } = request.data;
+        if (is_success) {
+            await this.props.fetchNotificationsFromFirebase();
+        } else {
+            notification.error({
+                message: 'Notification status change failed',
+                description: message,
+            });
+        }
     }
 
     renderListItem({ id, first_name, last_name, profile_url, time_created, time_read, title, desc }) {
@@ -203,4 +206,4 @@ function mapStateToProps({ current_user, notifications }) {
     };
 }
 
-export default connect(mapStateToProps)(NotificationList);
+export default connect(mapStateToProps, { fetchNotificationsFromFirebase })(NotificationList);
