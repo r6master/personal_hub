@@ -265,12 +265,14 @@ exports.exitUser = async (space_id, user_id) => {
     (element) => element.space_id === space_id && element.user_id === user_id
   );
 
-  io.in(onlineUser[idx].socket_id).socketsLeave(onlineUser[idx].space_id);
-  io.sockets.in(space_id).emit("command", {
-    type: "exit",
-    id: user_id,
-  });
-  onlineUser.splice(idx, 1);
+  if (idx >= 0) {
+    io.in(onlineUser[idx].socket_id).socketsLeave(onlineUser[idx].space_id);
+    io.sockets.in(space_id).emit("command", {
+      type: "exit",
+      id: user_id,
+    });
+    onlineUser.splice(idx, 1);
+  }
 };
 
 exports.openContent = async (space_id, space_content, user_id) => {

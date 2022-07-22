@@ -175,12 +175,11 @@ module.exports = (app) => {
             }
 
             // 4. 방 주소 생성
-            const address = randomString();
+            // const address = randomString();
 
             // 5. space 생성 정보 저장
             const space = await query.create_space(
                 title,
-                address,
                 privacy_level,
                 description,
                 company_id,
@@ -197,10 +196,10 @@ module.exports = (app) => {
                 module_id
             );
 
-            logger.info(`Space created: ${address}`);
+            logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
-                address: address,
+                address: space.rows[0].id,
                 message: "Space successfully created",
             });
         } catch (err) {
@@ -491,16 +490,8 @@ module.exports = (app) => {
 
             let {
                 users,
-                space_id,
-                address
+                space_id
             } = req.body;
-
-            //get space id if null
-            if (!space_id && address) {
-                let result = await query.get_space_id_by_address(address);
-
-                space_id = result.rowCount > 0 ? result.rows[0].id : null;
-            }
 
             if (!space_id) {
                 return res.status(200).send({
@@ -841,18 +832,16 @@ module.exports = (app) => {
         try {
             let {
                 id,
-                address,
                 user_id
             } = decodeAES(req.query.qr);
 
             let module_name = req.query.module_name;
 
             space_id = apiFilter.validateFilter(id);
-            address = apiFilter.validateFilter(address);
             user_id = apiFilter.validateFilter(user_id);
 
             // 1. space password 확인
-            const passwordResult = await query.get_space_password(space_id, address);
+            const passwordResult = await query.get_space_password(space_id);
 
             // 3. 유저 입장정보 저장
             const spaceId = passwordResult.rows[0].id;
