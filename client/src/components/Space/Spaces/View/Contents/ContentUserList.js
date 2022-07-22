@@ -95,10 +95,10 @@ const ContentUserList = props => {
                 <div className="BackButton">
                     <ArrowLeft size={34} onClick={onClickBack} />
                 </div>
-                <span className="H4">Contents</span>
+                <span className="Title1">Contents</span>
             </div>
-            <span className="Lead">Select participant to request</span>
-            <span className="Small">
+            <span className="DropdownButtonText">Select participant to request</span>
+            <span className="Caption2">
                 If the participant accepts the request, the master control will also be passed.
             </span>
         </div>
@@ -135,8 +135,8 @@ const ContentUserList = props => {
                     <div
                         className={
                             isDisabled
-                                ? 'OpenRequestButton MediumLabel Disabled'
-                                : 'OpenRequestButton MediumLabel'
+                                ? 'OpenRequestButton Caption1 Disabled'
+                                : 'OpenRequestButton Caption1'
                         }
                         onClick={handleClick}
                     >

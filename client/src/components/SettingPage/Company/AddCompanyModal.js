@@ -73,7 +73,7 @@ const AddCompanyModal = props => {
             <div className="CompanyContainer">
                 <div className="Content">
                     <div className="InformationConatiner">
-                        <label className="H8">Basic Information</label>
+                        <label className="SmallTitle">Basic Information</label>
                         <div className="Information">
                             <div className="InputBox">
                                 <input
@@ -96,7 +96,7 @@ const AddCompanyModal = props => {
                         </div>
                     </div>
                     <div className="PlanConatainer">
-                        <label className="H8">Plan</label>
+                        <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox
                                 planID={values.plan_id}
@@ -111,7 +111,7 @@ const AddCompanyModal = props => {
                                 selected={values.time_from}
                                 onChange={date => setValues({ ...values, time_from: date })}
                             />
-                            <label className="H8"> ~ </label>
+                            <label className="SmallTitle"> ~ </label>
                             <DatePicker
                                 placeholderText="To"
                                 selected={values.time_to}

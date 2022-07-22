@@ -6,14 +6,14 @@ const DetailCardContainer = props => {
 
     return (
         <article className="DetailContainer">
-            <header className="H6 DetailHeader">
+            <header className="Title3 DetailHeader">
                 <span>{title}</span>
             </header>
             <div className="DetailBody">
                 {isContent ? (
                     <>{children}</>
                 ) : (
-                    <span className="Body14">Select a row for detail</span>
+                    <span className="DropdownButtonText">Select a row for detail</span>
                 )}
             </div>
         </article>

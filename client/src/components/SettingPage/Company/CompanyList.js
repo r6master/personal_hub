@@ -345,7 +345,7 @@ const CompanyList = props => {
 
     return (
         <div className="CompanyListContainer">
-            <div className="H8 CompanyLabel">
+            <div className="SmallTitle CompanyLabel">
                 <label>Company : {companies ? pageParam.totalCount : 0}</label>
                 <div className="SearchContainer">
                     <div className="OptionFrame">
@@ -413,7 +413,7 @@ const CompanyList = props => {
                                                             }}
                                                         />
                                                         <div className="UserTitle">
-                                                            <label className="Body14">
+                                                            <label className="DropdownButtonText">
                                                                 {row.first_name +
                                                                     ' ' +
                                                                     row.last_name}

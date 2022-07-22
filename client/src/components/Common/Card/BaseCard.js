@@ -22,10 +22,10 @@ function BaseCard(props) {
                 alt={data.title}
             />
             <CardContent sx={{ padding: '8px' }}>
-                <span className="H8 Ellipsis" style={{ display: 'inline-block', width: '20rem' }}>
+                <span className="SmallTitle Ellipsis" style={{ display: 'inline-block', width: '20rem' }}>
                     {data.title}
                 </span>
-                <p className="Body14 Ellipsis" style={{ width: '18rem' }}>
+                <p className="DropdownButtonText Ellipsis" style={{ width: '18rem' }}>
                     {data.description || 'N/A'}
                 </p>
             </CardContent>

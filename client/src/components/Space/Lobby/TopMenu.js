@@ -38,7 +38,7 @@ const TopMenu = props => {
                 {menu.map(element => (
                     <button
                         key={element.name}
-                        className="Body14"
+                        className="DropdownButtonText"
                         style={activateMenu === element.type ? { color: '#3E7BFA' } : null}
                         onClick={handleMenuClick}
                         value={element.type}
@@ -70,7 +70,7 @@ const TopMenu = props => {
                 {/* <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
                 <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} /> */}
                 <div className="UserData">
-                    <UserAvatar user={current_user.data}/>
+                    <UserAvatar user={current_user.data} />
                     <label className="Body16">
                         {current_user.data.first_name + ' ' + current_user.data.last_name}
                     </label>

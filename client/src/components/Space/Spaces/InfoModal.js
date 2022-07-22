@@ -117,14 +117,14 @@ const InfoModal = props => {
         <div className="SpaceInfo">
             <div className="Content">
                 <div className="LeftContent">
-                    <label id="title" className="H6">
+                    <label id="title" className="Title3">
                         {space.title}
                     </label>
-                    <div id="description" className="Body14">
+                    <div id="description" className="DropdownButtonText">
                         {space.description}
                     </div>
                     <div id="ParticipantContent">
-                        <label className="Body14">Participant:</label>
+                        <label className="DropdownButtonText">Participant:</label>
                         <div id="IconContent">
                             {space.is_public ? (
                                 <AvatarGroup max={4}>{renderAvatar()}</AvatarGroup>
@@ -145,15 +145,15 @@ const InfoModal = props => {
                         space.has_password ? 'RightContent RightContentWithPW' : 'RightContent'
                     }
                 >
-                    <label className="Body14">
+                    <label className="DropdownButtonText">
                         Creator:{`${space.first_name} ${space.last_name}`}
                     </label>
-                    <label className="Body14">
+                    <label className="DropdownButtonText">
                         Create Date:{getLocalTime(space.time_create).fullDate}
                     </label>
 
                     <div className="SpaceCodeContainer">
-                        <label className="Body14">Space Code</label>
+                        <label className="DropdownButtonText">Space Code</label>
 
                         <div className="SpaceCode">
                             <CopyToClipboard text={`${qr}`}>

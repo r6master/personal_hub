@@ -32,16 +32,13 @@ const GroupManagement = lazy(() =>
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
 const GuideView = lazy(() => import('./Guide/GuideView'));
-const SignInScreen = lazy(() => import('./LandingPage/SignIn/SignInScreen'));
-const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
-// const LandingPage = lazy(() => import('./LandingPage'));
+const Entry = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
-// const SignupForm = lazy(() => import('./SignupForm'));
-const ResetPasswordForm = lazy(() => import('./ResetPasswordForm/ResetPasswordForm'));
+const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
@@ -148,7 +145,7 @@ class App extends Component {
                                             );
                                             // url 없을시 랜딩페이지로 이동
                                         } else {
-                                            return <SignInScreen imgSrc={'/frontImage1.svg'} />;
+                                            return <Entry />;
                                         }
                                     }}
                                 />
@@ -273,7 +270,7 @@ class App extends Component {
                                             return <Redirect to="/" />;
                                         } else {
                                             return (
-                                                <SignUpScreen imgSrc={'/icon/frontImage2.svg'} />
+                                                <></>
                                             );
                                         }
                                     }}

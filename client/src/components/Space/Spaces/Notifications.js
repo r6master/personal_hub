@@ -24,7 +24,7 @@ function Notifications(props) {
         const notifCards = notifications.map(notification => {
             return (
                 <div className="NotifCard" key={notification.id}>
-                    <div className="Company H6">
+                    <div className="Company Title3">
                         {notification.company ? notification.company : ' '}
                     </div>
                     <div
@@ -33,8 +33,8 @@ function Notifications(props) {
                     >
                         <Cross size={12} />
                     </div>
-                    <span className="content H8">{notification.content}</span>
-                    <span className="announcedDate Lead">{notification.announcedDate}</span>
+                    <span className="content SmallTitle">{notification.content}</span>
+                    <span className="announcedDate DropdownButtonText">{notification.announcedDate}</span>
                 </div>
             );
         });
@@ -45,7 +45,7 @@ function Notifications(props) {
         <div className="NotificationLayout">
             <div className=" NotificationTitle">
                 <div>
-                    <label className="H4">Notifications</label>
+                    <label className="Title1">Notifications</label>
                     <label className="Small">지노버스에서 일어나는 다양한 알림과 소식.</label>
                 </div>
 
@@ -54,7 +54,7 @@ function Notifications(props) {
                         <ChevronUp size={15} />
                     ) : (
                         <>
-                            <span className="NumberOfNotifications MediumLabel">{`${notifications.length} 건`}</span>
+                            <span className="NumberOfNotifications Caption1">{`${notifications.length} 건`}</span>
                             <ChevronDown size={15} />
                         </>
                     )}
@@ -66,12 +66,12 @@ function Notifications(props) {
                         {notifications.length !== 0 ? (
                             renderNotificationCard()
                         ) : (
-                            <div className="NotificationEmpty H8">
-                                <span className="H8">모든 Notification을 확인 했습니다.</span>
+                            <div className="NotificationEmpty SmallTitle">
+                                <span className="SmallTitle">모든 Notification을 확인 했습니다.</span>
                             </div>
                         )}
                     </div>
-                    <span className="NotificationFooter MediumLabel">전체보기</span>
+                    <span className="NotificationFooter Caption1">전체보기</span>
                 </>
             ) : null}
         </div>

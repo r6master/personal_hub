@@ -51,7 +51,7 @@ const query = {
     ),
   remove_user_from_user_group: (id) =>
     pool.query("DELETE FROM user_group WHERE id = $1", [id]),
-  set_refresh_token: (email, token) => 
+  set_refresh_token: (email, token) =>
     pool.query(`
     UPDATE users
     SET refresh_token = ${token ? `'${token}'` : 'null'}
@@ -185,21 +185,21 @@ const query = {
     ORDER BY RS.title, RS.type
   `),
 
-  get_space_user: (space_id) =>
+  get_space_users: (space_id) =>
     pool.query(
       `
-    SELECT
-        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, M.name AS module_name
-    FROM space_users AS SU
-    JOIN users AS US
-        ON US.id = SU.user_id
-    INNER JOIN module AS M
-        ON SU.module_id = M.id
-    WHERE space_id = $1
-    AND  su.time_entry IS NOT NULL
-    	AND (su.time_exit IS NULL
-			OR su.time_entry > su.time_exit)
-    `,
+        SELECT
+            SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, M.name AS module_name
+        FROM space_users AS SU
+        JOIN users AS US
+            ON US.id = SU.user_id
+        INNER JOIN module AS M
+            ON SU.module_id = M.id
+        WHERE space_id = $1
+        AND  su.time_entry IS NOT NULL
+          AND (su.time_exit IS NULL
+          OR su.time_entry > su.time_exit)
+        `,
       [space_id]
     ),
 
@@ -227,12 +227,10 @@ const query = {
 
   get_space_list: ({
     user_id,
-    content_type,
     keyword,
     creator_name,
     company_name,
     privacy_level,
-    is_invited,
     duration,
     sort_key,
     sort_order,
@@ -243,27 +241,6 @@ const query = {
       `
         SELECT SL.*
         FROM get_accessible_space_list($1) AS SL
-        ${
-          is_invited
-            ? `JOIN space_users AS SU
-            ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true`
-            : ""
-        }
-        WHERE 1=1
-        ${
-          content_type
-            ? `
-            AND SL.id IN
-            (
-                SELECT SC.space_id AS id
-                FROM space_contents AS SC
-                JOIN content_type AS CT
-                ON CT.id = SC.type
-                WHERE CT.name = '${content_type}'
-            ) 
-        `
-            : ""
-        }
         ${
           keyword
             ? `AND
@@ -303,12 +280,10 @@ const query = {
 
   get_space_count: ({
       user_id,
-      content_type,
       keyword,
       creator_name,
       company_name,
       privacy_level,
-      is_invited,
       duration,
     }) =>
     pool.query(
@@ -317,28 +292,8 @@ const query = {
         FROM (
             SELECT SL.*
             FROM get_accessible_space_list($1) AS SL
-            ${
-              is_invited
-                ? `JOIN space_users AS SU
-            ON SU.space_id = SL.id AND SU.user_id = '${user_id}' AND SU.is_invited = true`
-                : ""
-            }
         ) AS INNER_TABLE
         WHERE 1=1
-        ${
-          content_type
-            ? `
-            AND INNER_TABLE.id IN
-            (
-                SELECT SC.space_id AS id
-                FROM space_contents AS SC
-                JOIN content_type AS CT
-                ON CT.id = SC.type
-                WHERE CT.name = '${content_type}'
-            ) 
-        `
-            : ""
-        }
         ${
           keyword
             ? `AND
@@ -777,7 +732,7 @@ const query = {
       "INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level",
       [name, description, parent_id, level, company_id]
     ),
-  get_privacy_level: () => pool.query("SELECT * FROM privacy_level"),
+  get_privacy_level: () => pool.query("SELECT id, level, description FROM privacy_level"),
   get_privacy_id: (level) =>
     pool.query("SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);", [
       level,
@@ -2930,34 +2885,25 @@ const query = {
     ),
   create_space: (
       title,
-      address,
       privacy_level,
       description,
       company_id,
-      thumbnail_url,
-      time_start
     ) =>
     pool.query(
       `INSERT INTO space
                 (title,
-                address,
                 privacy_level,
                 description,
-                company_id,
-                thumbnail_url
-                ${time_start ? ", time_start" : ""}
+                company_id
                 )
             VALUES
                 ($1,
                 $2,
                 $3,
-                $4,
-                $5,
-                $6
-                ${time_start ? `, '${time_start}' :: timestamptz` : ""}
+                $4
                 )
             RETURNING id`,
-      [title, address, privacy_level, description, company_id, thumbnail_url]
+      [title, privacy_level, description, company_id]
     ),
   insert_user_space: (space_id, user_id, is_owner, has_control, module_id) => {
     return pool.query(
@@ -3067,12 +3013,10 @@ const query = {
                     u.email,
                     s.time_create,
                     s.time_start,
-                    s.address,
                     su.user_id as creator_id,
                     u.company_id,
                     s.description,
-                    s.privacy_level,
-                    s.thumbnail_url
+                    s.privacy_level
             FROM   space AS s
                     LEFT OUTER JOIN space_users AS su
                             ON s.id = su.space_id
@@ -3080,16 +3024,6 @@ const query = {
                             ON su.user_id = u.id
             WHERE  s.id = $1 `,
       [space_id]
-    );
-  },
-  get_space_password: (space_id, address) => {
-    return pool.query(
-      `SELECT id
-            FROM space
-            WHERE ${
-              space_id != null ? `id = '${space_id}'` : `address = '${address}'`
-            }
-            `
     );
   },
   get_space_contents: (space_id) => {
@@ -3302,20 +3236,16 @@ const query = {
     title,
     description,
     privacy_level,
-    thumbnail_url,
-    time_start
   ) => {
     return pool.query(
       `UPDATE space
             SET
                 title = $2, 
                 description = $3,
-                privacy_level = $4,
-                thumbnail_url = $5,
-                time_start = $6
+                privacy_level = $4
             WHERE id = $1
-            RETURNING id, address, title, description`,
-      [space_id, title, description, privacy_level, thumbnail_url, time_start]
+            RETURNING id, privacy_level, title, description`,
+      [space_id, title, description, privacy_level]
     );
   },
   quit_space: (space_id) =>
@@ -3325,15 +3255,6 @@ const query = {
             WHERE id = $1
             RETURNING address`,
       [space_id]
-    ),
-
-  get_space_sample_thumbnail: () =>
-    pool.query(
-      `SELECT RS.id, 'image' AS type, RS.file_name AS name, RS.description,
-                CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url
-            FROM space_thumbnail AS ST
-            JOIN resource AS RS
-                ON RS.id = ST.resource_id`
     ),
 
   get_space_user_by_space_id_user_id: (space_id, user_id) => {

@@ -427,15 +427,15 @@ const Space = props => {
                                 // <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
                                 <ListIcon color={ColorTypes.MAINBLUE} size={18} />
                             )}
-                            <label className="LargeLabel">
+                            <label className="Caption1">
                                 {isContentsOption ? 'Close' : 'Contents'}
                             </label>
                         </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label className="H6">{space.title}</label>
+                                <label className="Title3">{space.title}</label>
                             </div>
-                            <label className="MediumLabel">
+                            <label className="Caption1">
                                 {space.users && space.users.length} Participants
                             </label>
                         </div>
@@ -496,7 +496,7 @@ const Space = props => {
                                     </div>
                                     <div className="ButtonFrame">
                                         <button
-                                            className="ImportContentButton MediumLabel"
+                                            className="ImportContentButton Caption1"
                                             onClick={handleContentOpen}
                                         >
                                             <ContentDownloadIcon
@@ -506,7 +506,7 @@ const Space = props => {
                                             &nbsp; Contents
                                         </button>
                                         <button
-                                            className="ShareCameraButton MediumLabel"
+                                            className="ShareCameraButton Caption1"
                                             onClick={handleArCAMClick}
                                             disabled={true}
                                         >
@@ -517,7 +517,7 @@ const Space = props => {
                                 </div>
                             ) : (
                                 <button
-                                    className="GetMasterButtonContainer H8"
+                                    className="GetMasterButtonContainer SmallTitle"
                                     onClick={handleTakeControlClick}
                                 >
                                     <label>Get the Master Control</label>

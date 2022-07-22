@@ -211,10 +211,10 @@ const CompanyInformation = props => {
                     <button className="SearchList" onClick={() => handleAddManager(element)}>
                         <UserAvatar user={element} />
                         <div className="SearchTitle UserSearchTitle">
-                            <div className="UserName H8">
+                            <div className="UserName SmallTitle">
                                 {element.first_name + ' ' + element.last_name}
                             </div>
-                            <div className="Email SmallLabel">{element.email}</div>
+                            <div className="Email Caption2">{element.email}</div>
                         </div>
                     </button>,
                 );
@@ -239,8 +239,8 @@ const CompanyInformation = props => {
                                 <UserAvatar user={manager} />
                             </div>
                             <div className="UserLabel">
-                                <label className="UserName H8">{`${manager.first_name} ${manager.last_name}`}</label>
-                                <label className="Email SmallLabel">{`${manager.email}`}</label>
+                                <label className="UserName SmallTitle">{`${manager.first_name} ${manager.last_name}`}</label>
+                                <label className="Email Caption2">{`${manager.email}`}</label>
                             </div>
                         </div>
                         <div className="MoreOption">
@@ -287,7 +287,7 @@ const CompanyInformation = props => {
             <div className="CompanyContainer Conatainer">
                 <div className="Content">
                     <div className="InformationConatiner">
-                        <label className="H8">Basic Information</label>
+                        <label className="SmallTitle">Basic Information</label>
                         <div className="Information">
                             <div className="InputBox">
                                 <input
@@ -312,7 +312,7 @@ const CompanyInformation = props => {
                         </div>
                     </div>
                     <div className="PlanConatainer">
-                        <label className="H8">Plan</label>
+                        <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox
                                 disabled={!isEdit}
@@ -333,7 +333,7 @@ const CompanyInformation = props => {
                                     );
                                 }}
                             />
-                            <label className="H8"> ~ </label>
+                            <label className="SmallTitle"> ~ </label>
                             <DatePicker
                                 disabled={!isEdit}
                                 placeholderText="To"
@@ -399,7 +399,7 @@ const CompanyInformation = props => {
                 )}
             </div>
             <div className="Conatainer">
-                <label className="H8">Manager</label>
+                <label className="SmallTitle">Manager</label>
                 <div className="ManagerSelectBox">
                     <SearchBox
                         width={'20rem'}
@@ -419,7 +419,7 @@ const CompanyInformation = props => {
                 </div>
             </div>
             <div className="Conatainer">
-                <label className="H8">{`User: ${company.user_count}`}</label>
+                <label className="SmallTitle">{`User: ${company.user_count}`}</label>
             </div>
         </div>
     );
