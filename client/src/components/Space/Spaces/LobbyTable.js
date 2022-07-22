@@ -282,7 +282,7 @@ function LobbyTable(props) {
     return (
         <>
             <TableContainer sx={{ overflowX: 'unset' }}>
-                <Table sx={LobbyTableStyle}>
+                <Table sx={LobbyTableStyle} size={'small'}>
                     {renderTableHeader(columnList)}
                     <TableBody>
                         {spaces &&
@@ -291,13 +291,14 @@ function LobbyTable(props) {
                                 return (
                                     <TableRow
                                         key={space.id}
-                                        sx={
-                                            isItemSelected
-                                                ? {
-                                                      borderLeft: '0.3em solid rgb(24, 144, 255)',
-                                                  }
-                                                : null
-                                        }
+                                        // sx={
+                                        //     isItemSelected
+                                        //         ? {
+                                        //               borderLeft: '0.3em solid rgb(24, 144, 255)',
+                                        //           }
+                                        //         : null
+                                        // }
+                                        sx={{ height: '68px' }}
                                         hover
                                         onClick={event => handleSpaceClick(event, space)}
                                         //   onDoubleClick={() => onDoubleClick(item.id)}

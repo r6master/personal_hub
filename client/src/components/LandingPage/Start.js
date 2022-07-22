@@ -12,7 +12,6 @@ const Start = () => {
     };
 
     const handleChangePage = prop => event => {
-        console.log(prop);
         setStatus(prop);
     };
 

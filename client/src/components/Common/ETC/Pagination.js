@@ -22,7 +22,6 @@ const Pagination = props => {
         if (lastPresentPage - 5 < 0) {
             startPage = 0;
         } else if (lastPresentPage % 5 !== 0) {
-            console.log('%5');
             startPage = lastPresentPage - (lastPresentPage % 5);
         } else {
             startPage = lastPresentPage - 5;
