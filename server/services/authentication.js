@@ -97,6 +97,17 @@ const checkTokenExpire = (expirationTime) => {
     } 
 }
 
+const hashPassword = (password, callback) => {
+    bcrypt.hash(password, 8, async (error, hash) => {
+        if (error) {
+            logger.debug(error.message);
+            throw error;
+        }
+
+        callback(hash);
+    });
+}
+
 const decodeToken = (token) => {
     return jwtDecode(token);
 }
@@ -270,6 +281,7 @@ module.exports = {
     renewToken,
     decodeToken,
     createRefreshToken,
+    hashPassword,
     AUTHENTICATE,
     AUTHENTICATE_LOCAL,
     AUTHENTICATE_QR,
