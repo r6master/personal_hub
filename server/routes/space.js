@@ -198,24 +198,56 @@ module.exports = (app) => {
     try {
       const { first_name } = req.user;
 
-      let { space_id, title, description, privacy_level } = req.body;
+      // 4. 방 주소 생성
+      // const address = randomString();
 
-      title = apiFilter.validateFilter(title);
-      description = apiFilter.validateFilter(description);
+      // 5. space 생성 정보 저장
+      const space = await query.create_space(
+        title,
+        privacy_level,
+        description,
+        company_id,
+        thumbnail_url,
+        time_start
+      );
 
       if (!apiFilter.validateUUIDFilter(privacy_level)) {
         privacy_level = apiFilter.validateFilter(privacy_level);
         privacy_level = await query.get_privacy_id(privacy_level).rows[0].id;
       }
 
-      //FIXME: THIS IS TEMPORARY LOGIC, CLIENT MUST HAND OVER PRIVACY LEVEL
-      if (privacy_level == null) {
-        //set default privacy level as public
-        const data = await query.get_default_privacy_level();
-        if (data.rowCount > 0) {
-          privacy_level = data.rows[0].id;
-        }
-      }
+      logger.info(`Space created: ${space.rows[0].id}`);
+      return res.status(201).send({
+        is_success: true,
+        address: space.rows[0].id,
+        message: "Space successfully created",
+      });
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+  app.put("/api/space", AUTHENTICATE, async (req, res) => {
+    try {
+      const { first_name } = req.user;
+
+      let {
+        space_id,
+        title,
+        description,
+        privacy_level,
+        time_start,
+        thumbnail_url,
+      } = req.body;
+
+      title = apiFilter.validateFilter(title);
+      description = apiFilter.validateFilter(description);
+      privacy_level = apiFilter.validateFilter(privacy_level);
+      time_start = apiFilter.validateFilter(time_start);
+      thumbnail_url = apiFilter.validateFilter(thumbnail_url);
 
       if (title == null) {
         title = `${first_name}'s space`;
@@ -226,7 +258,9 @@ module.exports = (app) => {
         space_id,
         title,
         description,
-        privacy_level
+        privacy_level,
+        thumbnail_url,
+        time_start
       );
       editRoom(space_id, space.rows[0]);
       return res.status(201).send({
@@ -375,6 +409,7 @@ module.exports = (app) => {
       const user_id = req.user.id;
       const { space_id, id } = req.body;
 
+      // 1. address에 해당하는 space 호출
       const space_contents_control = await query.get_space_content_controls(id);
       const space_content_markups = await query.get_space_content_markups(id);
 
@@ -599,6 +634,37 @@ module.exports = (app) => {
     }
   });
 
+  app.put("/api/space_mute_user", AUTHENTICATE, async (req, res) => {
+    try {
+      // 1. 파라미터
+      const { id } = req.user;
+      const { space_id, user_id, is_mute } = req.body;
+
+      //2-1. 권한확인
+      const user = await query.get_space_user_by_space_id_user_id(space_id, id);
+
+      //2-2. space user mute 권한확인
+      if (user.rows[0].has_control || id == user_id) {
+        const space = await query.get_space_by_space_id(space_id);
+        //muteUser(space.rows[0].address, user_id, is_mute);
+        return res.status(201).send({
+          is_success: true,
+          message: "",
+        });
+      } else {
+        return res.status(200).send({
+          is_success: false,
+          message: "You do not have control.",
+        });
+      }
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
   app.put("/api/space_take_control", AUTHENTICATE, async (req, res) => {
     try {
       //1. space_user 정보
@@ -667,6 +733,30 @@ module.exports = (app) => {
     }
   });
 
+  app.get("/api/space_sample_thumbnail", AUTHENTICATE, async (req, res) => {
+    try {
+      const result = await query.get_space_sample_thumbnail();
+
+      await Promise.all(
+        result.rows.map(async (element) => {
+          element.path = element.url;
+          element.url = await storage.convertResourceAddress(element.url);
+        })
+      );
+
+      return res.status(201).send({
+        is_success: true,
+        thumbnails: result.rows,
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
   app.get("/api/space_qr", AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
@@ -702,7 +792,8 @@ module.exports = (app) => {
       space_id = apiFilter.validateFilter(id);
       user_id = apiFilter.validateFilter(user_id);
 
-      const module_id_result = await query.get_module_id(module_name);
+      // 1. space password 확인
+      const passwordResult = await query.get_space_password(space_id);
 
       if (module_id_result.rowCount == 0) {
         logger.info(`Can not find module: ${module_name}`);
