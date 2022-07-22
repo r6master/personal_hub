@@ -129,12 +129,12 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="CreateLayout">
-                    <div className="CreateName MediumLabel">
+                    <div className="CreateName Body2">
                         <label>Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="MediumLabel">Description(Optional)</label>
+                        <label className="Body2">Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>

@@ -20,6 +20,9 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { LobbyTableStyle } from '../Style/SpaceStyle';
 import MoreOption from '../../Common/Button/MoreOption';
+import { useRef } from 'react';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../utils/auth';
 const columnEllipsis = {
     overflow: 'hidden',
     whiteSpace: 'nowrap',
@@ -28,16 +31,28 @@ const columnEllipsis = {
 };
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow, onDetailsClick } = props;
+    const { onRowClick, selectedRow, onOpenSpace, onRefresh } = props;
 
     const dispatch = useDispatch();
+    const dropBoxRef = useRef();
     const spaces = useSelector(state => state.spaces.spaces);
-    const [anchorEl, setAnchorEl] = useState(null);
+
     const [isMoreOptions, setIsMoreOptions] = useState(false);
 
     useEffect(() => {
-        console.log(selectedRow);
-    }, [selectedRow]);
+        if (isMoreOptions) {
+            document.addEventListener('click', handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener('click', handleClickOutside);
+        };
+    }, [isMoreOptions]);
+
+    const handleClickOutside = e => {
+        if (dropBoxRef.current && !dropBoxRef.current.contains(e.currentTarget)) {
+            setIsMoreOptions(false);
+        }
+    };
 
     const columnList = [
         {
@@ -92,10 +107,28 @@ function LobbyTable(props) {
 
     const handleSpaceClick = (e, space) => {
         onRowClick(e, space);
+        onOpenSpace();
         dispatch(setSpaceData(space));
     };
 
-    const handleDetailsClick = () => {};
+    const handleDetailsClick = space => {
+        onOpenSpace();
+        dispatch(setSpaceData(space));
+        setIsMoreOptions(false);
+    };
+
+    const handleDeleteSpace = async space => {
+        const request = await axios.put(
+            `/api/space_quit?space_id=${space.id}`,
+            { space_id: space.id },
+            await checkTokenExpire(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            onRefresh();
+        }
+        setIsMoreOptions(false);
+    };
 
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
@@ -106,17 +139,6 @@ function LobbyTable(props) {
             default:
                 return '';
         }
-    };
-
-    const handleActionClick = (event, space) => {
-        event.stopPropagation();
-        dispatch(setSpaceData(space));
-        setAnchorEl(event.currentTarget);
-    };
-    const handleActionClose = () => setAnchorEl(null);
-
-    const handleMoreOptionOpenClick = value => {
-        setIsMoreOptions(value);
     };
 
     const handleMoreOptions = (e, space) => {
@@ -170,7 +192,7 @@ function LobbyTable(props) {
                                     color: '#A0ABC0',
                                 }}
                             >
-                                {column.label}
+                                <span className="Body2">{column.label}</span>
                             </TableCell>
                         ))}
                     </TableRow>
@@ -210,7 +232,7 @@ function LobbyTable(props) {
                     <div className="AvatarFrame">
                         <AvatarGroup>
                             {space.users.map(user => (
-                                <UserAvatar key={user.user_id} user={user} size={36} />
+                                <UserAvatar key={user.id} user={user} size={36} />
                             ))}
                         </AvatarGroup>
                     </div>
@@ -229,40 +251,26 @@ function LobbyTable(props) {
                                     : 'OptionDropDownNone'
                             }
                             style={{
-                                left: ' -26px',
-                                top: ' 35px',
+                                left: '-103px',
+                                top: '39px',
                             }}
                         >
-                            <div className="DropBox">
-                                <div>Details</div>
-                                <div>Delete</div>
+                            <div className="DropBox" ref={dropBoxRef}>
+                                <div
+                                    className="DropBoxItem Body2"
+                                    onClick={() => handleDetailsClick(space)}
+                                >
+                                    details
+                                </div>
+                                <div
+                                    className="DropBoxItem Body2"
+                                    onClick={() => handleDeleteSpace(space)}
+                                >
+                                    delete
+                                </div>
                             </div>
                         </div>
                     </div>
-                    {/* <Menu
-                        anchorEl={anchorEl}
-                        keepMounted
-                        open={Boolean(anchorEl)}
-                        onClose={handleActionClose}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'left',
-                        }}
-                        transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'center',
-                        }}
-                        PaperProps={{
-                            style: {
-                                boxShadow: 'rgba(0, 0, 0, 0.16) 0px 1px 4px',
-                                borderRadius: 8,
-                                width: 141,
-                            },
-                        }}
-                    >
-                        <MenuItem onClick={onDetailsClick}>{'details'}</MenuItem>
-                        <MenuItem sx={{ color: '#FF3B3B' }}>{'delete'}</MenuItem>
-                    </Menu> */}
                 </TableCell>
             </>
         );
@@ -276,8 +284,7 @@ function LobbyTable(props) {
 
     return (
         <>
-            <TableContainer>
-                {/* <Table> */}
+            <TableContainer sx={{ overflowX: 'unset' }}>
                 <Table sx={LobbyTableStyle}>
                     {renderTableHeader(columnList)}
                     <TableBody>

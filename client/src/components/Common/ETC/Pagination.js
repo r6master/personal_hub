@@ -7,10 +7,6 @@ const Pagination = props => {
     const { page, onChangePage } = props;
     const [lastPresentPage, setLastPresentPage] = React.useState(5);
 
-    React.useEffect(() => {
-        console.log({ page });
-    }, [page]);
-
     const handleChangePage = prop => () => {
         onChangePage(prop);
     };
@@ -23,7 +19,15 @@ const Pagination = props => {
             setLastPresentPage(page.totalPage);
         }
 
-        startPage = lastPresentPage - 5 < 0 ? 0 : lastPresentPage - 5;
+        if (lastPresentPage - 5 < 0) {
+            startPage = 0;
+        } else if (lastPresentPage % 5 !== 0) {
+            console.log('%5');
+            startPage = lastPresentPage - (lastPresentPage % 5);
+        } else {
+            startPage = lastPresentPage - 5;
+        }
+
         for (let i = startPage; i < lastPresentPage; i++) {
             result.push(
                 <li>
@@ -51,18 +55,28 @@ const Pagination = props => {
     // };
 
     const handleMovePrevPage = () => {
-        console.log('ss', lastPresentPage);
         if (lastPresentPage <= 5) return;
-        onChangePage(lastPresentPage - 10);
-        setLastPresentPage(lastPresentPage - 5);
+        // onChangePage(lastPresentPage - 10);
+        if (lastPresentPage % 5 === 0) {
+            onChangePage(lastPresentPage - 10);
+            return setLastPresentPage(lastPresentPage - 5);
+        }
+        setLastPresentPage(lastPresentPage - (lastPresentPage % 5));
+        onChangePage(lastPresentPage - (lastPresentPage % 5) - 5);
     };
 
     const handleMoveNextPage = () => {
         // if (lastPresentPage + 5 > page.totalPage) return;
         if (lastPresentPage + 1 > page.totalPage) return;
 
-        onChangePage(lastPresentPage);
+        // 다음 페이지가 5장 미만 일 때
+        if (lastPresentPage + 5 >= page.totalPage) {
+            setLastPresentPage(page.totalPage);
+            return onChangePage(page.totalPage - (page.totalPage % 5));
+        }
+        // 다음 페이지가 5장 일 때
         setLastPresentPage(lastPresentPage + 5);
+        onChangePage(page.currentPage + 5);
     };
 
     return (

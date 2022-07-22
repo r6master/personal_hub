@@ -133,11 +133,10 @@ const Spaces = props => {
 
     return (
         <div className="SpacesMainLayout">
-            {/* <Notifications /> */}
             <div className="SpacesLayout">
                 <div className="SpacesHeader">
                     <div className="TitleLayout">
-                        <label className="H4">Spaces</label>
+                        <label className="Title1 ">Spaces</label>
                         <div className="TitleLayoutBtns">
                             <Button
                                 sx={{
@@ -195,8 +194,9 @@ const Spaces = props => {
                         <div className="TableLayout">
                             <LobbyTable
                                 onRowClick={handleRowClick}
-                                onDetailsClick={handleOpenClickSpace}
                                 selectedRow={selectedRow}
+                                onOpenSpace={handleOpenClickSpace}
+                                onRefresh={() => onChangePage(0)}
                             />
                             {page.totalPage > 0 && (
                                 <Pagination page={page} onChangePage={onChangePage} />

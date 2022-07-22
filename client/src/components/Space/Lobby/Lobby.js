@@ -109,7 +109,7 @@ const Lobby = () => {
     const searchSpaceList = async (paramSearch, paramPage) => {
         dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
-        const { is_success, result } = spacesData;
+        const { is_success, result, message } = spacesData;
         if (is_success) {
             setPageParam({
                 limit: result.limit,
@@ -120,7 +120,8 @@ const Lobby = () => {
             dispatch(addSpaceListData(result.spaces));
             return true;
         }
-        return console.error('Error cannot fetch space list');
+        console.error('Error cannot fetch space list');
+        return console.error(message);
     };
 
     const handleSearchList = async value => {
