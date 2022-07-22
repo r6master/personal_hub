@@ -34,10 +34,6 @@ const CreateModal = props => {
     }, [isOpen]);
 
     React.useEffect(() => {
-        console.log(values.privacy_level);
-    }, [values]);
-
-    React.useEffect(() => {
         // returned function will be called on component unmount
         return () => {
             setValues({
@@ -110,6 +106,7 @@ const CreateModal = props => {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
         } else {
+            console.log(message);
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }

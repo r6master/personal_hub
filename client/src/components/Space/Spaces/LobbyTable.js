@@ -230,7 +230,7 @@ function LobbyTable(props) {
                 </TableCell>
                 <TableCell key={'attendee'} align="center">
                     <div className="AvatarFrame">
-                        <AvatarGroup>
+                        <AvatarGroup max={4}>
                             {space.users.map(user => (
                                 <UserAvatar key={user.id} user={user} size={36} />
                             ))}

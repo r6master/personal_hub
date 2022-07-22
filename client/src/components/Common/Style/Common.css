@@ -347,7 +347,7 @@
 .Pagination .Last:hover,
 .Pagination .Left:hover,
 .Pagination .Right:hover {
-  color: #2e9cdf;
+  color: #E7E9EC;
 }
 
 .Pagination a.Active {
@@ -365,19 +365,19 @@
   width: 30px;
   height: 30px;
   line-height: 30px;
-  border-radius: 100%;
-  -moz-border-radius: 100%;
-  -webkit-border-radius: 100%;
+  border-radius: .5rem;
+  -moz-border-radius: .5rem;
+  -webkit-border-radius: .5rem;
+
 }
 
 .Pagination .Num:hover {
-  background-color: #2e9cdf;
-  color: #FFFFFF;
+  background-color: #E7E9EC;
 }
 
 .Pagination .Num.Active,
 .Pagination .Num:active {
-  background-color: #2e9cdf;
+  background-color: #3E7BFA;
   cursor: default;
 }
 
