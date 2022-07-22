@@ -1,17 +1,15 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { resetSpaceList } from '../../../actions';
 import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
-import { resetSpace, resetSpaceList } from '../../../actions';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
 import DetailSearchModal from './DetailSearchModal';
-// import Notifications from './Notifications';
 import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
-import '../Style/Spaces.css';
 import SearchBox from '../../Common/ETC/SearchBox';
 import Grid from '../../Common/Icon/Grid';
 import List from '../../Common/Icon/List';
@@ -19,6 +17,7 @@ import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import { Button, IconButton } from '@mui/material';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import '../Style/Spaces.css';
 
 const Spaces = props => {
     const {
@@ -27,8 +26,6 @@ const Spaces = props => {
         onChangePage,
         onRefresh,
         isRefreshing,
-        onSearchList,
-        searchList,
         searchKeyword,
         onChangeKeyword,
         onSearch,
@@ -81,7 +78,6 @@ const Spaces = props => {
     const handleRowClick = (e, data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
-        // setIsSpaceInfo(true);
     };
 
     const handleOpenClickSpace = () => {

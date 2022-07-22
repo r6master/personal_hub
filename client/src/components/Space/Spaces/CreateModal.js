@@ -1,15 +1,10 @@
 import * as React from 'react';
-import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrame from '../../Common/Modal/BaseFrameV2';
-import BasicSwitch from '../../Common/Button/BasicSwitch';
-import PlusRoundIcon from '../../Common/Icon/PlusRound';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { fetchPrivacyLevelData } from '../../../actions';
-// import { Checkbox } from '@mui/material';
-// import { FormControlLabel } from '@mui/material';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -110,8 +105,6 @@ const CreateModal = props => {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
-
-        console.log(values.privacy_level);
     };
 
     const handleNotificationClose = () => {

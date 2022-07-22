@@ -1,34 +1,82 @@
-import { MoreVert } from '@mui/icons-material';
-import { Box, Table } from '@mui/material';
-import { TableHead } from '@mui/material';
-import { TableCell } from '@mui/material';
-import { TableRow } from '@mui/material';
-import { Menu } from '@mui/material';
-import { MenuItem } from '@mui/material';
-import { AvatarGroup } from '@mui/material';
-import { TableBody } from '@mui/material';
-import { TableContainer } from '@mui/material';
-import React from 'react';
-import { useEffect } from 'react';
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { useSelector } from 'react-redux';
+import React, { useEffect, useState, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+    Table,
+    TableHead,
+    TableCell,
+    TableRow,
+    AvatarGroup,
+    TableBody,
+    TableContainer,
+} from '@mui/material';
+
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
+import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { LobbyTableStyle } from '../Style/SpaceStyle';
 import MoreOption from '../../Common/Button/MoreOption';
-import { useRef } from 'react';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
+
 const columnEllipsis = {
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     textOverflow: 'ellipsis',
     maxWidth: '50px',
 };
+
+const columnList = [
+    {
+        id: 'title',
+        label: 'Title',
+        minWidth: 300,
+        maxWidth: 300,
+        width: '27%',
+        align: 'left',
+    },
+    {
+        id: 'company',
+        label: 'Company',
+        minWidth: 150,
+        maxWidth: 150,
+        width: '23%',
+        align: 'center',
+    },
+    {
+        id: 'creator',
+        label: 'Creator',
+        maxWidth: 80,
+        minWidth: 100,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'created',
+        label: 'Created at',
+        maxWidth: 150,
+        minWidth: 150,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: 'attendee',
+        label: 'Attendee',
+        maxWidth: 100,
+        minWidth: 100,
+        width: '15%',
+        align: 'center',
+    },
+    {
+        id: '',
+        label: '',
+        maxWidth: 50,
+        minWidth: 50,
+        width: '5%',
+        align: 'center',
+    },
+];
 
 function LobbyTable(props) {
     const { onRowClick, selectedRow, onOpenSpace, onRefresh } = props;
@@ -53,57 +101,6 @@ function LobbyTable(props) {
             setIsMoreOptions(false);
         }
     };
-
-    const columnList = [
-        {
-            id: 'title',
-            label: 'Title',
-            minWidth: 300,
-            maxWidth: 300,
-            width: '27%',
-            align: 'left',
-        },
-        {
-            id: 'company',
-            label: 'Company',
-            minWidth: 150,
-            maxWidth: 150,
-            width: '23%',
-            align: 'center',
-        },
-        {
-            id: 'creator',
-            label: 'Creator',
-            maxWidth: 80,
-            minWidth: 100,
-            width: '15%',
-            align: 'center',
-        },
-        {
-            id: 'created',
-            label: 'Created at',
-            maxWidth: 150,
-            minWidth: 150,
-            width: '15%',
-            align: 'center',
-        },
-        {
-            id: 'attendee',
-            label: 'Attendee',
-            maxWidth: 100,
-            minWidth: 100,
-            width: '15%',
-            align: 'center',
-        },
-        {
-            id: '',
-            label: '',
-            maxWidth: 50,
-            minWidth: 50,
-            width: '5%',
-            align: 'center',
-        },
-    ];
 
     const handleSpaceClick = (e, space) => {
         onRowClick(e, space);
