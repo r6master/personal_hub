@@ -7,7 +7,7 @@ import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from '../../TermsOfService/TermsOfService';
-import * as types from '../types'
+import * as types from '../types';
 
 const SignIn = props => {
     const { onChangePage } = props;
@@ -73,6 +73,12 @@ const SignIn = props => {
         </article>
     );
 
+    const handleKeyPress = e => {
+        if (e.key === 'Enter') {
+            handleSubmit();
+        }
+    };
+
     const handleSubmit = async event => {
         const ipAddress = await Axios.get('https://api.ipify.org');
         if (email && password) {
@@ -130,7 +136,12 @@ const SignIn = props => {
         <>
             <div className="InputBox">
                 <label className="Body2">Email</label>
-                <input className="InputText" value={email} onChange={handleEmail}></input>
+                <input
+                    className="InputText"
+                    value={email}
+                    onChange={handleEmail}
+                    onKeyDown={handleKeyPress}
+                ></input>
                 <FormHelperText error={true}>
                     {emailError
                         ? emailError
@@ -146,6 +157,7 @@ const SignIn = props => {
                     type="password"
                     value={password}
                     onChange={handlePassword}
+                    onKeyDown={handleKeyPress}
                 ></input>
                 <FormHelperText error={true}>{passwordError ? passwordError : null}</FormHelperText>
             </div>

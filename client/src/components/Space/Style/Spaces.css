@@ -839,7 +839,7 @@ input[type=radio]+label>img {
 }
 
 .SpaceInfoLayout label {
-  margin-top: 0.438rem;
+  margin-left: 0.438rem;
   display: block;
   align-items: center;
   color: #535353;
@@ -891,8 +891,14 @@ input[type=radio]+label>img {
   justify-content: center;
   flex: 1;
   min-width: 6.25rem;
-  height: 100%;
-  overflow: auto;
+  min-height: 100%;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+}
+
+.TopBarContainer .AvatarList::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Opera*/
 }
 
 .AvatarList .Avatar {
@@ -914,29 +920,57 @@ input[type=radio]+label>img {
 }
 
 
-.ContentsContainer .ContentsSelect {
+.ContentsContainer .ContentsListContainer {
   position: absolute;
-  width: 21.204rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 184px;
   height: 100%;
   left: 0rem;
   top: 0rem;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 100%);
-  padding-top: 2rem;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  background-color: #FFFFFF;
   z-index: 100;
 }
 
-.ContentsMasterButtonContainer {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background: #185AE1;
-  backdrop-filter: blur(4px);
-  border-radius: 20px;
-  height: 114px;
-  width: 281px;
+.ContentsContainer .ContentsListContainer .ContentsButton {
+  width: 152px;
+  height: 40px;
+  background: #FFFFFF;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
 }
+
+.ContentsContainer .ContentsListContainer .GetConrolButton {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin: 24px 0px;
+  padding: 8px 32px;
+  gap: 8px;
+  width: 152px;
+  height: 40px;
+  background: linear-gradient(267.39deg, #3E7BFA 1.49%, #0040C6 92.15%);
+  filter: drop-shadow(0px 2px 13px rgba(28, 91, 222, 0.25));
+  border-radius: 8px;
+  border: none;
+
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 590;
+  font-size: 13px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  color: #EDF0F7;
+}
+
+
 
 .SubScreenBox {
   display: block;
@@ -953,115 +987,6 @@ input[type=radio]+label>img {
   /* WebKit */
   width: 0;
   height: 0;
-}
-
-.ContentsMasterButtonContainer .TitleFrame {
-  display: flex;
-  flex-direction: row;
-  width: auto;
-  font-family: Montserrat, Inter, Arial;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 22px;
-  color: #FFFFFF;
-  padding: 20px 24px 0px 24px;
-}
-
-.ContentsMasterButtonContainer .TitleFrame .TitleUnderLine {
-  text-decoration: underline;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame .ImportContentButton {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 39.99996566772461px;
-  width: 116px;
-  border-radius: 8px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  color: #FFFFFF;
-  cursor: pointer;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 39.99996566772461px;
-  width: 116px;
-  border-radius: 8px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  color: #FFFFFF;
-  margin-left: 16px;
-  cursor: pointer;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame .ImportContentButton label {
-  margin-left: 8px;
-}
-
-.ContentsMasterButtonContainer .ButtonFrame .ShareCameraButton label {
-  margin-left: 8px;
-}
-
-.ContentsMasterButtonContainer .TitleFrame img {
-  position: absolute;
-  width: 60px;
-  height: 60px;
-  top: 0;
-  right: 14px;
-}
-
-.GetMasterButtonContainer {
-  display: flex;
-  flex-direction: row;
-  width: 273px;
-  height: 64px;
-  background: #185AE1;
-  box-shadow: 0rem 0.25rem 0.813rem rgba(0, 0, 0, 0.25);
-  border-radius: .5rem;
-  justify-content: flex-start;
-  align-items: center;
-  border: none;
-  color: #FFFFFF;
-
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  padding-left: 1rem;
-  padding-right: 0.5rem;
-}
-
-.GetMasterButtonContainer img {
-  width: 1.875rem;
-  height: 1.875rem;
-}
-
-.GetMasterButtonContainer .CrownFrame {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-left: 0.8rem;
 }
 
 .CrownIcon {
@@ -2237,9 +2162,6 @@ button.PenSizeFrame:nth-last-child {
   display: block;
   flex-direction: column;
   margin-top: 0.625rem;
-  /* top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%); */
 }
 
 /*End PDF Viewer Style*/
