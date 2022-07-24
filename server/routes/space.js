@@ -124,13 +124,21 @@ module.exports = (app) => {
                     })
                 );
                 space["users"] = user_list;
+
+                let inviteResult = await query.check_user_is_invited(space.id, id);
+                space["is_invited"] = inviteResult.rows[0].is_invited;
             }
+
+            //3 get new invited space count
+            const newInvitedCountResult = await query.get_new_invited_count(id);
+            const newInvitedCount = newInvitedCountResult.rows[0].new_invited_spaces;
 
             return res.status(200).send({
                 is_success: true,
                 result: {
                     page,
                     limit,
+                    invite_count: newInvitedCount,
                     total_count: parseInt(total_count.rows[0].total_count),
                     spaces: space_list.rows,
                 },
@@ -182,12 +190,16 @@ module.exports = (app) => {
                 title = `${first_name}'s space`;
             }
 
+            // 4. 방 주소 생성
+            const address = randomString();
+
             // 5. space 생성 정보 저장
             const space = await query.create_space(
                 title,
                 privacy_level,
                 description,
                 company_id,
+                address
             );
 
             // 6. space 생성 user 정보 저장

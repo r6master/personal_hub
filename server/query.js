@@ -2888,22 +2888,25 @@ const query = {
       privacy_level,
       description,
       company_id,
+      address
     ) =>
     pool.query(
       `INSERT INTO space
                 (title,
                 privacy_level,
                 description,
-                company_id
+                company_id,
+                address
                 )
             VALUES
                 ($1,
                 $2,
                 $3,
-                $4
+                $4,
+                $5
                 )
             RETURNING id`,
-      [title, privacy_level, description, company_id]
+      [title, privacy_level, description, company_id, address]
     ),
   insert_user_space: (space_id, user_id, is_owner, has_control, module_id) => {
     return pool.query(
