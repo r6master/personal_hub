@@ -18,28 +18,9 @@ import {
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
-import { useHistory } from 'react-router-dom';
 
-const Lobby = () => {
-    const dispatch = useDispatch();
-
-    const history = useHistory();
-    const mainLayoutRef = useRef();
-    const privacy_level = useSelector(state => state.privacy_level);
-    const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isRefreshing, setIsRefreshing] = useState(false);
-    const [searchList, setSearchList] = useState([]);
-    const [mainLayoutHeight, setMainLayoutHeight] = useState();
-    const [keyword, setKeyword] = useState('');
-    const [pageParam, setPageParam] = useState({
-        limit: 10,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    });
-    const [searchParam, setSearchParam] = useState({
-        space_id: null,
+const initParam = {
+    searchParam: {
         content_type: null,
         keyword: null,
         creator_name: '',
@@ -49,64 +30,38 @@ const Lobby = () => {
         sort_key: 'time_create',
         sort_order: 'DESC',
         is_invited: null,
-    });
+    },
+    pageParam: {
+        limit: 20,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    },
+};
+
+const Lobby = () => {
+    const dispatch = useDispatch();
+
+    const privacy_level = useSelector(state => state.privacy_level);
+    const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [keyword, setKeyword] = useState('');
+    const [pageParam, setPageParam] = useState(initParam.pageParam);
+    const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
 
     useEffect(() => {
-        setMainLayoutHeight(mainLayoutRef.current.clientHeight);
         dispatch(fetchPrivacyLevelData());
+        searchSpaceList(initParam.searchParam, initParam.pageParam);
+
         return () => {
             setKeyword('');
             dispatch(resetPrivacyLevel());
         };
     }, []);
 
-    useEffect(async () => {
-        const smallScreenLimit = {
-            ...pageParam,
-            limit: 5,
-        };
-        const largeScreenLimit = {
-            ...pageParam,
-            limit: 10,
-        };
-        if (mainLayoutHeight) {
-            if (mainLayoutHeight < 780) {
-                await searchSpaceList(searchParam, smallScreenLimit);
-            } else {
-                await searchSpaceList(searchParam, largeScreenLimit);
-            }
-        }
-    }, [mainLayoutHeight]);
-
-    useEffect(() => {
-        const handleSizeLimit = async () => {
-            setMainLayoutHeight(mainLayoutRef.current.clientHeight);
-        };
-
-        window.addEventListener('resize', handleSizeLimit);
-    }, []);
-
     const refreshSpaces = async () => {
-        const initParam = {
-            searchParam: {
-                content_type: null,
-                keyword: null,
-                creator_name: '',
-                company_name: '',
-                privacy_level: null,
-                duration: null,
-                sort_key: 'time_create',
-                sort_order: 'DESC',
-                is_invited: null,
-            },
-            pageParam: {
-                limit: 10,
-                totalCount: 0,
-                currentPage: 0,
-                totalPage: 0,
-            },
-        };
         setIsRefreshing(true);
         const spaceList = await searchSpaceList(initParam.searchParam, initParam.pageParam);
         if (spaceList) {
@@ -120,7 +75,7 @@ const Lobby = () => {
         const { is_success, result, message } = spacesData;
         if (is_success) {
             setPageParam({
-                limit: result.limit,
+                limit: parseInt(result.limit),
                 totalCount: result.total_count,
                 totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
@@ -129,7 +84,7 @@ const Lobby = () => {
             return true;
         }
         console.error('Error cannot fetch space list');
-        return console.error(message);
+        return console.error(`Error: ${message}`);
     };
 
     const fetchList = async (searchParam, page) => {
@@ -162,15 +117,6 @@ const Lobby = () => {
         setKeyword(value);
     };
 
-    const handleClickSearch = value => {
-        dispatch(setSpaceData({}));
-        handlePageLoad();
-        history.push({
-            pathname: `/space/view`,
-            search: `?space_id=${value}`,
-        });
-    };
-
     const handleSearch = value => {
         let searchOption = searchParam;
         searchOption = {
@@ -180,7 +126,6 @@ const Lobby = () => {
 
         setSearchParam(searchOption);
         searchSpaceList(searchOption, pageParam);
-        setSearchList([]);
     };
 
     const renderDetailSearch = () => {
@@ -209,7 +154,7 @@ const Lobby = () => {
                         <option value={null}>=== Select ===</option>
                         {Object.keys(privacy_level).map(element => {
                             return (
-                                <option value={privacy_level[element]}>
+                                <option value={privacy_level[element]} key={element}>
                                     {element.toUpperCase()}
                                 </option>
                             );
@@ -271,7 +216,6 @@ const Lobby = () => {
         if (isDetail) {
             result = false;
         } else {
-            setSearchList([]);
             result = true;
         }
         setIsDetail(result);
@@ -286,7 +230,7 @@ const Lobby = () => {
                     activateMenu={activateMenu}
                     page={pageParam}
                 />
-                <div className="MainLayout" ref={mainLayoutRef} onRes>
+                <div className="MainLayout">
                     {activateMenu === types.menu[0].type && (
                         <Spaces
                             onLoad={handlePageLoad}

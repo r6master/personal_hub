@@ -49,9 +49,6 @@ const Spaces = props => {
     });
 
     useEffect(() => {
-        console.log(isSpaceInfo);
-    }, [isSpaceInfo]);
-    useEffect(() => {
         return () => {
             dispatch(resetSpaceList());
         };

@@ -29,7 +29,7 @@ const Pagination = props => {
 
         for (let i = startPage; i < lastPresentPage; i++) {
             result.push(
-                <li>
+                <li key={i}>
                     <Link
                         onClick={handleChangePage(i)}
                         className={page.currentPage === i ? 'Active Num' : 'Num'}
