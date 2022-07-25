@@ -23,6 +23,7 @@ const ContentSubScreen = props => {
     const { content, onClick, currentUser, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
     const [title, setTitle] = React.useState('');
+    const [isActivate, setIsActivate] = React.useState(false);
 
     React.useEffect(() => {
         setTitle(
@@ -33,6 +34,11 @@ const ContentSubScreen = props => {
     }, [title]);
 
     const handleActivateContent = async () => {
+        if (content.activate) {
+            setIsActivate(!isActivate);
+            return;
+        }
+
         const request = await axios.put(
             '/api/space_content_activate',
             { space_id: space.id, id: content.id },
@@ -47,54 +53,59 @@ const ContentSubScreen = props => {
 
     const renderContentIcon = content => {
         if (content.type === 'model') {
-            return <Model size={40} />;
+            return <img src="/icon/Type=3D.png" />;
         }
         if (content.type === 'camera') {
-            return <CamIcon size={24} />;
+            return <img src="/icon/Type=Camera.png" />;
         }
 
         switch (content.extension) {
             case 'pdf':
-                return <PDF size={40} />;
+                return <img src="/icon/Type=Pdf.png" />;
             case 'gif':
-                return <GIF size={40} />;
+                return <img src="/icon/Type=Image.png" />;
             case 'png':
-                return <PNG size={40} />;
+                return <img src="/icon/Type=Image.png" />;
             case 'jpg':
-                return <JPG size={40} />;
+                return <img src="/icon/Type=Image.png" />;
             case 'zip':
-                return <ZIP size={40} />;
+                return <img src="/icon/Type=Zip.png" />;
             default:
-                return <NoContent size={40} />;
+                return <NoContent size={24} />;
         }
     };
 
     return (
-        <div
-            key={content.id}
-            className={
-                content.activate ? 'ContentScreenContainerActivate' : 'ContentScreenContainer'
-            }
-        >
-            <div className="ContentScreen" onClick={handleActivateContent}>
-                {content.screenShot && <img src={content.screenShot} alt={'Screenshot'} />}
-            </div>
-            <div className="ContentScreenTitleContainer">
-                <div className="Icon">{renderContentIcon(content)}</div>
-                <Tooltip title={title}>
-                    <div className="TitleFrame">{title}</div>
-                </Tooltip>
-                <div className="Icon">
-                    {content.user_id === currentUser && (
-                        <TrashIcon
-                            size={18}
-                            color={ColorTypes.ICON_GRAY}
-                            onClick={() => onClick(content.id)}
-                        />
-                    )}
+        <>
+            <div
+                key={content.id}
+                className={content.activate ? 'ContentContainerActivate' : 'ContentContainer'}
+                onClick={handleActivateContent}
+            >
+                {renderContentIcon(content)}
+                <div className="ContentTitleContainer">
+                    <Tooltip title={title}>
+                        <div className="TitleFrame">{title}</div>
+                    </Tooltip>
+                    <Tooltip title={content.first_name + ' ' + content.last_name}>
+                        <label className="Caption2 User">
+                            opened by {content.first_name + ' ' + content.last_name}
+                        </label>
+                    </Tooltip>
                 </div>
+                {content.activate && isActivate && (
+                    <div className="ContentCloseModal">
+                        <div className="Item" onClick={null}>
+                            {renderContentIcon(content)}
+                            <Tooltip title={title}>
+                                <div className="Caption1 TitleFrame">{title}</div>
+                            </Tooltip>
+                        </div>
+                        <div className="Body2 CloseButton" onClick={() => onClick(content.id)}>Close</div>
+                    </div>
+                )}
             </div>
-        </div>
+        </>
     );
 };
 export default ContentSubScreen;

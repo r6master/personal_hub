@@ -29,7 +29,7 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
-import ContentSubScreen from './Contents/ContentSubScreen';
+import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
@@ -65,13 +65,16 @@ const Space = props => {
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
-    const [isContentList, setIsContentsList] = React.useState(false);
+    const [isContentOption, setIsContentOption] = React.useState(false);
+    const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
         type: null,
     });
+    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
+    const optionContainerRef = React.useRef(null);
     // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
@@ -423,7 +426,12 @@ const Space = props => {
                     <div className="TopBarContainer">
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <SiderbarIcon />
+                                <button
+                                    className="SiderButton"
+                                    onClick={() => setIsContentList(!isContentList)}
+                                >
+                                    <SiderbarIcon />
+                                </button>
                                 <label className="Title3">{space.title}</label>
                             </div>
                         </div>
@@ -435,6 +443,7 @@ const Space = props => {
                                     borderColor={ColorTypes.WHITE_GRAY}
                                     iconColor={ColorTypes.ICON_GRAY}
                                     onClick={handleMemberClick}
+                                    userNumber={space.users && space.users.length}
                                 />
                             </div>
                         </div>
@@ -470,22 +479,54 @@ const Space = props => {
                     </div>
                 )}
                 <div className="ContentsContainer">
-                    <div className="ContentsListContainer">
-                        {isControl ? (
-                            <button className="ContentsButton" onClick={()=>setIsContentList(!isContentList)}>
+                    {isControl ? (
+                        <div className="ContentTopOptionContainer" ref={optionContainerRef}>
+                            <button
+                                className="FixedButtonPosition ContentsOpenButton"
+                                style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
+                                onClick={() => {
+                                    setIsContentOption(!isContentOption);
+                                }}
+                            >
                                 <CloudIcon />
                                 <label className="Body2">Contents</label>
-                                <div className={isContentList ? "ContentOff" : "ContentOn"}>
+                                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
                                     <ChevronDownIcon size={6} />
                                 </div>
                             </button>
-                        ) : (
-                            <button className="GetConrolButton">Get Control</button>
-                        )}
+                            {isContentOption && (
+                                <div class="ContentOpenOption">
+                                    <div className="Body2 OptionDisabled">Camera</div>
+                                    <div
+                                        className="Body2 Option"
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleContentOpen();
+                                        }}
+                                    >
+                                        Content
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <button
+                            className="FixedButtonPosition GetConrolButton"
+                            onClick={handleTakeControlClick}
+                        >
+                            Get Control
+                        </button>
+                    )}
+
+                    <div
+                        className={
+                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
+                        }
+                    >
                         <div className="SubScreenBox">
                             {space.contents &&
                                 space.contents.map(element => (
-                                    <ContentSubScreen
+                                    <ContentListItem
                                         key={element.id}
                                         content={element}
                                         currentUser={currentUser.data.id}
@@ -495,6 +536,7 @@ const Space = props => {
                                 ))}
                         </div>
                     </div>
+
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />

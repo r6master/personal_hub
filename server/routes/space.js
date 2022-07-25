@@ -593,7 +593,7 @@ module.exports = (app) => {
                 id,
                 false,
                 false,
-                apiFilter.validateFilter(module_id)
+                module_id
             );
 
             return res.status(201).send({
@@ -831,7 +831,7 @@ module.exports = (app) => {
                 user_id,
                 false,
                 false,
-                apiFilter.validateFilter(module_id)
+                module_id
             );
 
             if (module_name === "zinnoHUB") {

@@ -8,6 +8,8 @@ const {
 } = require("../utils/random_string");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
+const { encodeAES, decodeAES } = require("../utils/crypto_rsa.js");
+const keys = require("../../config/keys");
 
 module.exports = app => {
     app.post("/api/signup", async (req, res, next) => {
@@ -125,6 +127,34 @@ module.exports = app => {
             });
         }
     });
+
+    app.get("/api/qr", AUTHENTICATE, async (req, res) => {
+        try {
+          const qr = await query.get_qr_data(req.query.id);
+          const encrypted = encodeAES({
+            ...qr.rows[0],
+          });
+    
+          logger.info("QR data");
+          console.log(
+            `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
+              encrypted
+            )}`
+          );
+          res.status(200).send({
+            is_success: true,
+            result: `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
+              encrypted
+            )}`,
+            message: "You have successfully QR data",
+          });
+        } catch (e) {
+          res.status(200).send({
+            is_success: false,
+            message: e.message,
+          });
+        }
+      });
 
     app.get('/api/login_qr', AUTHENTICATE_QR, async (req, res) => {
         try {
