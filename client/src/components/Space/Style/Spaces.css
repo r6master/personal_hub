@@ -1,3 +1,12 @@
+@keyframes spin-animation {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
 .css-1ytufz-MuiAvatarGroup-root .MuiAvatar-root {
   border: 2px solid #fff;
   box-sizing: content-box;
@@ -33,15 +42,55 @@
   width: 100%;
   flex-direction: column;
   height: 85vh;
-  padding-top: 1.875rem;
+  max-width: 1750px;
+    margin: 0 auto;
+  padding-top: 0.875rem;
+  /* padding-top: 1.875rem; */
   padding-left: 7.875rem;
   padding-right: 7.875rem;
 }
 
 .SpacesLayout .TitleLayout {
-  height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
   margin: 0rem;
   padding: 0rem;
+}
+
+.TitleLayoutBtns{
+  display: flex;
+  gap: 1rem;
+}
+
+.SpacesHeaderBottom{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0;
+}
+
+/* .RefreshButton{
+  border: 1px solid #E7E9EC;
+border-radius: 8px;
+height: 48px;
+width: 48px;
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 12px;
+gap: 8px;
+} */
+
+.RefreshingSpaces{
+  
+animation: spin-animation 1s infinite;
+}
+
+.SpacesViewMode{
+  cursor: pointer;
 }
 
 .SubTitle {
@@ -554,7 +603,9 @@
   padding-top: 1.813rem;
   padding-left: 2.875rem;
   padding-right: 2.875rem;
-  padding-bottom: 2em;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #E7E9EC;
+  margin-bottom: 1.5rem;
 }
 
 .CreateModal label {
@@ -562,8 +613,8 @@
   color: #555770;
 }
 
-.CreateLeftLayout {
-  width: 50%;
+.CreateLayout {
+  width: 100%;
 }
 
 .CreateRightLayout {
@@ -578,21 +629,18 @@
 .CreateName {
   display: flex;
   flex-direction: column;
-  margin-bottom: 3rem;
+  margin-bottom: 1rem;
 }
 
 .CreateName input {
-  width: 17.625rem;
-  height: 2.5rem;
-
+  /* width: 17.625rem; */
+  height: 2.7rem;
   margin-top: 0.125rem;
   padding: 0.5rem;
-
-  background: #FFFFFF;
-  border: 0.063rem solid #C7C9D9;
+  border: 1px solid #E7E9EC;
   box-sizing: border-box;
-  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
-  border-radius: 0.5rem;
+ 
+  border-radius: .25rem;
   color: #28293D;
 }
 
@@ -603,17 +651,16 @@
 }
 
 .CreateDescription textarea {
-  width: 17.625rem;
-  height: 11.5rem;
+  /* width: 17.625rem; */
+  height: 2.7rem;
   resize: none;
 
   margin-top: 0.125rem;
   padding: 0.5rem;
 
   background: #FFFFFF;
-  border: 0.063rem solid #C7C9D9;
+  border: 1px solid #E7E9EC;
   box-sizing: border-box;
-  box-shadow: inset 0rem 0.031rem 0.25rem rgba(96, 97, 112, 0.32);
   border-radius: 8px;
 
   font-family: Inter;
@@ -729,6 +776,102 @@ input[type=radio]+label>img {
   border-radius: 8px;
   cursor: pointer;
 }
+
+.CreateModalAction{
+  width: 100%;
+  margin: 0 2.875rem;
+}
+
+.ActionLabel{
+  display: flex;
+  margin-bottom: 1.5rem;
+}
+
+.PrivacyDescription{
+  /* font-family: 'SF Pro';
+font-style: normal;
+font-weight: 510;
+font-size: 12px;
+line-height: 14px; */
+color: #B8BEC5;
+
+}
+
+.PriavcyBox{
+  /* position: relative; */
+  display: flex;
+    margin-bottom: 1rem;
+    justify-content: space-between;
+}
+
+.PrivacyOption {
+  display: block;
+  position: relative;
+  padding-left: 35px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 22px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.PrivacyOption input {
+ 
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  
+}
+
+.PrivacyInfo{
+  display: flex;
+  flex-direction: column;
+}
+
+.PrivacyLabel::first-letter{
+text-transform: capitalize;
+}
+
+.CustomRadio{
+  position: absolute;
+  /* top: 0; */
+  right: 0;
+  height: 16px;
+  width: 16px;
+  background-color: #eee;
+  border-radius: 50%;
+}
+
+.PrivacyOption:hover input ~ .CustomRadio {
+  background-color: #ccc;
+}
+
+.PrivacyOption input:checked ~ .CustomRadio {
+  background-color: #2196F3;
+}
+
+.CustomRadio:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+.PrivacyOption input:checked ~ .CustomRadio:after {
+  display: block;
+}
+
+.PrivacyOption .CustomRadio:after {
+  top: 4px;
+ left: 4px;
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: white;
+}
+
 
 /*END Create Space Modal*/
 
@@ -2596,3 +2739,74 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END MoreOption Button*/
+
+
+/* Lobby Table */
+.TableLayout{
+  display: flex;
+  flex-direction: column;
+}
+.TableCellContent{
+  display: flex;
+    align-items: center;
+    width: 330px;
+    gap:18px
+}
+
+.TableCellTitle{
+  overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 320px;
+}
+.PrivacyIcon{
+  margin-top: 8px
+}
+
+.TableLayout .DropBox{
+  display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 8px 0px;
+
+width: 141px;
+height: 78px;
+
+background: #FFFFFF;
+border-radius: 8px;
+}
+
+.TableLayout .DropBox .DropBoxItem{
+  display: flex;
+flex-direction: row;
+align-items: center;
+padding: 8px 16px;
+gap: 10px;
+cursor: pointer;
+width: 141px;
+height: 31px;
+}
+
+.TableLayout .DropBox .DropBoxItem:last-child{
+  color:  #FF3B3B;
+  ;
+}
+
+.TableLayout .DropBox .DropBoxItem:hover{
+  background-color: #E7E9EC;
+}
+
+  .TableLayout .MoreOption .DropBox:before {
+    z-index: 0;
+    position: absolute;
+    top: 6px;
+    left: 87.5%;
+    margin-left: -10px;
+    content: "";
+    display: block;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid white;
+    border-top: 0px solid transparent;
+  }
+/* End Lobby Table */

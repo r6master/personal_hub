@@ -1,27 +1,11 @@
 import React from 'react';
-import '../Style/Lobby.css';
 import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
-import SettingButton from '../../Common/Button/Setting';
-import AlarmButton from '../../Common/Button/Alarm';
-import * as ColorTypes from '../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
-import SearchBox from '../../Common/ETC/SearchBox';
 import UserAvatar from '../../Common/ETC/UserAvatar';
+import '../Style/Lobby.css';
 
 const TopMenu = props => {
-    const {
-        menu,
-        onClick,
-        activateMenu,
-        onSearchList,
-        searchList,
-        searchKeyword,
-        onChangeKeyword,
-        onSearch,
-        detailSearchComponent,
-        isDetailSearchWindow,
-        onDetailSearchCancel
-    } = props;
+    const { menu, onClick, activateMenu } = props;
 
     const current_user = useSelector(state => state.current_user);
 
@@ -47,30 +31,10 @@ const TopMenu = props => {
                     </button>
                 ))}
             </div>
-            <div className="Search">
-                <SearchBox
-                    width="21.54rem"
-                    height="2.5rem"
-                    searchType={activateMenu}
-                    onKeyPress={onSearch}
-                    onDetailSearchClick={null}
-                    onSearchList={onSearchList}
-                    searchList={searchList}
-                    keyword={searchKeyword}
-                    onChangeKeyword={onChangeKeyword}
-                    isDetailSearchOption={true}
-                    detailSearchComponent={detailSearchComponent}
-                    isDetailSearchWindow={isDetailSearchWindow}
-                    onDetailSearchCancel={onDetailSearchCancel}
-                    dropBoxTopPosition='3.625rem'
-                />
-            </div>
 
             <div className="UserTool">
-                <SettingButton size={24} color={ColorTypes.SETTING_GRAY} />
-                <AlarmButton isNew={true} size={24} color={ColorTypes.SETTING_GRAY} />
                 <div className="UserData">
-                    <UserAvatar user={current_user.data}/>
+                    <UserAvatar user={current_user.data} />
                     <label className="Body16">
                         {current_user.data.first_name + ' ' + current_user.data.last_name}
                     </label>

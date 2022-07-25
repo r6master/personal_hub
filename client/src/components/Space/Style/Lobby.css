@@ -3,11 +3,14 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100%;
   overflow: scroll;
 }
 
 .TopMenu {
   display: flex;
+  position: sticky;
+  top: 0;
   flex-direction: row;
   align-items: center;
   width: 100%;

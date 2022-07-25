@@ -28,10 +28,7 @@ export const resetResource = () => ({
 
 export const fetchResourceData = id => async dispatch => {
     dispatch({ type: types.FETCH_RESOURCE_DATA_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/resource?id=${id}`,
-        await checkTokenExpire(),
-    );
+    const request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
     const { is_success, resource, message } = request.data;
     if (is_success) {
         return dispatch({ type: types.FETCH_RESOURCE_DATA_SUCCESS, payload: resource });
@@ -70,7 +67,7 @@ export const fetchCurrentUserData = () => async dispatch => {
     const { is_success, user, message } = request.data;
     if (is_success) {
         const menu = extractMenuStructure();
-        dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: {...user, menu} });
+        dispatch({ type: types.FETCH_CURRENT_USER_SUCCESS, payload: { ...user, menu } });
     } else {
         dispatch({ type: types.FETCH_CURRENT_USER_FAIL, payload: message });
     }
@@ -582,7 +579,10 @@ export const resetCompanyModules = () => ({
 
 export const fetchUserGroup = group_id => async dispatch => {
     dispatch({ type: types.FETCH_USER_GROUP_REQUEST, payload: true });
-    const request = await axios.get(`/api/user_group?group_id=${group_id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/user_group?group_id=${group_id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, users, message } = request.data;
     if (is_success) {
         dispatch({
@@ -652,7 +652,10 @@ export const resetCompanyRoles = () => ({
 
 export const fetchPermissions = company_id => async dispatch => {
     dispatch({ type: types.FETCH_PERMISSIONS_REQUEST, payload: true });
-    const request = await axios.get(`/api/permission?company_id=${company_id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/permission?company_id=${company_id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, message, permissions } = request.data;
     if (is_success) {
         dispatch({ type: types.FETCH_PERMISSIONS_SUCCESS, payload: permissions });
@@ -862,7 +865,10 @@ export const fetchAssignedGuideUsers = guide_id => async dispatch => {
         type: types.FETCH_ASSIGNED_GUIDE_USERS_DATA_REQUEST,
         payload: true,
     });
-    const request = await axios.get(`/api/assigned_guide_users?id=${guide_id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/assigned_guide_users?id=${guide_id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, users, message } = request.data;
     if (is_success) {
         dispatch({
@@ -926,7 +932,10 @@ export const fetchAttachableResourcesList = group => async dispatch => {
         type: types.FETCH_ATTACHABLE_RESOURCES_LIST_REQUEST,
         payload: true,
     });
-    const request = await axios.get(`/api/attachable_resources?group=${group}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/attachable_resources?group=${group}`,
+        await checkTokenExpire(),
+    );
     const { is_success, resources, message } = request.data;
     if (is_success) {
         dispatch({
@@ -1281,7 +1290,10 @@ export const fetchGroupUserData = id => async dispatch => {
         });
     }
 
-    const request = await axios.get(`/api/group_info_user?group_id=${id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/group_info_user?group_id=${id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, users, message } = request.data;
     if (is_success) {
         return dispatch({
@@ -1322,7 +1334,10 @@ export const fetchGroupGuideData = id => async dispatch => {
         });
     }
 
-    const request = await axios.get(`/api/group_info_guide?group_id=${id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/group_info_guide?group_id=${id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, guides, message } = request.data;
     if (is_success) {
         return dispatch({
@@ -1363,7 +1378,10 @@ export const fetchGroupAssetData = id => async dispatch => {
         });
     }
 
-    const request = await axios.get(`/api/group_info_resource?group_id=${id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/group_info_resource?group_id=${id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, resources, message } = request.data;
     if (is_success) {
         return dispatch({
@@ -1450,7 +1468,10 @@ export const fetchGroupHierarchyData = id => async dispatch => {
         });
     }
 
-    const request = await axios.get(`/api/group_hierarchy?group_id=${id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/group_hierarchy?group_id=${id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, message, path } = request.data;
     if (is_success) {
         return dispatch({
@@ -1513,7 +1534,10 @@ export const fetchProductData = company_id => async dispatch => {
         });
     }
 
-    const request = await axios.get(`/api/products?company_id=${company_id}`, await checkTokenExpire());
+    const request = await axios.get(
+        `/api/products?company_id=${company_id}`,
+        await checkTokenExpire(),
+    );
     const { is_success, message, products } = request.data;
     if (is_success) {
         return dispatch({
@@ -1836,6 +1860,7 @@ export const fetchPrivacyLevelData = () => async dispatch => {
             type: types.FETCH_PRIVACY_LEVEL_DATA_SUCCESS,
             payload: privacy_level,
         });
+        return privacy_level;
     } else {
         dispatch({ type: types.FETCH_PRIVACY_LEVEL_DATA_FAIL, payload: message });
     }
@@ -1925,24 +1950,24 @@ export const resetCompanies = () => ({
     type: types.RESET_COMPANIES,
 });
 
-export const updateCompany = (company) => ({
+export const updateCompany = company => ({
     type: types.UPDATE_COMPANY,
-    payload: company
+    payload: company,
 });
 
 export const setCompany = () => ({
     type: types.SET_COMPANY,
 });
 
-export const resetCompany = (company) => ({
+export const resetCompany = company => ({
     type: types.RESET_COMPANY,
-    payload: company
+    payload: company,
 });
 
-export const deleteCompany = (company_id)=>({
+export const deleteCompany = company_id => ({
     type: types.DELETE_COMPANY,
-    payload: company_id
-})
+    payload: company_id,
+});
 
 // Plans
 export const setPlans = plans => ({

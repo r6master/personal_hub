@@ -1,24 +1,21 @@
 import * as React from 'react';
-import * as ColorTypes from '../../Common/Style/ColorType';
-import BaseFrame from '../../Common/Modal/BaseFrame';
-import BasicSwitch from '../../Common/Button/BasicSwitch';
-import PlusRoundIcon from '../../Common/Icon/PlusRound';
+import BaseFrame from '../../Common/Modal/BaseFrameV2';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
+import { useDispatch } from 'react-redux';
+import { fetchPrivacyLevelData } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
-    const [thumbnails, setThumbnails] = React.useState([]);
+    const dispatch = useDispatch();
+    const [spaceSetting, setSpaceSetting] = React.useState('COMPANY');
     const [values, setValues] = React.useState({
         title: null,
         description: null,
-        password: null,
-        is_public: null,
-        time_start: null,
-        thumbnail_url: null,
+        privacy_level: null,
     });
-    const [isPassword, setIsPassword] = React.useState(false);
+    const [privacyLevel, setPrivacyLevel] = React.useState();
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -27,41 +24,49 @@ const CreateModal = props => {
 
     React.useEffect(() => {
         if (isOpen) {
-            setIsPassword(false);
+            fetchPrivacyLevel();
         }
     }, [isOpen]);
 
     React.useEffect(() => {
-        fetchThumbnails();
-
         // returned function will be called on component unmount
         return () => {
             setValues({
                 title: null,
                 description: null,
-                password: null,
-                is_public: null,
-                time_start: null,
-                thumbnail_url: null,
+                privacy_level: null,
             });
+            setSpaceSetting('COMPANY');
         };
     }, []);
 
-    const initCheckedThumbnail = thumbnails => {
-        if (thumbnails.length !== 0) {
-            setValues({ ...values, thumbnail_url: thumbnails[0].path });
-        }
-        return;
+    const handleClose = () => {
+        onClose();
+        setValues({
+            title: null,
+            description: null,
+            privacy_level: null,
+        });
+        setSpaceSetting('COMPANY');
     };
 
-    const fetchThumbnails = async () => {
-        const request = await axios.get(`/api/space_sample_thumbnail`, await checkTokenExpire());
-        const { is_success, thumbnails } = request.data;
-        setThumbnails(thumbnails);
+    const fetchPrivacyLevel = async () => {
+        const privacyData = await dispatch(fetchPrivacyLevelData());
+        if (privacyData) {
+            setPrivacyLevel(privacyData);
+            setValues({
+                ...values,
+                privacy_level: privacyData[3].id,
+            });
+        }
+    };
 
-        initCheckedThumbnail(thumbnails);
-
-        return is_success;
+    const handleSettingChange = (e, privacy_level_id) => {
+        setSpaceSetting(e.target.value);
+        setValues({
+            ...values,
+            privacy_level: privacy_level_id,
+        });
     };
 
     const handleCrateSpace = async () => {
@@ -69,15 +74,6 @@ const CreateModal = props => {
             setNotification({
                 open: true,
                 message: 'No Title',
-                type: 'error',
-            });
-            return;
-        }
-
-        if (values.thumbnail_url === '' || values.thumbnail_url === null) {
-            setNotification({
-                open: true,
-                message: 'No Thumbnail',
                 type: 'error',
             });
             return;
@@ -103,13 +99,12 @@ const CreateModal = props => {
         const { is_success, message } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
-            initCheckedThumbnail(thumbnails);
             onCreate();
         } else {
+            console.log(message);
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
-        setIsPassword(false);
     };
 
     const handleNotificationClose = () => {
@@ -120,97 +115,88 @@ const CreateModal = props => {
         setValues({ ...values, [prop]: path });
     };
 
-    const handleChangeVisiblePassword = () => {
-        if (isPassword) {
-            setIsPassword(false);
-            setValues({ ...values, password: null });
-        } else {
-            setIsPassword(true);
-        }
-    };
-
     const renderContents = (
         <>
             <div className="CreateModal">
-                <div className="CreateLeftLayout">
-                    <div className="CreateName Caption1">
-                        <label>Space Name</label>
+                <div className="CreateLayout">
+                    <div className="CreateName Body2">
+                        <label>Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Caption1">Space Description</label>
+                        <label className="Body2">Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>
                     </div>
                 </div>
-                <div className="CreateRightLayout">
-                    <div className="CreateThumbnail">
-                        <label className="Caption1">Thumbnail</label>
-                        <div>
-                            {thumbnails.length > 0 &&
-                                thumbnails.map((element, index) => (
-                                    <React.Fragment key={element.id}>
-                                        <input
-                                            type="radio"
-                                            name="thumbnail"
-                                            id={element.id}
-                                            value={element.path}
-                                            defaultChecked={index === 0 ? true : false}
-                                            onChange={e =>
-                                                handleChange('thumbnail_url')(e.target.value)
-                                            }
-                                        />
-                                        <label htmlFor={element.id}>
-                                            <img alt="space-thumbnail" src={element.url} />
-                                        </label>
-                                    </React.Fragment>
-                                ))}
-                        </div>
-                    </div>
-                    <div className="PasswordContainer">
-                        {isPassword && (
-                            <>
-                                <div className="PasswordLabel">
-                                    <label>Password</label>
-                                </div>
-                                <div className="CreatePassword">
-                                    <input
-                                        type="password"
-                                        onChange={e => handleChange('password')(e.target.value)}
-                                    ></input>
-                                </div>
-                            </>
-                        )}
-                        <div className="PasswordLayout">
-                            <div className="PasswordLabel">
-                                <label className="Caption1">비밀번호 생성</label>
-                            </div>
-
-                            <div className="PasswordSwitch">
-                                <BasicSwitch onChange={handleChangeVisiblePassword} />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div className="CreateButtonLayout">
-                <button onClick={handleCrateSpace}>Create</button>
             </div>
         </>
     );
 
+    const renderAction = () => {
+        if (privacyLevel) {
+            return (
+                <div className="CreateModalAction">
+                    <span className="Body2 ActionLabel">Space Settings</span>
+                    {privacyLevel
+                        .map(privacy => {
+                            return (
+                                privacy.description && (
+                                    <div className="PrivacySettings">
+                                        <div
+                                            className="PriavcyBox"
+                                            onClick={e => e.stopPropagation()}
+                                        >
+                                            <div className="PrivacyInfo">
+                                                <label className="PrivacyLabel Body1">
+                                                    {privacy.level.toLowerCase()}
+                                                </label>
+                                                <span className="PrivacyDescription Caption1">
+                                                    {privacy.description}
+                                                </span>
+                                            </div>
+                                            <label
+                                                htmlFor={privacy.level}
+                                                className="PrivacyOption"
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    id={privacy.level}
+                                                    className="PrivacyRadio"
+                                                    value={privacy.level}
+                                                    checked={spaceSetting === privacy.level}
+                                                    onClick={e =>
+                                                        handleSettingChange(e, privacy.id)
+                                                    }
+                                                />
+                                                <span className="CustomRadio"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                )
+                            );
+                        })
+                        .reverse()}
+                </div>
+            );
+        }
+    };
+
     return (
         <>
             <BaseFrame
-                icon={<PlusRoundIcon color={ColorTypes.MAINBLUE} size={34} />}
-                title="Create Space"
+                title="New Space"
+                confirmButtonText={'Create'}
                 contents={renderContents}
                 isOpen={isOpen}
                 isClose={true}
-                onClick={onClose}
+                onClick={handleClose}
+                onConfirm={handleCrateSpace}
                 width="43.125rem"
                 height="33.875rem"
+                action={renderAction()}
+                isDisabled={values.title ? false : true}
             />
             <Notification
                 visible={notification.open}

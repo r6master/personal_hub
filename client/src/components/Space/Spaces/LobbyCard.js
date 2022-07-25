@@ -181,7 +181,8 @@ const LobbyCard = props => {
                         top: '-1.0999999999999996rem',
                     }}
                 >
-                    <div className="DropBox" onMouseLeave={handleFilterOpenClick}>
+                    <div className="DropBox">
+                        {/* <div className="DropBox" onMouseLeave={handleFilterOpenClick}> */}
                         {renderMoreOption()}
                     </div>
                 </div>

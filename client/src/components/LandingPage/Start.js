@@ -12,7 +12,6 @@ const Start = () => {
     };
 
     const handleChangePage = prop => event => {
-        console.log(prop)
         setStatus(prop);
     };
 
@@ -50,7 +49,7 @@ const Start = () => {
                             zinnoSPACE connects people with interactive content <br /> and captures
                             knowledge at anytime anywhere.
                         </label>
-                        <img src="/icon/EntryPage.svg"></img>
+                        <img className="EntryImg" src="/icon/EntryPage.svg"></img>
                         <button
                             className="Headline"
                             id="SignIn"
@@ -69,7 +68,7 @@ const Start = () => {
                 </>
             ) : (
                 <>
-                    <SubContentFrame status={status} onChangePage={handleChangePage}/>
+                    <SubContentFrame status={status} onChangePage={handleChangePage} />
                 </>
             )}
         </div>

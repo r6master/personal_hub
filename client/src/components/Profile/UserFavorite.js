@@ -2,14 +2,7 @@ import * as React from 'react';
 import './Style/Profile.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUsers, resetUsers } from '../../actions';
-import {
-    TableContainer,
-    Table,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableBody
-} from '@mui/material';
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import SearchBox from '../Common/ETC/SearchBox';
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
@@ -292,7 +285,6 @@ const UserFavorite = () => {
                                             <div className="MoreOption">
                                                 <MoreOption
                                                     onClick={() => {
-                                                        console.log(row);
                                                         setUser(row);
                                                         handleFilterOpenClick();
                                                     }}
