@@ -214,9 +214,9 @@ function LobbyTable(props) {
                     <div className="AvatarFrame">
                         <UserAvatar
                             user={{
-                                first_name: space.first_name,
-                                last_name: space.last_name,
-                                profile_url: space.profile_url,
+                                first_name: space.creator.first_name,
+                                last_name: space.creator.last_name,
+                                profile_url: space.creator.profile_url,
                             }}
                             size={36}
                         />

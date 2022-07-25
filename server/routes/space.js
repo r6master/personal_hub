@@ -204,7 +204,7 @@ module.exports = (app) => {
             }
 
             // 4. 방 주소 생성
-            // const address = randomString();
+            const address = randomString();
 
             // 5. space 생성 정보 저장
             const space = await query.create_space(
@@ -586,6 +586,8 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
+            
+
             space_id = apiFilter.validateFilter(space_id);
 
             await query.insert_user_space(
@@ -595,6 +597,8 @@ module.exports = (app) => {
                 false,
                 module_id
             );
+
+            console.log(space_id)
 
             return res.status(201).send({
                 is_success: true,
