@@ -38,8 +38,8 @@ import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
-import LogoutIcon from '../../../Common/Icon/Logout';
-import CrownIcon from '../../../Common/Icon/Crown';
+import CloudIcon from '../../../Common/Icon/Cloud';
+import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
@@ -66,6 +66,7 @@ const Space = props => {
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
+    const [isContentList, setIsContentsList] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -472,7 +473,13 @@ const Space = props => {
                 <div className="ContentsContainer">
                     <div className="ContentsListContainer">
                         {isControl ? (
-                            <button className='ContentsButton'>Contents</button>
+                            <button className="ContentsButton" onClick={()=>setIsContentList(!isContentList)}>
+                                <CloudIcon />
+                                <label className="Body2">Contents</label>
+                                <div className={isContentList ? "ContentOff" : "ContentOn"}>
+                                    <ChevronDownIcon size={6} />
+                                </div>
+                            </button>
                         ) : (
                             <button className="GetConrolButton">Get Control</button>
                         )}

@@ -935,14 +935,30 @@ input[type=radio]+label>img {
 }
 
 .ContentsContainer .ContentsListContainer .ContentsButton {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
   width: 152px;
   height: 40px;
   background: #FFFFFF;
   border: 1px solid #E7E9EC;
   border-radius: 8px;
+  cursor: pointer;
+}
+
+
+.ContentsContainer .ContentsListContainer .ContentsButton .ContentOff {
+  transition: all ease 1s;
+}
+
+.ContentsContainer .ContentsListContainer .ContentsButton .ContentOn {
+  transform: rotate( 45deg );
 }
 
 .ContentsContainer .ContentsListContainer .GetConrolButton {
+  cursor: pointer;
   display: flex;
   flex-direction: row;
   justify-content: center;

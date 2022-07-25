@@ -2888,7 +2888,8 @@ const query = {
       privacy_level,
       description,
       company_id,
-      address
+      address,
+      thumbnail_url
     ) =>
     pool.query(
       `INSERT INTO space
@@ -2896,17 +2897,19 @@ const query = {
                 privacy_level,
                 description,
                 company_id,
-                address
+                address,
+                thumbnail_url
                 )
             VALUES
                 ($1,
                 $2,
                 $3,
                 $4,
-                $5
+                $5,
+                $6
                 )
             RETURNING id`,
-      [title, privacy_level, description, company_id, address]
+      [title, privacy_level, description, company_id, address, thumbnail_url]
     ),
   insert_user_space: (space_id, user_id, is_owner, has_control, module_id) => {
     return pool.query(
@@ -3239,16 +3242,18 @@ const query = {
     title,
     description,
     privacy_level,
+    thumbnail_url
   ) => {
     return pool.query(
       `UPDATE space
             SET
                 title = $2, 
                 description = $3,
-                privacy_level = $4
+                privacy_level = $4,
+                thumbnail_url=$5
             WHERE id = $1
             RETURNING id, privacy_level, title, description`,
-      [space_id, title, description, privacy_level]
+      [space_id, title, description, privacy_level, thumbnail_url]
     );
   },
   quit_space: (space_id) =>
