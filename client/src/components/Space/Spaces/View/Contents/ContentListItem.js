@@ -1,21 +1,11 @@
 import React from 'react';
 import { Tooltip } from '@mui/material';
 import '../../../Style/Spaces.css';
-import CamIcon from '../../../../Common/Icon/Cam';
-import TrashIcon from '../../../../Common/Button/Trash';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
-import PDF from '../../../../Common/Icon/PDFContent';
-import Model from '../../../../Common/Icon/3DContent';
 import NoContent from '../../../../Common/Icon/NoContent';
-import GIF from '../../../../Common/Icon/GIFContent';
-import PNG from '../../../../Common/Icon/PNGContent';
-import JPG from '../../../../Common/Icon/JPGContent';
-import ZIP from '../../../../Common/Icon/ZIPContent';
-import { updateSpaceContent } from '../../../../../actions';
 import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
