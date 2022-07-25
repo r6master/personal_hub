@@ -29,16 +29,16 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
-import ContentSubScreen from './Contents/ContentSubScreen';
+import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
-import ListIcon from '../../../Common/Icon/ListIcon';
-import LogoutIcon from '../../../Common/Icon/Logout';
-import CrownIcon from '../../../Common/Icon/Crown';
+import SiderbarIcon from '../../../Common/Icon/Siderbar';
+import CloudIcon from '../../../Common/Icon/Cloud';
+import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
@@ -65,12 +65,16 @@ const Space = props => {
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
+    const [isContentOption, setIsContentOption] = React.useState(false);
+    const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
         type: null,
     });
+    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
+    const optionContainerRef = React.useRef(null);
     // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
@@ -420,34 +424,26 @@ const Space = props => {
             <div className="SpaceContainer">
                 {space !== {} && (
                     <div className="TopBarContainer">
-                        <button id="ContentsButton" onClick={handleContentsOptionClick}>
-                            {isContentsOption ? (
-                                <LogoutIcon color={ColorTypes.CLOSE_GRAY} size={18} />
-                            ) : (
-                                // <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
-                                <ListIcon color={ColorTypes.MAINBLUE} size={18} />
-                            )}
-                            <label className="Caption1">
-                                {isContentsOption ? 'Close' : 'Contents'}
-                            </label>
-                        </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
+                                <button
+                                    className="SiderButton"
+                                    onClick={() => setIsContentList(!isContentList)}
+                                >
+                                    <SiderbarIcon />
+                                </button>
                                 <label className="Title3">{space.title}</label>
                             </div>
-                            <label className="Caption1">
-                                {space.users && space.users.length} Participants
-                            </label>
                         </div>
                         <div className="AvatarList">
                             {renderAvatar()}
-
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
                                     borderColor={ColorTypes.WHITE_GRAY}
                                     iconColor={ColorTypes.ICON_GRAY}
                                     onClick={handleMemberClick}
+                                    userNumber={space.users && space.users.length}
                                 />
                             </div>
                         </div>
@@ -483,64 +479,66 @@ const Space = props => {
                     </div>
                 )}
                 <div className="ContentsContainer">
-                    {isContentsOption && (
-                        <div className="ContentsSelect">
-                            {isControl ? (
-                                <div className="ContentsMasterButtonContainer">
-                                    <div className="TitleFrame">
-                                        <label>You are the</label>
-                                        <label>&nbsp;</label>
-                                        <label className="TitleUnderLine">Master</label>
-                                        <label>&nbsp;now</label>
-                                        <CrownIcon className={'CrownIcon'} />
-                                    </div>
-                                    <div className="ButtonFrame">
-                                        <button
-                                            className="ImportContentButton Caption1"
-                                            onClick={handleContentOpen}
-                                        >
-                                            <ContentDownloadIcon
-                                                color={ColorTypes.WHITE}
-                                                size={18}
-                                            />
-                                            &nbsp; Contents
-                                        </button>
-                                        <button
-                                            className="ShareCameraButton Caption1"
-                                            onClick={handleArCAMClick}
-                                            disabled={true}
-                                        >
-                                            <CameraIcon color={ColorTypes.WHITE} size={18} />
-                                            &nbsp; AR Cam
-                                        </button>
+                    {isControl ? (
+                        <div className="ContentTopOptionContainer" ref={optionContainerRef}>
+                            <button
+                                className="FixedButtonPosition ContentsOpenButton"
+                                style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
+                                onClick={() => {
+                                    setIsContentOption(!isContentOption);
+                                }}
+                            >
+                                <CloudIcon />
+                                <label className="Body2">Contents</label>
+                                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                                    <ChevronDownIcon size={6} />
+                                </div>
+                            </button>
+                            {isContentOption && (
+                                <div class="ContentOpenOption">
+                                    <div className="Body2 OptionDisabled">Camera</div>
+                                    <div
+                                        className="Body2 Option"
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleContentOpen();
+                                        }}
+                                    >
+                                        Content
                                     </div>
                                 </div>
-                            ) : (
-                                <button
-                                    className="GetMasterButtonContainer SmallTitle"
-                                    onClick={handleTakeControlClick}
-                                >
-                                    <label>Get the Master Control</label>
-                                    <div className="CrownFrame">
-                                        <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
-                                    </div>
-                                    {/* <img src="/icon/crown.png" /> */}
-                                </button>
                             )}
-                            <div className="SubScreenBox">
-                                {space.contents &&
-                                    space.contents.map(element => (
-                                        <ContentSubScreen
-                                            key={element.id}
-                                            content={element}
-                                            currentUser={currentUser.data.id}
-                                            onClick={handleArCAMCloseClick}
-                                            handleNotificationOpen={handleNotificationOpen}
-                                        />
-                                    ))}
-                            </div>
+                        </div>
+                    ) : (
+                        <div className="ContentTopOptionContainer">
+                            <button
+                                className="FixedButtonPosition GetConrolButton"
+                                onClick={handleTakeControlClick}
+                            >
+                                Get Control
+                            </button>
                         </div>
                     )}
+
+                    <div
+                        className={
+                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
+                        }
+                    >
+                        <div className="SubScreenBox">
+                            {space.contents &&
+                                space.contents.map(element => (
+                                    <ContentListItem
+                                        key={element.id}
+                                        content={element}
+                                        currentUser={currentUser.data.id}
+                                        onClick={handleArCAMCloseClick}
+                                        handleNotificationOpen={handleNotificationOpen}
+                                    />
+                                ))}
+                        </div>
+                    </div>
+
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />

@@ -2811,13 +2811,22 @@ const query = {
       "UPDATE resource SET folder=$2, thumbnail_name = $3 WHERE id = $1",
       [resource_id, folder, thumbnail_name]
     ),
-  create_space: (title, privacy_level, description, company_id) =>
+  create_space: (
+      title,
+      privacy_level,
+      description,
+      company_id,
+      address,
+      thumbnail_url
+    ) =>
     pool.query(
       `INSERT INTO space
                 (title,
                 privacy_level,
                 description,
-                company_id
+                company_id,
+                address,
+                thumbnail_url
                 )
             VALUES
                 ($1,
@@ -2828,7 +2837,7 @@ const query = {
                 ${time_start ? `, '${time_start}' :: timestamptz` : ""}
                 )
             RETURNING id`,
-      [title, privacy_level, description, company_id, thumbnail_url]
+      [title, privacy_level, description, company_id, address, thumbnail_url]
     ),
   insert_user_space: (space_id, user_id, is_owner, has_control, feature_id) => {
     return pool.query(
@@ -3165,15 +3174,20 @@ const query = {
       [space_content_id]
     ),
 
-  update_space: (space_id, title, description, privacy_level) => {
+  update_space: (
+    space_id,
+    title,
+    description,
+    privacy_level,
+    thumbnail_url
+  ) => {
     return pool.query(
       `UPDATE space
             SET
                 title = $2, 
                 description = $3,
-                privacy_level = $4
-                thumbnail_url = $5,
-                time_start = $6
+                privacy_level = $4,
+                thumbnail_url=$5
             WHERE id = $1
             RETURNING id, title, description`,
       [space_id, title, description, privacy_level, thumbnail_url, time_start]
