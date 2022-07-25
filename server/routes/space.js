@@ -228,11 +228,7 @@ module.exports = (app) => {
             logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
-<<<<<<< HEAD
-                space_id: space.rows[0].id,
-=======
                 address: space.rows[0].id,
->>>>>>> develop
                 message: "Space successfully created",
             });
         } catch (err) {
