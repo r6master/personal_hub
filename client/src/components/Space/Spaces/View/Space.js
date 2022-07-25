@@ -510,12 +510,14 @@ const Space = props => {
                             )}
                         </div>
                     ) : (
-                        <button
-                            className="FixedButtonPosition GetConrolButton"
-                            onClick={handleTakeControlClick}
-                        >
-                            Get Control
-                        </button>
+                        <div className="ContentTopOptionContainer">
+                            <button
+                                className="FixedButtonPosition GetConrolButton"
+                                onClick={handleTakeControlClick}
+                            >
+                                Get Control
+                            </button>
+                        </div>
                     )}
 
                     <div
