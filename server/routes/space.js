@@ -204,7 +204,7 @@ module.exports = (app) => {
             }
 
             // 4. 방 주소 생성
-            const address = randomString();
+            // const address = randomString();
 
             // 5. space 생성 정보 저장
             const space = await query.create_space(
@@ -228,7 +228,11 @@ module.exports = (app) => {
             logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
+<<<<<<< HEAD
                 space_id: space.rows[0].id,
+=======
+                address: space.rows[0].id,
+>>>>>>> develop
                 message: "Space successfully created",
             });
         } catch (err) {
@@ -308,7 +312,7 @@ module.exports = (app) => {
             await query.force_end_content_history(space_id);
 
             //2. space 제거
-            closeRoom(space_id);
+            closeRoom(space_id, req.user.id);
 
             //2. space 종료
             await query.quit_space(space_id);
@@ -496,7 +500,7 @@ module.exports = (app) => {
             );
 
             //2. 화면 동기화
-            closeContents(space_id, content.rows[0].id);
+            closeContents(space_id, content.rows[0].id, req.user.id);
 
             //3. 마지막 사용시간 저장
             await query.update_last_use_content(content.rows[0].id);
@@ -755,7 +759,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
-            requestOpenContents(space_id, resource_id, target_user_id);
+            requestOpenContents(space_id, req.user.id, resource_id, target_user_id);
 
             return res.status(201).send({
                 is_success: true,
@@ -808,6 +812,12 @@ module.exports = (app) => {
 
             space_id = apiFilter.validateFilter(id);
             user_id = apiFilter.validateFilter(user_id);
+
+            // 1. space password 확인
+            const passwordResult = await query.get_space_password(space_id);
+
+            // 3. 유저 입장정보 저장
+            const spaceId = passwordResult.rows[0].id;
 
             const module_id_result = await query.get_module_id(module_name);
 

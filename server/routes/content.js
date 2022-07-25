@@ -81,10 +81,6 @@ module.exports = (app) => {
             element.profile_url = await storage.convertResourceAddress(
               element.profile_url
             );
-          } else {
-            element["profile_color"] = randomColor(
-              element.first_name + element.last_name
-            );
           }
         })
       );

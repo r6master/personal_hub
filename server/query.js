@@ -188,18 +188,18 @@ const query = {
   get_space_users: (space_id) =>
     pool.query(
       `
-        SELECT
-            SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, M.name AS module_name
-        FROM space_users AS SU
-        JOIN users AS US
-            ON US.id = SU.user_id
-        INNER JOIN module AS M
-            ON SU.module_id = M.id
-        WHERE space_id = $1
-        AND  su.time_entry IS NOT NULL
-          AND (su.time_exit IS NULL
-          OR su.time_entry > su.time_exit)
-        `,
+    SELECT
+        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name
+    FROM space_users AS SU
+    JOIN users AS US
+        ON US.id = SU.user_id
+    INNER JOIN feature AS F
+        ON SU.feature_id = F.id
+    WHERE space_id = $1
+    AND  su.time_entry IS NOT NULL
+    	AND (su.time_exit IS NULL
+			OR su.time_entry > su.time_exit)
+    `,
       [space_id]
     ),
 
@@ -245,8 +245,7 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%') OR
-            address LIKE '%${keyword}%'
+            LOWER(description) LIKE LOWER('%${keyword}%')
             )`
             : ""
         }
@@ -298,8 +297,7 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%') OR
-            address LIKE '%${keyword}%'
+            LOWER(description) LIKE LOWER('%${keyword}%')
             )`
             : ""
         }
@@ -751,24 +749,25 @@ const query = {
     pool.query(
       `
     SELECT 
-    CM.module_id AS id, 
-    MD.name, MD.description, MD.is_default
+    CM.feature_id AS id, 
+    FT.name, FT.description, FT.is_default
     FROM company_module AS CM
-    JOIN module AS MD
-      ON CM.module_id = MD.id
+    JOIN feature AS FT
+      ON CM.feature_id = FT.id
     WHERE CM.company_id = $1
+      AND FT.type = 'MODULE'
   `,
       [company_id]
     ),
-  create_company_module: (company_id, module_id) =>
+  create_company_module: (company_id, feature_id) =>
     pool.query(
-      "INSERT INTO company_module (company_id, module_id) VALUES ($1, $2)",
-      [company_id, module_id]
+      "INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)",
+      [company_id, feature_id]
     ),
-  delete_company_module: (company_id, module_id) =>
+  delete_company_module: (company_id, feature_id) =>
     pool.query(
-      "DELETE FROM company_module WHERE company_id = $1 AND module_id = $2",
-      [company_id, module_id]
+      "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
+      [company_id, feature_id]
     ),
 
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
@@ -1506,8 +1505,11 @@ const query = {
     pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
   get_module_id: (module_name) =>
     pool.query(
-      `SELECT id FROM "module"
-        WHERE UPPER(name) = UPPER($1);`,
+      `
+      SELECT id FROM feature
+      WHERE UPPER(name) = UPPER($1)
+        AND type = 'MODULE'
+      `,
       [module_name]
     ),
   get_company_feature_based_on_module: (company_id) =>
@@ -1516,7 +1518,7 @@ const query = {
     SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
     FROM feature AS FT
     JOIN company_module AS CM
-      ON CM.module_id = FT.module_id
+      ON CM.feature_id = FT.id
     WHERE CM.company_id = $1 AND FT.is_sa_only = FALSE
     ORDER BY id
   `,
@@ -2230,18 +2232,6 @@ const query = {
         `,
       [company_id]
     ),
-  get_space_id_by_address: (address) =>
-    pool.query(
-      `
-        SELECT id 
-        FROM space
-        WHERE address =$1
-            AND time_finish IS NULL
-            ORDER BY time_start desc
-            LIMIT 1;
-        `,
-      [address]
-    ),
 
   get_space_stats_by_company: (company_id, year, month) =>
     pool.query(
@@ -2336,10 +2326,10 @@ const query = {
       user_id,
       role_id,
     ]),
-  get_features_by_module_id: (module_id) =>
+  get_features_by_module_id: (feature_id) =>
     pool.query(
-      "SELECT * FROM feature WHERE module_id = $1 AND is_sa_only = FALSE",
-      [module_id]
+      "SELECT * FROM feature WHERE feature_id = $1 AND is_sa_only = FALSE AND type = 'MODULE'",
+      [feature_id]
     ),
   get_user_role_by_value: (key, value) =>
     pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
@@ -2348,29 +2338,29 @@ const query = {
       "SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE",
       [company_id]
     ),
-  check_module_accessibility: (user_id, module_id) =>
+  check_module_accessibility: (user_id, feature_id) =>
     pool.query("SELECT * FROM check_module_accessibility($1, $2)", [
       user_id,
-      module_id,
+      feature_id,
     ]),
   create_user_log: ({
       user_id,
-      module_id,
+      feature_id,
       ip_address,
       mac_address
     }) =>
     pool.query(
-      "INSERT INTO user_log (user_id, module_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
-      [user_id, module_id, ip_address, mac_address]
+      "INSERT INTO user_log (user_id, feature_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
+      [user_id, feature_id, ip_address, mac_address]
     ),
   get_personal_access_log: (user_id, sort_key, sort_order, page, limit) =>
     pool.query(
       `
       SELECT 
-        UL.time_access, UL.ip_address, MD.name AS module_name
+        UL.time_access, UL.ip_address, FT.name AS module_name
       FROM user_log AS UL
-      LEFT OUTER JOIN module AS MD
-        ON MD.id = UL.module_id
+      LEFT OUTER JOIN feature AS FT
+        ON FT.id = UL.feature_id
       WHERE UL.user_id = $1
       ${sort_key ? `ORDER BY ${sort_key}` : ""}
       ${sort_key && sort_order ? sort_order : ""}
@@ -2399,8 +2389,8 @@ const query = {
       FROM user_log AS UL
       JOIN users AS US
         ON US.id = UL.user_id
-      LEFT OUTER JOIN module AS MD
-        ON MD.id = UL.module_id
+      LEFT OUTER JOIN feature AS FT
+        ON FT.id = UL.feature_id
       WHERE US.company_id = $1
       ${sort_key ? `ORDER BY ${sort_key}` : ""}
       ${sort_key && sort_order ? sort_order : ""}
@@ -2419,15 +2409,15 @@ const query = {
       `,
       [company_id]
     ),
-  save_device_token: (user_id, module_id, token) =>
+  save_device_token: (user_id, feature_id, token) =>
     pool.query(
       `
-            INSERT INTO user_device (user_id, module_id, token)
+            INSERT INTO user_device (user_id, feature_id, token)
             VALUES ($1, $2, $3)
             ON CONFLICT ON CONSTRAINT user_device_pkey DO UPDATE SET time_token = now()
             RETURNING user_id;
             `,
-      [user_id, module_id, token]
+      [user_id, feature_id, token]
     ),
   get_guide_by_id: (id) =>
     pool.query("SELECT id FROM guide WHERE id = $1", [id]),
@@ -2722,14 +2712,10 @@ const query = {
             SELECT count(id) AS total_count
             FROM
             (
-                SELECT 
-                    distinct on (US.id) US.id
-                FROM users AS US
-                LEFT OUTER JOIN user_log AS UL
-                    ON UL.user_id = US.id
-                LEFT OUTER JOIN module AS MD
-                    ON MD.id = UL.module_id
-                WHERE 1=1
+              SELECT 
+                distinct on (US.id) US.id
+              FROM users AS US
+              WHERE 1=1
                 ${company_id ? `AND US.company_id = '${company_id}'` : ""}
                 ${
                   status === "active"
@@ -2769,21 +2755,21 @@ const query = {
         SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned
         FROM
         (
-            SELECT 
-                distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
-                UL.time_access, MD.name AS module_name,
-                CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
-                WHEN US.is_banned = TRUE THEN 'Suspended'
-                ELSE 'Active' END AS status,
-                C.name AS company_name
-            FROM users AS US
-            LEFT OUTER JOIN user_log AS UL
-                ON UL.user_id = US.id
-            LEFT OUTER JOIN module AS MD
-                ON MD.id = UL.module_id
-            LEFT OUTER JOIN company AS C
-                ON US.company_id = C.id
-            WHERE 1=1
+          SELECT 
+            distinct on (US.id) US.id, US.email, US.first_name, US.last_name, US.profile_url, US.is_banned,
+            UL.time_access, FT.name AS module_name,
+            CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
+            WHEN US.is_banned = TRUE THEN 'Suspended'
+            ELSE 'Active' END AS status,
+            C.name AS company_name
+          FROM users AS US
+          LEFT OUTER JOIN user_log AS UL
+              ON UL.user_id = US.id
+          LEFT OUTER JOIN feature AS FT
+              ON FT.id = UL.feature_id
+          LEFT OUTER JOIN company AS C
+              ON US.company_id = C.id
+          WHERE 1=1
             ${company_id ? `AND US.company_id = '${company_id}'` : ""}
             ${
               status === "active"
@@ -2906,12 +2892,12 @@ const query = {
                 $3,
                 $4,
                 $5,
-                $6
+                ${time_start ? `, '${time_start}' :: timestamptz` : ""}
                 )
             RETURNING id`,
-      [title, privacy_level, description, company_id, address, thumbnail_url]
+      [title, privacy_level, description, company_id, thumbnail_url]
     ),
-  insert_user_space: (space_id, user_id, is_owner, has_control, module_id) => {
+  insert_user_space: (space_id, user_id, is_owner, has_control, feature_id) => {
     return pool.query(
       `INSERT INTO space_users
                             (
@@ -2920,15 +2906,15 @@ const query = {
                                 time_entry,
                                 is_owner,
                                 has_control, 
-                                module_id
+                                feature_id
                             )
                             VALUES
                             (
                                 $1, $2, now(), $3, $4, $5
                             )
-                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), module_id = $5
-                RETURNING space_id, user_id, time_entry, is_owner, has_control, module_id`,
-      [space_id, user_id, is_owner, has_control, module_id]
+                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5
+                RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,
+      [space_id, user_id, is_owner, has_control, feature_id]
     );
   },
 
@@ -2991,7 +2977,6 @@ const query = {
         if (element.keyword) {
           searchQuery += ` AND ( s.title LIKE '%${element.keyword}%'`;
           searchQuery += ` OR u.email LIKE '%${element.keyword}%'`;
-          searchQuery += ` OR s.address LIKE '%${element.keyword}%')`;
         }
 
         if (element.time_start) {
@@ -3032,6 +3017,16 @@ const query = {
       [space_id]
     );
   },
+  get_space_password: (space_id) => {
+    return pool.query(
+      `SELECT id
+        FROM space
+        WHERE
+          space_id = $1          
+      `,
+      [space_id]
+    );
+  },
   get_space_contents: (space_id) => {
     return pool.query(
       `SELECT sc.id,
@@ -3061,8 +3056,8 @@ const query = {
             ON sc.type = ct.id
             INNER JOIN space_users AS su
             ON sc.space_id = su.space_id and sc.user_id = su.user_id
-            INNER JOIN module AS m
-            ON su.module_id = m.id
+            INNER JOIN feature AS m
+            ON su.feature_id = m.id
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL`,
       [space_id]
@@ -3252,8 +3247,8 @@ const query = {
                 privacy_level = $4,
                 thumbnail_url=$5
             WHERE id = $1
-            RETURNING id, privacy_level, title, description`,
-      [space_id, title, description, privacy_level, thumbnail_url]
+            RETURNING id, title, description`,
+      [space_id, title, description, privacy_level, thumbnail_url, time_start]
     );
   },
   quit_space: (space_id) =>
@@ -3261,7 +3256,7 @@ const query = {
       `UPDATE space
             SET time_finish = now()
             WHERE id = $1
-            RETURNING address`,
+            RETURNING id`,
       [space_id]
     ),
 
@@ -3476,7 +3471,7 @@ const query = {
   get_space_qr_data: (space_id) =>
     pool.query(
       `
-            SELECT id, address
+            SELECT id
             FROM   space
             WHERE  id = $1
             `,
