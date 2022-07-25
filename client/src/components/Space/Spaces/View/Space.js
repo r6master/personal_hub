@@ -558,7 +558,7 @@ const Space = props => {
                                 isControl && (
                                     <RemoveCamViewer content={content} isControl={isControl} />
                                 )}
-                            <WebRTC
+                            {space.id && <WebRTC
                                 handleNotificationOpen={handleNotificationOpen}
                                 isContents={
                                     content &&
@@ -570,7 +570,7 @@ const Space = props => {
                                 spaceID={space.id}
                                 currentUser={currentUser.data.id}
                                 getImage={getImage}
-                            />
+                            />}
                         </div>
                     </div>
                     <div className="ChatContainer">
