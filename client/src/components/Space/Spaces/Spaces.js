@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { resetSpaceList } from '../../../actions';
-import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
@@ -17,6 +15,7 @@ import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import { Button, IconButton } from '@mui/material';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 
 const Spaces = props => {
@@ -38,7 +37,6 @@ const Spaces = props => {
     const current_user = useSelector(state => state.current_user);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
-    const [isFetching, setIsFetching] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -197,7 +195,15 @@ const Spaces = props => {
                         </div>
                     ) : (
                         <div className="ContentLayout">
-                            <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
+                            <button
+                                className="CreateSpaceContainer"
+                                onClick={handleOpenCreateSpaceClick}
+                            >
+                                <div className="CreateSpaceShadowBox">
+                                    <PlusIcon size={35} color={'#3E7BFA'} />
+                                </div>
+                                <label className="CreateSpaceLabel SmallTitle">Create Space</label>
+                            </button>
                             {renderCard()}
                             {page.totalPage > 0 && (
                                 <Pagination page={page} onChangePage={onChangePage} />
