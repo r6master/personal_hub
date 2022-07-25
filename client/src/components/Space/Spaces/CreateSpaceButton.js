@@ -9,7 +9,7 @@ const CreateSpaceButton = props => {
             <div className="CreateSpaceShadowBox">
                 <PlusIcon size={35} color={ColorTypes.MAINBLUE} />
             </div>
-            <label className="CreateSpaceLabel H8">Create Space</label>
+            <label className="CreateSpaceLabel SmallTitle">Create Space</label>
         </button>
     );
 };

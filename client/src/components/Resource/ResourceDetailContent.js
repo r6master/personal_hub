@@ -184,7 +184,7 @@ const ResourceDetailContent = props => {
             isGroupPath &&
             groupPath !== '' && (
                 <div className="AssignedGroup">
-                    <label htmlFor="assignedGroup" className="H8">
+                    <label htmlFor="assignedGroup" className="SmallTitle">
                         Assigned Group:
                     </label>
                     <span id="assignedGroup">{processGroupPath()}</span>
@@ -400,7 +400,7 @@ const ResourceDetailContent = props => {
             <>
                 <form>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="title">
+                        <label className="SmallTitle" htmlFor="title">
                             Title:
                         </label>
                         <input
@@ -413,7 +413,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="description">
+                        <label className="SmallTitle" htmlFor="description">
                             Description:
                         </label>
                         <input
@@ -426,7 +426,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="privacy_level">
+                        <label className="SmallTitle" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
 
@@ -560,7 +560,7 @@ const ResourceDetailContent = props => {
             {renderResourceDetail(data)}
             <div className="ContentAccess">
                 <div className="ContentAccessTop">
-                    <span className="H8">Additional Access</span>
+                    <span className="SmallTitle">Additional Access</span>
 
                     {isModifying && (
                         <ButtonBaseFrame

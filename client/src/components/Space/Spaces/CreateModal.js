@@ -6,8 +6,6 @@ import PlusRoundIcon from '../../Common/Icon/PlusRound';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-// import { Checkbox } from '@mui/material';
-// import { FormControlLabel } from '@mui/material';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -21,7 +19,6 @@ const CreateModal = props => {
         thumbnail_url: null,
     });
     const [isPassword, setIsPassword] = React.useState(false);
-    // const [isPublic, setIsPublic] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -66,10 +63,6 @@ const CreateModal = props => {
 
         return is_success;
     };
-
-    // const handleCheckBox = () => {
-    //     setIsPublic(!isPublic);
-    // };
 
     const handleCrateSpace = async () => {
         if (values.title === null || values.title === '') {
@@ -140,12 +133,12 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="CreateLeftLayout">
-                    <div className="CreateName MediumLabel">
+                    <div className="CreateName Caption1">
                         <label>Space Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="MediumLabel">Space Description</label>
+                        <label className="Caption1">Space Description</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>
@@ -153,7 +146,7 @@ const CreateModal = props => {
                 </div>
                 <div className="CreateRightLayout">
                     <div className="CreateThumbnail">
-                        <label className="MediumLabel">Thumbnail</label>
+                        <label className="Caption1">Thumbnail</label>
                         <div>
                             {thumbnails.length > 0 &&
                                 thumbnails.map((element, index) => (
@@ -191,7 +184,7 @@ const CreateModal = props => {
                         )}
                         <div className="PasswordLayout">
                             <div className="PasswordLabel">
-                                <label className="MediumLabel">비밀번호 생성</label>
+                                <label className="Caption1">비밀번호 생성</label>
                             </div>
 
                             <div className="PasswordSwitch">

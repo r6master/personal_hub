@@ -49,10 +49,10 @@ const AddAssignUserModal = props => {
                     <button className="SearchList" onClick={() => handleAddAssignUser(element)}>
                         <UserAvatar user={element} />
                         <div className="SearchTitle UserSearchTitle">
-                            <div className="UserName H8">
+                            <div className="UserName SmallTitle">
                                 {element.first_name + ' ' + element.last_name}
                             </div>
-                            <div className="Email SmallLabel">{element.email}</div>
+                            <div className="Email Caption2">{element.email}</div>
                         </div>
                     </button>,
                 );

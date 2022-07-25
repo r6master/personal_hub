@@ -182,7 +182,7 @@ function ContentsSearch(props) {
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
-                        className="H8"
+                        className="SmallTitle"
                         placeholder="File name, Creator name, etc"
                     ></input>
                 </div>

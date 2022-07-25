@@ -95,8 +95,8 @@ const ResourceAccessModal = props => {
                         <UserAvatar user={user} />
                     </div>
                     <div className="UserLabel">
-                        <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
-                        <label className="Email SmallLabel">{`${user.email}`}</label>
+                        <label className="UserName SmallTitle">{`${user.first_name} ${user.last_name}`}</label>
+                        <label className="Email Caption2">{`${user.email}`}</label>
                     </div>
                 </div>
             </>

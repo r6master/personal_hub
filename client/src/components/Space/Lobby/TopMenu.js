@@ -38,7 +38,7 @@ const TopMenu = props => {
                 {menu.map(element => (
                     <button
                         key={element.name}
-                        className="Body14"
+                        className="DropdownButtonText"
                         style={activateMenu === element.type ? { color: '#3E7BFA' } : null}
                         onClick={handleMenuClick}
                         value={element.type}

@@ -1,13 +1,11 @@
 import React from 'react';
-import * as ColorTypes from '../Style/ColorType';
 
 function UsersMore(props) {
     const { color, size } = props;
 
     //default data
-    let iconColor = ColorTypes.BLACK;
+    let iconColor = 'black';
     let iconSize = 24;
-    // let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -17,10 +15,6 @@ function UsersMore(props) {
         iconSize = size;
     }
 
-    // if (fill) {
-    //     iconFill = fill;
-    // }
-
     return (
         <svg
             width={iconSize}
@@ -29,7 +23,7 @@ function UsersMore(props) {
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <g opacity="0.3">
+            <g opacity="0.5">
                 <path
                     d="M15.9999 6.60018C15.9998 6.6002 15.9998 6.60021 15.9998 6.60021H15.1998C14.5254 6.60037 14.3976 7.4307 14.8132 7.96193C15.0382 8.24962 15.2352 8.55961 15.4008 8.88785C15.6434 9.36851 15.8143 9.88013 15.9099 10.4065C16.0086 10.9495 16.4471 11.4002 16.999 11.4002H18.5999C19.1522 11.4002 19.5999 10.9524 19.5999 10.4002V10.2002C19.5999 9.24542 19.2206 8.32978 18.5455 7.65458C17.8704 6.97947 16.9547 6.60017 15.9999 6.60016C15.9999 6.60016 15.9999 6.60017 15.9999 6.60018Z"
                     fill={iconColor}

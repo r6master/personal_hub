@@ -38,7 +38,7 @@ io.on("connection", (socket) => {
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
 
-      const users = await query.get_space_user(space_id);
+      const users = await query.get_space_users(space_id);
       // 1-1. convert user's profile_image url to real address || randomColor
       await Promise.all(
         users.rows.map(async (element) => {

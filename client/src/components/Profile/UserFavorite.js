@@ -225,7 +225,7 @@ const UserFavorite = () => {
     return (
         <>
             <div className="UserFavoriteContainer">
-                <div className="H8 UserLabel">
+                <div className="SmallTitle UserLabel">
                     <label>User : {pageParam.totalCount}</label>
                 </div>
                 <div className="SearchContainer">
@@ -280,7 +280,7 @@ const UserFavorite = () => {
                                             <div className="UserTitleContainer">
                                                 <UserAvatar user={row} />
                                                 <div className="UserTitle">
-                                                    <label className="Body14">
+                                                    <label className="DropdownButtonText">
                                                         {row.first_name + ' ' + row.last_name}
                                                     </label>
                                                     <label className="Body12">{row.email}</label>
