@@ -89,7 +89,14 @@
 }
 
 /*Select Base Frame*/
-#ComboBaseFrame .select,
+.ComboBaseFrame .select[disabled],
+.text[disabled] {
+  background-color: #f5f5f5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.ComboBaseFrame .select,
 .selectActivate {
   position: relative;
   display: flex;
@@ -97,7 +104,7 @@
   align-items: center;
   padding: 0.5rem;
   background: #FFFFFF;
-  border: 0.063rem solid #EBEBEB;
+  border: 1px solid #ccc;
   border-radius: 0.5rem;
 
   font-family: Noto Sans, Inter, Arial;
@@ -108,7 +115,7 @@
   color: #282828;
 }
 
-#ComboBaseFrame .ComboTouchFrame {
+.ComboBaseFrame .ComboTouchFrame {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -117,13 +124,13 @@
   cursor: pointer;
 }
 
-#ComboBaseFrame .selectActivate {
+.ComboBaseFrame .selectActivate {
   border: 0.063rem solid #3E7BFA;
   box-shadow: 0rem 0rem 0.25rem rgba(0, 0, 0, 0.25);
   border-radius: 0.5rem;
 }
 
-#ComboBaseFrame .text {
+.ComboBaseFrame .text {
   display: flex;
   flex: 1;
   justify-content: flex-start;
@@ -131,13 +138,13 @@
   margin-right: 0.5rem;
 }
 
-#ComboBaseFrame .select:hover,
+.ComboBaseFrame .select:hover,
 .selectActivate:hover {
   color: #333;
   transition: all .3s;
 }
 
-#ComboBaseFrame .select .option-list {
+.ComboBaseFrame .select .option-list {
   position: absolute;
   overflow: hidden;
   max-height: 0;
@@ -147,9 +154,9 @@
   box-shadow: 0rem 0rem 0.125rem rgba(0, 0, 0, 0.3);
 }
 
-#ComboBaseFrame .selectActivate .option-list {
+.ComboBaseFrame .selectActivate .option-list {
   display: flex;
-  width: 10.625rem;
+  width: auto;
   flex-direction: column;
   overflow: auto;
   max-height: none;
@@ -171,14 +178,14 @@ background-color: #f5f5f5;
 color: rgba(0,0,0,.38);
 }
 
-#ComboBaseFrame .select .ExpandButton {
+.ComboBaseFrame .select .ExpandButton {
   display: flex;
   align-items: center;
   width: auto;
   height: 0.938rem;
 }
 
-#ComboBaseFrame .selectActivate .ExpandButton {
+.ComboBaseFrame .selectActivate .ExpandButton {
   display: flex;
   align-items: center;
   width: auto;
@@ -186,10 +193,11 @@ color: rgba(0,0,0,.38);
   transform: rotate(-180deg);
 }
 
-#ComboBaseFrame .selectActivate .option-list .option,
+.ComboBaseFrame .selectActivate .option-list .option,
 .optionActivate {
-  width: 100%;
-  height: 2.813rem;
+  display: flex;
+  flex: auto;
+  min-width: 10.5rem;
   padding-top: 0.813rem;
   padding-bottom: 0.813rem;
   padding-left: 1.25rem;
@@ -199,11 +207,11 @@ color: rgba(0,0,0,.38);
   z-index: 1;
 }
 
-#ComboBaseFrame .selectActivate .option-list .optionActivate {
+.ComboBaseFrame .selectActivate .option-list .optionActivate {
   color: #6698FF;
 }
 
-#ComboBaseFrame .selectActivate .option-list .option:hover {
+.ComboBaseFrame .selectActivate .option-list .option:hover {
   background: #6698FF;
   color: #FFFFFF;
 }
@@ -308,9 +316,13 @@ color: rgba(0,0,0,.38);
 
 .Pagination {
   list-style: none;
-  display: inline-block;
+  /* display: inline-block; */
   padding: 0;
   margin-top: 20px;
+
+  display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .Pagination li {
@@ -340,7 +352,7 @@ color: rgba(0,0,0,.38);
 .Pagination .Last:hover,
 .Pagination .Left:hover,
 .Pagination .Right:hover {
-  color: #2e9cdf;
+  color: #E7E9EC;
 }
 
 .Pagination a.Active {
@@ -358,19 +370,19 @@ color: rgba(0,0,0,.38);
   width: 30px;
   height: 30px;
   line-height: 30px;
-  border-radius: 100%;
-  -moz-border-radius: 100%;
-  -webkit-border-radius: 100%;
+  border-radius: .5rem;
+  -moz-border-radius: .5rem;
+  -webkit-border-radius: .5rem;
+
 }
 
 .Pagination .Num:hover {
-  background-color: #2e9cdf;
-  color: #FFFFFF;
+  background-color: #E7E9EC;
 }
 
 .Pagination .Num.Active,
 .Pagination .Num:active {
-  background-color: #2e9cdf;
+  background-color: #3E7BFA;
   cursor: default;
 }
 
@@ -397,6 +409,9 @@ color: rgba(0,0,0,.38);
   justify-content: center;
   width: 100%;
   height: 100%;
+  border: 1px solid #E7E9EC;
+border-radius: 8px;
+
 }
 
 .SearchContainer .DropBox {
@@ -418,9 +433,21 @@ color: rgba(0,0,0,.38);
   padding: 0.5rem;
   height: auto;
   border: none;
-  background: #F8F8F8;
-  border-radius: 0.25rem;
+  border-radius: .5rem;
+  /* background: #F8F8F8; */
 }
+
+.SearchBox .SearchInput::placeholder {
+  font-family: 'SF Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19px;
+  display: flex;
+  align-items: center;
+  text-transform: capitalize;
+}
+
 
 .SearchContainer input:focus-visible {
   outline: none;
@@ -441,7 +468,6 @@ color: rgba(0,0,0,.38);
 
 .SearchContainer .SearchButton {
   float: right;
-  background: #F8F8F8;
   border-radius: 0.25rem;
 }
 
@@ -572,6 +598,71 @@ color: rgba(0,0,0,.38);
 
 /* End Common Modal*/
 
+/* Common Modal V2*/
+.ModalFrameV2 {
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+}
+
+.ModalHeaderV2 {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 82px;
+  padding-top: 40px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+/* .ModalCloseV2 {
+  float: right;
+} */
+
+.ModalTitleV2 {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.ModalContentV2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  /* height: 100%; */
+  align-items: center;
+}
+
+.ModalActionV2 {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: auto;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.ModalTitleV2 label {
+  display: flex;
+  align-items: center;
+  color: #535353;
+  flex: none;
+  order: 1;
+  flex-grow: 0;
+  margin-left: 8px;
+}
+
+/* End Common Modal V2*/
+
 /* SearchFrame Modal*/
 .SearchFrameContent {
   position: relative;
@@ -608,7 +699,7 @@ color: rgba(0,0,0,.38);
   color: rgba(0, 0, 0, 0.45);
 }
 
-.CardViewContainer{
+.CardViewContainer {
   width: 100%;
   margin-top: 0.625rem;
   display: flex;
@@ -617,6 +708,7 @@ color: rgba(0,0,0,.38);
   flex-wrap: wrap;
   overflow-y: auto;
 }
+
 /* ENd CardView */
 
 
@@ -679,13 +771,15 @@ color: rgba(0,0,0,.38);
   width: 100%;
   height: 2.5rem;
 }
-.MessageActionContainer div{
- margin-right: 0.5rem;
+
+.MessageActionContainer div {
+  margin-right: 0.5rem;
 }
+
 /* End MessageModal */
 
 /* SearchFrame */
-.ButtonFrame{
+.ButtonFrame {
   display: flex;
   justify-content: flex-end;
   width: 100%;
@@ -693,4 +787,5 @@ color: rgba(0,0,0,.38);
   margin-bottom: 0.5rem;
   margin-right: 2rem;
 }
+
 /* End SearchFrame */

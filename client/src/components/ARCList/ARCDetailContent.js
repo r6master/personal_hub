@@ -9,7 +9,7 @@ import ARCAccess from './ARCAccess';
 import { FormControl, Select, MenuItem, IconButton } from '@mui/material';
 import { CameraAlt, Delete, MoreVert } from '@mui/icons-material';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import {
     changeGuideGroup,
@@ -145,7 +145,7 @@ const ARCDetailContent = props => {
         guide_group.data.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -160,7 +160,7 @@ const ARCDetailContent = props => {
             isGroupPath &&
             groupPath !== '' && (
                 <div className="AssignedGroup">
-                    <label htmlFor="assignedGroup" className="H8">
+                    <label htmlFor="assignedGroup" className="SmallTitle">
                         Assigned Group:
                     </label>
                     <span id="assignedGroup">
@@ -202,7 +202,7 @@ const ARCDetailContent = props => {
             await axios.post(
                 '/api/guide_group_info',
                 { guide_id: id, groups: guide_group.data },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
         } else {
             setIsModifying(false);
@@ -233,7 +233,7 @@ const ARCDetailContent = props => {
 
         editGroupInfo();
 
-        const request = await axios.put('/api/arc', formData, authorizeRequest());
+        const request = await axios.put('/api/arc', formData, await checkTokenExpire());
         const { is_success } = request.data;
 
         if (is_success) {
@@ -316,7 +316,7 @@ const ARCDetailContent = props => {
             <>
                 <form>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="title">
+                        <label className="SmallTitle" htmlFor="title">
                             Title:
                         </label>
                         <input
@@ -329,7 +329,7 @@ const ARCDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="description">
+                        <label className="SmallTitle" htmlFor="description">
                             Description:
                         </label>
                         <input
@@ -342,7 +342,7 @@ const ARCDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="privacy_level">
+                        <label className="SmallTitle" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
 

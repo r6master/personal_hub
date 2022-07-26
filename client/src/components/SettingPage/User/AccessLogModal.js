@@ -1,6 +1,6 @@
 import * as React from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameModal from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
@@ -41,7 +41,7 @@ const AccessLogModal = props => {
     const fetchLogs = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/personal_access_log?user_id=${paramSearch.user_id}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -71,8 +71,8 @@ const AccessLogModal = props => {
                     <UserAvatar user={user} />
                 </div>
                 <div className="Label">
-                    <label className="H8">{user.first_name + ' ' + user.last_name}</label>
-                    <label className="Body16">{user.email}</label>
+                    <label className="SmallTitle">{user.first_name + ' ' + user.last_name}</label>
+                    <label className="DropdownButtonText">{user.email}</label>
                 </div>
             </div>
             <div className="Log">

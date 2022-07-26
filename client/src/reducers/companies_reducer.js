@@ -1,65 +1,69 @@
 import {
-  FETCH_COMPANY_LIST_REQUEST,
-  FETCH_COMPANY_LIST_SUCCESS,
-  FETCH_COMPANY_LIST_FAIL,
-  RESET_COMPANY_LIST,
-  SET_COMPANY_ID,
-  RESET_COMPANY_ID,
-  ADD_COMPANY_LIST
-} from "../actions/types";
+    SET_COMPANIES,
+    UPDATE_COMPANY,
+    RESET_COMPANIES,
+    SET_COMPANY,
+    RESET_COMPANY,
+    DELETE_COMPANY
+} from '../actions/types';
 
 const INITIAL_STATE = {
-  data: [],
-  selected_company_id: "",
-  is_fetching: false,
-  error_msg: null,
+    companies: [],
+    company: {},
 };
 
 const companiesReducer = (state = INITIAL_STATE, { type, payload }) => {
-  switch (type) {
-    case FETCH_COMPANY_LIST_REQUEST:
-      return {
-        ...state,
-        is_fetching: payload,
-      };
-    case FETCH_COMPANY_LIST_SUCCESS:
-      return {
-        ...state,
-        data: payload,
-        is_fetching: false,
-        error_msg: null,
-      };
-    case FETCH_COMPANY_LIST_FAIL:
-      return {
-        ...state,
-        data: [],
-        is_fetching: false,
-        error_msg: payload,
-      };
-    case RESET_COMPANY_LIST:
-      return INITIAL_STATE;
+    switch (type) {
+        case SET_COMPANIES:
+            return {
+                ...state,
+                companies: payload,
+            };
+        case UPDATE_COMPANY: {
+            let companies = state.companies;
+            const idx = companies.findIndex(element => element.id === payload.id);
+            if (companies[idx]) {
+                companies[idx] = payload;
+            } else {
+                companies.push(payload);
+            }
 
-    case ADD_COMPANY_LIST:
-      let resultData = state.data;
-      resultData.push(payload);
-      return {
-        ...state,
-        data: resultData,
-      };
+            return {
+                ...state,
+                companies: companies,
+                company: payload,
+            };
+        }
 
-    case SET_COMPANY_ID:
-      return {
-        ...state,
-        selected_company_id: payload,
-      };
-    case RESET_COMPANY_ID:
-      return {
-        ...state,
-        selected_company_id: "",
-      };
-    default:
-      return state;
-  }
+        case DELETE_COMPANY:
+            return {
+                ...state,
+                companies:
+                    state.companies !== [] &&
+                    state.companies.filter(company => company.id !== payload),
+                    company: {},
+            };
+
+        case SET_COMPANY: {
+            return {
+                ...state,
+                company: payload,
+            };
+        }
+        case RESET_COMPANY: {
+            return {
+                ...state,
+                company: {},
+            };
+        }
+        case RESET_COMPANIES:
+            return {
+                ...state,
+                companies: [],
+            };
+        default:
+            return state;
+    }
 };
 
 export default companiesReducer;

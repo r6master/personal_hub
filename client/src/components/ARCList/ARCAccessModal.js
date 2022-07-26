@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { Menu, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { setUsers } from '../../actions';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
@@ -38,7 +38,7 @@ const ARCAccessModal = props => {
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -61,7 +61,7 @@ const ARCAccessModal = props => {
         const request = await axios.put(
             '/api/contents_additional_access',
             { type: guideData.type, content_id: guideData.id, user_id },
-            authorizeRequest(),
+            checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
@@ -91,8 +91,8 @@ const ARCAccessModal = props => {
                         <UserAvatar user={user} />
                     </div>
                     <div className="UserLabel">
-                        <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
-                        <label className="Email SmallLabel">{`${user.email}`}</label>
+                        <label className="UserName SmallTitle">{`${user.first_name} ${user.last_name}`}</label>
+                        <label className="Email Caption2">{`${user.email}`}</label>
                     </div>
                 </div>
             </>
@@ -113,7 +113,7 @@ const ARCAccessModal = props => {
                 keyword: value,
                 limit: 5,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
 
         const { is_success, result } = request.data;
@@ -149,9 +149,11 @@ const ARCAccessModal = props => {
 
     const handleDelete = async user_id => {
         const request = await axios.delete('/api/contents_additional_access', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { type: guideData.type, content_id: guideData.id, user_id },
-        });
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { type: guideData.type, content_id: guideData.id, user_id }
+            },
+            await checkTokenExpire()
+        );
 
         const { is_success } = request.data;
 

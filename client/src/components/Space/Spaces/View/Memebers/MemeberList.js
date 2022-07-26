@@ -4,42 +4,18 @@ import MasterBadge from '../../../../Common/ETC/MasterBadge';
 import BaseFrameButton from '../../../../Common/Button/BaseFrame';
 import UserPlus from '../../../../Common/Icon/UserPlus';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
+import UserAvatar from '../../../../Common/ETC/UserAvatar';
 
 const MemberList = props => {
     const { users, onClick } = props;
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!users) return;
 
         const result = [];
         for (let i = 0; i < users.length; i++) {
             let tempAvatar = null;
-            if (users[i].profile_url === null) {
-                tempAvatar = (
-                    <Avatar
-                        alt={users[i].first_name[0] + users[i].last_name[0]}
-                        sx={{
-                            width: '70px',
-                            height: '70px',
-                            bgcolor: users[i].profile_color,
-                        }}
-                    >
-                        {users[i].first_name[0].toUpperCase()}
-                        {users[i].last_name[0].toUpperCase()}
-                    </Avatar>
-                );
-            } else {
-                tempAvatar = (
-                    <Avatar
-                        alt={users[i].first_name[0] + users[i].last_name[0]}
-                        src={users[i].profile_url}
-                        sx={{
-                            width: '70px',
-                            height: '70px',
-                        }}
-                    />
-                );
-            }
+            tempAvatar = <UserAvatar user={users[i]} />;
 
             if (users[i].has_control) {
                 tempAvatar = (
@@ -66,7 +42,7 @@ const MemberList = props => {
 
     return (
         <div className="MemberLayout">
-            <div className="MemberContents">{renderingAvatar()}</div>
+            <div className="MemberContents">{renderAvatar()}</div>
             <div className="MemberFooter">
                 <BaseFrameButton
                     onClick={onClick}

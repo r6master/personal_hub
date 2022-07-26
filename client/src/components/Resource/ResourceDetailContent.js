@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import {
     FormControlStyle,
     GroupButtonStyle,
@@ -30,7 +30,6 @@ import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import UserPlus from '../Common/Icon/UserPlus';
 import ResourceAccessModal from './ResourceAccessModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';
@@ -156,7 +155,7 @@ const ResourceDetailContent = props => {
         resource_group.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -185,7 +184,7 @@ const ResourceDetailContent = props => {
             isGroupPath &&
             groupPath !== '' && (
                 <div className="AssignedGroup">
-                    <label htmlFor="assignedGroup" className="H8">
+                    <label htmlFor="assignedGroup" className="SmallTitle">
                         Assigned Group:
                     </label>
                     <span id="assignedGroup">{processGroupPath()}</span>
@@ -215,7 +214,7 @@ const ResourceDetailContent = props => {
             await axios.post(
                 '/api/resource_group_info',
                 { resource_id: id, groups: resource_group },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
         } else {
             setIsModifying(false);
@@ -243,7 +242,7 @@ const ResourceDetailContent = props => {
 
         editGroupInfo();
 
-        const request = await axios.put('/api/resource', formData, authorizeRequest());
+        const request = await axios.put('/api/resource', formData, await checkTokenExpire());
         const { is_success, result } = request.data;
 
         if (is_success) {
@@ -401,7 +400,7 @@ const ResourceDetailContent = props => {
             <>
                 <form>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="title">
+                        <label className="SmallTitle" htmlFor="title">
                             Title:
                         </label>
                         <input
@@ -414,7 +413,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="description">
+                        <label className="SmallTitle" htmlFor="description">
                             Description:
                         </label>
                         <input
@@ -427,7 +426,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="privacy_level">
+                        <label className="SmallTitle" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
 
@@ -561,7 +560,7 @@ const ResourceDetailContent = props => {
             {renderResourceDetail(data)}
             <div className="ContentAccess">
                 <div className="ContentAccessTop">
-                    <span className="H8">Additional Access</span>
+                    <span className="SmallTitle">Additional Access</span>
 
                     {isModifying && (
                         <ButtonBaseFrame

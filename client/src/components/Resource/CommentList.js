@@ -14,7 +14,7 @@ import {
 } from 'antd';
 import { fetchResourceComments } from '../../actions';
 import styles from './Style/Resource.module.css';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getLocalTime } from '../../utils/getLocalTime';
 
 const CommentList = () => {
@@ -44,7 +44,7 @@ const CommentList = () => {
             comment: selectedParentId ? reply.trim() : newComment.trim(),
             mentioned_user_id: mentionedUser.id,
         };
-        const request = await axios.post('/api/resource_comment', formData, authorizeRequest());
+        const request = await axios.post('/api/resource_comment', formData, await checkTokenExpire());
         const { is_success } = request.data;
 
         if (is_success) {
@@ -65,7 +65,7 @@ const CommentList = () => {
         const request = await axios.put(
             '/api/resource_comment',
             { id, comment: editComment.trim() },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
 

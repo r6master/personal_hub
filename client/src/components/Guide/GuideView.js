@@ -24,9 +24,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import EditIcon from '@mui/icons-material/Edit';
 import './Style/Guide.css';
 import { IconButton, Button } from '@mui/material';
+import arrayMove from 'array-move';
+import GuideSummary from './GuideSummary';
+import StepContainer from '../StepContainer';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { GUIDE_TYPE_UUID } from './type';
 import arrayMove from 'array-move';
+import { checkTokenExpire } from '../../utils/auth';
 
 const GuideView = props => {
     const { isReport } = props;
@@ -41,17 +46,6 @@ const GuideView = props => {
     const is_modifying = useSelector(state => state.is_modifying);
     const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
     const guide_group = useSelector(state => state.guide_group.data);
-
-    const [tabValue, setTabValue] = useState('summary');
-    const [isFetching, setIsFetching] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [guideNotFound, setGuideNotFound] = useState(false);
-
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
 
     useEffect(() => {
         dispatch(setGuideMode('VIEW'));
@@ -258,7 +252,7 @@ const GuideView = props => {
                 await axios.post(
                     '/api/guide_group_info',
                     { guide_id, groups: guide_group },
-                    authorizeRequest(),
+                    checkTokenExpire(),
                 );
             } else {
                 setIsSubmitting(false);
@@ -274,7 +268,7 @@ const GuideView = props => {
                 data: { guide_id },
             });
         }
-        const request = await axios.put('/api/guide', formData, authorizeRequest());
+        const request = await axios.put('/api/guide', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             setIsSubmitting(false);

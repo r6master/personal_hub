@@ -52,16 +52,17 @@ const SearchBox = props => {
     };
 
     return (
-        <div
-            className="SearchContainer"
-            style={{
-                width: width,
-                height: height,
-            }}
-        >
+        <div className="SearchContainer">
             <div className="SearchBox">
+                <div className="SearchButton">
+                    <Search
+                        isSearchMode={keyword && keyword.length > 0}
+                        onClick={handleSearchClick}
+                    />
+                </div>
                 <input
-                    placeholder={`Search ${searchType}`}
+                    className="SearchInput"
+                    placeholder={`${searchType}`}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
@@ -69,13 +70,8 @@ const SearchBox = props => {
                         width: width,
                         height: height,
                     }}
-                ></input>
-                <div className="SearchButton">
-                    <Search
-                        isSearchMode={keyword && keyword.length > 0}
-                        onClick={handleSearchClick}
-                    />
-                </div>
+                />
+
                 {isDetailSearch && (
                     <>
                         <div className="SearchDetailButton">

@@ -27,7 +27,7 @@ import PageLoading from '../Common/ETC/PageLoading';
 import AddResourceModalTemp from './AddResourceModal';
 import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
@@ -168,7 +168,7 @@ const ResourceList = () => {
     const fetchResources = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/resources?type=${paramSearch.type}&keyword=${paramSearch.keyword}&page=${paramPage.currentPage}&limit=${paramPage.limit}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result, message } = request.data;
         if (is_success) {
@@ -187,7 +187,7 @@ const ResourceList = () => {
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -216,7 +216,7 @@ const ResourceList = () => {
         resource_group.data.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -263,7 +263,7 @@ const ResourceList = () => {
 
     const handleResourceItemClick = async (e, data) => {
         if (selectedRow === data.id) return;
-        const request = await axios.get(`/api/resource?id=${data.id}`, authorizeRequest());
+        const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
@@ -363,7 +363,7 @@ const ResourceList = () => {
                 });
                 return;
             }
-            request = await axios.post('/api/resource', values, authorizeRequest());
+            request = await axios.post('/api/resource', values, await checkTokenExpire());
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -380,7 +380,7 @@ const ResourceList = () => {
                         resource_id: request.data.id,
                         groups: resource_group.data,
                     },
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
             }
             dispatch(resetResource());

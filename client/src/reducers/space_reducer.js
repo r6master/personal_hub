@@ -67,38 +67,37 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case UPDATE_SPACE_USER: {
-            if (!payload) return state;
+            if(payload === undefined || !state.space) return
+            let user = state.space.users.find(element => element.user_id === payload.user_id);
 
-            let space_user = state.space.users.find(element => element.user_id === payload.user_id);
-
-            if (!space_user) {
-                space_user = {};
+            if (!user) {
+                user = {};
             }
 
-            let space_users = state.space.users.filter(
+            let users = state.space.users.filter(
                 element => element.user_id !== payload.user_id,
             );
 
             if (payload.has_control) {
-                space_users = space_users.map(element => {
+                users = users.map(element => {
                     element.has_control = false;
                     return element;
                 });
             }
 
-            space_user = [
+            user = [
                 {
-                    ...space_user,
+                    ...user,
                     ...payload,
                 },
             ];
 
-            space_users = [...new Set([...space_users, ...space_user])];
+            users = [...new Set([...users, ...user])];
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    users: space_users,
+                    users: users,
                 },
             };
         }
@@ -166,57 +165,57 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents.filter(
-                element => element.id !== payload.content_id,
-            );
-            let content = state.space.contents.find(element => element.id === payload.content_id);
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
             let markups = content.markups.filter(element => element.id !== payload.id);
             content = {
                 ...content,
                 markups: [...markups, payload],
             };
+            contents[idx] = content;
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    contents: [...contents, content],
+                    contents: contents,
                 },
             };
         }
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents.filter(
-                element => element.id !== payload.content_id,
-            );
-            let content = state.space.contents.find(element => element.id === payload.content_id);
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
             let markups = content.markups.filter(element => element.id !== payload.id);
             content = {
                 ...content,
                 markups: markups,
             };
+            contents[idx] = content;
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    contents: [...contents, content],
+                    contents: contents,
                 },
             };
         }
 
         case RESET_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents.filter(
-                element => element.id !== payload,
-            );
-            let content = state.space.contents.find(element => element.id === payload);
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
             content = {
                 ...content,
                 markups: [],
             };
+            contents[idx] = content;
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    contents: [...contents, content],
+                    contents: contents,
                 },
             };
         }

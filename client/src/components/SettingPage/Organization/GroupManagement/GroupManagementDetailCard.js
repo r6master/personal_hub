@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { useState } from 'react';
 import { Button, Card, Form, Typography, Input, notification } from 'antd';
 import Loader from '../../../Loader';
-import { authorizeRequest, fetchToken } from '../../../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import { fetchGroupDetailData, fetchGroupData, fetchGroupHierarchyData } from '../../../../actions';
 import styles from '../../Style/Organization.module.css';
 import { useDispatch, useSelector } from 'react-redux';
@@ -35,7 +35,7 @@ const GroupManagementDetailCard = props => {
                     description: value.description,
                 };
 
-                const request = await axios.put('/api/group', formData, authorizeRequest());
+                const request = await axios.put('/api/group', formData, await checkTokenExpire());
                 const { is_success, message } = request.data;
                 if (is_success) {
                     dispatch(fetchGroupDetailData(id));

@@ -4,7 +4,7 @@ import { IconButton } from '@mui/material';
 import { addUserButtonStyle } from '../Style/CommonComponentStyle';
 
 const AddUsers = props => {
-    const { BGColor,borderColor, iconColor, onClick } = props;
+    const { BGColor, borderColor, iconColor, onClick, userNumber } = props;
 
     const handleClick = event => {
         onClick();
@@ -17,7 +17,8 @@ const AddUsers = props => {
             onClick={handleClick}
             component="span"
         >
-            <UsersMore color={iconColor} size={20} />
+            <UsersMore color={iconColor} size={19} />
+            <label className='Caption2'>{userNumber ? userNumber : 0}</label>
         </IconButton>
     );
 };

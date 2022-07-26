@@ -1,10 +1,12 @@
 const logger = require("./logger")("api_filter.js");
+const validate = require('uuid-validate');
 
 const sortKeys = {
   resource: ["type", "title", "description", "first_name", "size", "download_count", "like_count", "comment_count"],
   content: ["type", "title", "time_create", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
-  user: ["first_name", "last_name", "email", "time_access", "ip_address",  "module_name", "status"],
+  user: ["first_name", "time_access", "company_name", "status"],
+  company: ["first_name", "name", "plan_name", "user_count", "time_from"],
 };
 
 function checkSortKey(table, key) {
@@ -12,7 +14,7 @@ function checkSortKey(table, key) {
 
   let sortKey = sortKeys[table];
 
-  if (sortKey.indexOf(key) > 0) {
+  if (sortKey.indexOf(key) >= 0) {
     result = true;
   }
 
@@ -89,6 +91,14 @@ function validateDefaultValueFilter(input, defaultValue) {
   return result;
 }
 
+function validateUUIDFilter(input) {
+  try {
+    return validate(input)
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+}
+
 function validateBoolFilter(input, defaultValue) {
   let result = null;
 
@@ -159,7 +169,7 @@ function convertArrayForDBParam(originalArray, type) {
 
   try {
     if (originalArray != undefined && originalArray != "null" && originalArray != null && originalArray.length > 0) {
-      result = originalArray.map(d=>`'${d}'::${type}`);
+      result = originalArray.map(d => `'${d}'::${type}`);
       result = result.toString();
       result = `ARRAY[${result}]`;
     }
@@ -174,6 +184,7 @@ module.exports = {
   validateFilter,
   validateDefaultValueFilter,
   validateSortKey,
+  validateUUIDFilter,
   validateTypeFilter,
   validateBoolFilter,
   validateDefaultValueFilter,

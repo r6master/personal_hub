@@ -210,7 +210,7 @@ const AddResourceModal = props => {
                 <label>({getAcceptedFileTypes()})</label>
             </div>
             <div className="AddInputBox">
-                <label className="H8" htmlFor="title">
+                <label className="SmallTitle" htmlFor="title">
                     Title:
                 </label>
                 <input
@@ -222,7 +222,7 @@ const AddResourceModal = props => {
                 />
             </div>
             <div className="AddInputBox">
-                <label className="H8" htmlFor="description">
+                <label className="SmallTitle" htmlFor="description">
                     Description:
                 </label>
                 <input
@@ -234,12 +234,12 @@ const AddResourceModal = props => {
                 />
             </div>
             <div className="AddInputBox">
-                <label className="H8" htmlFor="privacy_level">
+                <label className="SmallTitle" htmlFor="privacy_level">
                     Privacy Level:
                 </label>
                 {privacy_level && (
                     <SelectBaseFrame
-                        title={'Public'}
+                        title={'Privacy Level'}
                         width="20rem"
                         item={privacyLevelItem}
                         optionType={'privacy_level'}
@@ -249,7 +249,7 @@ const AddResourceModal = props => {
                 )}
             </div>
             <div className="AddInputBox">
-                <label className="H8" htmlFor="version">
+                <label className="SmallTitle" htmlFor="version">
                     Version:
                 </label>
                 <input
@@ -263,7 +263,7 @@ const AddResourceModal = props => {
             </div>
             {resourceType === 'model' && (
                 <div className="AddInputBox">
-                    <label className="H8" htmlFor="thumbnail">
+                    <label className="SmallTitle" htmlFor="thumbnail">
                         Thumbnail:
                     </label>
                     <div className="ThumbnailBox">

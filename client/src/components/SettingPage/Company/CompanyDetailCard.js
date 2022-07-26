@@ -6,7 +6,7 @@ import { Avatar, Button, Card, Form, Input, Popconfirm, Typography, notification
 import Loader from '../../Loader';
 import AvatarEditorModal from '../../Modals/AvatarEditorModal';
 import DeleteCompanyModal from '../../Modals/DeleteCompanyModal';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import { fetchCompanyData, fetchCompanyList, resetCompanyData } from '../../../actions';
 import styles from '../Style/Company.module.css';
 
@@ -82,7 +82,7 @@ class CompanyDetailCard extends Component {
                     is_logo_changed: this.state.isLogoChanged,
                 };
 
-                const request = await axios.put('/api/company', formData, authorizeRequest());
+                const request = await axios.put('/api/company', formData, await checkTokenExpire());
                 const { is_success, company_id } = request.data;
                 if (is_success) {
                     await this.props.fetchCompanyList();

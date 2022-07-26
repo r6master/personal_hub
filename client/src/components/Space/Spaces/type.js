@@ -16,6 +16,7 @@ export const ERASER_TOOL = 'eraser';
 export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
 export const ZOOM_TOOL = 'zoom';
+export const PAN_TOOL = 'pan';
 export const CLEAN_TOOL = 'clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
@@ -43,7 +44,6 @@ export const MARK_UP_X = 'X';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
 export const MAIN_MENU_CONTENT = { type: 'content', name: 'Content' };
-export const MAIN_MENU_COMMUNITY = { type: 'community', name: 'Community' };
 
 export const MARK_UP_COLOR_BLACK = {
     type: 'black',
@@ -102,4 +102,4 @@ export const POINTING = [
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;
 
-export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENT, MAIN_MENU_COMMUNITY];
+export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENT];

@@ -24,3 +24,8 @@ export const resetButtonStyle = {
     color: '#979797',
     fontSize: '.8rem',
 };
+
+export const LobbyTableStyle = {
+    maxWidth: 1500,
+    margin: '0 auto',
+};

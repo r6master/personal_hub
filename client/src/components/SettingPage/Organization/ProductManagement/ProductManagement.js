@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '../../Style/Organization.module.css';
-import { Button, Form, notification, Row, Col } from 'antd';
-import CompanyFilterDropdown from '../../../CompanyFilterDropdown';
+import '../../Style/Organization.css'
+import { Button, Form, notification } from 'antd';
+import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import {
-    fetchCompanyList,
     fetchProductData,
     resetProductData,
     setProductCompanyItem,
@@ -29,14 +29,14 @@ import {
 import CustomTree from '../../../Util/CustomTree';
 import AddProductModal from '../../../Modals/AddProductModal';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import ProductManagementDetailCard from './ProductManagementDetailCard';
 import ProductManagementTable from './ProductManagementTable';
 
 const ProductManagement = () => {
     const dispatch = useDispatch();
     const products = useSelector(state => state.products);
-    const companies = useSelector(state => state.companies);
+    const companies = useSelector(state => state.companies.companies);
     const company_group = useSelector(state => state.company_group);
     const current_user = useSelector(state => state.current_user);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -76,7 +76,6 @@ const ProductManagement = () => {
     };
 
     useEffect(() => {
-        selectDefaultCompany();
         // returned function will be called on component unmount
         return () => {
             handleTableData(null);
@@ -86,6 +85,10 @@ const ProductManagement = () => {
             dispatch(resetProductSelectKey());
         };
     }, [dispatch]);
+
+    useEffect(() => {
+        selectDefaultCompany();
+    }, [companies]);
 
     const fetchProduct = useCallback(
         async company_id => {
@@ -114,11 +117,9 @@ const ProductManagement = () => {
         const { company_id, is_system_admin } = current_user.data;
         // 시스템 어드민일시 회사 목록 요청
         if (is_system_admin) {
-            const request = await dispatch(fetchCompanyList());
-
             // 회사 목록이 1개 이상일시 첫번째 회사 선택
-            if (request.length > 0) {
-                handleSelect(request[0].id);
+            if (companies.length > 0) {
+                handleSelect(companies[0].id);
             }
         } else {
             handleSelect(company_id);
@@ -166,7 +167,7 @@ const ProductManagement = () => {
                     level: level,
                     product_company_id: products.selected_product_company_id,
                 },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, product } = request.data;
             if (is_success) {
@@ -183,57 +184,45 @@ const ProductManagement = () => {
     };
 
     return (
-        <Row className={styles.Row} gutter={14}>
-            <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
+        <div className='ProductManagementContainer'>
+            <div>
                 <div className={styles.ContentContainer}>
-                    <React.Fragment>
-                        {companies.data.length !== 0 && (
-                            <CompanyFilterDropdown
-                                companyList={companies.data}
-                                fetching={company_group.is_fetching}
-                                onSelect={id => handleSelect(id)}
-                            />
+                    <CompanyFilterDropdown onChange={element => handleSelect(element.id)} />
+                    <div>
+                        {current_user.data.is_system_admin && (
+                            <Button
+                                className={styles.AddItemBtn}
+                                icon="plus"
+                                type="test"
+                                onClick={handleAddModalOpen}
+                            >
+                                Add Product
+                            </Button>
                         )}
+                    </div>
+                    <div className={styles.ListContainer}>
                         <div>
-                            {current_user.data.is_system_admin && (
-                                <Button
-                                    className={styles.AddItemBtn}
-                                    icon="plus"
-                                    type="test"
-                                    onClick={handleAddModalOpen}
-                                >
-                                    Add Product
-                                </Button>
+                            {products.length !== 0 && (
+                                <CustomTree
+                                    itemName="Product"
+                                    item={products.tree_data}
+                                    onSelect={handleTableData}
+                                    expandedKeysValue={products.selected_expanded_keys}
+                                    onExpandedKey={keys => dispatch(setProductExpandedKey(keys))}
+                                    onResetExpandedKey={() => dispatch(resetProductExpandedKey())}
+                                    selectedKey={products.selected_key}
+                                />
                             )}
                         </div>
-                        <div className={styles.ListContainer}>
-                            <div>
-                                {products.length !== 0 && (
-                                    <CustomTree
-                                        itemName="Product"
-                                        item={products.tree_data}
-                                        onSelect={handleTableData}
-                                        expandedKeysValue={products.selected_expanded_keys}
-                                        onExpandedKey={keys =>
-                                            dispatch(setProductExpandedKey(keys))
-                                        }
-                                        onResetExpandedKey={() =>
-                                            dispatch(resetProductExpandedKey())
-                                        }
-                                        selectedKey={products.selected_key}
-                                    />
-                                )}
+                        {products.selected_product_item === null ? null : (
+                            <div className={styles.TableContainer}>
+                                <Form.Item label="Product Info">
+                                    {products.selected_product_hierarchy}
+                                </Form.Item>
+                                <ProductManagementTable />
                             </div>
-                            {products.selected_product_item === null ? null : (
-                                <div className={styles.TableContainer}>
-                                    <Form.Item label="Product Info">
-                                        {products.selected_product_hierarchy}
-                                    </Form.Item>
-                                    <ProductManagementTable />
-                                </div>
-                            )}
-                        </div>
-                    </React.Fragment>
+                        )}
+                    </div>
                 </div>
                 <AddProductModal
                     ref={saveFormRef}
@@ -242,11 +231,11 @@ const ProductManagement = () => {
                     onOk={handleProductItemAdd}
                     visible={isAddModalOpen}
                 />
-            </Col>
-            <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
+            </div>
+            <div>
                 <ProductManagementDetailCard handleDefaultData={handleTableData} />
-            </Col>
-        </Row>
+            </div>
+        </div>
     );
 };
 

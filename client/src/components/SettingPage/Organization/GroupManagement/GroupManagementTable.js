@@ -9,7 +9,7 @@ import {
 import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
 import MaterialTable, { MTableBodyRow } from 'material-table';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import styles from '../../Style/Organization.module.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -148,7 +148,7 @@ const GroupManagementTable = () => {
                                     const request = await axios.put(
                                         '/api/user_role',
                                         { id: user_id, role_id: value, role_name: option.key },
-                                        authorizeRequest(),
+                                        await checkTokenExpire(),
                                     );
                                     const { is_success } = request.data;
                                     if (is_success) {

@@ -6,7 +6,7 @@ import ContentsSearch from './ContentsSearch';
 import ContentUser from './ContentUser';
 import '../../../Style/Spaces.css';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../../utils/token';
+import { checkTokenExpire } from '../../../../../utils/auth';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
@@ -57,7 +57,7 @@ const ContentsSearchModal = props => {
                 target_user_id: selectedUser.user_id,
                 resource_id: modelContentId,
             },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
 

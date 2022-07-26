@@ -6,7 +6,7 @@ import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import SubTextToolBar from '../ToolBar/SubTextToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import {
     addContentMarkUps,
@@ -32,12 +32,15 @@ const ImageViewer = props => {
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
+    const contentControl = useSelector(state => state.content_control);
+    const imageRef = React.useRef();
     const canvasRef = React.useRef();
+    const scrollRef = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [zoom, setZoom] = React.useState(100);
+    const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [originImage, setOriginImage] = React.useState(null);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -62,24 +65,9 @@ const ImageViewer = props => {
         );
         setIsLoading(false);
         return () => {
-            dispatch(resetContentMarkUps());
-            initTextSubToolOption();
-            dispatch(resetContentMarkUps());
-            dispatch(ActionCreators.clearHistory());
-            window.removeEventListener('resize', windowResizeCanvas);
-            if (fabricObject !== null) fabricObject.discardActiveObject();
-            delete window.laser;
-            delete window.lastPoint;
+            historyMarkups();
         };
     }, []);
-
-    React.useEffect(() => {
-        if (!fabricObject) return;
-        window.addEventListener('resize', () => windowResizeCanvas(fabricObject));
-        return () => {
-            window.removeEventListener('resize', windowResizeCanvas);
-        };
-    }, [fabricObject]);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -102,7 +90,6 @@ const ImageViewer = props => {
     // markup 동기화 logic
     React.useEffect(() => {
         if (fabricObject === null) return;
-        console.log(content.id)
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
@@ -124,7 +111,6 @@ const ImageViewer = props => {
                     drawLaser(
                         contentMarkup.content_markup.data.point.x,
                         contentMarkup.content_markup.data.point.y,
-                        window.offset,
                     );
                     break;
 
@@ -143,14 +129,7 @@ const ImageViewer = props => {
             contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
             contentMarkup.content_markup.mode === types.TEXT_TOOL
         ) {
-            addObject(
-                fabricObject,
-                contentMarkup.content_markup,
-                window.offset,
-                zoom * 0.01,
-                originImage.width,
-                originImage.height,
-            );
+            addObject(fabricObject, contentMarkup.content_markup);
             dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
         }
 
@@ -202,12 +181,6 @@ const ImageViewer = props => {
 
             if (toolBarOption.mode === types.HAND_TOOL) {
                 fabricObject.discardActiveObject();
-                fabricObject.defaultCursor = 'move';
-                fabricObject.selection = false;
-
-                fabricObject.on('mouse:up', handlePanEnd);
-                fabricObject.on('mouse:down', handlePanStart);
-                fabricObject.on('mouse:move', handlePan);
             }
 
             if (toolBarOption.mode === types.PEN_TOOL) {
@@ -279,6 +252,38 @@ const ImageViewer = props => {
         }
     }, [toolBarOption.option]);
 
+    // control 동기화 logic
+    React.useEffect(() => {
+        if (!fabricObject) return;
+        if (contentControl.control.content_id !== content.id) return;
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = contentControl.control.data.ratio * stdRatio * 100;
+            changeZoom(fabricObject, zoom);
+        }
+
+        if (contentControl.control.mode === types.PAN_TOOL) {
+            const point_ratio = contentControl.control.data.point_ratio;
+
+            const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+            const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+
+            imageRef.current.scrollTop =
+                (point_ratio.y - rtCenterH) * imageRef.current.scrollHeight;
+            imageRef.current.scrollLeft =
+                (point_ratio.x - rtCenterW) * imageRef.current.scrollWidth;
+        }
+    }, [contentControl]);
+
+    const historyMarkups = () => {
+        dispatch(resetContentMarkUps());
+        initTextSubToolOption();
+        dispatch(ActionCreators.clearHistory());
+        if (fabricObject !== null) fabricObject.discardActiveObject();
+        delete window.laser;
+        delete window.lastPoint;
+    };
+
     //eventOff
     const eventOff = () => {
         fabricObject.defaultCursor = 'default';
@@ -301,10 +306,7 @@ const ImageViewer = props => {
 
     // fabric canvas render
     const initFabric = () => {
-        const canvas = new fabric.Canvas(canvasRef.current.id, {
-            width: width,
-            height: height,
-        });
+        const canvas = new fabric.Canvas(canvasRef.current.id);
         setFabricObject(canvas);
 
         fabric.Image.fromURL(
@@ -312,13 +314,6 @@ const ImageViewer = props => {
             function (img) {
                 canvas.off('object:added');
                 let image = img;
-                setOriginImage({
-                    width: image.width,
-                    height: image.height,
-                });
-
-                window.originImageWidth = image.width;
-                window.originImageHeight = image.height;
 
                 image.set('selectable', false);
                 image.set('evented', false);
@@ -340,52 +335,23 @@ const ImageViewer = props => {
                     }
                 }
 
-                setZoom(ratio * 100);
+                window.originImageWidth = image.width;
+                window.originImageHeight = image.height;
+
+                canvas.setWidth(image.width * ratio);
+                canvas.setHeight(image.height * ratio);
 
                 canvas.add(image);
-
-                let x = (width - image.width * ratio) / 2;
-                let y = (height - image.height * ratio) / 2;
-
-                window.offset = {
-                    x: x,
-                    y: y,
-                };
-
-                canvas.zoomToPoint(
-                    {
-                        x: x,
-                        y: y,
-                    },
-                    ratio,
-                );
-                image.set({
-                    left: image.left + x,
-                    top: image.top + y,
-                });
                 dispatch(resetContentMarkUps());
                 if (content.markups.length !== 0) {
                     content.markups.map(element => {
-                        let markup = JSON.parse(element);
-                        let markup_data = {
-                            content_id: content.id,
-                            id: markup.id,
-                            mode: markup.mode,
-                            attribute: markup.attribute,
-                            data: markup.data,
-                        };
-                        dispatch(addContentMarkUps(markup_data));
-                        addObject(
-                            canvas,
-                            markup_data,
-                            { x: x, y: y },
-                            ratio,
-                            image.width,
-                            image.height,
-                        );
+                        dispatch(addContentMarkUps(element));
+                        addObject(canvas, element);
                     });
                 }
-
+                setStdRatio(ratio);
+                setZoom(ratio * 100);
+                changeZoom(canvas, ratio * 100);
                 canvas.renderAll();
                 dispatch(ActionCreators.clearHistory());
             },
@@ -393,49 +359,6 @@ const ImageViewer = props => {
         );
 
         canvas.renderAll();
-    };
-
-    const windowResizeCanvas = canvas => {
-        try {
-            if (!canvas || width === null) return;
-            canvas.off('object:added');
-            let ratio = 1;
-            if (window.originImageWidth > width || window.originImageHeight > height) {
-                if (window.originImageWidth > window.originImageHeight) {
-                    ratio = width / window.originImageWidth;
-                    if (window.originImageHeight * ratio > height) {
-                        ratio = height / window.originImageHeight;
-                    }
-                }
-                if (window.originImageHeight > window.originImageWidth) {
-                    ratio = height / window.originImageHeight;
-                    if (window.originImageWidth * ratio > width) {
-                        ratio = width / window.originImageWidth;
-                    }
-                }
-            }
-
-            if (ratio * 100 < 10) return;
-
-            setZoom(ratio * 100);
-
-            canvas.set({
-                width: width,
-                height: height,
-            });
-
-            canvas.zoomToPoint(
-                {
-                    x: window.offset.x,
-                    y: window.offset.y,
-                },
-                ratio,
-            );
-
-            canvas.renderAll();
-        } catch (ex) {
-            console.log('[ERROR] ' + ex.message);
-        }
     };
 
     //object 등록 event
@@ -470,8 +393,8 @@ const ImageViewer = props => {
                 align: target.textAlign,
             },
             data: {
-                x: target.left - window.offset.x,
-                y: target.top - window.offset.y,
+                x: target.left,
+                y: target.top,
                 text: target.text.split('\n'),
                 pt: target.fontSize * target.scaleX,
             },
@@ -575,7 +498,7 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, window.offset),
+                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
                 },
             };
         }
@@ -589,43 +512,11 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, window.offset),
+                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
                 },
             };
         }
         return result;
-    };
-
-    const handlePanStart = e => {
-        isDrag = true;
-        lastClientX = e.e.clientX;
-        lastClientY = e.e.clientY;
-    };
-
-    const handlePan = e => {
-        if (isDrag && e && e.e) {
-            let deltaX = 0;
-            let deltaY = 0;
-            if (lastClientX) {
-                deltaX = e.e.clientX - lastClientX;
-            }
-            if (lastClientY) {
-                deltaY = e.e.clientY - lastClientY;
-            }
-
-            lastClientX = e.e.clientX;
-            lastClientY = e.e.clientY;
-
-            let delta = new fabric.Point(deltaX, deltaY);
-            fabricObject.relativePan(delta);
-            if (fabricObject.trigger) {
-                fabricObject.trigger('moved');
-            }
-        }
-    };
-
-    const handlePanEnd = () => {
-        isDrag = false;
     };
 
     /**laser fade out 기능 개발중*/
@@ -636,7 +527,7 @@ const ImageViewer = props => {
         window.laser.push(y);
     };
 
-    const drawLaser = (x, y, offset) => {
+    const drawLaser = (x, y) => {
         window.laser.push(x);
         window.laser.push(y);
         setTimeout(() => {
@@ -649,7 +540,7 @@ const ImageViewer = props => {
             });
 
             let path = null;
-            path = new fabric.Path(coordinateToPath(arrPoint, offset), {
+            path = new fabric.Path(coordinateToPath(arrPoint, { x: 1, y: 1 }), {
                 id: uuid_v4,
                 type: types.WAND_TOOL,
                 strokeWidth: 5,
@@ -690,8 +581,8 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x - window.offset.x,
-                    y: event.absolutePointer.y - window.offset.y,
+                    x: event.absolutePointer.x,
+                    y: event.absolutePointer.y,
                 },
             },
         };
@@ -700,7 +591,7 @@ const ImageViewer = props => {
 
     const handleLaser = event => {
         if (!isDrag) return;
-        drawLaser(event.absolutePointer.x, event.absolutePointer.y, { x: 0, y: 0 });
+        drawLaser(event.absolutePointer.x, event.absolutePointer.y);
 
         let eventType = types.POINTING.find(element => element.type === 'mousemove');
         let data = {
@@ -711,8 +602,8 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x - window.offset.x,
-                    y: event.absolutePointer.y - window.offset.y,
+                    x: event.absolutePointer.x,
+                    y: event.absolutePointer.y,
                 },
             },
         };
@@ -732,8 +623,8 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x - window.offset.x,
-                    y: event.absolutePointer.y - window.offset.y,
+                    x: event.absolutePointer.x,
+                    y: event.absolutePointer.y,
                 },
             },
         };
@@ -806,8 +697,8 @@ const ImageViewer = props => {
                         align: target.textAlign,
                     },
                     data: {
-                        x: target.left - window.offset.x,
-                        y: target.top - window.offset.y,
+                        x: target.left,
+                        y: target.top,
                         text: target.text.split('\n'),
                         pt: target.fontSize * target.scaleX,
                     },
@@ -823,31 +714,7 @@ const ImageViewer = props => {
     /**End local object add function */
 
     /** remote object control */
-    const addObject = (canvas, markup, offset, ratio, originImageWidth, originImageHeight) => {
-        //canvas object position init
-        canvas.forEachObject(function (obj) {
-            if (obj.type === types.IMAGE_TOOL) {
-                canvas.zoomToPoint(
-                    {
-                        x: offset.x,
-                        y: offset.y,
-                    },
-                    1,
-                );
-
-                if (width < originImageWidth || height < originImageHeight) {
-                    obj.set({
-                        left: obj.left - offset.x,
-                        top: obj.top - offset.y,
-                    });
-                }
-                obj.set({
-                    width: originImageWidth,
-                    height: originImageHeight,
-                });
-            }
-        });
-
+    const addObject = (canvas, markup) => {
         let object = null;
         canvas.getObjects().forEach(function (o) {
             if (o.id === markup.id) {
@@ -857,7 +724,7 @@ const ImageViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: 5,
@@ -877,7 +744,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 5,
@@ -890,7 +757,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points, offset), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 15,
@@ -907,8 +774,8 @@ const ImageViewer = props => {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
-                    top: markup.data.y + offset.y,
-                    left: markup.data.x + offset.x,
+                    top: markup.data.y,
+                    left: markup.data.x,
                     borderColor: '#ffffff',
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,
@@ -930,32 +797,31 @@ const ImageViewer = props => {
             scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
         });
 
-        canvas.zoomToPoint(
-            {
-                x: offset.x,
-                y: offset.y,
-            },
-            ratio,
-        );
+        // canvas.zoomToPoint(
+        //     {
+        //         x: offset.x,
+        //         y: offset.y,
+        //     },
+        //     ratio,
+        // );
 
-        canvas.forEachObject(function (obj) {
-            if (obj.type === types.IMAGE_TOOL) {
-                if (width < originImageWidth || height < originImageHeight) {
-                    obj.set({
-                        left: obj.left + offset.x,
-                        top: obj.top + offset.y,
-                    });
-                }
-            }
-        });
+        // canvas.forEachObject(function (obj) {
+        //     if (obj.type === types.IMAGE_TOOL) {
+        //         if (width < originImageWidth || height < originImageHeight) {
+        //             obj.set({
+        //                 left: obj.left + offset.x,
+        //                 top: obj.top + offset.y,
+        //             });
+        //         }
+        //     }
+        // });
 
         if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);
             canvas.renderAll();
-        }
-        else{
+        } else {
             canvas.renderAll();
         }
     };
@@ -991,14 +857,7 @@ const ImageViewer = props => {
         ) {
             targetArray.forEach(element => {
                 addMarkup(element);
-                addObject(
-                    fabricObject,
-                    element,
-                    window.offset,
-                    zoom * 0.01,
-                    originImage.width,
-                    originImage.height,
-                );
+                addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
@@ -1009,14 +868,7 @@ const ImageViewer = props => {
         } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
                 updateMarkup(element);
-                addObject(
-                    fabricObject,
-                    element,
-                    window.offset,
-                    zoom * 0.01,
-                    originImage.width,
-                    originImage.height,
-                );
+                addObject(fabricObject, element);
             });
         }
         fabricObject.on('object:added', handleAddedObject);
@@ -1056,22 +908,101 @@ const ImageViewer = props => {
 
     //zoom option 변경
     const handleZoom = zoom => {
+        let control_data = {
+            content_id: content.id,
+            mode: types.ZOOM_TOOL,
+            data: { ratio: (zoom * 0.01) / stdRatio },
+        };
+
+        addControl(control_data);
+    };
+
+    const changeZoom = (canvas, zoom) => {
         setZoom(zoom);
-        fabricObject.zoomToPoint(
+        canvas.setWidth(window.originImageWidth * zoom * 0.01);
+        canvas.setHeight(window.originImageHeight * zoom * 0.01);
+
+        canvas.zoomToPoint(
             {
-                x: fabricObject.getCenter().left,
-                y: fabricObject.getCenter().top,
+                x: 0,
+                y: 0,
             },
             zoom * 0.01,
         );
+        canvas.renderAll.bind(canvas);
 
-        fabricObject.renderAll.bind(fabricObject);
+        imageRef.current.scrollLeft =
+            (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
+        imageRef.current.scrollTop =
+            (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
+    };
+
+    let pos = { top: 0, left: 0, x: 0, y: 0 };
+
+    const mouseDownHandler = function (e) {
+        scrollRef.current.style.cursor = 'grabbing';
+
+        pos = {
+            // The current scroll
+            left: imageRef.current.scrollLeft,
+            top: imageRef.current.scrollTop,
+            // Get the current mouse position
+            x: e.clientX,
+            y: e.clientY,
+        };
+
+        document.addEventListener('mousemove', mouseMoveHandler);
+        document.addEventListener('mouseup', mouseUpHandler);
+    };
+
+    const mouseMoveHandler = function (e) {
+        // How far the mouse has been moved
+        const dx = e.clientX - pos.x;
+        const dy = e.clientY - pos.y;
+
+        // Scroll the element
+        imageRef.current.scrollTop = pos.top - dy;
+        imageRef.current.scrollLeft = pos.left - dx;
+
+        const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+        const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+
+        let control_data = {
+            content_id: content.id,
+            mode: types.PAN_TOOL,
+            data: {
+                point_ratio: {
+                    x:
+                    (imageRef.current.scrollLeft /imageRef.current.scrollWidth)+ rtCenterW ,
+                    y:
+                    (imageRef.current.scrollTop /imageRef.current.scrollHeight)+ rtCenterH,
+                },
+            },
+        };
+        addControl(control_data);
+    };
+
+    const mouseUpHandler = function () {
+        document.removeEventListener('mousemove', mouseMoveHandler);
+        document.removeEventListener('mouseup', mouseUpHandler);
+
+        scrollRef.current.style.cursor = 'grab';
     };
 
     return (
         <>
-            <div className="ImageViewer">
-                <canvas id="fabricCanvas" ref={canvasRef}></canvas>
+            <div className="ImageViewer" ref={imageRef}>
+                <div
+                    className="ScrollFrame"
+                    ref={scrollRef}
+                    style={{
+                        width: canvasRef && canvasRef.current && canvasRef.current.clientWidth,
+                        height: canvasRef && canvasRef.current && canvasRef.current.clientHeight,
+                        zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
+                    }}
+                    onMouseDown={mouseDownHandler}
+                ></div>
+                <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar

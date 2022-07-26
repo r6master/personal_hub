@@ -11,11 +11,12 @@ import {
     resetGuideGroup,
     setDefaultGuidePrivacyLevel,
 } from '../../../actions';
-import { authorizeRequest } from '../../../utils/token';
 import { IconButton } from '@mui/material';
 import { MoreVert } from '@mui/icons-material';
-import Axios from 'axios';
 import '../Style/Guide.css';
+import styles from '../Style/Guide.module.css';
+import { checkTokenExpire } from '../../../utils/auth';
+import axios from 'axios';
 
 function Settings(props) {
     const dispatch = useDispatch();
@@ -102,9 +103,9 @@ function Settings(props) {
     const handleGroupPath = async () => {
         let path = '';
         for (let i = 0; i < guide_group.data.length; i++) {
-            const request = await Axios.get(
+            const request = await axios.get(
                 `/api/group_hierarchy?group_id=${guide_group.data[i]}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             path = request.data.path + '\n' + path;
             setGroupPath(path);

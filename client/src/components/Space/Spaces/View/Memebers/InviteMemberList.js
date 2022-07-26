@@ -1,6 +1,6 @@
 import * as React from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../../utils/token';
+import { checkTokenExpire } from '../../../../../utils/auth';
 import BaseFrameButton from '../../../../Common/Button/BaseFrame';
 import CrossCircleButton from '../../../../Common/Button/CrossCircle';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
@@ -27,7 +27,7 @@ const InviteMemberList = props => {
             if (/\S+@\S+\.\S+/.test(email)) {
                 const request = await axios.get(
                     `/api/assign_user_domain_user?email=` + email,
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
                 const { is_success, users } = request.data;
                 if (is_success) {
@@ -37,7 +37,7 @@ const InviteMemberList = props => {
                 const request = await axios.get(
                     // `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
                     `/api/assign_user_company_users?company_id=${companyID}&email=` + email,
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
                 const { is_success, users } = request.data;
                 if (is_success) {
@@ -69,7 +69,7 @@ const InviteMemberList = props => {
                         address: address,
                         password: null,
                     },
-                    authorizeRequest(),
+                    await checkTokenExpire(),
                 );
                 const { is_success } = request.data;
                 if (is_success) {
