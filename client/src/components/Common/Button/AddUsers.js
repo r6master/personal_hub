@@ -2,6 +2,7 @@ import * as React from 'react';
 import UsersMore from '../Icon/UsersMore';
 import { IconButton } from '@mui/material';
 import { addUserButtonStyle } from '../Style/CommonComponentStyle';
+import '../Style/Common.css';
 
 const AddUsers = props => {
     const { BGColor, borderColor, iconColor, onClick, userNumber } = props;
@@ -18,7 +19,7 @@ const AddUsers = props => {
             component="span"
         >
             <UsersMore color={iconColor} size={19} />
-            <label className='Caption2'>{userNumber ? userNumber : 0}</label>
+            <label className="NumberLabel Caption2">{userNumber ? userNumber : 0}</label>
         </IconButton>
     );
 };

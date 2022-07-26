@@ -33,6 +33,17 @@ const CreateModal = props => {
                 description: null,
                 privacy_level: null,
             });
+        };
+    }, [isOpen]);
+
+    React.useEffect(() => {
+        // returned function will be called on component unmount
+        return () => {
+            setValues({
+                title: null,
+                description: null,
+                privacy_level: null,
+            });
             setSpaceSetting('COMPANY');
             dispatch(resetPrivacyLevel());
         };

@@ -16,7 +16,12 @@ const {
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
-const userGarbageCollector = require('../utils/user_garbage_collector')(onlineUser);
+const {
+  content
+} = require("googleapis/build/src/apis/content");
+const userGarbageCollector = require("../utils/user_garbage_collector")(
+  onlineUser
+);
 
 io.attach(httpServer, {
   path: "/socket.io",
@@ -34,7 +39,6 @@ io.on("connection", (socket) => {
     } = data;
 
     try {
-
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
 
@@ -53,6 +57,7 @@ io.on("connection", (socket) => {
       const contents = await query.get_space_contents(space_id);
       const contents_markup = await query.get_space_contents_markup(space_id);
       const contents_control = await query.get_space_contents_control(space_id);
+
       await Promise.all(
         contents.rows.map(async (element) => {
           const markups = contents_markup.rows
@@ -117,6 +122,22 @@ io.on("connection", (socket) => {
         user: current_user,
       });
 
+      if (contents.rows && contents.rows.length > 0) {
+        const last_use_content = contents.rows.reduce(function (prev, current) {
+          return prev.last_time_use > current.last_time_use ? prev : current;
+        });
+
+        const idx = contents.rows.findIndex(
+          element => element.id == last_use_content.id,
+        );
+
+        returnContentActivate(
+          socket.id,
+          contents.rows[idx].id,
+          contents.rows[idx].controls,
+          contents.rows[idx].markups
+        );
+      }
       onlineUser.push({
         user_id: user_id,
         space_id: space_id,
@@ -211,7 +232,6 @@ io.on("connection", (socket) => {
           markup_data
         } = event;
 
-
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
         switch (type) {
@@ -285,9 +305,12 @@ exports.openContent = async (space_id, space_content, user_id) => {
   });
 };
 
-exports.requestOpenContents = async (space_id, user_id, resource_id, target_user_id) => {
-  
-
+exports.requestOpenContents = async (
+  space_id,
+  user_id,
+  resource_id,
+  target_user_id
+) => {
   const user = onlineUser.filter(
     (element) =>
     element.user_id === target_user_id && element.space_id === space_id
@@ -301,7 +324,6 @@ exports.requestOpenContents = async (space_id, user_id, resource_id, target_user
 };
 
 exports.activateContents = async (space_id, user_id, id, controls, markups) => {
-
   const user = onlineUser.find((element) => element.user_id === user_id);
   try {
     if (user.hasOwnProperty("has_control") && user.has_control) {
@@ -317,7 +339,11 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
     console.log("[ERROR] " + e.message);
   }
 
-  io.in(user.socket_id).emit("content_control", {
+  returnContentActivate(user.socket_id, id, controls, markups);
+};
+
+const returnContentActivate = (socket_id, id, controls, markups) => {
+  io.in(socket_id).emit("content_control", {
     type: "activate_content",
     id: id,
     controls: controls,

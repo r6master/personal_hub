@@ -28,7 +28,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const ImageViewer = props => {
-    const { content, isControl, width, height } = props;
+    const { content, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -47,8 +47,6 @@ const ImageViewer = props => {
         optionToolX: 0,
         optionToolY: 0,
     });
-    let lastClientX;
-    let lastClientY;
     let isDrag = false;
 
     // initialize
@@ -254,7 +252,7 @@ const ImageViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (!fabricObject) return;
+        if (!fabricObject || !isFollow) return;
         if (contentControl.control.content_id !== content.id) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
@@ -797,25 +795,6 @@ const ImageViewer = props => {
             scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
         });
 
-        // canvas.zoomToPoint(
-        //     {
-        //         x: offset.x,
-        //         y: offset.y,
-        //     },
-        //     ratio,
-        // );
-
-        // canvas.forEachObject(function (obj) {
-        //     if (obj.type === types.IMAGE_TOOL) {
-        //         if (width < originImageWidth || height < originImageHeight) {
-        //             obj.set({
-        //                 left: obj.left + offset.x,
-        //                 top: obj.top + offset.y,
-        //             });
-        //         }
-        //     }
-        // });
-
         if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
@@ -855,7 +834,8 @@ const ImageViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            targetArray.forEach(element => {
+            targetArray.filter(element => {
+                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 addMarkup(element);
                 addObject(fabricObject, element);
             });
@@ -915,6 +895,10 @@ const ImageViewer = props => {
         };
 
         addControl(control_data);
+
+        if (!isFollow) {
+            changeZoom(fabricObject, zoom);
+        }
     };
 
     const changeZoom = (canvas, zoom) => {
@@ -972,10 +956,8 @@ const ImageViewer = props => {
             mode: types.PAN_TOOL,
             data: {
                 point_ratio: {
-                    x:
-                    (imageRef.current.scrollLeft /imageRef.current.scrollWidth)+ rtCenterW ,
-                    y:
-                    (imageRef.current.scrollTop /imageRef.current.scrollHeight)+ rtCenterH,
+                    x: imageRef.current.scrollLeft / imageRef.current.scrollWidth + rtCenterW,
+                    y: imageRef.current.scrollTop / imageRef.current.scrollHeight + rtCenterH,
                 },
             },
         };
