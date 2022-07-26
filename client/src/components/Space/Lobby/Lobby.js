@@ -235,6 +235,7 @@ const Lobby = () => {
                         <Spaces
                             onLoad={handlePageLoad}
                             page={pageParam}
+                            onFetchList={()=>searchSpaceList(initParam.searchParam, initParam.pageParam)}
                             onChangePage={handleChangePage}
                             onRefresh={refreshSpaces}
                             isRefreshing={isRefreshing}

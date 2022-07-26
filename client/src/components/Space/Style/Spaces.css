@@ -2,6 +2,7 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(-360deg);
   }
@@ -43,7 +44,7 @@
   flex-direction: column;
   height: 85vh;
   max-width: 1750px;
-    margin: 0 auto;
+  margin: 0 auto;
   padding-top: 0.875rem;
   /* padding-top: 1.875rem; */
   padding-left: 7.875rem;
@@ -59,12 +60,12 @@
   padding: 0rem;
 }
 
-.TitleLayoutBtns{
+.TitleLayoutBtns {
   display: flex;
   gap: 1rem;
 }
 
-.SpacesHeaderBottom{
+.SpacesHeaderBottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -84,12 +85,12 @@ padding: 12px;
 gap: 8px;
 } */
 
-.RefreshingSpaces{
-  
-animation: spin-animation 1s infinite;
+.RefreshingSpaces {
+
+  animation: spin-animation 1s infinite;
 }
 
-.SpacesViewMode{
+.SpacesViewMode {
   cursor: pointer;
 }
 
@@ -639,7 +640,7 @@ animation: spin-animation 1s infinite;
   padding: 0.5rem;
   border: 1px solid #E7E9EC;
   box-sizing: border-box;
- 
+
   border-radius: .25rem;
   color: #28293D;
 }
@@ -777,31 +778,31 @@ input[type=radio]+label>img {
   cursor: pointer;
 }
 
-.CreateModalAction{
+.CreateModalAction {
   width: 100%;
   margin: 0 2.875rem;
 }
 
-.ActionLabel{
+.ActionLabel {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
-.PrivacyDescription{
+.PrivacyDescription {
   /* font-family: 'SF Pro';
 font-style: normal;
 font-weight: 510;
 font-size: 12px;
 line-height: 14px; */
-color: #B8BEC5;
+  color: #B8BEC5;
 
 }
 
-.PriavcyBox{
+.PriavcyBox {
   /* position: relative; */
   display: flex;
-    margin-bottom: 1rem;
-    justify-content: space-between;
+  margin-bottom: 1rem;
+  justify-content: space-between;
 }
 
 .PrivacyOption {
@@ -818,25 +819,25 @@ color: #B8BEC5;
 }
 
 .PrivacyOption input {
- 
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-  
+
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+
 }
 
-.PrivacyInfo{
+.PrivacyInfo {
   display: flex;
   flex-direction: column;
 }
 
-.PrivacyLabel::first-letter{
-text-transform: capitalize;
+.PrivacyLabel::first-letter {
+  text-transform: capitalize;
 }
 
-.CustomRadio{
+.CustomRadio {
   position: absolute;
   /* top: 0; */
   right: 0;
@@ -846,11 +847,11 @@ text-transform: capitalize;
   border-radius: 50%;
 }
 
-.PrivacyOption:hover input ~ .CustomRadio {
+.PrivacyOption:hover input~.CustomRadio {
   background-color: #ccc;
 }
 
-.PrivacyOption input:checked ~ .CustomRadio {
+.PrivacyOption input:checked~.CustomRadio {
   background-color: #2196F3;
 }
 
@@ -859,17 +860,18 @@ text-transform: capitalize;
   position: absolute;
   display: none;
 }
-.PrivacyOption input:checked ~ .CustomRadio:after {
+
+.PrivacyOption input:checked~.CustomRadio:after {
   display: block;
 }
 
 .PrivacyOption .CustomRadio:after {
   top: 4px;
- left: 4px;
- width: 8px;
- height: 8px;
- border-radius: 50%;
- background: white;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
 }
 
 
@@ -984,7 +986,7 @@ text-transform: capitalize;
 }
 
 .SpaceInfoLayout label {
-  min-width: 320px;
+  width: 320px;
   margin-left: 0.438rem;
   display: block;
   align-items: center;
@@ -1082,7 +1084,7 @@ text-transform: capitalize;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  width: 184px;
+  min-width: 184px;
   height: 100%;
   left: 0rem;
   top: 0rem;
@@ -1159,12 +1161,12 @@ text-transform: capitalize;
 .ContentsOpenButton .DropDownOn {
   display: flex;
   transition: all ease 0.5s;
+  transform: rotate(-180deg);
 }
 
 .ContentsOpenButton .DropDownOff {
   display: flex;
   transition: all ease 0.5s;
-  transform: rotate(-180deg);
 }
 
 .ContentOpenOption {
@@ -1251,7 +1253,8 @@ text-transform: capitalize;
 .SubScreenBox {
   display: block;
   overflow: auto;
-  height: 80%;
+  width: 100%;
+  height: 100%;
   scrollbar-width: none;
   /* Firefox */
   -ms-overflow-style: none;
@@ -1292,7 +1295,8 @@ text-transform: capitalize;
   align-items: center;
 }
 
-.ContentContainer img, .ContentContainerActivate img{
+.ContentContainer img,
+.ContentContainerActivate img {
   width: 18px;
   height: 18px;
 }
@@ -1356,7 +1360,7 @@ text-transform: capitalize;
   color: #A0ABC0;
 }
 
-.ContentCloseModal{
+.ContentCloseModal {
   position: fixed;
   display: flex;
   left: 184px;
@@ -1372,7 +1376,7 @@ text-transform: capitalize;
   animation: slideDown 300ms ease-in-out forwards;
 }
 
-.ContentCloseModal .Item{
+.ContentCloseModal .Item {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1380,14 +1384,16 @@ text-transform: capitalize;
   padding: 16px
 }
 
-.ContentCloseModal .Item .TitleFrame{
+.ContentCloseModal .Item .TitleFrame {
   display: block;
   margin-left: 4px;
   padding-left: 16px;
   color: #12273D;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.ContentCloseModal .CloseButton{
+.ContentCloseModal .CloseButton {
   cursor: pointer;
   height: 47px;
   padding-left: 16px;
@@ -1398,7 +1404,7 @@ text-transform: capitalize;
   border-bottom-right-radius: 8px;
 }
 
-.ContentCloseModal .CloseButton:hover{
+.ContentCloseModal .CloseButton:hover {
   background: #EAEAEA;
 }
 
@@ -2537,6 +2543,21 @@ button.PenSizeFrame:nth-last-child {
   z-index: 2;
 }
 
+.FollowButton {
+  cursor: pointer;
+  position: sticky;
+  width: 68px;
+  height: 68px;
+  float: right;
+  top: 0;
+  margin: 29px 24px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  border: none;
+  filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
+  z-index: 10;
+}
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
@@ -2743,71 +2764,74 @@ button.PenSizeFrame:nth-last-child {
 
 
 /* Lobby Table */
-.TableLayout{
+.TableLayout {
   display: flex;
   flex-direction: column;
 }
-.TableCellContent{
+
+.TableCellContent {
   display: flex;
-    align-items: center;
-    width: 330px;
-    gap:18px
+  align-items: center;
+  width: 330px;
+  gap: 18px
 }
 
-.TableCellTitle{
+.TableCellTitle {
   overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    max-width: 320px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 320px;
 }
-.PrivacyIcon{
+
+.PrivacyIcon {
   margin-top: 8px
 }
 
-.TableLayout .DropBox{
+.TableLayout .DropBox {
   display: flex;
-flex-direction: column;
-align-items: flex-start;
-padding: 8px 0px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 0px;
 
-width: 141px;
-height: 78px;
+  width: 141px;
+  height: 78px;
 
-background: #FFFFFF;
-border-radius: 8px;
+  background: #FFFFFF;
+  border-radius: 8px;
 }
 
-.TableLayout .DropBox .DropBoxItem{
+.TableLayout .DropBox .DropBoxItem {
   display: flex;
-flex-direction: row;
-align-items: center;
-padding: 8px 16px;
-gap: 10px;
-cursor: pointer;
-width: 141px;
-height: 31px;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 10px;
+  cursor: pointer;
+  width: 141px;
+  height: 31px;
 }
 
-.TableLayout .DropBox .DropBoxItem:last-child{
-  color:  #FF3B3B;
+.TableLayout .DropBox .DropBoxItem:last-child {
+  color: #FF3B3B;
   ;
 }
 
-.TableLayout .DropBox .DropBoxItem:hover{
+.TableLayout .DropBox .DropBoxItem:hover {
   background-color: #E7E9EC;
 }
 
-  .TableLayout .MoreOption .DropBox:before {
-    z-index: 0;
-    position: absolute;
-    top: 6px;
-    left: 87.5%;
-    margin-left: -10px;
-    content: "";
-    display: block;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-bottom: 10px solid white;
-    border-top: 0px solid transparent;
-  }
+.TableLayout .MoreOption .DropBox:before {
+  z-index: 0;
+  position: absolute;
+  top: 6px;
+  left: 87.5%;
+  margin-left: -10px;
+  content: "";
+  display: block;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid white;
+  border-top: 0px solid transparent;
+}
+
 /* End Lobby Table */

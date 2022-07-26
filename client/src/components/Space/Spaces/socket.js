@@ -32,21 +32,6 @@ export const subscribeSocket = (dispatch, closeSpace) => {
                         return element;
                     }),
                 );
-
-                if (data.space.contents && data.space.contents.length !== 0) {
-                    const last_use_content = data.space.contents.reduce(function (prev, current) {
-                        return prev.last_time_use > current.last_time_use ? prev : current;
-                    });
-
-                    const idx = data.space.contents.findIndex(
-                        element => element.id == last_use_content.id,
-                    );
-
-                    data.space.contents[idx] = {
-                        ...last_use_content,
-                        activate: true,
-                    };
-                }
                 dispatch(changeSpace(data.space));
                 break;
 

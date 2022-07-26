@@ -9,5 +9,5 @@ module.exports = (onlineUser) => {
         exitUser(element.space_id, element.user_id);
       })
     );
-  }, 1000 * 60 * 60);
+  }, 1000 * 60 * 5);
 };

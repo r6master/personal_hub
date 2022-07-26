@@ -26,6 +26,8 @@ export const TIMELINE_TOOL = 'timeline';
 export const PLAY_TOOL = 'play';
 export const PAUSE_TOOL = 'pause';
 export const PLAYING_TOOL = 'playing';
+export const BY_SURFACE = 'by_surface';
+export const BY_CAMERA = 'by_camera';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;
@@ -102,4 +104,4 @@ export const POINTING = [
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;
 
-export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENT];
+export const menu = [MAIN_MENU_SPACE];

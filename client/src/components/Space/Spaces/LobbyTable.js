@@ -130,9 +130,9 @@ function LobbyTable(props) {
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
             case 'PRIVATE':
-                return <PrivateIcon />;
+                return <PrivateIcon color='#B8BEC5'/>;
             case 'PUBLIC':
-                return <PublicIcon />;
+                return <PublicIcon color='#B8BEC5'/>;
             default:
                 return '';
         }
