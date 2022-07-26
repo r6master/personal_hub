@@ -32,13 +32,13 @@ const Spaces = props => {
         detailSearchComponent,
         isDetailSearchWindow,
         onDetailSearchCancel,
+        onFetchList
     } = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
-    const [isFetching, setIsFetching] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -91,8 +91,8 @@ const Spaces = props => {
     };
 
     const handleCreateSpaceClick = () => {
-        onChangePage(0);
         setIsCreateSpace(false);
+        onFetchList();
     };
 
     const handleCloseCreateSpaceClick = () => {
@@ -176,9 +176,9 @@ const Spaces = props => {
                             isDetailSearchWindow={isDetailSearchWindow}
                             onDetailSearchCancel={onDetailSearchCancel}
                         />
-                        <IconButton onClick={handleViewMode}>
+                        {/* <IconButton onClick={handleViewMode}>
                             {isTableView ? <Grid /> : <List />}
-                        </IconButton>
+                        </IconButton> */}
                     </div>
                 </div>
 

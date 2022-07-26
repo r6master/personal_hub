@@ -4,7 +4,12 @@ import ZinnoSpace from '../Common/Icon/ZinnoSpace';
 import * as types from './types';
 import SubContentFrame from './Content/SubContentFrame';
 
-const Start = () => {
+const Start = (props) => {
+    React.useEffect(()=>{
+        if(props.status){
+            setStatus(props.status)
+        }
+    },[])
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
 
     const handleLogoClick = () => {
@@ -37,7 +42,7 @@ const Start = () => {
                                 : types.PAGE_TYPE.signIn,
                         )}
                     >
-                        {status === types.PAGE_TYPE.signUp ? 'Sign In' : 'Sign UP'}
+                        {status === types.PAGE_TYPE.signUp ? 'Sign In' : 'Sign Up'}
                     </a>
                 </div>
             )}

@@ -26,6 +26,13 @@ const CreateModal = props => {
         if (isOpen) {
             fetchPrivacyLevel();
         }
+        return () => {
+            setValues({
+                title: null,
+                description: null,
+                privacy_level: null,
+            });
+        };
     }, [isOpen]);
 
     React.useEffect(() => {

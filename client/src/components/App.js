@@ -12,7 +12,7 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
-
+import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import { setToken, setRefreshToken } from '../utils/auth';
 
@@ -42,6 +42,7 @@ const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
+const Start = lazy(() => import('./LandingPage'));
 const QR = lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
@@ -138,7 +139,7 @@ class App extends Component {
                                                 <Redirect
                                                     to={
                                                         firstAvailableUrl
-                                                            ? firstAvailableUrl.url
+                                                            ? '/space/lobby'
                                                             : '/'
                                                     }
                                                 />
@@ -148,6 +149,11 @@ class App extends Component {
                                             return <Entry />;
                                         }
                                     }}
+                                />
+                                <PrivateRouteWithModule
+                                    path="/space/lobby"
+                                    component={Lobby}
+                                    featureID={9100}
                                 />
                                 <PrivateRouteWithModule
                                     path="/3da/list"
@@ -270,7 +276,7 @@ class App extends Component {
                                             return <Redirect to="/" />;
                                         } else {
                                             return (
-                                                <></>
+                                                <Start status={types.PAGE_TYPE.signUp}/>
                                             );
                                         }
                                     }}
@@ -296,11 +302,6 @@ class App extends Component {
                                     path="/user/:id"
                                     component={UserDetail}
                                     featureID={6310}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/space/lobby"
-                                    component={Lobby}
-                                    featureID={9100}
                                 />
                                 <Route
                                     exact

@@ -241,6 +241,7 @@ const query = {
       `
         SELECT SL.*
         FROM get_accessible_space_list($1) AS SL
+        WHERE 1=1
         ${
           keyword
             ? `AND
@@ -3620,7 +3621,7 @@ const query = {
       SET time_exit = now()
       WHERE id in (SELECT id
         FROM   space_users
-        WHERE  Now() - time_disconnect >= interval '1 HOUR'
+        WHERE  Now() - time_disconnect >= interval '5 MINUTE'
         AND    (time_entry > time_exit OR time_exit IS NULL)
         AND    (time_disconnect > time_entry AND (time_disconnect > time_exit OR time_exit is null))
         AND    time_disconnect IS NOT NULL)
