@@ -6,7 +6,7 @@ import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import SubTextToolBar from '../ToolBar/SubTextToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups } from '../../../socket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import {
     addContentMarkUps,
@@ -29,7 +29,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, height, syncLoading } = props;
+    const { content, isControl, width, height, syncLoading, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -107,7 +107,7 @@ const PDFViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0) return;
+        if (Object.keys(fabricObjects).length === 0 || !isFollow) return;
         if (contentControl.control.content_id !== content.id) return;
         if (contentControl.control.mode === types.PAGE_TOOL) {
             let value = contentControl.control.data.page;
@@ -115,6 +115,7 @@ const PDFViewer = props => {
                 ...page,
                 currentPage: value,
             });
+            window.location.href = '#page' + value;
         }
     }, [contentControl]);
 
@@ -634,6 +635,15 @@ const PDFViewer = props => {
             ...contentControl,
             page: value,
         });
+
+        let control_data = null;
+        control_data = {
+            content_id: content.id,
+            id: null,
+            mode: types.PAGE_TOOL,
+            data: { page: value },
+        };
+        addControl(control_data);
 
         window.location.href = '#page' + value;
     };
