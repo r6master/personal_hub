@@ -3,8 +3,8 @@ import BaseFrame from '../../Common/Modal/BaseFrameV2';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
-import { useDispatch } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -15,7 +15,8 @@ const CreateModal = props => {
         description: null,
         privacy_level: null,
     });
-    const [privacyLevel, setPrivacyLevel] = React.useState();
+    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -24,7 +25,7 @@ const CreateModal = props => {
 
     React.useEffect(() => {
         if (isOpen) {
-            fetchPrivacyLevel();
+            dispatch(fetchPrivacyLevelData());
         }
         return () => {
             setValues({
@@ -44,8 +45,18 @@ const CreateModal = props => {
                 privacy_level: null,
             });
             setSpaceSetting('COMPANY');
+            dispatch(resetPrivacyLevel());
         };
-    }, []);
+    }, [isOpen]);
+
+    React.useEffect(() => {
+        if (privacyLevel.length > 0) {
+            setValues({
+                ...values,
+                privacy_level: privacyLevel[3].id,
+            });
+        }
+    }, [privacyLevel]);
 
     const handleClose = () => {
         onClose();
@@ -55,17 +66,6 @@ const CreateModal = props => {
             privacy_level: null,
         });
         setSpaceSetting('COMPANY');
-    };
-
-    const fetchPrivacyLevel = async () => {
-        const privacyData = await dispatch(fetchPrivacyLevelData());
-        if (privacyData) {
-            setPrivacyLevel(privacyData);
-            setValues({
-                ...values,
-                privacy_level: privacyData[3].id,
-            });
-        }
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
@@ -122,73 +122,67 @@ const CreateModal = props => {
         setValues({ ...values, [prop]: path });
     };
 
-    const renderContents = (
-        <>
-            <div className="CreateModal">
-                <div className="CreateLayout">
-                    <div className="CreateName Body2">
-                        <label>Name</label>
-                        <input onChange={e => handleChange('title')(e.target.value)}></input>
-                    </div>
-                    <div className="CreateDescription">
-                        <label className="Body2">Description(Optional)</label>
-                        <textarea
-                            onChange={e => handleChange('description')(e.target.value)}
-                        ></textarea>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
-
-    const renderAction = () => {
+    const renderPrivacySettings = () => {
         if (privacyLevel) {
             return (
-                <div className="CreateModalAction">
-                    <span className="Body2 ActionLabel">Space Settings</span>
+                <div className="RadioLayout">
+                    <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
                     {privacyLevel
                         .map(privacy => {
-                            return (
-                                privacy.description && (
+                            if(privacy.level.toLowerCase() !== 'group'){
+                                return (
                                     <div className="PrivacySettings">
-                                        <div
-                                            className="PriavcyBox"
-                                            onClick={e => e.stopPropagation()}
-                                        >
+                                        <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
                                             <div className="PrivacyInfo">
                                                 <label className="PrivacyLabel Body1">
                                                     {privacy.level.toLowerCase()}
                                                 </label>
                                                 <span className="PrivacyDescription Caption1">
-                                                    {privacy.description}
+                                                    {privacy.description && privacy.description}
                                                 </span>
                                             </div>
-                                            <label
-                                                htmlFor={privacy.level}
-                                                className="PrivacyOption"
-                                            >
+                                            <label htmlFor={privacy.level} className="PrivacyOption">
                                                 <input
                                                     type="radio"
                                                     id={privacy.level}
                                                     className="PrivacyRadio"
                                                     value={privacy.level}
                                                     checked={spaceSetting === privacy.level}
-                                                    onClick={e =>
-                                                        handleSettingChange(e, privacy.id)
-                                                    }
+                                                    onClick={e => handleSettingChange(e, privacy.id)}
                                                 />
                                                 <span className="CustomRadio"></span>
                                             </label>
                                         </div>
                                     </div>
-                                )
-                            );
+                                );
+                            }
+                            
                         })
                         .reverse()}
                 </div>
             );
         }
     };
+
+    const renderContents = (
+        <>
+            <div className="CreateModal">
+                <div className="InputLayout">
+                    <div className="CreateName Body2">
+                        <label className='Label'>Name</label>
+                        <input onChange={e => handleChange('title')(e.target.value)}></input>
+                    </div>
+                    <div className="CreateDescription">
+                        <label className="Label Body2">Description(Optional)</label>
+                        <textarea
+                            onChange={e => handleChange('description')(e.target.value)}
+                        ></textarea>
+                    </div>
+                </div>
+                {renderPrivacySettings()}
+            </div>
+        </>
+    );
 
     return (
         <>
@@ -201,8 +195,7 @@ const CreateModal = props => {
                 onClick={handleClose}
                 onConfirm={handleCrateSpace}
                 width="43.125rem"
-                height="33.875rem"
-                action={renderAction()}
+                action={null}
                 isDisabled={values.title ? false : true}
             />
             <Notification

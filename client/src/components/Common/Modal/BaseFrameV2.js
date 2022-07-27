@@ -44,7 +44,10 @@ const BaseFrame = props => {
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
-            <div style={{ width: width, height: height }} className="ModalFrameV2">
+            <div
+                style={{ width: width, height: height ? height : 'auto' }}
+                className="ModalFrameV2"
+            >
                 {isModalHeader && (
                     <div className="ModalHeaderV2">
                         {isClose && (

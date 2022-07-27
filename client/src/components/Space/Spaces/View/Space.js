@@ -397,6 +397,7 @@ const Space = props => {
                             <PDFViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
+                                isFollow={isFollow}
                                 syncLoading={syncLoading}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
@@ -549,7 +550,7 @@ const Space = props => {
                         )}
                         {content &&
                                 content.activate &&
-                                (content.type === types.IMAGE_TOOL) && <button className="FollowButton" onClick={() => setIsFollow(!isFollow)}>
+                                (content.type === types.IMAGE_TOOL || content.type === types.PDF_TOOL) && <button className="FollowButton" onClick={() => setIsFollow(!isFollow)}>
                             {!isControl ? isFollow ? <UnFollowIcon /> : <FollowIcon /> : <></>}
                         </button>}
                         <div

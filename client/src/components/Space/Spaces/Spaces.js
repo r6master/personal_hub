@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { resetSpaceList } from '../../../actions';
-import CreateSpaceButton from './CreateSpaceButton';
 import LobbyCard from '../Spaces/LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
@@ -17,6 +15,7 @@ import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import { Button, IconButton } from '@mui/material';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 
 const Spaces = props => {
@@ -131,25 +130,12 @@ const Spaces = props => {
                     <div className="TitleLayout">
                         <label className="Title1 ">Spaces</label>
                         <div className="TitleLayoutBtns">
-                            <Button
-                                sx={{
-                                    padding: '1px 2px',
-                                    width: '3rem',
-                                    height: '3rem',
-                                    minWidth: 'unset',
-                                    border: '1px solid #E7E9EC',
-                                }}
-                                variant="outlined"
+                            <button
                                 onClick={onRefresh}
                                 className="RefreshButton"
                             >
-                                <span
-                                    style={{ height: '18px' }}
-                                    className={isRefreshing ? 'RefreshingSpaces' : ''}
-                                >
-                                    <Refresh color={isRefreshing ? '#3E7BFA' : null} />
-                                </span>
-                            </Button>
+                                <Refresh color={isRefreshing ? '#3E7BFA' : null} />
+                            </button>
 
                             <ButtonBaseFrames
                                 title="New Space"
@@ -197,7 +183,15 @@ const Spaces = props => {
                         </div>
                     ) : (
                         <div className="ContentLayout">
-                            <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
+                            <button
+                                className="CreateSpaceContainer"
+                                onClick={handleOpenCreateSpaceClick}
+                            >
+                                <div className="CreateSpaceShadowBox">
+                                    <PlusIcon size={35} color={'#3E7BFA'} />
+                                </div>
+                                <label className="CreateSpaceLabel SmallTitle">Create Space</label>
+                            </button>
                             {renderCard()}
                             {page.totalPage > 0 && (
                                 <Pagination page={page} onChangePage={onChangePage} />
