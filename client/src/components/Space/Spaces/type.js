@@ -79,7 +79,6 @@ export const MARK_UP_COLOR_RED = {
 };
 
 export const CONTENT_TYPE = [
-    { type: 'null', name: 'All' },
     { type: 'pdf', name: 'PDF' },
     { type: 'model', name: '3D Model' },
     { type: 'image', name: 'Image' },

@@ -316,8 +316,8 @@
   margin-top: 20px;
 
   display: flex;
-    justify-content: center;
-    align-items: center;
+  justify-content: center;
+  align-items: center;
 }
 
 .Pagination li {
@@ -405,7 +405,7 @@
   width: 100%;
   height: 100%;
   border: 1px solid #E7E9EC;
-border-radius: 8px;
+  border-radius: 8px;
 
 }
 
@@ -594,15 +594,26 @@ border-radius: 8px;
 /* End Common Modal*/
 
 /* Common Modal V2*/
+.ModalBackground {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top:0;
+  background-color: rgba(0, 0, 0, 0.2);
+  z-index: 30000;
+}
+
 .ModalFrameV2 {
   display: flex;
   flex-direction: column;
-  background-color: #FFFFFF;
+  background: #FFFFFF;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  z-index: 35000;
 }
 
 .ModalHeaderV2 {
@@ -617,10 +628,6 @@ border-radius: 8px;
   padding-right: 48px;
 }
 
-/* .ModalCloseV2 {
-  float: right;
-} */
-
 .ModalTitleV2 {
   display: flex;
   flex-direction: row;
@@ -632,7 +639,6 @@ border-radius: 8px;
   display: flex;
   flex-direction: column;
   width: 100%;
-  /* height: 100%; */
   align-items: center;
 }
 
@@ -789,4 +795,78 @@ border-radius: 8px;
 .NumberLabel {
   color: #B3B3B3;
 }
+
 /* End AddUsers */
+
+/* Common SelectBox V2*/
+.SelectBoxBaseFrame .SelectBox {
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  background: #FFFFFF;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
+  color: #596777;
+  padding: 8px 16px;
+}
+
+.SelectBoxBaseFrame .SelectBox label {
+  cursor: pointer;
+  width: auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+  margin-right: 8px;
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOn {
+  display: flex;
+  transition: all ease 0.5s;
+  transform: rotate(-180deg);
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOff {
+  display: flex;
+  transition: all ease 0.5s;
+}
+
+.SelectBoxBaseFrame .DropDownOption {
+  position: fixed;
+  width: inherit;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 6px;
+  filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
+  margin-top: 8px;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item {
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: inherit;
+  padding: 16px;
+}
+
+.SelectBoxBaseFrame .DropDownOption label {
+  cursor: pointer;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover {
+  background: rgba(18, 39, 61, 0.1);
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:first-child{
+  border-radius: 6px 6px 0px 0px;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:last-child{
+  border-radius: 0px 0px 6px 6px;
+}
+/* End Common SelectBox V2*/

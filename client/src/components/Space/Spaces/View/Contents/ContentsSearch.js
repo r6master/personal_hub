@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import ButtonBaseFrame from '../../../../Common/Button/BaseFrame';
+import BaseSelectBox from '../../../../Common/SelectBox/BaseFrameV2';
 import SearchIcon from '../../../../Common/Icon/Search';
-import AttachmentIcon from '../../../../Common/Icon/Attachment';
-import Loading from '../../../../Common/Icon/Loading1';
-import BaseFrameSelect from '../../../../Common/SelectBox/BaseFrame';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
 import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import axios from 'axios';
 import ContentBox from './ContentBox';
@@ -176,57 +172,17 @@ function ContentsSearch(props) {
     return (
         <>
             <div className="ContentsSearchContainer">
-                <div id="ContentsSearchBox">
-                    <SearchIcon size={20} color={ColorTypes.ICON_GRAY} />
+                <div className="ContentsSearchBox">
+                    <SearchIcon size={24} color={'#B8BEC5'} />
                     <input
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
-                        className="SmallTitle"
-                        placeholder="File name, Creator name, etc"
+                        className="InputText"
+                        placeholder="Search"
                     ></input>
                 </div>
-                <div className="ContentType">
-                    <BaseFrameSelect
-                        title="Content Type"
-                        width="auto"
-                        height="2.25rem"
-                        item={types.CONTENT_TYPE}
-                        icon={<AttachmentIcon size={20} color={ColorTypes.SELECT_GRAY} />}
-                        onClick={handleSelectOption}
-                        optionType="contentType"
-                        activateOption={searchOptions.contentType}
-                    />
-                    <div className="Space" />
-                </div>
-
-                <div className="ContentList">{renderContentBoxes()}</div>
-            </div>
-            <div className="ContentsSearchLayout">
-                <ButtonBaseFrame
-                    title="Reset Option"
-                    width={'166px'}
-                    height={'32px'}
-                    isLoading={false}
-                    isOutlined={false}
-                    isBorderNone={true}
-                    baseColor={ColorTypes.SEARCH_CROSS_GRAY}
-                    onClick={handleResetOptionClick}
-                    fontSize={'12px'}
-                    icon={<Loading size={20} color={ColorTypes.SEARCH_CROSS_GRAY} />}
-                />
-                <div>
-                    <ButtonBaseFrame
-                        title="Search"
-                        width={'166px'}
-                        height={'32px'}
-                        isLoading={false}
-                        isOutlined={false}
-                        baseColor={ColorTypes.MAINBLUE}
-                        onClick={handleSearchClick}
-                        fontSize={'12px'}
-                    />
-                </div>
+                <BaseSelectBox title="Type" item={types.CONTENT_TYPE}/>
             </div>
         </>
     );

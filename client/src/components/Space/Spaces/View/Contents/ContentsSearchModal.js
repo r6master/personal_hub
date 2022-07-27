@@ -1,7 +1,5 @@
 import * as React from 'react';
-import BaseFrame from '../../../../Common/Modal/BaseFrame';
-import CloudIcon from '../../../../Common/Icon/Cloud';
-import * as ColorTypes from '../../../../Common/Style/ColorType';
+import BaseFrame from '../../../../Common/Modal/BaseFrameV2';
 import ContentsSearch from './ContentsSearch';
 import ContentUser from './ContentUser';
 import '../../../Style/Spaces.css';
@@ -77,7 +75,6 @@ const ContentsSearchModal = props => {
         <BaseFrame
             title={'Contents'}
             isHeader={!isContentUser}
-            icon={<CloudIcon size={34} color={ColorTypes.MAINBLUE} />}
             isOpen={isOpen}
             isClose={true}
             onClick={handleCloseModal}
@@ -100,7 +97,8 @@ const ContentsSearchModal = props => {
                     />
                 )
             }
-            width={'48.813rem'}
+            width={'44.063rem'}
+            height={'58.5rem'}
         />
     );
 };
