@@ -38,7 +38,8 @@ const ResourceList = () => {
     const dispatch = useDispatch();
     const history = useHistory();
     const currentUserID = useSelector(state => state.current_user.data.id);
-    const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [groupPrivacyLevel, setGroupPrivacyLevel] = React.useState('');
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resources.resource);
     const resources = useSelector(state => state.resources.resources);
@@ -142,6 +143,13 @@ const ResourceList = () => {
             dispatch(resetResource());
         };
     }, []);
+
+    React.useEffect(() => {
+        if (privacy_level && privacy_level.length > 0)
+            setGroupPrivacyLevel(
+                privacy_level.find(element => element.level.toLowerCase() === 'group').id,
+            );
+    }, [privacy_level]);
 
     const handlePageLoad = () => {
         setIsLoading(prev => !prev);
@@ -266,7 +274,7 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
-            dispatch(updateResource(result))
+            dispatch(updateResource(result));
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
@@ -351,8 +359,8 @@ const ResourceList = () => {
         );
     };
 
-    const handleAddResource = async(values) => {
-        try{
+    const handleAddResource = async values => {
+        try {
             let request;
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
@@ -383,15 +391,14 @@ const ResourceList = () => {
                 );
             }
             dispatch(resetResource());
-            handleResourceItemClick(null, {id: result});
+            handleResourceItemClick(null, { id: result });
             setSelectedRow('');
             setNotification({
                 open: true,
                 message: 'Resource has been added',
                 type: 'success',
             });
-        }
-        catch(e){
+        } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,
