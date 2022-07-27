@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Menu, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,12 +13,12 @@ const ARCAccessModal = props => {
     const { isOpen, onClick, onClose } = props;
 
     const dispatch = useDispatch();
-    const privacyLevel = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const guideData = useSelector(state => state.guide.data);
     const accessList = useSelector(state => state.users.users);
-
     const [searchList, setSearchList] = useState([]);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [keyword, setKeyword] = useState('');
     const [notification, setNotification] = useState({
         open: false,
@@ -28,6 +28,14 @@ const ARCAccessModal = props => {
     const [anchorEl, setAnchorEl] = useState(null);
     const [userID, setUserID] = useState('');
     const openOption = Boolean(anchorEl);
+
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     const privacyLevelUUIDToText = contentPrivacyLevel => {
         if (contentPrivacyLevel === privacyLevel.company) return 'COMPANY';
@@ -148,11 +156,13 @@ const ARCAccessModal = props => {
     };
 
     const handleDelete = async user_id => {
-        const request = await axios.delete('/api/contents_additional_access', {
+        const request = await axios.delete(
+            '/api/contents_additional_access',
+            {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
-                data: { type: guideData.type, content_id: guideData.id, user_id }
+                data: { type: guideData.type, content_id: guideData.id, user_id },
             },
-            await checkTokenExpire()
+            await checkTokenExpire(),
         );
 
         const { is_success } = request.data;

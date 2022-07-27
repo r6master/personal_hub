@@ -39,10 +39,11 @@ const ARCDetailContent = props => {
         privacy_level: data?.privacy_level,
     });
 
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const current_user = useSelector(state => state.current_user);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const guide_group = useSelector(state => state.guide_group);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -51,12 +52,19 @@ const ARCDetailContent = props => {
     const [groupPath, setGroupPath] = useState('');
     const [thumbnail, setThumbnail] = useState(null);
     const [thumbnail_url, setThumbnail_url] = useState(null);
-
     const [notification, setNotification] = useState({
         open: false,
         message: null,
         type: null,
     });
+
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     useEffect(() => {
         data.id && dispatch(fetchGuideGroup(data.id));
@@ -75,7 +83,7 @@ const ARCDetailContent = props => {
     }, [data]);
 
     useEffect(() => {
-        if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
+        if (data.privacy_level === privacyLevel.group) setIsGroupPath(true);
     }, [data.privacy_level]);
 
     useEffect(() => {
@@ -89,7 +97,7 @@ const ARCDetailContent = props => {
         const { name, value } = event.target;
         setIsEditing(true);
 
-        if (value === privacy_level.group) handleGuideGroupModalOpen();
+        if (value === privacyLevel.group) handleGuideGroupModalOpen();
 
         setValues({
             ...values,
@@ -184,7 +192,7 @@ const ARCDetailContent = props => {
     const editGroupInfo = async () => {
         const { id } = data;
 
-        if (values.privacy_level !== privacy_level.group) {
+        if (values.privacy_level !== privacyLevel.group) {
             const request = await axios.delete('/api/guide_group_info', {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { id },
@@ -354,12 +362,12 @@ const ARCDetailContent = props => {
                                 MenuProps={menuPropsStyle}
                                 name={'privacy_level'}
                             >
-                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+                                <MenuItem value={privacyLevel.public}>PUBLIC</MenuItem>
+                                <MenuItem value={privacyLevel.company}>COMPANY</MenuItem>
+                                <MenuItem value={privacyLevel.group}>GROUP</MenuItem>
+                                <MenuItem value={privacyLevel.private}>PRIVATE</MenuItem>
                             </Select>
-                            {values.privacy_level === privacy_level.group && (
+                            {values.privacy_level === privacyLevel.group && (
                                 <IconButton
                                     onClick={handleGuideGroupModalOpen}
                                     disabled={!isModifying}
@@ -475,7 +483,7 @@ const ARCDetailContent = props => {
     return (
         <>
             {renderThumbnailBox()}
-            {privacy_level.public && renderGuideDetail(data)}
+            {privacyLevel.public && renderGuideDetail(data)}
             <ARCAccess isModifying={isModifying} />
             {renderButtons()}
             <DeleteGuideModal

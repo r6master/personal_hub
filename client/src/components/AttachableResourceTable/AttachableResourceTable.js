@@ -95,7 +95,8 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
     const [activeTab, setActiveTab] = useState('model');
     const current_user = useSelector(state => state.current_user.data);
     const guide_privacy_level = useSelector(state => state.guide.data.privacy_level);
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const attachable_resources = useSelector(state => state.attachable_resources);
     const tableLocalization = {
         body: {
@@ -129,12 +130,20 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
     const handleTabChange = value => setActiveTab(value);
 
     useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    useEffect(() => {
         function getPrivacyLevel() {
-            if (guide_privacy_level === privacy_level.public) {
+            if (guide_privacy_level === privacyLevel.public) {
                 return 'PUBLIC';
-            } else if (guide_privacy_level === privacy_level.company) {
+            } else if (guide_privacy_level === privacyLevel.company) {
                 return 'COMPANY';
-            } else if (guide_privacy_level === privacy_level.private) {
+            } else if (guide_privacy_level === privacyLevel.private) {
                 return 'PRIVATE';
             } else {
                 return 'GROUP';

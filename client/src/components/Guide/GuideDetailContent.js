@@ -1,5 +1,5 @@
 import React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
 import { resetGuideData } from '../../actions';
@@ -9,20 +9,28 @@ import styles from './Style/Guide.module.css';
 
 const GuideDetailContent = props => {
     const guide = useSelector(state => state.guide.data);
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const current_user = useSelector(state => state.current_user);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
-
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const history = useHistory();
     const dispatch = useDispatch();
     const [isDeleteModal, setIsDeleteModal] = useState(false);
 
-    const getPrivacyLevel = privacyLevel => {
-        if (privacyLevel === privacy_level.public) {
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    const getPrivacyLevel = level => {
+        if (level === privacyLevel.public) {
             return <span>PUBLIC</span>;
-        } else if (privacyLevel === privacy_level.company) {
+        } else if (level === privacyLevel.company) {
             return <span>COMPANY</span>;
-        } else if (privacyLevel === privacy_level.private) {
+        } else if (level === privacyLevel.private) {
             return <span>PRIVATE</span>;
         } else {
             return <span>GROUP</span>;
