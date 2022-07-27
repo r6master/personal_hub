@@ -183,6 +183,7 @@ function ContentsSearch(props) {
                     ></input>
                 </div>
                 <BaseSelectBox title="Type" item={types.CONTENT_TYPE}/>
+                <BaseSelectBox title="Privacy Level" item={types.CONTENT_TYPE}/>
             </div>
         </>
     );

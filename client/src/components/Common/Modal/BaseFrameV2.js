@@ -43,65 +43,35 @@ const BaseFrame = props => {
     }, [isHeader]);
 
     return (
-        <>
-            <div className="ModalBackground">
-                <div style={{ width: width, height: height }} className="ModalFrameV2">
-                    {isModalHeader && (
-                        <div className="ModalHeaderV2">
-                            {isClose && (
-                                <div className="ModalCloseV2">
-                                    <CrossButton onClick={onClick} size="12" />
-                                </div>
-                            )}
-                            <div className="ModalTitleV2">
-                                {icon}
-                                <label className="Headline">{title}</label>
+        <Modal open={isOpen} onClose={handleClose}>
+            <div style={{ width: width, height: height }} className="ModalFrameV2">
+                {isModalHeader && (
+                    <div className="ModalHeaderV2">
+                        {isClose && (
+                            <div className="ModalCloseV2">
+                                <CrossButton onClick={onClick} size="12" />
                             </div>
-                            <div className="ModalConfirmButton Headline">
-                                <Button
-                                    sx={confirmButtonStyle}
-                                    variant="text"
-                                    onClick={onConfirm}
-                                    disabled={isDisabled}
-                                >
-                                    {confirmButtonText}
-                                </Button>
-                            </div>
+                        )}
+                        <div className="ModalTitleV2">
+                            {icon}
+                            <label className="Headline">{title}</label>
                         </div>
-                    )}
-                    <div className="ModalContentV2">{contents}</div>
-                </div>
+                        <div className="ModalConfirmButton Headline">
+                            <Button
+                                sx={confirmButtonStyle}
+                                variant="text"
+                                onClick={onConfirm}
+                                disabled={isDisabled}
+                            >
+                                {confirmButtonText}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+                <div className="ModalContentV2">{contents}</div>
+                {action && <div className="ModalActionV2">{action}</div>}
             </div>
-        </>
-        // <Modal open={isOpen} onClose={handleClose}>
-        //     <div style={{ width: width, height: height }} className="ModalFrameV2">
-        //         {isModalHeader && (
-        //             <div className="ModalHeaderV2">
-        //                 {isClose && (
-        //                     <div className="ModalCloseV2">
-        //                         <CrossButton onClick={onClick} size="12" />
-        //                     </div>
-        //                 )}
-        //                 <div className="ModalTitleV2">
-        //                     {icon}
-        //                     <label className="Headline">{title}</label>
-        //                 </div>
-        //                 <div className="ModalConfirmButton Headline">
-        //                     <Button
-        //                         sx={confirmButtonStyle}
-        //                         variant="text"
-        //                         onClick={onConfirm}
-        //                         disabled={isDisabled}
-        //                     >
-        //                         {confirmButtonText}
-        //                     </Button>
-        //                 </div>
-        //             </div>
-        //         )}
-        //         <div className="ModalContentV2">{contents}</div>
-        //         {action && <div className="ModalActionV2">{action}</div>}
-        //     </div>
-        // </Modal>
+        </Modal>
     );
 };
 

@@ -594,16 +594,6 @@
 /* End Common Modal*/
 
 /* Common Modal V2*/
-.ModalBackground {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  left: 0;
-  top:0;
-  background-color: rgba(0, 0, 0, 0.2);
-  z-index: 30000;
-}
-
 .ModalFrameV2 {
   display: flex;
   flex-direction: column;
@@ -841,8 +831,8 @@
   height: auto;
   background: #FFFFFF;
   border-radius: 6px;
-  filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
   margin-top: 8px;
+  box-shadow: 0px 0px 40px rgb(0 0 0 / 8%);
 }
 
 .SelectBoxBaseFrame .DropDownOption .Item {

@@ -18,6 +18,7 @@ const BaseFrame = props => {
     } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
+    const [isOpen, setIsOpen] = React.useState(false);
 
     return (
         <section className="SelectBoxBaseFrame">
@@ -25,6 +26,7 @@ const BaseFrame = props => {
                 className="SelectBox"
                 onClick={() => {
                     setIsContentOption(!isContentOption);
+                    setIsOpen(!isOpen)
                 }}
             >
                 <label>{title}</label>
@@ -32,16 +34,18 @@ const BaseFrame = props => {
                     <ChevronDownIcon size={6} />
                 </div>
             </button>
-            <div className={'DropDownOption'}>
-                {item &&
-                    item.map(element => {
-                        return (
-                            <div className="Item">
-                                <label className="Body2">{element.name}</label>
-                            </div>
-                        );
-                    })}
-            </div>
+            {isOpen && (
+                <div className={'DropDownOption'}>
+                    {item &&
+                        item.map(element => {
+                            return (
+                                <div className="Item">
+                                    <label className="Body2">{element.name}</label>
+                                </div>
+                            );
+                        })}
+                </div>
+            )}
         </section>
     );
 };
