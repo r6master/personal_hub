@@ -7,6 +7,7 @@ import GIF from '../../../../Common/Icon/GIFContent';
 import PNG from '../../../../Common/Icon/PNGContent';
 import JPG from '../../../../Common/Icon/JPGContent';
 import ZIP from '../../../../Common/Icon/ZIPContent';
+import { getLocalTime } from '../../../../../utils/getLocalTime';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick } = props;
@@ -42,8 +43,8 @@ const ContentBox = props => {
         >
             <div className="ContentBox">{renderContentIcon(content)}</div>
             <div className="ContentTitle Body1">{content.title}</div>
-            <div className="ContentCreator Caption1">{`${content.time_created}`}</div>
-            <div className="ContentCreator Caption1">{`${content.size} KB`}</div>
+            <div className="ContentCreator Caption1">{`${getLocalTime(content.time_created).fullDate}`}</div>
+            <div className="ContentCreator Caption1">{content.size && `${content.size * 0.001} KB`}</div>
         </div>
     );
 };
