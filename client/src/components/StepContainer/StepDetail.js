@@ -66,7 +66,6 @@ const StepDetail = props => {
 
     const handleLocalAttach = e => {
         const attaches = e.target.files;
-
         if (attaches.length !== 0) {
             Array.from(attaches).forEach(attach => {
                 attach.uid = uuid_v4();

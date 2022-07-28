@@ -192,7 +192,6 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                 is_modifying_guide: true,
             };
         case ADD_WARNING_ATTACH:
-            console.log(payload);
             return {
                 ...state,
                 data: {
@@ -425,7 +424,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                                   attaches: [
                                       ...step.attaches,
                                       {
-                                          originFileObj: payload.file,
+                                          originFileObj: payload,
                                           size: payload.file.size,
                                           title: payload.file.name,
                                           type: payload.file.type,
@@ -580,7 +579,7 @@ const guideReducer = (state = INITIAL_STATE, { type, payload }) => {
                                                 attaches: [
                                                     ...task.attaches,
                                                     {
-                                                        originFileObj: payload.file,
+                                                        originFileObj: payload,
                                                         size: payload.file.size,
                                                         title: payload.file.name,
                                                         type: payload.file.type,

@@ -275,7 +275,7 @@ const GuideView = props => {
             });
         }
         const request = await axios.put('/api/guide', formData, await checkTokenExpire());
-        console.log(request);
+
         const { is_success } = request.data;
         if (is_success) {
             setIsSubmitting(false);
