@@ -598,7 +598,7 @@ module.exports = (app) => {
                 module_id
             );
 
-            console.log(space_id)
+            logger.debug(space_id)
 
             return res.status(201).send({
                 is_success: true,

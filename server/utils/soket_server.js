@@ -336,7 +336,7 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
       return;
     }
   } catch (e) {
-    console.log("[ERROR] " + e.message);
+    logger.error(e.message);
   }
 
   returnContentActivate(user.socket_id, id, controls, markups);
@@ -411,7 +411,7 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
       }
     }
   } catch (e) {
-    console.log("[ERROR] " + e.message);
+    logger.error(e.message);
   }
 
   io.sockets.in(space_id).emit("content_master", {
