@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import BaseSelectBox from '../../../../Common/SelectBox/BaseFrameV2';
 import SearchIcon from '../../../../Common/Icon/Search';
+import TableViewOptionButton from '../../../../Common/Button/TableViewOption';
 import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import axios from 'axios';
 import ContentBox from './ContentBox';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
+import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
     const { onNotificationOpen, spaceID, onClose, onClick3dContent } = props;
@@ -18,6 +20,9 @@ function ContentsSearch(props) {
     const [searchOptions, setSearchOptions] = useState({
         contentType: types.CONTENT_TYPE[0].type,
     });
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [privacyLevel, setPrivacyLevel] = useState({});
+    const [isTableView, setIsTableView] = useState(true);
     const [query, setQuery] = useState({
         type: null,
         keyword: null,
@@ -29,6 +34,18 @@ function ContentsSearch(props) {
         limit: 10,
     });
 
+    useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            tempObject.push({ type: element.id, name: element.level });
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    const handleViewMode = value => {
+        setIsTableView(value);
+    };
+
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
             `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
@@ -37,6 +54,7 @@ function ContentsSearch(props) {
         const { is_success, result } = request.data;
 
         if (is_success) {
+            console.log(result.contents)
             setTotalCount(result.total_count);
             setContents(prev => [...prev, ...result.contents]);
         }
@@ -182,8 +200,28 @@ function ContentsSearch(props) {
                         placeholder="Search"
                     ></input>
                 </div>
-                <BaseSelectBox title="Type" item={types.CONTENT_TYPE}/>
-                <BaseSelectBox title="Privacy Level" item={types.CONTENT_TYPE}/>
+                <div className="ContentsSearchOption">
+                    <div className="LeftItem">
+                        <BaseSelectBox title="Type" item={types.CONTENT_TYPE} />
+                        <BaseSelectBox title="Privacy Level" item={privacyLevel} />
+                    </div>
+                    <div className="RightItem">
+                        <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
+                    </div>
+                </div>
+                <div className="ContentList">
+                    <>
+                        {contents.map(element => (
+                            <ContentBox
+                                key={element.id}
+                                content={element}
+                                onClick={onClick3dContent}
+                                onDoubleClick={handleOpenContent}
+                            />
+                        ))}
+                        <div style={{ height: '10px' }} ref={loader} />
+                    </>
+                </div>
             </div>
         </>
     );

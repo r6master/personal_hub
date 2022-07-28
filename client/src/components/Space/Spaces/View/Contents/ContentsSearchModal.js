@@ -5,22 +5,25 @@ import ContentUser from './ContentUser';
 import '../../../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../../actions';
+import { useDispatch } from 'react-redux';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
-
-    //3D content open 요청
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState({});
     const [modelContentId, setModelContentId] = React.useState('');
+    const dispatch = useDispatch();
 
     React.useEffect(() => {
+        dispatch(fetchPrivacyLevelData());
         return () => {
             setIsContentUser(false);
             setSelectedUser({});
             setModelContentId('');
+            dispatch(resetPrivacyLevel());
         };
-    }, []);
+    }, [isOpen]);
 
     const handleCloseModal = () => {
         onClose();
@@ -97,8 +100,18 @@ const ContentsSearchModal = props => {
                     />
                 )
             }
-            width={'44.063rem'}
-            height={'58.5rem'}
+            action={
+                <>
+                    <div className="ContentsSearchButton">
+                        <button className="OpenRequestButton DropdownButtonText">
+                            Open Request
+                        </button>
+                        <button className="OpenButton ButtonText">Open</button>
+                    </div>
+                </>
+            }
+            width={'682px'}
+            height="647px"
         />
     );
 };

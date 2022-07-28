@@ -9,11 +9,8 @@ import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
-import Grid from '../../Common/Icon/Grid';
-import List from '../../Common/Icon/List';
 import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
-import { Button, IconButton } from '@mui/material';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
@@ -162,9 +159,7 @@ const Spaces = props => {
                             isDetailSearchWindow={isDetailSearchWindow}
                             onDetailSearchCancel={onDetailSearchCancel}
                         />
-                        {/* <IconButton onClick={handleViewMode}>
-                            {isTableView ? <Grid /> : <List />}
-                        </IconButton> */}
+                        {/* <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} /> */}
                     </div>
                 </div>
 

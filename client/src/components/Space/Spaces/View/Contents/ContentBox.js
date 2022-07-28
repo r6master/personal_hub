@@ -41,8 +41,9 @@ const ContentBox = props => {
             onDoubleClick={() => onDoubleClick(content.id)}
         >
             <div className="ContentBox">{renderContentIcon(content)}</div>
-            <div className="ContentTitle DropdownButtonText">{content.title}</div>
-            <div className="ContentCreator Caption1">{`${content.first_name} ${content.last_name}`}</div>
+            <div className="ContentTitle Body1">{content.title}</div>
+            <div className="ContentCreator Caption1">{`${content.time_created}`}</div>
+            <div className="ContentCreator Caption1">{`${content.size} KB`}</div>
         </div>
     );
 };
