@@ -2,17 +2,10 @@ import * as React from 'react';
 import './Style/Profile.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUsers, resetUsers } from '../../actions';
-import {
-    TableContainer,
-    Table,
-    TableHead,
-    TableRow,
-    TableCell,
-    TableBody
-} from '@mui/material';
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material';
 import SearchBox from '../Common/ETC/SearchBox';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import Pagination from '../Common/ETC/Pagination';
 import MoreOption from '../Common/Button/MoreOption';
 import Notification from '../Common/ETC/Notification';
@@ -88,7 +81,7 @@ const UserFavorite = () => {
     const fetchUsers = async (paramSearch, paramPage) => {
         const request = await axios.get(
             `/api/profile_favorite_users?keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -107,7 +100,7 @@ const UserFavorite = () => {
     const fetchAssignableList = async searchParam => {
         const request = await axios.get(
             `/api/profile_assignable_favorite_users?keyword=${searchParam.keyword}&limit=${searchParam.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         return request.data;
     };
@@ -209,7 +202,7 @@ const UserFavorite = () => {
             const request = await axios.post(
                 '/api/profile_favorite_user',
                 { target_id: user_id },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, message } = request.data;
             if (is_success) {
@@ -225,7 +218,7 @@ const UserFavorite = () => {
     return (
         <>
             <div className="UserFavoriteContainer">
-                <div className="H8 UserLabel">
+                <div className="SmallTitle UserLabel">
                     <label>User : {pageParam.totalCount}</label>
                 </div>
                 <div className="SearchContainer">
@@ -280,7 +273,7 @@ const UserFavorite = () => {
                                             <div className="UserTitleContainer">
                                                 <UserAvatar user={row} />
                                                 <div className="UserTitle">
-                                                    <label className="Body14">
+                                                    <label className="DropdownButtonText">
                                                         {row.first_name + ' ' + row.last_name}
                                                     </label>
                                                     <label className="Body12">{row.email}</label>
@@ -292,7 +285,6 @@ const UserFavorite = () => {
                                             <div className="MoreOption">
                                                 <MoreOption
                                                     onClick={() => {
-                                                        console.log(row);
                                                         setUser(row);
                                                         handleFilterOpenClick();
                                                     }}

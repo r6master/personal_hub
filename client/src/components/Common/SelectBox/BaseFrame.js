@@ -4,16 +4,24 @@ import * as ColorTypes from '../Style/ColorType';
 import ChevronDownIcon from '../Icon/ChevronDown';
 
 const BaseFrame = props => {
-    const { title, item, icon, activateOption, onClick, optionType, width, height } = props;
+    const {
+        isTitle,
+        title,
+        item,
+        icon,
+        activateOption,
+        onClick,
+        optionType,
+        width,
+        height,
+        disabled,
+    } = props;
     const [isOption, setIsOption] = React.useState(false);
-    const [text, setText] = React.useState(null);
     const [defaultWidth, setDefaultWidth] = React.useState('auto');
     const [defaultHeight, setDefaultHeight] = React.useState('2rem');
     const ref = React.useRef(null);
 
     React.useEffect(() => {
-        setText(item[0].name);
-
         if (width) {
             setDefaultWidth(width);
         }
@@ -48,21 +56,23 @@ const BaseFrame = props => {
     };
 
     const handleClickOption = prop => event => {
-        setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
         setIsOption(false);
     };
 
     return (
-        <section id="ComboBaseFrame">
+        <section className="ComboBaseFrame">
             <div
+                disabled={disabled}
                 className={isOption ? 'selectActivate' : 'select'}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div className="text">{activateOption ? item.find(element=>element.type ===activateOption)?.name : title}</div>
+                <div disabled={disabled} className="text">
+                    {isTitle ? title : item.find(element => element.type === activateOption)?.name}
+                </div>
                 <ul className="option-list">
                     {item.map(element => (
                         <li

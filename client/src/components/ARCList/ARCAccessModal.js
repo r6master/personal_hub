@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Menu, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { setUsers } from '../../actions';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
@@ -13,12 +13,12 @@ const ARCAccessModal = props => {
     const { isOpen, onClick, onClose } = props;
 
     const dispatch = useDispatch();
-    const privacyLevel = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const resourceGroup = useSelector(state => state.resource_group.data);
     const guideData = useSelector(state => state.guide.data);
     const accessList = useSelector(state => state.users.users);
-
     const [searchList, setSearchList] = useState([]);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [keyword, setKeyword] = useState('');
     const [notification, setNotification] = useState({
         open: false,
@@ -29,6 +29,14 @@ const ARCAccessModal = props => {
     const [userID, setUserID] = useState('');
     const openOption = Boolean(anchorEl);
 
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
     const privacyLevelUUIDToText = contentPrivacyLevel => {
         if (contentPrivacyLevel === privacyLevel.company) return 'COMPANY';
         if (contentPrivacyLevel === privacyLevel.group) return 'GROUP';
@@ -38,7 +46,7 @@ const ARCAccessModal = props => {
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -61,7 +69,7 @@ const ARCAccessModal = props => {
         const request = await axios.put(
             '/api/contents_additional_access',
             { type: guideData.type, content_id: guideData.id, user_id },
-            authorizeRequest(),
+            checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
@@ -91,8 +99,8 @@ const ARCAccessModal = props => {
                         <UserAvatar user={user} />
                     </div>
                     <div className="UserLabel">
-                        <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
-                        <label className="Email SmallLabel">{`${user.email}`}</label>
+                        <label className="UserName SmallTitle">{`${user.first_name} ${user.last_name}`}</label>
+                        <label className="Email Caption2">{`${user.email}`}</label>
                     </div>
                 </div>
             </>
@@ -113,7 +121,7 @@ const ARCAccessModal = props => {
                 keyword: value,
                 limit: 5,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
 
         const { is_success, result } = request.data;
@@ -148,10 +156,14 @@ const ARCAccessModal = props => {
     };
 
     const handleDelete = async user_id => {
-        const request = await axios.delete('/api/contents_additional_access', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { type: guideData.type, content_id: guideData.id, user_id },
-        });
+        const request = await axios.delete(
+            '/api/contents_additional_access',
+            {
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { type: guideData.type, content_id: guideData.id, user_id },
+            },
+            await checkTokenExpire(),
+        );
 
         const { is_success } = request.data;
 

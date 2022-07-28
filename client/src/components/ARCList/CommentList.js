@@ -14,7 +14,7 @@ import {
 } from 'antd';
 import { fetchComments } from '../../actions';
 import styles from './ARCList.module.css';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getLocalTime } from '../../utils/getLocalTime';
 
 const CommentList = ({ comments, current_user, guide, fetchComments }) => {
@@ -38,7 +38,7 @@ const CommentList = ({ comments, current_user, guide, fetchComments }) => {
             comment: selectedParentId ? reply.trim() : newComment.trim(),
             mentioned_user_id: mentionedUser.id,
         };
-        const request = await axios.post('/api/guide_comment', formData, authorizeRequest());
+        const request = await axios.post('/api/guide_comment', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             await fetchComments(guide.data.id, showLoadMore ? 10 : null);
@@ -59,7 +59,7 @@ const CommentList = ({ comments, current_user, guide, fetchComments }) => {
             await axios.put(
                 '/api/guide_comment',
                 { id, comment: editComment.trim() },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             await fetchComments(guide.data.id, showLoadMore ? 10 : null);
             setSelectedCommentId(null);

@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Icon, Modal, notification, Typography } from 'antd';
 import { deleteGuide, resetDeleteGuide } from '../../actions';
-import { fetchToken } from '../../utils/token';
+import { fetchToken } from '../../utils/auth';
 
 const { Text, Title } = Typography;
 

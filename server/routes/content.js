@@ -2,9 +2,7 @@ const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
-const AUTHENTICATE = passport.authenticate("jwt", {
-  session: false,
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
 const { randomColor } = require("../utils/random_string");
@@ -82,10 +80,6 @@ module.exports = (app) => {
           if (element.profile_url !== null) {
             element.profile_url = await storage.convertResourceAddress(
               element.profile_url
-            );
-          } else {
-            element["profile_color"] = randomColor(
-              element.first_name + element.last_name
             );
           }
         })

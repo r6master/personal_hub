@@ -9,7 +9,7 @@ import ARCAccess from './ARCAccess';
 import { FormControl, Select, MenuItem, IconButton } from '@mui/material';
 import { CameraAlt, Delete, MoreVert } from '@mui/icons-material';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import {
     changeGuideGroup,
@@ -39,10 +39,11 @@ const ARCDetailContent = props => {
         privacy_level: data?.privacy_level,
     });
 
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const current_user = useSelector(state => state.current_user);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const guide_group = useSelector(state => state.guide_group);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [isModifying, setIsModifying] = useState(false);
     const [isEditing, setIsEditing] = useState(true);
     const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -51,12 +52,19 @@ const ARCDetailContent = props => {
     const [groupPath, setGroupPath] = useState('');
     const [thumbnail, setThumbnail] = useState(null);
     const [thumbnail_url, setThumbnail_url] = useState(null);
-
     const [notification, setNotification] = useState({
         open: false,
         message: null,
         type: null,
     });
+
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     useEffect(() => {
         data.id && dispatch(fetchGuideGroup(data.id));
@@ -75,7 +83,7 @@ const ARCDetailContent = props => {
     }, [data]);
 
     useEffect(() => {
-        if (data.privacy_level === privacy_level.group) setIsGroupPath(true);
+        if (data.privacy_level === privacyLevel.group) setIsGroupPath(true);
     }, [data.privacy_level]);
 
     useEffect(() => {
@@ -89,7 +97,7 @@ const ARCDetailContent = props => {
         const { name, value } = event.target;
         setIsEditing(true);
 
-        if (value === privacy_level.group) handleGuideGroupModalOpen();
+        if (value === privacyLevel.group) handleGuideGroupModalOpen();
 
         setValues({
             ...values,
@@ -145,7 +153,7 @@ const ARCDetailContent = props => {
         guide_group.data.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -160,7 +168,7 @@ const ARCDetailContent = props => {
             isGroupPath &&
             groupPath !== '' && (
                 <div className="AssignedGroup">
-                    <label htmlFor="assignedGroup" className="H8">
+                    <label htmlFor="assignedGroup" className="SmallTitle">
                         Assigned Group:
                     </label>
                     <span id="assignedGroup">
@@ -184,7 +192,7 @@ const ARCDetailContent = props => {
     const editGroupInfo = async () => {
         const { id } = data;
 
-        if (values.privacy_level !== privacy_level.group) {
+        if (values.privacy_level !== privacyLevel.group) {
             const request = await axios.delete('/api/guide_group_info', {
                 headers: { Authorization: `Bearer ${fetchToken()}` },
                 data: { id },
@@ -202,7 +210,7 @@ const ARCDetailContent = props => {
             await axios.post(
                 '/api/guide_group_info',
                 { guide_id: id, groups: guide_group.data },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
         } else {
             setIsModifying(false);
@@ -233,7 +241,7 @@ const ARCDetailContent = props => {
 
         editGroupInfo();
 
-        const request = await axios.put('/api/arc', formData, authorizeRequest());
+        const request = await axios.put('/api/arc', formData, await checkTokenExpire());
         const { is_success } = request.data;
 
         if (is_success) {
@@ -316,7 +324,7 @@ const ARCDetailContent = props => {
             <>
                 <form>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="title">
+                        <label className="SmallTitle" htmlFor="title">
                             Title:
                         </label>
                         <input
@@ -329,7 +337,7 @@ const ARCDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="description">
+                        <label className="SmallTitle" htmlFor="description">
                             Description:
                         </label>
                         <input
@@ -342,7 +350,7 @@ const ARCDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="privacy_level">
+                        <label className="SmallTitle" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
 
@@ -354,12 +362,12 @@ const ARCDetailContent = props => {
                                 MenuProps={menuPropsStyle}
                                 name={'privacy_level'}
                             >
-                                <MenuItem value={privacy_level.public}>PUBLIC</MenuItem>
-                                <MenuItem value={privacy_level.company}>COMPANY</MenuItem>
-                                <MenuItem value={privacy_level.group}>GROUP</MenuItem>
-                                <MenuItem value={privacy_level.private}>PRIVATE</MenuItem>
+                                <MenuItem value={privacyLevel.public}>PUBLIC</MenuItem>
+                                <MenuItem value={privacyLevel.company}>COMPANY</MenuItem>
+                                <MenuItem value={privacyLevel.group}>GROUP</MenuItem>
+                                <MenuItem value={privacyLevel.private}>PRIVATE</MenuItem>
                             </Select>
-                            {values.privacy_level === privacy_level.group && (
+                            {values.privacy_level === privacyLevel.group && (
                                 <IconButton
                                     onClick={handleGuideGroupModalOpen}
                                     disabled={!isModifying}
@@ -475,7 +483,7 @@ const ARCDetailContent = props => {
     return (
         <>
             {renderThumbnailBox()}
-            {privacy_level.public && renderGuideDetail(data)}
+            {privacyLevel.public && renderGuideDetail(data)}
             <ARCAccess isModifying={isModifying} />
             {renderButtons()}
             <DeleteGuideModal

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
@@ -9,6 +9,7 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../actions';
 import MasterBadge from '../../Common/ETC/MasterBadge';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 import MoreOption from '../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
@@ -26,7 +27,7 @@ const LobbyCard = props => {
         dispatch(setSpaceData(space));
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
@@ -56,33 +57,7 @@ const LobbyCard = props => {
                     result.push(tempAvatar);
                     break;
                 }
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -119,7 +94,7 @@ const LobbyCard = props => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
@@ -188,12 +163,12 @@ const LobbyCard = props => {
                     )}
                 </div>
                 <div className="SpaceSummary">
-                    <label className="SpaceTitle H8">{space.title}</label>
-                    <label className="SpaceOwner Lead">
+                    <label className="SpaceTitle SmallTitle">{space.title}</label>
+                    <label className="SpaceOwner DropdownButtonText">
                         @{`${space.first_name} ${space.last_name}`}
                     </label>
                     <AvatarGroup max={4} className="SpaceUsers">
-                        {renderingAvatar()}
+                        {renderAvatar()}
                     </AvatarGroup>
                 </div>
             </button>
@@ -206,7 +181,8 @@ const LobbyCard = props => {
                         top: '-1.0999999999999996rem',
                     }}
                 >
-                    <div className="DropBox" onMouseLeave={handleFilterOpenClick}>
+                    <div className="DropBox">
+                        {/* <div className="DropBox" onMouseLeave={handleFilterOpenClick}> */}
                         {renderMoreOption()}
                     </div>
                 </div>

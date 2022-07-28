@@ -2,7 +2,7 @@ import React, { Component, Suspense, lazy } from 'react';
 import { connect } from 'react-redux';
 import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Button, Layout, Result } from 'antd';
+import { Button, Result } from 'antd';
 import Loader from './Loader';
 import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
@@ -12,14 +12,15 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
-
+import * as types from './LandingPage/types';
 import queryString from 'query-string';
+import { setToken, setRefreshToken } from '../utils/auth';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
-const CompanyList = lazy(() => import('./SettingPage/Company/CompanyList'));
+const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = lazy(() => import('./SettingPage/Organization/CompanyRole'));
@@ -31,19 +32,17 @@ const GroupManagement = lazy(() =>
 const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
 const GuideList = lazy(() => import('./Guide'));
 const GuideView = lazy(() => import('./Guide/GuideView'));
-const SignInScreen = lazy(() => import('./LandingPage/SignIn/SignInScreen'));
-const SignUpScreen = lazy(() => import('./LandingPage/SignUp/SignUpScreen'));
-// const LandingPage = lazy(() => import('./LandingPage'));
+const Entry = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
-// const SignupForm = lazy(() => import('./SignupForm'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
+const Start = lazy(() => import('./LandingPage'));
 const QR = lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
@@ -70,17 +69,20 @@ class App extends Component {
 
     // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
     async componentDidMount() {
-        const params = new URLSearchParams(window.location.search);
-        let token = params.get('token');
-        if (token) {
-            localStorage.setItem('__ZINNOHUB_TOKEN__', token);
-            window.location.replace('/');
-        }
+        // const params = new URLSearchParams(window.location.search);
+        // let token = params.get('token');
+        // if (token) {
+        //     setToken(token);
+        //     console.log('token saved from app.js');
+        //     window.location.replace('/');
+        // }
 
-        await this.props.fetchCurrentUserData();
-        //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-        await this.props.fetchNotificationsFromFirebase(true);
-        await this.props.fetchPrivacyLevelData();
+        if(window.location.pathname !== '/resetpassword' && window.location.pathname !== '/policy'&& window.location.pathname !== '/signup'){
+            await this.props.fetchCurrentUserData();
+            //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
+            await this.props.fetchNotificationsFromFirebase(true);
+            await this.props.fetchPrivacyLevelData();
+        }
     }
 
     render() {
@@ -118,10 +120,8 @@ class App extends Component {
                                                             icon="logout"
                                                             onClick={async () => {
                                                                 await axios.get('/api/logout');
-                                                                localStorage.setItem(
-                                                                    '__ZINNOHUB_TOKEN__',
-                                                                    '',
-                                                                );
+                                                                setToken('');
+                                                                setRefreshToken('');
                                                                 window.location.href = '/';
                                                             }}
                                                         >
@@ -139,16 +139,21 @@ class App extends Component {
                                                 <Redirect
                                                     to={
                                                         firstAvailableUrl
-                                                            ? firstAvailableUrl.url
+                                                            ? '/space/lobby'
                                                             : '/'
                                                     }
                                                 />
                                             );
                                             // url 없을시 랜딩페이지로 이동
                                         } else {
-                                            return <SignInScreen imgSrc={'/frontImage1.svg'} />;
+                                            return <Entry />;
                                         }
                                     }}
+                                />
+                                <PrivateRouteWithModule
+                                    path="/space/lobby"
+                                    component={Lobby}
+                                    featureID={9100}
                                 />
                                 <PrivateRouteWithModule
                                     path="/3da/list"
@@ -167,8 +172,8 @@ class App extends Component {
                                 />
                                 <Route
                                     exact
-                                    path="/company/list"
-                                    render={props => <CompanyList {...props} />}
+                                    path="/company/management"
+                                    render={props => <CompanyManagement {...props} />}
                                 />
                                 <Route
                                     exact
@@ -271,9 +276,8 @@ class App extends Component {
                                             return <Redirect to="/" />;
                                         } else {
                                             return (
-                                                <SignUpScreen imgSrc={'/icon/frontImage2.svg'} />
+                                                <Start status={types.PAGE_TYPE.signUp}/>
                                             );
-                                            // return <SignupForm {...props} />;
                                         }
                                     }}
                                 />
@@ -299,11 +303,6 @@ class App extends Component {
                                     component={UserDetail}
                                     featureID={6310}
                                 />
-                                <PrivateRouteWithModule
-                                    path="/space/lobby"
-                                    component={Lobby}
-                                    featureID={9100}
-                                />
                                 <Route
                                     exact
                                     path="/space/view"
@@ -312,11 +311,6 @@ class App extends Component {
                                         return <Space space_id={query.space_id} />;
                                     }}
                                 />
-                                {/* <PrivateRouteWithModule
-                                    path="/space/view?space_id=:space_id"
-                                    component={Space}
-                                    featureID={9100}
-                                /> */}
                                 {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
                                 <Route exact path="*" render={() => <Redirect to="/" />} />
                             </Switch>

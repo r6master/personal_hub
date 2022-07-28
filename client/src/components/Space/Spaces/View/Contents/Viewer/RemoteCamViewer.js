@@ -14,6 +14,7 @@ const RemoveCamViewer = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
     const [isDragMove, setIsDragMove] = React.useState(false);
+    const [isPenDrawMode, setIsPenDrawMode] = React.useState(false);
     const [tempPoints, setTempPoints] = React.useState(null);
     const [pauseScreenSize, setPauseScreenSize] = React.useState({
         width: null,
@@ -134,6 +135,9 @@ const RemoveCamViewer = props => {
         setIsDragMove(false);
         if (tempPoints !== null) {
             convertArCamEvent({ ...e, type: 'click' });
+            if (toolBarOption.mode === types.PEN_TOOL) {
+                setIsPenDrawMode(!isPenDrawMode);
+            }
         } else {
             convertArCamEvent(e);
         }
@@ -146,6 +150,7 @@ const RemoveCamViewer = props => {
 
     const handleMouseMove = e => {
         if (tempPoints !== null) {
+            setIsPenDrawMode(true);
             convertArCamEvent(tempPoints);
             setTempPoints(null);
         }
@@ -239,6 +244,7 @@ const RemoveCamViewer = props => {
                     ></div>
                     <ToolBar
                         toolType={types.AR_CAM_TOOL}
+                        isPenDraw={isPenDrawMode}
                         onPlay={handlePlay}
                         content={content}
                         onUndo={handleUndo}
