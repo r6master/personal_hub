@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import ArrowLeft from '../../../../Common/Button/ArrowLeft';
-import { Avatar } from '@mui/material';
 import MasterBadge from '../../../../Common/ETC/MasterBadge';
+import UserAvatar from '../../../../Common/ETC/UserAvatar';
 
 const ContentUserList = props => {
     const { isOpen, onSelect, onClickBack, selectedUser, onOpenContent } = props;
@@ -49,38 +49,13 @@ const ContentUserList = props => {
         onOpenContent();
     };
 
-    const renderingAvatar = users => {
+    const renderAvatar = users => {
         if (!users) return;
 
         const result = [];
         for (let i = 0; i < users.length; i++) {
             let tempAvatar = null;
-            if (users[i].profile_url === null) {
-                tempAvatar = (
-                    <Avatar
-                        alt={users[i].first_name[0] + users[i].last_name[0]}
-                        sx={{
-                            width: '70px',
-                            height: '70px',
-                            bgcolor: users[i].profile_color,
-                        }}
-                    >
-                        {users[i].first_name[0].toUpperCase()}
-                        {users[i].last_name[0].toUpperCase()}
-                    </Avatar>
-                );
-            } else {
-                tempAvatar = (
-                    <Avatar
-                        alt={users[i].first_name[0] + users[i].last_name[0]}
-                        src={users[i].profile_url}
-                        sx={{
-                            width: '70px',
-                            height: '70px',
-                        }}
-                    />
-                );
-            }
+            tempAvatar = <UserAvatar user={users[i]} />;
 
             if (users[i].has_control) {
                 tempAvatar = (
@@ -120,10 +95,10 @@ const ContentUserList = props => {
                 <div className="BackButton">
                     <ArrowLeft size={34} onClick={onClickBack} />
                 </div>
-                <span className="H4">Contents</span>
+                <span className="Title1">Contents</span>
             </div>
-            <span className="Lead">Select participant to request</span>
-            <span className="Small">
+            <span className="DropdownButtonText">Select participant to request</span>
+            <span className="Caption2">
                 If the participant accepts the request, the master control will also be passed.
             </span>
         </div>
@@ -142,7 +117,7 @@ const ContentUserList = props => {
                             <div className="AbleToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 가능한 참여자</span>
                                 <div className="ContentRequestUserList">
-                                    {renderingAvatar(usersAbleToRequest)}
+                                    {renderAvatar(usersAbleToRequest)}
                                 </div>
                             </div>
                         )}
@@ -150,7 +125,7 @@ const ContentUserList = props => {
                             <div className="UnableToRequest ContentsBox">
                                 <span className="AbleToRequestText ">요청 불가능한 참여자</span>
                                 <div className="ContentRequestUserList">
-                                    {renderingAvatar(usersUnableToRequest)}
+                                    {renderAvatar(usersUnableToRequest)}
                                 </div>
                             </div>
                         )}
@@ -160,8 +135,8 @@ const ContentUserList = props => {
                     <div
                         className={
                             isDisabled
-                                ? 'OpenRequestButton MediumLabel Disabled'
-                                : 'OpenRequestButton MediumLabel'
+                                ? 'OpenRequestButton Caption1 Disabled'
+                                : 'OpenRequestButton Caption1'
                         }
                         onClick={handleClick}
                     >

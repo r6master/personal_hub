@@ -13,9 +13,7 @@ const storage = require("../utils/storage");
 const upload = multer({
   storage,
 }).array("files");
-const AUTHENTICATE = passport.authenticate("jwt", {
-  session: false,
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");
@@ -55,7 +53,7 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-    console.log(typeof page, typeof limit);
+    
     try {
       let total_count;
       let guide_list;
@@ -70,8 +68,6 @@ module.exports = (app) => {
       limit = apiFilter.validateFilter(limit, false);
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
-
-      console.log(typeof page, typeof limit);
 
       total_count = await query.get_guide_count({
         user_id: id,

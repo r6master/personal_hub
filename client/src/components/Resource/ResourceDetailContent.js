@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import {
     FormControlStyle,
     GroupButtonStyle,
@@ -30,7 +30,6 @@ import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import UserPlus from '../Common/Icon/UserPlus';
 import ResourceAccessModal from './ResourceAccessModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloseIcon from '@mui/icons-material/Close';
@@ -44,7 +43,7 @@ const ResourceDetailContent = props => {
     const dispatch = useDispatch();
     const data = useSelector(state => state.resources.resource);
     const resources = useSelector(state => state.resources.resources);
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const resource_group = useSelector(state => state.resource_group.data);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
@@ -59,6 +58,7 @@ const ResourceDetailContent = props => {
     const [thumbnail, setThumbnail] = useState(null);
     const [pdfUrl, setPdfUrl] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
+    const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [isEditing, setIsEditing] = useState(true);
     const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
     const [isGroupChanged, setIsGroupChanged] = useState(false);
@@ -74,6 +74,14 @@ const ResourceDetailContent = props => {
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
     }, []);
+
+    useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -115,11 +123,11 @@ const ResourceDetailContent = props => {
         });
     };
 
-    const privacyLevelTextToUUID = privacyLevel => {
-        if (privacyLevel === 'COMPANY') return privacy_level.company;
-        if (privacyLevel === 'GROUP') return privacy_level.group;
-        if (privacyLevel === 'PRIVATE') return privacy_level.private;
-        if (privacyLevel === 'PUBLIC') return privacy_level.public;
+    const privacyLevelTextToUUID = level => {
+        if (level === 'COMPANY') return privacyLevel.company;
+        if (level === 'GROUP') return privacyLevel.group;
+        if (level === 'PRIVATE') return privacyLevel.private;
+        if (level === 'PUBLIC') return privacyLevel.public;
     };
 
     const handleChangeThumbnail = async event => {
@@ -156,7 +164,7 @@ const ResourceDetailContent = props => {
         resource_group.forEach(async group => {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${group}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
 
             path = `${request.data.path} \n ${path}`;
@@ -185,7 +193,7 @@ const ResourceDetailContent = props => {
             isGroupPath &&
             groupPath !== '' && (
                 <div className="AssignedGroup">
-                    <label htmlFor="assignedGroup" className="H8">
+                    <label htmlFor="assignedGroup" className="SmallTitle">
                         Assigned Group:
                     </label>
                     <span id="assignedGroup">{processGroupPath()}</span>
@@ -215,7 +223,7 @@ const ResourceDetailContent = props => {
             await axios.post(
                 '/api/resource_group_info',
                 { resource_id: id, groups: resource_group },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
         } else {
             setIsModifying(false);
@@ -243,7 +251,7 @@ const ResourceDetailContent = props => {
 
         editGroupInfo();
 
-        const request = await axios.put('/api/resource', formData, authorizeRequest());
+        const request = await axios.put('/api/resource', formData, await checkTokenExpire());
         const { is_success, result } = request.data;
 
         if (is_success) {
@@ -401,7 +409,7 @@ const ResourceDetailContent = props => {
             <>
                 <form>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="title">
+                        <label className="SmallTitle" htmlFor="title">
                             Title:
                         </label>
                         <input
@@ -414,7 +422,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="description">
+                        <label className="SmallTitle" htmlFor="description">
                             Description:
                         </label>
                         <input
@@ -427,7 +435,7 @@ const ResourceDetailContent = props => {
                         />
                     </div>
                     <div className="DetailInput">
-                        <label className="H8" htmlFor="privacy_level">
+                        <label className="SmallTitle" htmlFor="privacy_level">
                             Privacy Level:
                         </label>
 
@@ -561,7 +569,7 @@ const ResourceDetailContent = props => {
             {renderResourceDetail(data)}
             <div className="ContentAccess">
                 <div className="ContentAccessTop">
-                    <span className="H8">Additional Access</span>
+                    <span className="SmallTitle">Additional Access</span>
 
                     {isModifying && (
                         <ButtonBaseFrame

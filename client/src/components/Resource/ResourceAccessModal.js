@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { Menu, MenuItem } from '@mui/material';
 import { setUsers } from '../../actions';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import HorizontalMenu from '../Common/Button/HorizontalMenu';
 import Notification from '../Common/ETC/Notification';
 import UserAvatar from '../Common/ETC/UserAvatar';
@@ -42,7 +42,7 @@ const ResourceAccessModal = props => {
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
         if (is_success) {
@@ -65,7 +65,7 @@ const ResourceAccessModal = props => {
         const request = await axios.put(
             '/api/contents_additional_access',
             { type: resourceData.type, content_id: resourceData.id, user_id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
@@ -95,8 +95,8 @@ const ResourceAccessModal = props => {
                         <UserAvatar user={user} />
                     </div>
                     <div className="UserLabel">
-                        <label className="UserName H8">{`${user.first_name} ${user.last_name}`}</label>
-                        <label className="Email SmallLabel">{`${user.email}`}</label>
+                        <label className="UserName SmallTitle">{`${user.first_name} ${user.last_name}`}</label>
+                        <label className="Email Caption2">{`${user.email}`}</label>
                     </div>
                 </div>
             </>
@@ -118,7 +118,7 @@ const ResourceAccessModal = props => {
                 keyword: value,
                 limit: 5,
             },
-            headers: authorizeRequest().headers,
+            headers: await checkTokenExpire().headers,
         });
 
         const { is_success, result } = request.data;

@@ -181,6 +181,12 @@ export const arrowUpButtonStyle = (width, height) => ({
 });
 
 export const addUserButtonStyle = (BGColor, borderColor) => ({
+    display: 'flex',
+    'flex-direction': 'column',
+    padding: '0rem',
+    width: '40px',
+    height: '40px',
+    color: borderColor,
     background: BGColor,
     border: `1px solid ${borderColor}`,
     boxSizing: 'border-box',

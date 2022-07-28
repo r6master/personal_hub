@@ -100,7 +100,7 @@ async function readData(nodeArray, queryArray) {
     let s6 = await ref.where('time_read', '==', null).get();
     let s7 = await ref.get();
 
-    console.log(s1.size, s2.size, s3.size, s4.size, s5.size, s6.size, s7.size);
+    logger.debug(s1.size, s2.size, s3.size, s4.size, s5.size, s6.size, s7.size);
 
     //get snapshot
     let snapshot

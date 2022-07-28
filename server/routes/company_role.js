@@ -4,9 +4,7 @@ const passport = require('passport');
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('company_role.js');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = app => {
     app.get('/api/company_roles', AUTHENTICATE, async (req, res) => {

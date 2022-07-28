@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../../utils/token';
+import { checkTokenExpire } from '../../../../utils/auth';
 import {
     confirmSpaceChat,
     resetSpace,
@@ -10,7 +10,6 @@ import {
     resetWebRTCOption,
     updateSpaceContent,
 } from '../../../../actions';
-import { Avatar } from '@mui/material';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
 import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
@@ -30,20 +29,22 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
-import ContentSubScreen from './Contents/ContentSubScreen';
+import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
-import ListIcon from '../../../Common/Icon/ListIcon';
-import LogoutIcon from '../../../Common/Icon/Logout';
-import CrownIcon from '../../../Common/Icon/Crown';
+import SiderbarIcon from '../../../Common/Icon/Siderbar';
+import CloudIcon from '../../../Common/Icon/Cloud';
+import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
+import FollowIcon from '../../../Common/Icon/Follow';
+import UnFollowIcon from '../../../Common/Icon/UnFollow';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
 // import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
@@ -57,6 +58,7 @@ const Space = props => {
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
+    const [isFollow, setIsFollow] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
@@ -66,12 +68,16 @@ const Space = props => {
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
+    const [isContentOption, setIsContentOption] = React.useState(false);
+    const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
         type: null,
     });
+    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
+    const optionContainerRef = React.useRef(null);
     // const [image, takeScreenshot] = useScreenshot();
 
     const getImage = async (content, screenRef) => {
@@ -175,7 +181,7 @@ const Space = props => {
             const request = await axios.put(
                 '/api/space_join',
                 { space_id: spaceId, address: space.address },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, space_id } = request.data;
 
@@ -195,7 +201,7 @@ const Space = props => {
         const request = await axios.put(
             '/api/space_take_control',
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -220,7 +226,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (!space.users[i]) return;
+                if (space.users[i] === {}) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
@@ -291,7 +297,7 @@ const Space = props => {
         const request = await axios.post(
             '/api/space_ar_camera_open',
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -311,7 +317,7 @@ const Space = props => {
         const request = await axios.put(
             '/api/space_content_remove',
             { space_id: space.id, id: content_id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, message } = request.data;
 
@@ -339,7 +345,7 @@ const Space = props => {
         await axios.put(
             `/api/space_exit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         unsubscribeSocket();
         leaveConnectSokcet(space.id, currentUser.data.id);
@@ -355,7 +361,7 @@ const Space = props => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
@@ -375,6 +381,7 @@ const Space = props => {
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <ImageViewer
+                                isFollow={isFollow}
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
@@ -390,6 +397,7 @@ const Space = props => {
                             <PDFViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
+                                isFollow={isFollow}
                                 syncLoading={syncLoading}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
@@ -421,34 +429,26 @@ const Space = props => {
             <div className="SpaceContainer">
                 {space !== {} && (
                     <div className="TopBarContainer">
-                        <button id="ContentsButton" onClick={handleContentsOptionClick}>
-                            {isContentsOption ? (
-                                <LogoutIcon color={ColorTypes.CLOSE_GRAY} size={18} />
-                            ) : (
-                                // <CloudIcon color={ColorTypes.MAINBLUE} size={18} />
-                                <ListIcon color={ColorTypes.MAINBLUE} size={18} />
-                            )}
-                            <label className="LargeLabel">
-                                {isContentsOption ? 'Close' : 'Contents'}
-                            </label>
-                        </button>
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <label className="H6">{space.title}</label>
+                                <button
+                                    className="SiderButton"
+                                    onClick={() => setIsContentList(!isContentList)}
+                                >
+                                    <SiderbarIcon />
+                                </button>
+                                <label className="Title3">{space.title}</label>
                             </div>
-                            <label className="MediumLabel">
-                                {space.users && space.users.length} Participants
-                            </label>
                         </div>
                         <div className="AvatarList">
                             {renderAvatar()}
-
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
                                     borderColor={ColorTypes.WHITE_GRAY}
                                     iconColor={ColorTypes.ICON_GRAY}
                                     onClick={handleMemberClick}
+                                    userNumber={space.users && space.users.length}
                                 />
                             </div>
                         </div>
@@ -484,78 +484,91 @@ const Space = props => {
                     </div>
                 )}
                 <div className="ContentsContainer">
-                    {isContentsOption && (
-                        <div className="ContentsSelect">
-                            {isControl ? (
-                                <div className="ContentsMasterButtonContainer">
-                                    <div className="TitleFrame">
-                                        <label>You are the</label>
-                                        <label>&nbsp;</label>
-                                        <label className="TitleUnderLine">Master</label>
-                                        <label>&nbsp;now</label>
-                                        <CrownIcon className={'CrownIcon'} />
-                                    </div>
-                                    <div className="ButtonFrame">
-                                        <button
-                                            className="ImportContentButton MediumLabel"
-                                            onClick={handleContentOpen}
-                                        >
-                                            <ContentDownloadIcon
-                                                color={ColorTypes.WHITE}
-                                                size={18}
-                                            />
-                                            &nbsp; Contents
-                                        </button>
-                                        <button
-                                            className="ShareCameraButton MediumLabel"
-                                            onClick={handleArCAMClick}
-                                            disabled={true}
-                                        >
-                                            <CameraIcon color={ColorTypes.WHITE} size={18} />
-                                            &nbsp; AR Cam
-                                        </button>
+                    {isControl ? (
+                        <div className="ContentTopOptionContainer" ref={optionContainerRef}>
+                            <button
+                                className="FixedButtonPosition ContentsOpenButton"
+                                style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
+                                onClick={() => {
+                                    setIsContentOption(!isContentOption);
+                                }}
+                            >
+                                <CloudIcon />
+                                <label className="Body2">Contents</label>
+                                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                                    <ChevronDownIcon size={6} />
+                                </div>
+                            </button>
+                            {isContentOption && (
+                                <div class="ContentOpenOption">
+                                    <div className="Body2 OptionDisabled">Camera</div>
+                                    <div
+                                        className="Body2 Option"
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleContentOpen();
+                                        }}
+                                    >
+                                        Content
                                     </div>
                                 </div>
-                            ) : (
-                                <button
-                                    className="GetMasterButtonContainer H8"
-                                    onClick={handleTakeControlClick}
-                                >
-                                    <label>Get the Master Control</label>
-                                    <div className="CrownFrame">
-                                        <EmptyCrown size={18} color={ColorTypes.ICON_YELLOW} />
-                                    </div>
-                                    {/* <img src="/icon/crown.png" /> */}
-                                </button>
                             )}
-                            <div className="SubScreenBox">
-                                {space.contents &&
-                                    space.contents.map(element => (
-                                        <ContentSubScreen
-                                            key={element.id}
-                                            content={element}
-                                            currentUser={currentUser.data.id}
-                                            onClick={handleArCAMCloseClick}
-                                            handleNotificationOpen={handleNotificationOpen}
-                                        />
-                                    ))}
-                            </div>
+                        </div>
+                    ) : (
+                        <div className="ContentTopOptionContainer">
+                            <button
+                                className="FixedButtonPosition GetConrolButton"
+                                onClick={handleTakeControlClick}
+                            >
+                                Get Control
+                            </button>
                         </div>
                     )}
+
+                    <div
+                        className={
+                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
+                        }
+                    >
+                        <div className="SubScreenBox">
+                            {space.contents &&
+                                space.contents.map(element => (
+                                    <ContentListItem
+                                        key={element.id}
+                                        content={element}
+                                        currentUser={currentUser.data.id}
+                                        onClick={handleArCAMCloseClick}
+                                        handleNotificationOpen={handleNotificationOpen}
+                                    />
+                                ))}
+                        </div>
+                    </div>
+
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
-                        {space.users && (
-                            <div className="Contents">
-                                {renderContents()}
-                                {content &&
-                                    content.activate &&
-                                    (content.type === types.AR_CAM_TOOL ||
-                                        content.type === types.MODEL_TOOL) &&
-                                    isControl && (
-                                        <RemoveCamViewer content={content} isControl={isControl} />
-                                    )}
+                        {content &&
+                                content.activate &&
+                                (content.type === types.IMAGE_TOOL || content.type === types.PDF_TOOL) && <button className="FollowButton" onClick={() => setIsFollow(!isFollow)}>
+                            {!isControl ? isFollow ? <UnFollowIcon /> : <FollowIcon /> : <></>}
+                        </button>}
+                        <div
+                            className="Contents"
+                            style={{
+                                display:
+                                    space.contents && space.contents.length > 0 ? 'flex' : 'none',
+                            }}
+                        >
+                            {renderContents()}
+                            {content &&
+                                content.activate &&
+                                (content.type === types.AR_CAM_TOOL ||
+                                    content.type === types.MODEL_TOOL) &&
+                                isControl && (
+                                    <RemoveCamViewer content={content} isControl={isControl} />
+                                )}
+                            {space.id && (
                                 <WebRTC
                                     handleNotificationOpen={handleNotificationOpen}
                                     isContents={
@@ -569,8 +582,8 @@ const Space = props => {
                                     currentUser={currentUser.data.id}
                                     getImage={getImage}
                                 />
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                     <div className="ChatContainer">
                         <div className={isChat ? 'activeChatButton' : 'ChatButton'}>

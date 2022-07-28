@@ -10,9 +10,7 @@ const storage = require("../utils/storage");
 const upload = multer({
     storage
 }).array('files');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = app => {
     app.get("/api/files_download", AUTHENTICATE, async (req, res) => {

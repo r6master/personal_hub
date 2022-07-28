@@ -2,7 +2,7 @@ const passport = require('passport');
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('user.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 const {
   randomColor
 } = require("../utils/random_string");
@@ -54,7 +54,7 @@ module.exports = app => {
        //status : (all | active | suspended | not authorized)
       status = apiFilter.validateFilter(status, false);
       keyword = apiFilter.validateFilter(keyword, false);
-      sort_order = apiFilter.validateSortKey("user", sort_order);
+      sort_order = apiFilter.validateSortOrder(sort_order);
       sort_key = apiFilter.validateSortKey("user", sort_key);
       page = apiFilter.validateDefaultValueFilter(page, 0);
       limit = apiFilter.validateDefaultValueFilter(limit, 10);
@@ -127,11 +127,6 @@ module.exports = app => {
                 element.profile_url = await storage.convertResourceAddress(
                     element.profile_url
                 );
-            } else {
-                //FIXME : 이부분은 프론트 엔드 영역
-                element["profile_color"] = randomColor(
-                    element.first_name + element.last_name
-                );
             }
         })
     );
@@ -154,10 +149,6 @@ module.exports = app => {
             if (element.profile_url !== null) {
                 element.profile_url = await storage.convertResourceAddress(
                     element.profile_url
-                );
-            } else {
-                element["profile_color"] = randomColor(
-                    element.first_name + element.last_name
                 );
             }
         })

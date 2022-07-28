@@ -2,7 +2,7 @@ import * as React from 'react';
 import QRCode from 'qrcode.react';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import '../Style/Profile.css';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import * as ColorTypes from '../../Common/Style/ColorType';
@@ -21,7 +21,7 @@ const QR = props => {
     }, [current_user]);
 
     const fetchQR = async id => {
-        const request = await axios.get(`/api/qr?id=${id}`, authorizeRequest());
+        const request = await axios.get(`/api/qr?id=${id}`, await checkTokenExpire());
         let { is_success, result } = request.data;
         if (is_success) {
             setQr(result+ '&module_name=zinnoHUB');

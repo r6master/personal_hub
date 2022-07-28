@@ -38,7 +38,7 @@ const ARCAccess = props => {
         <>
             <div className="ContentAccess">
                 <div className="ContentAccessTop">
-                    <span className="H8">Additional Access</span>
+                    <span className="SmallTitle">Additional Access</span>
 
                     {isModifying && (
                         <ButtonBaseFrame

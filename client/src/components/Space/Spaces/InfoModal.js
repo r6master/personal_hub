@@ -9,8 +9,9 @@ import MasterBadge from '../../Common/ETC/MasterBadge';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
-import { authorizeRequest } from '../../../utils/token';
+import { checkTokenExpire } from '../../../utils/auth';
 import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
@@ -32,7 +33,7 @@ const InfoModal = props => {
     }, [space.id]);
 
     const fetchQR = async id => {
-        const request = await axios.get(`/api/space_qr?id=${id}`, authorizeRequest());
+        const request = await axios.get(`/api/space_qr?id=${id}`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             setQr(result + '&module_name=zinnoHUB');
@@ -44,7 +45,7 @@ const InfoModal = props => {
         onLoad();
         history.push({
             pathname: `/space/view`,
-            search:`?space_id=${space.id}`
+            search: `?space_id=${space.id}`,
         });
     };
 
@@ -60,7 +61,7 @@ const InfoModal = props => {
         setPassword(e.target.value);
     };
 
-    const renderingAvatar = () => {
+    const renderAvatar = () => {
         if (!space.users) return;
 
         try {
@@ -88,33 +89,7 @@ const InfoModal = props => {
                     break;
                 }
 
-                if (space.users[i].profile_url === null) {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                                fontSize: '12px',
-                                bgcolor: space.users[i].profile_color,
-                            }}
-                        >
-                            {space.users[i].first_name[0].toUpperCase()}
-                            {space.users[i].last_name[0].toUpperCase()}
-                        </Avatar>
-                    );
-                } else {
-                    tempAvatar = (
-                        <Avatar
-                            alt={space.users[i].first_name[0] + space.users[i].last_name[0]}
-                            src={space.users[i].profile_url}
-                            sx={{
-                                width: '32px',
-                                height: '32px',
-                            }}
-                        />
-                    );
-                }
+                tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
                     tempAvatar = (
@@ -142,17 +117,17 @@ const InfoModal = props => {
         <div className="SpaceInfo">
             <div className="Content">
                 <div className="LeftContent">
-                    <label id="title" className="H6">
+                    <label id="title" className="Title3">
                         {space.title}
                     </label>
-                    <div id="description" className="Body14">
+                    <div id="description" className="DropdownButtonText">
                         {space.description}
                     </div>
                     <div id="ParticipantContent">
-                        <label className="Body14">Participant:</label>
+                        <label className="DropdownButtonText">Participant:</label>
                         <div id="IconContent">
                             {space.is_public ? (
-                                <AvatarGroup max={4}>{renderingAvatar()}</AvatarGroup>
+                                <AvatarGroup max={4}>{renderAvatar()}</AvatarGroup>
                             ) : (
                                 <div id="LockIcon">
                                     <LockRoundIcon
@@ -170,15 +145,15 @@ const InfoModal = props => {
                         space.has_password ? 'RightContent RightContentWithPW' : 'RightContent'
                     }
                 >
-                    <label className="Body14">
+                    <label className="DropdownButtonText">
                         Creator:{`${space.first_name} ${space.last_name}`}
                     </label>
-                    <label className="Body14">
+                    <label className="DropdownButtonText">
                         Create Date:{getLocalTime(space.time_create).fullDate}
                     </label>
 
                     <div className="SpaceCodeContainer">
-                        <label className="Body14">Space Code</label>
+                        <label className="DropdownButtonText">Space Code</label>
 
                         <div className="SpaceCode">
                             <CopyToClipboard text={`${qr}`}>
