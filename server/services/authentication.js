@@ -228,7 +228,7 @@ passport.use(
                 } = user;
 
                 //check auth
-                await checkUserAuth(basicUserInfo, await bcrypt.compare(password, inputPassword));
+                await checkUserAuth(basicUserInfo, await bcrypt.compare(inputPassword, password));
 
                 // // create access token
                 // const token = await createAccessToken(basicUserInfo.email);

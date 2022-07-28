@@ -7,6 +7,7 @@ import { addControl, updateControl } from '../../../socket';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
+import { string } from 'i/lib/util';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -58,7 +59,8 @@ const VideoViewer = props => {
                 content.controls !== null
                     ? content.controls
                           .map(element => {
-                              return JSON.parse(element);
+                            if(typeof element === 'object')
+                            return element
                           })
                           .find(element => element.mode === types.TIMELINE_TOOL)
                     : [];

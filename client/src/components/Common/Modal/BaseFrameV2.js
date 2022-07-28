@@ -24,7 +24,7 @@ const BaseFrame = props => {
 
     const confirmButtonStyle = {
         textTransform: 'none',
-        fontFamily: 'SF Pro',
+        fontFamily: 'Helvetica',
         fontSize: '17px',
         fontWeight: '510',
         lineHeight: '20px',
@@ -59,7 +59,7 @@ const BaseFrame = props => {
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="ModalConfirmButton Headline">
+                        <div className="ModalConfirmButton">
                             <Button
                                 sx={confirmButtonStyle}
                                 variant="text"
