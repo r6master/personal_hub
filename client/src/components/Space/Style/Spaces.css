@@ -1915,6 +1915,13 @@ button.PenSizeFrame:nth-last-child {
   padding-right: 0.5rem;
 }
 
+@media (max-height: 750px){
+  .ToolBarContainer{
+    bottom: 6%;
+  }
+}
+
+
 /*End ToolBar Style*/
 
 /*Contents Search Style*/
