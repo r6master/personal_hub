@@ -433,7 +433,7 @@ border-radius: 8px;
 }
 
 .SearchBox .SearchInput::placeholder {
-  font-family: 'SF Pro';
+  font-family: 'Helvetica';
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -452,7 +452,7 @@ border-radius: 8px;
   display: flex;
   align-items: center;
   color: #ACACAC;
-  font-family: Noto Sans, Inter, Arial;
+  font-family: 'Helvetica';
   font-size: .75rem;
   font-style: normal;
   font-weight: 300;
@@ -655,6 +655,7 @@ border-radius: 8px;
   flex-grow: 0;
   margin-left: 8px;
 }
+
 
 /* End Common Modal V2*/
 
