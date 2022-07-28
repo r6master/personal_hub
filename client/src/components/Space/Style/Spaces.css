@@ -814,6 +814,7 @@
   height: 32px;
   border: none;
   background-color: transparent;
+  padding: 0rem;
 }
 
 .SpaceTitle .SiderButton:hover {
