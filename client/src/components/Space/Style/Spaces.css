@@ -817,6 +817,7 @@
   height: 32px;
   border: none;
   background-color: transparent;
+  padding: 0rem;
 }
 
 .SpaceTitle .SiderButton:hover {
@@ -1914,7 +1915,6 @@ button.PenSizeFrame:nth-last-child {
   height: 3rem;
   background: #12273D;
   border-radius: 0.5rem;
-  transform: translateX(-10%) translateY(-150%);
   z-index: 10;
   padding-left: 0.5rem;
   padding-right: 0.5rem;

@@ -50,11 +50,13 @@ const PDFViewer = props => {
     var isDrag = false;
     const [lastScrollY, setLastScrollY] = React.useState(0);
     const [offset, setOffset] = React.useState({});
+    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
+        optionToolX: 0,
+        optionToolY: 0,
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
-        optionToolX: 0,
-        optionToolY: 0,
     });
 
     // initialize
@@ -69,12 +71,24 @@ const PDFViewer = props => {
             }),
         );
         window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
+        window.addEventListener('mouseup', () => {
+            window.isDrag = false;
+        });
+        window.addEventListener('mousedown', () => {
+            window.isDrag = true;
+        });
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
+            window.removeEventListener('mouseup', () => {
+                window.isDrag = false;
+            });
+            window.removeEventListener('mousedown', () => {
+                window.isDrag = true;
+            });
             delete window.laser;
             delete window.lastPoint;
         };
@@ -551,11 +565,13 @@ const PDFViewer = props => {
                         dispatch(resetContentMarkUps());
                     }
                     canvas.off('object:added');
-                    let markups = content.markups.filter(
-                        element => JSON.parse(element).data.page === index,
+                    let markups = content.markups.filter(element =>
+                        typeof element === 'string'
+                            ? JSON.parse(element).data.page === index
+                            : element.data.page === index,
                     );
                     markups.map(element => {
-                        let markup = JSON.parse(element);
+                        let markup = typeof element === 'string' ? JSON.parse(element) : element;
                         let markup_data = {
                             content_id: content.id,
                             id: markup.id,
@@ -739,8 +755,6 @@ const PDFViewer = props => {
             ...textSubToolOption,
             isView: false,
             object: null,
-            optionToolX: 0,
-            optionToolY: 0,
         });
     };
 
@@ -940,8 +954,6 @@ const PDFViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-            optionToolX: event.target.left * zoom * 0.01,
-            optionToolY: event.target.top * zoom * 0.01,
         });
     };
 
@@ -1276,14 +1288,28 @@ const PDFViewer = props => {
         }
     };
 
+    const handleCanvasMouseMove = event => {
+        if (!window.isDrag || !textSubToolOption.isView) return;
+        setTextSubToolOptionPosition({
+            optionToolX: event.clientX - pdfViewerRef.current.getBoundingClientRect().left - 150,
+            optionToolY: event.clientY - pdfViewerRef.current.getBoundingClientRect().top - 100,
+        });
+    };
+
     return (
         <>
-            <div className="PDFViewer" ref={pdfViewerRef} onScroll={handleScrollPage}></div>
+            <div
+                className="PDFViewer"
+                ref={pdfViewerRef}
+                onScroll={handleScrollPage}
+                onMouseMove={handleCanvasMouseMove}
+            ></div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
-                    optionToolX={textSubToolOption.optionToolX}
-                    optionToolY={textSubToolOption.optionToolY}
                     objectHeight={textSubToolOption.object.height}
+                    viewerBoundInfo={pdfViewerRef.current.getBoundingClientRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
                 />
             )}
             {Object.keys(toolBarOption).length !== 0 && isControl && (

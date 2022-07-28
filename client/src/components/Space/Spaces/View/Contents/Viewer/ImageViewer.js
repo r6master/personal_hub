@@ -41,11 +41,13 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
+        optionToolX: 0,
+        optionToolY: 0,
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
-        optionToolX: 0,
-        optionToolY: 0,
     });
     let isDrag = false;
 
@@ -54,6 +56,13 @@ const ImageViewer = props => {
         if (!canvasRef) return;
         setIsLoading(true);
         initFabric();
+        window.addEventListener('mouseup', () => {
+            window.isDrag = false;
+        });
+        window.addEventListener('mousedown', () => {
+            window.isDrag = true;
+        });
+
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -64,6 +73,12 @@ const ImageViewer = props => {
         setIsLoading(false);
         return () => {
             historyMarkups();
+            window.removeEventListener('mouseup', () => {
+                window.isDrag = false;
+            });
+            window.removeEventListener('mousedown', () => {
+                window.isDrag = true;
+            });
         };
     }, []);
 
@@ -466,8 +481,6 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: false,
             object: null,
-            optionToolX: 0,
-            optionToolY: 0,
         });
     };
 
@@ -635,8 +648,6 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-            optionToolX: event.target.left * zoom * 0.01,
-            optionToolY: event.target.top * zoom * 0.01,
         });
     };
 
@@ -971,9 +982,17 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
+    const handleCanvasMouseMove = event => {
+        if (!window.isDrag || !textSubToolOption.isView) return;
+        setTextSubToolOptionPosition({
+            optionToolX: event.clientX - imageRef.current.getBoundingClientRect().left - 150,
+            optionToolY: event.clientY - imageRef.current.getBoundingClientRect().top - 100,
+        });
+    };
+
     return (
         <>
-            <div className="ImageViewer" ref={imageRef}>
+            <div className="ImageViewer" ref={imageRef} onMouseMove={handleCanvasMouseMove}>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}
@@ -988,8 +1007,9 @@ const ImageViewer = props => {
             </div>
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
-                    optionToolX={textSubToolOption.optionToolX}
-                    optionToolY={textSubToolOption.optionToolY}
+                    viewerBoundInfo={imageRef.current.getBoundingClientRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
                 />
             )}
             {Object.keys(toolBarOption).length !== 0 && isControl && (

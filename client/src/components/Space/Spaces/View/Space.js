@@ -549,10 +549,17 @@ const Space = props => {
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
                         {content &&
-                                content.activate &&
-                                (content.type === types.IMAGE_TOOL || content.type === types.PDF_TOOL) && <button className="FollowButton" onClick={() => setIsFollow(!isFollow)}>
-                            {!isControl ? isFollow ? <UnFollowIcon /> : <FollowIcon /> : <></>}
-                        </button>}
+                            content.activate &&
+                            !isControl &&
+                            (content.type === types.IMAGE_TOOL ||
+                                content.type === types.PDF_TOOL) && (
+                                <button
+                                    className="FollowButton"
+                                    onClick={() => setIsFollow(!isFollow)}
+                                >
+                                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                                </button>
+                            )}
                         <div
                             className="Contents"
                             style={{

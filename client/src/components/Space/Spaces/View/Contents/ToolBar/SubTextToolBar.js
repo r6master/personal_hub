@@ -8,23 +8,45 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 
 const SubTextTool = props => {
-    const { optionToolX, optionToolY, objectHeight } = props;
+    const { optionToolX, optionToolY, viewerBoundInfo } = props;
     const dispatch = useDispatch();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const toolBarRef = React.useRef();
-    const [toolPositionY, setToolPositionY] = React.useState(0);
-    
+    const [positionX, setPositionX] = React.useState(0);
+    const [positionY, setPositionY] = React.useState(0);
+
     React.useEffect(() => {
-        setToolPositionY(optionToolY);
+        setPositionX(optionToolX);
+        setPositionY(optionToolY);
     }, []);
 
     React.useEffect(() => {
-        if(optionToolY - objectHeight < 0){
-            setToolPositionY(objectHeight * 3);
+        
+        if (optionToolX < 0) {
+            setPositionX(0);
+            return;
         }
-        else{
-            setToolPositionY(optionToolY);
+
+        if (optionToolX + toolBarRef.current.clientWidth > viewerBoundInfo.width) {
+            setPositionX(viewerBoundInfo.width - toolBarRef.current.clientWidth);
+            return;
         }
+
+        setPositionX(optionToolX);
+    }, [optionToolX]);
+
+    React.useEffect(() => {
+        if (optionToolY < 0) {
+            setPositionY(0);
+            return;
+        }
+
+
+        if (optionToolY + toolBarRef.current.clientHeight > viewerBoundInfo.height) {
+            setPositionY(viewerBoundInfo.height - toolBarRef.current.clientHeight);
+            return;
+        }
+        setPositionY(optionToolY);
     }, [optionToolY]);
 
     const handleAlignClick = prop => {
@@ -41,7 +63,6 @@ const SubTextTool = props => {
     };
 
     const classSelect = color => {
-        
         let result = 'Color';
 
         if (toolBarOption.option.color === color) {
@@ -148,9 +169,8 @@ const SubTextTool = props => {
                 className="SubTextToolBarContainer"
                 ref={toolBarRef}
                 style={{
-                    left: optionToolX,
-                    top: toolPositionY,
-                    transform: 'translateX(-5%) translateY(-150%)'
+                    left: positionX,
+                    top: positionY,
                 }}
             >
                 {renderColorTools()}
