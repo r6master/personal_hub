@@ -139,12 +139,8 @@ const checkUserAuth = async(basicUserInfo, passwordCheck) => {
         let authError = null;
 
         //password match
-        if (passwordCheck instanceof Function) {
-            const match = passwordCheck();
-
-            if (!match) {
-                authError = new Error('Password is incorrect');
-            }
+        if (!passwordCheck) {
+            authError = new Error('Password is incorrect');
         }
         
         //check email auth
