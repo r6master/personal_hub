@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import StepContainer from '../StepContainer';
 import GuideSummary from './GuideSummary';
 import axios from 'axios';
-import { authorizeRequest, fetchToken } from '../../utils/token';
 import { useHistory, useParams } from 'react-router';
 import Notification from '../Common/ETC/Notification';
 import {
@@ -25,13 +24,9 @@ import EditIcon from '@mui/icons-material/Edit';
 import './Style/Guide.css';
 import { IconButton, Button } from '@mui/material';
 import arrayMove from 'array-move';
-import GuideSummary from './GuideSummary';
-import StepContainer from '../StepContainer';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { GUIDE_TYPE_UUID } from './type';
-import arrayMove from 'array-move';
-import { checkTokenExpire } from '../../utils/auth';
 
 const GuideView = props => {
     const { isReport } = props;
@@ -46,6 +41,17 @@ const GuideView = props => {
     const is_modifying = useSelector(state => state.is_modifying);
     const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
     const guide_group = useSelector(state => state.guide_group.data);
+
+    const [tabValue, setTabValue] = useState('summary');
+    const [isFetching, setIsFetching] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [guideNotFound, setGuideNotFound] = useState(false);
+
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     useEffect(() => {
         dispatch(setGuideMode('VIEW'));
@@ -252,7 +258,7 @@ const GuideView = props => {
                 await axios.post(
                     '/api/guide_group_info',
                     { guide_id, groups: guide_group },
-                    checkTokenExpire(),
+                    await checkTokenExpire(),
                 );
             } else {
                 setIsSubmitting(false);
@@ -269,6 +275,7 @@ const GuideView = props => {
             });
         }
         const request = await axios.put('/api/guide', formData, await checkTokenExpire());
+        console.log(request);
         const { is_success } = request.data;
         if (is_success) {
             setIsSubmitting(false);
@@ -320,7 +327,7 @@ const GuideView = props => {
     const guideAccessibility = async guideId => {
         const request = await axios.get(
             `/api/guide_accessiblity?id=${guideId}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, is_accessible } = request.data;
         if (is_success) {

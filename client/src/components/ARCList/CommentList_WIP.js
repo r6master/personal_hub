@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchComments } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import { Avatar, Popper } from '@mui/material';
-import { authorizeRequest, fetchToken } from '../../utils/token';
 import { CommenterAvatar } from './Styles/ARCStyle';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import EditIcon from '@mui/icons-material/Edit';
@@ -17,6 +16,7 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import ReactLoading from 'react-loading';
 import styles from './ARCList.module.css';
 import Notification from '../Common/ETC/Notification';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 
 const CommentList_WIP = props => {
     const dispatch = useDispatch();
@@ -74,7 +74,7 @@ const CommentList_WIP = props => {
             comment: selectedParentId ? reply.trim() : newComment.trim(),
             mentioned_user_id: mentionedUser.id,
         };
-        const request = await axios.post('/api/guide_comment', formData, authorizeRequest());
+        const request = await axios.post('/api/guide_comment', formData, await checkTokenExpire());
         const { is_success } = request.data;
         if (is_success) {
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
@@ -94,7 +94,7 @@ const CommentList_WIP = props => {
             await axios.put(
                 '/api/guide_comment',
                 { id, comment: editComment.trim() },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);

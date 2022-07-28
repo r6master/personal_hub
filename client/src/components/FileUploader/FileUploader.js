@@ -61,6 +61,7 @@ const FileUploader = props => {
     return (
         <>
             <BaseFrame
+                // isTitle={true}
                 title={'ADD'}
                 width="11rem"
                 item={items}

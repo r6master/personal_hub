@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Tab, Tabs } from '@mui/material';
-import Axios from 'axios';
+import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useParams } from 'react-router';
 import { fetchGuideData, fetchGuideGroup, setGuideMode } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import { authorizeRequest } from '../../utils/token';
 import Notification from '../Common/ETC/Notification';
 import styles from './ARCList.module.css';
 import AssetLIst from './AssetList';
@@ -14,6 +13,7 @@ import CommentList from './CommentList_WIP';
 // import HistoryList from './HistoryList';
 import HistoryList from './HistoryList_WIP';
 import './Styles/ARC.css';
+import { checkTokenExpire } from '../../utils/auth';
 
 function ARCView_WIP(props) {
     const params = useParams();
@@ -44,9 +44,9 @@ function ARCView_WIP(props) {
     };
 
     const arcAccessibility = async guide_id => {
-        const request = await Axios.get(
+        const request = await axios.get(
             `/api/guide_accessiblity?id=${guide_id}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, is_accessible } = request.data;
         if (is_success) {

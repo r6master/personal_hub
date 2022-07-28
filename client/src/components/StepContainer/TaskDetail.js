@@ -85,6 +85,7 @@ function TaskDetail(props) {
 
         if (attaches.length !== 0) {
             Array.from(attaches).forEach(attach => {
+                console.log({ attaches });
                 attach.uid = uuid_v4();
                 dispatch(addTaskAttach(attach, taskSequence, stepSequence));
             });

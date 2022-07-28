@@ -4,8 +4,8 @@ import React from 'react';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import { checkTokenExpire } from '../../utils/auth';
 import { getLocalTime } from '../../utils/getLocalTime';
-import { authorizeRequest } from '../../utils/token';
 import styles from './ARCList.module.css';
 import { CommenterAvatar } from './Styles/ARCStyle';
 
@@ -20,7 +20,7 @@ function HistoryList_WIP(props) {
     const fetchHistory = async guide_id => {
         const request = await axios.get(
             `/api/guide_history?guide_id=${guide_id}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, guide_history } = request.data;
         if (is_success) {

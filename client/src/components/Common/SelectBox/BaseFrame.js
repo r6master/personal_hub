@@ -74,13 +74,14 @@ const BaseFrame = props => {
     return (
         <section className="ComboBaseFrame">
             <div
+                disabled={disabled}
                 className={`${isActivated()} ${isDisabled()}`}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div className="text">
+                <div disabled={disabled} className="text">
                     {isTitle ? title : item.find(element => element.type === activateOption)?.name}
                 </div>
                 <ul className="option-list">

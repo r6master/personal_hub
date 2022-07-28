@@ -15,7 +15,7 @@ const types = [
     { icon: 'file-pdf', name: 'PDF' },
 ];
 
-const AssetLIst = () => {
+const AssetList = () => {
     const [data, setData] = useState([]);
     const history = useHistory();
     const { id } = useParams();
@@ -82,4 +82,4 @@ const AssetLIst = () => {
     );
 };
 
-export default AssetLIst;
+export default AssetList;

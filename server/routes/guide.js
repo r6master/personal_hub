@@ -13,7 +13,7 @@ const storage = require("../utils/storage");
 const upload = multer({
   storage,
 }).array("files");
-const { AUTHENTICATE } = require('../services/authentication');
+const { AUTHENTICATE } = require("../services/authentication");
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");
@@ -423,7 +423,7 @@ module.exports = (app) => {
         updated_by: req.body.creator_id,
         time_updated: new Date().toUTCString(),
       });
-
+      console.log("sss", req.body.type);
       create_attach({
         attaches_array: req.body.attaches,
         attach_type: "guide",

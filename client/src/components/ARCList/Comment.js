@@ -4,7 +4,6 @@ import React from 'react';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchComments } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
 import { getLocalTime } from '../../utils/getLocalTime';
 import Save from '../Common/Icon/Save';
 import EditIcon from '@mui/icons-material/Edit';
@@ -12,6 +11,7 @@ import Cross from '../Common/Icon/Cross';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EnterIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import styles from './ARCList.module.css';
+import { checkTokenExpire } from '../../utils/auth';
 
 const Comment = props => {
     const {
@@ -41,7 +41,7 @@ const Comment = props => {
             await axios.put(
                 '/api/guide_comment',
                 { id, comment: editComment.trim() },
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);

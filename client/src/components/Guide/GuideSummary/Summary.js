@@ -34,8 +34,10 @@ function Summary(props) {
 
     const handleLocalAttach = e => {
         const attaches = e.target.files;
+        console.log({ attaches });
         if (attaches.length !== 0) {
             Array.from(attaches).forEach(attach => {
+                console.log({ attaches });
                 attach.uid = uuid_v4();
                 dispatch(addGuideAttach(attach));
             });
