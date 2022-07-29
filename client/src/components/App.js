@@ -18,7 +18,7 @@ import { setToken, setRefreshToken } from '../utils/auth';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
-const ARCView = lazy(() => import('./ARCList/ARCView_WIP'));
+const ARCView = lazy(() => import('./ARCList/ARCView'));
 // const ARCView = lazy(() => import('./ARCList/ARCView'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
@@ -77,7 +77,11 @@ class App extends Component {
         //     window.location.replace('/');
         // }
 
-        if(window.location.pathname !== '/resetpassword' && window.location.pathname !== '/policy'&& window.location.pathname !== '/signup'){
+        if (
+            window.location.pathname !== '/resetpassword' &&
+            window.location.pathname !== '/policy' &&
+            window.location.pathname !== '/signup'
+        ) {
             await this.props.fetchCurrentUserData();
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
             await this.props.fetchNotificationsFromFirebase(true);
@@ -270,9 +274,7 @@ class App extends Component {
                                         if (this.props.current_user.data) {
                                             return <Redirect to="/" />;
                                         } else {
-                                            return (
-                                                <></>
-                                            );
+                                            return <></>;
                                         }
                                     }}
                                 />

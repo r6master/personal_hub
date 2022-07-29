@@ -247,6 +247,7 @@
 /* History */
 .History{
   display: flex;
+  margin-bottom: 1rem;
 }
 
 /* End History */

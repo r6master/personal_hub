@@ -1,42 +1,30 @@
 import { Avatar } from '@mui/material';
 import axios from 'axios';
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchComments } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import Save from '../Common/Icon/Save';
-import EditIcon from '@mui/icons-material/Edit';
-import Cross from '../Common/Icon/Cross';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EnterIcon from '@mui/icons-material/SubdirectoryArrowRight';
 import styles from './ARCList.module.css';
 import { checkTokenExpire } from '../../utils/auth';
+import Notification from '../Common/ETC/Notification';
 
 const Comment = props => {
     const {
-        comment: {
-            comment,
-            commenter,
-            commenter_id,
-            parent_id,
-            time_commented,
-            id: commentId,
-            showLoadMore,
-            profile_url,
-        },
-        handleReplyAction,
+        comment: { comment, commenter, time_commented, id: commentId, showLoadMore, profile_url },
     } = props;
     const guide = useSelector(state => state.guide);
 
     const dispatch = useDispatch();
     const [editComment, setEditComment] = useState('');
-    const [isModifying, setIsModifying] = useState(false);
     const [selectedCommentId, setSelectedCommentId] = useState(null);
     const [isEditingMode, setIsEditingMode] = useState(false);
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     const handleEdit = async id => {
-        setIsModifying(true);
         try {
             await axios.put(
                 '/api/guide_comment',
@@ -46,13 +34,14 @@ const Comment = props => {
             await dispatch(fetchComments(guide.data.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
         } catch (err) {
-            // notification.error({
-            //     message: 'Comment update error',
-            //     description: 'There was an error while trying to update the comment',
-            // });
+            setNotification({
+                open: true,
+                message:
+                    'Comment update error - There was an error while trying to update the comment',
+                type: 'error',
+            });
         }
         setIsEditingMode(false);
-        setIsModifying(false);
     };
 
     const getCommentAvatar = (profile_url, commenter) =>
@@ -102,80 +91,9 @@ const Comment = props => {
         );
     };
 
-    // const getCommentActions = ({ comment_id, commenter, commenter_id, comment, parent_id }) => {
-    //     const ReplyAction = () =>
-    //         selectedCommentId !== comment_id ? (
-    //             <span
-    //                 onClick={() => {
-    //                     handleReplyAction({ comment_id, commenter, commenter_id, parent_id });
-    //                 }}
-    //             >
-    //                 <EnterIcon /> Reply
-    //             </span>
-    //         ) : null;
-    //     const EditOrSave = () => {
-    //         if (commenter_id !== current_user.data.id) return null;
-    //         if (selectedCommentId === comment_id && isEditingMode) {
-    //             return (
-    //                 <span
-    //                     onClick={() => handleEdit(comment_id)}
-    //                     className={
-    //                         !editComment || /^ *$/.test(editComment) ? styles.DisabledAction : ''
-    //                     }
-    //                 >
-    //                     <Save />
-    //                 </span>
-    //             );
-    //         }
-    //         return (
-    //             <span
-    //                 onClick={() => {
-    //                     setSelectedCommentId(comment_id);
-    //                     setSelectedParentId(null);
-    //                     setEditComment(comment);
-    //                     setIsEditingMode(true);
-    //                 }}
-    //             >
-    //                 <EditIcon /> Edit
-    //             </span>
-    //         );
-    //     };
-    //     const DeleteOrCancel = () => {
-    //         if (commenter_id !== current_user.data.id) return null;
-    //         if (selectedCommentId === comment_id && isEditingMode) {
-    //             return (
-    //                 <span
-    //                     onClick={() => {
-    //                         setSelectedCommentId(null);
-    //                         setEditComment('');
-    //                         setIsEditingMode(false);
-    //                     }}
-    //                 >
-    //                     <Cross /> Cancel
-    //                 </span>
-    //             );
-    //         }
-    //         return (
-    //             <Popconfirm
-    //                 title="Are you sure you want to delete this comment?"
-    //                 onConfirm={() => {
-    //                     setSelectedCommentId(comment_id);
-    //                     handleDelete(comment_id);
-    //                 }}
-    //                 okText="Yes"
-    //                 okButtonProps={{ type: 'danger', ghost: true }}
-    //                 cancelText="No"
-    //             >
-    //                 <DeleteIcon /> Delete
-    //             </Popconfirm>
-    //         );
-    //     };
-
-    //     if (isModifying && selectedCommentId === comment_id) {
-    //         return [<Icon type="loading" />];
-    //     }
-    //     return [<ReplyAction />, <EditOrSave />, <DeleteOrCancel />];
-    // };
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
 
     return (
         <div className="CommentBox">
@@ -185,6 +103,12 @@ const Comment = props => {
                 <div className="CommentContent">{getCommentContent(commentId, comment)}</div>
                 <div className="CommentActions"></div>
             </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </div>
     );
 };
