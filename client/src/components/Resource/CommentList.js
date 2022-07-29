@@ -33,22 +33,26 @@ const CommentList = () => {
     const dispatch = useDispatch();
 
     const current_user = useSelector(state => state.current_user);
-    const resource = useSelector(state => state.resource);
+    const resource = useSelector(state => state.resources.resource);
     const resource_comments = useSelector(state => state.resource_comments);
 
     const handlePost = async () => {
         selectedParentId ? setIsReplying(true) : setIsPosting(true);
         const formData = {
-            resource_id: resource.data.id,
+            resource_id: resource.id,
             parent_id: selectedParentId,
             comment: selectedParentId ? reply.trim() : newComment.trim(),
             mentioned_user_id: mentionedUser.id,
         };
-        const request = await axios.post('/api/resource_comment', formData, await checkTokenExpire());
+        const request = await axios.post(
+            '/api/resource_comment',
+            formData,
+            await checkTokenExpire(),
+        );
         const { is_success } = request.data;
 
         if (is_success) {
-            await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
+            await dispatch(fetchResourceComments(resource.id, showLoadMore ? 10 : null));
         } else {
             notification.error({
                 message: 'Comment post error',
@@ -70,7 +74,7 @@ const CommentList = () => {
         const { is_success } = request.data;
 
         if (is_success) {
-            await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
+            await dispatch(fetchResourceComments(resource.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
         } else {
             notification.error({
@@ -90,7 +94,7 @@ const CommentList = () => {
         });
         const { is_success } = request.data;
         if (is_success) {
-            await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
+            await dispatch(fetchResourceComments(resource.id, showLoadMore ? 10 : null));
             setSelectedCommentId(null);
         } else {
             notification.error({
@@ -219,11 +223,11 @@ const CommentList = () => {
 
     useEffect(() => {
         const getComments = async () =>
-            await dispatch(fetchResourceComments(resource.data.id, showLoadMore ? 10 : null));
-        if (resource.data.id) {
+            await dispatch(fetchResourceComments(resource.id, showLoadMore ? 10 : null));
+        if (resource.id) {
             getComments();
         }
-    }, [resource.data.id, showLoadMore, dispatch]);
+    }, [resource.id, showLoadMore, dispatch]);
 
     return (
         <React.Fragment>
@@ -367,7 +371,7 @@ const CommentList = () => {
                     <div className={styles.LoadMoreContainer}>
                         <Button
                             onClick={async () => {
-                                await dispatch(fetchResourceComments(resource.data.id, null));
+                                await dispatch(fetchResourceComments(resource.id, null));
                                 setShowLoadMore(false);
                             }}
                             type="primary"
