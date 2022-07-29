@@ -111,11 +111,17 @@ const ToolBar = props => {
             (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
             openTool.tool === types.TEXT_TOOL
         ) {
-            if (toolBarOption.option.align !== openTool.align) {
+            if (
+                toolBarOption.option.hasOwnProperty('align') &&
+                toolBarOption.option.align !== openTool.align
+            ) {
                 handleAlignClick(toolBarOption.option.align);
             }
 
-            if (toolBarOption.option.color !== openTool.color) {
+            if (
+                toolBarOption.option.hasOwnProperty('color') &&
+                toolBarOption.option.color !== openTool.color
+            ) {
                 handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
             }
         }
@@ -1016,6 +1022,8 @@ const ToolBar = props => {
                                         : 'rgba(255, 255, 255, 0.5)'
                                 }
                                 disabled={
+                                    content &&
+                                    content.markups &&
                                     content.markups.length === 0 &&
                                     toolType !== types.AR_CAM_TOOL &&
                                     toolType !== types.MODEL_TOOL

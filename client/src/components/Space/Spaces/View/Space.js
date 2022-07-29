@@ -226,7 +226,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (space.users[i] === {}) return;
+                if (!space.users[i].hasOwnProperty("first_name")) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {

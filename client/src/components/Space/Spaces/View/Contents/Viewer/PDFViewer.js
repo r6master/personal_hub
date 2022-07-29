@@ -83,12 +83,6 @@ const PDFViewer = props => {
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             window.removeEventListener('resize', windowResizeCanvas);
-            window.removeEventListener('mouseup', () => {
-                window.isDrag = false;
-            });
-            window.removeEventListener('mousedown', () => {
-                window.isDrag = true;
-            });
             delete window.laser;
             delete window.lastPoint;
         };
@@ -1308,6 +1302,9 @@ const PDFViewer = props => {
                 <SubTextToolBar
                     objectHeight={textSubToolOption.object.height}
                     viewerBoundInfo={pdfViewerRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={document
+                        .getElementById('page-' + page.currentPage + '-canvas')
+                        .getBoundingClientRect()}
                     optionToolX={textSubToolOptionPosition.optionToolX}
                     optionToolY={textSubToolOptionPosition.optionToolY}
                 />

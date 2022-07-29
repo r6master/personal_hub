@@ -31,7 +31,6 @@ const ContentSubScreen = props => {
     const handleActivateContent = async () => {
         if (content.activate) {
             setIsActivate(!isActivate);
-            return;
         }
 
         const request = await axios.put(

@@ -73,12 +73,6 @@ const ImageViewer = props => {
         setIsLoading(false);
         return () => {
             historyMarkups();
-            window.removeEventListener('mouseup', () => {
-                window.isDrag = false;
-            });
-            window.removeEventListener('mousedown', () => {
-                window.isDrag = true;
-            });
         };
     }, []);
 
@@ -1008,6 +1002,7 @@ const ImageViewer = props => {
             {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
                     viewerBoundInfo={imageRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={canvasRef.current.getBoundingClientRect()}
                     optionToolX={textSubToolOptionPosition.optionToolX}
                     optionToolY={textSubToolOptionPosition.optionToolY}
                 />

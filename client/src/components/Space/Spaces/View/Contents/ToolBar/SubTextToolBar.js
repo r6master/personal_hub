@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 
 const SubTextTool = props => {
-    const { optionToolX, optionToolY, viewerBoundInfo } = props;
+    const { optionToolX, optionToolY, viewerBoundInfo, canvasBoundInfo } = props;
     const dispatch = useDispatch();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const toolBarRef = React.useRef();
@@ -21,9 +21,19 @@ const SubTextTool = props => {
     }, []);
 
     React.useEffect(() => {
-        
         if (optionToolX < 0) {
             setPositionX(0);
+            return;
+        }
+
+        console.log(canvasBoundInfo.left - viewerBoundInfo.left);
+        console.log(positionX);
+
+        if (
+            viewerBoundInfo.width > canvasBoundInfo.width &&
+            canvasBoundInfo.left - viewerBoundInfo.left > positionX
+        ) {
+            setPositionX(canvasBoundInfo.left - viewerBoundInfo.left);
             return;
         }
 
@@ -40,7 +50,6 @@ const SubTextTool = props => {
             setPositionY(0);
             return;
         }
-
 
         if (optionToolY + toolBarRef.current.clientHeight > viewerBoundInfo.height) {
             setPositionY(viewerBoundInfo.height - toolBarRef.current.clientHeight);
