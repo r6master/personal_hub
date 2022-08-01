@@ -31,7 +31,6 @@ const ContentSubScreen = props => {
     const handleActivateContent = async () => {
         if (content.activate) {
             setIsActivate(!isActivate);
-            return;
         }
 
         const request = await axios.put(
@@ -96,7 +95,15 @@ const ContentSubScreen = props => {
                                 <div className="Caption1 TitleFrame">{title}</div>
                             </Tooltip>
                         </div>
-                        <div className="Body2 CloseButton" onClick={() => onClick(content.id)}>Close</div>
+                        <div
+                            className="Body2 CloseButton"
+                            onClick={e => {
+                                e.stopPropagation();
+                                onClick(content.id);
+                            }}
+                        >
+                            Close
+                        </div>
                     </div>
                 )}
             </div>

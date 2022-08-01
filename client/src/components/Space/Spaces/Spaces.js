@@ -13,7 +13,6 @@ import Grid from '../../Common/Icon/Grid';
 import List from '../../Common/Icon/List';
 import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
-import { Button, IconButton } from '@mui/material';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
@@ -103,7 +102,6 @@ const Spaces = props => {
     };
 
     const handleDetailSearchSubmit = options => {
-        const { contentType, keyword, creatorName, isPublic, duration } = options;
         dispatch(resetSpaceList());
     };
 
@@ -115,9 +113,6 @@ const Spaces = props => {
         });
     };
 
-    const handleViewMode = () => {
-        setIsTableView(!isTableView);
-    };
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });

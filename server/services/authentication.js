@@ -253,20 +253,14 @@ passport.use('qr', new CustomStrategy(
             //get user info
             const user = await getUserInformation(email);
 
-            //get rid of password
-            const {
-                userPassword,
-                ...basicUserInfo
-            } = user;
-
             //check auth
-            await checkUserAuth(basicUserInfo, (password === userPassword ? true : false));
+            await checkUserAuth(user, (password === user.password ? true : false));
 
             // create access token
             // const token = await createAccessToken(basicUserInfo.email);
             // const refreshToken = await createRefreshToken(basicUserInfo.id);
             
-            return done(null, basicUserInfo);
+            return done(null, user);
         } catch (err) {
             return done(err);
         }

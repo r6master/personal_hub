@@ -1,24 +1,16 @@
 const express = require("express");
-const {
-  createServer
-} = require("http");
-const {
-  Server
-} = require("socket.io");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const onlineUser = [];
 const query = require("../query");
-const {
-  randomColor
-} = require("../utils/random_string");
+const { randomColor } = require("../utils/random_string");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
-const {
-  content
-} = require("googleapis/build/src/apis/content");
+const { content } = require("googleapis/build/src/apis/content");
 const userGarbageCollector = require("../utils/user_garbage_collector")(
   onlineUser
 );
@@ -33,10 +25,7 @@ io.attach(httpServer, {
 // space 참가
 io.on("connection", (socket) => {
   socket.on("space_join", async (data) => {
-    const {
-      space_id,
-      user_id
-    } = data;
+    const { space_id, user_id } = data;
 
     try {
       // 1. address에 해당하는 최신 접속정보 호출
@@ -95,12 +84,12 @@ io.on("connection", (socket) => {
       if (current_user === null) return;
 
       const is_delete =
-        current_user !== undefined ?
-        (current_user.is_company_admin &&
-          current_user.company_id == space.rows[0].company_id) ||
-        current_user.is_system_admin ||
-        space.rows[0].user_id == current_user.id :
-        false;
+        current_user !== undefined
+          ? (current_user.is_company_admin &&
+              current_user.company_id == space.rows[0].company_id) ||
+            current_user.is_system_admin ||
+            space.rows[0].user_id == current_user.id
+          : false;
 
       // 2. room join
       socket.join(space.rows[0].id);
@@ -128,7 +117,7 @@ io.on("connection", (socket) => {
         });
 
         const idx = contents.rows.findIndex(
-          element => element.id == last_use_content.id,
+          (element) => element.id == last_use_content.id
         );
 
         returnContentActivate(
@@ -142,16 +131,14 @@ io.on("connection", (socket) => {
         user_id: user_id,
         space_id: space_id,
         socket_id: socket.id,
-        has_control: current_user.has_control ?
-          current_user.has_control : false,
+        has_control: current_user.has_control
+          ? current_user.has_control
+          : false,
       });
 
       //chat 이벤트 생성
       socket.on("message", async (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+        const { user_id, message } = event;
 
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
@@ -161,10 +148,7 @@ io.on("connection", (socket) => {
 
       //1:1 chat 이벤트 생성
       socket.on("private_message", async (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+        const { user_id, message } = event;
 
         io.in(
           onlineUser.find((element) => element.user_id === user_id).socket_id
@@ -176,10 +160,7 @@ io.on("connection", (socket) => {
 
       //contents control 이벤트 생성
       socket.on("content_control", async (event) => {
-        const {
-          type,
-          control_data
-        } = event;
+        const { type, control_data } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -227,10 +208,7 @@ io.on("connection", (socket) => {
 
       //contents markup 이벤트 생성
       socket.on("content_markup", async (event) => {
-        const {
-          type,
-          markup_data
-        } = event;
+        const { type, markup_data } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -272,6 +250,8 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
+        
+        console.log('disconnect user:' + JSON.stringify(onlineUser.find(element=>element.socket_id===socket.id)))
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
@@ -313,7 +293,7 @@ exports.requestOpenContents = async (
 ) => {
   const user = onlineUser.filter(
     (element) =>
-    element.user_id === target_user_id && element.space_id === space_id
+      element.user_id === target_user_id && element.space_id === space_id
   );
   user.map((element) => {
     io.in(element.socket_id).emit("content_control", {
@@ -324,9 +304,11 @@ exports.requestOpenContents = async (
 };
 
 exports.activateContents = async (space_id, user_id, id, controls, markups) => {
-  const user = onlineUser.find((element) => element.user_id === user_id);
+  const user = onlineUser.find(
+    (element) => element.space_id === space_id && element.user_id === user_id
+  );
   try {
-    if (user.hasOwnProperty("has_control") && user.has_control) {
+    if (user && user.hasOwnProperty("has_control") && user.has_control) {
       io.sockets.in(space_id).emit("content_control", {
         type: "activate_content",
         id: id,
@@ -335,14 +317,15 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
       });
       return;
     }
+
+    returnContentActivate(user.socket_id, id, controls, markups);
   } catch (e) {
     logger.error(e.message);
   }
-
-  returnContentActivate(user.socket_id, id, controls, markups);
 };
 
 const returnContentActivate = (socket_id, id, controls, markups) => {
+  console.log("user" + socket_id);
   io.in(socket_id).emit("content_control", {
     type: "activate_content",
     id: id,
@@ -383,7 +366,7 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
     if (giver) {
       giverUser = onlineUser.find(
         (element) =>
-        element.user_id === giver.user_id && element.space_id === space_id
+          element.user_id === giver.user_id && element.space_id === space_id
       );
 
       if (giverUser) {
@@ -398,7 +381,7 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
     if (receiver) {
       receiverUser = onlineUser.find(
         (element) =>
-        element.user_id === receiver.user_id && element.space_id === space_id
+          element.user_id === receiver.user_id && element.space_id === space_id
       );
       if (receiverUser) {
         const receiverIdx = onlineUser.findIndex(
