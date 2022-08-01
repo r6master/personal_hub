@@ -17,7 +17,7 @@ const checkModuleAccessibility = async (moduleName, userID) => {
       userID,
       moduleID
     );
-    console.log(module_accessibility);
+    
     if (!module_accessibility.rows[0].check_module_accessibility) {
       logger.debug(`User dosen't have to ${moduleName}: ${userID}`);
       const error = new Error(`You don't have an access to ${moduleName}`);

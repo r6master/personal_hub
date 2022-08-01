@@ -226,7 +226,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (space.users[i] === {}) return;
+                if (!space.users[i].hasOwnProperty("first_name")) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
@@ -549,10 +549,17 @@ const Space = props => {
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
                         {content &&
-                                content.activate &&
-                                (content.type === types.IMAGE_TOOL || content.type === types.PDF_TOOL) && <button className="FollowButton" onClick={() => setIsFollow(!isFollow)}>
-                            {!isControl ? isFollow ? <UnFollowIcon /> : <FollowIcon /> : <></>}
-                        </button>}
+                            content.activate &&
+                            !isControl &&
+                            (content.type === types.IMAGE_TOOL ||
+                                content.type === types.PDF_TOOL) && (
+                                <button
+                                    className="FollowButton"
+                                    onClick={() => setIsFollow(!isFollow)}
+                                >
+                                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                                </button>
+                            )}
                         <div
                             className="Contents"
                             style={{

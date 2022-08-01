@@ -100,7 +100,6 @@ const Spaces = props => {
     };
 
     const handleDetailSearchSubmit = options => {
-        const { contentType, keyword, creatorName, isPublic, duration } = options;
         dispatch(resetSpaceList());
     };
 
@@ -112,9 +111,6 @@ const Spaces = props => {
         });
     };
 
-    const handleViewMode = () => {
-        setIsTableView(!isTableView);
-    };
 
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });

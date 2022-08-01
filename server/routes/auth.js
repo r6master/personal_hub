@@ -135,8 +135,7 @@ module.exports = app => {
             ...qr.rows[0],
           });
     
-          logger.info("QR data");
-          console.log(
+          logger.debug(
             `${keys.server_address}/api/login_qr?qr=${encodeURIComponent(
               encrypted
             )}`

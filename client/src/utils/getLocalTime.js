@@ -1,12 +1,10 @@
 // parameter로 넘어온 날짜를 포맷에 맞게 출력해주는 로직
 
 export const getLocalTime = date => {
-    // console.log(typeof date, date);
     let timestamp;
 
     if (typeof date === 'string') {
         timestamp = Date.parse(date);
-        // console.log(Math.round(Math.abs((new Date() - timestamp) / (60 * 60 * 1000))));
     } else {
         timestamp = date;
     }

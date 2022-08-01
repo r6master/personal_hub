@@ -63,7 +63,13 @@ const Lobby = () => {
 
     const refreshSpaces = async () => {
         setIsRefreshing(true);
-        const spaceList = await searchSpaceList(initParam.searchParam, initParam.pageParam);
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            keyword: keyword,
+        };
+
+        const spaceList = await searchSpaceList(searchOption, pageParam);
         if (spaceList) {
             setIsRefreshing(false);
         }
