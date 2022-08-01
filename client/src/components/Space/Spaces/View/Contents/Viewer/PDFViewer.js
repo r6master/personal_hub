@@ -71,12 +71,12 @@ const PDFViewer = props => {
             }),
         );
         window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
-        window.addEventListener('mouseup', () => {
-            window.isDrag = false;
-        });
-        window.addEventListener('mousedown', () => {
-            window.isDrag = true;
-        });
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -283,7 +283,7 @@ const PDFViewer = props => {
                         }
                     });
                     fabricObjects[i].on('mouse:up', handleAddText);
-                    fabricObjects[i].on('object:moving', handleTextTransform);
+                    // fabricObjects[i].on('object:moving', handleTextTransform);
                 }
 
                 if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -1282,13 +1282,13 @@ const PDFViewer = props => {
         }
     };
 
-    const handleCanvasMouseMove = event => {
-        if (!window.isDrag || !textSubToolOption.isView) return;
-        setTextSubToolOptionPosition({
-            optionToolX: event.clientX - pdfViewerRef.current.getBoundingClientRect().left - 150,
-            optionToolY: event.clientY - pdfViewerRef.current.getBoundingClientRect().top - 100,
-        });
-    };
+    // const handleCanvasMouseMove = event => {
+    //     if (!window.isDrag || !textSubToolOption.isView) return;
+    //     setTextSubToolOptionPosition({
+    //         optionToolX: event.clientX - pdfViewerRef.current.getBoundingClientRect().left - 150,
+    //         optionToolY: event.clientY - pdfViewerRef.current.getBoundingClientRect().top - 100,
+    //     });
+    // };
 
     return (
         <>
@@ -1296,9 +1296,9 @@ const PDFViewer = props => {
                 className="PDFViewer"
                 ref={pdfViewerRef}
                 onScroll={handleScrollPage}
-                onMouseMove={handleCanvasMouseMove}
+                /*onMouseMove={handleCanvasMouseMove}*/
             ></div>
-            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
                     objectHeight={textSubToolOption.object.height}
                     viewerBoundInfo={pdfViewerRef.current.getBoundingClientRect()}
@@ -1308,7 +1308,7 @@ const PDFViewer = props => {
                     optionToolX={textSubToolOptionPosition.optionToolX}
                     optionToolY={textSubToolOptionPosition.optionToolY}
                 />
-            )}
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.PDF_TOOL}

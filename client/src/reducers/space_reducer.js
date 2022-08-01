@@ -67,16 +67,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case UPDATE_SPACE_USER: {
-            if(payload === undefined || !state.space) return
-            let user = state.space.users.find(element => element.user_id === payload.user_id);
+            if (payload === undefined || !state.space) return;
 
-            if (!user) {
-                user = {};
+            let user = {};
+            let users = [];
+            if (state.space.users) {
+                user = state.space.users.find(element => element.user_id === payload.user_id);
+                users = state.space.users.filter(element => element.user_id !== payload.user_id);
             }
-
-            let users = state.space.users.filter(
-                element => element.user_id !== payload.user_id,
-            );
 
             if (payload.has_control) {
                 users = users.map(element => {
@@ -115,7 +113,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
         case UPDATE_SPACE_CONTENT: {
-            let space_content = state.space.contents.find(element => element.id === payload.id);
+
+            let space_content = {};
+            if (state.space.contents) {
+                space_content = state.space.contents.find(element => element.id === payload.id);
+            }
+            
             if (!space_content) {
                 space_content = {};
             }
@@ -168,6 +171,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.space.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
+
             let markups = content.markups.filter(element => element.id !== payload.id);
             content = {
                 ...content,

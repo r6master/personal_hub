@@ -474,6 +474,7 @@ module.exports = (app) => {
                 message: "",
             });
         } catch (err) {
+            console.log(err.message)
             return res.status(200).send({
                 is_success: false,
                 message: err.message,

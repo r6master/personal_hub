@@ -21,41 +21,29 @@ const SubTextTool = props => {
     }, []);
 
     React.useEffect(() => {
-        if (optionToolX < 0) {
+        if (viewerBoundInfo.width === canvasBoundInfo.width && optionToolX <= 0) {
             setPositionX(0);
             return;
         }
 
-        console.log(canvasBoundInfo.left - viewerBoundInfo.left);
-        console.log(positionX);
-
-        if (
-            viewerBoundInfo.width > canvasBoundInfo.width &&
-            canvasBoundInfo.left - viewerBoundInfo.left > positionX
-        ) {
-            setPositionX(canvasBoundInfo.left - viewerBoundInfo.left);
+        if (optionToolX > canvasBoundInfo.width) {
             return;
         }
 
-        if (optionToolX + toolBarRef.current.clientWidth > viewerBoundInfo.width) {
-            setPositionX(viewerBoundInfo.width - toolBarRef.current.clientWidth);
-            return;
-        }
-
-        setPositionX(optionToolX);
+        setPositionX(optionToolX + viewerBoundInfo.left - optionToolX/2 - 150 );
     }, [optionToolX]);
 
     React.useEffect(() => {
-        if (optionToolY < 0) {
+        if (viewerBoundInfo.width === canvasBoundInfo.width && optionToolY <= 0) {
             setPositionY(0);
             return;
         }
 
-        if (optionToolY + toolBarRef.current.clientHeight > viewerBoundInfo.height) {
-            setPositionY(viewerBoundInfo.height - toolBarRef.current.clientHeight);
+        if (optionToolY + toolBarRef.current.clientHeight > canvasBoundInfo.height) {
             return;
         }
-        setPositionY(optionToolY);
+
+        setPositionY(optionToolY - toolBarRef.current.clientHeight + viewerBoundInfo.top);
     }, [optionToolY]);
 
     const handleAlignClick = prop => {
