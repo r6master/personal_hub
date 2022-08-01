@@ -53,7 +53,7 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-    console.log(typeof page, typeof limit);
+    
     try {
       let total_count;
       let guide_list;
@@ -68,8 +68,6 @@ module.exports = (app) => {
       limit = apiFilter.validateFilter(limit, false);
 
       sort_key = apiFilter.validateSortKey("content", sort_key);
-
-      console.log(typeof page, typeof limit);
 
       total_count = await query.get_guide_count({
         user_id: id,

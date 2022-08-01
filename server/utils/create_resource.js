@@ -1,7 +1,7 @@
 // 리소스 테이블에 데이터 생성
-
 const query = require("../query");
 const storage = require("../utils/storage");
+const logger = require("../utils/logger")("/create_resource.js");
 const {
     v4: uuidv4
 } = require("uuid");
@@ -56,6 +56,6 @@ module.exports = async ({
         };
         return await query.create_resource(data);
     } catch (e) {
-        console.log(e.message)
+        logger.error(e.message)
     }
 };

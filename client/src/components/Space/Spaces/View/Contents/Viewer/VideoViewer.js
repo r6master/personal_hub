@@ -7,7 +7,6 @@ import { addControl, updateControl } from '../../../socket';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
-import { string } from 'i/lib/util';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -36,6 +35,8 @@ const VideoViewer = props => {
     }, [ref.current]);
 
     React.useEffect(() => {
+        if (contentControl.control.content_id !== content.id) return;
+
         if (contentControl.control.mode === types.TIMELINE_TOOL) {
             applyControl(contentControl.control);
         }
@@ -59,10 +60,11 @@ const VideoViewer = props => {
                 content.controls !== null
                     ? content.controls
                           .map(element => {
-                            if(typeof element === 'object')
-                            return element
+                              if (typeof element === 'object') return element;
                           })
-                          .find(element => element.mode === types.TIMELINE_TOOL)
+                          .find(element => {
+                              if (element && element.mode === types.TIMELINE_TOOL) return element;
+                          })
                     : [];
             if (control_play) {
                 control_data = {

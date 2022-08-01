@@ -41,11 +41,13 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
+        optionToolX: 0,
+        optionToolY: 0,
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
-        optionToolX: 0,
-        optionToolY: 0,
     });
     let isDrag = false;
 
@@ -54,6 +56,13 @@ const ImageViewer = props => {
         if (!canvasRef) return;
         setIsLoading(true);
         initFabric();
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
+
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -210,7 +219,7 @@ const ImageViewer = props => {
                     }
                 });
                 fabricObject.on('mouse:up', handleAddText);
-                fabricObject.on('object:moving', handleTextTransform);
+                // fabricObject.on('object:moving', handleTextTransform);
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -466,8 +475,6 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: false,
             object: null,
-            optionToolX: 0,
-            optionToolY: 0,
         });
     };
 
@@ -635,8 +642,10 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-            optionToolX: event.target.left * zoom * 0.01,
-            optionToolY: event.target.top * zoom * 0.01,
+        });
+        setTextSubToolOptionPosition({
+            optionToolX: event.target.getBoundingRect().left,
+            optionToolY: event.target.getBoundingRect().top,
         });
     };
 
@@ -934,7 +943,7 @@ const ImageViewer = props => {
             x: e.clientX,
             y: e.clientY,
         };
-
+        handleZoom(zoom);
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     };
@@ -971,9 +980,17 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
+    // const handleCanvasMouseMove = event => {
+    //     if (!window.isDrag || !textSubToolOption.isView) return;
+    //     setTextSubToolOptionPosition({
+    //         optionToolX: textSubToolOption.object.getBoundingRect().left,
+    //         optionToolY: textSubToolOption.object.getBoundingRect().top,
+    //     });
+    // };
+
     return (
         <>
-            <div className="ImageViewer" ref={imageRef}>
+            <div className="ImageViewer" ref={imageRef} /*onMouseMove={handleCanvasMouseMove}*/>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}
@@ -986,12 +1003,15 @@ const ImageViewer = props => {
                 ></div>
                 <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
-            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
-                    optionToolX={textSubToolOption.optionToolX}
-                    optionToolY={textSubToolOption.optionToolY}
+                    viewerBoundInfo={imageRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={canvasRef.current.getBoundingClientRect()}
+                    objectBoundInfo={textSubToolOption.object.getBoundingRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
                 />
-            )}
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}
