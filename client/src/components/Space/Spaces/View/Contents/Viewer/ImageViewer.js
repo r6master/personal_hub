@@ -56,12 +56,12 @@ const ImageViewer = props => {
         if (!canvasRef) return;
         setIsLoading(true);
         initFabric();
-        window.addEventListener('mouseup', () => {
-            window.isDrag = false;
-        });
-        window.addEventListener('mousedown', () => {
-            window.isDrag = true;
-        });
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
 
         dispatch(
             setSpaceToolBarOption({
@@ -219,7 +219,7 @@ const ImageViewer = props => {
                     }
                 });
                 fabricObject.on('mouse:up', handleAddText);
-                fabricObject.on('object:moving', handleTextTransform);
+                // fabricObject.on('object:moving', handleTextTransform);
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -643,6 +643,10 @@ const ImageViewer = props => {
             isView: true,
             object: event.target,
         });
+        setTextSubToolOptionPosition({
+            optionToolX: event.target.getBoundingRect().left,
+            optionToolY: event.target.getBoundingRect().top,
+        });
     };
 
     const handleAddText = event => {
@@ -939,7 +943,7 @@ const ImageViewer = props => {
             x: e.clientX,
             y: e.clientY,
         };
-
+        handleZoom(zoom);
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     };
@@ -976,17 +980,17 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
-    const handleCanvasMouseMove = event => {
-        if (!window.isDrag || !textSubToolOption.isView) return;
-        setTextSubToolOptionPosition({
-            optionToolX: event.clientX - imageRef.current.getBoundingClientRect().left - 150,
-            optionToolY: event.clientY - imageRef.current.getBoundingClientRect().top - 100,
-        });
-    };
+    // const handleCanvasMouseMove = event => {
+    //     if (!window.isDrag || !textSubToolOption.isView) return;
+    //     setTextSubToolOptionPosition({
+    //         optionToolX: textSubToolOption.object.getBoundingRect().left,
+    //         optionToolY: textSubToolOption.object.getBoundingRect().top,
+    //     });
+    // };
 
     return (
         <>
-            <div className="ImageViewer" ref={imageRef} onMouseMove={handleCanvasMouseMove}>
+            <div className="ImageViewer" ref={imageRef} /*onMouseMove={handleCanvasMouseMove}*/>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}
@@ -999,14 +1003,15 @@ const ImageViewer = props => {
                 ></div>
                 <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
-            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
                     viewerBoundInfo={imageRef.current.getBoundingClientRect()}
                     canvasBoundInfo={canvasRef.current.getBoundingClientRect()}
+                    objectBoundInfo={textSubToolOption.object.getBoundingRect()}
                     optionToolX={textSubToolOptionPosition.optionToolX}
                     optionToolY={textSubToolOptionPosition.optionToolY}
                 />
-            )}
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}

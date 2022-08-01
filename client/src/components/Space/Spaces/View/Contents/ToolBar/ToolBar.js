@@ -784,25 +784,23 @@ const ToolBar = props => {
                     />
                 </div>
                 {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
-                    (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
-                        <>
-                            <div className="ToolBarButton">
-                                <StampButton
-                                    onClick={onOpenDrawToolClick}
-                                    BGColor={ColorTypes.TOOL_BAR_COLOR}
-                                    iconColor={ColorTypes.WHITE}
-                                    type={types.STAMP_TOOL}
-                                    isActivate={toolBarOption.mode === types.STAMP_TOOL}
-                                    badgeIcon={
-                                        openTool.tool === types.STAMP_TOOL
-                                            ? renderIcon(openTool.stamp)
-                                            : null
-                                    }
-                                />
-                            </div>
-                            {openTool.isOptionTool && renderOptionTools()}
-                        </>
-                    )
+                    <>
+                        <div className="ToolBarButton">
+                            <StampButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={ColorTypes.TOOL_BAR_COLOR}
+                                iconColor={ColorTypes.WHITE}
+                                type={types.STAMP_TOOL}
+                                isActivate={toolBarOption.mode === types.STAMP_TOOL}
+                                badgeIcon={
+                                    openTool.tool === types.STAMP_TOOL
+                                        ? renderIcon(openTool.stamp)
+                                        : null
+                                }
+                            />
+                        </div>
+                        {openTool.isOptionTool && renderOptionTools()}
+                    </>
                 ) : (
                     <div className="ToolBarButton">
                         <HighlightButton

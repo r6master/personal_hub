@@ -250,6 +250,8 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
+        
+        console.log('disconnect user:' + JSON.stringify(onlineUser.find(element=>element.socket_id===socket.id)))
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
@@ -306,7 +308,7 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
     (element) => element.space_id === space_id && element.user_id === user_id
   );
   try {
-    if (user.hasOwnProperty("has_control") && user.has_control) {
+    if (user && user.hasOwnProperty("has_control") && user.has_control) {
       io.sockets.in(space_id).emit("content_control", {
         type: "activate_content",
         id: id,
