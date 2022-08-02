@@ -147,7 +147,7 @@ const ARCList = () => {
                 limit: null,
             }),
         );
-        console.log('req', request);
+
         setData({
             data: request.guides,
             totalCount: parseInt(request.total_count),
@@ -217,10 +217,10 @@ const ARCList = () => {
         }
     };
 
-    const handleCardClick = async (_e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchGuideData(dataId));
-        setSelectedRow(dataId);
+    const handleCardClick = async (_e, data) => {
+        if (selectedRow === data.id) return;
+        await dispatch(fetchGuideData(data.id));
+        setSelectedRow(data.id);
     };
 
     const renderCardActions = cardData => {

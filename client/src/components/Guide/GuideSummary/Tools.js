@@ -20,7 +20,6 @@ class Tools extends Component {
     }
 
     handleSelectFilter(value, option) {
-        console.log(value, option);
         return option.key.toLowerCase().includes(value);
     }
 

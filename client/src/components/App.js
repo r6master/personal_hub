@@ -38,7 +38,7 @@ const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
-const ResourceView = lazy(() => import('./Resource/ResourceView_WIP'));
+const ResourceView = lazy(() => import('./Resource/ResourceView'));
 // const ResourceView = lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));

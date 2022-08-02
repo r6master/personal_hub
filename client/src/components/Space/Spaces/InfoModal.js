@@ -23,7 +23,6 @@ const InfoModal = props => {
     const qrURL = `${window.location.href.split('space')[0]}space/view?space_id=${space.id}`;
 
     React.useEffect(() => {
-        console.log(space);
         if (space.id) {
             fetchQR(space.id);
         }

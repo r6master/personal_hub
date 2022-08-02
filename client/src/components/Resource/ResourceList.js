@@ -35,7 +35,6 @@ import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 
 const ResourceList = () => {
-    console.count('count');
     const dispatch = useDispatch();
     const history = useHistory();
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -448,7 +447,7 @@ const ResourceList = () => {
                         />
                     ) : (
                         <CardView
-                            cardData={resources}
+                            data={resources}
                             actions={renderCardActions}
                             onClick={handleResourceItemClick}
                             selectedCard={selectedRow}

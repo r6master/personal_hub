@@ -423,7 +423,7 @@ module.exports = (app) => {
         updated_by: req.body.creator_id,
         time_updated: new Date().toUTCString(),
       });
-      console.log("sss", req.body.type);
+
       create_attach({
         attaches_array: req.body.attaches,
         attach_type: "guide",

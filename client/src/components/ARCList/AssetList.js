@@ -72,7 +72,6 @@ function AssetList() {
         const { is_success, arc_asset_list } = request.data;
         if (is_success) {
             setData(arc_asset_list);
-            console.log(arc_asset_list);
         } else {
             setNotification({
                 open: true,
