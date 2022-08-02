@@ -11,6 +11,7 @@
   display: flex;
   position: sticky;
   top: 0;
+  left: 0;
   flex-direction: row;
   align-items: center;
   width: 100%;
@@ -103,4 +104,15 @@
 
 .SpaceDetailSearch .ButtonGroup div{
   margin-left: 0.5rem;
+}
+
+
+
+/* Smartphone Layout */
+@media(max-width: 550px){
+
+  /* Top menu */
+  .TopMenu{
+    padding: unset;
+  }
 }

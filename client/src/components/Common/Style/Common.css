@@ -791,3 +791,14 @@ border-radius: 8px;
   color: #B3B3B3;
 }
 /* End AddUsers */
+
+
+
+/* Smartphone Layout */
+@media(max-width: 550px){
+
+  /* Modal */
+  .MuiModal-root .ModalFrame{
+    max-width: 100%;
+  }
+}
