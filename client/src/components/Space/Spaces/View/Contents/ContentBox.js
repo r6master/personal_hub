@@ -1,51 +1,69 @@
 import * as React from 'react';
 import '../../../Style/Spaces.css';
-import PDF from '../../../../Common/Icon/PDFContent';
-import Model from '../../../../Common/Icon/3DContent';
 import NoContent from '../../../../Common/Icon/NoContent';
-import GIF from '../../../../Common/Icon/GIFContent';
-import PNG from '../../../../Common/Icon/PNGContent';
-import JPG from '../../../../Common/Icon/JPGContent';
-import ZIP from '../../../../Common/Icon/ZIPContent';
+import ImageIcon from '../../../../Common/Icon/Image';
+import Model3DIcon from '../../../../Common/Icon/Model3D';
+import PdfIcon from '../../../../Common/Icon/Pdf';
 import { getLocalTime } from '../../../../../utils/getLocalTime';
+import * as types from '../../type';
+import VideoIcon from '../../../../Common/Icon/Video';
+import DocumentIcon from '../../../../Common/Icon/Document';
 
 const ContentBox = props => {
-    const { content, onDoubleClick, onClick } = props;
+    const { content, onDoubleClick, onClick, selectContentID } = props;
 
     const renderContentIcon = content => {
-        if (content.type === 'model') {
-            return <Model size={60} />;
-        }
-
-        switch (content.extension) {
-            case 'pdf':
-                return <PDF size={60} />;
-            case 'gif':
-                return <GIF size={60} />;
-            case 'png':
-                return <PNG size={60} />;
-            case 'jpg':
-                return <JPG size={60} />;
-            case 'zip':
-                return <ZIP size={60} />;
+        switch (content.type) {
+            case types.MODEL_TOOL:
+                return <Model3DIcon size={32} />;
+            case types.PDF_TOOL:
+                return <PdfIcon size={32} />;
+            case types.IMAGE_TOOL:
+                return <ImageIcon size={32} />;
+            case types.VIDEO_TOOL:
+                return <VideoIcon size={32} />;
+            case types.PROCEDURE_TOOL:
+                return <DocumentIcon size={32} />;
             default:
                 return <NoContent size={60} />;
         }
     };
 
     return (
-        <div
-            className="ContentBoxFrame"
-            onClick={() => {
-                onClick(content.type, content.id);
-            }}
-            onDoubleClick={() => onDoubleClick(content.id)}
-        >
-            <div className="ContentBox">{renderContentIcon(content)}</div>
-            <div className="ContentTitle Body1">{content.title}</div>
-            <div className="ContentCreator Caption1">{`${getLocalTime(content.time_created).fullDate}`}</div>
-            <div className="ContentCreator Caption1">{content.size && `${content.size * 0.001} KB`}</div>
-        </div>
+        <>
+            {content && (
+                <div
+                    className={'ContentBoxFrame'}
+                    onClick={() => {
+                        onClick(content.type, content.id);
+                    }}
+                    onDoubleClick={() => onDoubleClick(content.id)}
+                >
+                    <div className="ContentBox">
+                        {content.thumbnail_url ? (
+                            <img src={content.thumbnail_url} />
+                        ) : (
+                            <div>{renderContentIcon(content)}</div>
+                        )}
+                    </div>
+                    <label
+                        className={
+                            selectContentID === content.id
+                                ? 'Body1 ContentTitle ContentTitleFrameActivate'
+                                : 'Body1 ContentTitle'
+                        }
+                    >
+                        {content.title}
+                    </label>
+                    <div className="Caption1">{`${
+                        getLocalTime(content.time_created).fullDate
+                    }`}</div>
+                    <div className="Caption1">
+                        {content.size && `${(content.size * 0.001).toFixed(2)} KB`}
+                    </div>
+                </div>
+            )}
+        </>
     );
 };
 

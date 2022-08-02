@@ -3,6 +3,7 @@ import BaseSelectBox from '../../../../Common/SelectBox/BaseFrameV2';
 import SearchIcon from '../../../../Common/Icon/Search';
 import TableViewOptionButton from '../../../../Common/Button/TableViewOption';
 import useFetch from '../../../../../utils/CustomHooks/useFetch';
+import SearchClearButton from '../../../../Common/Button/SearchClear';
 import axios from 'axios';
 import ContentBox from './ContentBox';
 import { checkTokenExpire } from '../../../../../utils/auth';
@@ -10,10 +11,10 @@ import * as types from '../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose, onClick3dContent } = props;
+    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContentID } = props;
     const loader = useRef(null);
-    // const [contents, setContents] = useState(null);
     const [contents, setContents] = useState([]);
+    const [isActivateSearch, setIsActivateSearch] = useState(false);
     const [totalCount, setTotalCount] = useState();
     const [page, setPage] = useState(0);
     const [keyword, setKeyword] = useState('');
@@ -31,7 +32,7 @@ function ContentsSearch(props) {
         sort_key: 'time_created',
         sort_order: 'DESC',
         page: 0,
-        limit: 10,
+        limit: 12,
     });
 
     useEffect(() => {
@@ -54,7 +55,6 @@ function ContentsSearch(props) {
         const { is_success, result } = request.data;
 
         if (is_success) {
-            console.log(result.contents)
             setTotalCount(result.total_count);
             setContents(prev => [...prev, ...result.contents]);
         }
@@ -109,20 +109,19 @@ function ContentsSearch(props) {
             setPage(0);
             setQuery({
                 ...query,
-                keyword: keyword,
+                keyword: keyword === '' ? null : keyword,
                 type: searchOptions.contentType,
             });
         }
     };
 
-    const handleSearchClick = () => {
-        setPage(0);
+    const handleChangeOption = element => {
         setContents([]);
         setQuery({
             ...query,
-            keyword: keyword,
-            type: searchOptions.contentType,
+            type: element.type ? element.type : null,
         });
+        setPage(0);
     };
 
     const handleResetOptionClick = () => {
@@ -182,7 +181,7 @@ function ContentsSearch(props) {
         <ContentBox
             key={element.id}
             content={element}
-            onClick={onClick3dContent}
+            onClick={onClickContent}
             onDoubleClick={handleOpenContent}
         />
     ));
@@ -190,20 +189,40 @@ function ContentsSearch(props) {
     return (
         <>
             <div className="ContentsSearchContainer">
-                <div className="ContentsSearchBox">
+                <div
+                    className={
+                        isActivateSearch || keyword.length > 0
+                            ? 'FrameActivate ContentsSearchBox'
+                            : 'ContentsSearchBox'
+                    }
+                >
                     <SearchIcon size={24} color={'#B8BEC5'} />
                     <input
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
-                        className="InputText"
                         placeholder="Search"
+                        onFocus={() => {
+                            setIsActivateSearch(true);
+                        }}
+                        onBlur={() => {
+                            setIsActivateSearch(false);
+                        }}
                     ></input>
+                    {keyword.length > 0 && <SearchClearButton onClick={() => setKeyword('')} />}
                 </div>
                 <div className="ContentsSearchOption">
                     <div className="LeftItem">
-                        <BaseSelectBox title="Type" item={types.CONTENT_TYPE} />
-                        <BaseSelectBox title="Privacy Level" item={privacyLevel} />
+                        <BaseSelectBox
+                            title="Type"
+                            item={types.CONTENT_TYPE}
+                            onChange={handleChangeOption}
+                        />
+                        <BaseSelectBox
+                            title="Privacy Level"
+                            item={privacyLevel}
+                            onChange={handleChangeOption}
+                        />
                     </div>
                     <div className="RightItem">
                         <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
@@ -215,11 +234,18 @@ function ContentsSearch(props) {
                             <ContentBox
                                 key={element.id}
                                 content={element}
-                                onClick={onClick3dContent}
+                                onClick={(type, id) => {
+                                    if (id === selectContentID) {
+                                        onClickContent(null, null);
+                                    } else {
+                                        onClickContent(type, id);
+                                    }
+                                }}
+                                selectContentID={selectContentID}
                                 onDoubleClick={handleOpenContent}
                             />
                         ))}
-                        <div style={{ height: '10px' }} ref={loader} />
+                        <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
                     </>
                 </div>
             </div>

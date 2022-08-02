@@ -6,6 +6,7 @@ export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
+export const PROCEDURE_TOOL = 'procedure';
 
 export const WAND_TOOL = 'laser';
 export const HAND_TOOL = 'hand';

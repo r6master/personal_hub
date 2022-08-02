@@ -7,20 +7,21 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../../actions';
 import { useDispatch } from 'react-redux';
+import * as types from '../../type'
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
+    const dispatch = useDispatch();
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState({});
-    const [modelContentId, setModelContentId] = React.useState('');
-    const dispatch = useDispatch();
+    const [selectContentID, setSelectContentID] = React.useState('');
 
     React.useEffect(() => {
         dispatch(fetchPrivacyLevelData());
         return () => {
             setIsContentUser(false);
             setSelectedUser({});
-            setModelContentId('');
+            setSelectContentID('');
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
@@ -31,9 +32,10 @@ const ContentsSearchModal = props => {
         setSelectedUser({});
     };
 
-    const onClick3dContent = (type, resourceId) => {
-        if (type === 'model') {
-            setModelContentId(resourceId);
+    const onClickContent = (type, resourceId) => {
+        setSelectContentID(resourceId);
+
+        if (type === types.MODEL_TOOL) {
             setIsContentUser(true);
         }
     };
@@ -56,7 +58,7 @@ const ContentsSearchModal = props => {
             {
                 space_id: spaceID,
                 target_user_id: selectedUser.user_id,
-                resource_id: modelContentId,
+                resource_id: selectContentID,
             },
             await checkTokenExpire(),
         );
@@ -95,8 +97,9 @@ const ContentsSearchModal = props => {
                     <ContentsSearch
                         spaceID={spaceID}
                         onClose={onClose}
-                        onClick3dContent={onClick3dContent}
+                        onClickContent={onClickContent}
                         onNotificationOpen={onNotificationOpen}
+                        selectContentID={selectContentID}
                     />
                 )
             }
@@ -110,8 +113,8 @@ const ContentsSearchModal = props => {
                     </div>
                 </>
             }
-            width={'682px'}
-            height="647px"
+            width={'705px'}
+            height='936px'
         />
     );
 };
