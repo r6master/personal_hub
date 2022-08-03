@@ -206,3 +206,11 @@
         margin: 20px 40px;
     }
 }
+
+
+/* Tablet Layout */
+@media(max-height:850px){
+    .EntryImg{
+        width: 55%;
+    }
+}

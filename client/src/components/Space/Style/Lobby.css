@@ -115,4 +115,26 @@
   .TopMenu{
     padding: unset;
   }
+
+  .LogoContainer svg {
+    width: 100px;
+  }
+  
+
+  .TopMenu .MenuContainer button{
+    margin-left: .5rem;
+  }
+
+  .TopMenu .UserTool .UserData div:first-child {
+    width: 2rem;
+    height: 2rem;
+}
+
+.TopMenu .UserTool .UserData label {
+margin-left: 4px;
+font-size: 12px;
+}
+.TopMenu .UserTool  {
+  margin-right: 0.5rem;
+}
 }

@@ -2631,6 +2631,9 @@ button.PenSizeFrame:nth-last-child {
 
 @media(max-width: 550px) {
   /* Space Info */
+  .ContentsSearchContainer #ContentsSearchBox{
+    width: 100%;
+  }
   .SpaceInfo .Content{
     margin: 0 .5rem;
   }
@@ -2663,5 +2666,31 @@ button.PenSizeFrame:nth-last-child {
     width: unset;
     height: unset;
     flex-direction: column;
+  }
+}
+
+@media(max-height: 550px){
+  /* user search */
+  .InviteContents .UserListContainer{
+    min-height: 9.625rem;
+  }
+
+  .InviteContents .UserListContainer .UserList{
+    max-height: 6.75rem;
+  }
+
+  .InviteContents .UserListContainer .UserListActive{
+    max-height: 6.5rem;
+  }
+
+  .InviteContents .InviteSearchContainer {
+    margin-top: .5rem;
+  }
+
+  .InviteContents .InviteUserListContainer {
+    height: 4.375rem;
+  }
+  .InviteFooter{
+    height: 3rem;
   }
 }
