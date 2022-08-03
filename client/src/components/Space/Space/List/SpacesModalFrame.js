@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Button, Modal } from '@mui/material';
-import CrossButton from '../Button/Cross';
-import '../Style/Common.css';
+import CrossButton from '../../../Common/Button/Cross';
+import '../../Style/Spaces.css';
 
 const BaseFrame = props => {
     const {
@@ -46,20 +46,20 @@ const BaseFrame = props => {
         <Modal open={isOpen} onClose={handleClose}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
-                className="ModalFrameV2"
+                className="SpacesModalFrame"
             >
                 {isModalHeader && (
-                    <div className="ModalHeaderV2">
+                    <div className="SpacesModalHeader">
                         {isClose && (
-                            <div className="ModalCloseV2">
+                            <div className="SpacesModalClose">
                                 <CrossButton onClick={onClick} size="12" />
                             </div>
                         )}
-                        <div className="ModalTitleV2">
+                        <div className="SpacesModalTitle">
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="ModalConfirmButton">
+                        <div className="SpacesModalConfirmButton">
                             <Button
                                 sx={confirmButtonStyle}
                                 variant="text"
@@ -71,8 +71,8 @@ const BaseFrame = props => {
                         </div>
                     </div>
                 )}
-                <div className="ModalContentV2">{contents}</div>
-                {action && <div className="ModalActionV2">{action}</div>}
+                <div className="SpacesModalContent">{contents}</div>
+                {action && <div className="SpacesModalAction">{action}</div>}
             </div>
         </Modal>
     );

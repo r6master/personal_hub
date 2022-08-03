@@ -593,68 +593,6 @@
 
 /* End Common Modal*/
 
-/* Common Modal V2*/
-.ModalFrameV2 {
-  display: flex;
-  flex-direction: column;
-  background: #FFFFFF;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
-  z-index: 35000;
-}
-
-.ModalHeaderV2 {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  height: 82px;
-  padding-top: 32px;
-  padding-left: 45px;
-  padding-right: 45px;
-}
-
-.ModalTitleV2 {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.ModalContentV2 {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  align-items: center;
-}
-
-.ModalActionV2 {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: auto;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.ModalTitleV2 label {
-  display: flex;
-  align-items: center;
-  color: #535353;
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-  margin-left: 8px;
-}
-
-
-/* End Common Modal V2*/
-
 /* SearchFrame Modal*/
 .SearchFrameContent {
   position: relative;

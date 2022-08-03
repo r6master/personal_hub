@@ -10,7 +10,7 @@ import VideoIcon from '../../../../Common/Icon/Video';
 import DocumentIcon from '../../../../Common/Icon/Document';
 
 const ContentBox = props => {
-    const { content, onDoubleClick, onClick, selectContentID } = props;
+    const { content, onDoubleClick, onClick, selectContent } = props;
 
     const renderContentIcon = content => {
         switch (content.type) {
@@ -35,9 +35,8 @@ const ContentBox = props => {
                 <div
                     className={'ContentBoxFrame'}
                     onClick={() => {
-                        onClick(content.type, content.id);
+                        onClick(content);
                     }}
-                    onDoubleClick={() => onDoubleClick(content.id)}
                 >
                     <div className="ContentBox">
                         {content.thumbnail_url ? (
@@ -48,17 +47,17 @@ const ContentBox = props => {
                     </div>
                     <label
                         className={
-                            selectContentID === content.id
+                            selectContent && selectContent.id === content.id
                                 ? 'Body1 ContentTitle ContentTitleFrameActivate'
                                 : 'Body1 ContentTitle'
                         }
                     >
                         {content.title}
                     </label>
-                    <div className="Caption1">{`${
+                    <div className="Info Caption1">{`${
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
-                    <div className="Caption1">
+                    <div className="Info Caption1">
                         {content.size && `${(content.size * 0.001).toFixed(2)} KB`}
                     </div>
                 </div>

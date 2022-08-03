@@ -1,27 +1,27 @@
 import * as React from 'react';
-import BaseFrame from '../../../../Common/Modal/BaseFrameV2';
+import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
-import ContentUser from './ContentUser';
 import '../../../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../../actions';
 import { useDispatch } from 'react-redux';
-import * as types from '../../type'
+import * as types from '../../type';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
     const dispatch = useDispatch();
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState({});
-    const [selectContentID, setSelectContentID] = React.useState('');
+    const [selectContent, setSelectContent] = React.useState(null);
 
     React.useEffect(() => {
         dispatch(fetchPrivacyLevelData());
+        setIsContentUser(false);
         return () => {
             setIsContentUser(false);
             setSelectedUser({});
-            setSelectContentID('');
+            setSelectContent(null);
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
@@ -32,18 +32,10 @@ const ContentsSearchModal = props => {
         setSelectedUser({});
     };
 
-    const onClickContent = (type, resourceId) => {
-        setSelectContentID(resourceId);
+    const onClickContent = resource => {
+        setSelectContent(resource);
 
-        if (type === types.MODEL_TOOL) {
-            setIsContentUser(true);
-        }
-    };
-
-    const handleBackButton = () => {
-        if (isContentUser) {
-            setIsContentUser(false);
-        } else {
+        if (resource.type === types.MODEL_TOOL) {
             setIsContentUser(true);
         }
     };
@@ -52,13 +44,33 @@ const ContentsSearchModal = props => {
         setSelectedUser(user);
     };
 
+    const handleOpenContent = async resource_id => {
+        const request = await axios.post(
+            `/api/space_content_open`,
+            {
+                space_id: spaceID,
+                resource_id,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            onNotificationOpen('open content', 'success');
+            onClose();
+        } else {
+            onNotificationOpen('error open content', 'error');
+        }
+        return is_success;
+    };
+
     const handleRequestOpenContent = async () => {
         const request = await axios.put(
             `/api/space_request_content`,
             {
                 space_id: spaceID,
                 target_user_id: selectedUser.user_id,
-                resource_id: selectContentID,
+                resource_id: selectContent.id,
             },
             await checkTokenExpire(),
         );
@@ -77,44 +89,48 @@ const ContentsSearchModal = props => {
     //END 3D content open 요청
 
     return (
-        <BaseFrame
-            title={'Contents'}
-            isHeader={!isContentUser}
+        <BaseFrameModal
+            title={isContentUser ? 'Select User':'Contents'}
             isOpen={isOpen}
             isClose={true}
             onClick={handleCloseModal}
             contents={
                 isContentUser ? (
-                    <ContentUser
-                        onSelect={handleUserSelect}
-                        onClose={onClose}
-                        onOpenContent={handleRequestOpenContent}
-                        onClickBack={handleBackButton}
-                        selectedUser={selectedUser}
-                        onNotificationOpen={onNotificationOpen}
-                    />
+                    <></>
                 ) : (
                     <ContentsSearch
                         spaceID={spaceID}
                         onClose={onClose}
                         onClickContent={onClickContent}
                         onNotificationOpen={onNotificationOpen}
-                        selectContentID={selectContentID}
+                        selectContent={selectContent}
                     />
                 )
             }
             action={
                 <>
                     <div className="ContentsSearchButton">
-                        <button className="OpenRequestButton DropdownButtonText">
+                        <button
+                            className="OpenRequestButton DropdownButtonText"
+                            disabled={selectContent === null}
+                            onClick={handleRequestOpenContent}
+                        >
                             Open Request
                         </button>
-                        <button className="OpenButton ButtonText">Open</button>
+                        <button
+                            className="OpenButton ButtonText"
+                            disabled={
+                                selectContent === null || selectContent.type === types.MODEL_TOOL
+                            }
+                            onClick={handleOpenContent}
+                        >
+                            Open
+                        </button>
                     </div>
                 </>
             }
             width={'705px'}
-            height='936px'
+            height="936px"
         />
     );
 };

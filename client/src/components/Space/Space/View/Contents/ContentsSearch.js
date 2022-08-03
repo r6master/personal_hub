@@ -6,21 +6,18 @@ import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import SearchClearButton from '../../../../Common/Button/SearchClear';
 import axios from 'axios';
 import ContentBox from './ContentBox';
+import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContentID } = props;
+    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContent } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
-    const [totalCount, setTotalCount] = useState();
     const [page, setPage] = useState(0);
     const [keyword, setKeyword] = useState('');
-    const [searchOptions, setSearchOptions] = useState({
-        contentType: types.CONTENT_TYPE[0].type,
-    });
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [privacyLevel, setPrivacyLevel] = useState({});
     const [isTableView, setIsTableView] = useState(true);
@@ -43,115 +40,6 @@ function ContentsSearch(props) {
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
 
-    const handleViewMode = value => {
-        setIsTableView(value);
-    };
-
-    const fetchList = async (objParam, page) => {
-        const request = await axios.get(
-            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-
-        if (is_success) {
-            setTotalCount(result.total_count);
-            setContents(prev => [...prev, ...result.contents]);
-        }
-        return is_success;
-    };
-
-    const handleOpenContent = async resource_id => {
-        const request = await axios.post(
-            `/api/space_content_open`,
-            {
-                space_id: spaceID,
-                resource_id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-
-        if (is_success) {
-            onNotificationOpen('open content', 'success');
-            onClose();
-        } else {
-            onNotificationOpen('error open content', 'error');
-        }
-        return is_success;
-    };
-
-    const { loading, error } = useFetch(query, page, fetchList);
-
-    const handleSelectOption = (optionType, value) => {
-        setSearchOptions({
-            ...searchOptions,
-            [optionType]: value,
-        });
-        setContents([]);
-        setPage(0);
-        setQuery({
-            ...query,
-            keyword: keyword,
-            type: value,
-        });
-    };
-
-    const handleChange = event => {
-        setKeyword(event.target.value);
-    };
-
-    const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
-
-        if (e.key === 'Enter') {
-            setContents([]);
-            setPage(0);
-            setQuery({
-                ...query,
-                keyword: keyword === '' ? null : keyword,
-                type: searchOptions.contentType,
-            });
-        }
-    };
-
-    const handleChangeOption = element => {
-        setContents([]);
-        setQuery({
-            ...query,
-            type: element.type ? element.type : null,
-        });
-        setPage(0);
-    };
-
-    const handleResetOptionClick = () => {
-        setContents([]);
-        setPage(0);
-        setSearchOptions({
-            contentType: types.CONTENT_TYPE[0].type,
-        });
-        setKeyword('');
-        setQuery({
-            type: null,
-            keyword: null,
-            creator_name: null,
-            privacy_level: null,
-            sort_key: 'time_created',
-            sort_order: 'DESC',
-            page: null,
-            limit: 10,
-        });
-    };
-
-    const handleObserver = useCallback((entries, observer) => {
-        const target = entries[0];
-
-        if (target.isIntersecting) {
-            setPage(prev => prev + 1);
-            observer.observe(target.target);
-        }
-    }, []);
-
     useEffect(() => {
         let observer;
         let options = {
@@ -166,25 +54,108 @@ function ContentsSearch(props) {
         return () => observer && observer.disconnect();
     }, [loader.current]);
 
-    const renderContentBoxes = () => {
-        if (contentBoxes.length !== 0) {
-            return (
-                <>
-                    {contentBoxes}
-                    <div style={{ height: '10px' }} ref={loader} />
-                </>
-            );
+    const fetchList = async (objParam, page) => {
+        const request = await axios.get(
+            `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            setContents(prev => [...prev, ...result.contents]);
+        }
+        return is_success;
+    };
+
+    const handleViewMode = value => {
+        setIsTableView(value);
+    };
+
+    const { loading, error } = useFetch(query, page, fetchList);
+
+    const handleChange = event => {
+        setKeyword(event.target.value);
+    };
+
+    const handleKeyPress = e => {
+        if (keyword === '' || keyword === null) return;
+
+        if (e.key === 'Enter') {
+            setContents([]);
+            setQuery({
+                ...query,
+                keyword: keyword,
+            });
+            setPage(0);
         }
     };
 
-    const contentBoxes = contents.map(element => (
-        <ContentBox
-            key={element.id}
-            content={element}
-            onClick={onClickContent}
-            onDoubleClick={handleOpenContent}
-        />
-    ));
+    const handleClearKeyword = () => {
+        setKeyword('');
+        setContents([]);
+        setQuery({
+            ...query,
+            keyword: null,
+        });
+        setPage(0);
+    };
+
+    const handleChangeTypeOption = element => {
+        setContents([]);
+        setQuery({
+            ...query,
+            type: element.type ? element.type : null,
+        });
+        setPage(0);
+    };
+
+    const handleChangePrivacyLevelOption = element => {
+        setContents([]);
+        setQuery({
+            ...query,
+            privacy_level: element.type ? element.type : null,
+        });
+        setPage(0);
+    };
+
+    const handleObserver = useCallback((entries, observer) => {
+        const target = entries[0];
+
+        if (target.isIntersecting) {
+            setPage(prev => prev + 1);
+            observer.observe(target.target);
+        }
+    }, []);
+
+    const renderCardList = contents.map(element =>
+        isTableView ? (
+            <ContentRow
+                key={element.id}
+                content={element}
+                onClick={(type, id) => {
+                    if (selectContent && id === selectContent.id) {
+                        onClickContent(null, null);
+                    } else {
+                        onClickContent(type, id);
+                    }
+                }}
+                selectContent={selectContent}
+            />
+        ) : (
+            <ContentBox
+                key={element.id}
+                content={element}
+                onClick={(type, id) => {
+                    if (id === selectContent) {
+                        onClickContent(null, null);
+                    } else {
+                        onClickContent(type, id);
+                    }
+                }}
+                selectContent={selectContent}
+            />
+        ),
+    );
 
     return (
         <>
@@ -209,42 +180,28 @@ function ContentsSearch(props) {
                             setIsActivateSearch(false);
                         }}
                     ></input>
-                    {keyword.length > 0 && <SearchClearButton onClick={() => setKeyword('')} />}
+                    {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
                 </div>
                 <div className="ContentsSearchOption">
                     <div className="LeftItem">
                         <BaseSelectBox
                             title="Type"
                             item={types.CONTENT_TYPE}
-                            onChange={handleChangeOption}
+                            onChange={handleChangeTypeOption}
                         />
                         <BaseSelectBox
                             title="Privacy Level"
                             item={privacyLevel}
-                            onChange={handleChangeOption}
+                            onChange={handleChangePrivacyLevelOption}
                         />
                     </div>
                     <div className="RightItem">
                         <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
                     </div>
                 </div>
-                <div className="ContentList">
+                <div className={isTableView ? "ContentList Table" : "ContentList Card"}>
                     <>
-                        {contents.map(element => (
-                            <ContentBox
-                                key={element.id}
-                                content={element}
-                                onClick={(type, id) => {
-                                    if (id === selectContentID) {
-                                        onClickContent(null, null);
-                                    } else {
-                                        onClickContent(type, id);
-                                    }
-                                }}
-                                selectContentID={selectContentID}
-                                onDoubleClick={handleOpenContent}
-                            />
-                        ))}
+                        {renderCardList}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
                     </>
                 </div>

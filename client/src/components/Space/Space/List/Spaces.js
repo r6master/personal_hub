@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { resetSpaceList } from '../../../actions';
-import LobbyCard from '../Spaces/LobbyCard';
+import { resetSpaceList } from '../../../../actions';
+import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
-import CreateModal from '../Spaces/CreateModal';
-import DetailSearchModal from './DetailSearchModal';
-import Notification from '../../Common/ETC/Notification';
-import Pagination from '../../Common/ETC/Pagination';
+import CreateModal from './CreateModal';
+import Notification from '../../../Common/ETC/Notification';
+import Pagination from '../../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
-import SearchBox from '../../Common/ETC/SearchBox';
-import Refresh from '../../Common/Icon/Refresh';
-import ThickPlus from '../../Common/Icon/ThickPlus';
-import ButtonBaseFrames from '../../Common/Button/BaseFrame';
-import PlusIcon from '../../Common/Icon/Plus';
-import '../Style/Spaces.css';
+import SearchBox from '../../../Common/ETC/SearchBox';
+import Refresh from '../../../Common/Icon/Refresh';
+import ThickPlus from '../../../Common/Icon/ThickPlus';
+import ButtonBaseFrames from '../../../Common/Button/BaseFrame';
+import PlusIcon from '../../../Common/Icon/Plus';
+import '../../Style/Spaces.css';
 
 const Spaces = props => {
     const {
@@ -95,13 +94,7 @@ const Spaces = props => {
         setIsCreateSpace(false);
     };
 
-    const handleDetailSearchVisibility = () => {
-        setIsModalVisible(!isModalVisible);
-    };
 
-    const handleDetailSearchSubmit = options => {
-        dispatch(resetSpaceList());
-    };
 
     const handleNotificationOpen = (message, type) => {
         setNotification({
@@ -203,11 +196,6 @@ const Spaces = props => {
                     isOpen={isCreateSpace}
                     onCreate={handleCreateSpaceClick}
                     onClose={handleCloseCreateSpaceClick}
-                />
-                <DetailSearchModal
-                    onDetailSearchSubmit={handleDetailSearchSubmit}
-                    isOpen={isModalVisible}
-                    onClose={handleDetailSearchVisibility}
                 />
             </div>
             <Notification
