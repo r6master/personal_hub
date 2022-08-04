@@ -81,7 +81,7 @@ const ContentsSearchModal = props => {
             `/api/space_request_content`,
             {
                 space_id: spaceID,
-                target_user_id: user.id,
+                target_user_id: user.user_id,
                 resource_id: selectContent.id,
             },
             await checkTokenExpire(),

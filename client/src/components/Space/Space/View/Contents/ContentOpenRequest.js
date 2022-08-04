@@ -24,7 +24,7 @@ const ContentOpenRequest = props => {
         return (
             <div
                 className={
-                    selectUser && selectUser.id === user.id ? 'UserBox FrameActivate' : 'UserBox'
+                    selectUser && selectUser.user_id === user.user_id ? 'UserBox FrameActivate' : 'UserBox'
                 }
                 onClick={
                     isClick
@@ -54,7 +54,7 @@ const ContentOpenRequest = props => {
                     {space &&
                         space.users &&
                         space.users
-                            .filter(element => element.module_name.includes('zinnoVIEW'))
+                            .filter(element => element.module_name && element.module_name.includes('zinnoVIEW'))
                             .map(element => {
                                 return renderUserBox(element, true);
                             })}
@@ -66,7 +66,7 @@ const ContentOpenRequest = props => {
                     {space &&
                         space.users &&
                         space.users
-                            .filter(element => !element.module_name.includes('zinnoVIEW'))
+                            .filter(element => element.module_name && !element.module_name.includes('zinnoVIEW'))
                             .map(element => {
                                 return renderUserBox(element, false);
                             })}
