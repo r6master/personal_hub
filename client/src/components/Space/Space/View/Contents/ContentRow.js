@@ -10,7 +10,7 @@ import DocumentIcon from '../../../../Common/Icon/Document';
 import { Tooltip } from '@mui/material';
 
 const ContentRow = props => {
-    const { content, onClick, selectContent } = props;
+    const { content, onClick, selectContent, onDoubleClick} = props;
 
     const renderContentIcon = content => {
         switch (content.type) {
@@ -43,8 +43,10 @@ const ContentRow = props => {
                             : 'ContentRowFrame'
                     }
                     onClick={() => {
-                        onClick(content);
+                        if (selectContent) onClick(null);
+                        else onClick(content);
                     }}
+                    onDoubleClick={()=>onDoubleClick(content)}
                 >
                     <div>
                         {renderContentIcon(content)}

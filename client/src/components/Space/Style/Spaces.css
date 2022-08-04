@@ -637,3 +637,148 @@
 
 
 /* End Spaces Modal*/
+
+/*MoreOption Button*/
+.MoreOption .OptionDropDown {
+  position: absolute;
+  display: inline-block;
+}
+
+.MoreOption .OptionDropDownNone {
+  display: none;
+}
+
+.MoreOption .DropBox {
+  position: absolute;
+  background: #ffffff;
+  border-radius: .4em;
+  height: auto;
+  width: 4.13rem;
+  border-radius: 0.25rem;
+  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+  z-index: 1;
+}
+
+.MoreOption .DropBox a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.813rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+}
+
+.MoreOption .DropBox a:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 3.5rem;
+  height: 1.75rem;
+  margin: 0.313rem;
+  padding-left: 0.45rem;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.013rem;
+  color: #1C1C28;
+  background: rgba(62, 123, 250, 0.2);
+  border-radius: 0.25rem;
+}
+
+.MoreOption .DropBox:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  margin-top: -15px;
+  border: 15px solid transparent;
+  border-right: 15px solid #FFFFFF;
+  z-index: 0;
+}
+
+/*END MoreOption Button*/
+
+/* Lobby Table */
+.TableLayout {
+  display: flex;
+  flex-direction: column;
+}
+
+.TableCellContent {
+  display: flex;
+  align-items: center;
+  width: 330px;
+  gap: 18px
+}
+
+.TableCellTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+.PrivacyIcon {
+  margin-top: 8px
+}
+
+.TableLayout .DropBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 0px;
+
+  width: 141px;
+  height: 78px;
+
+  background: #FFFFFF;
+  border-radius: 8px;
+}
+
+.TableLayout .DropBox .DropBoxItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 10px;
+  cursor: pointer;
+  width: 141px;
+  height: 31px;
+}
+
+.TableLayout .DropBox .DropBoxItem:last-child {
+  color: #FF3B3B;
+  ;
+}
+
+.TableLayout .DropBox .DropBoxItem:hover {
+  background-color: #E7E9EC;
+}
+
+.TableLayout .MoreOption .DropBox:before {
+  z-index: 0;
+  position: absolute;
+  top: 6px;
+  left: 87.5%;
+  margin-left: -10px;
+  content: "";
+  display: block;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid white;
+  border-top: 0px solid transparent;
+}
+
+/* End Lobby Table */

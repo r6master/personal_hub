@@ -12,7 +12,7 @@ import * as types from '../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContent } = props;
+    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContent, onDoubleClick } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
@@ -20,7 +20,7 @@ function ContentsSearch(props) {
     const [keyword, setKeyword] = useState('');
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [privacyLevel, setPrivacyLevel] = useState({});
-    const [isTableView, setIsTableView] = useState(true);
+    const [isTableView, setIsTableView] = useState(false);
     const [query, setQuery] = useState({
         type: null,
         keyword: null,
@@ -139,6 +139,7 @@ function ContentsSearch(props) {
                         onClickContent(type, id);
                     }
                 }}
+                onDoubleClick={onDoubleClick}
                 selectContent={selectContent}
             />
         ) : (
@@ -152,6 +153,7 @@ function ContentsSearch(props) {
                         onClickContent(type, id);
                     }
                 }}
+                onDoubleClick={onDoubleClick}
                 selectContent={selectContent}
             />
         ),

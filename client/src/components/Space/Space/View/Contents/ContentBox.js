@@ -35,8 +35,10 @@ const ContentBox = props => {
                 <div
                     className={'ContentBoxFrame'}
                     onClick={() => {
-                        onClick(content);
+                        if (selectContent) onClick(null);
+                        else onClick(content);
                     }}
+                    onDoubleClick={()=>onDoubleClick(content)}
                 >
                     <div className="ContentBox">
                         {content.thumbnail_url ? (

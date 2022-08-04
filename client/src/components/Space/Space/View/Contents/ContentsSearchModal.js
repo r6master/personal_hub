@@ -1,6 +1,7 @@
 import * as React from 'react';
 import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
+import ContentOpenRequest from './ContentOpenRequest';
 import '../../../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
@@ -12,31 +13,42 @@ const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
     const dispatch = useDispatch();
     const [isContentUser, setIsContentUser] = React.useState(false);
-    const [selectedUser, setSelectedUser] = React.useState({});
+    const [selectedUser, setSelectedUser] = React.useState(null);
     const [selectContent, setSelectContent] = React.useState(null);
 
     React.useEffect(() => {
         dispatch(fetchPrivacyLevelData());
-        setIsContentUser(false);
+        setSelectedUser(null);
+        setSelectContent(null);
         return () => {
             setIsContentUser(false);
-            setSelectedUser({});
+            setSelectedUser(null);
             setSelectContent(null);
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
 
     const handleCloseModal = () => {
-        onClose();
-        setIsContentUser(false);
-        setSelectedUser({});
+        setSelectedUser(null);
+        setSelectContent(null);
+
+        if (isContentUser) {
+            setIsContentUser(false);
+        } else {
+            onClose();
+        }
     };
 
     const onClickContent = resource => {
         setSelectContent(resource);
+    };
 
-        if (resource.type === types.MODEL_TOOL) {
+    const handleDoubleClick = resource => {
+        if (resource.type === types.AR_CAM_TOOL || resource.type === types.MODEL_TOOL) {
+            setSelectContent(resource);
             setIsContentUser(true);
+        } else {
+            handleOpenContent(resource.id);
         }
     };
 
@@ -64,12 +76,12 @@ const ContentsSearchModal = props => {
         return is_success;
     };
 
-    const handleRequestOpenContent = async () => {
+    const handleRequestOpenContent = async user => {
         const request = await axios.put(
             `/api/space_request_content`,
             {
                 space_id: spaceID,
-                target_user_id: selectedUser.user_id,
+                target_user_id: user.id,
                 resource_id: selectContent.id,
             },
             await checkTokenExpire(),
@@ -77,11 +89,12 @@ const ContentsSearchModal = props => {
         const { is_success } = request.data;
 
         if (is_success) {
-            onNotificationOpen('open content', 'success');
+            onNotificationOpen('request open content', 'success');
             setIsContentUser(false);
             onClose();
         } else {
-            onNotificationOpen('error open content', 'error');
+            setIsContentUser(false);
+            onNotificationOpen('error request open content', 'error');
         }
         return is_success;
     };
@@ -90,13 +103,18 @@ const ContentsSearchModal = props => {
 
     return (
         <BaseFrameModal
-            title={isContentUser ? 'Select User':'Contents'}
+            title={isContentUser ? 'Select User' : 'Contents'}
             isOpen={isOpen}
             isClose={true}
+            isBack={isContentUser}
             onClick={handleCloseModal}
             contents={
                 isContentUser ? (
-                    <></>
+                    <ContentOpenRequest
+                        onClick={handleUserSelect}
+                        onDoubleClick={handleRequestOpenContent}
+                        selectUser={selectedUser}
+                    />
                 ) : (
                     <ContentsSearch
                         spaceID={spaceID}
@@ -104,33 +122,51 @@ const ContentsSearchModal = props => {
                         onClickContent={onClickContent}
                         onNotificationOpen={onNotificationOpen}
                         selectContent={selectContent}
+                        onDoubleClick={handleDoubleClick}
                     />
                 )
             }
             action={
-                <>
-                    <div className="ContentsSearchButton">
-                        <button
-                            className="OpenRequestButton DropdownButtonText"
-                            disabled={selectContent === null}
-                            onClick={handleRequestOpenContent}
-                        >
-                            Open Request
-                        </button>
-                        <button
-                            className="OpenButton ButtonText"
-                            disabled={
-                                selectContent === null || selectContent.type === types.MODEL_TOOL
-                            }
-                            onClick={handleOpenContent}
-                        >
-                            Open
-                        </button>
-                    </div>
-                </>
+                isContentUser ? (
+                    <>
+                        <div className="ContentsSearchButton">
+                            <button
+                                className="OpenButton ButtonText"
+                                disabled={selectedUser === null}
+                                onClick={() => handleRequestOpenContent(selectedUser)}
+                            >
+                                Send Request
+                            </button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <div className="ContentsSearchButton">
+                            <button
+                                className="OpenRequestButton DropdownButtonText"
+                                disabled={selectContent === null}
+                                onClick={() => {
+                                    setIsContentUser(!isContentUser);
+                                }}
+                            >
+                                Open Request
+                            </button>
+                            <button
+                                className="OpenButton ButtonText"
+                                disabled={
+                                    selectContent === null ||
+                                    selectContent.type === types.MODEL_TOOL
+                                }
+                                onClick={handleOpenContent}
+                            >
+                                Open
+                            </button>
+                        </div>
+                    </>
+                )
             }
             width={'705px'}
-            height="936px"
+            height={'auto'}
         />
     );
 };
