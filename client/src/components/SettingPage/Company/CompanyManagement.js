@@ -33,7 +33,7 @@ const CompanyManagement = () => {
             params: {
                 id: company_id,
             },
-            headers: await checkTokenExpire().headers,
+            headers: await checkTokenExpire(),
         });
         const { is_success, result } = request.data;
         if (is_success) {

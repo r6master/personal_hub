@@ -3,13 +3,6 @@ import BaseFrameModal from './SpacesModalFrame';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import { Avatar } from '@mui/material';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import QRCode from 'qrcode.react';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import InfoCircleIcon from '../../../Common/Icon/InfoCircle';
 
 const InfoModal = props => {
     const { isOpen, onClose, space, onLoad } = props;
