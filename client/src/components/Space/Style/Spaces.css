@@ -136,153 +136,83 @@
 
 /*Space Info Modal*/
 .SpaceInfo {
-  width: 100%;
-  height: 100%;
-}
-
-.SpaceInfo .Content {
-  display: flex;
-  flex-direction: row;
-  flex: 1;
-}
-
-.SpaceInfo .Content .LeftContent {
-  width: 50%;
-  height: 100%
-}
-
-.SpaceInfo .Content .LeftContent #title {
-  display: block;
-  margin-top: 50px;
-  margin-left: 46px;
-  color: #1C1C28;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: start;
-}
-
-.SpaceInfo .Content .LeftContent #description {
-  display: block;
-  margin-top: 8px;
-  margin-left: 46px;
-  height: 108px;
-  color: #393939;
-  width: 260px;
-  overflow-y: auto;
-  text-overflow: ellipsis;
-  word-wrap: break-word;
-}
-
-.SpaceInfo .Content .LeftContent #ParticipantContent {
-  display: block;
-  margin-top: 34px;
-  margin-left: 46px;
-  width: 100%;
-}
-
-.SpaceInfo .Content .LeftContent #IconContent {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  width: 100%;
-}
-
-.SpaceInfo .Content .LeftContent #IconContent #LockIcon {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
-}
-
-.SpaceInfo .Content .RightContent {
-  width: 50%;
-  height: 100%;
-  padding-top: 68px;
-  padding-left: 24px;
   display: flex;
   flex-direction: column;
-  color: #393939;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 32px 45px;
 }
 
-.SpaceInfo .Content .RightContentWithPW {
-  padding-top: 1rem;
+.SpaceInfo label {
+  color: #596777;
+  margin-bottom: 8px;
 }
 
-.SpaceInfo .Content .RightContent .SpaceCodeContainer {
-  margin-top: 71px;
+.SpaceInfo .SpaceDescription {
+  width: 100%;
+  height: 79px;
+  white-space: 'wrap';
+  overflow-y: auto;
+  color: #596777;
 }
 
-.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode {
+.SpaceInfo .SpaceMoreInfo {
   display: flex;
   flex-direction: row;
-  gap: 1rem;
-  margin-top: 8px;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  width: 282px;
-  height: 74px;
-  background: #F4F4F4;
-  border-radius: 8px;
 }
 
-.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode button {
-  width: 70%;
-  border: none;
-  background-color: transparent;
-  text-align: left;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: .625rem;
-  color: #000000;
-  cursor: pointer;
-  word-break: break-all;
-}
-
-
-.SpaceInfo .JoinLayout {
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo {
   display: flex;
-  position: relative;
-  width: 100%;
-  height: 3.125rem;
-  justify-content: center;
+  flex-direction: column;
+  width: 136px;
+  height: 87px;
 }
 
-.SpaceInfo #JoinButton {
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  width: 136px;
+}
+
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee div {
   position: absolute;
-  width: 223px;
-  height: 32px;
-  background: #3E7BFA;
-  border: none;
-  box-shadow: 0px 0px 1px rgba(40, 41, 61, 0.04), 0px 2px 4px rgba(96, 97, 112, 0.16);
-  border-radius: 8px;
-  bottom: 39px;
-  font-family: Inter;
+  width: 40px;
+  height: 40px;
+}
+
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee .CountAvatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.81);
+  z-index: 1;
+}
+
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee .CountAvatar .Text {
+  font-family: 'Noto Sans';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 12px;
   line-height: 16px;
-  text-align: center;
-  letter-spacing: 0.2px;
   color: #FFFFFF;
-  top: 0;
+  margin-bottom: 0px;
 }
 
-.QRButton canvas {
-  cursor: pointer;
-}
-
-.QRModal {
+.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .Title {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  width: 100%;
-  height: 100%;
-  padding-top: 30px;
+  padding: 8px 0px;
+  margin-bottom: 16px;
+}
+
+.SpaceInfo .SpaceMoreInfo .SpaceCreateTime {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  align-items: flex-end;
 }
 
 /*END Space Info Modal*/
@@ -760,7 +690,6 @@
 
 .TableLayout .DropBox .DropBoxItem:last-child {
   color: #FF3B3B;
-  ;
 }
 
 .TableLayout .DropBox .DropBoxItem:hover {
