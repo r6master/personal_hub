@@ -1,0 +1,254 @@
+/* ARC TABLE */
+.TableToolBar{
+    display: flex;
+    justify-content: space-between;  
+    margin: .5rem 0;
+    }
+    
+    .ToolBarRight{
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+    }
+    /* End ARC TABLE */
+    
+    /* ARC Detailcard */
+    
+    .ThumbnailBox{
+        top: 0;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+      }
+      
+      .ThumbnailBox img{
+        max-width: 10rem;
+        width: 100%;
+        position: relative;
+        margin: auto;
+      }
+    
+      .ThumbnailButtons{
+          display: flex;
+          justify-content: center;
+          gap: .5rem;
+      }
+    
+    .DetailInput{
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1rem;
+    }
+    
+    .DetailInput input[type=text] {
+        width: 100%;
+        padding: .5rem 1rem;
+        margin: 8px 0;
+        display: inline-block;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+    
+      input[type=text]:disabled{
+        background: #f5f5f5;
+        color: rgba(0,0,0,.5);
+        cursor: not-allowed;
+    }
+    
+    .DetailInfo{
+        display: flex;
+        flex-direction: column;
+        margin-top: 2rem;
+    }
+    
+    .AssignedGroup{
+        margin-bottom: 1rem;
+    }
+    
+    .DetailButtonBox{
+        margin-top: 11%;
+        gap: 1rem;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* End ARC Detailcard */
+    
+    /* Addtional Access */
+    .ContentAccess{
+        margin-top: 1rem;
+      }
+      
+      
+      .ContentAccessTop{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .ContentAccessBottom{
+        display: flex;
+        justify-content: space-between;
+        width: 90%;
+        margin: 0.5rem auto;
+      }
+      
+      .UserInfo{
+        display: flex;
+        align-items: center;
+        margin-right: auto;
+        text-align: left;
+      }
+      
+      
+      .UserLabel{
+        display: flex;
+          flex-direction: column;
+          margin-left: 1rem;
+          margin-right: auto;
+      
+      }
+    
+      .UserLabel label {
+        cursor: default;
+      }
+    
+      .AccessList{
+        padding: 0;
+      }
+    
+       .AccessListUser{
+        display: flex;
+        flex-direction: row;
+        margin: 1rem;
+      }
+    /* End Addtional Access */
+
+    /* ARCView */
+      .ARCGridContainer{
+        /* display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        grid-column-gap: 1em;
+        grid-row-gap: 1em; */
+        display: flex;
+      }
+
+      .arc-col-1{
+        width: 50%;
+      }
+      .arc-col-2{
+        width: 50%;
+      }
+
+      .ArcViewContainer{
+        height: 85vh;
+        overflow-x: hidden;
+        overflow-y: scroll;
+        background-color: #ffffff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
+        border-radius: 0.5em;
+      }
+
+      .ArcDetails{
+        display: flex;
+        flex-direction: column;
+      }
+
+    /* End ARCView */
+
+    /* CommentList */
+      .CommentBox{
+        display: flex;
+        flex-direction: column;
+        margin-bottom: .5rem;
+        background-color: #f0f4fb;
+        padding: 1rem 0.5rem;
+        border-radius: 1rem;
+      }
+      
+      .Comment{
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 2rem;
+      }
+
+      .ChildComment {
+        margin-left: 4rem;
+      
+      }
+
+      .CommentContent{
+        margin-bottom: .5rem;
+      }
+
+      .CommentActions{
+        display: flex;
+        gap: .5rem;
+      }
+
+      .CommentActions span{
+        display: flex;
+        align-items: center;
+      }
+      
+      .DeletePopup{
+        display: flex;
+        flex-direction: column;
+        background-color: white;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+        padding: 0.8rem 1.2rem;
+      }
+      .DeletePopup span {
+        display: flex;
+        margin-top: .5rem;
+      }
+
+      .PopupButtons {
+        margin-left: auto;
+        margin-top: .5rem;
+      }
+
+      .ReplyInput{
+        width: 100%;
+        display: flex;
+        margin-left: 1rem;
+      }
+
+      .ReplyInput input{
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        width: 100%;
+        margin-left: unset;
+      }
+
+      .MentionedUser{
+        display: flex;
+        align-items: center;
+        border-radius: 1.5em 0 0 1.5em;
+        background-color: #1890ff;
+        color: #ffffff;
+        padding: .5rem;
+        white-space: nowrap;
+        
+      }
+      .CommentDetails{
+        width: 100%;
+      }
+
+      .commentAction:hover{
+        cursor: pointer;
+      }
+    /* EndCommentList */
+
+/* History */
+.History{
+  display: flex;
+  margin-bottom: 1rem;
+}
+
+/* End History */

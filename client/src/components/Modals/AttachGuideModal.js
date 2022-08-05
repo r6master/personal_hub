@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import { Modal, Select, Typography } from 'antd';
 import DataTable from '../DataTable';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import styles from './Modals.module.css';
 
 const { Title } = Typography;
@@ -51,15 +51,18 @@ class AttachGuideModal extends Component {
 
     async componentDidMount() {
         const { privacy_level } = this.props.guide.data;
-        const guide_groups = this.props.guide_group.data.map(element=>`'${element}'`);
+        const guide_groups = this.props.guide_group.data.map(element => `'${element}'`);
         const company_id = this.props.guide.data.company_id
             ? this.props.guide.data.company_id
             : this.props.current_user.data.company_id;
         const group_id = guide_groups.length > 0 ? guide_groups : null;
         this.setState({ isFetching: true });
+
         const request = await axios.get(
-            `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id=${JSON.stringify(group_id)}`,
-            authorizeRequest(),
+            `/api/attachable_guide?privacy_level=${privacy_level}&company_id=${company_id}&group_id=${JSON.stringify(
+                group_id,
+            )}`,
+            await checkTokenExpire(),
         );
         const { is_success, guides } = request.data;
         if (is_success) {
@@ -68,9 +71,9 @@ class AttachGuideModal extends Component {
     }
 
     async handleRowClick(data) {
-        const request = await axios.get(`/api/steps?guide_id=${data.id}`, authorizeRequest());
-        const{is_success, steps} = request.data;
-        if(is_success){
+        const request = await axios.get(`/api/steps?guide_id=${data.id}`, await checkTokenExpire());
+        const { is_success, steps } = request.data;
+        if (is_success) {
             this.setState({
                 selectedGuide: data,
                 steps: steps,

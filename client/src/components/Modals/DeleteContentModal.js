@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { Modal, Typography, notification } from 'antd';
 import Preview from '../Preview';
 import { deleteResource, resetDeleteResource } from '../../actions';
-import { fetchToken } from '../../utils/token';
+import { fetchToken } from '../../utils/auth';
 
 const { Title } = Typography;
 

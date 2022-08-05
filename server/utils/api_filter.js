@@ -1,9 +1,12 @@
 const logger = require("./logger")("api_filter.js");
+const validate = require('uuid-validate');
 
 const sortKeys = {
+  resource: ["type", "title", "description", "first_name", "size", "download_count", "like_count", "comment_count"],
   content: ["type", "title", "time_create", "first_name"],
-  resource: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
+  user: ["first_name", "time_access", "company_name", "status"],
+  company: ["first_name", "name", "plan_name", "user_count", "time_from"],
 };
 
 function checkSortKey(table, key) {
@@ -11,7 +14,7 @@ function checkSortKey(table, key) {
 
   let sortKey = sortKeys[table];
 
-  if (sortKey.indexOf(key) > 0) {
+  if (sortKey.indexOf(key) >= 0) {
     result = true;
   }
 
@@ -49,7 +52,7 @@ function validateFilter(input, isUpperCase) {
       input != null
     ) {
       //to fix korean consonant discretion
-      input = input.normalize('NFC');
+      input = input.normalize("NFC");
 
       if (isUpperCase === true) {
         result = input.toUpperCase();
@@ -64,6 +67,36 @@ function validateFilter(input, isUpperCase) {
   }
 
   return result;
+}
+
+function validateDefaultValueFilter(input, defaultValue) {
+  let result = null;
+
+  try {
+    if (
+      input == undefined ||
+      input == "null" ||
+      input == "NULL" ||
+      input == null ||
+      input == ''
+    ) {
+      result = defaultValue;
+    } else {
+      result = input;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
+function validateUUIDFilter(input) {
+  try {
+    return validate(input)
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
 }
 
 function validateBoolFilter(input, defaultValue) {
@@ -130,11 +163,32 @@ function validateJSON(input) {
   return result;
 }
 
+function convertArrayForDBParam(originalArray, type) {
+  //type: uuid, int, text....
+  let result = null;
+
+  try {
+    if (originalArray != undefined && originalArray != "null" && originalArray != null && originalArray.length > 0) {
+      result = originalArray.map(d => `'${d}'::${type}`);
+      result = result.toString();
+      result = `ARRAY[${result}]`;
+    }
+  } catch (e) {
+    logger.error("api filter validation error", e.message);
+  }
+
+  return result;
+}
+
 module.exports = {
   validateFilter,
+  validateDefaultValueFilter,
   validateSortKey,
+  validateUUIDFilter,
   validateTypeFilter,
   validateBoolFilter,
+  validateDefaultValueFilter,
   validateSortOrder,
-  validateJSON
+  validateJSON,
+  convertArrayForDBParam
 };

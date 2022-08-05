@@ -1,7 +1,8 @@
 const passport = require('passport');
 const query = require('../query');
+const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('user.js');
-const AUTHENTICATE = passport.authenticate('jwt', { session: false });
+const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = app => {
   // Get all users by company id
@@ -64,16 +65,72 @@ module.exports = app => {
     }
   });
 
-  app.put('/api/unsuspend_user', AUTHENTICATE, async (req, res) => {
+  app.get('/api/personal_access_log', AUTHENTICATE, async (req, res) => {
+    let {
+      user_id,
+      sort_key,
+      sort_order,
+      page,
+      limit
+    } = req.query;
+
     try {
-      await query.unban_user(req.body.id);
-      logger.info(`User unsuspended: ${req.body.id}`);
-      return res.status(201).send({
-        is_success:true,
-        message: 'User has been successfully unbanned',
+      
+      sort_order = apiFilter.validateDefaultValueFilter(sort_order, 'desc');
+      sort_key = apiFilter.validateDefaultValueFilter(sort_key, 'time_access');
+      sort_key = apiFilter.validateSortKey("user", sort_key);
+      page = apiFilter.validateDefaultValueFilter(page, 0);
+      limit = apiFilter.validateDefaultValueFilter(limit, 10);
+
+      const result = await query.get_personal_access_log(user_id, sort_key, sort_order, page, limit);
+      const count = await query.get_personal_access_count(user_id);
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          page,
+          limit,
+          logs: result.rows,
+          total_count: parseInt(count.rows[0].total_count),
+        },
+        message: "",
       });
     } catch (err) {
-      logger.error(`Error while unsuspending user: ${err}`);
+      return res.status(200).send({is_success:false, message:err.message});
+    }
+  });
+
+  app.get('/api/company_access_log', AUTHENTICATE, async (req, res) => {
+    let {
+      company_id,
+      sort_key,
+      sort_order,
+      page,
+      limit
+    } = req.query;
+
+    try {
+      
+      sort_order = apiFilter.validateDefaultValueFilter(sort_order, 'desc');
+      sort_key = apiFilter.validateDefaultValueFilter(sort_key, 'time_access');
+      sort_key = apiFilter.validateSortKey("user", sort_key);
+      page = apiFilter.validateDefaultValueFilter(page, 0);
+      limit = apiFilter.validateDefaultValueFilter(limit, 10);
+
+      const result = await query.get_company_access_log(company_id, sort_key, sort_order, page, limit);
+      const count = await query.get_company_access_count(company_id);
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          page,
+          limit,
+          logs: result.rows,
+          total_count: parseInt(count.rows[0].total_count),
+        },
+        message: "",
+      });
+    } catch (err) {
       return res.status(200).send({is_success:false, message:err.message});
     }
   });

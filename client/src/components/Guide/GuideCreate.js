@@ -13,7 +13,7 @@ import {
     setGuideMode,
     sortSteps,
 } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
+import { checkTokenExpire } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
 import GuideSummary from './GuideSummary/GuideSummary';
 import StepContainer from '../StepContainer';
@@ -122,7 +122,7 @@ class GuideCreate extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj),
+                              blob: await getBase64Async(attach.originFileObj.file),
                               size: attach.size,
                           }
                         : attach,
@@ -144,7 +144,7 @@ class GuideCreate extends Component {
                                       title: attach.title,
                                       type: attach.type,
                                       updator_id: id,
-                                      blob: await getBase64Async(attach.originFileObj),
+                                      blob: await getBase64Async(attach.originFileObj.file),
                                       size: attach.size,
                                   }
                                 : attach,
@@ -165,7 +165,7 @@ class GuideCreate extends Component {
                                               title: attach.title,
                                               type: attach.type,
                                               updator_id: id,
-                                              blob: await getBase64Async(attach.originFileObj),
+                                              blob: await getBase64Async(attach.originFileObj.file),
                                               size: attach.size,
                                           }
                                         : attach,
@@ -188,7 +188,7 @@ class GuideCreate extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj),
+                              blob: await getBase64Async(attach.originFileObj.file),
                               size: attach.size,
                           }
                         : attach,
@@ -198,13 +198,13 @@ class GuideCreate extends Component {
 
         if (this.props.guide.data.privacy_level === this.props.privacy_level.group) {
             if (this.props.guide_group.data.length > 0) {
-                const request = await axios.post('/api/guide', formData, authorizeRequest());
+                const request = await axios.post('/api/guide', formData, await checkTokenExpire());
                 const { is_success, guide, message } = request.data;
                 if (is_success) {
                     const request2 = await axios.post(
                         '/api/guide_group_info',
                         { guide_id: guide.id, groups: this.props.guide_group.data },
-                        authorizeRequest(),
+                        await checkTokenExpire(),
                     );
                     if (request2.data.is_success) {
                         this.setState({ isSubmitting: false });
@@ -232,7 +232,7 @@ class GuideCreate extends Component {
                 });
             }
         } else {
-            const request = await axios.post('/api/guide', formData, authorizeRequest());
+            const request = await axios.post('/api/guide', formData, await checkTokenExpire());
             const { is_success } = request.data;
             if (is_success) {
                 this.setState({ isSubmitting: false });
@@ -240,7 +240,9 @@ class GuideCreate extends Component {
                 return this.props.history.push('/guide/list');
             } else {
                 this.setState({ isSubmitting: false });
-                return notification.warning({ message: request.data.message || 'Error occured while createing guide' });
+                return notification.warning({
+                    message: request.data.message || 'Error occured while createing guide',
+                });
             }
         }
     }

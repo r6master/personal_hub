@@ -1,210 +1,145 @@
-import React, { Component } from 'react';
-import { compose } from 'redux';
-import { connect } from 'react-redux';
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Tooltip,
-} from '@material-ui/core';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import { Button, Typography } from 'antd';
+import React, { useState } from 'react';
+import { DragHandle, ExpandMore } from '@mui/icons-material';
+import { IconButton, AccordionDetails, Tooltip, AccordionSummary, Accordion } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
 import { SortableElement, SortableHandle } from 'react-sortable-hoc';
-import { MdDragHandle } from 'react-icons/md';
-import {
-  addStep,
-  addTask,
-  deleteStep,
-  selectStep,
-  selectTask,
-  selectToolbar,
-} from '../../actions';
+import { addStep, addTask, deleteStep, selectStep, selectTask, selectToolbar } from '../../actions';
 import TaskListItem from './TaskListItem';
-import styles from './StepContainer.module.css';
 
-const { Text } = Typography;
+const DragHandleIcon = SortableHandle(() => <DragHandle className={'DragIcon'} />);
 
-const DragHandle = SortableHandle(() => (
-  <MdDragHandle className={styles.DragIcon} />
-));
+function StepListItem(props) {
+    const { length, stepIndex, stepSequence, tasks, title } = props;
 
-class StepListItem extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { accordionExpanded: false };
-    this.handleListClick = this.handleListClick.bind(this);
-    this.handleExpandIconClick = this.handleExpandIconClick.bind(this);
-  }
+    const dispatch = useDispatch();
+    const guide_mode = useSelector(state => state.guide_mode);
+    const is_modifying = useSelector(state => state.is_modifying);
+    const selected_step = useSelector(state => state.selected_step);
+    const selected_toolbar = useSelector(state => state.selected_toolbar);
 
-  handleListClick() {
-    this.props.selectStep(this.props.stepSequence, this.props.stepIndex);
-    this.props.selectTask(this.props.stepSequence, '', '');
-    this.props.selectToolbar(`list-step-${this.props.stepSequence}`);
-  }
+    const [accordionExpanded, setAccordionExpanded] = useState(false);
 
-  handleExpandIconClick() {
-    this.setState(prevState => ({
-      accordionExpanded: !prevState.accordionExpanded,
-    }));
-  }
+    const handleExpandIconClick = () => {
+        setAccordionExpanded(prev => !prev);
+    };
 
-  onScrollToNewTask() {
-    const activeTask = document.getElementById('active-task-detail');
-    activeTask.scrollIntoView({ behavior: 'smooth' });
-  }
+    const handleListClick = () => {
+        dispatch(selectStep(stepSequence, stepIndex));
+        dispatch(selectTask(stepSequence, '', ''));
+        dispatch(selectToolbar(`list-step-${stepSequence}`));
+    };
 
-  renderToolbar() {
-    const tools = [
-      {
-        description: 'Add Step',
-        disabled: false,
-        url: '/icon/plus.png',
-        onClick: () => {
-          this.props.addStep(this.props.stepIndex);
-          this.props.selectStep(
-            this.props.stepSequence + 1,
-            this.props.stepIndex + 1
-          );
-          this.props.selectTask(this.props.stepSequence + 1, '', '');
-          this.props.selectToolbar(`list-step-${this.props.stepSequence + 1}`);
-        },
-      },
-      {
-        description: 'Remove Step',
-        disabled: this.props.length === 1 ? true : false,
-        url: '/icon/minus.png',
-        onClick: () => {
-          this.props.deleteStep(this.props.stepIndex);
-          this.props.selectStep('', '');
-          this.props.selectTask('', '', '');
-          this.props.selectToolbar('');
-        },
-      },
-      {
-        description: 'Add Task',
-        disabled: false,
-        url: '/icon/cluster.png',
-        onClick: async () => {
-          await this.props.addTask(
-            this.props.stepSequence,
-            this.props.tasks.length
-          );
-          await this.props.selectTask(
-            this.props.stepSequence,
-            this.props.tasks.length,
-            this.props.tasks.length
-          );
-          this.onScrollToNewTask();
-        },
-      },
-    ];
-    return (
-      <div className={styles.ToolbarContainer}>
-        {tools.map(({ description, disabled, url, onClick }, index) =>
-          disabled ? (
-            <Button
-              key={index}
-              className={styles.ToolbarBtn}
-              disabled={true}
-              shape='circle'
-              size='small'
-            >
-              <img alt='icon' className={styles.ToolbarIcon} src={url} />
-            </Button>
-          ) : (
-            <Tooltip key={index} title={description}>
-              <Button
-                className={styles.ToolbarBtn}
-                disabled={false}
-                shape='circle'
-                size='small'
-                onClick={onClick}
-              >
-                <img alt='icon' className={styles.ToolbarIcon} src={url} />
-              </Button>
-            </Tooltip>
-          )
-        )}
-      </div>
-    );
-  }
+    const onScrollToNewTask = () => {
+        const activeTask = document.getElementById('active-task-detail');
+        if (!activeTask) return;
+        activeTask.scrollIntoView({ behavior: 'smooth' });
+    };
 
-  render() {
-    return (
-      <Accordion expanded={this.state.accordionExpanded}>
-        <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
-          IconButtonProps={{ onClick: this.handleExpandIconClick }}
-        >
-          <div
-            className={styles.StepHeaderContainer}
-            onClick={this.handleListClick}
-          >
-            <div className={styles.StepTitleContainer}>
-              {this.props.length > 1 &&
-                (this.props.guide_mode === 'CREATE' ||
-                  this.props.is_modifying) && (
-                  <div className={styles.DragIconContainer}>
-                    <DragHandle />
-                  </div>
+    const renderToolbar = () => {
+        const tools = [
+            {
+                description: 'Add Step',
+                disabled: false,
+                url: '/icon/plus.png',
+                onClick: () => {
+                    dispatch(addStep(stepIndex));
+                    dispatch(selectStep(stepSequence + 1, stepIndex + 1));
+                    dispatch(selectTask(stepSequence + 1, '', ''));
+                    dispatch(selectToolbar(`list-step-${stepSequence + 1}`));
+                },
+            },
+            {
+                description: 'Remove Step',
+                disabled: length === 1 ? true : false,
+                url: '/icon/minus.png',
+                onClick: () => {
+                    dispatch(deleteStep(stepIndex));
+                    dispatch(selectStep('', ''));
+                    dispatch(selectTask('', '', ''));
+                    dispatch(selectToolbar(''));
+                },
+            },
+            {
+                description: 'Add Task',
+                disabled: false,
+                url: '/icon/cluster.png',
+                onClick: async () => {
+                    await dispatch(addTask(stepSequence, tasks.length));
+                    await dispatch(selectTask(stepSequence, tasks.length, tasks.length));
+                    onScrollToNewTask();
+                },
+            },
+        ];
+        return (
+            <div className="ToolbarContainer">
+                {tools.map(({ description, disabled, url, onClick }, index) =>
+                    disabled ? (
+                        <IconButton
+                            key={index}
+                            className={'ToolbarBtn'}
+                            disabled={true}
+                            size="small"
+                        >
+                            <img alt="icon" className={'ToolbarIcon'} src={url} />
+                        </IconButton>
+                    ) : (
+                        <Tooltip key={index} title={description}>
+                            <IconButton
+                                className={'ToolbarBtn'}
+                                disabled={false}
+                                size="small"
+                                onClick={onClick}
+                            >
+                                <img alt="icon" className={'ToolbarIcon'} src={url} />
+                            </IconButton>
+                        </Tooltip>
+                    ),
                 )}
-              <Text
-                strong
-                className={
-                  this.props.selected_step.sequence === this.props.stepSequence
-                    ? styles.ActiveStepTitle
-                    : ''
-                }
-              >
-                {this.props.stepSequence}. {this.props.title}
-              </Text>
             </div>
-            {this.props.selected_toolbar ===
-              `list-step-${this.props.stepSequence}` &&
-              (this.props.guide_mode === 'CREATE' || this.props.is_modifying) &&
-              this.renderToolbar()}
-          </div>
-        </AccordionSummary>
-        <AccordionDetails className={styles.TaskListItemContainer}>
-          {this.props.tasks.map(({ is_mandatory, sequence, title }, index) => (
-            <TaskListItem
-              isMandatory={is_mandatory}
-              key={sequence}
-              stepIndex={this.props.stepIndex}
-              stepSequence={this.props.stepSequence}
-              taskIndex={index}
-              taskSequence={sequence}
-              title={title}
-            />
-          ))}
-        </AccordionDetails>
-      </Accordion>
+        );
+    };
+
+    return (
+        <Accordion expanded={accordionExpanded}>
+            <AccordionSummary
+                expandIcon={<ExpandMore onClick={handleExpandIconClick} />}
+                onClick={handleListClick}
+            >
+                <div className="StepHeaderContainer" onClick={handleListClick}>
+                    <div className="StepTitleContainer">
+                        {length > 1 && (guide_mode === 'CREATE' || is_modifying) && (
+                            <div className="DragIconContainer">
+                                <DragHandleIcon />
+                            </div>
+                        )}
+                        <strong
+                            className={
+                                selected_step.sequence === stepSequence ? 'ActiveStepTitle' : ''
+                            }
+                        >
+                            {stepSequence}. {title}
+                        </strong>
+                    </div>
+                    {selected_toolbar === `list-step-${stepSequence}` &&
+                        (guide_mode === 'CREATE' || is_modifying) &&
+                        renderToolbar()}
+                </div>
+            </AccordionSummary>
+            <AccordionDetails className={'TaskListItemContainer'}>
+                {tasks.map(({ is_mandatory, sequence, title }, index) => (
+                    <TaskListItem
+                        isMandatory={is_mandatory}
+                        key={sequence}
+                        stepIndex={stepIndex}
+                        stepSequence={stepSequence}
+                        taskIndex={index}
+                        taskSequence={sequence}
+                        title={title}
+                    />
+                ))}
+            </AccordionDetails>
+        </Accordion>
     );
-  }
 }
 
-function mapStateToProps({
-  guide_mode,
-  is_modifying,
-  selected_step,
-  selected_toolbar,
-}) {
-  return {
-    guide_mode,
-    is_modifying,
-    selected_step,
-    selected_toolbar,
-  };
-}
-
-export default compose(
-  connect(mapStateToProps, {
-    addStep,
-    addTask,
-    deleteStep,
-    selectStep,
-    selectTask,
-    selectToolbar,
-  }),
-  SortableElement
-)(StepListItem);
+export default SortableElement(StepListItem);

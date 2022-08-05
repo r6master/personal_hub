@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { Modal } from '@mui/material';
 import CrossButton from '../Button/Cross';
-import styles from '../Style/Common.module.css';
+import '../Style/Common.css';
 
 const BaseFrame = props => {
-    const { title, icon, contents, isOpen, onClick, width, height, isHeader } = props;
+    const { title, icon, contents, isOpen, isClose, onClick, width, height, isHeader, action } =
+        props;
     const handleClose = () => {};
     let [isModalHeader, setIsModalHeader] = React.useState(true);
 
@@ -20,20 +21,22 @@ const BaseFrame = props => {
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
-            {/* <Modal open={isOpen ? isOpen : false} onClose={handleClose}> */}
-            <div style={{ width: width, height: height }} className={styles.modalFrame}>
+            <div style={{ width: width, height: height }} className="ModalFrame">
                 {isModalHeader && (
-                    <div className={styles.modalHeader}>
-                        <div className={styles.modalClose}>
-                            <CrossButton onClick={onClick} />
-                        </div>
-                        <div className={styles.modalTitle}>
+                    <div className="ModalHeader">
+                        {isClose && (
+                            <div className="ModalClose">
+                                <CrossButton onClick={onClick} />
+                            </div>
+                        )}
+                        <div className="ModalTitle">
                             {icon}
-                            <label className="H4">{title}</label>
+                            <label className="Title1">{title}</label>
                         </div>
                     </div>
                 )}
-                <div className={styles.modalContent}>{contents}</div>
+                <div className="ModalContent">{contents}</div>
+                {action && <div className="ModalAction">{action}</div>}
             </div>
         </Modal>
     );

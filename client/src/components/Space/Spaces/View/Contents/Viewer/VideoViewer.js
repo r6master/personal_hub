@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { addControl, updateControl } from '../../../socket';
-import { setSpaceToolBarOption, setContentControl } from '../../../../../../actions';
+import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
 
@@ -25,10 +25,6 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        return () => {};
-    }, []);
-
-    React.useEffect(() => {
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -39,7 +35,9 @@ const VideoViewer = props => {
     }, [ref.current]);
 
     React.useEffect(() => {
-        if (contentControl.control.mode === types.PLAY_TOOL) {
+        if (contentControl.control.content_id !== content.id) return;
+
+        if (contentControl.control.mode === types.TIMELINE_TOOL) {
             applyControl(contentControl.control);
         }
     }, [contentControl]);
@@ -50,7 +48,7 @@ const VideoViewer = props => {
 
         let control_data = {
             content_id: content.id,
-            mode: types.PLAY_TOOL,
+            mode: types.TIMELINE_TOOL,
             data: {
                 state: types.PAUSE_TOOL,
                 timeline: 0,
@@ -62,9 +60,11 @@ const VideoViewer = props => {
                 content.controls !== null
                     ? content.controls
                           .map(element => {
-                              return JSON.parse(element);
+                              if (typeof element === 'object') return element;
                           })
-                          .find(element => element.mode === types.PLAY_TOOL)
+                          .find(element => {
+                              if (element && element.mode === types.TIMELINE_TOOL) return element;
+                          })
                     : [];
             if (control_play) {
                 control_data = {
@@ -93,26 +93,30 @@ const VideoViewer = props => {
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            setTimeLine({
-                ...timeLine,
-                currentTime: observedVideoElement.currentTime,
-            });
-
-            if (isControl) {
+            if (
+                isControl &&
+                (Math.floor(observedVideoElement.currentTime) % 5 === 0 ||
+                    timeLine.totalTime === observedVideoElement.currentTime)
+            ) {
                 let control_data = {
                     content_id: content.id,
-                    mode: types.PLAY_TOOL,
+                    mode: types.TIMELINE_TOOL,
                     data: { state: types.PLAYING_TOOL, timeline: observedVideoElement.currentTime },
                 };
                 updateControl(control_data);
             }
+
+            setTimeLine({
+                ...timeLine,
+                currentTime: observedVideoElement.currentTime,
+            });
         }
     };
 
     const handleVideoPlay = value => {
         let state = null;
         if (value) {
-            state = types.RESUME_TOOL;
+            state = types.PLAY_TOOL;
         } else {
             state = types.PAUSE_TOOL;
         }
@@ -124,7 +128,7 @@ const VideoViewer = props => {
 
         let control_data = {
             content_id: content.id,
-            mode: types.PLAY_TOOL,
+            mode: types.TIMELINE_TOOL,
             data: { state: state, timeline: timeLine.currentTime },
         };
         updateControl(control_data);
@@ -132,7 +136,7 @@ const VideoViewer = props => {
 
     const applyControl = element => {
         const observedVideoElement = ref && ref.current;
-        if (element.data.state === types.RESUME_TOOL) {
+        if (element.data.state === types.PLAY_TOOL) {
             observedVideoElement.currentTime = element.data.timeline;
             observedVideoElement.play();
         } else if (element.data.state === types.PAUSE_TOOL) {
@@ -157,9 +161,9 @@ const VideoViewer = props => {
         if (observedVideoElement) {
             let control_data = {
                 content_id: content.id,
-                mode: types.PLAY_TOOL,
+                mode: types.TIMELINE_TOOL,
                 data: {
-                    state: !observedVideoElement.paused ? types.RESUME_TOOL : types.PAUSE_TOOL,
+                    state: !observedVideoElement.paused ? types.PLAY_TOOL : types.PAUSE_TOOL,
                     timeline: timeLine.currentTime,
                 },
             };
@@ -180,10 +184,9 @@ const VideoViewer = props => {
 
             let control_data = {
                 content_id: content.id,
-                mode: types.PLAY_TOOL,
+                mode: types.TIMELINE_TOOL,
                 data: {
-                    state:
-                        timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
+                    state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
                     timeline: changeTime,
                 },
             };
@@ -205,10 +208,9 @@ const VideoViewer = props => {
 
             let control_data = {
                 content_id: content.id,
-                mode: types.PLAY_TOOL,
+                mode: types.TIMELINE_TOOL,
                 data: {
-                    state:
-                        timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.RESUME_TOOL,
+                    state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
                     timeline: changeTime,
                 },
             };

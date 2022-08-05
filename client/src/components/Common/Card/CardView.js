@@ -1,47 +1,26 @@
-import { TablePagination } from '@mui/material';
-import { Grid } from '@mui/material';
 import React from 'react';
+import Pagination from '../ETC/Pagination';
 import BaseCard from './BaseCard';
 
 const CardView = props => {
-    const {
-        cardData,
-        actions,
-        onClick,
-        page,
-        onPageChange,
-        rowsPerPage,
-        onRowsPerPageChange,
-        selectedCard,
-    } = props;
+    const { data, actions, onClick, onDoubleClick, page, onPageChange, selectedCard } = props;
 
     return (
-        <div>
-            <Grid container spacing={1}>
-                {cardData.data
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map(data => (
-                        <Grid item xs={6} sm={4} md={4} lg={2.4} key={data.id}>
-                            <BaseCard
-                                data={data}
-                                actions={actions}
-                                onClick={onClick}
-                                selectedCard={selectedCard}
-                            />
-                        </Grid>
-                    ))}
-            </Grid>
-            <TablePagination
-                rowsPerPageOptions={[10, 25]}
-                component="div"
-                count={cardData.totalCount}
-                rowsPerPage={rowsPerPage}
-                page={page}
-                onPageChange={onPageChange}
-                onRowsPerPageChange={onRowsPerPageChange}
-            />
-        </div>
+        <>
+            <div className="CardViewContainer">
+                {data.map(data => (
+                    <BaseCard
+                        data={data}
+                        actions={actions}
+                        onClick={onClick}
+                        selectedCard={selectedCard}
+                        onDoubleClick={onDoubleClick}
+                    />
+                ))}
+            </div>
+            {page.totalPage > 0 && <Pagination page={page} onChangePage={onPageChange} />}
+        </>
     );
 };
 
-export default CardView;
+export default React.memo(CardView);

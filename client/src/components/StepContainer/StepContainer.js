@@ -1,74 +1,47 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { SortableContainer } from 'react-sortable-hoc';
-import { Col, Row } from 'antd';
-import StepDetail from './StepDetail';
-import StepListItem from './StepListItem';
+import React from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { selectStep, selectTask, selectToolbar } from '../../actions';
-import styles from './StepContainer.module.css';
+import { SortableContainer } from 'react-sortable-hoc';
+import StepListItem from './StepListItem';
+import StepDetail from './StepDetail';
+import './StepContainer.css';
 
-class StepContainer extends Component {
-  componentDidMount() {
-    if (this.props.steps.length > 0) {
-      this.props.selectStep(1, 0);
-      this.props.selectTask(1, '', '');
-      this.props.selectToolbar('list-step-1');
-    }
-  }
+const StepContainer = props => {
+    const { isReport } = props;
+    const dispatch = useDispatch();
+    const steps = useSelector(state => state.guide.data.steps);
 
-  renderStepListItem() {
-    return this.props.steps.map(
-      ({ expected_time, sequence, tasks, title }, index) => (
-        <StepListItem
-          expectedTime={expected_time}
-          index={index}
-          key={sequence}
-          length={this.props.steps.length}
-          stepIndex={index}
-          stepSequence={sequence}
-          tasks={tasks}
-          title={title}
-        />
-      )
-    );
-  }
-
-  render() {
-    return (
-      <Row className={styles.StepContainer} gutter={80}>
-        <Col xs={24} sm={24} md={24} lg={10} xl={10}>
-          <div className={styles.StepListContainer}>
-            {this.renderStepListItem()}
-          </div>
-        </Col>
-        <Col
-          className={styles.StepDetailCol}
-          xs={24}
-          sm={24}
-          md={24}
-          lg={13}
-          xl={13}
-        >
-          <div className={styles.StepDetailContainer}>
-            <StepDetail
-              isReport={this.props.isReport}
-              length={this.props.steps.length}
+    useEffect(() => {
+        if (steps.length > 0) {
+            dispatch(selectStep(1, 0));
+            dispatch(selectTask(1, '', ''));
+            dispatch(selectToolbar('list-step-1'));
+        }
+    }, []);
+    const renderStepListItem = () => {
+        return steps.map(({ expected_time, sequence, tasks, title }, index) => (
+            <StepListItem
+                expectedTime={expected_time}
+                index={index}
+                key={sequence}
+                length={steps.length}
+                stepIndex={index}
+                stepSequence={sequence}
+                tasks={tasks}
+                title={title}
             />
-          </div>
-        </Col>
-      </Row>
+        ));
+    };
+
+    return (
+        <div className="StepGridContainer">
+            <div className="step-col-1 StepContainer">{renderStepListItem()}</div>
+            <div className="step-col-2 StepContainer">
+                <StepDetail isReport={isReport} length={steps.length} />
+            </div>
+        </div>
     );
-  }
-}
+};
 
-function mapStateToProps({ guide }) {
-  return {
-    steps: guide.data.steps,
-  };
-}
-
-export default connect(mapStateToProps, {
-  selectStep,
-  selectTask,
-  selectToolbar,
-})(SortableContainer(StepContainer));
+export default SortableContainer(StepContainer);

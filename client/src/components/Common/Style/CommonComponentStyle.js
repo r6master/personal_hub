@@ -87,6 +87,7 @@ export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
         background: BGColor,
         color: iconColor,
+        padding: '8px',
     };
 };
 
@@ -96,6 +97,8 @@ export const InputDisplayNone = {
 
 export const MessageStyle = {
     color: 'rgba(0, 0, 0, 0.65)',
+    margin: '1rem',
+    textAlign: 'center',
 };
 
 export const MessageTitleStyle = {
@@ -178,6 +181,12 @@ export const arrowUpButtonStyle = (width, height) => ({
 });
 
 export const addUserButtonStyle = (BGColor, borderColor) => ({
+    display: 'flex',
+    'flex-direction': 'column',
+    padding: '0rem',
+    width: '40px',
+    height: '40px',
+    color: borderColor,
     background: BGColor,
     border: `1px solid ${borderColor}`,
     boxSizing: 'border-box',
@@ -259,23 +268,6 @@ export const PlayButtonStyle = backgroundColor => ({
     borderRadius: '8px 0px 0px 0px',
 });
 
-export const SearchBoxStyle = width => ({
-    width: width,
-    marginBottom: '.5rem',
-    paddingLeft: '1rem',
-});
-
-export const BaseCardStyle = isActive => [
-    {
-        '&:hover': {
-            boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
-        },
-    },
-    { maxWidth: 450 },
-    isActive && {
-        border: '1px solid #1890ff',
-    },
-];
 export const VideoSiderBarStyle = styled(Slider)({
     color: '#FFFFFF',
     width: 213,
@@ -314,3 +306,15 @@ export const VideoSiderBarStyle = styled(Slider)({
         },
     },
 });
+
+export const BaseCardStyle = isActive => [
+    {
+        '&:hover': {
+            boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
+        },
+    },
+    { width: 250, height: 'auto' },
+    isActive && {
+        border: '1px solid #1890ff',
+    },
+];

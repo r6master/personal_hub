@@ -1,108 +1,63 @@
-import axios from 'axios';
-import { authorizeRequest } from '../../utils/token';
-import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, useHistory } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { Col, Row, Typography, notification, Menu } from 'antd';
-import {
-    fetchResourceData,
-    resetResourceCommentsList,
-    resetResourceData,
-    resetRelatedArc,
-} from '../../actions';
+import { Tab, Tabs } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { getLocalTime } from '../../utils/getLocalTime';
-import Loader from '../Loader';
 import styles from './Style/Resource.module.css';
+import './Style/Resource.css';
 import CommentList from './CommentList';
-import RelatedARC from './RelatedARC';
+import axios from 'axios';
+import { checkTokenExpire } from '../../utils/auth';
+import {
+    resetRelatedArc,
+    resetResource,
+    resetResourceCommentsList,
+    setResource,
+} from '../../actions';
+import { useHistory, useParams } from 'react-router';
 import { Document, Page, pdfjs } from 'react-pdf';
+import RelatedARC from './RelatedARC';
+import Notification from '../Common/ETC/Notification';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
-const { Text } = Typography;
-
-const ResourceView = () => {
-    const [menu, setMenu] = useState('comments');
-    const { id, type } = useParams();
+function ResourceView(props) {
     const dispatch = useDispatch();
-    const { data, is_fetching } = useSelector(state => state.resource);
-    const privacy_level = useSelector(state => state.privacy_level);
     const history = useHistory();
-    const handleMenuChange = ({ key }) => setMenu(key);
+    const { id, type } = useParams();
+    const resource = useSelector(state => state.resources.resource);
+    const privacy_level = useSelector(state => state.privacy_level);
+    const comment_count = useSelector(state => state.resource_comments.total_count);
+
+    const [selectedTab, setSelectedTab] = useState('comments');
     const [pdf, setPdf] = useState(null);
     const [numPages, setNumPages] = useState(null);
-    // const [pageNumber, setPageNumber] = useState(1);
-
-    function onDocumentLoadSuccess({ numPages }) {
-        setNumPages(numPages);
-    }
-
-    // 원본 이미지가 없을시 디폴트 이미지 로고 출력
-    const handleImageError = e => {
-        e.target.onerror = null;
-        e.target.src = '/icon/image.png';
-        e.target.className = styles.IconImage;
-    };
-
-    const renderFileSize = size => {
-        const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
-        const sizeInKb = (parseInt(size) / 1024).toFixed(2);
-        if (size) {
-            return (
-                <Typography>
-                    <Text strong>Size: </Text>
-                    <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>
-                </Typography>
-            );
-        } else {
-            return (
-                <Typography>
-                    <Text strong>Size: </Text> N/A
-                </Typography>
-            );
-        }
-    };
-
-    const renderTimeUpdated = time_updated => {
-        const { fullDate } = getLocalTime(time_updated);
-        return (
-            <Typography>
-                <Text strong>Time Updated: </Text> {fullDate}
-            </Typography>
-        );
-    };
-
-    const renderPrivacyLevel = id => {
-        let privacyLevel;
-        if (id === privacy_level.public) privacyLevel = 'Public';
-        if (id === privacy_level.company) privacyLevel = 'Company';
-        if (id === privacy_level.group) privacyLevel = 'Group';
-        if (id === privacy_level.private) privacyLevel = 'Private';
-        return (
-            <Typography>
-                <Text strong>Privacy Level: </Text> {privacyLevel}
-            </Typography>
-        );
-    };
+    const [notification, setNotification] = useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     const resourceAccessibility = useCallback(
         async resource_id => {
             const request = await axios.get(
                 `/api/resource_accessiblity?id=${resource_id}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             const { is_success, is_accessible } = request.data;
             if (is_success) {
                 if (!is_accessible) {
                     history.push(`/resource/list`);
-                    notification.warning({
-                        message: 'Unable to connect',
-                        description: 'You do not have access rights.',
+                    setNotification({
+                        open: true,
+                        message: 'Unable to connect - You do not have access rights.',
+                        type: 'warning',
                     });
                 }
             } else {
-                notification.error({
-                    message: 'Unexpected error',
-                    description: 'There was an error while fetching the Resource data',
+                setNotification({
+                    open: true,
+                    message:
+                        'Unexpected error - There was an error while fetching the Resource data.',
+                    type: 'error',
                 });
             }
         },
@@ -110,21 +65,25 @@ const ResourceView = () => {
     );
 
     const resourcePdf = useCallback(async () => {
-        const request = await axios.get(`/api/resource_pdf?id=${id}`, authorizeRequest());
+        const request = await axios.get(`/api/resource_pdf?id=${id}`, await checkTokenExpire());
         const { is_success, pdf } = request.data;
         if (is_success) {
             setPdf(pdf);
         } else {
-            notification.error({
-                message: 'Unexpected error',
-                description: 'There was an error while fetching the Resource data',
+            setNotification({
+                open: true,
+                message: 'Unexpected error - There was an error while fetching the Resource data.',
+                type: 'error',
             });
         }
     }, [history]);
 
-    useEffect(() => {
-        const fetchResource = async () => await dispatch(fetchResourceData(id, privacy_level));
-        fetchResource();
+    useEffect(async () => {
+        const request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setResource(result));
+        }
         resourceAccessibility(id);
 
         if (type === 'pdf') {
@@ -134,26 +93,91 @@ const ResourceView = () => {
 
     useEffect(() => {
         return () => {
-            dispatch(resetResourceData());
+            dispatch(resetResource());
             dispatch(resetResourceCommentsList());
             dispatch(resetRelatedArc());
         };
     }, [dispatch]);
 
-    if (is_fetching) {
-        return (
-            <Loader height={'90vh'} delay={1000} tip="Please wait while fetching guide data..." />
-        );
+    const handleImageError = e => {
+        e.target.onerror = null;
+        e.target.src = '/icon/image.png';
+        e.target.className = styles.IconImage;
+    };
+
+    function onDocumentLoadSuccess({ numPages }) {
+        setNumPages(numPages);
     }
 
+    const renderFileSize = size => {
+        const sizeInMb = (parseInt(size) / (1024 * 1024)).toFixed(2);
+        const sizeInKb = (parseInt(size) / 1024).toFixed(2);
+        if (size) {
+            return (
+                <span>
+                    <strong>Size: </strong>
+                    <span>{sizeInKb > 1024 ? `${sizeInMb} MB` : `${sizeInKb} KB`}</span>
+                </span>
+            );
+        } else {
+            return (
+                <span>
+                    <strong>Size: </strong> N/A
+                </span>
+            );
+        }
+    };
+
+    const renderPrivacyLevel = id => {
+        let privacyLevel;
+        switch (id) {
+            case privacy_level.public:
+                privacyLevel = 'Public';
+                break;
+            case privacy_level.company:
+                privacyLevel = 'Company';
+                break;
+            case privacy_level.group:
+                privacyLevel = 'Group';
+                break;
+            case privacy_level.private:
+                privacyLevel = 'Private';
+                break;
+        }
+        return (
+            <span>
+                <strong>Privacy Level:</strong>
+                {privacyLevel}
+            </span>
+        );
+    };
+
+    const renderTimeUpdated = () => {
+        const { fullDate } = getLocalTime(resource.time_updated);
+        return (
+            <span>
+                <strong>Time Updated:</strong>
+                {fullDate}
+            </span>
+        );
+    };
+
+    const handleTabChange = (e, newValue) => {
+        setSelectedTab(newValue);
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
     return (
-        <Row gutter={14} className={styles.ViewContainer}>
-            <Col xl={12} lg={12} md={12} sm={24} xs={24}>
-                {data.type !== 'pdf' ? (
-                    data.type !== 'image' ? (
+        <div className="ResourceContainer">
+            <div className="resource-col-1 ResourceViewContainer">
+                {resource.type !== 'pdf' ? (
+                    resource.type !== 'image' ? (
                         <img
                             className={styles.Thumbnail}
-                            src={`${data.thumbnail_url}`}
+                            src={`${resource.thumbnail_url}`}
                             alt="thumbnail"
                             width={500}
                             onError={handleImageError}
@@ -161,7 +185,7 @@ const ResourceView = () => {
                     ) : (
                         <img
                             className={styles.Thumbnail}
-                            src={`${data.url}`}
+                            src={`${resource.url}`}
                             alt="thumbnail"
                             width={500}
                             onError={handleImageError}
@@ -169,52 +193,63 @@ const ResourceView = () => {
                     )
                 ) : (
                     <div className={styles.pdfFrame}>
-                        <Document file={`${data.url}`} onLoadSuccess={onDocumentLoadSuccess}>
+                        <Document file={`${resource.url}`} onLoadSuccess={onDocumentLoadSuccess}>
                             {Array.from(new Array(numPages), (el, index) => (
                                 <Page key={`page_${index + 1}`} pageNumber={index + 1} />
                             ))}
                         </Document>
                     </div>
                 )}
-                <Typography>
-                    <Text strong>Title: </Text> {data.title}
-                </Typography>
-                <Typography>
-                    <Text strong>Description: </Text> {data.description}
-                </Typography>
-                <Typography>
-                    <Text strong>Type: </Text> {data.type}
-                </Typography>
-                {renderPrivacyLevel(data.privacy_level)}
-                <Typography>
-                    <Text strong>Creator: </Text> {data.first_name} {data.last_name}
-                </Typography>
-                {renderFileSize(data.size)}
-                {renderTimeUpdated(data.time_updated)}
-                <Typography>
-                    <Text strong>Downloads: </Text> {data.download_count}
-                </Typography>
-                <Typography>
-                    <Text strong>Likes: </Text> {data.like_count}
-                </Typography>
-                <Typography>
-                    <Text strong>Comments: </Text> {data.comment_count || 0}
-                </Typography>
-            </Col>
-            <Col xl={12} lg={12} md={12} sm={24} xs={24}>
-                <Menu
-                    className={styles.Menu}
-                    defaultSelectedKeys={['comments']}
-                    mode="horizontal"
-                    onClick={handleMenuChange}
-                >
-                    <Menu.Item key="comments">Comments ({data.comment_count || 0})</Menu.Item>
-                    <Menu.Item key="arc">Related ARC</Menu.Item>
-                </Menu>
-                {menu === 'comments' ? <CommentList /> : <RelatedARC />}
-            </Col>
-        </Row>
+                <div className="ResourceDetails">
+                    <span>
+                        <strong>Title:</strong>
+                        {resource.title}
+                    </span>
+                    <span>
+                        <strong>Description:</strong>
+                        {resource.description}
+                    </span>
+                    <span>
+                        <strong>Type:</strong>
+                        {resource.type}
+                    </span>
+                    {renderPrivacyLevel(resource.privacy_level)}
+                    <span>
+                        <strong>Creator:</strong>
+                        {`${resource.first_name} ${resource.last_name}`}
+                    </span>
+                    {renderFileSize(resource.size)}
+                    {renderTimeUpdated()}
+                    <span>
+                        <strong>Downloads:</strong>
+                        {resource.download_count}
+                    </span>
+                    <span>
+                        <strong>Likes:</strong>
+                        {resource.like_count}
+                    </span>
+                    <span>
+                        <strong>Comments:</strong>
+                        {resource.comment_count || 0}
+                    </span>
+                </div>
+            </div>
+            <div className="resource-col-2 ResourceViewContainer">
+                <Tabs value={selectedTab} onChange={handleTabChange}>
+                    <Tab label={`Comments (${comment_count || 0})`} value="comments" />
+                    <Tab label="Related ARC" value="relatedArc" />
+                </Tabs>
+                {selectedTab === 'comments' && <CommentList />}
+                {selectedTab === 'relatedArc' && <RelatedARC />}
+            </div>
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
+        </div>
     );
-};
+}
 
 export default ResourceView;

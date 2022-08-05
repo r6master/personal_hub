@@ -4,6 +4,7 @@ import { Link, withRouter } from 'react-router-dom';
 import axios from 'axios';
 import { Layout, Menu } from 'antd';
 import styles from './Sidebar.module.css';
+import { setToken, setRefreshToken, extractMenuByID } from '../../utils/auth';
 
 const { Sider } = Layout;
 
@@ -43,9 +44,7 @@ class SubMenu extends Component {
             >
                 <Menu className={styles.SubMenuItem} selectedKeys={[this.state.selectedMenu]}>
                     {this.props.level2Menus.map(({ feature_id, feature_name, url }) => {
-                        const submenus = this.props.level3Menus.filter(
-                            ({ parent_feature_id }) => parent_feature_id === feature_id,
-                        );
+                        const submenus = extractMenuByID(this.props.level3Menus, feature_id);
 
                         if (submenus.length > 0) {
                             return (
@@ -80,8 +79,9 @@ class SubMenu extends Component {
                                     key={feature_id}
                                     onClick={async () => {
                                         await axios.get('/api/logout');
-                                        localStorage.setItem('__ZINNOHUB_TOKEN__', '');
-
+                                        setToken('');
+                                        setRefreshToken('');
+                                        
                                         window.location.href = '/';
                                     }}
                                 >
@@ -121,9 +121,7 @@ class SubMenu extends Component {
 function mapStateToProps({ current_user, selected_module }) {
     return {
         selected_module,
-        level2Menus: current_user.data.menu?.level_2_menus.filter(
-            ({ parent_feature_id }) => parent_feature_id === selected_module.id,
-        ),
+        level2Menus: extractMenuByID(current_user.data.menu?.level_2_menus, selected_module.id),
         level3Menus: current_user.data.menu?.level_3_menus,
     };
 }

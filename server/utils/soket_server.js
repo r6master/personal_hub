@@ -1,22 +1,19 @@
 const express = require("express");
-const {
-  createServer
-} = require("http");
-const {
-  Server
-} = require("socket.io");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const onlineUser = [];
 const query = require("../query");
-const {
-  randomString,
-  randomColor
-} = require("../utils/random_string");
+const { randomColor } = require("../utils/random_string");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
+const { content } = require("googleapis/build/src/apis/content");
+const userGarbageCollector = require("../utils/user_garbage_collector")(
+  onlineUser
+);
 
 io.attach(httpServer, {
   path: "/socket.io",
@@ -28,26 +25,19 @@ io.attach(httpServer, {
 // space 참가
 io.on("connection", (socket) => {
   socket.on("space_join", async (data) => {
-    const {
-      space_id,
-      user_id
-    } = data;
+    const { space_id, user_id } = data;
 
     try {
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
 
-      const users = await query.get_space_user(space_id);
+      const users = await query.get_space_users(space_id);
       // 1-1. convert user's profile_image url to real address || randomColor
       await Promise.all(
         users.rows.map(async (element) => {
           if (element.profile_url !== null) {
             element.profile_url = await storage.convertResourceAddress(
               element.profile_url
-            );
-          } else {
-            element["profile_color"] = randomColor(
-              element.first_name + element.last_name
             );
           }
         })
@@ -56,6 +46,7 @@ io.on("connection", (socket) => {
       const contents = await query.get_space_contents(space_id);
       const contents_markup = await query.get_space_contents_markup(space_id);
       const contents_control = await query.get_space_contents_control(space_id);
+
       await Promise.all(
         contents.rows.map(async (element) => {
           const markups = contents_markup.rows
@@ -93,12 +84,12 @@ io.on("connection", (socket) => {
       if (current_user === null) return;
 
       const is_delete =
-        current_user !== undefined ?
-        (current_user.is_company_admin &&
-          current_user.company_id == space.rows[0].company_id) ||
-        current_user.is_system_admin ||
-        space.rows[0].user_id == current_user.id :
-        false;
+        current_user !== undefined
+          ? (current_user.is_company_admin &&
+              current_user.company_id == space.rows[0].company_id) ||
+            current_user.is_system_admin ||
+            space.rows[0].user_id == current_user.id
+          : false;
 
       // 2. room join
       socket.join(space.rows[0].id);
@@ -120,20 +111,34 @@ io.on("connection", (socket) => {
         user: current_user,
       });
 
+      if (contents.rows && contents.rows.length > 0) {
+        const last_use_content = contents.rows.reduce(function (prev, current) {
+          return prev.last_time_use > current.last_time_use ? prev : current;
+        });
+
+        const idx = contents.rows.findIndex(
+          (element) => element.id == last_use_content.id
+        );
+
+        returnContentActivate(
+          socket.id,
+          contents.rows[idx].id,
+          contents.rows[idx].controls,
+          contents.rows[idx].markups
+        );
+      }
       onlineUser.push({
         user_id: user_id,
         space_id: space_id,
         socket_id: socket.id,
-        has_control: current_user.has_control ?
-          current_user.has_control : false,
+        has_control: current_user.has_control
+          ? current_user.has_control
+          : false,
       });
 
       //chat 이벤트 생성
-      socket.on("message", (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+      socket.on("message", async (event) => {
+        const { user_id, message } = event;
 
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
@@ -142,11 +147,8 @@ io.on("connection", (socket) => {
       });
 
       //1:1 chat 이벤트 생성
-      socket.on("private_message", (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+      socket.on("private_message", async (event) => {
+        const { user_id, message } = event;
 
         io.in(
           onlineUser.find((element) => element.user_id === user_id).socket_id
@@ -158,10 +160,7 @@ io.on("connection", (socket) => {
 
       //contents control 이벤트 생성
       socket.on("content_control", async (event) => {
-        const {
-          type,
-          control_data
-        } = event;
+        const { type, control_data } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -188,10 +187,17 @@ io.on("connection", (socket) => {
               control_data.mode,
               control_data.data
             );
+
+            if (
+              control_data.mode === "timeline" &&
+              control_data.mode.state === "playing"
+            )
+              return;
+
             io.sockets.in(space.rows[0].id).emit("content_control", {
               type: type,
               control_data: {
-                content_id: control.rows[0].content_id,
+                content_id: control.rows[0].space_content_id,
                 mode: control.rows[0].mode,
                 data: control.rows[0].data,
               },
@@ -202,10 +208,7 @@ io.on("connection", (socket) => {
 
       //contents markup 이벤트 생성
       socket.on("content_markup", async (event) => {
-        const {
-          type,
-          markup_data
-        } = event;
+        const { type, markup_data } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -247,36 +250,9 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-        const idx = onlineUser.findIndex(
-          (element) => element.socket_id === socket.id
-        );
-
-        // 2. 나가기 시간 DB 데이터 저장
-        await query.exit_user_space(
-          onlineUser[idx].space_id,
-          onlineUser[idx].user_id
-        );
-
-        const content = await query.update_last_use_content_camera(
-          onlineUser[idx].space_id,
-          onlineUser[idx].user_id
-        );
-
-        if (content.rows.length > 0) {
-          content.rows.map((element) => {
-            io.sockets.in(onlineUser[idx].space_id).emit("content_control", {
-              type: "close_content",
-              id: element.space_content_id,
-            });
-          });
-        }
-
-        io.in(socket.id).socketsLeave(onlineUser[idx].space_id);
-        io.sockets.in(onlineUser[idx].space_id).emit("command", {
-          type: "exit",
-          id: onlineUser[idx].user_id,
-        });
-        onlineUser.splice(idx, 1);
+        
+        console.log('disconnect user:' + JSON.stringify(onlineUser.find(element=>element.socket_id===socket.id)))
+        await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
       logger.error(`Error socket: ${error}`);
@@ -284,14 +260,22 @@ io.on("connection", (socket) => {
   });
 });
 
-exports.editRoom = (space_id, space) => {
-  io.sockets.in(space_id).emit("command", {
-    type: "edit_room",
-    space: space,
-  });
+exports.exitUser = async (space_id, user_id) => {
+  const idx = onlineUser.findIndex(
+    (element) => element.space_id === space_id && element.user_id === user_id
+  );
+
+  if (idx >= 0) {
+    io.in(onlineUser[idx].socket_id).socketsLeave(onlineUser[idx].space_id);
+    io.sockets.in(space_id).emit("command", {
+      type: "exit",
+      id: user_id,
+    });
+    onlineUser.splice(idx, 1);
+  }
 };
 
-exports.openContent = (space_id, space_content, user_id) => {
+exports.openContent = async (space_id, space_content, user_id) => {
   io.sockets.in(space_id).emit("content_control", {
     type: "open_content",
     content: {
@@ -301,23 +285,30 @@ exports.openContent = (space_id, space_content, user_id) => {
   });
 };
 
-exports.requestOpenContents = (space_id, resource_id, target_user_id) => {
-  const user = onlineUser.filter((element) => element.user_id === target_user_id && element.space_id === space_id);
-  user.map(element => {
-    io.in(
-      element.socket_id
-    ).emit("content_control", {
+exports.requestOpenContents = async (
+  space_id,
+  user_id,
+  resource_id,
+  target_user_id
+) => {
+  const user = onlineUser.filter(
+    (element) =>
+      element.user_id === target_user_id && element.space_id === space_id
+  );
+  user.map((element) => {
+    io.in(element.socket_id).emit("content_control", {
       type: "request_open_content",
       resource_id: resource_id,
     });
-  })
-
+  });
 };
 
-exports.activateContents = (space_id, user_id, id, controls, markups) => {
-  const user = onlineUser.find((element) => element.user_id === user_id);
+exports.activateContents = async (space_id, user_id, id, controls, markups) => {
+  const user = onlineUser.find(
+    (element) => element.space_id === space_id && element.user_id === user_id
+  );
   try {
-    if (user.hasOwnProperty("has_control") && user.has_control) {
+    if (user && user.hasOwnProperty("has_control") && user.has_control) {
       io.sockets.in(space_id).emit("content_control", {
         type: "activate_content",
         id: id,
@@ -326,11 +317,16 @@ exports.activateContents = (space_id, user_id, id, controls, markups) => {
       });
       return;
     }
-  } catch (e) {
-    console.log("[ERROR] " + e.message);
-  }
 
-  io.in(user.socket_id).emit("content_control", {
+    returnContentActivate(user.socket_id, id, controls, markups);
+  } catch (e) {
+    logger.error(e.message);
+  }
+};
+
+const returnContentActivate = (socket_id, id, controls, markups) => {
+  console.log("user" + socket_id);
+  io.in(socket_id).emit("content_control", {
     type: "activate_content",
     id: id,
     controls: controls,
@@ -338,39 +334,39 @@ exports.activateContents = (space_id, user_id, id, controls, markups) => {
   });
 };
 
-exports.closeContents = (space_id, id) => {
+exports.closeContents = async (space_id, id, user_id) => {
   io.sockets.in(space_id).emit("content_control", {
     type: "close_content",
     id: id,
   });
 };
 
-exports.closeRoom = (space_id) => {
+exports.closeRoom = async (space_id, user_id) => {
   io.sockets.in(space_id).emit("command", {
     type: "close_space",
   });
   io.socketsLeave(space_id);
 };
 
-exports.banUser = (space_id, user_id) => {
+exports.banUser = async (space_id, user_id) => {
   const socket_id = onlineUser.find(
     (element) => element.space_id == space_id && element.user_id == user_id
   ).socket_id;
-  io.in(socket_id).socketsLeave(space_id);
   io.sockets.in(space_id).emit("command", {
     type: "space_ban_user",
     user_id: user_id,
   });
+  io.in(socket_id).socketsLeave(space_id);
 };
 
-exports.takeControlUser = (space_id, giver, receiver) => {
+exports.takeControlUser = async (space_id, giver, receiver) => {
   try {
     let giverUser = null;
     let receiverUser = null;
     if (giver) {
       giverUser = onlineUser.find(
         (element) =>
-        element.user_id === giver.user_id && element.space_id === space_id
+          element.user_id === giver.user_id && element.space_id === space_id
       );
 
       if (giverUser) {
@@ -385,7 +381,7 @@ exports.takeControlUser = (space_id, giver, receiver) => {
     if (receiver) {
       receiverUser = onlineUser.find(
         (element) =>
-        element.user_id === receiver.user_id && element.space_id === space_id
+          element.user_id === receiver.user_id && element.space_id === space_id
       );
       if (receiverUser) {
         const receiverIdx = onlineUser.findIndex(
@@ -398,23 +394,13 @@ exports.takeControlUser = (space_id, giver, receiver) => {
       }
     }
   } catch (e) {
-    console.log("[ERROR] " + e.message);
+    logger.error(e.message);
   }
 
   io.sockets.in(space_id).emit("content_master", {
     type: "take_control",
     target: receiver,
   });
-};
-
-exports.joinConfirm = (space_id, user_id) => {
-  const user = onlineUser.find(
-    (element) => element.space_id === space_id && element.user_id === user_id
-  );
-  if (user) {
-    return true;
-  }
-  return false;
 };
 
 httpServer.listen(4000, () => {

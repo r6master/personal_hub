@@ -1,0 +1,158 @@
+/*User Management*/
+.UserContainer {
+    background-color: #ffffff;
+    height: 100%;
+    padding: 0.5em 0.8em;
+    border-radius: 0.5em;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    overflow-y: auto;
+}
+
+.UserContainer .UserLabel {
+    margin: 0.5rem;
+}
+
+.UserContainer .SearchContainer {
+    display: flex;
+    flex-direction: row;
+    margin-left: 0.25rem;
+}
+
+.UserContainer .SearchContainer .OptionFrame {
+    margin-right: 0.8rem;
+}
+
+.UserContainer .SearchContainer .ButtonFrame {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex: 1;
+}
+
+.Input {
+    width: 15em;
+}
+
+.WarningText {
+    color: red !important;
+}
+
+.contentContainer {
+    margin: 5px;
+    display: flex;
+    flex-direction: row;
+}
+
+.tableContainer {
+    flex-grow: 2;
+    flex-direction: column;
+    margin-left: 30px;
+}
+
+.UserContainer .UserTitleContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.UserTitleContainer .UserTitle {
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.AccessLogContainer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 1rem;
+}
+
+.AccessLogContainer .Profile {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 30px;
+    justify-content: center;
+    align-items: center;
+}
+
+.AccessLogContainer .Profile .Label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    margin-left: 1rem;
+}
+
+.AccessLogContainer .Footer {
+    position: relative;
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+}
+
+.UserContainer .MoreOption .OptionDropDown {
+    position: absolute;
+    display: inline-block;
+}
+
+.UserContainer .MoreOption .OptionDropDownNone {
+    display: none;
+}
+
+.UserContainer .MoreOption .DropBox {
+    position: absolute;
+    background: #FFFFFF;
+    left: auto;
+    right: 0;
+    border-radius: .4em;
+    height: auto;
+    width: 10rem;
+    border-radius: 0.25rem;
+    box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
+    z-index: 1;
+}
+
+.UserContainer .MoreOption .DropBox a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 2rem;
+    margin: 0.313rem;
+    padding-left: 0.45rem;
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 0.875rem;
+    letter-spacing: 0.013rem;
+    color: #1C1C28;
+}
+
+.UserContainer .MoreOption .DropBox a:hover {
+    display: flex;
+    height: 2rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0.313rem;
+    padding-left: 0.45rem;
+    font-family: Inter;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 0.875rem;
+    letter-spacing: 0.013rem;
+    color: #1C1C28;
+    background: rgba(62, 123, 250, 0.2);
+    border-radius: 0.25rem;
+}
+/*End User Management*/

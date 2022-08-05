@@ -3,10 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import { Menu, MenuItem } from '@material-ui/core';
 import MoreVertIcon from '@material-ui/icons/MoreVert';
-import { Icon } from 'antd';
 import { likeResource, unlikeResource, resetResourceLike } from '../../actions';
 
-const MenuIcon = () => {
+const MenuIcon = props => {
     const history = useHistory();
     const [anchorEl, setAnchorEl] = useState(null);
     const dispatch = useDispatch();
@@ -27,16 +26,13 @@ const MenuIcon = () => {
 
         // 좋아요/싫어요 로직 처리후 리소스 상태 리셋
         await dispatch(resetResourceLike());
+        props.fetchData();
     };
     const handleComment = () => history.push(`/resource/view/${resourceData.id}`);
 
     return (
         <React.Fragment>
-            {resourceData.is_liking ? (
-                <Icon type="loading" />
-            ) : (
-                <MoreVertIcon onClick={handleClick} />
-            )}
+            <MoreVertIcon onClick={handleClick} />
             <Menu anchorEl={anchorEl} keepMounted open={Boolean(anchorEl)} onClose={handleClose}>
                 <MenuItem onClick={handleLike}>
                     {resourceData.is_liked ? 'Unlike' : 'Like'}

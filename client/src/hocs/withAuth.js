@@ -3,6 +3,7 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
+import { setToken, setRefreshToken } from '../utils/auth';
 
 export default ChildComponent => {
   class ComposedComponent extends Component {
@@ -25,7 +26,8 @@ export default ChildComponent => {
 
       // force logout if user is suspended
       if (!is_fetching && data.is_banned) {
-        localStorage.setItem('__ZINNOHUB_TOKEN__', '');
+        setToken('');
+        setRefreshToken('');
         window.location.href = '/';
       }
     }

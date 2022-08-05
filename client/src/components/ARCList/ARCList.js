@@ -1,30 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import ARCDetailCard from './ARCDetailCard';
 import styles from './ARCList.module.css';
-import { Stack } from '@mui/material';
-import Table from '../Common/Table/Table';
+import { Stack, Button } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import Table from '../Common/Table/Table';
+import SearchBox from '../Common/ETC/SearchBox';
+import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
+import ViewMode from '../Common/Button/ViewMode';
+import CardView from '../Common/Card/CardView';
+import DetailCardContainer from '../Common/Card/DetailCardContainer';
+import ARCDetailContent from './ARCDetailContent';
+import { PRIVACY_LEVEL } from './type';
 import {
     fetchGuideData,
     fetchGuideList,
     likeArc,
     resetGuideData,
     resetGuideLike,
+    resetGuideList,
+    setUsers,
     unlikeArc,
 } from '../../actions';
-import { useHistory } from 'react-router';
-import SearchBox from '../Common/ETC/SearchBox';
-import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
-import ViewMode from '../Common/Button/ViewMode';
-import './style/ARC.css';
-import CardView from '../Common/Card/CardView';
-import DownloadIcon from '@mui/icons-material/Download';
-import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
-import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
-import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
-import { Button } from '@mui/material';
-// import Loader from '../Loader';
-// import ARCCard from './ARCCard';
+import {
+    ThumbUpAlt as ThumbUpAltIcon,
+    ThumbUpOffAlt as ThumbUpOffAltIcon,
+    Download as DownloadIcon,
+    ChatBubble as ChatBubbleIcon,
+} from '@mui/icons-material';
+import './Styles/ARC.css';
+import MenuIcon from './MenuIcon';
+import Axios from 'axios';
+import { checkTokenExpire } from '../../utils/auth';
 
 const ARCList = () => {
     const columnList = [
@@ -76,43 +82,43 @@ const ARCList = () => {
 
     const dispatch = useDispatch();
     const history = useHistory();
-    const guides = useSelector(state => state.guides);
-    const guide = useSelector(state => state.guide);
-    const privacy_level = useSelector(state => state.privacy_level);
+    const isGuidesDeleted = useSelector(state => state.guides.is_deleted);
+    const isGuidesUpdated = useSelector(state => state.guides.is_updated);
+    const guideID = useSelector(state => state.guide.data.id);
     const currentUserId = useSelector(state => state.current_user.data.id);
-
-    const CONTENT_TYPE = [
-        { type: 'null', name: 'All' },
-        { type: privacy_level.public, name: 'PUBLIC' },
-        { type: privacy_level.company, name: 'COMPANY' },
-        { type: privacy_level.group, name: 'GROUP' },
-        { type: privacy_level.private, name: 'PRIVATE' },
-    ];
 
     const [data, setData] = useState(null);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
-    const [selectedCard, setSelectedCard] = useState('');
+    const [searchKeyword, setSearchKeyword] = useState('');
     const [privacyLevel, setPrivacyLevel] = useState({
-        privacy_level: CONTENT_TYPE[0].type,
+        privacy_level: 'null',
     });
     const [viewMode, setViewMode] = useState('listView');
-    const [searchKeyword, setSearchKeyword] = useState('');
+
+    const [pageParam, setPageParam] = useState({
+        limit: 10,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    });
 
     useEffect(() => {
         handleTableDataFetch();
     }, []);
 
     useEffect(() => {
-        if (guides.is_deleted) {
+        if (isGuidesDeleted) {
             handleTableDataFetch();
         }
-    }, [guides.is_deleted]);
+    }, [isGuidesDeleted]);
 
     useEffect(() => {
-        handleTableDataFetch();
-    }, [guide.data.is_liked]);
+        if (isGuidesUpdated) {
+            handleTableDataFetch();
+        }
+    }, [isGuidesUpdated]);
 
     useEffect(() => {
         if (page !== 0) {
@@ -120,27 +126,49 @@ const ARCList = () => {
         }
     }, [page]);
 
+    useEffect(() => {
+        return () => {
+            dispatch(resetGuideData());
+            dispatch(resetGuideList());
+            dispatch(resetGuideLike());
+        };
+    }, []);
+
     const handleTableDataFetch = async ({
         privacy_level = privacyLevel.privacy_level,
         keyword = null,
-        limit = data ? data.totalCount : rowsPerPage,
     } = {}) => {
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
-                page: 0,
                 privacy_level,
                 keyword,
-                limit,
+                page: 0,
+                limit: null,
             }),
         );
 
         setData({
             data: request.guides,
-            page: parseInt(request.page),
-            limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
         });
+        setPageParam({
+            limit: request.limit,
+            totalCount: request.total_count,
+            totalPage: Math.ceil(request.total_count / parseInt(request.limit)),
+            currentPage: parseInt(request.page),
+        });
+    };
+
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await Axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setUsers(result.users));
+        }
     };
 
     const handleChangePage = (event, newPage) => {
@@ -153,24 +181,23 @@ const ARCList = () => {
         await handleTableDataFetch({ keyword: searchKeyword });
     };
 
-    const handleRowClick = async (e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchGuideData(dataId));
-        setSelectedRow(dataId);
+    const handleRowClick = async (e, data) => {
+        if (selectedRow === data.id) return;
+        await dispatch(fetchGuideData(data.id));
+        fetchContentAccess(data.type, data.id);
+        setSelectedRow(data.id);
     };
 
-    const handleDoubleClick = id => {
-        history.push(`/3da/view/${id}`);
-    };
+    const handleDoubleClick = id => history.push(`/3da/view/${id}`);
 
-    const onKeyPress = async keyword => {
+    const handleSearch = async keyword => {
         setPage(0);
         setSearchKeyword(keyword);
-        handleTableDataFetch({ keyword, limit: rowsPerPage });
+        handleTableDataFetch({ keyword });
     };
 
     const handleCancel = async () => {
-        handleTableDataFetch({ limit: rowsPerPage });
+        handleTableDataFetch();
     };
 
     const handlePrivacyLevel = (optionType, value) => {
@@ -178,7 +205,7 @@ const ARCList = () => {
             [optionType]: value,
         });
 
-        handleTableDataFetch({ privacy_level: value, limit: rowsPerPage });
+        handleTableDataFetch({ privacy_level: value });
         setPage(0);
     };
 
@@ -190,10 +217,10 @@ const ARCList = () => {
         }
     };
 
-    const handleCardClick = async (_e, dataId) => {
-        if (selectedRow === dataId) return;
-        await dispatch(fetchGuideData(dataId));
-        setSelectedRow(dataId);
+    const handleCardClick = async (_e, data) => {
+        if (selectedRow === data.id) return;
+        await dispatch(fetchGuideData(data.id));
+        setSelectedRow(data.id);
     };
 
     const renderCardActions = cardData => {
@@ -250,24 +277,38 @@ const ARCList = () => {
         );
     };
 
+    const handleKeywordChange = keyword => {
+        setSearchKeyword(keyword);
+    };
+
     return (
-        <Stack direction="row" justifyContent="flex-start" alignItems="flex-start" spacing={2}>
+        <Stack
+            direction="row"
+            justifyContent="flex-start"
+            alignItems="flex-start"
+            spacing={2}
+            sx={{ height: '100%' }}
+        >
             <div className={styles.TableContainer}>
                 <div className="TableToolBar">
-                    {/* <SearchBox
-                        onKeyPress={onKeyPress}
+                    <SearchBox
+                        onKeyPress={handleSearch}
                         onCancel={handleCancel}
+                        searchType="content"
                         keyword={searchKeyword}
-                    /> */}
+                        onChangeKeyword={handleKeywordChange}
+                    />
                     <div className="ToolBarRight">
-                        <SelectBaseFrame
-                            title="ALL"
-                            width="130px"
-                            item={CONTENT_TYPE}
-                            optionType={'privacy_level'}
-                            onClick={handlePrivacyLevel}
-                            activateOption={privacyLevel}
-                        />
+                        {PRIVACY_LEVEL[1].type && (
+                            <SelectBaseFrame
+                                title="ALL"
+                                width="130px"
+                                // item={CONTENT_TYPE(privacy_level)}
+                                item={PRIVACY_LEVEL}
+                                onClick={handlePrivacyLevel}
+                                activateOption={privacyLevel.privacy_level}
+                            />
+                        )}
                         <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
                     </div>
                 </div>
@@ -275,13 +316,13 @@ const ARCList = () => {
                 {data &&
                     (viewMode === 'listView' ? (
                         <Table
-                            tableData={data}
+                            data={data.data}
                             onRowClick={handleRowClick}
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
                             columnList={columnList}
-                            actions={true}
-                            page={page}
+                            actions={<MenuIcon fetchLike={handleTableDataFetch} />}
+                            page={pageParam}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
@@ -289,7 +330,7 @@ const ARCList = () => {
                         />
                     ) : (
                         <CardView
-                            cardData={data}
+                            data={data.data}
                             actions={renderCardActions}
                             onClick={handleCardClick}
                             selectedCard={selectedRow}
@@ -301,7 +342,9 @@ const ARCList = () => {
                     ))}
             </div>
             <div className={styles.DetailCardHeight}>
-                <ARCDetailCard />
+                <DetailCardContainer title={'Detail'} isContent={guideID ? true : false}>
+                    {<ARCDetailContent />}
+                </DetailCardContainer>
             </div>
         </Stack>
     );

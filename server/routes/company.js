@@ -1,9 +1,7 @@
 const passport = require('passport');
 const fs = require('fs');
 const query = require('../query');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
 const create_file = require('../utils/create_file');
 const keys = require('../../config/keys');
@@ -11,45 +9,128 @@ const logger = require('../utils/logger')('company.js');
 const storage = require("../utils/storage");
 
 module.exports = app => {
-    app.get('/api/companies', AUTHENTICATE, async (_req, res) => {
-        try {
-            const company = await query.get_company_list();
-            const merged_company = company.rows.reduce((acc, curr) => {
-                const duplicate = acc.find(({
-                    name
-                }) => name === curr.name);
+    app.get('/api/company_manager_assignable_users', AUTHENTICATE, async (req, res) => {
+        const {
+            id
+        } = req.user
+        let {
+            company_id,
+            keyword,
+            limit
+        } = req.query;
 
-                // 중복되는 도메인 있을시 하나로 mergee
-                if (duplicate) {
-                    duplicate.domain.push({
-                        company_id: curr.id,
-                        name: curr.domain
-                    });
-                    return acc;
-                } else {
-                    return acc.concat({
-                        ...curr,
-                        domain: [{
-                            company_id: curr.id,
-                            name: curr.domain
-                        }],
-                    });
-                }
-            }, []);
-            const merged_company_with_users_count = await Promise.all(
-                merged_company.map(async company => {
-                    const users_count = await query.get_users_count_by_company_id(
-                        company.id
-                    );
-                    return {
-                        ...company,
-                        users_count: users_count.rowCount,
-                    };
-                })
-            );
+        try {
+            company_id = apiFilter.validateFilter(company_id);
+            keyword = apiFilter.validateFilter(keyword, false);
+            limit = apiFilter.validateDefaultValueFilter(limit, 5);
+
+            const result = await query.get_company_manager_assignable_users(id, company_id, limit, keyword);
+
             return res.status(200).send({
                 is_success: true,
-                companies: merged_company_with_users_count,
+                result: {
+                    users: result.rows
+                },
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
+        }
+    });
+
+    app.put('/api/company_manager_user', AUTHENTICATE, async (req, res) => {
+        let {
+            user_id
+        } = req.body;
+
+        try {
+            const result = await query.update_company_manager_user(user_id, true);
+
+            return res.status(200).send({
+                is_success: true,
+                result: result.rows[0].id,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
+        }
+    });
+
+    app.delete('/api/company_manager_user', AUTHENTICATE, async (req, res) => {
+        let {
+            user_id
+        } = req.body;
+
+        try {
+            const result = await query.update_company_manager_user(user_id, false);
+            return res.status(200).send({
+                is_success: true,
+                result: result.rows[0].id,
+                message: "",
+            });
+        } catch (err) {
+            return res.status(200).send({
+                is_success: false,
+                message: err.message
+            });
+        }
+    });
+
+    app.get('/api/companies', AUTHENTICATE, async (req, res) => {
+        let {
+            keyword,
+            sort_key,
+            sort_order,
+            page,
+            limit,
+        } = req.query;
+
+        let total_count;
+        let company_list;
+
+        try {
+            // validate filters
+            keyword = apiFilter.validateFilter(keyword, false);
+            page = apiFilter.validateFilter(page, false);
+            limit = apiFilter.validateFilter(limit, false);
+            sort_key = apiFilter.validateSortKey("company", sort_key);
+            sort_order = apiFilter.validateSortOrder(sort_order);
+
+            total_count = await query.get_company_list_count({
+                keyword,
+            });
+
+            company_list = await query.get_company_list({
+                keyword,
+                sort_key,
+                sort_order,
+                page,
+                limit,
+            });
+
+            await Promise.all(
+                company_list.rows.map(async (element) => {
+                    if (element.profile_url !== null) {
+                        element.profile_url = await storage.convertResourceAddress(
+                            element.profile_url
+                        );
+                    }
+                }));
+
+            return res.status(200).send({
+                is_success: true,
+                result: {
+                    page,
+                    limit,
+                    companies: company_list.rows,
+                    total_count: total_count.rows[0].total_count,
+                },
                 message: ''
             });
         } catch (err) {
@@ -61,31 +142,40 @@ module.exports = app => {
     });
 
     app.get('/api/company', AUTHENTICATE, async (req, res) => {
+        const {
+            id
+        } = req.query
         try {
-            const company_data = await query.get_company_info(req.query.id);
-            const company_domain = await query.get_company_domain_by_company_id(
-                req.query.id
+            let company_data = await query.get_company_info(id);
+            const company_managers = await query.get_company_managers(
+                id, req.user.id
             );
-            company_data.rows[0].logo_url = await storage.convertResourceAddress(company_data.rows[0].logo_url);
-            const merged_data = {
-                ...company_data.rows[0],
-                domain: company_domain.rows.map(({
-                    id,
-                    domain
-                }) => ({
-                    id,
-                    name: domain,
-                })),
-            };
+
+            if (company_data.rows[0].logo_url) {
+                await Promise.all(company_data.rows[0].logo_url = await storage.convertResourceAddress(
+                    company_data.rows[0].logo_url
+                ));
+            }
+
+
+            company_data.rows[0].managers = await Promise.all(company_managers.rows.map(async (element) => {
+                if (element.profile_url !== null) {
+                    element.profile_url = await storage.convertResourceAddress(
+                        element.profile_url
+                    );
+                }
+                return element
+            }));
+
             return res.status(200).send({
                 is_success: true,
-                company: merged_data,
+                result: company_data.rows[0],
                 message: ''
             });
         } catch (err) {
             return res.status(200).send({
                 is_success: false,
-                message: err
+                message: err.message
             });
         }
     });
@@ -97,11 +187,16 @@ module.exports = app => {
                 blob,
                 name,
                 description,
-                selected_role_company
+                plan_id,
+                time_from,
+                time_to
             } = req.body;
 
             name = apiFilter.validateFilter(name);
             description = apiFilter.validateFilter(description);
+            plan_id = apiFilter.validateFilter(plan_id);
+            time_from = apiFilter.validateFilter(time_from);
+            time_to = apiFilter.validateFilter(time_to);
 
             const company = await query.get_company_by_value(
                 'name',
@@ -132,9 +227,9 @@ module.exports = app => {
                     uuid
                 } = extractedFile;
                 const url = `${folder}/${uuid}/${fileName}`;
-                new_company = await query.create_company(name, description, url);
+                new_company = await query.create_company(name, description, url, plan_id, time_from, time_to);
             } else {
-                new_company = await query.create_company(name, description);
+                new_company = await query.create_company(name, description, null, plan_id, time_from, time_to);
             }
 
             await query.init_company_setting(new_company.rows[0].id);
@@ -142,13 +237,14 @@ module.exports = app => {
             logger.info(`Company created: ${new_company.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
+                result: new_company.rows[0],
                 message: 'Company has been created'
             });
         } catch (err) {
             logger.error(`Error while creating new company: ${err}`);
             return res.status(200).send({
                 is_success: false,
-                message: message.err
+                message: err.message
             });
         }
     });
@@ -163,6 +259,9 @@ module.exports = app => {
                 is_logo_changed,
                 logo_url,
                 name,
+                plan_id,
+                time_from,
+                time_to
             } = req.body;
 
             // create new file if company logo is updated
@@ -195,19 +294,22 @@ module.exports = app => {
 
             // delete original company logo image if logo is changed
             if (is_logo_changed && logo_url) {
-              await storage.deleteFile(`${logo_url}`);
+                await storage.deleteFile(`${logo_url}`);
             }
 
-            await query.update_company_info(
+            const company = await query.update_company_info(
                 company_id,
                 name,
                 description,
-                new_logo_url
+                new_logo_url,
+                plan_id,
+                time_from,
+                time_to
             );
             logger.info(`Company modified: ${company_id}`);
             return res.status(200).send({
                 is_success: true,
-                company_id: company_id,
+                result: company.rows[0],
                 message: 'Company info has been modified',
             });
         } catch (err) {
@@ -238,6 +340,7 @@ module.exports = app => {
                 .status(201)
                 .send({
                     is_success: true,
+                    result: id,
                     message: `Company ID: ${id} has been deleted`
                 });
         } catch (err) {

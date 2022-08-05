@@ -2,8 +2,6 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { Form, Input, Button, notification } from 'antd';
 import styles from './ResetPasswordForm.module.css';
-import { sendMessageToCSharp } from '../../utils/vuplex';
-// import { sendMessageToCSharp, addMessageTypeListener } from '../../utils/vuplex';
 
 class ResetPasswordForm extends Component {
     constructor(props) {
@@ -42,11 +40,7 @@ class ResetPasswordForm extends Component {
                     });
                 }
 
-                if (window.vuplex) {
-                    sendMessageToCSharp('resetpassword', 'closed');
-                } else {
-                    this.props.onCancel();
-                }
+                this.props.onCancel();
                 this.setState({ isSubmitting: false });
 
                 if (request.data.is_success) {
@@ -65,18 +59,14 @@ class ResetPasswordForm extends Component {
     }
 
     onCancel() {
-        if (window.vuplex) {
-            sendMessageToCSharp('resetpassword', 'closed');
-        } else {
-            this.props.onCancel();
-        }
+        this.props.onCancel();
     }
 
     render() {
         const { getFieldDecorator } = this.props.form;
 
         return (
-            <div className={window.vuplex ? styles.VuplexContainer : styles.BrowserContainer}>
+            <div className={styles.BrowserContainer}>
                 <Form className={styles.ResetPasswordForm}>
                     <Form.Item required label="Email">
                         {getFieldDecorator('email', {

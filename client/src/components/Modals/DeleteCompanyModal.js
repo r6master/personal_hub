@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { Icon, Modal, Typography, notification } from 'antd';
-import { fetchToken } from '../../utils/token';
+import { fetchToken } from '../../utils/auth';
 import { fetchCompanyList, resetCompanyData } from '../../actions';
 
 const { Text, Title } = Typography;

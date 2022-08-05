@@ -4,7 +4,8 @@
 
 .DetailCardHeight{
   width: 30%;
-  height: 94vh;
+  /* height: 94vh; */
+  height: 95%;
 }
 
 /* Resource DetailCard*/
@@ -76,32 +77,6 @@
   width: 100%;
 }
 
-.Image,
-.IconImage {
-  width: 100%;
-  height: 16vh;
-  margin: auto;
-}
-
-.Image {
-  object-fit: cover;
-}
-
-.IconImage {
-  object-fit: contain;
-}
-
-.Column {
-  margin: 0.5rem 0;
-}
-
-.SelectedCard,
-.SelectedCard:hover {
-  border: 1px solid #1890ff;
-  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14),
-    0 3px 1px -2px rgba(0, 0, 0, 0.12), 0 1px 5px 0 rgba(0, 0, 0, 0.2);
-}
-
 .Avatar {
   font-size: 0.7em !important;
 }
@@ -121,22 +96,9 @@
   color: #1890ff;
 }
 
-.ActionContainer,
-.ActionButton {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
 
-.ActionButton {
-  background-color: transparent;
-  border: none;
-  box-shadow: none;
-}
 
-.LikeIcon {
-  color: #1890ff;
-}
+
 
 .SubButton
 {
@@ -192,6 +154,11 @@
 
 .Input {
   border-radius: 1.5em;
+
+  width: 90%;
+  margin-left: 1rem;
+  border: 1px solid #d9d9d9;
+  padding: 4px 11px;
 }
 
 .Input > span > span {
@@ -334,3 +301,9 @@
 }
 
 /* MUI */
+
+.TableToolbar{
+  display: flex;
+justify-content: space-between;  
+margin: .5rem 0;
+}

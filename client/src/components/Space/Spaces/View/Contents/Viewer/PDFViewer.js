@@ -29,7 +29,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, width, height, syncLoading, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -44,16 +44,19 @@ const PDFViewer = props => {
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isScroll, setIsScroll] = React.useState(true);
     let lastClientX;
     let lastClientY;
     var isDrag = false;
     const [lastScrollY, setLastScrollY] = React.useState(0);
     const [offset, setOffset] = React.useState({});
+    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
+        optionToolX: 0,
+        optionToolY: 0,
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
-        optionToolX: 0,
-        optionToolY: 0,
     });
 
     // initialize
@@ -67,7 +70,13 @@ const PDFViewer = props => {
                 option: null,
             }),
         );
-        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects, pdfViewerRef));
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -76,17 +85,12 @@ const PDFViewer = props => {
             window.removeEventListener('resize', windowResizeCanvas);
             delete window.laser;
             delete window.lastPoint;
-            for (let i = 1; i <= Object.keys(fabricObjects).length; i++) {
-                fabricObjects[i].discardActiveObject();
-            }
         };
     }, []);
 
     React.useEffect(() => {
         if (!fabricObjects) return;
-        window.addEventListener('resize', () =>
-            windowResizeCanvas(fabricObjects, pdfViewerRef, zoom * 0.01),
-        );
+        window.addEventListener('resize', () => windowResizeCanvas(fabricObjects));
         return () => {
             window.removeEventListener('resize', windowResizeCanvas);
         };
@@ -111,7 +115,7 @@ const PDFViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0) return;
+        if (Object.keys(fabricObjects).length === 0 || !isFollow) return;
         if (contentControl.control.content_id !== content.id) return;
         if (contentControl.control.mode === types.PAGE_TOOL) {
             let value = contentControl.control.data.page;
@@ -119,81 +123,92 @@ const PDFViewer = props => {
                 ...page,
                 currentPage: value,
             });
+            window.location.href = '#page' + value;
         }
     }, [contentControl]);
 
     // markup 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0) return;
-        if (contentMarkup.content_markup.content_id !== content.id) return;
-        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
-            return;
-        }
-
-        fabricObjects[contentMarkup.content_markup.data.page].off('object:added');
-        fabricObjects[contentMarkup.content_markup.data.page].off('object:removed');
-
-        if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
-            fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
-        }
-
-        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
-            switch (contentMarkup.content_markup.data.event) {
-                case 'StartMove':
-                    drawLaserStart(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                    );
-                    break;
-
-                case 'Moving':
-                    drawLaser(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                        contentMarkup.content_markup.data.page,
-                        offset,
-                    );
-                    break;
-
-                case 'MoveDone':
-                    drawLaserEnd(
-                        contentMarkup.content_markup.data.point.x,
-                        contentMarkup.content_markup.data.point.y,
-                    );
-                    break;
+        try {
+            if (Object.keys(fabricObjects).length === 0) return;
+            if (contentMarkup.content_markup.content_id !== content.id) return;
+            if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
+                cleanObject();
+                dispatch(resetSpaceContentMarkup(content.id));
+                return;
             }
-            return;
-        }
 
-        if (
-            contentMarkup.content_markup.mode === types.PEN_TOOL ||
-            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
-            contentMarkup.content_markup.mode === types.TEXT_TOOL
-        ) {
-            addObject(
-                fabricObjects[contentMarkup.content_markup.data.page],
-                contentMarkup.content_markup,
-                offset,
-                zoom * 0.01,
-                originImages[contentMarkup.content_markup.data.page].width,
-                originImages[contentMarkup.content_markup.data.page].height,
+            fabricObjects[contentMarkup.content_markup.data.page].off('object:added');
+            fabricObjects[contentMarkup.content_markup.data.page].off('object:removed');
+
+            if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
+                fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
+            }
+
+            if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
+                switch (contentMarkup.content_markup.data.event) {
+                    case 'StartMove':
+                        drawLaserStart(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                        );
+                        break;
+
+                    case 'Moving':
+                        drawLaser(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                            contentMarkup.content_markup.data.page,
+                            offset,
+                        );
+                        break;
+
+                    case 'MoveDone':
+                        drawLaserEnd(
+                            contentMarkup.content_markup.data.point.x,
+                            contentMarkup.content_markup.data.point.y,
+                        );
+                        break;
+                }
+                return;
+            }
+
+            if (
+                contentMarkup.content_markup.mode === types.PEN_TOOL ||
+                contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
+                contentMarkup.content_markup.mode === types.TEXT_TOOL
+            ) {
+                addObject(
+                    fabricObjects[contentMarkup.content_markup.data.page],
+                    contentMarkup.content_markup,
+                    offset,
+                    zoom * 0.01,
+                    originImages[contentMarkup.content_markup.data.page].width,
+                    originImages[contentMarkup.content_markup.data.page].height,
+                );
+                dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+            }
+
+            if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
+                removeObject(
+                    contentMarkup.content_markup.id,
+                    contentMarkup.content_markup.data.page,
+                );
+                dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
+            }
+
+            fabricObjects[contentMarkup.content_markup.data.page].on(
+                'object:added',
+                handleAddedObject,
             );
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+            fabricObjects[contentMarkup.content_markup.data.page].on(
+                'object:removed',
+                hadleRemoveObject,
+            );
+            fabricObjects[contentMarkup.content_markup.data.page].renderAll();
+        } catch (ex) {
+            console.log(ex);
         }
-
-        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
-            removeObject(contentMarkup.content_markup.id, contentMarkup.content_markup.data.page);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        fabricObjects[contentMarkup.content_markup.data.page].on('object:added', handleAddedObject);
-        fabricObjects[contentMarkup.content_markup.data.page].on(
-            'object:removed',
-            hadleRemoveObject,
-        );
-        fabricObjects[contentMarkup.content_markup.data.page].renderAll();
     }, [contentMarkup]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
@@ -268,7 +283,7 @@ const PDFViewer = props => {
                         }
                     });
                     fabricObjects[i].on('mouse:up', handleAddText);
-                    fabricObjects[i].on('object:moving', handleTextTransform);
+                    // fabricObjects[i].on('object:moving', handleTextTransform);
                 }
 
                 if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -316,29 +331,30 @@ const PDFViewer = props => {
         }
     }, [toolBarOption]);
 
-    const windowResizeCanvas = (canvases, windowRef) => {
-        if (!canvases || pdfViewerRef.current === null) return;
+    const windowResizeCanvas = canvases => {
+        if (!canvases) return;
         for (let i = 1; i <= Object.keys(canvases).length; i++) {
             if (!canvases[i]) return;
             if (!originImages[i]) continue;
 
             let ratio = 1;
-            if (originImages[i].width > pdfViewerRef.current.clientWidth) {
-                ratio = pdfViewerRef.current.clientWidth / originImages[i].width;
+            if (originImages[i].width > width) {
+                ratio = width / originImages[i].width;
             }
 
             if (ratio * 100 < 10) return;
 
             setZoom(ratio * 100);
 
-            canvases[i].setWidth(pdfViewerRef.current.clientWidth);
-            canvases[i].setHeight(pdfViewerRef.current.clientHeight);
+            canvases[i].setWidth(width);
+            canvases[i].setHeight(height);
 
             let x = 0;
             let y = 0;
 
-            document.getElementById('page' + i).style.height =
-                originImages[i].height * ratio + 10 + 'px';
+            if (document.getElementById('page' + i) !== null)
+                document.getElementById('page' + i).style.height =
+                    originImages[i].height * ratio + 10 + 'px';
 
             canvases[i].zoomToPoint(
                 {
@@ -353,20 +369,17 @@ const PDFViewer = props => {
     };
 
     const handleScrollPage = e => {
-        const scrollY = pdfViewerRef.current.scrollTop;
-
-        if (
-            pdfViewerRef.current.scrollTop + pdfViewerRef.current.clientHeight >=
-            pdfViewerRef.current.scrollHeight
-        ) {
-            console.log(page.currentPage);
+        if (!isScroll) {
+            setIsScroll(true);
+            return;
         }
+        const scrollY = pdfViewerRef.current.scrollTop;
 
         // 이전의 스크롤 위치 비교
         const direction = scrollY > lastScrollY;
         setLastScrollY(scrollY);
         if (direction) {
-            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)))) {
+            if (checkVisible(document.getElementById('page' + (page.currentPage + 1)), 'above')) {
                 setPage({
                     ...page,
                     currentPage: page.currentPage + 1,
@@ -385,17 +398,24 @@ const PDFViewer = props => {
     const checkVisible = (elm, eva) => {
         try {
             if (elm.offsetTop === null) return;
+
             eva = eva || 'object visible';
             var viewportHeight = pdfViewerRef.current.clientHeight, // Viewport Height
                 scrolltop = pdfViewerRef.current.scrollTop, // Scroll Top
                 y = elm.offsetTop,
                 elementHeight = elm.clientHeight;
 
+            console.log(
+                y < viewportHeight + scrolltop &&
+                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01,
+            );
+            console.log(y);
+            console.log(scrolltop);
+            console.log(elementHeight);
+            console.log(scrolltop - elementHeight);
+
             if (eva == 'object visible')
-                return (
-                    y < viewportHeight + scrolltop &&
-                    y > scrolltop - elementHeight + elementHeight * zoom * 0.01
-                );
+                return y < viewportHeight + scrolltop && y > scrolltop - elementHeight;
             if (eva == 'above') return y < viewportHeight + scrolltop;
         } catch (e) {
             console.log(e.message);
@@ -429,56 +449,62 @@ const PDFViewer = props => {
 
     // pdf page render
     const renderPDF = async () => {
-        setIsLoading(true);
-        const pdfjsLib = await getPdfHandler();
-        const loadingTask = pdfjsLib.getDocument(content.url);
-        return loadingTask.promise.then(pdf => {
-            let scale = 1;
-            setPage({
-                ...page,
-                totalPage: pdf.numPages,
-            });
-            for (let i = 1; i <= pdf.numPages; i++) {
-                pdf.getPage(i).then(async function (page) {
-                    let div = document.createElement('div');
-                    div.className = 'pdf-canvas';
-                    div.id = 'page' + i;
-                    div.name = 'page' + i;
-                    pdfViewerRef.current.appendChild(div);
-                    let viewport = page.getViewport({ scale: scale });
-                    let canvas = document.createElement('canvas');
-                    div.appendChild(canvas);
-                    canvas.id = 'page-' + i + '-canvas';
-                    canvas.height = viewport.height;
-                    canvas.width = viewport.width;
-                    let context = canvas.getContext('2d');
-                    let renderContext = {
-                        canvasContext: context,
-                        viewport: viewport,
-                    };
-
-                    let renderTask = page.render(renderContext);
-                    renderTask.promise.then(function () {
-                        console.log(`render page : ${i}`);
-                        initFabric(pdfjsLib, i, canvas, pdf.numPages);
-
-                        if (i === pdf.numPages) {
-                            setIsLoading(false);
-                        }
-                    });
+        try {
+            setIsLoading(true);
+            syncLoading(true);
+            const pdfjsLib = await getPdfHandler();
+            const loadingTask = pdfjsLib.getDocument(content.url);
+            return loadingTask.promise.then(pdf => {
+                let scale = 1;
+                setPage({
+                    ...page,
+                    totalPage: pdf.numPages,
                 });
-            }
-        });
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    pdf.getPage(i).then(async function (page) {
+                        let div = document.createElement('div');
+                        div.className = 'pdf-canvas';
+                        div.id = 'page' + i;
+                        div.name = 'page' + i;
+                        if (!pdfViewerRef.current) return;
+                        pdfViewerRef.current.appendChild(div);
+                        let viewport = page.getViewport({ scale: scale });
+                        let canvas = document.createElement('canvas');
+                        div.appendChild(canvas);
+                        canvas.id = 'page-' + i + '-canvas';
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+                        let context = canvas.getContext('2d');
+                        let renderContext = {
+                            canvasContext: context,
+                            viewport: viewport,
+                        };
+
+                        let renderTask = page.render(renderContext);
+                        renderTask.promise.then(function () {
+                            console.log(`render page : ${i}`);
+                            initFabric(pdfjsLib, i, canvas, pdf.numPages);
+
+                            if (i === pdf.numPages) {
+                                setIsLoading(false);
+                                syncLoading(false);
+                            }
+                        });
+                    });
+                }
+            });
+        } catch (ex) {
+            console.log(ex.message);
+        }
     };
     // fabric canvas render
     const initFabric = (pdfjsLib, index, object, totalPage) => {
         try {
             let result = fabricObjects;
             let images = originImages;
-            var background = object.toDataURL('image/png');
+            var background = object.toDataURL('image/png', 0.5);
             var canvas = new fabric.Canvas(object.id, {
-                width: pdfViewerRef.current.clientWidth,
-                height: pdfViewerRef.current.height,
+                width: width,
             });
 
             fabric.Image.fromURL(
@@ -492,15 +518,15 @@ const PDFViewer = props => {
                     image.set('erasable', false);
 
                     let ratio = 1;
-                    if (image.width > pdfViewerRef.current.clientWidth) {
-                        ratio = pdfViewerRef.current.clientWidth / image.width;
+                    if (image.width > width) {
+                        ratio = height / image.width;
                     }
 
                     setZoom(ratio * 100);
 
                     canvas.add(image);
 
-                    let x = (pdfViewerRef.current.clientWidth - image.width * ratio) / 2;
+                    let x = (width - image.width * ratio) / 2;
                     let y = 0;
 
                     canvas.zoomToPoint(
@@ -525,18 +551,21 @@ const PDFViewer = props => {
                         y: y,
                     };
 
-                    document.getElementById('page' + index).style.height =
-                        image.height * ratio + 10 + 'px';
+                    if (document.getElementById('page' + index) !== null)
+                        document.getElementById('page' + index).style.height =
+                            image.height * ratio + 10 + 'px';
 
                     if (index === 1) {
                         dispatch(resetContentMarkUps());
                     }
                     canvas.off('object:added');
-                    let markups = content.markups.filter(
-                        element => JSON.parse(element).data.page === index,
+                    let markups = content.markups.filter(element =>
+                        typeof element === 'string'
+                            ? JSON.parse(element).data.page === index
+                            : element.data.page === index,
                     );
                     markups.map(element => {
-                        let markup = JSON.parse(element);
+                        let markup = typeof element === 'string' ? JSON.parse(element) : element;
                         let markup_data = {
                             content_id: content.id,
                             id: markup.id,
@@ -570,8 +599,7 @@ const PDFViewer = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    };
-    /**End pdf render logic */
+    }; /**End pdf render logic */
 
     //object 등록 event
     const handleAddedObject = e => {
@@ -607,21 +635,25 @@ const PDFViewer = props => {
 
     //page move event
     const handleControlPage = value => {
+        setIsScroll(false);
         setPage({
             ...page,
             currentPage: value,
         });
 
-        let control_data = {
-            content_id: content.id,
-            mode: types.PAGE_TOOL,
-            data: { page: value },
-        };
-        addControl(control_data);
         setContentControl({
             ...contentControl,
             page: value,
         });
+
+        let control_data = null;
+        control_data = {
+            content_id: content.id,
+            id: null,
+            mode: types.PAGE_TOOL,
+            data: { page: value },
+        };
+        addControl(control_data);
 
         window.location.href = '#page' + value;
     };
@@ -717,8 +749,6 @@ const PDFViewer = props => {
             ...textSubToolOption,
             isView: false,
             object: null,
-            optionToolX: 0,
-            optionToolY: 0,
         });
     };
 
@@ -918,8 +948,6 @@ const PDFViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-            optionToolX: event.target.left * zoom * 0.01,
-            optionToolY: event.target.top * zoom * 0.01,
         });
     };
 
@@ -1075,7 +1103,7 @@ const PDFViewer = props => {
             }
 
             if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join().replaceAll(',', '\n'), {
+                object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
@@ -1254,16 +1282,33 @@ const PDFViewer = props => {
         }
     };
 
+    // const handleCanvasMouseMove = event => {
+    //     if (!window.isDrag || !textSubToolOption.isView) return;
+    //     setTextSubToolOptionPosition({
+    //         optionToolX: event.clientX - pdfViewerRef.current.getBoundingClientRect().left - 150,
+    //         optionToolY: event.clientY - pdfViewerRef.current.getBoundingClientRect().top - 100,
+    //     });
+    // };
+
     return (
         <>
-            <div className="PDFViewer" ref={pdfViewerRef} onScroll={handleScrollPage}></div>
-            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+            <div
+                className="PDFViewer"
+                ref={pdfViewerRef}
+                onScroll={handleScrollPage}
+                /*onMouseMove={handleCanvasMouseMove}*/
+            ></div>
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
-                    optionToolX={textSubToolOption.optionToolX}
-                    optionToolY={textSubToolOption.optionToolY}
                     objectHeight={textSubToolOption.object.height}
+                    viewerBoundInfo={pdfViewerRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={document
+                        .getElementById('page-' + page.currentPage + '-canvas')
+                        .getBoundingClientRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
                 />
-            )}
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.PDF_TOOL}
@@ -1276,7 +1321,7 @@ const PDFViewer = props => {
                     onUndo={handleUndo}
                     onRedo={handleRedo}
                     onReset={handleReset}
-                    orginWidth={pdfViewerRef.current && pdfViewerRef.current.clientWidth}
+                    orginWidth={width}
                 />
             )}
             {isLoading && <PageLoading />}

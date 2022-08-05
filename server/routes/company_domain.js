@@ -1,9 +1,7 @@
 const passport = require('passport');
 const query = require('../query');
 const check_domain = require('../utils/check_domain');
-const AUTHENTICATE = passport.authenticate('jwt', {
-    session: false
-});
+const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('company_domain.js');
 
 module.exports = app => {

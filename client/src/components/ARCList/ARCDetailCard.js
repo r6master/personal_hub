@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Form, Typography, Select, Input, notification } from 'antd';
 import Loader from '../Loader';
-import { authorizeRequest, fetchToken } from '../../utils/token';
+import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {
     fetchGuideGroup,
@@ -21,6 +21,8 @@ import AttachModal from '../Modals/AttachModal';
 import { IconButton, Stack } from '@mui/material';
 import { InputDisplayNone, StackImage, DeleteButton } from './ARCStyle';
 import { Delete as DeleteIcon, PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
+// import ContentAccess from '../Common/ContentAccess/ContentAccess';
+import ARCAccess from './ARCAccess';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -134,13 +136,12 @@ class ARCDetailCard extends Component {
         this.setState({ isSubmitting: true });
         this.props.form.validateFields(async (err, value) => {
             const { company_id } = this.props.current_user.data;
-            // const { type, id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
-            const { id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
+            const { type, id: guide_id, creator_id, thumbnail_url } = this.props.guide.data;
             const formData = {
                 ...value,
                 creator_id,
                 company_id,
-                type: '5c420b8c-6759-4dcd-ad0b-d82b16d08d77',
+                type,
                 id: guide_id,
                 privacy_level: this.state.selectedPrivacyLevel,
                 thumbnail: this.state.thumbnail,
@@ -153,7 +154,7 @@ class ARCDetailCard extends Component {
                         await axios.post(
                             '/api/guide_group_info',
                             { guide_id, groups: this.props.guide_group.data },
-                            authorizeRequest(),
+                            await checkTokenExpire(),
                         );
                     } else {
                         this.setState({
@@ -176,7 +177,7 @@ class ARCDetailCard extends Component {
                         this.props.resetGuideGroup();
                     }
                 }
-                const request = await axios.put('/api/arc', formData, authorizeRequest());
+                const request = await axios.put('/api/arc', formData, await checkTokenExpire());
                 const { is_success } = request.data;
                 if (is_success) {
                     this.setState({
@@ -315,7 +316,7 @@ class ARCDetailCard extends Component {
         for (let i = 0; i < this.props.guide_group.data.length; i++) {
             const request = await axios.get(
                 `/api/group_hierarchy?group_id=${this.props.guide_group.data[i]}`,
-                authorizeRequest(),
+                await checkTokenExpire(),
             );
             path = request.data.path + '\n' + path;
             this.setState({ groupPath: path });
@@ -349,12 +350,13 @@ class ARCDetailCard extends Component {
                             .split('\n')
                             .sort()
                             .map(line => {
-                                return (
-                                    <span>
-                                        {line}
-                                        <br />
-                                    </span>
-                                );
+                                if (line !== '')
+                                    return (
+                                        <span>
+                                            {line}
+                                            <br />
+                                        </span>
+                                    );
                             })}
                     </Typography>
                 </Form.Item>
@@ -375,7 +377,11 @@ class ARCDetailCard extends Component {
                 <div className={styles.UploadBox}>
                     {this.state.isModifying ? (
                         <Stack style={StackImage}>
-                            <img alt='item-thumbnail' src={this.state.thumbnail_url} className={styles.ThumbnailImage} />
+                            <img
+                                alt="item-thumbnail"
+                                src={this.state.thumbnail_url}
+                                className={styles.ThumbnailImage}
+                            />
                             <span>
                                 <label htmlFor="icon-button-file">
                                     <Input
@@ -464,7 +470,7 @@ class ARCDetailCard extends Component {
                                 >
                                     GROUP
                                 </Option>
-                                <Option key="PRIVATE" value={this.props.privacy_level.private}>
+                                <Option key="PRIVATE" value={this.props.privacy_level}>
                                     PRIVATE
                                 </Option>
                             </Select>,
@@ -526,6 +532,7 @@ class ARCDetailCard extends Component {
                     <Text strong>Comments: </Text>
                     {data.comment_count || 0}
                 </Typography>
+                <ARCAccess isModifying={this.state.isModifying} />
             </Form>
         );
     }

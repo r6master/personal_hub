@@ -8,7 +8,7 @@ import * as ColorTypes from '../../../../Common/Style/ColorType';
 import useFetch from '../../../../../utils/CustomHooks/useFetch';
 import axios from 'axios';
 import ContentBox from './ContentBox';
-import { authorizeRequest } from '../../../../../utils/token';
+import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
 
 function ContentsSearch(props) {
@@ -33,14 +33,10 @@ function ContentsSearch(props) {
         limit: 10,
     });
 
-    // useEffect(() => {
-    //     console.log(page);
-    // }, [query]);
-
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
             `/api/contents?type=${objParam.type}&keyword=${objParam.keyword}&creator_name=${objParam.creator_name}&privacy_level=${objParam.privacy_level}&sort_key=${objParam.sort_key}&sort_order=${objParam.sort_order}&page=${page}&limit=${objParam.limit}`,
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
 
@@ -58,7 +54,7 @@ function ContentsSearch(props) {
                 space_id: spaceID,
                 resource_id,
             },
-            authorizeRequest(),
+            await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
 
@@ -186,7 +182,7 @@ function ContentsSearch(props) {
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
-                        className="H8"
+                        className="SmallTitle"
                         placeholder="File name, Creator name, etc"
                     ></input>
                 </div>

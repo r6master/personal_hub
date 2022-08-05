@@ -1,21 +1,42 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import '../Style/Spaces.css';
-import CreateSpaceButton from './CreateSpaceButton';
+import { resetSpaceList } from '../../../actions';
 import LobbyCard from '../Spaces/LobbyCard';
-import {resetSpaceList } from '../../../actions';
 import InfoModal from './InfoModal';
 import CreateModal from '../Spaces/CreateModal';
 import DetailSearchModal from './DetailSearchModal';
-import Notifications from './Notifications';
 import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
+import LobbyTable from './LobbyTable';
+import SearchBox from '../../Common/ETC/SearchBox';
+import Grid from '../../Common/Icon/Grid';
+import List from '../../Common/Icon/List';
+import Refresh from '../../Common/Icon/Refresh';
+import ThickPlus from '../../Common/Icon/ThickPlus';
+import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import PlusIcon from '../../Common/Icon/Plus';
+import '../Style/Spaces.css';
 
 const Spaces = props => {
-    const { onLoad, page, onChangePage } = props;
+    const {
+        onLoad,
+        page,
+        onChangePage,
+        onRefresh,
+        isRefreshing,
+        searchKeyword,
+        onChangeKeyword,
+        onSearch,
+        detailSearchComponent,
+        isDetailSearchWindow,
+        onDetailSearchCancel,
+        onFetchList
+    } = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);
+    const [selectedRow, setSelectedRow] = useState('');
+    const [isTableView, setIsTableView] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -42,11 +63,16 @@ const Spaces = props => {
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
-                    onRefresh={()=>onChangePage(0)}
+                    onRefresh={() => onChangePage(0)}
                 />,
             );
         }
         return result;
+    };
+
+    const handleRowClick = (e, data) => {
+        if (selectedRow === data.id) return;
+        setSelectedRow(data.id);
     };
 
     const handleOpenClickSpace = () => {
@@ -55,6 +81,7 @@ const Spaces = props => {
 
     const handleCloseClickSpace = () => {
         setIsSpaceInfo(false);
+        setSelectedRow('');
     };
 
     const handleOpenCreateSpaceClick = () => {
@@ -62,8 +89,8 @@ const Spaces = props => {
     };
 
     const handleCreateSpaceClick = () => {
-        onChangePage(0);
         setIsCreateSpace(false);
+        onFetchList();
     };
 
     const handleCloseCreateSpaceClick = () => {
@@ -75,7 +102,6 @@ const Spaces = props => {
     };
 
     const handleDetailSearchSubmit = options => {
-        const { contentType, keyword, creatorName, isPublic, duration } = options;
         dispatch(resetSpaceList());
     };
 
@@ -87,27 +113,86 @@ const Spaces = props => {
         });
     };
 
+
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
     };
 
     return (
         <div className="SpacesMainLayout">
-            <Notifications />
             <div className="SpacesLayout">
-                <div className="TitleLayout">
-                    <label className="H4">Spaces</label>
-                    <label className="Small SubTitle">
-                        메타버스 공간에서 다양한 유저와 함께 컨텐츠를 공유할 수 있는 공간.
-                    </label>
-                </div>
-                {spaces.length !== 0 && (
-                    <div className="ContentLayout">
-                        <CreateSpaceButton onClick={handleOpenCreateSpaceClick} />
-                        {renderCard()}
-                        <Pagination page={page} onChangePage={onChangePage}/>
+                <div className="SpacesHeader">
+                    <div className="TitleLayout">
+                        <label className="Title1 ">Spaces</label>
+                        <div className="TitleLayoutBtns">
+                            <button
+                                onClick={onRefresh}
+                                className="RefreshButton"
+                            >
+                                <Refresh color={isRefreshing ? '#3E7BFA' : null} />
+                            </button>
+
+                            <ButtonBaseFrames
+                                title="New Space"
+                                width="140px"
+                                height="48px"
+                                baseColor="#3E7BFA"
+                                fontColor="white"
+                                icon={<ThickPlus color="#fff" size="16" />}
+                                onClick={handleOpenCreateSpaceClick}
+                            />
+                        </div>
                     </div>
-                )}
+                    <div className="SpacesHeaderBottom">
+                        <SearchBox
+                            width="20rem"
+                            height="3rem"
+                            searchType="Space code or Name"
+                            onKeyPress={onSearch}
+                            onDetailSearchClick={null}
+                            keyword={searchKeyword}
+                            onChangeKeyword={onChangeKeyword}
+                            isDetailSearchOption={true}
+                            detailSearchComponent={detailSearchComponent}
+                            isDetailSearchWindow={isDetailSearchWindow}
+                            onDetailSearchCancel={onDetailSearchCancel}
+                        />
+                        {/* <IconButton onClick={handleViewMode}>
+                            {isTableView ? <Grid /> : <List />}
+                        </IconButton> */}
+                    </div>
+                </div>
+
+                {spaces.length !== 0 &&
+                    (isTableView ? (
+                        <div className="TableLayout">
+                            <LobbyTable
+                                onRowClick={handleRowClick}
+                                selectedRow={selectedRow}
+                                onOpenSpace={handleOpenClickSpace}
+                                onRefresh={() => onChangePage(0)}
+                            />
+                            {page.totalPage > 0 && (
+                                <Pagination page={page} onChangePage={onChangePage} />
+                            )}
+                        </div>
+                    ) : (
+                        <div className="ContentLayout">
+                            <button
+                                className="CreateSpaceContainer"
+                                onClick={handleOpenCreateSpaceClick}
+                            >
+                                <div className="CreateSpaceShadowBox">
+                                    <PlusIcon size={35} color={'#3E7BFA'} />
+                                </div>
+                                <label className="CreateSpaceLabel SmallTitle">Create Space</label>
+                            </button>
+                            {renderCard()}
+                            {page.totalPage > 0 && (
+                                <Pagination page={page} onChangePage={onChangePage} />
+                            )}
+                        </div>
+                    ))}
                 {spaces.space !== null && (
                     <InfoModal
                         isOpen={isSpaceInfo}

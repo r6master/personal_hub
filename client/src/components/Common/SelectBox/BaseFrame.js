@@ -4,16 +4,24 @@ import * as ColorTypes from '../Style/ColorType';
 import ChevronDownIcon from '../Icon/ChevronDown';
 
 const BaseFrame = props => {
-    const { title, item, icon, activateOption, onClick, optionType, width, height } = props;
+    const {
+        isTitle,
+        title,
+        item,
+        icon,
+        activateOption,
+        onClick,
+        optionType,
+        width,
+        height,
+        disabled,
+    } = props;
     const [isOption, setIsOption] = React.useState(false);
-    const [text, setText] = React.useState(null);
     const [defaultWidth, setDefaultWidth] = React.useState('auto');
     const [defaultHeight, setDefaultHeight] = React.useState('2rem');
     const ref = React.useRef(null);
 
     React.useEffect(() => {
-        setText(item[0].name);
-
         if (width) {
             setDefaultWidth(width);
         }
@@ -26,12 +34,12 @@ const BaseFrame = props => {
             try {
                 if (
                     e.target.className !== 'ComboTouchFrame' &&
-                    ref.current.className === 'selectActivate'
+                    ref.current?.className === 'selectActivate'
                 ) {
                     setIsOption(false);
                 }
             } catch (ex) {
-                console.log('[ERROR]' + ex.message)
+                console.log('[ERROR]' + ex.message);
             }
         });
         return () => {};
@@ -48,21 +56,34 @@ const BaseFrame = props => {
     };
 
     const handleClickOption = prop => event => {
-        setText(event.target.getAttribute('name'));
         onClick(prop, event.target.getAttribute('value'));
         setIsOption(false);
     };
 
+    const isActivated = () => {
+        if (isOption) return 'selectActivate';
+
+        return 'select';
+    };
+
+    const isDisabled = () => {
+        if (disabled) return 'SelectDisabled';
+        return '';
+    };
+
     return (
-        <section id="ComboBaseFrame">
+        <section className="ComboBaseFrame">
             <div
-                className={isOption ? 'selectActivate' : 'select'}
+                disabled={disabled}
+                className={`${isActivated()} ${isDisabled()}`}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >
                 <div className="ComboTouchFrame" onClick={handleClick}></div>
                 {icon}
-                <div className="text">{activateOption === item[0].type ? title : text}</div>
+                <div disabled={disabled} className="text">
+                    {isTitle ? title : item.find(element => element.type === activateOption)?.name}
+                </div>
                 <ul className="option-list">
                     {item.map(element => (
                         <li
