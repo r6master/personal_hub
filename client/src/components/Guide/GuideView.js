@@ -1,6 +1,5 @@
-import { Tab } from '@mui/material';
-import { Tabs } from '@mui/material';
 import React, { useState, useEffect } from 'react';
+import { Tab, Tabs, IconButton, Button } from '@mui/material';
 import StepContainer from '../StepContainer';
 import GuideSummary from './GuideSummary';
 import axios from 'axios';
@@ -22,7 +21,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import EditIcon from '@mui/icons-material/Edit';
 import './Style/Guide.css';
-import { IconButton, Button } from '@mui/material';
+
 import arrayMove from 'array-move';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';

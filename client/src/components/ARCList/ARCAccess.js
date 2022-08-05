@@ -1,38 +1,20 @@
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { AvatarGroup } from '@mui/material';
-import { Avatar } from '@mui/material';
-
+import { AvatarGroup, Avatar } from '@mui/material';
 import ARCAccessModal from './ARCAccessModal';
-import UserPlus from '../Common/Icon/UserPlus';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import './Styles/ARC.css';
 
-import { useEffect } from 'react';
-// import '../Style/Common.css';
-
 const ARCAccess = props => {
     const { isModifying } = props;
 
-    // const accessList = useSelector(state => state.content_access.users);
     const accessList = useSelector(state => state.users.users);
     const [isVisible, setIsVisible] = useState(false);
 
     const handleModalVisibility = () => {
         setIsVisible(!isVisible);
     };
-
-    // const renderTitle = () => {
-    //     return (
-    //         <span className="ContentAccessModalTitle">
-    //             <div>
-    //                 <UserPlus color={'white'} />
-    //             </div>
-    //             Additional Accesss
-    //         </span>
-    //     );
-    // };
 
     return (
         <>

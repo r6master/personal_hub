@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import './Style/Resource.css';
-import { Stack } from '@mui/material';
 import styles from './Style/Resource.module.css';
-import { Tabs, Tab, IconButton, Button } from '@mui/material';
+import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
 import {
     setResources,
     resetResources,

@@ -1,8 +1,5 @@
-import { CardMedia } from '@mui/material';
-import { CardActions } from '@mui/material';
-import { CardContent } from '@mui/material';
-import { Card } from '@mui/material';
 import React from 'react';
+import { Card, CardMedia, CardActions, CardContent } from '@mui/material';
 import { BaseCardStyle } from '../Style/CommonComponentStyle';
 
 function BaseCard(props) {
