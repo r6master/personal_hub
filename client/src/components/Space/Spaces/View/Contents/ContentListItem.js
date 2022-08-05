@@ -6,6 +6,11 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
 import * as types from '../../type';
 import NoContent from '../../../../Common/Icon/NoContent';
+import ImageIcon from '../../../../Common/Icon/Image';
+import Model3DIcon from '../../../../Common/Icon/Model3D';
+import PdfIcon from '../../../../Common/Icon/Pdf';
+import CameraRedIcon from '../../../../Common/Icon/CameraRed';
+import Zipcon from '../../../../Common/Icon/Zip';
 import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
@@ -26,7 +31,6 @@ const ContentSubScreen = props => {
     const handleActivateContent = async () => {
         if (content.activate) {
             setIsActivate(!isActivate);
-            return;
         }
 
         const request = await axios.put(
@@ -43,23 +47,23 @@ const ContentSubScreen = props => {
 
     const renderContentIcon = content => {
         if (content.type === 'model') {
-            return <img src="/icon/Type=3D.png" />;
+            return <Model3DIcon />;
         }
         if (content.type === 'camera') {
-            return <img src="/icon/Type=Camera.png" />;
+            return <CameraRedIcon />;
         }
 
         switch (content.extension) {
             case 'pdf':
-                return <img src="/icon/Type=Pdf.png" />;
+                return <PdfIcon />;
             case 'gif':
-                return <img src="/icon/Type=Image.png" />;
+                return <ImageIcon />;
             case 'png':
-                return <img src="/icon/Type=Image.png" />;
+                return <ImageIcon />;
             case 'jpg':
-                return <img src="/icon/Type=Image.png" />;
+                return <ImageIcon />;
             case 'zip':
-                return <img src="/icon/Type=Zip.png" />;
+                return <Zipcon />;
             default:
                 return <NoContent size={24} />;
         }
@@ -91,7 +95,15 @@ const ContentSubScreen = props => {
                                 <div className="Caption1 TitleFrame">{title}</div>
                             </Tooltip>
                         </div>
-                        <div className="Body2 CloseButton" onClick={() => onClick(content.id)}>Close</div>
+                        <div
+                            className="Body2 CloseButton"
+                            onClick={e => {
+                                e.stopPropagation();
+                                onClick(content.id);
+                            }}
+                        >
+                            Close
+                        </div>
                     </div>
                 )}
             </div>

@@ -38,7 +38,8 @@ const ResourceList = () => {
     const dispatch = useDispatch();
     const history = useHistory();
     const currentUserID = useSelector(state => state.current_user.data.id);
-    const groupPrivacyLevel = useSelector(state => state.privacy_level.group);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [groupPrivacyLevel, setGroupPrivacyLevel] = React.useState('');
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resources.resource);
     const resources = useSelector(state => state.resources.resources);
@@ -142,6 +143,13 @@ const ResourceList = () => {
             dispatch(resetResource());
         };
     }, []);
+
+    React.useEffect(() => {
+        if (privacy_level && privacy_level.length > 0)
+            setGroupPrivacyLevel(
+                privacy_level.find(element => element.level.toLowerCase() === 'group').id,
+            );
+    }, [privacy_level]);
 
     const handlePageLoad = () => {
         setIsLoading(prev => !prev);

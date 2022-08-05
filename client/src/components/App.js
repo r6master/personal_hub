@@ -12,14 +12,13 @@ import {
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
-
+import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import { setToken, setRefreshToken } from '../utils/auth';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
-// const ARCView = lazy(() => import('./ARCList/ARCView'));
 const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
@@ -39,11 +38,11 @@ const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/Profile
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
 const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
-// const ResourceView = lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
 const UserDetail = lazy(() => import('./UserDetail'));
 const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
+const Start = lazy(() => import('./LandingPage'));
 const QR = lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
@@ -142,11 +141,7 @@ class App extends Component {
                                             );
                                             return (
                                                 <Redirect
-                                                    to={
-                                                        firstAvailableUrl
-                                                            ? firstAvailableUrl.url
-                                                            : '/'
-                                                    }
+                                                    to={firstAvailableUrl ? '/space/lobby' : '/'}
                                                 />
                                             );
                                             // url 없을시 랜딩페이지로 이동
@@ -154,6 +149,11 @@ class App extends Component {
                                             return <Entry />;
                                         }
                                     }}
+                                />
+                                <PrivateRouteWithModule
+                                    path="/space/lobby"
+                                    component={Lobby}
+                                    featureID={9100}
                                 />
                                 <PrivateRouteWithModule
                                     path="/3da/list"
@@ -275,7 +275,7 @@ class App extends Component {
                                         if (this.props.current_user.data) {
                                             return <Redirect to="/" />;
                                         } else {
-                                            return <></>;
+                                            return <Start status={types.PAGE_TYPE.signUp} />;
                                         }
                                     }}
                                 />
@@ -300,11 +300,6 @@ class App extends Component {
                                     path="/user/:id"
                                     component={UserDetail}
                                     featureID={6310}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/space/lobby"
-                                    component={Lobby}
-                                    featureID={9100}
                                 />
                                 <Route
                                     exact

@@ -43,6 +43,8 @@ import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
+import FollowIcon from '../../../Common/Icon/Follow';
+import UnFollowIcon from '../../../Common/Icon/UnFollow';
 // import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
 // import { useScreenshot } from 'use-react-screenshot';
 // import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
@@ -56,6 +58,7 @@ const Space = props => {
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
+    const [isFollow, setIsFollow] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
@@ -223,7 +226,7 @@ const Space = props => {
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (space.users[i] === {}) return;
+                if (!space.users[i].hasOwnProperty("first_name")) return;
                 let tempAvatar = <UserAvatar user={space.users[i]} />;
 
                 if (space.users[i].has_control) {
@@ -378,6 +381,7 @@ const Space = props => {
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                             <ImageViewer
+                                isFollow={isFollow}
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
@@ -393,6 +397,7 @@ const Space = props => {
                             <PDFViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
+                                isFollow={isFollow}
                                 syncLoading={syncLoading}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
@@ -543,6 +548,18 @@ const Space = props => {
                         {!isContents && (
                             <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
                         )}
+                        {content &&
+                            content.activate &&
+                            !isControl &&
+                            (content.type === types.IMAGE_TOOL ||
+                                content.type === types.PDF_TOOL) && (
+                                <button
+                                    className="FollowButton"
+                                    onClick={() => setIsFollow(!isFollow)}
+                                >
+                                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                                </button>
+                            )}
                         <div
                             className="Contents"
                             style={{
@@ -558,19 +575,21 @@ const Space = props => {
                                 isControl && (
                                     <RemoveCamViewer content={content} isControl={isControl} />
                                 )}
-                            {space.id && <WebRTC
-                                handleNotificationOpen={handleNotificationOpen}
-                                isContents={
-                                    content &&
-                                    content.activate &&
-                                    (content.type === types.MODEL_TOOL ||
-                                        content.type === types.AR_CAM_TOOL)
-                                }
-                                webRTCOption={webRTCOption}
-                                spaceID={space.id}
-                                currentUser={currentUser.data.id}
-                                getImage={getImage}
-                            />}
+                            {space.id && (
+                                <WebRTC
+                                    handleNotificationOpen={handleNotificationOpen}
+                                    isContents={
+                                        content &&
+                                        content.activate &&
+                                        (content.type === types.MODEL_TOOL ||
+                                            content.type === types.AR_CAM_TOOL)
+                                    }
+                                    webRTCOption={webRTCOption}
+                                    spaceID={space.id}
+                                    currentUser={currentUser.data.id}
+                                    getImage={getImage}
+                                />
+                            )}
                         </div>
                     </div>
                     <div className="ChatContainer">

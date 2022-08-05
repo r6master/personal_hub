@@ -8,6 +8,8 @@ import UndoButton from '../../../../../Common/Button/Undo';
 import RedoButton from '../../../../../Common/Button/Redo';
 import AllRemoveButton from '../../../../../Common/Button/AllRemove';
 import PenButton from '../../../../../Common/Button/Pen';
+import FreeDrawButton from '../../../../../Common/Button/FreeDraw';
+import SurfaceButton from '../../../../../Common/Button/Surface';
 import HighlightButton from '../../../../../Common/Button/Highlight';
 import EraserButton from '../../../../../Common/Button/Eraser';
 import TextButton from '../../../../../Common/Button/Text';
@@ -54,6 +56,9 @@ const ToolBar = props => {
         onPlayChangeCommitted,
         isPlay,
     } = props;
+
+    const { isPenDraw } = props;
+
     const [openTool, setTool] = React.useState({
         isOptionTool: false,
         color: null,
@@ -86,6 +91,7 @@ const ToolBar = props => {
                 option: null,
             }),
         );
+
         return () => {
             setTool({
                 isOptionTool: false,
@@ -105,11 +111,17 @@ const ToolBar = props => {
             (toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) &&
             openTool.tool === types.TEXT_TOOL
         ) {
-            if (toolBarOption.option.align !== openTool.align) {
+            if (
+                toolBarOption.option.hasOwnProperty('align') &&
+                toolBarOption.option.align !== openTool.align
+            ) {
                 handleAlignClick(toolBarOption.option.align);
             }
 
-            if (toolBarOption.option.color !== openTool.color) {
+            if (
+                toolBarOption.option.hasOwnProperty('color') &&
+                toolBarOption.option.color !== openTool.color
+            ) {
                 handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
             }
         }
@@ -186,6 +198,7 @@ const ToolBar = props => {
                 tool: prop,
                 size: types.SIZE_MIDDLE,
                 color: types.MARK_UP_COLOR_GREEN,
+                plane_mode: types.BY_SURFACE,
             };
             setToolSize(types.SIZE_MIDDLE);
             dispatch(
@@ -195,6 +208,7 @@ const ToolBar = props => {
                     option: {
                         weight: result.size,
                         color: result.color,
+                        plane_mode: types.BY_SURFACE,
                     },
                 }),
             );
@@ -453,6 +467,29 @@ const ToolBar = props => {
         onPage(result);
     };
 
+    const handleChangePenDrawTypw = (e, prop) => {
+        dispatch(
+            setSpaceToolBarOption({
+                ...toolBarOption,
+                option: {
+                    ...toolBarOption.option,
+                    plane_mode: prop,
+                },
+            }),
+        );
+    };
+
+    const classSelect = color => {
+        let result = 'Color';
+
+        if (openTool.color.type === color.type) {
+            result = 'ColorActive';
+        } else {
+            result = 'Color';
+        }
+        return result;
+    };
+
     const renderIcon = prop => {
         switch (prop) {
             case types.MARK_UP_ARROW_DOWN:
@@ -532,15 +569,28 @@ const ToolBar = props => {
         );
     };
 
-    const classSelect = color => {
-        let result = 'Color';
-
-        if (openTool.color.type === color.type) {
-            result = 'ColorActive';
-        } else {
-            result = 'Color';
-        }
-        return result;
+    const renderPenDrawOptionTools = () => {
+        return (
+            <>
+                <div className="ToolBarButton">
+                    <SurfaceButton
+                        onClick={handleChangePenDrawTypw}
+                        iconColor={ColorTypes.WHITE}
+                        type={types.BY_SURFACE}
+                        isActivate={toolBarOption.option.plane_mode === types.BY_SURFACE}
+                    />
+                </div>
+                <div className="VerticalLine"></div>
+                <div className="ToolBarButton">
+                    <FreeDrawButton
+                        onClick={handleChangePenDrawTypw}
+                        iconColor={ColorTypes.WHITE}
+                        type={types.BY_CAMERA}
+                        isActivate={toolBarOption.option.plane_mode === types.BY_CAMERA}
+                    />
+                </div>
+            </>
+        );
     };
 
     const renderColorTools = () => {
@@ -681,10 +731,20 @@ const ToolBar = props => {
 
     const renderOptionTools = () => {
         let xPosition = 0;
+        let renderTool = renderColorTools();
         if (openTool.tool === types.PEN_TOOL) xPosition = 50;
         if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
         if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
         if (openTool.tool === types.STAMP_TOOL) xPosition = 80;
+
+        if (openTool.tool === types.STAMP_TOOL) {
+            renderTool = renderStampTools();
+        }
+
+        if (content.module_name !== 'zinnoGLASS' && isPenDraw !== undefined && !isPenDraw) {
+            renderTool = renderPenDrawOptionTools();
+        }
+
         return (
             <>
                 <div
@@ -693,7 +753,7 @@ const ToolBar = props => {
                         left: xPosition,
                     }}
                 >
-                    {openTool.tool === types.STAMP_TOOL ? renderStampTools() : renderColorTools()}
+                    {renderTool}
                 </div>
             </>
         );
@@ -724,25 +784,23 @@ const ToolBar = props => {
                     />
                 </div>
                 {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
-                    (!openTool.isOptionTool || openTool.tool === types.STAMP_TOOL) && (
-                        <>
-                            <div className="ToolBarButton">
-                                <StampButton
-                                    onClick={onOpenDrawToolClick}
-                                    BGColor={ColorTypes.TOOL_BAR_COLOR}
-                                    iconColor={ColorTypes.WHITE}
-                                    type={types.STAMP_TOOL}
-                                    isActivate={toolBarOption.mode === types.STAMP_TOOL}
-                                    badgeIcon={
-                                        openTool.tool === types.STAMP_TOOL
-                                            ? renderIcon(openTool.stamp)
-                                            : null
-                                    }
-                                />
-                            </div>
-                            {openTool.isOptionTool && renderOptionTools()}
-                        </>
-                    )
+                    <>
+                        <div className="ToolBarButton">
+                            <StampButton
+                                onClick={onOpenDrawToolClick}
+                                BGColor={ColorTypes.TOOL_BAR_COLOR}
+                                iconColor={ColorTypes.WHITE}
+                                type={types.STAMP_TOOL}
+                                isActivate={toolBarOption.mode === types.STAMP_TOOL}
+                                badgeIcon={
+                                    openTool.tool === types.STAMP_TOOL
+                                        ? renderIcon(openTool.stamp)
+                                        : null
+                                }
+                            />
+                        </div>
+                        {openTool.isOptionTool && renderOptionTools()}
+                    </>
                 ) : (
                     <div className="ToolBarButton">
                         <HighlightButton
@@ -955,13 +1013,15 @@ const ToolBar = props => {
                         <div className="ToolBarButton">
                             <AllRemoveButton
                                 color={
-                                    content.markups.length !== 0 ||
+                                    (content && content.markups && content.markups.length !== 0) ||
                                     toolType === types.AR_CAM_TOOL ||
                                     toolType === types.MODEL_TOOL
                                         ? ColorTypes.WHITE
                                         : 'rgba(255, 255, 255, 0.5)'
                                 }
                                 disabled={
+                                    content &&
+                                    content.markups &&
                                     content.markups.length === 0 &&
                                     toolType !== types.AR_CAM_TOOL &&
                                     toolType !== types.MODEL_TOOL

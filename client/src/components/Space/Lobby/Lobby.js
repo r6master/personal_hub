@@ -42,7 +42,7 @@ const initParam = {
 const Lobby = () => {
     const dispatch = useDispatch();
 
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -63,7 +63,13 @@ const Lobby = () => {
 
     const refreshSpaces = async () => {
         setIsRefreshing(true);
-        const spaceList = await searchSpaceList(initParam.searchParam, initParam.pageParam);
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            keyword: keyword,
+        };
+
+        const spaceList = await searchSpaceList(searchOption, pageParam);
         if (spaceList) {
             setIsRefreshing(false);
         }
@@ -152,10 +158,10 @@ const Lobby = () => {
                         value={searchParam.privacy_level}
                     >
                         <option value={null}>=== Select ===</option>
-                        {Object.keys(privacy_level).map(element => {
+                        {privacy_level.map(element => {
                             return (
-                                <option value={privacy_level[element]} key={element}>
-                                    {element.toUpperCase()}
+                                <option value={element.level} key={element.id}>
+                                    {element.level.toUpperCase()}
                                 </option>
                             );
                         })}
@@ -235,6 +241,7 @@ const Lobby = () => {
                         <Spaces
                             onLoad={handlePageLoad}
                             page={pageParam}
+                            onFetchList={()=>searchSpaceList(initParam.searchParam, initParam.pageParam)}
                             onChangePage={handleChangePage}
                             onRefresh={refreshSpaces}
                             isRefreshing={isRefreshing}

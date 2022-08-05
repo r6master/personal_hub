@@ -53,6 +53,7 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
+
     try {
       let total_count;
       let guide_list;

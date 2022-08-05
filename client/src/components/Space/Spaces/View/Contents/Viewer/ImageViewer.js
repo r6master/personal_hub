@@ -28,7 +28,7 @@ import {
 import PageLoading from '../../../../../Common/ETC/PageLoading';
 
 const ImageViewer = props => {
-    const { content, isControl, width, height } = props;
+    const { content, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -41,14 +41,14 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [textSubToolOption, setTextSubToolOption] = React.useState({
-        isView: false,
-        object: null,
+    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
         optionToolX: 0,
         optionToolY: 0,
     });
-    let lastClientX;
-    let lastClientY;
+    const [textSubToolOption, setTextSubToolOption] = React.useState({
+        isView: false,
+        object: null,
+    });
     let isDrag = false;
 
     // initialize
@@ -56,6 +56,13 @@ const ImageViewer = props => {
         if (!canvasRef) return;
         setIsLoading(true);
         initFabric();
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
+
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -212,7 +219,7 @@ const ImageViewer = props => {
                     }
                 });
                 fabricObject.on('mouse:up', handleAddText);
-                fabricObject.on('object:moving', handleTextTransform);
+                // fabricObject.on('object:moving', handleTextTransform);
             }
 
             if (toolBarOption.mode === types.ERASER_TOOL) {
@@ -254,7 +261,7 @@ const ImageViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (!fabricObject) return;
+        if (!fabricObject || !isFollow) return;
         if (contentControl.control.content_id !== content.id) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
@@ -468,8 +475,6 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: false,
             object: null,
-            optionToolX: 0,
-            optionToolY: 0,
         });
     };
 
@@ -637,8 +642,10 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-            optionToolX: event.target.left * zoom * 0.01,
-            optionToolY: event.target.top * zoom * 0.01,
+        });
+        setTextSubToolOptionPosition({
+            optionToolX: event.target.getBoundingRect().left,
+            optionToolY: event.target.getBoundingRect().top,
         });
     };
 
@@ -797,25 +804,6 @@ const ImageViewer = props => {
             scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
         });
 
-        // canvas.zoomToPoint(
-        //     {
-        //         x: offset.x,
-        //         y: offset.y,
-        //     },
-        //     ratio,
-        // );
-
-        // canvas.forEachObject(function (obj) {
-        //     if (obj.type === types.IMAGE_TOOL) {
-        //         if (width < originImageWidth || height < originImageHeight) {
-        //             obj.set({
-        //                 left: obj.left + offset.x,
-        //                 top: obj.top + offset.y,
-        //             });
-        //         }
-        //     }
-        // });
-
         if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
@@ -855,7 +843,8 @@ const ImageViewer = props => {
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            targetArray.forEach(element => {
+            targetArray.filter(element => {
+                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 addMarkup(element);
                 addObject(fabricObject, element);
             });
@@ -915,6 +904,10 @@ const ImageViewer = props => {
         };
 
         addControl(control_data);
+
+        if (!isFollow) {
+            changeZoom(fabricObject, zoom);
+        }
     };
 
     const changeZoom = (canvas, zoom) => {
@@ -950,7 +943,7 @@ const ImageViewer = props => {
             x: e.clientX,
             y: e.clientY,
         };
-
+        handleZoom(zoom);
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     };
@@ -972,10 +965,8 @@ const ImageViewer = props => {
             mode: types.PAN_TOOL,
             data: {
                 point_ratio: {
-                    x:
-                    (imageRef.current.scrollLeft /imageRef.current.scrollWidth)+ rtCenterW ,
-                    y:
-                    (imageRef.current.scrollTop /imageRef.current.scrollHeight)+ rtCenterH,
+                    x: imageRef.current.scrollLeft / imageRef.current.scrollWidth + rtCenterW,
+                    y: imageRef.current.scrollTop / imageRef.current.scrollHeight + rtCenterH,
                 },
             },
         };
@@ -989,9 +980,17 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
+    // const handleCanvasMouseMove = event => {
+    //     if (!window.isDrag || !textSubToolOption.isView) return;
+    //     setTextSubToolOptionPosition({
+    //         optionToolX: textSubToolOption.object.getBoundingRect().left,
+    //         optionToolY: textSubToolOption.object.getBoundingRect().top,
+    //     });
+    // };
+
     return (
         <>
-            <div className="ImageViewer" ref={imageRef}>
+            <div className="ImageViewer" ref={imageRef} /*onMouseMove={handleCanvasMouseMove}*/>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}
@@ -1004,12 +1003,15 @@ const ImageViewer = props => {
                 ></div>
                 <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
-            {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
                 <SubTextToolBar
-                    optionToolX={textSubToolOption.optionToolX}
-                    optionToolY={textSubToolOption.optionToolY}
+                    viewerBoundInfo={imageRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={canvasRef.current.getBoundingClientRect()}
+                    objectBoundInfo={textSubToolOption.object.getBoundingRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
                 />
-            )}
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}

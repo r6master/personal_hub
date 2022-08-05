@@ -24,7 +24,7 @@ const BaseFrame = props => {
 
     const confirmButtonStyle = {
         textTransform: 'none',
-        fontFamily: 'SF Pro',
+        fontFamily: 'Helvetica',
         fontSize: '17px',
         fontWeight: '510',
         lineHeight: '20px',
@@ -44,7 +44,10 @@ const BaseFrame = props => {
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
-            <div style={{ width: width, height: height }} className="ModalFrameV2">
+            <div
+                style={{ width: width, height: height ? height : 'auto' }}
+                className="ModalFrameV2"
+            >
                 {isModalHeader && (
                     <div className="ModalHeaderV2">
                         {isClose && (
@@ -56,7 +59,7 @@ const BaseFrame = props => {
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="ModalConfirmButton Headline">
+                        <div className="ModalConfirmButton">
                             <Button
                                 sx={confirmButtonStyle}
                                 variant="text"

@@ -139,12 +139,8 @@ const checkUserAuth = async(basicUserInfo, passwordCheck) => {
         let authError = null;
 
         //password match
-        if (passwordCheck instanceof Function) {
-            const match = passwordCheck();
-
-            if (!match) {
-                authError = new Error('Password is incorrect');
-            }
+        if (!passwordCheck) {
+            authError = new Error('Password is incorrect');
         }
         
         //check email auth
@@ -232,7 +228,7 @@ passport.use(
                 } = user;
 
                 //check auth
-                await checkUserAuth(basicUserInfo, await bcrypt.compare(password, inputPassword));
+                await checkUserAuth(basicUserInfo, await bcrypt.compare(inputPassword, password));
 
                 // // create access token
                 // const token = await createAccessToken(basicUserInfo.email);
@@ -257,20 +253,14 @@ passport.use('qr', new CustomStrategy(
             //get user info
             const user = await getUserInformation(email);
 
-            //get rid of password
-            const {
-                userPassword,
-                ...basicUserInfo
-            } = user;
-
             //check auth
-            await checkUserAuth(basicUserInfo, (password === userPassword ? true : false));
+            await checkUserAuth(user, (password === user.password ? true : false));
 
             // create access token
             // const token = await createAccessToken(basicUserInfo.email);
             // const refreshToken = await createRefreshToken(basicUserInfo.id);
             
-            return done(null, basicUserInfo);
+            return done(null, user);
         } catch (err) {
             return done(err);
         }

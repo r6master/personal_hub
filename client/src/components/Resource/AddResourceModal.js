@@ -30,10 +30,11 @@ function LinearProgressWithLabel(props) {
 const AddResourceModal = props => {
     const { isOpen, onClose, resourceType, onGroupModalOpen, onAddResource } = props;
     const dispatch = useDispatch();
-    const privacy_level = useSelector(state => state.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
+    const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [progress, setProgress] = React.useState(0);
     const [values, setValues] = React.useState({
@@ -61,6 +62,14 @@ const AddResourceModal = props => {
     }, []);
 
     React.useEffect(() => {
+        let tempObject = {};
+        privacy_level.map(element => {
+            tempObject[element.level.toLowerCase()] = element.id;
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    React.useEffect(() => {
         setValues({
             ...values,
             company_id: currentUserCompanyID,
@@ -70,25 +79,15 @@ const AddResourceModal = props => {
     }, [isOpen]);
 
     React.useEffect(() => {
-        setPrivacyLevelItem([
-            { type: privacy_level['public'], name: 'Public' },
-            { type: privacy_level['private'], name: 'Private' },
-            { type: privacy_level['group'], name: 'Group' },
-            { type: privacy_level['company'], name: 'Company' },
-        ]);
+        let tempList = [];
+        privacy_level.map(element => {
+            tempList.push({ type: element.id, name: element.level });
+        });
+        setPrivacyLevelItem(tempList);
         setValues({
             ...values,
-            privacy_level: privacy_level['company'],
+            privacy_level: privacyLevel['company'],
         });
-    }, [privacy_level]);
-
-    React.useEffect(() => {
-        setPrivacyLevelItem([
-            { type: privacy_level['public'], name: 'Public' },
-            { type: privacy_level['private'], name: 'Private' },
-            { type: privacy_level['group'], name: 'Group' },
-            { type: privacy_level['company'], name: 'Company' },
-        ]);
     }, [privacy_level]);
 
     const handleSave = () => {
@@ -146,7 +145,7 @@ const AddResourceModal = props => {
     };
 
     const handleSelectPrivacyLevel = (prop, event) => {
-        if (privacy_level['group'] === event) onGroupModalOpen();
+        if (privacyLevel['group'] === event) onGroupModalOpen();
         setValues({
             ...values,
             [prop]: event,

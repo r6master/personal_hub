@@ -3,8 +3,10 @@ import { Alert, FormHelperText } from '@mui/material';
 import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import { Snackbar } from '@material-ui/core';
+import * as types from '../types';
 
 const SignUp = props => {
+    const {onChangePage} = props
     const [password, setPassword] = React.useState('');
     const [repeatPassword, setRepeatPassword] = React.useState('');
     const [email, setEmail] = React.useState('');
@@ -94,6 +96,7 @@ const SignUp = props => {
             const { is_success, message } = request.data;
 
             if (is_success) {
+                onChangePage(types.PAGE_TYPE.landingPage);
                 await axios.post('/api/request_verification', {
                     email: formData.email,
                     first_name: formData.first_name,

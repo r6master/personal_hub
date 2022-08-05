@@ -35,6 +35,8 @@ const VideoViewer = props => {
     }, [ref.current]);
 
     React.useEffect(() => {
+        if (contentControl.control.content_id !== content.id) return;
+
         if (contentControl.control.mode === types.TIMELINE_TOOL) {
             applyControl(contentControl.control);
         }
@@ -58,9 +60,11 @@ const VideoViewer = props => {
                 content.controls !== null
                     ? content.controls
                           .map(element => {
-                              return JSON.parse(element);
+                              if (typeof element === 'object') return element;
                           })
-                          .find(element => element.mode === types.TIMELINE_TOOL)
+                          .find(element => {
+                              if (element && element.mode === types.TIMELINE_TOOL) return element;
+                          })
                     : [];
             if (control_play) {
                 control_data = {
