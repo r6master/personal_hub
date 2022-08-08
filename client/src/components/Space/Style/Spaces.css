@@ -124,7 +124,7 @@
 /*Space Info Modal*/
 .SpaceInfo {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   justify-content: flex-start;
   width: 100%;
   padding: 32px 45px;
@@ -132,43 +132,72 @@
 
 .SpaceInfo label {
   color: #596777;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
-.SpaceInfo .SpaceDescription {
+.SpaceInfo .Content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 319px;
+  height: 306px;
+}
+
+.SpaceInfo .Content .SpaceTitle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  color: #12273D;
+}
+
+.SpaceInfo .Content .SpaceDescription {
   width: 100%;
-  height: 79px;
-  white-space: 'wrap';
+  height: 116px;
+  white-space: pre;
   overflow-y: auto;
   color: #596777;
 }
 
-.SpaceInfo .SpaceMoreInfo {
+.SpaceInfo .Content .SpaceCreateTime {
   display: flex;
-  flex-direction: row;
+  width: 100%;
+  justify-content: flex-end;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo {
+
+.SpaceInfo .SpaceAvatar {
+  display: flex;
+  flex-direction: row;
+  padding-left: 11.75px;
+  padding-right: 11.75px;
+}
+
+.SpaceInfo .SpaceAvatar .SpaceItemInfo {
   display: flex;
   flex-direction: column;
   width: 136px;
-  height: 87px;
+  height: 71px;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee {
+.SpaceInfo .SpaceAvatar .AttendeeFrame {
+  display: flex;
+  flex-direction: column;
+  flex: 1
+}
+
+.SpaceInfo .SpaceAvatar .SpaceItemInfo .AttendeeFrame .Attendee {
   position: relative;
   display: flex;
   justify-content: flex-start;
-  width: 136px;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee div {
+.SpaceInfo .SpaceAvatar .SpaceItemInfo .AttendeeFrame .Attendee div {
   position: absolute;
   width: 40px;
   height: 40px;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee .CountAvatar {
+.SpaceInfo .SpaceAvatar .SpaceItemInfo .AttendeeFrame .Attendee .CountAvatar {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -179,7 +208,7 @@
   z-index: 1;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .SpaceAttendee .CountAvatar .Text {
+.SpaceInfo .SpaceAvatar .SpaceItemInfo .AttendeeFrame .Attendee .CountAvatar .Text {
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
@@ -189,19 +218,42 @@
   margin-bottom: 0px;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceItemInfo .Title {
+.SpaceInfo .SpaceAvatar .SpaceItemInfo .Title {
   display: flex;
-  padding: 8px 0px;
   margin-bottom: 16px;
 }
 
-.SpaceInfo .SpaceMoreInfo .SpaceCreateTime {
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-  align-items: flex-end;
+.SpaceInfo .Content .SpaceTitle .PrivacyIcon {
+  margin-top: 0rem;
+  margin-left: 8px;
 }
 
+
+.SpaceInfo .QR {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 256px;
+  height: 306px;
+  margin-left: 41px;
+  background: #F3F4F5;
+  border-radius: 4px;
+  padding: 68.5px 16px;
+}
+
+.SpaceInfo .QR .QRButton{
+  margin-bottom: 16px;
+}
+
+.SpaceInfo .QR .MainDescription{
+  color: #12273D;
+  margin-bottom: 8px;
+}
+
+.SpaceInfo .QR .SubDescriotion{
+  color: #596777;
+  text-align: center;
+}
 /*END Space Info Modal*/
 
 /*LobbyCard*/

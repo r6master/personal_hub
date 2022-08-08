@@ -9,7 +9,6 @@ import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
-    const [spaceSetting, setSpaceSetting] = React.useState('COMPANY');
     const [values, setValues] = React.useState({
         title: null,
         description: null,
@@ -44,7 +43,6 @@ const CreateModal = props => {
                 description: null,
                 privacy_level: null,
             });
-            setSpaceSetting('COMPANY');
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
@@ -65,11 +63,9 @@ const CreateModal = props => {
             description: null,
             privacy_level: null,
         });
-        setSpaceSetting('COMPANY');
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
-        setSpaceSetting(e.target.value);
         setValues({
             ...values,
             privacy_level: privacy_level_id,
@@ -147,7 +143,7 @@ const CreateModal = props => {
                                                     id={privacy.level}
                                                     className="PrivacyRadio"
                                                     value={privacy.level}
-                                                    checked={spaceSetting === privacy.level}
+                                                    checked={values.privacy_level === privacy.id}
                                                     onClick={e => handleSettingChange(e, privacy.id)}
                                                 />
                                                 <span className="CustomRadio"></span>

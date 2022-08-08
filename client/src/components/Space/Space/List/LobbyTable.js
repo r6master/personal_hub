@@ -9,7 +9,6 @@ import {
     TableBody,
     TableContainer,
 } from '@mui/material';
-
 import { setSpaceData } from '../../../../actions';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../../utils/auth';
@@ -206,7 +205,6 @@ function LobbyTable(props) {
                     </div>
                 </TableCell>
                 <TableCell key={'action'} onClick={e => e.stopPropagation()}>
-                    {/* <MoreVert onClick={e => handleActionClick(e, space)} /> */}
                     <div className="MoreOption" style={{ position: 'relative' }}>
                         <MoreOption
                             isOpenOption={isMoreOptions}
