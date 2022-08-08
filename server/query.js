@@ -2924,7 +2924,7 @@ const query = {
                             )
                             VALUES
                             (
-                                $1, $2, now(), $3, $4, $5
+                                $1, $2, null, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,

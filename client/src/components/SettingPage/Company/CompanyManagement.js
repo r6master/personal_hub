@@ -29,12 +29,7 @@ const CompanyManagement = () => {
     }, []);
 
     const fetchCompany = async company_id => {
-        const request = await axios.get(`/api/company`, {
-            params: {
-                id: company_id,
-            },
-            headers: await checkTokenExpire(),
-        });
+        const request = await axios.get(`/api/company?id=${company_id}`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(updateCompany(result));

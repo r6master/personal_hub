@@ -274,7 +274,6 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
-            dispatch(updateResource(result));
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
