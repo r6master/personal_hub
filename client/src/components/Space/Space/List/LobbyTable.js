@@ -10,14 +10,14 @@ import {
     TableContainer,
 } from '@mui/material';
 
-import { setSpaceData } from '../../../actions';
-import { getLocalTime } from '../../../utils/getLocalTime';
-import { checkTokenExpire } from '../../../utils/auth';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import PrivateIcon from '../../Common/Icon/Lock';
-import PublicIcon from '../../Common/Icon/Public';
-import { LobbyTableStyle } from '../Style/SpaceStyle';
-import MoreOption from '../../Common/Button/MoreOption';
+import { setSpaceData } from '../../../../actions';
+import { getLocalTime } from '../../../../utils/getLocalTime';
+import { checkTokenExpire } from '../../../../utils/auth';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
+import PrivateIcon from '../../../Common/Icon/Lock';
+import PublicIcon from '../../../Common/Icon/Public';
+import { LobbyTableStyle } from '../../Style/SpaceStyle';
+import MoreOption from '../../../Common/Button/MoreOption';
 import axios from 'axios';
 
 const columnEllipsis = {
@@ -143,35 +143,6 @@ function LobbyTable(props) {
         setIsMoreOptions(!isMoreOptions);
     };
 
-    const formatTimeCreated = timeCreated => {
-        const localTime = getLocalTime(timeCreated);
-        const daysPassed = localTime.daysAgo.split(' ')[0];
-
-        if (localTime.minutesAgo)
-            return localTime.minutesAgo === 1 ? '1 minute' : `${localTime.minutesAgo} minutes`;
-
-        if (localTime.hoursAgo)
-            return localTime?.hoursAgo === 1 ? '1 hour' : `${localTime?.hoursAgo} hours`;
-
-        if (daysPassed > 30) {
-            // 1년이 지나면 연도 표시
-            const longDate = new Date(Date.parse(localTime.fullDate))
-                .toDateString()
-                .split(' ')
-                .splice(1, 3);
-
-            if (daysPassed > 365) return longDate.join(' ');
-
-            return longDate.splice(0, 2).join(' ');
-        }
-
-        if (daysPassed >= 7) {
-            return daysPassed / 7 === 1 ? '1 week ago' : `${Math.floor(daysPassed / 7)} weeks ago`;
-        }
-
-        return localTime.daysAgo;
-    };
-
     const renderTableHeader = columnList => {
         return (
             <>
@@ -223,7 +194,7 @@ function LobbyTable(props) {
                     </div>
                 </TableCell>
                 <TableCell key={'created'} align="center">
-                    {formatTimeCreated(space.time_create)}
+                    {getLocalTime(space.time_create).daysAgo}
                 </TableCell>
                 <TableCell key={'attendee'} align="center">
                     <div className="AvatarFrame">
@@ -291,17 +262,9 @@ function LobbyTable(props) {
                                 return (
                                     <TableRow
                                         key={space.id}
-                                        // sx={
-                                        //     isItemSelected
-                                        //         ? {
-                                        //               borderLeft: '0.3em solid rgb(24, 144, 255)',
-                                        //           }
-                                        //         : null
-                                        // }
                                         sx={{ height: '68px' }}
                                         hover
                                         onClick={event => handleSpaceClick(event, space)}
-                                        //   onDoubleClick={() => onDoubleClick(item.id)}
                                         selected={isItemSelected}
                                     >
                                         {renderTableCell(space)}

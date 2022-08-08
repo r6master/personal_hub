@@ -1,16 +1,16 @@
 import React, { useEffect } from 'react';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import { useDispatch } from 'react-redux';
-import '../Style/Spaces.css';
-import LockRoundIcon from '../../Common/Icon/LockRound';
-import InvitationIcon from '../../Common/Icon/Invitation';
-import * as ColorTypes from '../../Common/Style/ColorType';
+import '../../Style/Spaces.css';
+import LockRoundIcon from '../../../Common/Icon/LockRound';
+import InvitationIcon from '../../../Common/Icon/Invitation';
+import * as ColorTypes from '../../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
-import { setSpaceData } from '../../../actions';
-import MasterBadge from '../../Common/ETC/MasterBadge';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import MoreOption from '../../Common/Button/MoreOption';
+import { setSpaceData } from '../../../../actions';
+import MasterBadge from '../../../Common/ETC/MasterBadge';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
+import MoreOption from '../../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
     const { space, onRefresh, onClick, isInvited } = props;
