@@ -1,10 +1,10 @@
 import * as React from 'react';
-import BaseFrame from '../../Common/Modal/BaseFrameV2';
+import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
-import Notification from '../../Common/ETC/Notification';
+import { checkTokenExpire } from '../../../../utils/auth';
+import Notification from '../../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -186,7 +186,7 @@ const CreateModal = props => {
 
     return (
         <>
-            <BaseFrame
+            <BaseFrameModal
                 title="New Space"
                 confirmButtonText={'Create'}
                 contents={renderContents}
