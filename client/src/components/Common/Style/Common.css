@@ -798,6 +798,71 @@ color: rgba(0,0,0,.38);
 .NumberLabel {
   color: #B3B3B3;
 }
+/* End AddUsers */
+
+
+
+/* Smartphone Layout */
+@media(max-width: 550px){
+
+  /* Modal */
+  .MuiModal-root .ModalFrame{
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .MuiModal-root .ModalFrameV2{
+    max-width: 100%;
+  }
+
+  .ModalContent{
+    overflow: auto;
+  }
+
+ 
+}
+
+@media(max-height: 550px){
+  /* Modal */
+  .MuiModal-root .ModalFrame{
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .ModalFrame .ModalHeader{
+    padding-top: 1rem;
+  }
+
+  .ModalFrame .ContentsSearchContainer{
+    margin-top: 1rem;
+  }
+  .ModalFrame .ContentType{
+    margin-top: .5rem;
+    margin-bottom: .5rem;
+  }
+  .ModalContent{
+    overflow: auto;
+  }
+
+
+ /* Modal V2 */
+ .ModalHeaderV2{
+  height: unset;
+  padding-top: 1rem;
+ }
+ .CreateModal .InputLayout{
+  padding-top: 1rem;
+ }
+ .CreateModal .RadioLayout{
+  padding-top: .3rem;
+  padding-bottom: .3rem;
+}
+.PrivacyLevelSetingLabel{
+  margin-bottom: .5rem;
+}
+.PriavcyBox{
+  margin-bottom: .5rem;
+}
+}
 
 /* End AddUsers */
 

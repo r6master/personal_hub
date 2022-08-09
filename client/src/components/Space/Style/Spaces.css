@@ -144,17 +144,17 @@
   display: flex;
   flex-direction: row;
   flex: 1;
+  margin: 0 3rem;
 }
 
 .SpaceInfo .Content .LeftContent {
   width: 50%;
-  height: 100%
+  height: 100%;
 }
 
 .SpaceInfo .Content .LeftContent #title {
   display: block;
   margin-top: 50px;
-  margin-left: 46px;
   color: #1C1C28;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -164,7 +164,6 @@
 .SpaceInfo .Content .LeftContent #description {
   display: block;
   margin-top: 8px;
-  margin-left: 46px;
   height: 108px;
   color: #393939;
   width: 260px;
@@ -176,7 +175,6 @@
 .SpaceInfo .Content .LeftContent #ParticipantContent {
   display: block;
   margin-top: 34px;
-  margin-left: 46px;
   width: 100%;
 }
 
@@ -782,3 +780,70 @@
 }
 
 /* End Lobby Table */
+
+
+@media(max-width: 550px) {
+  /* Space Info */
+  .ContentsSearchContainer #ContentsSearchBox{
+    width: 100%;
+  }
+  .SpaceInfo .Content{
+    margin: 0 .5rem;
+  }
+  .SpaceInfo .Content .LeftContent #description{
+    width: unset;
+  }
+  .SpaceInfo .Content .RightContent{
+    padding-left: .5rem;
+    padding-top: 50px;
+  }
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer{
+    margin-top: 5rem;
+  }
+
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer .DropdownButtonText{
+    font-weight: 600;
+  }
+
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode button {
+    width: 90%;
+    padding: unset;
+  }
+
+
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode{
+    gap: unset;
+    padding: unset;
+    margin-top: unset;
+    background-color: unset;
+    width: unset;
+    height: unset;
+    flex-direction: column;
+  }
+}
+
+@media(max-height: 550px){
+  /* user search */
+  .InviteContents .UserListContainer{
+    min-height: 9.625rem;
+  }
+
+  .InviteContents .UserListContainer .UserList{
+    max-height: 6.75rem;
+  }
+
+  .InviteContents .UserListContainer .UserListActive{
+    max-height: 6.5rem;
+  }
+
+  .InviteContents .InviteSearchContainer {
+    margin-top: .5rem;
+  }
+
+  .InviteContents .InviteUserListContainer {
+    height: 4.375rem;
+  }
+  .InviteFooter{
+    height: 3rem;
+  }
+}
