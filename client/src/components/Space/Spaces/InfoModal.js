@@ -1,17 +1,17 @@
 import * as React from 'react';
-import * as ColorTypes from '../../../Common/Style/ColorType';
-import BaseFrame from '../../../Common/Modal/BaseFrame';
+import * as ColorTypes from '../../Common/Style/ColorType';
+import BaseFrame from '../../Common/Modal/BaseFrame';
 import { Avatar, AvatarGroup } from '@mui/material';
-import LockRoundIcon from '../../../Common/Icon/LockRound';
+import LockRoundIcon from '../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
-import { getLocalTime } from '../../../../utils/getLocalTime';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
+import { getLocalTime } from '../../../utils/getLocalTime';
+import MasterBadge from '../../Common/ETC/MasterBadge';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import InfoCircleIcon from '../../../Common/Icon/InfoCircle';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
+import { checkTokenExpire } from '../../../utils/auth';
+import InfoCircleIcon from '../../Common/Icon/InfoCircle';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const InfoModal = props => {
     const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;

@@ -6,8 +6,6 @@ export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
-export const PROCEDURE_TOOL = 'procedure';
-export const CHECKLIST_TOOL = 'checklist';
 
 export const WAND_TOOL = 'laser';
 export const HAND_TOOL = 'hand';
@@ -81,6 +79,7 @@ export const MARK_UP_COLOR_RED = {
 };
 
 export const CONTENT_TYPE = [
+    { type: 'null', name: 'All' },
     { type: 'pdf', name: 'PDF' },
     { type: 'model', name: '3D Model' },
     { type: 'image', name: 'Image' },

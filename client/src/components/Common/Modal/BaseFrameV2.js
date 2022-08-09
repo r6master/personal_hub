@@ -1,14 +1,12 @@
 import * as React from 'react';
 import { Button, Modal } from '@mui/material';
-import CrossButton from '../../../Common/Button/Cross';
-import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
-import '../../Style/Space.css';
+import CrossButton from '../Button/Cross';
+import '../Style/Common.css';
 
 const BaseFrame = props => {
     const {
         title,
         icon,
-        isBack,
         contents,
         isOpen,
         isClose,
@@ -48,30 +46,33 @@ const BaseFrame = props => {
         <Modal open={isOpen} onClose={handleClose}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
-                className="SpaceModalFrame"
+                className="ModalFrameV2"
             >
                 {isModalHeader && (
-                    <div className="SpaceModalHeader">
+                    <div className="ModalHeaderV2">
                         {isClose && (
-                            isBack ? (
-                                <div className="SpaceModalClose">
-                                    <ArrowLeftButton onClick={onClick} size="24" />
-                                </div>
-                            ) : (
-                                <div className="SpaceModalClose">
-                                    <CrossButton onClick={onClick} size="12" />
-                                </div>
-                            )
+                            <div className="ModalCloseV2">
+                                <CrossButton onClick={onClick} size="12" />
+                            </div>
                         )}
-                        <div className="SpaceModalTitle">
+                        <div className="ModalTitleV2">
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="SpaceModalConfirmButton"></div>
+                        <div className="ModalConfirmButton">
+                            <Button
+                                sx={confirmButtonStyle}
+                                variant="text"
+                                onClick={onConfirm}
+                                disabled={isDisabled}
+                            >
+                                {confirmButtonText}
+                            </Button>
+                        </div>
                     </div>
                 )}
-                <div className="SpaceModalContent">{contents}</div>
-                {action && <div className="SpaceModalAction">{action}</div>}
+                <div className="ModalContentV2">{contents}</div>
+                {action && <div className="ModalActionV2">{action}</div>}
             </div>
         </Modal>
     );

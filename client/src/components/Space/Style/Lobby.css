@@ -11,7 +11,6 @@
   display: flex;
   position: sticky;
   top: 0;
-  left: 0;
   flex-direction: row;
   align-items: center;
   width: 100%;
@@ -104,37 +103,4 @@
 
 .SpaceDetailSearch .ButtonGroup div{
   margin-left: 0.5rem;
-}
-
-
-
-/* Smartphone Layout */
-@media(max-width: 550px){
-
-  /* Top menu */
-  .TopMenu{
-    padding: unset;
-  }
-
-  .LogoContainer svg {
-    width: 100px;
-  }
-  
-
-  .TopMenu .MenuContainer button{
-    margin-left: .5rem;
-  }
-
-  .TopMenu .UserTool .UserData div:first-child {
-    width: 2rem;
-    height: 2rem;
-}
-
-.TopMenu .UserTool .UserData label {
-margin-left: 4px;
-font-size: 12px;
-}
-.TopMenu .UserTool  {
-  margin-right: 0.5rem;
-}
 }

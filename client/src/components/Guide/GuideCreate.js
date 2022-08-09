@@ -122,7 +122,7 @@ class GuideCreate extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj.file),
+                              blob: await getBase64Async(attach.originFileObj),
                               size: attach.size,
                           }
                         : attach,
@@ -144,7 +144,7 @@ class GuideCreate extends Component {
                                       title: attach.title,
                                       type: attach.type,
                                       updator_id: id,
-                                      blob: await getBase64Async(attach.originFileObj.file),
+                                      blob: await getBase64Async(attach.originFileObj),
                                       size: attach.size,
                                   }
                                 : attach,
@@ -165,7 +165,7 @@ class GuideCreate extends Component {
                                               title: attach.title,
                                               type: attach.type,
                                               updator_id: id,
-                                              blob: await getBase64Async(attach.originFileObj.file),
+                                              blob: await getBase64Async(attach.originFileObj),
                                               size: attach.size,
                                           }
                                         : attach,
@@ -188,7 +188,7 @@ class GuideCreate extends Component {
                               title: attach.title,
                               type: attach.type,
                               updator_id: id,
-                              blob: await getBase64Async(attach.originFileObj.file),
+                              blob: await getBase64Async(attach.originFileObj),
                               size: attach.size,
                           }
                         : attach,
@@ -240,9 +240,7 @@ class GuideCreate extends Component {
                 return this.props.history.push('/guide/list');
             } else {
                 this.setState({ isSubmitting: false });
-                return notification.warning({
-                    message: request.data.message || 'Error occured while createing guide',
-                });
+                return notification.warning({ message: request.data.message || 'Error occured while createing guide' });
             }
         }
     }

@@ -1,25 +1,23 @@
 import React from 'react';
+import { Col, Row } from 'antd';
+import Summary from './Summary';
 import Settings from './Settings';
 import Tools from './Tools';
-import Summary from './Summary';
 import Warning from './Warning';
-import '../Style/Guide.css';
 
 const GuideSummary = () => (
-    <div className="GuideGridContainer">
-        <div className="col-1">
-            <Summary />
-        </div>
-        <div className="col-2">
-            <Tools />
-        </div>
-        <div className="col-1">
-            <Settings />
-        </div>
-        <div className="col-2">
-            <Warning />
-        </div>
-    </div>
+  <div>
+    <Row gutter={14}>
+      <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+        <Summary />
+        <Settings />
+      </Col>
+      <Col xs={24} sm={24} md={24} lg={12} xl={12}>
+        <Tools />
+        <Warning />
+      </Col>
+    </Row>
+  </div>
 );
 
 export default GuideSummary;

@@ -4,8 +4,8 @@ function ChevronDown(props) {
     const { color, size } = props;
 
     //default data
-    let iconColor = '#9E9EA7';
-    let iconSize = 16;
+    let iconColor = '#979797';
+    let iconSize = 24;
 
     if (color) {
         iconColor = color;
@@ -19,12 +19,12 @@ function ChevronDown(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 16 16"
+            viewBox="0 0 8 5"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M4 6L7.99161 10L12 6"
+                d="M0.666672 0.666504L4 3.99984L7.33334 0.666504"
                 stroke={iconColor}
                 stroke-width="1.2"
                 stroke-linecap="round"

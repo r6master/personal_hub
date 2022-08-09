@@ -7,7 +7,9 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { fetchResourceGroup } from '../../actions';
+import {
+    fetchResourceGroup,
+} from '../../actions';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
@@ -28,7 +30,13 @@ function LinearProgressWithLabel(props) {
 }
 
 const AddResourceModal = props => {
-    const { isOpen, onClose, resourceType, onGroupModalOpen, onAddResource } = props;
+    const {
+        isOpen,
+        onClose,
+        resourceType,
+        onGroupModalOpen,
+        onAddResource,
+    } = props;
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -76,15 +84,12 @@ const AddResourceModal = props => {
             updator_id: currentUserID,
             type: resourceType,
         });
-        return(()=>{
-            dispatch(resetPrivacyLevel())
-        })
     }, [isOpen]);
 
     React.useEffect(() => {
-        let tempList = [];
+        let tempList = []
         privacy_level.map(element => {
-            tempList.push({ type: element.id, name: element.level });
+            tempList.push({ type: element.id, name: element.level })
         });
         setPrivacyLevelItem(tempList);
         setValues({
@@ -93,10 +98,10 @@ const AddResourceModal = props => {
         });
     }, [privacy_level]);
 
-    const handleSave = () => {
+    const handleSave = () =>{
         onAddResource(values);
         handleClose();
-    };
+    }
 
     const handleClose = () => {
         setValues({
@@ -323,7 +328,7 @@ const AddResourceModal = props => {
                 action={renderAction}
                 isOpen={isOpen}
                 width="26.625rem"
-                height="100%"
+                height="auto"
             />
         </>
     );

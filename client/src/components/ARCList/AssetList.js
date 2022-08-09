@@ -1,53 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import {
-    ChevronRight,
-    ExpandMore,
-    ViewInAr as ModelIcon,
-    Videocam as VideoIcon,
-    Image as ImageIcon,
-    Mic as AudioIcon,
-    PictureAsPdf as PDFIcon,
-    InsertDriveFileOutlined as FileIcon,
-} from '@mui/icons-material';
-import { TreeItem, TreeView } from '@mui/lab';
-import Axios from 'axios';
-
-import { useHistory, useParams } from 'react-router';
+import axios from 'axios';
+import React, { useState, useEffect } from 'react';
+import { useParams, useHistory } from 'react-router-dom';
+import { notification, Tree, Icon } from 'antd';
 import { checkTokenExpire } from '../../utils/auth';
-import Notification from '../Common/ETC/Notification';
 import styles from './ARCList.module.css';
 
+const { TreeNode } = Tree;
+
 const types = [
-    { name: 'Model' },
-    { name: 'Video' },
-    { name: 'Image' },
-    { name: 'Audio' },
-    { name: 'PDF' },
+    { icon: 'block', name: 'Model' },
+    { icon: 'video-camera', name: 'Video' },
+    { icon: 'picture', name: 'Image' },
+    { icon: 'audio', name: 'Audio' },
+    { icon: 'file-pdf', name: 'PDF' },
 ];
 
-function AssetList() {
+const AssetLIst = () => {
     const [data, setData] = useState([]);
     const history = useHistory();
     const { id } = useParams();
-    const [notification, setNotification] = useState({
-        open: false,
-        message: null,
-        type: null,
-    });
-
-    useEffect(() => {
-        fetchData(id);
-    }, [id]);
 
     const renderFilteredData = type => {
         return data
             .filter(asset => asset.type === type.toLowerCase())
             .map(({ id, title, description }) => (
-                <TreeItem
+                <TreeNode
                     key={id}
-                    nodeId={id}
-                    icon={<FileIcon />}
-                    label={
+                    icon={<Icon type="file" />}
+                    title={
                         <span
                             className={styles.HistoryItemText}
                             title="Double click to go to detail"
@@ -60,12 +40,13 @@ function AssetList() {
             ));
     };
 
+    // parameter 로 넘어온 type을 가진 asset이 몇개인지 출력해주는 로직
     const getTypesCount = type => {
         return data.filter(asset => asset.type === type.toLowerCase()).length;
     };
 
     const fetchData = async guide_id => {
-        const request = await Axios.get(
+        const request = await axios.get(
             `/api/arc_asset_list?guide_id=${guide_id}`,
             await checkTokenExpire(),
         );
@@ -73,56 +54,32 @@ function AssetList() {
         if (is_success) {
             setData(arc_asset_list);
         } else {
-            setNotification({
-                open: true,
-                message: 'Unexpected error - There was an error while fetching the asset list',
-                type: 'error',
+            notification.error({
+                message: 'Unexpected error',
+                description: 'There was an error while fetching the asset list',
             });
         }
     };
 
-    const renderIcon = iconName => {
-        switch (iconName) {
-            case 'Model':
-                return <ModelIcon />;
-            case 'Video':
-                return <VideoIcon />;
-            case 'Image':
-                return <ImageIcon />;
-            case 'Audio':
-                return <AudioIcon />;
-            case 'PDF':
-                return <PDFIcon />;
-        }
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
+    useEffect(() => {
+        fetchData(id);
+    }, [id]);
 
     return (
         <div className={styles.AssetListContainer}>
-            <TreeView defaultCollapseIcon={<ExpandMore />} defaultExpandIcon={<ChevronRight />}>
-                {types.map(({ name }) => (
-                    <TreeItem
+            <Tree showIcon selectable={false}>
+                {types.map(({ name, icon }) => (
+                    <TreeNode
                         key={name}
-                        nodeId={name}
-                        sx={{ marginBottom: '0.5rem' }}
-                        icon={renderIcon(name)}
-                        label={`${name} (${getTypesCount(name)})`}
+                        title={`${name} (${getTypesCount(name)})`}
+                        icon={<Icon type={icon} className={styles.FolderIcon} />}
                     >
                         {renderFilteredData(name)}
-                    </TreeItem>
+                    </TreeNode>
                 ))}
-            </TreeView>
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
+            </Tree>
         </div>
     );
-}
+};
 
-export default AssetList;
+export default AssetLIst;
