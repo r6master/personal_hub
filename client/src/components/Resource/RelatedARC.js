@@ -1,38 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router';
+import { useHistory } from 'react-router-dom';
+import { Card, Col } from 'antd';
 import { fetchRelatedArc } from '../../actions';
-import BaseCard from '../Common/Card/BaseCard';
+import styles from './Style/Resource.module.css';
 
-const RelatedARC_WIP = props => {
-    const history = useHistory();
-    const dispatch = useDispatch();
-    const relatedArc = useSelector(state => state.related_arc);
-    const { id } = useSelector(state => state.resources.resource);
+const RelatedARC = () => {
+  const history = useHistory();
+  const dispatch = useDispatch();
+  const relatedArc = useSelector(state => state.related_arc);
+  const {
+    data: { id },
+  } = useSelector(state => state.resource);
 
-    const [selectedCard, setSelectedCard] = useState('');
+  useEffect(() => {
+    const fetchData = async () => await dispatch(fetchRelatedArc(id));
+    fetchData();
+  }, [dispatch, id]);
 
-    useEffect(() => {
-        const fetchData = async () => await dispatch(fetchRelatedArc(id));
-        fetchData();
-    }, [dispatch, id]);
-
-    const handleCardClick = (e, dataId) => {
-        if (selectedCard === dataId) return;
-        setSelectedCard(dataId);
-    };
-
-    const handleDoubleClick = (e, id) => {
-        history.push(`/3da/view/${id}`);
-    };
-
-    return (
-        <div className="RelatedARCContainer">
-            {relatedArc.data.map(data => (
-                <BaseCard data={data} onClick={handleCardClick} onDoubleClick={handleDoubleClick} />
-            ))}
-        </div>
-    );
+  return (
+    <div className={styles.RelatedArcContainer}>
+      {relatedArc.data.map(({ id, title, description, thumbnail_url }) => (
+        <Col
+          xs={24}
+          sm={24}
+          md={24}
+          lg={12}
+          xl={12}
+          key={id}
+          className={styles.Column}
+        >
+          <Card
+            hoverable
+            onDoubleClick={() => history.push(`/3da/view/${id}`)}
+            cover={
+              <img
+                alt='thumbnail'
+                src={thumbnail_url ? `/${thumbnail_url}` : '/icon/model.png'}
+                className={thumbnail_url ? styles.Image : styles.IconImage}
+              />
+            }
+          >
+            <Card.Meta title={title} description={description || 'N/A'} />
+          </Card>
+        </Col>
+      ))}
+    </div>
+  );
 };
 
-export default RelatedARC_WIP;
+export default RelatedARC;

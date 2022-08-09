@@ -18,8 +18,6 @@ import {
     UPDATE_SPACE_CONTENT_MARKUP,
     REMOVE_SPACE_CONTENT_MARKUP,
     RESET_SPACE_CONTENT_MARKUP,
-    SET_SPACE_WEB_RTC_USER,
-    RESET_SPACE_WEB_RTC_USERS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -30,7 +28,6 @@ const INITIAL_STATE = {
         isSound: true,
         isArCAM: false,
     },
-    webRTCUsers: [],
     space_chat: {
         isNew: false,
         messages: [],
@@ -116,11 +113,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
         case UPDATE_SPACE_CONTENT: {
+
             let space_content = {};
             if (state.space.contents) {
                 space_content = state.space.contents.find(element => element.id === payload.id);
             }
-
+            
             if (!space_content) {
                 space_content = {};
             }
@@ -275,7 +273,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACE_WEB_RTC_OPTION:
             return {
                 ...state,
-                webRTCOption: null,
+                webRTCOption: {
+                    isMic: true,
+                    isSound: true,
+                    isArCAM: false,
+                },
             };
 
         case SET_SPACE_TOOL_BAR_OPTION:
@@ -288,30 +290,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 toolBarOption: {},
-            };
-        case SET_SPACE_WEB_RTC_USER: {
-            let webRTCUser = state.webRTCUsers.find(element => element.user_id === payload.user_id);
-
-            webRTCUser = {
-                ...webRTCUser,
-                ...payload,
-            };
-
-            let webRTCUsers = state.webRTCUsers.filter(
-                element => element.user_id !== payload.user_id,
-            );
-
-            webRTCUsers.push(webRTCUser);
-            return {
-                ...state,
-                webRTCUsers: webRTCUsers,
-            };
-        }
-
-        case RESET_SPACE_WEB_RTC_USERS:
-            return {
-                ...state,
-                webRTCUsers: [],
             };
         default:
             return state;
