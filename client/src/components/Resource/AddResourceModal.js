@@ -323,7 +323,7 @@ const AddResourceModal = props => {
                 action={renderAction}
                 isOpen={isOpen}
                 width="26.625rem"
-                height="auto"
+                height="100%"
             />
         </>
     );

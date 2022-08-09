@@ -45,3 +45,5 @@ export const GroupButtonStyle = {
     width: '40px',
     borderRadius: '50%',
 };
+
+export const CommenterAvatar = { width: 30, height: 30, margin: '0 0.5rem' };
