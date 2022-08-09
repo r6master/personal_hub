@@ -25,7 +25,14 @@ import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
 import PageLoading from '../Common/ETC/PageLoading';
 import AddResourceModalTemp from './AddResourceModal';
-import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
+import {
+    Add,
+    ChatBubble,
+    Download,
+    FileUpload,
+    ThumbUpAlt,
+    ThumbUpOffAlt,
+} from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
 import { checkTokenExpire } from '../../utils/auth';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
@@ -33,6 +40,7 @@ import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import FileUploading from './FileUploading';
 
 const ResourceList = () => {
     const dispatch = useDispatch();
@@ -67,6 +75,8 @@ const ResourceList = () => {
 
     // Add modal related states
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);
+    const [progress, setProgress] = useState(0);
+    const [isUploading, setIsUploading] = useState(false);
 
     const [notification, setNotification] = useState({
         open: false,
@@ -361,6 +371,7 @@ const ResourceList = () => {
     const handleAddResource = async values => {
         try {
             let request;
+            let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
                     open: true,
@@ -369,7 +380,15 @@ const ResourceList = () => {
                 });
                 return;
             }
-            request = await axios.post('/api/resource', values, await checkTokenExpire());
+
+            if (axiosConfig) {
+                axiosConfig.onUploadProgress = progressEvent => {
+                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                };
+            }
+            setIsUploading(true);
+            // request = await axios.post('/api/resource', values, await checkTokenExpire());
+            request = await axios.post('/api/resource', values, axiosConfig);
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -377,6 +396,7 @@ const ResourceList = () => {
                     message: 'Resource could not be added',
                     type: 'error',
                 });
+                setIsUploading(false);
                 return;
             }
             if (values.privacy_level === groupPrivacyLevel) {
@@ -397,12 +417,16 @@ const ResourceList = () => {
                 message: 'Resource has been added',
                 type: 'success',
             });
+            setIsUploading(false);
+            setProgress(0);
+            fetchResources(searchParam, pageParam);
         } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,
                 type: 'error',
             });
+            setIsUploading(false);
         }
     };
 
@@ -497,6 +521,7 @@ const ResourceList = () => {
                 onClose={handleNotificationClose}
             />
             {isLoading && <PageLoading />}
+            {isUploading && <FileUploading value={progress} />}
         </Stack>
     );
 };
