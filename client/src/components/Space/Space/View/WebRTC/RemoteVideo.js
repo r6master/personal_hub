@@ -10,6 +10,7 @@ const RemoteVideo = props => {
     const [isArCAM, setIsArCAM] = useState(false);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     useEffect(() => {
         try {
@@ -27,16 +28,17 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
+            let stream = webRTCUsers.find(element => element.user_id === user.user_id).stream;
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
-                if (user.remoteStream.audio) {
+                if (stream.audio) {
                     let tempStream = zinnoViewStream;
-                    tempStream.addTrack(user.remoteStream.audio.getTracks()[0]);
+                    tempStream.addTrack(stream.audio.getTracks()[0]);
                     setZinnoViewStream(tempStream);
                     videoStream.current.srcObject = zinnoViewStream;
                 }
             } else {
-                if (user.remoteStream.audio) {
-                    videoStream.current.srcObject = user.remoteStream.audio;
+                if (stream.audio) {
+                    videoStream.current.srcObject = stream.audio;
                 }
             }
 
@@ -48,21 +50,23 @@ const RemoteVideo = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    }, [user]);
+    }, [webRTCUsers]);
 
     useEffect(() => {
         try {
+            let stream = webRTCUsers.find(element => element.user_id === user.id).stream;
+
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
-                if (user.remoteStream.video) {
+                if (stream.video) {
                     let tempStream = zinnoViewStream;
-                    tempStream.addTrack(user.remoteStream.video.getTracks()[0]);
+                    tempStream.addTrack(stream.video.getTracks()[0]);
                     setZinnoViewStream(tempStream);
                     videoStream.current.srcObject = zinnoViewStream;
                     updateVideoTrack();
                 }
             } else {
-                if (user.remoteStream.video) {
-                    videoStream.current.srcObject = user.remoteStream.video;
+                if (stream.video) {
+                    videoStream.current.srcObject = stream.video;
                     updateVideoTrack();
                 }
             }
@@ -76,7 +80,9 @@ const RemoteVideo = props => {
             let content = null;
             let isOpen = false;
             if (contents) {
-                let remoteContents = contents.filter(element => element.user_id === user.user_id && element.activate === true);
+                let remoteContents = contents.filter(
+                    element => element.user_id === user.user_id && element.activate === true,
+                );
 
                 if (remoteContents && remoteContents.length !== 0) {
                     content = remoteContents.reduce(function (prev, current) {

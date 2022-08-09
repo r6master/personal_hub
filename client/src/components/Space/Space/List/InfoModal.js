@@ -5,7 +5,6 @@ import { Avatar, AvatarGroup } from '@mui/material';
 import LockRoundIcon from '../../../Common/Icon/LockRound';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import QRCode from 'qrcode.react';
 import axios from 'axios';
@@ -90,16 +89,6 @@ const InfoModal = props => {
                 }
 
                 tempAvatar = <UserAvatar user={space.users[i]} />;
-
-                if (space.users[i].has_control) {
-                    tempAvatar = (
-                        <MasterBadge
-                            positionVertical="bottom"
-                            positionHorizontal="right"
-                            component={tempAvatar}
-                        />
-                    );
-                }
 
                 tempAvatar = (
                     <div className="Avatar" key={space.users[i].user_id}>
