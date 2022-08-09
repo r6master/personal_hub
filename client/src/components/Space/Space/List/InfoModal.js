@@ -95,39 +95,8 @@ const InfoModal = props => {
     };
 
     const renderContents = (
-        <div className="SpaceInfo">
-            <div className="Content">
-                <label className=" Body2">{space.company_name} </label>
-                <label className="SpaceTitle Title2">
-                    {space.title}
-                    <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
-                </label>
-                <label className="SpaceCreateTime Body2">{`Create at ${
-                    space.time_create && getLocalTime(space.time_create).daysAgo
-                }`}</label>
-                <label className="SpaceDescription Body2">{space.description}</label>
-                <div className="SpaceAvatar">
-                    <div className="SpaceItemInfo">
-                        <label className="Title Body2">Owner</label>
-                        <UserAvatar user={space.creator} size={40} />
-                    </div>
-                    <div className="SpaceItemInfo AttendeeFrame">
-                        <label className="Title Body2">Attendee</label>
-                        <div className="Attendee">{space.users && renderUsers()}</div>
-                    </div>
-                </div>
-            </div>
-            <div className="QR">
-                {qr && (
-                    <div className="QRButton">
-                        <QRCode onClick={handleOpenQR} value={JSON.stringify(qr)} size={180} />
-                    </div>
-                )}
-                <label className="MainDescription Body1">Join with QR Code</label>
-                <label className="SubDescriotion Caption1">
-                    Scan this with the Scanner app to join in instantly.
-                </label>
-            </div>
+        <div className="SpaceInfoModal">
+            
         </div>
     );
 
@@ -141,7 +110,7 @@ const InfoModal = props => {
                 isClose={true}
                 onClick={onClose}
                 onConfirm={handleClick}
-                width="43.125rem"
+                width="36.25rem"
                 action={null}
                 isDisabled={false}
             />
