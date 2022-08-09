@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../Style/Spaces.css';
-import Spaces from '../Spaces/Spaces';
+import Spaces from '../Space/List/Spaces';
 import TopMenu from './TopMenu';
 import PageLoading from '../../Common/ETC/PageLoading';
-import * as types from '../Spaces/type';
+import * as types from '../Space/type';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
@@ -57,7 +57,7 @@ const Lobby = () => {
 
         return () => {
             setKeyword('');
-            dispatch(resetPrivacyLevel());
+            // dispatch(resetPrivacyLevel());
         };
     }, []);
 

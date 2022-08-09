@@ -18,20 +18,69 @@ export const getLocalTime = date => {
     newDate.setHours(hours);
     const fullDateTime = newDate.toLocaleString();
     const fullDate = newDate.toLocaleDateString();
+    const isSeoul = Intl.DateTimeFormat().resolvedOptions().locale.includes('ko');
 
     if (diffDays === 0) {
         const diffHours = Math.floor((today - timestamp) / (60 * 60 * 1000));
         if (diffHours === 0) {
             const diffMinutes = Math.floor((today - timestamp) / (60 * 1000));
-            return { daysAgo: 'Today', fullDateTime, fullDate, minutesAgo: diffMinutes };
+
+            if (diffMinutes === 0) {
+                return {
+                    daysAgo: isSeoul ? `지금` : `Now`,
+                    fullDateTime,
+                    fullDate,
+                    minutesAgo: diffMinutes,
+                };
+            }
+            return {
+                daysAgo: isSeoul
+                    ? `${diffMinutes}분 전`
+                    : `${diffMinutes} ${diffMinutes === 1 ? 'minute' : 'minutes'} ago`,
+                fullDateTime,
+                fullDate,
+                minutesAgo: diffMinutes,
+            };
+        } else {
+            return {
+                daysAgo: isSeoul
+                    ? `${diffHours}시간 전`
+                    : `${diffHours} ${diffHours === 1 ? 'hour' : 'hours'} ago`,
+                fullDateTime,
+                fullDate,
+                hoursAgo: diffHours,
+            };
         }
-        return { daysAgo: 'Today', fullDateTime, fullDate, hoursAgo: diffHours };
-    } else if (diffDays === 1) {
-        return { daysAgo: 'Yesterday', fullDateTime, fullDate };
-    } else if (diffDays === 7) {
-        return { daysAgo: 'Last Week', fullDateTime, fullDate };
-    } else if (diffDays >= 2) {
-        return { daysAgo: `${diffDays} days ago`, fullDateTime, fullDate };
+    } else if (diffDays >= 30) {
+        if (diffDays > 365)
+            return {
+                daysAgo: newDate.toLocaleDateString('local', {
+                    year: 'numeric',
+                    month: isSeoul ? 'numeric' : 'short',
+                    day: 'numeric',
+                }),
+                fullDateTime,
+                fullDate,
+            };
+
+        return {
+            daysAgo: newDate.toLocaleDateString('local', {
+                month: isSeoul ? 'numeric' : 'short',
+                day: 'numeric',
+            }),
+            fullDateTime,
+            fullDate,
+        };
+    } else if (diffDays >= 7) {
+        return {
+            daysAgo: isSeoul
+                ? `${Math.floor(diffDays / 7)}시간 전`
+                : `${Math.floor(diffDays / 7)} ${
+                      Math.floor(diffDays / 7) === 1 ? 'week' : 'weeks'
+                  } ago`,
+            fullDateTime,
+            fullDate,
+        };
     } else {
         return { daysAgo: null, fullDateTime, fullDate };
     }
