@@ -3,17 +3,18 @@ import Pagination from '../ETC/Pagination';
 import BaseCard from './BaseCard';
 
 const CardView = props => {
-    const { cardData, actions, onClick, page, onPageChange, selectedCard } = props;
+    const { data, actions, onClick, onDoubleClick, page, onPageChange, selectedCard } = props;
 
     return (
         <>
             <div className="CardViewContainer">
-                {cardData.map(data => (
+                {data.map(data => (
                     <BaseCard
                         data={data}
                         actions={actions}
                         onClick={onClick}
                         selectedCard={selectedCard}
+                        onDoubleClick={onDoubleClick}
                     />
                 ))}
             </div>

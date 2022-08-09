@@ -69,13 +69,20 @@ const GuideList = () => {
 
     const [data, setData] = useState(null);
     const [searchKeyword, setSearchKeyword] = useState('');
-    const [page, setPage] = useState(0);
+    // const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [selectedRow, setSelectedRow] = useState('');
     const [selectedValues, setSelectedValues] = useState({
         privacy_level: types.PRIVACY_LEVEL[0].type,
         type: types.GUIDE_TYPE[0].type,
     });
+    const [pageParam, setPageParam] = useState({
+        limit: 10,
+        totalCount: 0,
+        currentPage: 0,
+        totalPage: 0,
+    });
+
     const [isDetailContent, setIsDetailContent] = useState(false);
     const [viewMode, setViewMode] = useState('listView');
 
@@ -90,16 +97,23 @@ const GuideList = () => {
     }, [guides.is_deleted]);
 
     useEffect(() => {
-        if (page !== 0) {
-            handleTableDataFetch();
-        }
-    }, [page]);
-
-    useEffect(() => {
         return () => {
             dispatch(resetGuideData());
         };
     }, []);
+
+    const initParam = () => {
+        let paramPage = {
+            ...pageParam,
+            totalCount: 0,
+            currentPage: 0,
+            totalPage: 0,
+        };
+
+        setPageParam(paramPage);
+
+        return { paramPage };
+    };
 
     const handleViewModeClick = () => {
         if (viewMode === 'listView') {
@@ -110,7 +124,8 @@ const GuideList = () => {
     };
 
     const handleKeyPress = keyword => {
-        setPage(0);
+        // setPage(0);
+        setPageParam({ ...pageParam, currentPage: 0 });
         handleTableDataFetch({ keyword });
     };
 
@@ -124,7 +139,7 @@ const GuideList = () => {
             [optionType]: value,
         });
         handleTableDataFetch({ [optionType]: value });
-        setPage(0);
+        setPageParam({ ...pageParam, currentPage: 0 });
     };
 
     const handleCardClick = async (_e, dataId) => {
@@ -147,11 +162,18 @@ const GuideList = () => {
 
     const handleDoubleClick = id => history.push(`/guide/view/${id}`);
 
-    const handlePageChange = (e, newPage) => setPage(newPage);
+    const handlePageChange = newPage => {
+        let result = {
+            ...pageParam,
+            currentPage: newPage,
+        };
+        handleTableDataFetch({ pageParam: result });
+        setPageParam(result);
+    };
 
     const handleRowsPerPageChange = e => {
         setRowsPerPage(parseInt(e.target.value, 10));
-        setPage(0);
+        setPageParam({ ...pageParam, currentPage: 0 });
         handleTableDataFetch();
     };
 
@@ -159,23 +181,34 @@ const GuideList = () => {
         type = selectedValues.type,
         privacy_level = selectedValues.privacy_level,
         keyword = null,
+        pageParam = {
+            totalCount: 0,
+            currentPage: 0,
+            totalPage: 0,
+            limit: 10,
+        },
     } = {}) => {
         const request = await dispatch(
             fetchGuideList({
                 type,
                 privacy_level,
                 keyword,
-                page: null,
+                // page: pageParam.currentPage,
+                page: 0,
                 limit: null,
             }),
         );
-
         resetGuideData();
         setSelectedRow(null);
-
         setData({
             data: request.guides,
             totalCount: parseInt(request.total_count),
+        });
+        setPageParam({
+            limit: request.limit,
+            totalCount: request.total_count,
+            totalPage: Math.ceil(request.total_count / parseInt(request.limit)),
+            currentPage: parseInt(request.page),
         });
     };
 
@@ -224,20 +257,20 @@ const GuideList = () => {
                     {data &&
                         (viewMode === 'listView' ? (
                             <Table
-                                columnList={columns}
-                                tableData={data}
+                                data={data.data}
                                 onRowClick={handleRowClick}
                                 onDoubleClick={handleDoubleClick}
-                                onPageChange={handlePageChange}
-                                onRowsPerPageChange={handleRowsPerPageChange}
                                 selectedRow={selectedRow}
-                                page={page}
+                                columnList={columns}
+                                page={pageParam}
+                                onPageChange={handlePageChange}
                                 rowsPerPage={rowsPerPage}
+                                onRowsPerPageChange={handleRowsPerPageChange}
                             />
                         ) : (
                             <CardView
-                                cardData={data}
-                                page={page}
+                                data={data.data}
+                                page={pageParam}
                                 selectedCard={selectedRow}
                                 rowsPerPage={rowsPerPage}
                                 onClick={handleCardClick}

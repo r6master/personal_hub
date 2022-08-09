@@ -35,7 +35,6 @@ function Table(props) {
         onPageChange,
         onChangeSort,
     } = props;
-
     const [order, setOrder] = React.useState(types.ASC);
     const [orderBy, setOrderBy] = React.useState(null);
 
