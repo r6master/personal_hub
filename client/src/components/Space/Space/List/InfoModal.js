@@ -40,7 +40,7 @@ const InfoModal = props => {
             case 'PRIVATE':
                 return <PrivateIcon color="#B8BEC5" size={16} />;
             case 'PUBLIC':
-                return <PublicIcon color="#B8BEC5" size={16}/>;
+                return <PublicIcon color="#B8BEC5" size={16} />;
             default:
                 return '';
         }
@@ -102,10 +102,10 @@ const InfoModal = props => {
                     {space.title}
                     <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
                 </label>
-                <label className="SpaceDescription Body2">{space.description}</label>
                 <label className="SpaceCreateTime Body2">{`Create at ${
                     space.time_create && getLocalTime(space.time_create).daysAgo
                 }`}</label>
+                <label className="SpaceDescription Body2">{space.description}</label>
                 <div className="SpaceAvatar">
                     <div className="SpaceItemInfo">
                         <label className="Title Body2">Owner</label>
@@ -120,7 +120,7 @@ const InfoModal = props => {
             <div className="QR">
                 {qr && (
                     <div className="QRButton">
-                        <QRCode onClick={handleOpenQR} value={JSON.stringify(qr)} size={100} />
+                        <QRCode onClick={handleOpenQR} value={JSON.stringify(qr)} size={180} />
                     </div>
                 )}
                 <label className="MainDescription Body1">Join with QR Code</label>

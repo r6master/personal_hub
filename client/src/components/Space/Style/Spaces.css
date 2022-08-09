@@ -161,7 +161,7 @@
 .SpaceInfo .Content .SpaceCreateTime {
   display: flex;
   width: 100%;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 
@@ -233,12 +233,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: 256px;
   height: 306px;
   margin-left: 41px;
   background: #F3F4F5;
   border-radius: 4px;
-  padding: 68.5px 16px;
+  padding: 0px 16px;
 }
 
 .SpaceInfo .QR .QRButton{
@@ -253,6 +254,7 @@
 .SpaceInfo .QR .SubDescriotion{
   color: #596777;
   text-align: center;
+  margin: 0px;
 }
 /*END Space Info Modal*/
 
