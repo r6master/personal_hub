@@ -316,8 +316,8 @@
   margin-top: 20px;
 
   display: flex;
-    justify-content: center;
-    align-items: center;
+  justify-content: center;
+  align-items: center;
 }
 
 .Pagination li {
@@ -405,7 +405,7 @@
   width: 100%;
   height: 100%;
   border: 1px solid #E7E9EC;
-border-radius: 8px;
+  border-radius: 8px;
 
 }
 
@@ -592,72 +592,6 @@ border-radius: 8px;
 }
 
 /* End Common Modal*/
-
-/* Common Modal V2*/
-.ModalFrameV2 {
-  display: flex;
-  flex-direction: column;
-  background-color: #FFFFFF;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
-}
-
-.ModalHeaderV2 {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  height: 82px;
-  padding-top: 40px;
-  padding-left: 48px;
-  padding-right: 48px;
-}
-
-/* .ModalCloseV2 {
-  float: right;
-} */
-
-.ModalTitleV2 {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.ModalContentV2 {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  /* height: 100%; */
-  align-items: center;
-}
-
-.ModalActionV2 {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: auto;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.ModalTitleV2 label {
-  display: flex;
-  align-items: center;
-  color: #535353;
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-  margin-left: 8px;
-}
-
-
-/* End Common Modal V2*/
 
 /* SearchFrame Modal*/
 .SearchFrameContent {
@@ -855,3 +789,95 @@ border-radius: 8px;
   margin-bottom: .5rem;
 }
 }
+
+/* End AddUsers */
+
+/* Common SelectBox V2*/
+.SelectBoxBaseFrame .SelectBox {
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  background: #FFFFFF;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
+  color: #596777;
+  padding: 8px 16px;
+}
+
+.SelectBoxBaseFrame .On {
+  background: #F3F4F5;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
+}
+
+.SelectBoxBaseFrame .Selected {
+  border: 2px solid #3E7BFA;
+  padding-top: 1.5px ;
+  padding-bottom: 1.5px ;
+  padding-left: 16px ;
+  padding-right: 8px ;
+}
+
+.SelectBoxBaseFrame .SelectBox label {
+  cursor: pointer;
+  width: auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+  margin-right: 8px;
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOn {
+  display: flex;
+  transition: all ease 0.5s;
+  transform: rotate(-180deg);
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOff{
+  display: flex;
+  transition: all ease 0.5s;
+}
+
+.SelectBoxBaseFrame .DropDownOption {
+  position: fixed;
+  width: inherit;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 6px;
+  margin-top: 8px;
+  box-shadow: 0px 0px 40px rgb(0 0 0 / 8%);
+  z-index: 30000;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item {
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: max-content;
+  min-width: 134px;
+  padding: 16px;
+}
+
+.SelectBoxBaseFrame .DropDownOption label {
+  cursor: pointer;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover {
+  background: rgba(18, 39, 61, 0.1);
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:first-child {
+  border-radius: 6px 6px 0px 0px;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:last-child {
+  border-radius: 0px 0px 6px 6px;
+}
+
+/* End Common SelectBox V2*/

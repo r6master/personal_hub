@@ -342,7 +342,9 @@ const query = {
     return pool.query(
       `
         SELECT * 
-        FROM get_accessible_content_list($1)
+        FROM get_accessible_content_list($1) AS CL
+        ${privacy_level ? `INNER JOIN (SELECT id as privacy_level_id, level FROM privacy_level) AS PL
+        ON CL.privacy_level = PL.level` : ""}
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
         ${
@@ -361,7 +363,7 @@ const query = {
             )`
             : ""
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND PL.privacy_level_id = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
@@ -394,7 +396,9 @@ const query = {
       `
         SELECT count(id) AS total_count 
         FROM (
-            SELECT * FROM get_accessible_content_list($1)
+            SELECT * FROM get_accessible_content_list($1) AS CL
+            ${privacy_level ? `INNER JOIN (SELECT id as privacy_level_id, level FROM privacy_level) AS PL
+             ON CL.privacy_level = PL.level` : ""}
         ) AS INNER_TABLE
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
@@ -414,7 +418,7 @@ const query = {
             )`
             : ""
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level_id = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
