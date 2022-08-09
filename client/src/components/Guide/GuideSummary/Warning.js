@@ -1,135 +1,113 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
-import { Card, Form, Icon, Input, Row } from 'antd';
-import TextField from '@material-ui/core/TextField';
-import FileUploader from '../../FileUploader';
-import Attach from '../../Attach';
+import React from 'react';
+import GuideCard from './GuideCard';
+import WarningIcon from '@mui/icons-material/WarningAmber';
+import { useDispatch, useSelector } from 'react-redux';
 import {
-  addWarningAttach,
-  addWarningAttachFromServer,
-  changeWarningAttachTitle,
-  changeWarningInput,
-  deleteWarningAttach,
+    changeWarningInput,
+    addWarningAttach,
+    addWarningAttachFromServer,
+    changeWarningAttachTitle,
+    deleteWarningAttach,
 } from '../../../actions';
-import styles from '../Style/Guide.module.css';
+import FileUploader from '../../FileUploader/FileUploader';
+import CloseIcon from '../../Common/Button/Cross';
+import Attach from '../../Attach';
+import { v4 as uuid_v4 } from 'uuid';
 
-const { TextArea } = Input;
+const Warning = props => {
+    const dispatch = useDispatch();
+    const guide_mode = useSelector(state => state.guide_mode);
+    const is_modifying = useSelector(state => state.is_modifying);
+    const warning = useSelector(state => state.guide.data.warning);
 
-class Warning extends Component {
-  constructor(props) {
-    super(props);
-    this.handleWarningInputChange = this.handleWarningInputChange.bind(this);
-    this.handleLocalAttach = this.handleLocalAttach.bind(this);
-    this.handleServerAttach = this.handleServerAttach.bind(this);
-    this.handleAttachRemove = this.handleAttachRemove.bind(this);
-  }
+    const handleWarningInputChange = e => {
+        const scrollHeight = e.target.scrollHeight;
+        if (e.target.nodeName === 'TEXTAREA')
+            e.target.style.setProperty('height', `${scrollHeight}px`);
+        dispatch(changeWarningInput(e.target.value, e.target.name));
+    };
 
-  handleWarningInputChange(e) {
-    this.props.changeWarningInput(e.target.value, e.target.name);
-  }
-
-  handleLocalAttach({ file }) {
-    this.props.addWarningAttach(file);
-  }
-
-  handleServerAttach(file) {
-    this.props.addWarningAttachFromServer(file);
-  }
-
-  handleAttachRemove({ uid }) {
-    this.props.deleteWarningAttach(uid);
-  }
-
-  renderAttaches(data, onClick) {
-    return data.map(({ name, thumbnail_url, title, type, uid, url }) => (
-      <Attach
-        key={uid}
-        thumbnail_url={thumbnail_url}
-        title={title || name}
-        type={type}
-        url={url}
-      >
-        {(this.props.guide_mode === 'CREATE' || this.props.is_modifying) && (
-          <Icon
-            className={styles.AttachRemoveIcon}
-            type='close'
-            onClick={() => onClick(uid)}
-          />
-        )}
-        <TextField
-          value={title}
-          InputProps={{
-            disableUnderline: true,
-            readOnly:
-              this.props.guide_mode === 'CREATE' || this.props.is_modifying
-                ? false
-                : true,
-          }}
-          onChange={e =>
-            this.props.changeWarningAttachTitle({
-              uid,
-              title: e.target.value,
-            })
-          }
-        />
-      </Attach>
-    ));
-  }
-
-  render() {
-    return (
-      <Card
-        className={styles.WarningCard}
-        size='small'
-        title={
-          <div>
-            <Icon className={styles.WarningIcon} type='warning' /> Warning
-          </div>
+    const handleLocalAttach = e => {
+        const attaches = e.target.files;
+        if (attaches.length !== 0) {
+            Array.from(attaches).forEach(attach => {
+                attach.uid = uuid_v4();
+                dispatch(addWarningAttach(attach));
+            });
         }
-      >
-        <Form.Item label='Description'>
-          <TextArea
-            autoSize
-            className={styles.Input}
-            disabled={
-              this.props.guide_mode === 'VIEW' && !this.props.is_modifying
-            }
-            name='description'
-            onChange={this.handleWarningInputChange}
-            value={this.props.warning && this.props.warning.description}
-          />
-        </Form.Item>
-        <Form.Item label='Attachment'>
-          <FileUploader
-            className=''
-            onLocalAttach={this.handleLocalAttach}
-            onServerAttach={this.handleServerAttach}
-            onRemove={this.handleAttachRemove}
-          />
-          <Row className={styles.AttachRow} type='flex'>
-            {this.renderAttaches(
-              this.props.warning.attaches,
-              this.props.deleteWarningAttach
-            )}
-          </Row>
-        </Form.Item>
-      </Card>
+    };
+
+    const handleServerAttach = file => {
+        dispatch(addWarningAttachFromServer(file));
+    };
+
+    const handleAttachRemove = ({ uid }) => {
+        dispatch(deleteWarningAttach(uid));
+    };
+
+    const renderAttaches = (data, onClick) => {
+        return data?.map(({ thumbnail_url, title, type, uid, url }) => (
+            <Attach key={uid} thumbnail_url={thumbnail_url} type={type} url={url}>
+                {(guide_mode === 'CREATE' || is_modifying) && (
+                    <div className="AttachRemoveButton">
+                        <CloseIcon size="1rem" color="red" onClick={() => dispatch(onClick(uid))} />
+                    </div>
+                )}
+                <input
+                    className="AttachTitle"
+                    type="text"
+                    value={title}
+                    readOnly={guide_mode === 'CREATE' || is_modifying ? false : true}
+                    onChange={e =>
+                        dispatch(
+                            changeWarningAttachTitle({
+                                uid,
+                                title: e.target.value,
+                            }),
+                        )
+                    }
+                />
+            </Attach>
+        ));
+    };
+
+    const renderContent = (
+        <div className="CardBody">
+            <div className="CardInput">
+                <label className="H8" htmlFor="title">
+                    Description:
+                </label>
+                <textarea
+                    type="text"
+                    name="description"
+                    value={warning.description}
+                    disabled={guide_mode === 'VIEW' && !is_modifying}
+                    onChange={handleWarningInputChange}
+                />
+            </div>
+            <div className="FileUploader">
+                <label className="H8">Attachment:</label>
+                <FileUploader
+                    onLocalAttach={handleLocalAttach}
+                    onServerAttach={handleServerAttach}
+                    onRemove={handleAttachRemove}
+                    attachType={'warning'}
+                />
+                <div className="AttachContainer">
+                    {renderAttaches(warning.attaches, deleteWarningAttach)}
+                </div>
+            </div>
+        </div>
     );
-  }
-}
 
-function mapStateToProps({ guide, guide_mode, is_modifying }) {
-  return {
-    guide_mode,
-    is_modifying,
-    warning: guide.data.warning,
-  };
-}
+    return (
+        <GuideCard
+            title="Warning"
+            titleIcon={<WarningIcon color="warning" fontSize="small" />}
+            borderColor="#ff3f00"
+            content={renderContent}
+        />
+    );
+};
 
-export default connect(mapStateToProps, {
-  addWarningAttach,
-  addWarningAttachFromServer,
-  changeWarningAttachTitle,
-  changeWarningInput,
-  deleteWarningAttach,
-})(Warning);
+export default Warning;
