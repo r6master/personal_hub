@@ -306,6 +306,7 @@ export function sendDataDataChannel(data, user_id) {
             for (let i = 0; i < channelIDs.length; i++) {
                 let id = channelIDs[i];
                 if (dataChannels[id]) {
+                    console.log(data)
                     dataChannels[id].send(data);
                 }
             }

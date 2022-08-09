@@ -496,7 +496,7 @@ const Space = props => {
                                 <CloudIcon />
                                 <label className="Body2">Contents</label>
                                 <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                                    <ChevronDownIcon size={6} />
+                                    <ChevronDownIcon color={'#12273D'} />
                                 </div>
                             </button>
                             {isContentOption && (

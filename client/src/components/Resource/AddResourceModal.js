@@ -76,6 +76,9 @@ const AddResourceModal = props => {
             updator_id: currentUserID,
             type: resourceType,
         });
+        return(()=>{
+            dispatch(resetPrivacyLevel())
+        })
     }, [isOpen]);
 
     React.useEffect(() => {

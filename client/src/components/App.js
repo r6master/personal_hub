@@ -48,7 +48,7 @@ const ProductManagement = lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
 const Lobby = lazy(() => import('./Space'));
-const Space = lazy(() => import('./Space/Spaces/View/Space'));
+const Space = lazy(() => import('./Space/Space/View/Space'));
 
 const styles = {
     layout: { height: '100%' },
