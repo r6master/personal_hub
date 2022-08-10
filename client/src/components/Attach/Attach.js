@@ -1,68 +1,86 @@
-import React, { useState, useEffect } from 'react';
+import React, { Component } from 'react';
+import { Card, Col } from 'antd';
+import AttachModal from '../Modals/AttachModal';
 import styles from './Attach.module.css';
-import AttachModal from './AttachModal';
 
-function Attach(props) {
-    const { thumbnail_url, title, url, children } = props;
+class Attach extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isVisible: false,
+      src: '',
+      type: '',
+    };
+    this.handleOnCancel = this.handleOnCancel.bind(this);
+  }
 
-    const [isVisible, setIsVisible] = useState(false);
-    const [src, setSrc] = useState('');
-    const [type, setType] = useState('');
+  componentDidMount() {
+    if (this.props.url && this.props.type) {
+      const src = this.props.url.includes('data:')
+        ? this.props.url
+        : `${this.props.url}`;
+      const getFileType = fileType => {
+        if (fileType.includes('image')) return 'image';
+        if (fileType.includes('pdf')) return 'pdf';
+        if (fileType.includes('GUIDE')) return 'model';
+        if (fileType.includes('model')) return 'model';
+        if (fileType.includes('ar')) return 'model';
+        if (fileType.includes('video')) return 'video';
+        if (fileType.includes('audio')) return 'audio';
+        return 'etc';
+      };
+      this.setState({ src, type: getFileType(this.props.type) });
+    }
+  }
 
-    useEffect(() => {
-        if (url && props.type) {
-            const src = url.includes('data:') ? url : `${url}`;
+  handleOnCancel() {
+    this.setState({ isVisible: false });
+  }
 
-            const getFileType = fileType => {
-                if (fileType.includes('image')) return 'image';
-                if (fileType.includes('pdf')) return 'pdf';
-                if (fileType.includes('GUIDE')) return 'model';
-                if (fileType.includes('model')) return 'model';
-                if (fileType.includes('ar')) return 'model';
-                if (fileType.includes('video')) return 'video';
-                if (fileType.includes('audio')) return 'audio';
-                return 'etc';
-            };
-
-            setSrc(src);
-            setType(getFileType(props.type));
-        }
-    }, []);
-
-    const handleOnCancel = () => {
-        setIsVisible(false);
+  renderAttachPreview() {
+    const props = {
+      className: styles.Attach,
+      onClick: () => this.setState({ isVisible: true }),
     };
 
-    const renderAttachPreview = () => {
-        const props = {
-            className: styles.Attach,
-            onClick: () => setIsVisible(true),
-        };
+    if (this.props.thumbnail_url) {
+      return (
+        <img {...props} alt='attachment' src={`${this.props.thumbnail_url}`} />
+      );
+    }
 
-        if (thumbnail_url) {
-            return <img {...props} alt="attachment" src={`${thumbnail_url}`} />;
-        }
-
-        if (type === 'image') {
-            return <img {...props} alt="attachment" src={src} />;
-        }
-
-        return <img {...props} alt="attachment" src={`/icon/${type}.png`} />;
-    };
+    if (this.state.type === 'image') {
+      return <img {...props} alt='attachment' src={this.state.src} />;
+    }
 
     return (
-        <div className={styles.AttachCard}>
-            <div className="PreviewContainer">{renderAttachPreview()}</div>
-            {children}
-            <AttachModal
-                handleOnCancel={handleOnCancel}
-                isVisible={isVisible}
-                thumbnail_url={thumbnail_url}
-                type={type}
-                url={url}
-            />
-        </div>
+      <img {...props} alt='attachment' src={`/icon/${this.state.type}.png`} />
     );
+  }
+
+  render() {
+    return (
+      <Col>
+        <Card
+          hoverable
+          bodyStyle={{ cursor: 'auto' }}
+          className={styles.Card}
+          cover={this.renderAttachPreview()}
+        >
+          <div>{this.props.children}</div>
+          {this.state.isVisible && (
+            <AttachModal
+              handleOnCancel={this.handleOnCancel}
+              isVisible={this.state.isVisible}
+              thumbnail_url={this.props.thumbnail_url}
+              type={this.props.type}
+              url={this.props.url}
+            />
+          )}
+        </Card>
+      </Col>
+    );
+  }
 }
 
 export default Attach;

@@ -1,10 +1,11 @@
 import React from 'react';
+import * as ColorTypes from '../Style/ColorType';
 
 function ArrowLeft(props) {
     const { color, size } = props;
 
     //default data
-    let iconColor = 'black';
+    let iconColor = ColorTypes.BLACK;
     let iconSize = 24;
 
     if (color) {
@@ -17,18 +18,18 @@ function ArrowLeft(props) {
 
     return (
         <svg
+            xmlns="http://www.w3.org/2000/svg"
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 24 24"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
         >
             <path
-                d="M4 12L20 12M4 12L10 6M4 12L10 18"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+                d="M4 12h16M4 12l6-6m-6 6l6 6"
             />
         </svg>
     );

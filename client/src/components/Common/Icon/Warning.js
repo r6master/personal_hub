@@ -1,30 +1,16 @@
 import React from 'react';
-import * as ColorTypes from '../Style/ColorType';
 
 function Warning(props) {
-    const { color, size } = props;
-
-    //default data
-    let iconColor = ColorTypes.BLACK;
-    let iconSize = 24;
-
-    if (color) {
-        iconColor = color;
-    }
-
-    if (size) {
-        iconSize = size;
-    }
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
-            width={iconSize}
-            height={iconSize}
+            width="24"
+            height="24"
             fill="none"
             viewBox="0 0 24 24"
         >
             <path
-                stroke={iconColor}
+                stroke={props.color}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="1.5"

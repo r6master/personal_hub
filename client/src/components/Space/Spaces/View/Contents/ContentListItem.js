@@ -10,9 +10,7 @@ import ImageIcon from '../../../../Common/Icon/Image';
 import Model3DIcon from '../../../../Common/Icon/Model3D';
 import PdfIcon from '../../../../Common/Icon/Pdf';
 import CameraRedIcon from '../../../../Common/Icon/CameraRed';
-import VideoIcon from '../../../../Common/Icon/Video';
-import ZipIcon from '../../../../Common/Icon/Zip';
-import DocumentIcon from '../../../../Common/Icon/Document';
+import Zipcon from '../../../../Common/Icon/Zip';
 import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
@@ -48,21 +46,24 @@ const ContentSubScreen = props => {
     };
 
     const renderContentIcon = content => {
-        switch (content.type) {
-            case types.MODEL_TOOL:
-                return <Model3DIcon size={20}/>;
-            case types.AR_CAM_TOOL:
-                return <CameraRedIcon size={20}/>;
-            case types.PDF_TOOL:
-                return <PdfIcon size={20}/>;
-            case types.IMAGE_TOOL:
-                return <ImageIcon size={20}/>;
-            case types.VIDEO_TOOL:
-                return <VideoIcon size={20}/>;
+        if (content.type === 'model') {
+            return <Model3DIcon />;
+        }
+        if (content.type === 'camera') {
+            return <CameraRedIcon />;
+        }
+
+        switch (content.extension) {
+            case 'pdf':
+                return <PdfIcon />;
+            case 'gif':
+                return <ImageIcon />;
+            case 'png':
+                return <ImageIcon />;
+            case 'jpg':
+                return <ImageIcon />;
             case 'zip':
-                return <ZipIcon size={20}/>;
-            case types.PROCEDURE_TOOL:
-                return <DocumentIcon />;
+                return <Zipcon />;
             default:
                 return <NoContent size={24} />;
         }

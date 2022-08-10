@@ -5,7 +5,7 @@ import {
     RESET_CONTENT_MARK_UPS,
     REMOVE_CONTENT_MARK_UPS
 } from '../actions/types';
-import * as types from '../components/Space/Space/type'
+import * as types from '../components/Space/Spaces/type'
 
 const INITIAL_STATE = {
     content_markups: [],
