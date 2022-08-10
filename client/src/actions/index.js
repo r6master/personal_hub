@@ -1876,6 +1876,15 @@ export const resetWebRTCOption = () => ({
     type: types.RESET_SPACE_WEB_RTC_OPTION,
 });
 
+export const setWebRTCUser = user => ({
+    type: types.SET_SPACE_WEB_RTC_USER,
+    payload: user,
+});
+
+export const resetWebRTCUsers = () => ({
+    type: types.RESET_SPACE_WEB_RTC_USERS,
+});
+
 export const setContentMarkUp = mark_up_data => ({
     type: types.SET_CONTENT_MARK_UP,
     payload: mark_up_data,
