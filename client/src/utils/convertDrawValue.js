@@ -1,4 +1,4 @@
-import * as types from '../components/Space/Spaces/type';
+import * as types from '../components/Space/Space/type';
 export const coordinateToPath = (coordinate, offset) => {
     let result = [];
 
