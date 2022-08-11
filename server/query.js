@@ -342,9 +342,7 @@ const query = {
     return pool.query(
       `
         SELECT * 
-        FROM get_accessible_content_list($1) AS CL
-        ${privacy_level ? `INNER JOIN (SELECT id as privacy_level_id, level FROM privacy_level) AS PL
-        ON CL.privacy_level = PL.level` : ""}
+        FROM get_accessible_content_list($1)
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
         ${
@@ -363,7 +361,7 @@ const query = {
             )`
             : ""
         }
-        ${privacy_level ? `AND PL.privacy_level_id = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
@@ -396,9 +394,7 @@ const query = {
       `
         SELECT count(id) AS total_count 
         FROM (
-            SELECT * FROM get_accessible_content_list($1) AS CL
-            ${privacy_level ? `INNER JOIN (SELECT id as privacy_level_id, level FROM privacy_level) AS PL
-             ON CL.privacy_level = PL.level` : ""}
+            SELECT * FROM get_accessible_content_list($1)
         ) AS INNER_TABLE
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
@@ -418,7 +414,7 @@ const query = {
             )`
             : ""
         }
-        ${privacy_level ? `AND privacy_level_id = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
@@ -2924,7 +2920,7 @@ const query = {
                             )
                             VALUES
                             (
-                                $1, $2, now(), $3, $4, $5
+                                $1, $2, null, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,

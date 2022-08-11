@@ -18,7 +18,6 @@ const {
 } = require("../utils/soket_server");
 const {
     randomString,
-    randomColor
 } = require("../utils/random_string");
 const notification = require("../utils/notification");
 const storage = require("../utils/storage");

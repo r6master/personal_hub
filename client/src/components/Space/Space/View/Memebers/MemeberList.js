@@ -1,6 +1,4 @@
 import * as React from 'react';
-import { Avatar } from '@mui/material';
-import MasterBadge from '../../../../Common/ETC/MasterBadge';
 import BaseFrameButton from '../../../../Common/Button/BaseFrame';
 import UserPlus from '../../../../Common/Icon/UserPlus';
 import * as ColorTypes from '../../../../Common/Style/ColorType';
@@ -16,16 +14,6 @@ const MemberList = props => {
         for (let i = 0; i < users.length; i++) {
             let tempAvatar = null;
             tempAvatar = <UserAvatar user={users[i]} />;
-
-            if (users[i].has_control) {
-                tempAvatar = (
-                    <MasterBadge
-                        positionVertical="bottom"
-                        positionHorizontal="right"
-                        component={tempAvatar}
-                    />
-                );
-            }
 
             tempAvatar = (
                 <div className="Avatar" key={users[i].user_id}>

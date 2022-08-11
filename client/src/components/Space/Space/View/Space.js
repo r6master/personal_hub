@@ -17,13 +17,12 @@ import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import CopyButton from '../../../Common/Button/Copy';
+import EffectBadge from '../../../Common/ETC/EffectBadge';
 import BaseFrameButton from '../../../Common/Button/BaseFrame';
 import SoundButton from '../../../Common/Button/Sound';
 import MicButton from '../../../Common/Button/Mic';
 import AddUsersButton from '../../../Common/Button/AddUsers';
 import ChatButton from '../../../Common/Button/Chat';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
 import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -54,9 +53,11 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
+    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
+    const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
@@ -220,24 +221,29 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = () => {
+    const renderAvatar = (space, webRTCUsers) => {
         if (!space.users) return;
 
         try {
             const result = [];
             for (let i = 0; i < space.users.length; i++) {
-                if (!space.users[i].hasOwnProperty("first_name")) return;
-                let tempAvatar = <UserAvatar user={space.users[i]} />;
+                if (!space.users[i].hasOwnProperty('first_name')) return;
 
-                if (space.users[i].has_control) {
-                    tempAvatar = (
-                        <MasterBadge
-                            positionVertical="bottom"
-                            positionHorizontal="right"
-                            component={tempAvatar}
-                        />
-                    );
+                let webRTCUser = webRTCUsers.find(
+                    element => element.user_id === space.users[i].user_id,
+                );
+                let color = null;
+                if (webRTCUser) {
+                    if (webRTCUser.isPeerConnection && webRTCUser.isDataChannel) {
+                        color = '#14B474;';
+                    } else if (webRTCUser.isDataChannel && !webRTCUser.isPeerConnection) {
+                        color = '#FF3B3B';
+                    } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
+                        color = '#FFBB00';
+                    }
                 }
+
+                let tempAvatar = <UserAvatar user={space.users[i]} color={color} />;
 
                 tempAvatar = (
                     <div key={space.users[i].user_id} className="Avatar">
@@ -441,7 +447,7 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {renderAvatar()}
+                            {space && webRTCUserList && renderAvatar(space, webRTCUsers)}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}

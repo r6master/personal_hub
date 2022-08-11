@@ -8,7 +8,6 @@ import InvitationIcon from '../../../Common/Icon/Invitation';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
 import { setSpaceData } from '../../../../actions';
-import MasterBadge from '../../../Common/ETC/MasterBadge';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import MoreOption from '../../../Common/Button/MoreOption';
 
@@ -58,16 +57,6 @@ const LobbyCard = props => {
                     break;
                 }
                 tempAvatar = <UserAvatar user={space.users[i]} />;
-
-                if (space.users[i].has_control) {
-                    tempAvatar = (
-                        <MasterBadge
-                            positionVertical="bottom"
-                            positionHorizontal="right"
-                            component={tempAvatar}
-                        />
-                    );
-                }
 
                 tempAvatar = (
                     <div key={space.users[i].user_id} className="Avatar">

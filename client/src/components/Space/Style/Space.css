@@ -641,6 +641,8 @@
     word-break: normal;
     background: #3568D4;
     border-radius: 1.25rem;
+    white-space: pre-line;
+    word-break: break-all;
 }
 
 .ChatContainerMy {

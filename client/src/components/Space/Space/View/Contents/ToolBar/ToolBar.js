@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../../../Style/Spaces.css';
+import '../../../../Style/Space.css';
 import * as ColorTypes from '../../../../../Common/Style/ColorType';
 import * as types from '../../../type';
 import WandButton from '../../../../../Common/Button/Wand';
@@ -891,7 +891,7 @@ const ToolBar = props => {
                     <>
                         <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
-                            <MinusCircleButton onClick={handleClickZoom('out')} />
+                            <MinusCircleButton onClick={handleClickZoom('out')} size={24}/>
                         </div>
                         <div className="ZoomFrame">
                             <input
@@ -903,7 +903,7 @@ const ToolBar = props => {
                             <label>%</label>
                         </div>
                         <div className="ToolBarButton">
-                            <PlusCircleButton onClick={handleClickZoom('in')} />
+                            <PlusCircleButton onClick={handleClickZoom('in')} size={24} color='#FFFFFF'/>
                         </div>
                     </>
                 )}
