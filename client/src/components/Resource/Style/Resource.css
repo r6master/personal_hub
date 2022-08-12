@@ -269,3 +269,7 @@ input:disabled {
   z-index: 100;
 }
 /* End File Uploading */
+
+.hidePdf{
+  display: none;
+}
