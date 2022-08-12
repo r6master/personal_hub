@@ -250,7 +250,6 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-        
         console.log('disconnect user:' + JSON.stringify(onlineUser.find(element=>element.socket_id===socket.id)))
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
