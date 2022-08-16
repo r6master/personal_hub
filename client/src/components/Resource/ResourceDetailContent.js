@@ -232,7 +232,8 @@ const ResourceDetailContent = props => {
     const handleSave = async () => {
         const { title, description } = values;
         const { id, thumbnail_url, type } = data;
-
+        const thumbnailBase64 = await fetch(thumbnail_url);
+        const thumbnailBlob = await thumbnailBase64.blob();
         const privacyLevelUUID = privacyLevelTextToUUID(values.privacy_level);
 
         const formData = {
@@ -241,8 +242,7 @@ const ResourceDetailContent = props => {
             privacy_level: privacyLevelUUID,
             id,
             type,
-            thumbnail: thumbnail_url,
-            // thumbnail_url,
+            thumbnail: type === 'pdf' ? await getBase64Async(thumbnailBlob) : thumbnail,
             time_updated: new Date().toUTCString(),
         };
 
@@ -363,6 +363,7 @@ const ResourceDetailContent = props => {
             case 'model':
                 return (
                     <div className="ThumbnailBox">
+                        {/* <img alt="resource-thumbnail" src={data.thumbnail_url} /> */}
                         <img alt="resource-thumbnail" src={thumbnailUrl} />
                         {isModifying && (
                             <span className="ThumbnailButtons">

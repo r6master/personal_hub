@@ -7,8 +7,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { fetchResourceGroup } from '../../actions';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../actions';
+import { fetchPrivacyLevelData, resetPrivacyLevel, fetchResourceGroup } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
 
@@ -205,7 +204,7 @@ const AddResourceModal = props => {
         }
     };
 
-    const renderPdfPreview = pdfUrl => {
+    const fetchPdfPage = pdfUrl => {
         return (
             <div className="ThumbnailBox">
                 <Document file={`${pdfUrl}`} width={150} height={200} loading="">
@@ -297,7 +296,7 @@ const AddResourceModal = props => {
                     onChange={handleChangeInput('version')}
                 />
             </div>
-            {pdfThumbnail && renderPdfPreview(pdfThumbnail)}
+            {pdfThumbnail && fetchPdfPage(pdfThumbnail)}
             {resourceType === 'model' && (
                 <div className="AddInputBox">
                     <label className="SmallTitle" htmlFor="thumbnail">
