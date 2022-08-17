@@ -234,9 +234,20 @@ const Space = props => {
                 );
                 let color = null;
                 if (webRTCUser) {
+                    /*
+                    GREEN : success with STUN
+                    BLUE : success with TURN
+                    RED : failed peer connection
+                    ORANGE : failed data channel
+                    NONE : not possible to establish webRTC, probably user authorization issue
+                    */
                     if (webRTCUser.isPeerConnection && webRTCUser.isDataChannel) {
-                        color = '#14B474;';
-                    } else if (webRTCUser.isDataChannel && !webRTCUser.isPeerConnection) {
+                        if(webRTCUser.isUsingTurn) {
+                            color = '#3498DB';
+                        } else {
+                            color = '#14B474;';
+                        }
+                    } else if (!webRTCUser.isPeerConnection) {
                         color = '#FF3B3B';
                     } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
                         color = '#FFBB00';

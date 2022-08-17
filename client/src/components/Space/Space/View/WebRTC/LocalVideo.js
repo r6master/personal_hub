@@ -19,14 +19,15 @@ const LocalVideo = props => {
 
     useEffect(async () => {
         try{
+            let localStream = null;
+            let availableCAM = false;
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
                 handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'error');
                 return;
-            }
-    
-            // 카메라와 마이크 리스트
-    
-            navigator.mediaDevices
+            } else {
+                // 카메라와 마이크 리스트
+                navigator.mediaDevices
                 .enumerateDevices()
                 .then(function (devices) {
                     devices.forEach(function (device) {
@@ -35,15 +36,18 @@ const LocalVideo = props => {
                 .catch(function (err) {
                     handleNotificationOpen(err.name + ': ' + err.message, 'error');
                 });
+
+                localStream = await getLocalStream();
+                availableCAM = true;
+            }
     
-            let localStream = await getLocalStream();
             subscribeConnection(spaceID, currentUser);
-            joinWebRTC(spaceID, currentUser);
+            joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
         }
         catch(e){
-
+            console.log(e.message);
         }
         
         return () => {};

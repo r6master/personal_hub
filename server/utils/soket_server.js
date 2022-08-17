@@ -6,7 +6,6 @@ const httpServer = createServer(app);
 const io = new Server();
 const onlineUser = [];
 const query = require("../query");
-const { randomColor } = require("../utils/random_string");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
