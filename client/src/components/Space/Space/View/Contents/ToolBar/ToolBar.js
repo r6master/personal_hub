@@ -891,7 +891,7 @@ const ToolBar = props => {
                     <>
                         <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
-                            <MinusCircleButton onClick={handleClickZoom('out')} size={24}/>
+                            <MinusCircleButton onClick={handleClickZoom('out')} size={24} />
                         </div>
                         <div className="ZoomFrame">
                             <input
@@ -903,7 +903,11 @@ const ToolBar = props => {
                             <label>%</label>
                         </div>
                         <div className="ToolBarButton">
-                            <PlusCircleButton onClick={handleClickZoom('in')} size={24} color='#FFFFFF'/>
+                            <PlusCircleButton
+                                onClick={handleClickZoom('in')}
+                                size={24}
+                                color="#FFFFFF"
+                            />
                         </div>
                     </>
                 )}
@@ -914,15 +918,23 @@ const ToolBar = props => {
     const renderDefaultTools = () => {
         return (
             <>
-                {(content.module_name === 'zinnoGLASS' || toolType === types.VIDEO_TOOL) && (
+                {(toolType === types.AR_CAM_TOOL ||
+                    toolType === types.MODEL_TOOL ||
+                    toolType === types.VIDEO_TOOL) && (
                     <div className="ToolBarButton">
                         <PlayButton
                             onClick={handleClickPlay}
                             isPlay={isPlay}
                             backgroundColor={
-                                content.module_name === 'zinnoGLASS' ? '#FFFFFF' : '#12273D'
+                                toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
+                                    ? '#FFFFFF'
+                                    : '#12273D'
                             }
-                            iconColor={content.module_name === 'zinnoGLASS' ? '#12273D' : '#FFFFFF'}
+                            iconColor={
+                                toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL
+                                    ? '#12273D'
+                                    : '#FFFFFF'
+                            }
                         />
                     </div>
                 )}
