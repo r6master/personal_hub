@@ -120,12 +120,12 @@ io.on("connection", (socket) => {
           (element) => element.id == last_use_content.id
         );
 
-        io.in(socket.id).emit("content_control", {
-          type: "activate_content",
-          id: contents.rows[idx].id,
-          controls: contents.rows[idx].controls,
-          markups: contents.rows[idx].markups,
-        });
+        returnContentActivate(
+          socket.id,
+          contents.rows[idx].id,
+          contents.rows[idx].controls,
+          contents.rows[idx].markups
+        );
       }
       onlineUser.push({
         user_id: user_id,
@@ -250,7 +250,6 @@ io.on("connection", (socket) => {
 
       // space 나가기
       socket.on("disconnect", async (reason) => {
-        
         console.log('disconnect user:' + JSON.stringify(onlineUser.find(element=>element.socket_id===socket.id)))
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
@@ -318,16 +317,20 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
       return;
     }
 
-    io.in(user. socket_id).emit("content_control", {
-      type: "activate_content",
-      id: id,
-      controls: controls,
-      markups: markups,
-    });
-
+    returnContentActivate(user.socket_id, id, controls, markups);
   } catch (e) {
     logger.error(e.message);
   }
+};
+
+const returnContentActivate = (socket_id, id, controls, markups) => {
+  console.log("user" + socket_id);
+  io.in(socket_id).emit("content_control", {
+    type: "activate_content",
+    id: id,
+    controls: controls,
+    markups: markups,
+  });
 };
 
 exports.closeContents = async (space_id, id, user_id) => {

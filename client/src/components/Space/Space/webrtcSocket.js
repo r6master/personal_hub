@@ -1,13 +1,14 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
-import { updateSpaceUser, setContentMarkUp, setContentControl } from '../../../actions';
-// import * as types from './type';
+import { setContentMarkUp, setContentControl, setWebRTCUser } from '../../../actions';
+import { store } from '../../../index';
 
 let connect = null;
 let peerConnections = {};
 let dataChannels = {};
 let globalDispatch = null;
 let remoteSteams = [];
+let reconnectConut = 0;
 
 const iceServers = {
     iceServers: [
@@ -28,10 +29,16 @@ const iceServers = {
     ],
 };
 
-export const subscribeConnection = (space_id, currentUser) => {
+export const subscribeConnection = (globalDispatch, space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
         console.log('connected');
+        globalDispatch(
+            setWebRTCUser({
+                user_id: currentUser,
+                isWebRTCSocket: true,
+            }),
+        );
     });
 
     connect.on('joined', data => {
@@ -101,6 +108,19 @@ export const subscribeConnection = (space_id, currentUser) => {
 
         console.log(`${userID} left space`);
     });
+
+    connect.on('disconnect', () => {
+        globalDispatch(
+            setWebRTCUser({
+                user_id: currentUser,
+                isWebRTCSocket: false,
+            }),
+        );
+    });
+
+    connect.on('error', (event) => {
+        console.log(event)
+    });
 };
 
 export const joinWebRTC = (spaceID, userID) => {
@@ -165,7 +185,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             };
 
             remoteSteams.push(user);
-            if (user !== undefined) dispatch(updateSpaceUser(user));
+            if (user !== undefined) dispatch(setWebRTCUser(user));
         };
 
         const createPeerConnection = (targetUser, localStream) => {
@@ -176,8 +196,17 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                 }
 
                 peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
+                peerConnections[targetUser].oniceconnectionstatechange = event =>
+                    onICEConnectionStateChange(event, spaceID, currentUser, targetUser);
                 peerConnections[targetUser].ontrack = async event => {
                     onRemoteStreamReceived(event, targetUser, dispatch);
+                    globalDispatch(
+                        setWebRTCUser({
+                            user_id: currentUser,
+                            isPeerConnection: true,
+                            isDataChannel: true,
+                        }),
+                    );
                     /** sound test 용 */
                     // window.setInterval(() => {
                     //     if (!peerConnections[targetUser]) {
@@ -306,7 +335,7 @@ export function sendDataDataChannel(data, user_id) {
             for (let i = 0; i < channelIDs.length; i++) {
                 let id = channelIDs[i];
                 if (dataChannels[id]) {
-                    console.log(data)
+                    console.log(data);
                     dataChannels[id].send(data);
                 }
             }
@@ -362,9 +391,21 @@ function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
         console.log('Send channel state is: ' + readyState);
         if (readyState === 'open') {
             console.log(`Channel opened with user : ${targetUser}`);
+            globalDispatch(
+                setWebRTCUser({
+                    user_id: targetUser,
+                    isDataChannel: true,
+                }),
+            );
             // do enable buttons if needed
         } else {
             console.log(`Channel closed with user : ${targetUser}`);
+            globalDispatch(
+                setWebRTCUser({
+                    user_id: targetUser,
+                    isDataChannel: false,
+                }),
+            );
             // do disable buttons if needed
             dataChannels[targetUser].close();
             delete dataChannels[targetUser];
@@ -373,6 +414,36 @@ function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
                 createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
             }
         }
+    }
+}
+
+function onICEConnectionStateChange(event, spaceID, currentUser, targetUser) {
+    const readyState = peerConnections[targetUser].iceConnectionState;
+
+    if (readyState === 'connected') {
+        // 성공 처리
+        globalDispatch(
+            setWebRTCUser({
+                user_id: targetUser,
+                isPeerConnection: true,
+            }),
+        );
+    }
+
+    if (readyState === 'failed' && reconnectConut < 3) {
+        connect.emit('check_ready', { spaceID: spaceID });
+        reconnectConut += 1;
+    }
+
+    if (readyState === 'failed' || readyState === 'disconnected' || readyState === 'closed') {
+        console.log(readyState);
+        // 실패 처리
+        globalDispatch(
+            setWebRTCUser({
+                user_id: targetUser,
+                isPeerConnection: false,
+            }),
+        );
     }
 }
 

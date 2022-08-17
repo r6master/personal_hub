@@ -161,7 +161,7 @@ const AddCompanyModal = props => {
                 action={renderAction}
                 isOpen={isOpen}
                 width="45.25rem"
-                height="25rem"
+                height="auto"
             />
         </>
     );

@@ -21,10 +21,6 @@ export const AddUserStyle = {
     float: 'right',
 };
 
-export const UserListStyle = {
-    background: 'rgba(0, 0, 0, 0)',
-};
-
 export const DeleteButton = {
     color: 'red',
 };

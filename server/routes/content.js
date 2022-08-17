@@ -1,9 +1,11 @@
+const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
+const { randomColor } = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -47,7 +49,6 @@ module.exports = (app) => {
         duration,
         company_name,
       });
-      
       content_list = await query.get_content_list({
         user_id: id,
         type,
@@ -83,6 +84,28 @@ module.exports = (app) => {
           }
         })
       );
+
+      let result = {
+        page,
+        limit,
+        contents: await Promise.all(
+          content_list.rows.map(async (content) => {
+            const liked_content = await query.check_liked_content(
+              content.id,
+              req.user.id
+            );
+            const is_liked = liked_content.rowCount === 0 ? false : true;
+            return {
+              ...content,
+              is_liked,
+              download_count: parseInt(content.download_count),
+              like_count: parseInt(content.like_count),
+              comment_count: parseInt(content.comment_count),
+            };
+          })
+        ),
+        total_count: total_count.rows[0].total_count,
+      }
 
       logger.info("Content list requested");
       return res.status(200).send({
