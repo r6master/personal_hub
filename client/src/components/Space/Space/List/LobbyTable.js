@@ -45,8 +45,8 @@ const columnList = [
         align: 'center',
     },
     {
-        id: 'creator',
-        label: 'Creator',
+        id: 'owner',
+        label: 'Owner',
         maxWidth: 80,
         minWidth: 100,
         width: '15%',
@@ -130,9 +130,9 @@ function LobbyTable(props) {
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
             case 'PRIVATE':
-                return <PrivateIcon color='#B8BEC5'/>;
+                return <PrivateIcon color="#B8BEC5" />;
             case 'PUBLIC':
-                return <PublicIcon color='#B8BEC5'/>;
+                return <PublicIcon color="#B8BEC5" />;
             default:
                 return '';
         }
