@@ -210,7 +210,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case RESET_SPACE_CONTENT_MARKUP: {
             let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.id === payload);
             let content = contents[idx];
             content = {
                 ...content,
