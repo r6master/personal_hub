@@ -132,7 +132,7 @@ const AddResourceModal = props => {
         setValues({
             ...values,
             title: event.target.files[0].name,
-            size: event.target.files[0].size,
+            size: event.target.files[0].size, //MB
             blob: await getBase64Async(event.target.files[0], handleOnProgress),
         });
     };
