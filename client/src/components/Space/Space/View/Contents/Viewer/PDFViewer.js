@@ -55,7 +55,6 @@ const PDFViewer = props => {
         isView: false,
         object: null,
     });
-    let lastPage = null;
 
     // initialize
     React.useEffect(() => {
@@ -72,7 +71,6 @@ const PDFViewer = props => {
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
-            dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             delete window.laser;
             delete window.lastPoint;
@@ -194,7 +192,7 @@ const PDFViewer = props => {
         }
     }, [contentMarkup]);
 
-    //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
+    //page rendering logic
     React.useEffect(async () => {
         if (Object.keys(fabricObjects).length === 0 || !isControl) return;
         try {
@@ -239,13 +237,21 @@ const PDFViewer = props => {
             });
 
             setFabricObjects(tempObjects);
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
+    }, [page.currentPage]);
 
+    //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
+    React.useEffect(async () => {
+        if (Object.keys(fabricObjects).length === 0 || !isControl) return;
+        try {
             Object.keys(fabricObjects).map(i => {
-                eventOff(tempObjects[i]);
+                eventOff(fabricObjects[i]);
 
                 if (toolBarOption.mode !== types.TEXT_TOOL) {
                     initTextSubToolOption();
-                    tempObjects[i].discardActiveObject();
+                    fabricObjects[i].discardActiveObject();
                 }
 
                 if (toolBarOption.mode === types.WAND_TOOL) {
@@ -259,60 +265,60 @@ const PDFViewer = props => {
                     sendDataDataChannel(JSON.stringify(data));
 
                     //laser fade out 기능 개발중
-                    tempObjects[i].defaultCursor = 'crosshair';
-                    tempObjects[i].selection = false;
-                    tempObjects[i].on('mouse:up', handleLaserEnd);
-                    tempObjects[i].on('mouse:down', handleLaserStart);
-                    tempObjects[i].on('mouse:move', handleLaser);
+                    fabricObjects[i].defaultCursor = 'crosshair';
+                    fabricObjects[i].selection = false;
+                    fabricObjects[i].on('mouse:up', handleLaserEnd);
+                    fabricObjects[i].on('mouse:down', handleLaserStart);
+                    fabricObjects[i].on('mouse:move', handleLaser);
                 } else {
-                    tempObjects[i].on('object:added', handleAddedObject);
-                    tempObjects[i].on('object:removed', hadleRemoveObject);
+                    fabricObjects[i].on('object:added', handleAddedObject);
+                    fabricObjects[i].on('object:removed', hadleRemoveObject);
                 }
 
                 if (toolBarOption.mode === types.HAND_TOOL) {
-                    tempObjects[i].discardActiveObject();
+                    fabricObjects[i].discardActiveObject();
                 }
 
                 if (toolBarOption.mode === types.PEN_TOOL) {
-                    tempObjects[i].isDrawingMode = true;
-                    tempObjects[i].freeDrawingBrush = new fabric.PencilBrush(tempObjects[i]);
-                    var brush = tempObjects[i].freeDrawingBrush;
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
+                    var brush = fabricObjects[i].freeDrawingBrush;
                     brush.color = toolBarOption.option.color.colorCode;
                     brush.width = toolBarOption.option.weight * 4 + 5;
                 }
 
                 if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
-                    tempObjects[i].isDrawingMode = true;
-                    tempObjects[i].freeDrawingBrush = new fabric.PencilBrush(tempObjects[i]);
-                    var brush = tempObjects[i].freeDrawingBrush;
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
+                    var brush = fabricObjects[i].freeDrawingBrush;
                     brush.color = toolBarOption.option.color.colorACode;
                     brush.width = toolBarOption.option.weight * 4 + 15;
                 }
 
                 if (toolBarOption.mode === types.TEXT_TOOL) {
-                    tempObjects[i].off('object:added');
-                    tempObjects[i].off('object:removed');
-                    tempObjects[i].getObjects().forEach(function (o) {
+                    fabricObjects[i].off('object:added');
+                    fabricObjects[i].off('object:removed');
+                    fabricObjects[i].getObjects().forEach(function (o) {
                         if (o.type === types.TEXT_TOOL) {
                             o.set({
                                 defaultCursor: 'move',
                                 selectable: true,
                             });
-                            tempObjects[i].renderAll(tempObjects[i]);
+                            fabricObjects[i].renderAll(fabricObjects[i]);
                         }
                     });
-                    tempObjects[i].on('mouse:up', handleAddText);
+                    fabricObjects[i].on('mouse:up', handleAddText);
                     // fabricObjects[i].on('object:moving', handleTextTransform);
                 }
 
                 if (toolBarOption.mode === types.ERASER_TOOL) {
-                    tempObjects[i].freeDrawingBrush = new fabric.EraserBrush(tempObjects[i]);
-                    tempObjects[i].freeDrawingBrush.width = 5;
-                    tempObjects[i].isDrawingMode = true;
-                    tempObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
-                    tempObjects[i].on('erasing:end', ({ targets, drawables }) => {
+                    fabricObjects[i].freeDrawingBrush = new fabric.EraserBrush(fabricObjects[i]);
+                    fabricObjects[i].freeDrawingBrush.width = 5;
+                    fabricObjects[i].isDrawingMode = true;
+                    fabricObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
+                    fabricObjects[i].on('erasing:end', ({ targets, drawables }) => {
                         targets.forEach(obj => {
-                            tempObjects[i].remove(obj);
+                            fabricObjects[i].remove(obj);
                             dispatch(removeContentMarkUps(obj.id));
                         });
                     });
@@ -321,7 +327,7 @@ const PDFViewer = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    }, [toolBarOption, page.currentPage]);
+    }, [toolBarOption, fabricObjects]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null) return;
@@ -488,9 +494,6 @@ const PDFViewer = props => {
                         document.getElementById('page-' + content.id + '-' + index).style.height =
                             image.height * ratio + 10 + 'px';
 
-                    if (index === 1) {
-                        dispatch(resetContentMarkUps());
-                    }
                     canvas.off('object:added');
                     let markups = content.markups.filter(element =>
                         typeof element === 'string'
