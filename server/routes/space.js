@@ -586,8 +586,6 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            
-
             space_id = apiFilter.validateFilter(space_id);
 
             await query.insert_user_space(

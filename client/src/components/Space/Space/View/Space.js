@@ -98,6 +98,24 @@ const Space = props => {
     };
 
     React.useEffect(() => {
+        console.log('add unexpected space exit event handling');
+
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+        return () => {
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
+        }
+    },[]);
+
+    const handleDisconnect = () => {
+        console.log('unexpected space exit detected');
+
+        unsubscribeSocket();
+        unsubscribeConnection(currentUser.data.id);
+    }
+    
+    React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
 
@@ -121,6 +139,16 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
     }, []);
+
+    React.useEffect(() => {
+        try {
+            if(space.isSpaceSocket!== undefined && !space.isSpaceSocket){
+                subscribeSocket(dispatch, closeSpace, space.id);
+                joinSocket(space.id, currentUser.data.id);
+            }
+        } catch (e) {
+        }
+    }, [space.isSpaceSocket]);
 
     React.useEffect(() => {
         if (!space) return;
@@ -187,7 +215,7 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeSocket(dispatch, closeSpace);
+                subscribeSocket(dispatch, closeSpace, spaceId);
                 joinSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
@@ -234,9 +262,20 @@ const Space = props => {
                 );
                 let color = null;
                 if (webRTCUser) {
+                    /*
+                    GREEN : success with STUN
+                    BLUE : success with TURN
+                    RED : failed peer connection
+                    ORANGE : failed data channel
+                    NONE : not possible to establish webRTC, probably user authorization issue
+                    */
                     if (webRTCUser.isPeerConnection && webRTCUser.isDataChannel) {
-                        color = '#14B474;';
-                    } else if (webRTCUser.isDataChannel && !webRTCUser.isPeerConnection) {
+                        if(webRTCUser.isUsingTurn) {
+                            color = '#3498DB';
+                        } else {
+                            color = '#14B474;';
+                        }
+                    } else if (!webRTCUser.isPeerConnection) {
                         color = '#FF3B3B';
                     } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
                         color = '#FFBB00';
