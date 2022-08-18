@@ -188,5 +188,7 @@ export const updateControl = control_data => {
 };
 
 export const unsubscribeSocket = () => {
-    if (socket) socket.disconnect();
+    if (socket) {
+        socket.disconnect();
+    }
 };

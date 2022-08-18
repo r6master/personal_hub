@@ -98,6 +98,25 @@ const Space = props => {
     };
 
     React.useEffect(() => {
+        console.log('add unexpected space exit event handling');
+
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+        return () => {
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
+            handleDisconnect();
+        }
+    },[]);
+
+    const handleDisconnect = () => {
+        console.log('unexpected space exit detected');
+
+        unsubscribeSocket();
+        unsubscribeConnection(currentUser.data.id);
+    }
+    
+    React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
 
