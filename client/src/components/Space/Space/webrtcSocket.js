@@ -1,10 +1,7 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
-import {
-    setContentMarkUp,
-    setContentControl,
-    setWebRTCUser,
-} from '../../../actions';
+import { setContentMarkUp, setContentControl, setWebRTCUser } from '../../../actions';
+import { store } from '../../../index';
 
 let connect = null;
 let peerConnections = {};
@@ -13,6 +10,7 @@ let globalDispatch = null;
 let remoteSteams = [];
 let connectionStatus = {};
 let selfID = null;
+let reconnectConut = 0;
 
 const iceServers = {
     iceServers: [
@@ -33,10 +31,16 @@ const iceServers = {
     ],
 };
 
-export const subscribeConnection = (space_id, currentUser) => {
-    connect = io.connect('', { path: '/socket.io/webrtc' });
+export const subscribeConnection = (globalDispatch, space_id, currentUser) => {
+    connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
-        console.log('connected to webrtc server');
+        console.log('webrtc socket connected');
+        globalDispatch(
+            setWebRTCUser({
+                user_id: currentUser,
+                isWebRTCSocket: true,
+            }),
+        );
     });
 
     connect.on('joined', data => {
@@ -109,14 +113,25 @@ export const subscribeConnection = (space_id, currentUser) => {
     });
 
     connect.on('leave', function (data) {
-        // let spaceID = data.spaceID;
         let userID = data.userID;
-
-        // state.current = STATE_LEFT;
 
         disconnectWebrtc(data.userID, currentUser, peerConnections, dataChannels);
 
-        console.log(`${userID} left space`);
+        console.log(`user left space : ${userID}`);
+    });
+
+    connect.on('disconnect', () => {
+        console.log('webRTC socket disconnected');
+        globalDispatch(
+            setWebRTCUser({
+                user_id: currentUser,
+                isWebRTCSocket: false,
+            }),
+        );
+    });
+
+    connect.on('error', (event) => {
+        console.log(event)
     });
 };
 
@@ -198,11 +213,18 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     peerConnections[targetUser] = new RTCPeerConnection(iceServers);
                 }
 
-                peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
-                peerConnections[targetUser].oniceconnectionstatechange = event =>
-                    onICEConnectionStateChange(event, currentUser, targetUser);
-                peerConnections[targetUser].ontrack = async event => {
-                    onRemoteStreamReceived(event, targetUser, dispatch);
+                if (!peerConnections[targetUser].onicecandidate) {
+                    peerConnections[targetUser].onicecandidate = event => onicecandidate(event);
+                }
+
+                if (!peerConnections[targetUser].oniceconnectionstatechange) {
+                    peerConnections[targetUser].oniceconnectionstatechange = () =>
+                    onICEConnectionStateChange(spaceID, targetUser);
+                }
+                if (!peerConnections[targetUser].ontrack) {
+                    peerConnections[targetUser].ontrack = async event => {
+                        onRemoteStreamReceived(event, targetUser, dispatch);
+                }
                     /** sound test 용 */
                     // window.setInterval(() => {
                     //     if (!peerConnections[targetUser]) {
@@ -312,6 +334,8 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
                 isUsingTurn: connectionStatus[selfID].isUsingTurn,
             }),
         );
+
+        console.log(`user(${userID}) connection status updated : ${JSON.stringify(connectionStatus[userID])}`)
     }
 };
 
@@ -382,7 +406,7 @@ function createAnswer(spaceID, other, target, peerConnections) {
                 });
             })
             .catch(error => {
-                console.log(error);
+                console.log(error.message);
             });
     } catch (e) {
         console.log(`(ERROR)Answer, Failed to create session description: ${e.toString()}`);
@@ -451,79 +475,51 @@ function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
 function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
     if (dataChannels[targetUser]) {
         const readyState = dataChannels[targetUser].readyState;
-        console.log('Send channel state is: ' + readyState);
+        console.log(`Data channel state : ${readyState} with ${targetUser}`);
+
         if (readyState === 'open') {
-            console.log(`Data channel connected to user : ${targetUser}`);
-            updateConnectionStatus(targetUser);
-
-            console.log(dataChannels);
+            
         } else if (readyState === 'closed') {
-            console.log(`Data channel disconnected with user : ${targetUser}`);
-            updateConnectionStatus(targetUser);
-            dataChannels[targetUser].close();
-            delete dataChannels[targetUser];
+            
+            // dataChannels[targetUser].close();
+            // delete dataChannels[targetUser];
 
-            if (peerConnections[targetUser]) {
-                createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
-            }
+            // if (peerConnections[targetUser]) {
+            //     createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
+            // }
         }
+
+        updateConnectionStatus(targetUser);
     }
 }
 
-function onICEConnectionStateChange(event, currentUser, targetUser) {
-    /*
-    enum iceConnectionState {
-        "closed",
-        "failed",
-        "disconnected",
-        "new",
-        "checking",
-        "completed",
-        "connected"
-    };
-    */
+function onICEConnectionStateChange(spaceID, targetUser) {
     const readyState = peerConnections[targetUser].iceConnectionState;
 
-    console.log(`peer connection status : ${readyState} (with ${targetUser}`);
+    console.log(`peer connection status : ${readyState} (with ${targetUser})`);
+    
+    if (readyState === 'failed' && reconnectConut < 3) {
+        connect.emit('check_ready', { spaceID: spaceID });
+        reconnectConut += 1;
+    } else if (readyState === 'disconnected' || readyState === 'closed') {
+        console.log('!!!!!!')
 
-    if (readyState === 'connected') {
-        console.log(peerConnections);
-
-        updateConnectionStatus(targetUser);
     }
-    if (readyState === 'failed' || readyState === 'disconnected' || readyState === 'closed') {
-        //failed의 경우 restart 필요
-        // 실패 처리
-        updateConnectionStatus(targetUser);
-    }
+    updateConnectionStatus(targetUser);
 }
 
-export const disconnectWebrtc = (userID, currentUser, peerConnections, dataChannels) => {
+export const disconnectWebrtc = (userID) => {
     try {
-        //check who left the room
-        if (userID === currentUser || (currentUser && !userID)) {
-            let pcIDs = Object.keys(peerConnections);
-            for (let i = 0; i < pcIDs.length; i++) {
-                peerConnections[pcIDs[i]].close();
-                peerConnections[pcIDs[i]] = null;
-            }
-            peerConnections = {};
+        //closing channel
+        peerConnections[userID].close();
+        dataChannels[userID].close()
 
-            // detele all data channels because user(self) left the page
-            let dcIDs = Object.keys(dataChannels);
-            for (let i = 0; i < dcIDs.length; i++) {
-                dataChannels[dcIDs[i]].close();
-                dataChannels[dcIDs[i]] = null;
-            }
-            dataChannels = {};
-        } else {
-            // peer connection
-            if (peerConnections[userID]) {
-                peerConnections[userID].close();
-                peerConnections[userID] = null;
-                delete peerConnections[userID];
-            }
-        }
+        updateConnectionStatus(userID);
+
+        //clear memory
+        delete peerConnections[userID];
+        delete dataChannels[userID];
+        delete connectionStatus[userID];
     } catch (e) {
         console.log('(ERROR)' + e.message);
     }

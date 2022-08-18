@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
-import { setContentMarkUp} from '../../../../../actions';
+import { setContentMarkUp } from '../../../../../actions';
 import * as types from '../../type';
 
 const LocalVideo = props => {
@@ -16,6 +16,7 @@ const LocalVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const touchRef = useRef(null);
+    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     useEffect(async () => {
         try{
@@ -23,15 +24,13 @@ const LocalVideo = props => {
             let availableCAM = false;
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'error');
-                return;
+                handleNotificationOpen('Cam을 찾을 수 없습니다.', 'error');
             } else {
                 // 카메라와 마이크 리스트
                 navigator.mediaDevices
                 .enumerateDevices()
                 .then(function (devices) {
-                    devices.forEach(function (device) {
-                    });
+                    devices.forEach(function (device) {});
                 })
                 .catch(function (err) {
                     handleNotificationOpen(err.name + ': ' + err.message, 'error');
@@ -41,7 +40,7 @@ const LocalVideo = props => {
                 availableCAM = true;
             }
     
-            subscribeConnection(spaceID, currentUser);
+            subscribeConnection(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
@@ -52,6 +51,15 @@ const LocalVideo = props => {
         
         return () => {};
     }, []);
+
+    React.useEffect(() => {
+        try {
+            if (webRTCUsers.isWebRTCSocket !== undefined && !webRTCUsers.isWebRTCSocket) {
+                subscribeConnection(dispatch, spaceID, currentUser);
+                joinWebRTC(spaceID, currentUser);
+            }
+        } catch (e) {}
+    }, [webRTCUsers.isWebRTCSocket]);
 
     useEffect(() => {
         if (videoStream.current.srcObject === null) return;
@@ -79,8 +87,10 @@ const LocalVideo = props => {
                 });
             }
         }
-        if (!content ||
-            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da') ) {
+        if (
+            !content ||
+            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da')
+        ) {
             content = {
                 activate: false,
             };
@@ -122,10 +132,7 @@ const LocalVideo = props => {
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
             <video playsInline autoPlay muted ref={videoStream}></video>
-            <div
-                ref={touchRef}
-                id="touchFrame"
-            ></div>
+            <div ref={touchRef} id="touchFrame"></div>
         </div>
     );
 };

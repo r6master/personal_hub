@@ -105,7 +105,6 @@ const Space = props => {
         return () => {
             window.removeEventListener('beforeunload', handleDisconnect);
             window.removeEventListener('unload', handleDisconnect);
-            handleDisconnect();
         }
     },[]);
 
@@ -140,6 +139,16 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
     }, []);
+
+    React.useEffect(() => {
+        try {
+            if(space.isSpaceSocket!== undefined && !space.isSpaceSocket){
+                subscribeSocket(dispatch, closeSpace, space.id);
+                joinSocket(space.id, currentUser.data.id);
+            }
+        } catch (e) {
+        }
+    }, [space.isSpaceSocket]);
 
     React.useEffect(() => {
         if (!space) return;
@@ -206,7 +215,7 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeSocket(dispatch, closeSpace);
+                subscribeSocket(dispatch, closeSpace, spaceId);
                 joinSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
