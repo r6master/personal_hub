@@ -300,7 +300,13 @@ exports.exitUser = async (spaceID, userID) => {
 
     logger.info(`user (${userID}) exited space : ${spaceID}`);
   } catch (error) {
-    logger.error(error.message);
+    if (!spaces[spaceID]) {
+      logger.error(`failed to find space address : ${spaceID}`);  
+    } else if (!spaces[spaceID][userID]) {
+      logger.error(`failed to find user information : ${userID}`);  
+    } else {
+      logger.error(error.message);
+    }
   }
 };
 
