@@ -126,7 +126,6 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         console.log('webRTC socket disconnected');
         globalDispatch(
             setWebRTCUser({
-                // user_id: currentUser,
                 isWebRTCSocket: false,
             }),
         );
@@ -391,7 +390,6 @@ function createAnswer(spaceID, other, target, peerConnections) {
         peerConnections[other]
             .createAnswer()
             .then(sessionDescription => {
-                // console.log("set local description", sessionDescription);
                 peerConnections[other].setLocalDescription(sessionDescription);
                 console.log(`answer sent to user : ${other}`);
                 connect.emit('answer', {
@@ -474,18 +472,6 @@ function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
         const readyState = dataChannels[targetUser].readyState;
         console.log(`Data channel state : ${readyState} with ${targetUser}`);
 
-        if (readyState === 'open') {
-            
-        } else if (readyState === 'closed') {
-            
-            // dataChannels[targetUser].close();
-            // delete dataChannels[targetUser];
-
-            // if (peerConnections[targetUser]) {
-            //     createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
-            // }
-        }
-
         updateConnectionStatus(targetUser);
     }
 }
@@ -499,8 +485,6 @@ function onICEConnectionStateChange(spaceID, targetUser) {
         connect.emit('check_ready', { spaceID: spaceID });
         reconnectConut += 1;
     } else if (readyState === 'disconnected' || readyState === 'closed') {
-        console.log('!!!!!!')
-
     }
     updateConnectionStatus(targetUser);
 }
