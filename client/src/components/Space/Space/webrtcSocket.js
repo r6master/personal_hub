@@ -31,7 +31,7 @@ const iceServers = {
     ],
 };
 
-export const subscribeConnection = (globalDispatch, space_id, currentUser) => {
+export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
         console.log('webrtc socket connected');
@@ -88,12 +88,14 @@ export const subscribeConnection = (globalDispatch, space_id, currentUser) => {
             console.log(`set remote description with user : ${other}`);
 
             // join data channel
-            peerConnections[other].ondatachannel = function (event) {
-                dataChannels[other] = event.channel;
-
-                registerDataChannelCallback(target, other, dataChannels);
-            };
-
+            if (!peerConnections[other].ondatachannel) {
+                peerConnections[other].ondatachannel = function (event) {
+                    dataChannels[other] = event.channel;
+    
+                    registerDataChannelCallback(target, other, dataChannels);
+                };
+            }
+            
             // answer : cross from and to
             await createAnswer(space_id, other, target, peerConnections);
         } catch (e) {
@@ -124,7 +126,7 @@ export const subscribeConnection = (globalDispatch, space_id, currentUser) => {
         console.log('webRTC socket disconnected');
         globalDispatch(
             setWebRTCUser({
-                user_id: currentUser,
+                // user_id: currentUser,
                 isWebRTCSocket: false,
             }),
         );
@@ -140,7 +142,7 @@ export const joinWebRTC = (spaceID, userID, availableCAM) => {
     connect.emit('join', { spaceID: spaceID, userID: userID, availableCAM });
 };
 
-export const unsubscribeConnection = currentUser => {
+export const unsubscribeWebRtcSocket = currentUser => {
     if (connect) connect.disconnect();
 };
 
@@ -173,6 +175,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
+            console.log(`remote stream received from :${targetID}`)
             let remoteStream = remoteSteams.find(element => element.user_id);
 
             if (!remoteStream) {
@@ -265,8 +268,12 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
     });
 };
 
-export const leaveConnectSokcet = (spaceID, userID) => {
+export const leaveWebRtcSokcet = (spaceID, userID) => {
+    console.log('leaving space');
+    
     connect.emit('leave', spaceID, userID);
+
+    disconnectWebrtc();
 };
 
 const createUserConnectionStatus = (userID) => {
@@ -325,16 +332,6 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
             }),
         );
 
-        //self
-        globalDispatch(
-            setWebRTCUser({
-                user_id: selfID,
-                isPeerConnection: connectionStatus[selfID].isPeerConnection,
-                isDataChannel: connectionStatus[selfID].isDataChannel,
-                isUsingTurn: connectionStatus[selfID].isUsingTurn,
-            }),
-        );
-
         console.log(`user(${userID}) connection status updated : ${JSON.stringify(connectionStatus[userID])}`)
     }
 };
@@ -382,7 +379,7 @@ function createOffer(spaceID, target, other, peerConnections) {
                 });
             })
             .catch(e => {
-                console.log(`(ERROR)Offer, Failed to create session description: ${e.toString()}`);
+                console.log(`(ERROR)Offer, Failed to create session description: ${e.message}`);
             });
     }
 }
@@ -450,7 +447,7 @@ function onChannelMessageReceive(event, id) {
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
-    if (currentUser !== targetUser && !dataChannels[targetUser]) {
+    if (currentUser !== targetUser && (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')) {
         try {
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
 
@@ -510,16 +507,36 @@ function onICEConnectionStateChange(spaceID, targetUser) {
 
 export const disconnectWebrtc = (userID) => {
     try {
-        //closing channel
-        peerConnections[userID].close();
-        dataChannels[userID].close()
+        if (userID) {
+            console.log(`clearing ${userID}'s webrtc`);
 
-        updateConnectionStatus(userID);
+            //closing channel
+            peerConnections[userID].close();
+            dataChannels[userID].close()
 
-        //clear memory
-        delete peerConnections[userID];
-        delete dataChannels[userID];
-        delete connectionStatus[userID];
+            updateConnectionStatus(userID);
+
+            //clear memory
+            delete peerConnections[userID];
+            delete dataChannels[userID];
+            delete connectionStatus[userID];
+        } else {
+            console.log(`clearing all webrtc`);
+
+            for(const userID in peerConnections) {
+                peerConnections[userID].close();
+
+                delete peerConnections[userID];   
+            }
+            for(const userID in dataChannels) {
+                dataChannels[userID].close();
+
+                delete dataChannels[userID];
+            }
+            
+            connectionStatus = {};
+        }
+
     } catch (e) {
         console.log('(ERROR)' + e.message);
     }

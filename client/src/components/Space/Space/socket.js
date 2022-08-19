@@ -18,7 +18,7 @@ import {
 
 let socket = null;
 
-export const subscribeSocket = (dispatch, closeSpace, spaceID, userID) => {
+export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -156,7 +156,7 @@ export const chatSocket = (message, user_id) => {
     });
 };
 
-export const joinSocket = (space_id, user_id) => {
+export const joinHubSocket = (space_id, user_id) => {
     socket.emit('space_join', {
         space_id: space_id,
         user_id: user_id,
@@ -205,7 +205,7 @@ export const updateControl = control_data => {
     });
 };
 
-export const unsubscribeSocket = () => {
+export const unsubscribeHubSocket = () => {
     if (socket) {
         socket.disconnect();
     }

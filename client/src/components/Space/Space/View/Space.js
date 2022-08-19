@@ -9,6 +9,7 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     updateSpaceContent,
+    resetSpaceUsers,
 } from '../../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
@@ -23,7 +24,7 @@ import SoundButton from '../../../Common/Button/Sound';
 import MicButton from '../../../Common/Button/Mic';
 import AddUsersButton from '../../../Common/Button/AddUsers';
 import ChatButton from '../../../Common/Button/Chat';
-import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
@@ -31,7 +32,7 @@ import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import { useScreenshot } from 'use-react-screenshot';
-import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
+import { unsubscribeWebRtcSocket, leaveWebRtcSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import EmptyCrown from '../../../Common/Icon/EmptyCrown';
@@ -97,6 +98,14 @@ const Space = props => {
         }
     };
 
+    const handleDisconnect = (e) => {
+        e.preventDefault();
+        console.log('unexpected space exit detected');
+
+        unsubscribeHubSocket();
+        unsubscribeWebRtcSocket(currentUser.data.id);
+    }
+
     React.useEffect(() => {
         console.log('add unexpected space exit event handling');
 
@@ -106,14 +115,7 @@ const Space = props => {
             window.removeEventListener('beforeunload', handleDisconnect);
             window.removeEventListener('unload', handleDisconnect);
         }
-    },[]);
-
-    const handleDisconnect = () => {
-        console.log('unexpected space exit detected');
-
-        unsubscribeSocket();
-        unsubscribeConnection(currentUser.data.id);
-    }
+    }, []);
     
     React.useEffect(() => {
         try {
@@ -142,9 +144,10 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if(space.isSpaceSocket!== undefined && !space.isSpaceSocket){
-                subscribeSocket(dispatch, closeSpace, space.id);
-                joinSocket(space.id, currentUser.data.id);
+            if(space.user.length > 0 && !space.isSpaceSocket){
+                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                subscribeHubSocket(dispatch, closeSpace, space.id);
+                joinHubSocket(space.id, currentUser.data.id);
             }
         } catch (e) {
         }
@@ -215,8 +218,8 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeSocket(dispatch, closeSpace, spaceId);
-                joinSocket(space_id, user_id);
+                subscribeHubSocket(dispatch, closeSpace, spaceId);
+                joinHubSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
             }
@@ -249,7 +252,7 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRTCUsers) => {
+    const renderAvatar = (space, webRtcStatusList) => {
         if (!space.users) return;
 
         try {
@@ -257,27 +260,32 @@ const Space = props => {
             for (let i = 0; i < space.users.length; i++) {
                 if (!space.users[i].hasOwnProperty('first_name')) return;
 
-                let webRTCUser = webRTCUsers.find(
-                    element => element.user_id === space.users[i].user_id,
+                //set color for webrtc status
+                /*
+                GREEN : success with STUN
+                BLUE : success with TURN
+                RED : failed peer connection
+                ORANGE : failed data channel
+                NONE : not possible to establish webRTC, probably user authorization issue
+                */
+
+                //get user info
+                let webRtcStatus = webRtcStatusList.find(
+                    element => (element.user_id === space.users[i].user_id && element.user_id !== currentUser.data.id)
                 );
+
                 let color = null;
-                if (webRTCUser) {
-                    /*
-                    GREEN : success with STUN
-                    BLUE : success with TURN
-                    RED : failed peer connection
-                    ORANGE : failed data channel
-                    NONE : not possible to establish webRTC, probably user authorization issue
-                    */
-                    if (webRTCUser.isPeerConnection && webRTCUser.isDataChannel) {
-                        if(webRTCUser.isUsingTurn) {
+
+                if (webRtcStatus) {
+                    if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
+                        if(webRtcStatus.isUsingTurn) {
                             color = '#3498DB';
                         } else {
                             color = '#14B474;';
                         }
-                    } else if (!webRTCUser.isPeerConnection) {
+                    } else if (!webRtcStatus.isPeerConnection) {
                         color = '#FF3B3B';
-                    } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
+                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
                         color = '#FFBB00';
                     }
                 }
@@ -392,9 +400,12 @@ const Space = props => {
             { space_id: space.id },
             await checkTokenExpire(),
         );
-        unsubscribeSocket();
-        leaveConnectSokcet(space.id, currentUser.data.id);
-        unsubscribeConnection(currentUser.data.id);
+
+        dispatch(resetSpaceUsers());
+
+        unsubscribeHubSocket();
+        leaveWebRtcSokcet(space.id, currentUser.data.id);
+        unsubscribeWebRtcSocket(currentUser.data.id);
         history.push(`/space/lobby`);
     };
 
@@ -410,9 +421,12 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            unsubscribeSocket();
-            leaveConnectSokcet(space.id, currentUser.data.id);
-            unsubscribeConnection(currentUser.data.id);
+            
+            dispatch(resetSpaceUsers());
+
+            unsubscribeHubSocket();
+            leaveWebRtcSokcet(space.id, currentUser.data.id);
+            unsubscribeWebRtcSocket(currentUser.data.id);
             history.push(`/space/lobby`);
         }
     };

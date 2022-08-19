@@ -248,7 +248,7 @@ io.on("connection", (socket) => {
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
-      logger.error(`Error socket: ${error}`);
+      logger.error(`Error socket: ${error.message}`);
     }
   });
 });
