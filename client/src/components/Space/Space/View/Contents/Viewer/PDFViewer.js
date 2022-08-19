@@ -96,15 +96,11 @@ const PDFViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0 || !isFollow) return;
+        if (Object.keys(fabricObjects).length === 0 || !isFollow || isControl) return;
         if (contentControl.control.content_id !== content.id) return;
         if (contentControl.control.mode === types.PAGE_TOOL) {
             let value = contentControl.control.data.page;
-            setPage({
-                ...page,
-                currentPage: value,
-            });
-            window.location.href = '#page' + value;
+            handleControlPage(value);
         }
     }, [contentControl]);
 
@@ -185,6 +181,7 @@ const PDFViewer = props => {
                     'object:removed',
                     hadleRemoveObject,
                 );
+                fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
                 fabricObjects[contentMarkup.content_markup.data.page].renderAll();
             }
         } catch (ex) {
@@ -194,7 +191,6 @@ const PDFViewer = props => {
 
     //page rendering logic
     React.useEffect(async () => {
-        if (Object.keys(fabricObjects).length === 0 || !isControl) return;
         try {
             let tempObjects = fabricObjects;
             let pageNums = [];
@@ -510,7 +506,6 @@ const PDFViewer = props => {
                             data: markup.data,
                         };
                         addObject(canvas, markup_data);
-                        dispatch(addContentMarkUps(markup_data));
                     });
 
                     canvas.renderAll();
@@ -578,6 +573,17 @@ const PDFViewer = props => {
             page: value,
         });
 
+        if (document.getElementById('page-' + content.id + '-' + value)) {
+            window.location.href = '#page-' + content.id + '-' + value;
+        } else {
+            pdfViewerRef.current.scrollTop =
+                (parseInt(value) - 1) * originImages[page.currentPage].height * (zoom * 0.01);
+        }
+
+        if (isControl) sendSyncPageControl(parseInt(value));
+    };
+
+    const sendSyncPageControl = value => {
         let control_data = null;
         control_data = {
             content_id: content.id,
@@ -586,19 +592,12 @@ const PDFViewer = props => {
             data: { page: value },
         };
         addControl(control_data);
-
-        if (document.getElementById('page-' + content.id + '-' + value)) {
-            window.location.href = '#page-' + content.id + '-' + value;
-        } else {
-            pdfViewerRef.current.scrollTop =
-                (parseInt(value) - 1) * originImages[page.currentPage].height * (zoom * 0.01);
-        }
     };
 
     /**local object add function */
     const handleObjectTransform = e => {
         if (e === undefined) return;
-        let page = Number(e.target.canvas.getElement().id.replace(/[^0-9]/g, ''));
+        let page = Number(e.target.canvas.getElement().id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''));
         let target = e.target;
         let markup_data = {
             content_id: content.id,
@@ -905,7 +904,7 @@ const PDFViewer = props => {
         target.enterEditing();
 
         target.on('editing:exited', () => {
-            let page = Number(target.canvas.getElement().id.replace(/[^0-9]/g, ''));
+            let page = Number(target.canvas.getElement().id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''));
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
                     content_id: content.id,
@@ -1099,7 +1098,6 @@ const PDFViewer = props => {
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
         initTextSubToolOption();
-        fabricObjects[page.currentPage].discardActiveObject();
     };
 
     const handleRedo = () => {
@@ -1108,7 +1106,6 @@ const PDFViewer = props => {
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
         initTextSubToolOption();
-        fabricObjects[page.currentPage].discardActiveObject();
     };
 
     const handleReset = () => {
@@ -1225,20 +1222,18 @@ const PDFViewer = props => {
                     : page.currentPage * originImages[page.currentPage + 1].height * (zoom * 0.01);
             // 이전의 스크롤 위치 비교
             if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
+                let tempPage = page.currentPage;
                 if (scrollY >= nextPagePosition) {
-                    setPage({
-                        ...page,
-                        currentPage:
-                            page.currentPage > page.totalPage
-                                ? page.totalPage
-                                : page.currentPage + 1,
-                    });
+                    tempPage =
+                        page.currentPage > page.totalPage ? page.totalPage : page.currentPage + 1;
                 } else {
-                    setPage({
-                        ...page,
-                        currentPage: page.currentPage <= 1 ? 1 : page.currentPage - 1,
-                    });
+                    tempPage = page.currentPage <= 1 ? 1 : page.currentPage - 1;
                 }
+                setPage({
+                    ...page,
+                    currentPage: tempPage,
+                });
+                if (isControl) sendSyncPageControl(tempPage);
             }
         } catch (ex) {
             console.log('[ERROR] ' + ex.message);

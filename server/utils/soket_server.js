@@ -124,12 +124,12 @@ io.on("connection", (socket) => {
           (element) => element.id == last_use_content.id
         );
 
-        returnContentActivate(
-          socket.id,
-          contents.rows[idx].id,
-          contents.rows[idx].controls,
-          contents.rows[idx].markups
-        );
+        io.in(socket.id).emit("content_control", {
+          type: "activate_content",
+          id: contents.rows[idx].id,
+          controls: contents.rows[idx].controls,
+          markups: contents.rows[idx].markups,
+        });
       }
       joinUser(space_id, user_id, socket.id, current_user.has_control ? current_user.has_control : false);
 
@@ -268,6 +268,11 @@ const joinUser = async (spaceID, userID, socketID, hasControl) => {
 
     logger.info(`user (${userID}) joined space : ${spaceID}`);
   }
+  else{
+    let user = spaces[spaceID][userID];
+    user['socketID'] = socketID;
+    spaces[spaceID][userID] = user;
+  }
 };
 
 const findUser = (spaceID, userID) => {
@@ -350,20 +355,15 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
       return;
     }
 
-    returnContentActivate(user.socketID, id, controls, markups);
+    io.in(user.socketID).emit("content_control", {
+      type: "activate_content",
+      id: id,
+      controls: controls,
+      markups: markups,
+    });
   } catch (error) {
     logger.error(error.message);
   }
-};
-
-const returnContentActivate = (socket_id, id, controls, markups) => {
-  console.log("user" + socket_id);
-  io.in(socket_id).emit("content_control", {
-    type: "activate_content",
-    id: id,
-    controls: controls,
-    markups: markups,
-  });
 };
 
 exports.closeContents = async (space_id, id, user_id) => {

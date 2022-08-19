@@ -8,16 +8,11 @@ import {
     resetSpaceChat,
     setWebRTCOption,
     resetWebRTCOption,
-    updateSpaceContent,
 } from '../../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
-import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
-import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../../Common/Style/ColorType';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import EffectBadge from '../../../Common/ETC/EffectBadge';
 import BaseFrameButton from '../../../Common/Button/BaseFrame';
 import SoundButton from '../../../Common/Button/Sound';
 import MicButton from '../../../Common/Button/Mic';
@@ -30,11 +25,9 @@ import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
-import { useScreenshot } from 'use-react-screenshot';
 import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
-import EmptyCrown from '../../../Common/Icon/EmptyCrown';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
@@ -44,10 +37,6 @@ import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
-// import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
-// import { useScreenshot } from 'use-react-screenshot';
-// import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
-// import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -76,26 +65,8 @@ const Space = props => {
         message: null,
         type: null,
     });
-    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
-    // const [image, takeScreenshot] = useScreenshot();
-
-    const getImage = async (content, screenRef) => {
-        try {
-            var canvas = document.createElement('canvas');
-            canvas.width = 1280;
-            canvas.height = 720;
-            var context = canvas.getContext('2d');
-
-            context.drawImage(screenRef.current, 0, 0, 1280, 720);
-            var data_uri = canvas.toDataURL('image/jpeg', 1.0);
-
-            dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
-        } catch (e) {
-            console.log(e);
-        }
-    };
 
     React.useEffect(() => {
         console.log('add unexpected space exit event handling');
@@ -632,7 +603,6 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
-                                    getImage={getImage}
                                 />
                             )}
                         </div>
