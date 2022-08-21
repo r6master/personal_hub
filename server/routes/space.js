@@ -219,6 +219,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space.rows[0].id,
                 id,
+                false,
                 true,
                 true,
                 module_id
@@ -591,6 +592,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space_id,
                 id,
+                true,
                 false,
                 false,
                 module_id
@@ -831,6 +833,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space_id,
                 user_id,
+                true,
                 false,
                 false,
                 module_id

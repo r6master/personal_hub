@@ -104,7 +104,7 @@ const InfoModal = props => {
                 <div>{checkSpacePrivacy(space.privacy_level)}</div>
             </label>
             <label className="Body2">{`Create at ${
-                space.time_create && getLocalTime(space.time_create).daysAgo
+                space.time_created && getLocalTime(space.time_created).daysAgo
             }`}</label>
             <label className="Body2 SpaceDescription">{space.description}</label>
             <div className="SpaceMoreInfo">
