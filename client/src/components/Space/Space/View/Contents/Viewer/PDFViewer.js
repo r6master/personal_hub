@@ -597,7 +597,12 @@ const PDFViewer = props => {
     /**local object add function */
     const handleObjectTransform = e => {
         if (e === undefined) return;
-        let page = Number(e.target.canvas.getElement().id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''));
+        let page = Number(
+            e.target.canvas
+                .getElement()
+                .id.replace('page-' + content.id + '-')
+                .replace(/[^0-9]/g, ''),
+        );
         let target = e.target;
         let markup_data = {
             content_id: content.id,
@@ -736,6 +741,7 @@ const PDFViewer = props => {
     };
 
     const drawLaser = (x, y, page) => {
+        if(!fabricObjects[page]) return
         window.laser.push(x);
         window.laser.push(y);
         if (window.laser.length > 2) {
@@ -858,7 +864,7 @@ const PDFViewer = props => {
 
     const handleAddText = event => {
         if (!event.absolutePointer) return;
-        fabricObjects[page.currentPage].off('object:modified');
+        if (fabricObjects[page.currentPage]) fabricObjects[page.currentPage].off('object:modified');
         if (event.target !== null) {
             if (event.target.type !== types.TEXT_TOOL) {
                 initTextSubToolOption();
@@ -904,7 +910,12 @@ const PDFViewer = props => {
         target.enterEditing();
 
         target.on('editing:exited', () => {
-            let page = Number(target.canvas.getElement().id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''));
+            let page = Number(
+                target.canvas
+                    .getElement()
+                    .id.replace('page-' + content.id + '-')
+                    .replace(/[^0-9]/g, ''),
+            );
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
                     content_id: content.id,
