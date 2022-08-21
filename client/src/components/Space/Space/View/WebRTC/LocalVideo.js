@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
 import { setContentMarkUp } from '../../../../../actions';
 import * as types from '../../type';
@@ -40,7 +40,7 @@ const LocalVideo = props => {
                 availableCAM = true;
             }
     
-            subscribeConnection(dispatch, spaceID, currentUser);
+            subscribeWebRtcSocket(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
@@ -55,7 +55,7 @@ const LocalVideo = props => {
     React.useEffect(() => {
         try {
             if (webRTCUsers.isWebRTCSocket !== undefined && !webRTCUsers.isWebRTCSocket) {
-                subscribeConnection(dispatch, spaceID, currentUser);
+                subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
         } catch (e) {}

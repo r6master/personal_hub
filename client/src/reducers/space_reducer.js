@@ -5,6 +5,7 @@ import {
     RESET_SPACE,
     CHANGE_SPACE,
     REMOVE_SPACE_USER,
+    RESET_SPACE_USERS,
     ADD_SPACE_CHAT,
     CONFIRM_SPACE_CHAT,
     RESET_SPACE_CHAT,
@@ -113,6 +114,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state.space,
                     users: space_user,
                 },
+            };
+        }
+        case RESET_SPACE_USERS: {
+            return {
+                ...state,
+                space: {
+                    users: []
+                }
             };
         }
         case UPDATE_SPACE_CONTENT: {
