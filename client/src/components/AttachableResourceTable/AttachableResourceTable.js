@@ -157,8 +157,8 @@ const AttachableResourceTable = ({ onSelect, selectedResources }) => {
                         company_id: current_user.company_id,
                         guide_privacy_level: getPrivacyLevel(),
                         group_id:
-                            current_user.group_roles?.length > 0
-                                ? current_user.group_roles?.map(({ group_id }) => group_id)
+                            current_user.group_roles.length > 0
+                                ? current_user.group_roles.map(({ group_id }) => group_id)
                                 : null,
                         type: activeTab,
                     }),

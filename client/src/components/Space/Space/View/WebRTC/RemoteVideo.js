@@ -3,7 +3,7 @@ import '../../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import * as types from '../../type';
 const RemoteVideo = props => {
-    const { user, getImage } = props;
+    const { user } = props;
     const videoStream = useRef(null);
     const [zinnoViewStream, setZinnoViewStream] = useState(new MediaStream());
     const ref = useRef(null);
@@ -28,7 +28,7 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
-            let stream = webRTCUsers.find(element => element.user_id === user.user_id).stream;
+            let stream = webRTCUsers.find(element => element.user_id === user.user_id);
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
                 if (stream.audio) {
                     let tempStream = zinnoViewStream;
@@ -54,7 +54,7 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
-            let stream = webRTCUsers.find(element => element.user_id === user.id).stream;
+            let stream = webRTCUsers.find(element => element.user_id === user.user_id);
 
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
                 if (stream.video) {
@@ -109,14 +109,6 @@ const RemoteVideo = props => {
                     isOpen = content.activate;
                 }
             });
-
-            if (isOpen) {
-                if (videoStream && content.activate && !content.screenShot) {
-                    setTimeout(() => {
-                        getImage(content, videoStream);
-                    }, 3000);
-                }
-            }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }

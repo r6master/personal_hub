@@ -3,7 +3,7 @@ const validate = require('uuid-validate');
 
 const sortKeys = {
   resource: ["type", "title", "description", "first_name", "size", "download_count", "like_count", "comment_count"],
-  content: ["type", "title", "time_create", "first_name"],
+  content: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
   user: ["first_name", "time_access", "company_name", "status"],
   company: ["first_name", "name", "plan_name", "user_count", "time_from"],

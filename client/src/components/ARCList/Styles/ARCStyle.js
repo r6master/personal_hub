@@ -41,5 +41,3 @@ export const StackImage = {
 export const DeleteButton = {
     color: 'red',
 };
-
-export const CommenterAvatar = { width: 30, height: 30, margin: '0 0.5rem' };

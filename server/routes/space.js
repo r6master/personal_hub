@@ -18,7 +18,6 @@ const {
 } = require("../utils/soket_server");
 const {
     randomString,
-    randomColor
 } = require("../utils/random_string");
 const notification = require("../utils/notification");
 const storage = require("../utils/storage");
@@ -220,6 +219,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space.rows[0].id,
                 id,
+                false,
                 true,
                 true,
                 module_id
@@ -587,13 +587,12 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            
-
             space_id = apiFilter.validateFilter(space_id);
 
             await query.insert_user_space(
                 space_id,
                 id,
+                true,
                 false,
                 false,
                 module_id
@@ -834,6 +833,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space_id,
                 user_id,
+                true,
                 false,
                 false,
                 module_id
