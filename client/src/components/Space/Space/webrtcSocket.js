@@ -560,16 +560,21 @@ export const testDisconnectWebrtc = () => {
 
 export const testReconnectWebrtc = (spaceID) => {
     try {
+        let targetList = [];
         for(const userID in connectionStatus) {
             if (userID != selfID) {
-                console.log(`reconnecting peer connection with user ${userID}`);
+                
 
                 delete dataChannels[userID];
                 delete peerConnections[userID];
-                
-                connect.emit('check_ready', { spaceID, targetID: userID });
+
+                targetList.push(userID);
             }
         }
+                
+        console.log(`reconnecting peer connection with user ${targetList.toString()}`);
+        connect.emit('check_ready', { spaceID, targetList });
+
     } catch (error) {
         console.log('(ERROR)' + error.message);
     }
