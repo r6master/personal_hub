@@ -26,7 +26,7 @@ import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
-import { unsubscribeWebRtcSocket, leaveWebRtcSokcet } from '../webrtcSocket';
+import { unsubscribeWebRtcSocket, leaveWebRtcSokcet, testDisconnectWebrtc, testReconnectWebrtc } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
@@ -384,6 +384,14 @@ const Space = props => {
         setIsExit(!isExit);
     };
 
+    const testDisconnect = () => {
+        testDisconnectWebrtc();
+    };
+
+    const testReconnect = (spaceID) => {
+        testReconnectWebrtc(spaceID);
+    };
+
     const EndSpace = async () => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
@@ -498,6 +506,28 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
+                                <BaseFrameButton
+                                    onClick={testDisconnect}
+                                    icon={null}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="3.688rem"
+                                    height="1.875rem"
+                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                    title="Disconnect"
+                                    fontSize="10px"
+                                />
+                                <BaseFrameButton
+                                    onClick={() => {testReconnect(space.id)}}
+                                    icon={null}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="3.688rem"
+                                    height="1.875rem"
+                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                    title="Reconnect"
+                                    fontSize="10px"
+                                />
                                 <BaseFrameButton
                                     onClick={toggleExitModal}
                                     icon={null}
