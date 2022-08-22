@@ -267,7 +267,7 @@ const query = {
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_create AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_created AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
             : ""
         }
         ${sort_key ? `ORDER BY ${sort_key}` : ""}
@@ -319,7 +319,7 @@ const query = {
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
             : ""
         }
     `,
@@ -364,7 +364,7 @@ const query = {
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
             : ""
         }
         ${
@@ -417,7 +417,7 @@ const query = {
         ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
         ${
           duration != null
-            ? `AND EXTRACT(EPOCH FROM (now() - time_create)) < ${duration} * 60`
+            ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
             : ""
         }
         ${
@@ -2907,7 +2907,7 @@ const query = {
             RETURNING id`,
       [title, privacy_level, description, company_id, address, thumbnail_url]
     ),
-  insert_user_space: (space_id, user_id, is_owner, has_control, feature_id) => {
+  insert_user_space: (space_id, user_id, is_entry_time, is_owner, has_control, feature_id) => {
     return pool.query(
       `INSERT INTO space_users
                             (
@@ -2920,7 +2920,7 @@ const query = {
                             )
                             VALUES
                             (
-                                $1, $2, null, $3, $4, $5
+                                $1, $2, ${is_entry_time ? 'now()' : 'null'}, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5, time_exit = null, time_disconnect = null
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,

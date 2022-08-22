@@ -1,7 +1,6 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
 import { setContentMarkUp, setContentControl, setWebRTCUser } from '../../../actions';
-import { store } from '../../../index';
 
 let connect = null;
 let peerConnections = {};
@@ -201,7 +200,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
             let user = {
                 user_id: targetID,
-                remoteStream: remoteStream,
+                ...remoteStream,
             };
 
             remoteSteams.push(user);

@@ -219,7 +219,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case RESET_SPACE_CONTENT_MARKUP: {
             let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.id === payload);
             let content = contents[idx];
             content = {
                 ...content,
@@ -284,7 +284,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACE_WEB_RTC_OPTION:
             return {
                 ...state,
-                webRTCOption: null,
+                webRTCOption: {
+                    isMic: true,
+                    isSound: true,
+                    isArCAM: false,
+                },
             };
 
         case SET_SPACE_TOOL_BAR_OPTION:

@@ -27,7 +27,7 @@ const initParam = {
         company_name: '',
         privacy_level: null,
         duration: null,
-        sort_key: 'time_create',
+        sort_key: 'time_created',
         sort_order: 'DESC',
         is_invited: null,
     },
