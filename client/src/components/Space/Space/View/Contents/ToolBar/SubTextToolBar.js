@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../../../Style/Space.css';
+import '../../../../Style/Spaces.css';
 import * as types from '../../../type';
 import TextAlignLeftButton from '../../../../../Common/Button/TextAlignLeft';
 import TextAlignCenterButton from '../../../../../Common/Button/TextAlignCenter';

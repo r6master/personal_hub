@@ -12,7 +12,7 @@ import './index.css';
 // https://chrome.google.com/webstore/detail/redux-devtools/lmhkpmbekcpmknklioeibfkpmmfibljd?hl=en
 const composeEnhancer = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
 
-export const store = createStore(
+const store = createStore(
   rootReducer,
   {},
   composeEnhancer(applyMiddleware(reduxThunk))

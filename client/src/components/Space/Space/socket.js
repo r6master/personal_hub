@@ -10,27 +10,17 @@ import {
     removeSpaceContent,
     setContentMarkUp,
     setContentControl,
-    setWebRTCUser
 } from '../../../actions';
-import {
-    store
-} from '../../../index';
 
 let socket = null;
 
-export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
+export const subscribeSocket = (dispatch, closeSpace) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
-
-    socket.on('connect', () => {
-        console.log('zinnoHUB socket connected')
-    });
-
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                console.log('received joining sync data');
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
@@ -42,11 +32,12 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
                         return element;
                     }),
                 );
-                dispatch(changeSpace({...data.space, isSpaceSocket: true}));
+                dispatch(changeSpace(data.space));
                 break;
 
             case 'join':
-                if (data.user !== undefined) dispatch(updateSpaceUser(data.user));
+                if (data.user !== undefined)
+                    dispatch(updateSpaceUser(data.user));
                 break;
 
             case 'close_space':
@@ -63,6 +54,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
             default:
                 break;
         }
+        console.log(data);
     });
 
     socket.on('message', data => {
@@ -76,7 +68,8 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
     socket.on('content_master', data => {
         switch (data.type) {
             case 'take_control':
-                if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
+                if (data.target !== undefined)
+                    dispatch(updateSpaceUser(data.target));
                 break;
         }
         console.log(data);
@@ -85,12 +78,10 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
     socket.on('content_control', async data => {
         switch (data.type) {
             case 'open_content': {
-                dispatch(
-                    updateSpaceContent({
-                        ...data.content,
-                        activate: true,
-                    }),
-                );
+                dispatch(updateSpaceContent({
+                    ...data.content,
+                    activate: true
+                }));
                 break;
             }
 
@@ -135,15 +126,6 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
         dispatch(setContentMarkUp(data.markup_data));
     });
 
-
-    socket.on('disconnect', () => {
-        console.log('zinnoHUB socket disconnected');
-        
-        if (store.getState().spaces.space) {
-            dispatch(changeSpace({...store.getState().spaces.space, isSpaceSocket: false}));
-        }
-    });
-
     socket.on('error', error => {
         console.log(`에러 발생: ${error}`);
     });
@@ -152,61 +134,59 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
 export const chatSocket = (message, user_id) => {
     socket.emit('message', {
         message: message,
-        user_id: user_id,
+        user_id: user_id
     });
 };
 
-export const joinHubSocket = (space_id, user_id) => {
+export const joinSocket = (space_id, user_id) => {
     socket.emit('space_join', {
         space_id: space_id,
-        user_id: user_id,
+        user_id: user_id
     });
 };
 
 export const addMarkup = markup_data => {
     socket.emit('content_markup', {
         type: 'add_markup',
-        markup_data,
+        markup_data
     });
 };
 
 export const updateMarkup = markup_data => {
     socket.emit('content_markup', {
         type: 'update_markup',
-        markup_data,
+        markup_data
     });
 };
 
 export const removeMarkup = markup_data => {
     socket.emit('content_markup', {
         type: 'remove_markup',
-        markup_data,
+        markup_data
     });
 };
 
 export const clearMarkups = markup_data => {
     socket.emit('content_markup', {
         type: 'clean_markup',
-        markup_data,
+        markup_data
     });
 };
 
 export const addControl = control_data => {
     socket.emit('content_control', {
         type: 'add_control',
-        control_data,
+        control_data
     });
 };
 
 export const updateControl = control_data => {
     socket.emit('content_control', {
         type: 'update_control',
-        control_data,
+        control_data
     });
 };
 
-export const unsubscribeHubSocket = () => {
-    if (socket) {
-        socket.disconnect();
-    }
+export const unsubscribeSocket = () => {
+    if (socket) socket.disconnect();
 };
