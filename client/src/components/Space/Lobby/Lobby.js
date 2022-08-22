@@ -18,6 +18,7 @@ import {
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
+import ResourceList from '../../Resource/ResourceList';
 
 const initParam = {
     searchParam: {
@@ -27,7 +28,7 @@ const initParam = {
         company_name: '',
         privacy_level: null,
         duration: null,
-        sort_key: 'time_create',
+        sort_key: 'time_created',
         sort_order: 'DESC',
         is_invited: null,
     },
@@ -54,7 +55,6 @@ const Lobby = () => {
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
         searchSpaceList(initParam.searchParam, initParam.pageParam);
-
         return () => {
             setKeyword('');
             // dispatch(resetPrivacyLevel());
@@ -241,7 +241,9 @@ const Lobby = () => {
                         <Spaces
                             onLoad={handlePageLoad}
                             page={pageParam}
-                            onFetchList={()=>searchSpaceList(initParam.searchParam, initParam.pageParam)}
+                            onFetchList={() =>
+                                searchSpaceList(initParam.searchParam, initParam.pageParam)
+                            }
                             onChangePage={handleChangePage}
                             onRefresh={refreshSpaces}
                             isRefreshing={isRefreshing}
@@ -253,6 +255,7 @@ const Lobby = () => {
                             onDetailSearchCancel={handleDetailSearchCancel}
                         />
                     )}
+                    {activateMenu === types.menu[1].type && <ResourceList />}
                 </div>
             </div>
             {isLoading && <PageLoading />}

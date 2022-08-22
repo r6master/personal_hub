@@ -194,7 +194,7 @@ function LobbyTable(props) {
                     </div>
                 </TableCell>
                 <TableCell key={'created'} align="center">
-                    {getLocalTime(space.time_create).daysAgo}
+                    {getLocalTime(space.time_created).daysAgo}
                 </TableCell>
                 <TableCell key={'attendee'} align="center">
                     <div className="AvatarFrame">

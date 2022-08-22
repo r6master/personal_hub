@@ -35,15 +35,14 @@ function SubMenu(props) {
     return (
         <>
             {level2Menus.map(({ feature_id, parent_id, feature_name, url }) => {
-                if (parent_id === 6000) {
+                if (level1FeatureId === parent_id) {
                     const submenus = extractMenuByID(level3Menus, feature_id);
-                    console.log(submenus, 'sub');
                     if (submenus.length > 0) {
                         return (
-                            <>
+                            <React.Fragment key={feature_id}>
                                 <div>{feature_name}</div>
                                 {submenus.map(({ feature_id, feature_name, url }) => (
-                                    <>
+                                    <React.Fragment key={feature_id}>
                                         {url ? (
                                             <MenuItem key={url}>
                                                 <Link to={url}>{feature_name}</Link>
@@ -51,13 +50,13 @@ function SubMenu(props) {
                                         ) : (
                                             <MenuItem key={feature_id}>{feature_name}</MenuItem>
                                         )}
-                                    </>
+                                    </React.Fragment>
                                 ))}
-                            </>
+                            </React.Fragment>
                         );
                     }
                 }
-                if (parent_id === 8000) {
+                if (level1FeatureId === parent_id) {
                     if (feature_name === 'Logout') {
                         return (
                             <MenuItem
@@ -89,57 +88,6 @@ function SubMenu(props) {
                         );
                     }
                 }
-
-                // const submenus = extractMenuByID(level3Menus, feature_id);
-                // console.log(submenus, 'sub');
-                // if (submenus.length > 0) {
-                //     return (
-                //         <>
-                //             <div>{feature_name}</div>
-                //             {submenus.map(({ feature_id, feature_name, url }) => (
-                //                 <>
-                //                     {url ? (
-                //                         <MenuItem key={url}>
-                //                             <Link to={url}>{feature_name}</Link>
-                //                         </MenuItem>
-                //                     ) : (
-                //                         <MenuItem key={feature_id}>{feature_name}</MenuItem>
-                //                     )}
-                //                 </>
-                //             ))}
-                //         </>
-                //     );
-                // }
-                // if (feature_name === 'Logout') {
-                //     return (
-                //         <MenuItem
-                //             key={feature_id}
-                //             onClick={async () => {
-                //                 await Axios.get('/api/logout');
-                //                 setToken('');
-                //                 setRefreshToken('');
-
-                //                 window.location.href = '/';
-                //             }}
-                //         >
-                //             <span>Logout</span>
-                //         </MenuItem>
-                //     );
-                // }
-
-                // if (url) {
-                //     return (
-                //         <MenuItem key={url} onClick={() => handleMenuClick(url)}>
-                //             <Link to={url}>{feature_name}</Link>
-                //         </MenuItem>
-                //     );
-                // } else {
-                //     return (
-                //         <MenuItem key={feature_id} onClick={() => handleMenuClick(url)}>
-                //             {feature_name}
-                //         </MenuItem>
-                //     );
-                // }
             })}
         </>
     );

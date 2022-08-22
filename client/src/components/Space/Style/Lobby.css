@@ -50,7 +50,13 @@
 .TopMenu .UserTool {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
 }
+
+ .UserTool .Setting span {
+  padding: unset;
+ }
 
 .TopMenu .UserTool .UserData {
   display: flex;
@@ -105,6 +111,21 @@
 .SpaceDetailSearch .ButtonGroup div{
   margin-left: 0.5rem;
 }
+
+
+/* Notification */
+.NotificationDescription {
+  font-weight: 300;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 160px;
+}
+
+.NotificationBtnsContainer {
+  margin-top: 1em;
+}
+/* End Notification */
 
 
 

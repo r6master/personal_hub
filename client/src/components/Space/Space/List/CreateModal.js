@@ -125,10 +125,13 @@ const CreateModal = props => {
                     <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
                     {privacyLevel
                         .map(privacy => {
-                            if(privacy.level.toLowerCase() !== 'group'){
+                            if (privacy.level.toLowerCase() !== 'group') {
                                 return (
-                                    <div className="PrivacySettings">
-                                        <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
+                                    <div className="PrivacySettings" key={privacy.level}>
+                                        <div
+                                            className="PriavcyBox"
+                                            onClick={e => e.stopPropagation()}
+                                        >
                                             <div className="PrivacyInfo">
                                                 <label className="PrivacyLabel Body1">
                                                     {privacy.level.toLowerCase()}
@@ -137,14 +140,19 @@ const CreateModal = props => {
                                                     {privacy.description && privacy.description}
                                                 </span>
                                             </div>
-                                            <label htmlFor={privacy.level} className="PrivacyOption">
+                                            <label
+                                                htmlFor={privacy.level}
+                                                className="PrivacyOption"
+                                            >
                                                 <input
                                                     type="radio"
                                                     id={privacy.level}
                                                     className="PrivacyRadio"
                                                     value={privacy.level}
                                                     checked={values.privacy_level === privacy.id}
-                                                    onClick={e => handleSettingChange(e, privacy.id)}
+                                                    onClick={e =>
+                                                        handleSettingChange(e, privacy.id)
+                                                    }
                                                 />
                                                 <span className="CustomRadio"></span>
                                             </label>
@@ -152,7 +160,6 @@ const CreateModal = props => {
                                     </div>
                                 );
                             }
-                            
                         })
                         .reverse()}
                 </div>
@@ -165,7 +172,7 @@ const CreateModal = props => {
             <div className="CreateModal">
                 <div className="InputLayout">
                     <div className="CreateName Body2">
-                        <label className='Label'>Name</label>
+                        <label className="Label">Name</label>
                         <input onChange={e => handleChange('title')(e.target.value)}></input>
                     </div>
                     <div className="CreateDescription">

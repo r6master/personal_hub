@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import './Style/Resource.css';
 import { Stack } from '@mui/material';
 import styles from './Style/Resource.module.css';
@@ -15,7 +15,7 @@ import {
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    updateResource,
+    // updateResource,
 } from '../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';

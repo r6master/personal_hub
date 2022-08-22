@@ -45,7 +45,6 @@ class SubMenu extends Component {
                 <Menu className={styles.SubMenuItem} selectedKeys={[this.state.selectedMenu]}>
                     {this.props.level2Menus.map(({ feature_id, feature_name, url }) => {
                         const submenus = extractMenuByID(this.props.level3Menus, feature_id);
-                        console.log(this.state.selectedMenu, 'sub');
                         if (submenus.length > 0) {
                             return (
                                 <Menu.ItemGroup title={feature_name} key={feature_id}>

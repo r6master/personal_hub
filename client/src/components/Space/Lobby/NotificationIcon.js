@@ -7,7 +7,7 @@ function NotificationIcon(props) {
     const unreadNotification = useSelector(state => state.notifications.unreadCount);
     return (
         <Badge badgeContent={unreadNotification} color="primary" overlap="circular">
-            <Alarm size={'36'} />
+            <Alarm size={'30'} />
         </Badge>
     );
 }

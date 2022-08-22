@@ -1,35 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import { useSelector } from 'react-redux';
-import UserAvatar from '../../Common/ETC/UserAvatar';
-import Alarm from '../../Common/Button/Alarm';
 import Setting from '../../Common/Button/Setting';
-import { extractMenuByID, extractMenuByNames } from '../../../utils/auth';
+import { extractMenuByNames } from '../../../utils/auth';
 import '../Style/Lobby.css';
 import NotificationIcon from './NotificationIcon';
-import { Link } from 'react-router-dom';
 import { selectModule } from '../../../actions';
-import { Avatar, Menu, MenuItem, Tooltip } from '@mui/material';
+import { Avatar, Menu, Tooltip } from '@mui/material';
 import SubMenu from './SubMenu';
+import NotificationList from './NotificationList';
 
 const TopMenu = props => {
     const { menu, onClick, activateMenu } = props;
 
     const current_user = useSelector(state => state.current_user);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
-    const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
-    const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
 
     const [anchorEl, setAnchorEl] = React.useState(null);
-    // const open = Boolean(anchorEl);
-    const [selectedMenu, setSelectedMenu] = useState();
-    const [selectedMenuId, setSelectedMenuId] = useState();
     const [openMenu, setOpenMenu] = useState({
         isSettingMenu: false,
         isNotificationMenu: false,
         isMyMenu: false,
     });
 
+    const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
     const handleClick = (event, feature_name) => {
         setAnchorEl(event.currentTarget);
         switch (feature_name) {
@@ -46,25 +40,12 @@ const TopMenu = props => {
         setOpenMenu({ isSettingMenu: false, isNotificationMenu: false, isMyMenu: false });
     };
 
-    const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
-
-    // useEffect(() => {
-    //     console.log(level3Menus);
-    // }, [level3Menus]);
-
-    // useEffect(() => {
-    //     console.log(userToolMenus);
-    // }, [userToolMenus]);
-
     const handleMenuClick = e => {
         onClick(e.target.value);
     };
 
     const handleMenuSelect = (module, id) => {
-        console.log(module);
         selectModule(module, id);
-        setSelectedMenu(module);
-        setSelectedMenuId(id);
     };
 
     return (
@@ -87,15 +68,11 @@ const TopMenu = props => {
             </div>
 
             <div className="UserTool">
-                {userToolMenus.map(({ feature_id, feature_name, icon_name }) => {
-                    const extractedlevel3Menus = extractMenuByID(
-                        level3Menus,
-                        extractMenuByID(level2Menus, feature_id)[0]?.feature_id,
-                    );
+                {userToolMenus.map(({ feature_id, feature_name }) => {
                     if (feature_name === 'Notification') {
                         return (
-                            <>
-                                <div key={feature_id} onClick={e => handleClick(e, feature_name)}>
+                            <React.Fragment key={feature_id}>
+                                <div onClick={e => handleClick(e, feature_name)}>
                                     <NotificationIcon />
                                 </div>
                                 <Menu
@@ -103,57 +80,28 @@ const TopMenu = props => {
                                     open={openMenu.isNotificationMenu}
                                     onClose={handleClose}
                                 >
-                                    {/* <SubMenu /> */}
+                                    <NotificationList />
                                 </Menu>
-                            </>
+                            </React.Fragment>
                         );
                     }
 
                     if (feature_name === 'My') {
                         return (
-                            <>
-                                {/* <Link
-                                    key={feature_id}
-                                    to={extractMenuByID(level2Menus, feature_id)[0]?.url}
-                                    onClick={() => {
-                                        handleMenuSelect('Personal', feature_id);
-                                    }}
-                                >
-                                    <div>
-                                        {current_user.data.profile_url ? (
-                                            <Avatar
-                                             
-                                                src={`${current_user.data.profile_url}`}
-                                                size={30}
-                                            />
-                                        ) : (
-                                            <Avatar size={30}>
-                            
-                                                {current_user.data.first_name.charAt(0)}
-                                                {current_user.data.last_name.charAt(0)}
-                                            </Avatar>
-                                        )}
-                                    </div>
-                                </Link> */}
-
+                            <React.Fragment key={feature_id}>
                                 <div
                                     onClick={e => {
                                         handleClick(e, feature_name);
                                         handleMenuSelect('Personal', feature_id);
                                     }}
-                                    // onClick={() => {
-                                    //     handleMenuSelect('Personal', feature_id);
-                                    // }}
                                 >
                                     {current_user.data.profile_url ? (
                                         <Avatar
-                                            // className={styles.UserAvatarWithSrc}
                                             src={`${current_user.data.profile_url}`}
                                             size={30}
                                         />
                                     ) : (
                                         <Avatar size={30}>
-                                            {/* <Avatar className={styles.UserAvatar} size={30}> */}
                                             {current_user.data.first_name.charAt(0)}
                                             {current_user.data.last_name.charAt(0)}
                                         </Avatar>
@@ -167,12 +115,12 @@ const TopMenu = props => {
                                 >
                                     <SubMenu level1FeatureId={feature_id} />
                                 </Menu>
-                            </>
+                            </React.Fragment>
                         );
                     }
                     if (feature_name === 'Setting') {
                         return (
-                            <>
+                            <React.Fragment key={feature_id}>
                                 <Tooltip title="Setting">
                                     <div
                                         onClick={e => {
@@ -180,17 +128,8 @@ const TopMenu = props => {
                                             handleMenuSelect('Setting', feature_id);
                                         }}
                                     >
-                                        <Setting />
+                                        <Setting size={'30'} />
                                     </div>
-                                    {/* <Link
-                                    to={extractedlevel3Menus[0]?.url}
-                                    // className={styles.SVGIconContainer}
-                                    onClick={() => {
-                                        handleMenuSelect(feature_name, feature_id);
-                                    }}
-                                >
-                                    <Setting />
-                                </Link> */}
                                 </Tooltip>
                                 <Menu
                                     anchorEl={anchorEl}
@@ -199,16 +138,10 @@ const TopMenu = props => {
                                 >
                                     <SubMenu level1FeatureId={feature_id} />
                                 </Menu>
-                            </>
+                            </React.Fragment>
                         );
                     }
                 })}
-                {/* <div className="UserData">
-                    <UserAvatar user={current_user.data} />
-                    <label className="Body16">
-                        {current_user.data.first_name + ' ' + current_user.data.last_name}
-                    </label>
-                </div> */}
             </div>
         </div>
     );

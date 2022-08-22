@@ -46,7 +46,8 @@ const Spaces = props => {
 
     useEffect(() => {
         return () => {
-            dispatch(resetSpaceList());
+            // dispatch(resetSpaceList());
+            onChangePage(0);
         };
     }, []);
 
