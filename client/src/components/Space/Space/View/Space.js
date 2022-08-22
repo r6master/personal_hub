@@ -73,6 +73,8 @@ const Space = props => {
         e.preventDefault();
         console.log('unexpected space exit detected');
 
+        console.log(process.env.NODE_ENV);
+
         unsubscribeHubSocket();
         unsubscribeWebRtcSocket(currentUser.data.id);
     }
@@ -506,6 +508,7 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
+                                {process.env.NODE_ENV === 'development' && 
                                 <BaseFrameButton
                                     onClick={testDisconnect}
                                     icon={null}
@@ -516,7 +519,8 @@ const Space = props => {
                                     baseColor={ColorTypes.PEN_COLOR_GREEN}
                                     title="Disconnect"
                                     fontSize="10px"
-                                />
+                                />}
+                                {process.env.NODE_ENV === 'development' &&
                                 <BaseFrameButton
                                     onClick={() => {testReconnect(space.id)}}
                                     icon={null}
@@ -527,7 +531,7 @@ const Space = props => {
                                     baseColor={ColorTypes.PEN_COLOR_GREEN}
                                     title="Reconnect"
                                     fontSize="10px"
-                                />
+                                />}
                                 <BaseFrameButton
                                     onClick={toggleExitModal}
                                     icon={null}
