@@ -56,6 +56,13 @@ const ImageViewer = props => {
         if (!canvasRef) return;
         setIsLoading(true);
         initFabric();
+        // window.addEventListener('mouseup', () => {
+        //     window.isDrag = false;
+        // });
+        // window.addEventListener('mousedown', () => {
+        //     window.isDrag = true;
+        // });
+
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -538,7 +545,7 @@ const ImageViewer = props => {
             });
 
             let path = null;
-            path = new fabric.Path(coordinateToPath(arrPoint), {
+            path = new fabric.Path(coordinateToPath(arrPoint, { x: 1, y: 1 }), {
                 id: uuid_v4,
                 type: types.WAND_TOOL,
                 strokeWidth: 5,
@@ -724,7 +731,7 @@ const ImageViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: 5,
@@ -744,7 +751,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 5,
@@ -757,7 +764,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPath(markup.data.points, { x: 1, y: 1 }), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 15,
@@ -996,6 +1003,15 @@ const ImageViewer = props => {
                 ></div>
                 <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
             </div>
+            {/* {toolBarOption.mode === types.TEXT_TOOL && textSubToolOption.isView && (
+                <SubTextToolBar
+                    viewerBoundInfo={imageRef.current.getBoundingClientRect()}
+                    canvasBoundInfo={canvasRef.current.getBoundingClientRect()}
+                    objectBoundInfo={textSubToolOption.object.getBoundingRect()}
+                    optionToolX={textSubToolOptionPosition.optionToolX}
+                    optionToolY={textSubToolOptionPosition.optionToolY}
+                />
+            )} */}
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
                     toolType={types.IMAGE_TOOL}

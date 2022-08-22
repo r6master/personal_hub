@@ -13,7 +13,7 @@ const storage = require("../utils/storage");
 const upload = multer({
   storage,
 }).array("files");
-const { AUTHENTICATE } = require('../services/authentication');
+const { AUTHENTICATE } = require("../services/authentication");
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");
@@ -36,7 +36,7 @@ module.exports = (app) => {
       logger.error(`Error while fetching guide accessiblity: ${error}`);
       return res.status(200).send({
         is_success: false,
-        message: err.message,
+        message: error.message,
       });
     }
   });
@@ -53,7 +53,7 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-    
+
     try {
       let total_count;
       let guide_list;
@@ -87,7 +87,6 @@ module.exports = (app) => {
         page,
         limit,
       });
-
       logger.info("Guide list requested");
       return res.status(200).send({
         is_success: true,

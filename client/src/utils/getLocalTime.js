@@ -82,14 +82,6 @@ export const getLocalTime = date => {
             fullDate,
         };
     } else {
-        return {
-            daysAgo: newDate.toLocaleDateString('local', {
-                year: 'numeric',
-                month: isSeoul ? 'numeric' : 'short',
-                day: 'numeric',
-            }),
-            fullDateTime,
-            fullDate,
-        };
+        return { daysAgo: null, fullDateTime, fullDate };
     }
 };

@@ -1,15 +1,15 @@
 import * as types from '../components/Space/Space/type';
-export const coordinateToPath = (coordinate) => {
+export const coordinateToPath = (coordinate, offset) => {
     let result = [];
 
     let data = [];
 
     for (let i = 0; i < coordinate.length; i++) {
         if (i % 2 === 0) {
-            data.push(coordinate[i]);
+            data.push(coordinate[i] + offset.x);
         }
         if (i % 2 === 1) {
-            data.push(coordinate[i]);
+            data.push(coordinate[i] + offset.y);
         }
     }
 
@@ -30,7 +30,7 @@ export const coordinateToPath = (coordinate) => {
     return result;
 };
 
-export const pathToCoordinate = (path) => {
+export const pathToCoordinate = (path, offset) => {
     try {
         let result = [];
         let data = path
@@ -39,10 +39,10 @@ export const pathToCoordinate = (path) => {
 
         for (let i = 0; i < data.length; i++) {
             if (i % 2 === 0) {
-                result.push(data[i]);
+                result.push(data[i] - offset.x);
             }
             if (i % 2 === 1) {
-                result.push(data[i]);
+                result.push(data[i] - offset.y);
             }
         }
         return result;
