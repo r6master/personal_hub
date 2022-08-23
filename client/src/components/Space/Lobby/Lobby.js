@@ -1,24 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import '../Style/Spaces.css';
 import Spaces from '../Space/List/Spaces';
 import TopMenu from './TopMenu';
 import PageLoading from '../../Common/ETC/PageLoading';
-import * as types from '../Space/type';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    addSpaceListData,
-    resetSpaceList,
-    fetchPrivacyLevelData,
-    resetPrivacyLevel,
-    setSpaceData,
-} from '../../../actions';
+import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
 
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
 import ResourceList from '../../Resource/ResourceList';
+import '../Style/Spaces.css';
+import * as types from '../Space/type';
 
 const initParam = {
     searchParam: {
@@ -230,12 +224,7 @@ const Lobby = () => {
     return (
         <>
             <div className="LobbyMainLayout">
-                <TopMenu
-                    menu={types.menu}
-                    onClick={handleMenuClick}
-                    activateMenu={activateMenu}
-                    page={pageParam}
-                />
+                <TopMenu menu={types.menu} onClick={handleMenuClick} activateMenu={activateMenu} />
                 <div className="MainLayout">
                     {activateMenu === types.menu[0].type && (
                         <Spaces

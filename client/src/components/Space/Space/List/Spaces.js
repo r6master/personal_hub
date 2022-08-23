@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { resetSpaceList } from '../../../../actions';
+// import { resetSpaceList } from '../../../../actions';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
@@ -151,10 +151,6 @@ const Spaces = props => {
                             onDetailSearchCancel={onDetailSearchCancel}
                             isTyping={isTyping}
                             onResetKeyword={handleResetKeyword}
-                            // onDetailSearchClick={null}
-                            // isDetailSearchOption={true}
-                            // detailSearchComponent={detailSearchComponent}
-                            // isDetailSearchWindow={isDetailSearchWindow}
                         />
                         {/* <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} /> */}
                     </div>

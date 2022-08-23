@@ -1,10 +1,9 @@
-import { Menu, MenuItem } from '@mui/material';
-import Axios from 'axios';
-import React, { useState } from 'react';
-import { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
+import { MenuItem } from '@mui/material';
 import { extractMenuByID, setRefreshToken, setToken } from '../../../utils/auth';
+import Axios from 'axios';
 
 function SubMenu(props) {
     const { level1FeatureId } = props;

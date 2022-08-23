@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import './Style/Resource.css';
-import { Stack } from '@mui/material';
-import styles from './Style/Resource.module.css';
-import { Tabs, Tab, IconButton, Button } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
 import {
     setResources,
     resetResources,
@@ -17,8 +16,7 @@ import {
     resetResourceGroup,
     // updateResource,
 } from '../../actions';
-import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router';
+
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
@@ -33,6 +31,8 @@ import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import './Style/Resource.css';
+import styles from './Style/Resource.module.css';
 
 const ResourceList = () => {
     const dispatch = useDispatch();

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import { useSelector } from 'react-redux';
-import Setting from '../../Common/Button/Setting';
-import { extractMenuByNames } from '../../../utils/auth';
-import '../Style/Lobby.css';
-import NotificationIcon from './NotificationIcon';
 import { selectModule } from '../../../actions';
+import { extractMenuByNames } from '../../../utils/auth';
 import { Avatar, Menu, Tooltip } from '@mui/material';
+import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
+import Setting from '../../Common/Button/Setting';
+import NotificationIcon from './NotificationIcon';
 import SubMenu from './SubMenu';
 import NotificationList from './NotificationList';
+import '../Style/Lobby.css';
 
 const TopMenu = props => {
     const { menu, onClick, activateMenu } = props;

@@ -4,7 +4,6 @@ import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Button, Result } from 'antd';
 import Loader from './Loader';
-import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import {
@@ -93,9 +92,6 @@ class App extends Component {
         return (
             <BrowserRouter>
                 <main className="AppLayout">
-                    {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
-                        <Sidebar />
-                    )}
                     <AppLayout>
                         <Suspense fallback={<Loader height="100%" delay={500} />}>
                             <Switch>
