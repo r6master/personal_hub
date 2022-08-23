@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import '../../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeConnection } from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
 import { setContentMarkUp } from '../../../../../actions';
 import * as types from '../../type';
@@ -19,15 +19,15 @@ const LocalVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     useEffect(async () => {
-        try {
+        try{
+            let localStream = null;
+            let availableCAM = false;
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                handleNotificationOpen('enumerateDevices()를 지원하지 않습니다.', 'error');
-                return;
-            }
-
-            // 카메라와 마이크 리스트
-
-            navigator.mediaDevices
+                handleNotificationOpen('Cam을 찾을 수 없습니다.', 'error');
+            } else {
+                // 카메라와 마이크 리스트
+                navigator.mediaDevices
                 .enumerateDevices()
                 .then(function (devices) {
                     devices.forEach(function (device) {});
@@ -36,20 +36,26 @@ const LocalVideo = props => {
                     handleNotificationOpen(err.name + ': ' + err.message, 'error');
                 });
 
-            let localStream = await getLocalStream();
-            subscribeConnection(dispatch, spaceID, currentUser);
-            joinWebRTC(spaceID, currentUser);
+                localStream = await getLocalStream();
+                availableCAM = true;
+            }
+    
+            subscribeWebRtcSocket(dispatch, spaceID, currentUser);
+            joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
-        } catch (e) {}
-
+        }
+        catch(e){
+            console.log(e.message);
+        }
+        
         return () => {};
     }, []);
 
     React.useEffect(() => {
         try {
             if (webRTCUsers.isWebRTCSocket !== undefined && !webRTCUsers.isWebRTCSocket) {
-                subscribeConnection(dispatch, spaceID, currentUser);
+                subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
         } catch (e) {}

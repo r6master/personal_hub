@@ -2849,7 +2849,14 @@ const query = {
             RETURNING id`,
       [title, privacy_level, description, company_id, address, thumbnail_url]
     ),
-  insert_user_space: (space_id, user_id, is_owner, has_control, feature_id) => {
+  insert_user_space: (
+    space_id,
+    user_id,
+    is_entry_time,
+    is_owner,
+    has_control,
+    feature_id
+  ) => {
     return pool.query(
       `INSERT INTO space_users
                             (
@@ -2862,9 +2869,11 @@ const query = {
                             )
                             VALUES
                             (
-                                $1, $2, null, $3, $4, $5
+                                $1, $2, ${
+                                  is_entry_time ? "now()" : "null"
+                                }, $3, $4, $5
                             )
-                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5
+                ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5, time_exit = null, time_disconnect = null
                 RETURNING space_id, user_id, time_entry, is_owner, has_control, feature_id`,
       [space_id, user_id, is_owner, has_control, feature_id]
     );
@@ -2951,21 +2960,9 @@ const query = {
   },
   get_space_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT s.id,
-                    s.title,
-                    u.email,
-                    s.time_created,
-                    s.time_start,
-                    su.user_id as creator_id,
-                    u.company_id,
-                    s.description,
-                    s.privacy_level
-            FROM   space AS s
-                    LEFT OUTER JOIN space_users AS su
-                            ON s.id = su.space_id
-                    LEFT OUTER JOIN users AS u
-                            ON su.user_id = u.id
-            WHERE  s.id = $1 `,
+      `SELECT id, title
+        FROM space
+        WHERE id = $1 `,
       [space_id]
     );
   },
@@ -3553,7 +3550,7 @@ const query = {
     pool.query(
       `UPDATE space_users 
       SET time_disconnect = now() 
-      WHERE space_id=$1 and user_id=$2`,
+      WHERE space_id=$1 and user_id=$2 AND time_exit IS NULL`,
       [space_id, user_id]
     ),
 
@@ -3564,10 +3561,8 @@ const query = {
       SET time_exit = now()
       WHERE id in (SELECT id
         FROM   space_users
-        WHERE  Now() - time_disconnect >= interval '5 MINUTE'
-        AND    (time_entry > time_exit OR time_exit IS NULL)
-        AND    (time_disconnect > time_entry AND (time_disconnect > time_exit OR time_exit is null))
-        AND    time_disconnect IS NOT NULL)
+        WHERE time_exit is NULL
+        	AND Now() - time_disconnect >= interval '5 MINUTE')
       Returning user_id, space_id`,
       []
     ),

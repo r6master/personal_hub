@@ -8,33 +8,27 @@ import {
     resetSpaceChat,
     setWebRTCOption,
     resetWebRTCOption,
-    updateSpaceContent,
+    resetSpaceUsers,
 } from '../../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
-import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
-import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../../Common/Style/ColorType';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import EffectBadge from '../../../Common/ETC/EffectBadge';
 import BaseFrameButton from '../../../Common/Button/BaseFrame';
 import SoundButton from '../../../Common/Button/Sound';
 import MicButton from '../../../Common/Button/Mic';
 import AddUsersButton from '../../../Common/Button/AddUsers';
 import ChatButton from '../../../Common/Button/Chat';
-import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
-import { useScreenshot } from 'use-react-screenshot';
-import { unsubscribeConnection, leaveConnectSokcet } from '../webrtcSocket';
+import { unsubscribeWebRtcSocket, leaveWebRtcSokcet, testDisconnectWebrtc, testReconnectWebrtc } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
-import EmptyCrown from '../../../Common/Icon/EmptyCrown';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
@@ -44,10 +38,6 @@ import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
-// import ArrowRightIcon from '../../../Common/Icon/ArrowRight';
-// import { useScreenshot } from 'use-react-screenshot';
-// import DeterminateProgress from '../../../Common/ETC/DeterminateProgress';
-// import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -76,27 +66,30 @@ const Space = props => {
         message: null,
         type: null,
     });
-    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
-    // const [image, takeScreenshot] = useScreenshot();
 
-    const getImage = async (content, screenRef) => {
-        try {
-            var canvas = document.createElement('canvas');
-            canvas.width = 1280;
-            canvas.height = 720;
-            var context = canvas.getContext('2d');
+    const handleDisconnect = (e) => {
+        e.preventDefault();
+        console.log('unexpected space exit detected');
 
-            context.drawImage(screenRef.current, 0, 0, 1280, 720);
-            var data_uri = canvas.toDataURL('image/jpeg', 1.0);
+        console.log(process.env.NODE_ENV);
 
-            dispatch(updateSpaceContent({ ...content, screenShot: data_uri }));
-        } catch (e) {
-            console.log(e);
+        unsubscribeHubSocket();
+        unsubscribeWebRtcSocket(currentUser.data.id);
+    }
+
+    React.useEffect(() => {
+        console.log('add unexpected space exit event handling');
+
+        window.addEventListener('beforeunload', handleDisconnect);
+        window.addEventListener('unload', handleDisconnect);
+        return () => {
+            window.removeEventListener('beforeunload', handleDisconnect);
+            window.removeEventListener('unload', handleDisconnect);
         }
-    };
-
+    }, []);
+    
     React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
@@ -124,9 +117,10 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if(space.isSpaceSocket!== undefined && !space.isSpaceSocket){
-                subscribeSocket(dispatch, closeSpace, space.id);
-                joinSocket(space.id, currentUser.data.id);
+            if(space.user.length > 0 && !space.isSpaceSocket){
+                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                subscribeHubSocket(dispatch, closeSpace, space.id);
+                joinHubSocket(space.id, currentUser.data.id);
             }
         } catch (e) {
         }
@@ -197,8 +191,8 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeSocket(dispatch, closeSpace, spaceId);
-                joinSocket(space_id, user_id);
+                subscribeHubSocket(dispatch, closeSpace, spaceId);
+                joinHubSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
             }
@@ -231,7 +225,7 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRTCUsers) => {
+    const renderAvatar = (space, webRtcStatusList) => {
         if (!space.users) return;
 
         try {
@@ -239,16 +233,32 @@ const Space = props => {
             for (let i = 0; i < space.users.length; i++) {
                 if (!space.users[i].hasOwnProperty('first_name')) return;
 
-                let webRTCUser = webRTCUsers.find(
-                    element => element.user_id === space.users[i].user_id,
+                //set color for webrtc status
+                /*
+                GREEN : success with STUN
+                BLUE : success with TURN
+                RED : failed peer connection
+                ORANGE : failed data channel
+                NONE : not possible to establish webRTC, probably user authorization issue
+                */
+
+                //get user info
+                let webRtcStatus = webRtcStatusList.find(
+                    element => (element.user_id === space.users[i].user_id && element.user_id !== currentUser.data.id)
                 );
+
                 let color = null;
-                if (webRTCUser) {
-                    if (webRTCUser.isPeerConnection && webRTCUser.isDataChannel) {
-                        color = '#14B474;';
-                    } else if (webRTCUser.isDataChannel && !webRTCUser.isPeerConnection) {
+
+                if (webRtcStatus) {
+                    if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
+                        if(webRtcStatus.isUsingTurn) {
+                            color = '#3498DB';
+                        } else {
+                            color = '#14B474;';
+                        }
+                    } else if (!webRtcStatus.isPeerConnection) {
                         color = '#FF3B3B';
-                    } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
+                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
                         color = '#FFBB00';
                     }
                 }
@@ -363,14 +373,25 @@ const Space = props => {
             { space_id: space.id },
             await checkTokenExpire(),
         );
-        unsubscribeSocket();
-        leaveConnectSokcet(space.id, currentUser.data.id);
-        unsubscribeConnection(currentUser.data.id);
+
+        dispatch(resetSpaceUsers());
+
+        unsubscribeHubSocket();
+        leaveWebRtcSokcet(space.id, currentUser.data.id);
+        unsubscribeWebRtcSocket(currentUser.data.id);
         history.push(`/space/lobby`);
     };
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
+    };
+
+    const testDisconnect = () => {
+        testDisconnectWebrtc();
+    };
+
+    const testReconnect = (spaceID) => {
+        testReconnectWebrtc(spaceID);
     };
 
     const EndSpace = async () => {
@@ -381,9 +402,12 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            unsubscribeSocket();
-            leaveConnectSokcet(space.id, currentUser.data.id);
-            unsubscribeConnection(currentUser.data.id);
+            
+            dispatch(resetSpaceUsers());
+
+            unsubscribeHubSocket();
+            leaveWebRtcSokcet(space.id, currentUser.data.id);
+            unsubscribeWebRtcSocket(currentUser.data.id);
             history.push(`/space/lobby`);
         }
     };
@@ -484,6 +508,30 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
+                                {process.env.NODE_ENV === 'development' && 
+                                <BaseFrameButton
+                                    onClick={testDisconnect}
+                                    icon={null}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="3.688rem"
+                                    height="1.875rem"
+                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                    title="Disconnect"
+                                    fontSize="10px"
+                                />}
+                                {process.env.NODE_ENV === 'development' &&
+                                <BaseFrameButton
+                                    onClick={() => {testReconnect(space.id)}}
+                                    icon={null}
+                                    isOutlined={false}
+                                    isLoading={false}
+                                    width="3.688rem"
+                                    height="1.875rem"
+                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                    title="Reconnect"
+                                    fontSize="10px"
+                                />}
                                 <BaseFrameButton
                                     onClick={toggleExitModal}
                                     icon={null}
@@ -603,7 +651,6 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
-                                    getImage={getImage}
                                 />
                             )}
                         </div>

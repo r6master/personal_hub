@@ -5,6 +5,7 @@ import {
     RESET_SPACE,
     CHANGE_SPACE,
     REMOVE_SPACE_USER,
+    RESET_SPACE_USERS,
     ADD_SPACE_CHAT,
     CONFIRM_SPACE_CHAT,
     RESET_SPACE_CHAT,
@@ -115,6 +116,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+        case RESET_SPACE_USERS: {
+            return {
+                ...state,
+                space: {
+                    users: []
+                }
+            };
+        }
         case UPDATE_SPACE_CONTENT: {
             let space_content = {};
             if (state.space.contents) {
@@ -210,7 +219,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case RESET_SPACE_CONTENT_MARKUP: {
             let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.id === payload);
             let content = contents[idx];
             content = {
                 ...content,
@@ -275,7 +284,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_SPACE_WEB_RTC_OPTION:
             return {
                 ...state,
-                webRTCOption: null,
+                webRTCOption: {
+                    isMic: true,
+                    isSound: true,
+                    isArCAM: false,
+                },
             };
 
         case SET_SPACE_TOOL_BAR_OPTION:

@@ -18,13 +18,19 @@ import {
 
 let socket = null;
 
-export const subscribeSocket = (dispatch, closeSpace, spaceID, userID) => {
+export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
+
+    socket.on('connect', () => {
+        console.log('zinnoHUB socket connected')
+    });
+
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
+                console.log('received joining sync data');
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
@@ -57,7 +63,6 @@ export const subscribeSocket = (dispatch, closeSpace, spaceID, userID) => {
             default:
                 break;
         }
-        console.log(data);
     });
 
     socket.on('message', data => {
@@ -132,6 +137,8 @@ export const subscribeSocket = (dispatch, closeSpace, spaceID, userID) => {
 
 
     socket.on('disconnect', () => {
+        console.log('zinnoHUB socket disconnected');
+        
         if (store.getState().spaces.space) {
             dispatch(changeSpace({...store.getState().spaces.space, isSpaceSocket: false}));
         }
@@ -149,7 +156,7 @@ export const chatSocket = (message, user_id) => {
     });
 };
 
-export const joinSocket = (space_id, user_id) => {
+export const joinHubSocket = (space_id, user_id) => {
     socket.emit('space_join', {
         space_id: space_id,
         user_id: user_id,
@@ -198,6 +205,8 @@ export const updateControl = control_data => {
     });
 };
 
-export const unsubscribeSocket = () => {
-    if (socket) socket.disconnect();
+export const unsubscribeHubSocket = () => {
+    if (socket) {
+        socket.disconnect();
+    }
 };

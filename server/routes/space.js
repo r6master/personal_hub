@@ -149,10 +149,11 @@ module.exports = (app) => {
                 },
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -219,6 +220,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space.rows[0].id,
                 id,
+                false,
                 true,
                 true,
                 module_id
@@ -230,10 +232,11 @@ module.exports = (app) => {
                 address: space.rows[0].id,
                 message: "Space successfully created",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -288,10 +291,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "Space successfully updated",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -316,10 +320,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "Space successfully deleted",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -380,10 +385,11 @@ module.exports = (app) => {
                 content: space_content.rows[0],
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -430,10 +436,11 @@ module.exports = (app) => {
                 content: content.rows[0],
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -472,11 +479,11 @@ module.exports = (app) => {
                 },
                 message: "",
             });
-        } catch (err) {
-            console.log(err.message)
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -506,10 +513,11 @@ module.exports = (app) => {
                 id: content.rows[0].space_content_id,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -567,10 +575,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: `sent invitation to ${success_count} user`,
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -586,13 +595,12 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            
-
             space_id = apiFilter.validateFilter(space_id);
 
             await query.insert_user_space(
                 space_id,
                 id,
+                true,
                 false,
                 false,
                 module_id
@@ -605,10 +613,11 @@ module.exports = (app) => {
                 space_id: space_id,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -651,10 +660,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: user.rows[0].time_exit,
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -689,10 +699,11 @@ module.exports = (app) => {
                     message: "You do not have control.",
                 });
             }
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -729,10 +740,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -765,10 +777,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -793,10 +806,11 @@ module.exports = (app) => {
         }/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`,
                 message: "You have successfully Space QR data",
             });
-        } catch (e) {
-            res.status(200).send({
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
                 is_success: false,
-                message: e.message,
+                message: error.message,
             });
         }
     });
@@ -833,6 +847,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space_id,
                 user_id,
+                true,
                 false,
                 false,
                 module_id
@@ -854,11 +869,11 @@ module.exports = (app) => {
                 space_id: space_id,
                 message: "",
             });
-        } catch (e) {
-            logger.error(`QR login: ${e.message}`);
-            res.status(200).send({
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
                 is_success: false,
-                message: e.message,
+                message: error.message,
             });
         }
     });
