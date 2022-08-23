@@ -38,6 +38,7 @@ import VideoViewer from './Contents/Viewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
+import NoteIcon from '../../../Common/Icon/Note';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -50,6 +51,7 @@ const Space = props => {
     const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(false);
+    const [is2DMode, setIs2DMode] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
@@ -69,13 +71,13 @@ const Space = props => {
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
 
-    const handleDisconnect = (e) => {
+    const handleDisconnect = e => {
         e.preventDefault();
         console.log('unexpected space exit detected');
 
         unsubscribeHubSocket();
         unsubscribeWebRtcSocket(currentUser.data.id);
-    }
+    };
 
     React.useEffect(() => {
         console.log('add unexpected space exit event handling');
@@ -85,9 +87,9 @@ const Space = props => {
         return () => {
             window.removeEventListener('beforeunload', handleDisconnect);
             window.removeEventListener('unload', handleDisconnect);
-        }
+        };
     }, []);
-    
+
     React.useEffect(() => {
         try {
             joinSpace(currentUser.data.id);
@@ -115,13 +117,12 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if(space.user.length > 0 && !space.isSpaceSocket){
+            if (space.user.length > 0 && !space.isSpaceSocket) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
             }
-        } catch (e) {
-        }
+        } catch (e) {}
     }, [space.isSpaceSocket]);
 
     React.useEffect(() => {
@@ -148,6 +149,7 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
+        setIs2DMode(false)
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -242,14 +244,16 @@ const Space = props => {
 
                 //get user info
                 let webRtcStatus = webRtcStatusList.find(
-                    element => (element.user_id === space.users[i].user_id && element.user_id !== currentUser.data.id)
+                    element =>
+                        element.user_id === space.users[i].user_id &&
+                        element.user_id !== currentUser.data.id,
                 );
 
                 let color = null;
 
                 if (webRtcStatus) {
                     if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
-                        if(webRtcStatus.isUsingTurn) {
+                        if (webRtcStatus.isUsingTurn) {
                             color = '#3498DB';
                         } else {
                             color = '#14B474;';
@@ -357,14 +361,6 @@ const Space = props => {
         );
     };
 
-    const handleContentsOptionClick = () => {
-        if (isContentsOption) {
-            setIsContentsOption(false);
-        } else {
-            setIsContentsOption(true);
-        }
-    };
-
     const handleExitSpace = async () => {
         await axios.put(
             `/api/space_exit?space_id=${space.id}`,
@@ -392,7 +388,6 @@ const Space = props => {
         );
         const { is_success } = request.data;
         if (is_success) {
-            
             dispatch(resetSpaceUsers());
 
             unsubscribeHubSocket();
@@ -590,6 +585,27 @@ const Space = props => {
                                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                 </button>
                             )}
+
+                        {content &&
+                            content.activate &&
+                            isControl &&
+                            (content.type === types.AR_CAM_TOOL ||
+                                content.type === types.MODEL_TOOL) &&
+                            (is2DMode ? (
+                                <button
+                                    className="ButtonText ModeDone2DButton"
+                                    onClick={() => setIs2DMode(!is2DMode)}
+                                >
+                                    Done
+                                </button>
+                            ) : (
+                                <button
+                                    className="Mode2DButton"
+                                    onClick={() => setIs2DMode(!is2DMode)}
+                                >
+                                    <NoteIcon size={32} color="#FFFFFF" />
+                                </button>
+                            ))}
                         <div
                             className="Contents"
                             style={{
@@ -603,7 +619,11 @@ const Space = props => {
                                 (content.type === types.AR_CAM_TOOL ||
                                     content.type === types.MODEL_TOOL) &&
                                 isControl && (
-                                    <RemoveCamViewer content={content} isControl={isControl} />
+                                    <RemoveCamViewer
+                                        content={content}
+                                        isControl={isControl}
+                                        is2DMode={is2DMode}
+                                    />
                                 )}
                             {space.id && (
                                 <WebRTC
