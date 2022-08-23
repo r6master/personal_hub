@@ -356,7 +356,7 @@ const ResourceDetailContent = props => {
             case 'pdf':
                 return (
                     <div className="ThumbnailBox">
-                        <img alt="pdf-thumbnail" src={data.thumbnail_url} />
+                        <img alt="pdf-thumbnail" src={data.thumbnail_url || '/icon/pdf.png'} />
                     </div>
                 );
 
