@@ -2,6 +2,8 @@ import * as types from './type';
 import { io } from 'socket.io-client';
 import { setContentMarkUp, setContentControl, setWebRTCUser } from '../../../actions';
 
+const MAX_RECONNECT = 3;
+
 let connect = null;
 let peerConnections = {};
 let dataChannels = {};
@@ -9,7 +11,6 @@ let globalDispatch = null;
 let remoteSteams = [];
 let connectionStatus = {};
 let selfID = null;
-let reconnectConut = 0;
 
 const iceServers = {
     iceServers: [
@@ -257,8 +258,8 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                 localStream.getTracks().forEach(track => {
                     peerConnections[targetUser].addTrack(track, localStream);
                 });
-            } catch (e) {
-                console.log('Error:', e);
+            } catch (error) {
+                console.log('Error:', error.message);
             }
         };
 
@@ -279,7 +280,8 @@ const createUserConnectionStatus = (userID) => {
         let status = {
             isUsingTurn : false,
             isPeerConnection : false,
-            isDataChannel : false
+            isDataChannel : false,
+            connectConut : 0
         }
 
         connectionStatus[userID] = status;
@@ -476,14 +478,26 @@ function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
 }
 
 function onICEConnectionStateChange(spaceID, targetUser) {
+    /*
+    status : checking, connected, failed, disconnected, closed
+    */
     const readyState = peerConnections[targetUser].iceConnectionState;
 
     console.log(`peer connection status : ${readyState} (with ${targetUser})`);
-    
-    if (readyState === 'failed' && reconnectConut < 3) {
-        connect.emit('check_ready', { spaceID: spaceID });
-        reconnectConut += 1;
-    } else if (readyState === 'disconnected' || readyState === 'closed') {
+    if (readyState === 'connected') {
+        connectionStatus[targetUser].connectConut = MAX_RECONNECT;
+    } else if (readyState === 'failed' && connectionStatus[targetUser].connectConut < MAX_RECONNECT) {
+        console.log(`reconnect peer connection with ${targetUser})`);
+
+        connectionStatus[targetUser].connectConut += 1;
+
+        connect.emit('check_ready', { spaceID, targetUser });
+    } else if (readyState === 'closed') {
+        dataChannels[targetUser].close();
+        peerConnections[targetUser].close();
+
+        delete dataChannels[targetUser];
+        delete peerConnections[targetUser];
     }
     updateConnectionStatus(targetUser);
 }
@@ -494,14 +508,14 @@ export const disconnectWebrtc = (userID) => {
             console.log(`clearing ${userID}'s webrtc`);
 
             //closing channel
-            peerConnections[userID].close();
             dataChannels[userID].close()
-
+            peerConnections[userID].close();
+            
             updateConnectionStatus(userID);
 
             //clear memory
-            delete peerConnections[userID];
             delete dataChannels[userID];
+            delete peerConnections[userID];
             delete connectionStatus[userID];
         } else {
             console.log(`clearing all webrtc`);
@@ -524,3 +538,44 @@ export const disconnectWebrtc = (userID) => {
         console.log('(ERROR)' + e.message);
     }
 };
+
+
+export const testDisconnectWebrtc = () => {
+    try {
+        for(const userID in dataChannels) {
+            console.log(`disconnecting data channel with user ${userID}`);
+            dataChannels[userID].close();
+            // delete dataChannels[userID];
+        }
+
+        for(const userID in peerConnections) {
+            console.log(`disconnecting peer connection with user ${userID}`);
+            peerConnections[userID].close();
+            // delete peerConnections[userID];
+        }
+    } catch (error) {
+        console.log('(ERROR)' + error.message);
+    }
+}
+
+export const testReconnectWebrtc = (spaceID) => {
+    try {
+        let targetList = [];
+        for(const userID in connectionStatus) {
+            if (userID != selfID) {
+                
+
+                delete dataChannels[userID];
+                delete peerConnections[userID];
+
+                targetList.push(userID);
+            }
+        }
+                
+        console.log(`reconnecting peer connection with user ${targetList.toString()}`);
+        connect.emit('check_ready', { spaceID, targetList });
+
+    } catch (error) {
+        console.log('(ERROR)' + error.message);
+    }
+}
