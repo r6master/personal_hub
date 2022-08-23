@@ -65,9 +65,10 @@ class CompanyRole extends Component {
         this.props.resetCompanyRoles();
     }
 
-    handleCompanySelect(id) {
-        this.props.fetchCompanyRoles(id);
-        this.setState({ selectedCompanyId: id, selectedRow: null });
+    handleCompanySelect(company) {
+        console.log(company.id);
+        this.props.fetchCompanyRoles(company.id);
+        this.setState({ selectedCompanyId: company.id, selectedRow: null });
     }
 
     handleMenuOpen(e, data) {
@@ -349,7 +350,7 @@ class CompanyRole extends Component {
         return (
             <div className={styles.Container}>
                 <React.Fragment>
-                    <CompanyFilterDropdown onSelect={this.handleCompanySelect} />
+                    <CompanyFilterDropdown onChange={this.handleCompanySelect} />
                     <MaterialTable
                         actions={this.renderActions()}
                         columns={this.getTableColumns()}

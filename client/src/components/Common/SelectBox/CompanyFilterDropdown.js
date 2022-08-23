@@ -17,9 +17,9 @@ const CompanyFilterDropdown = props => {
         if (!companies || companies.length === 0) {
             fetchCompanies();
         }
-        return () => {
-            dispatch(resetCompanies());
-        };
+        // return () => {
+        //     dispatch(resetCompanies());
+        // };
     }, []);
 
     const fetchCompanies = async () => {
