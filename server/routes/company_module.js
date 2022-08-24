@@ -58,6 +58,7 @@ module.exports = app => {
             if (company_modules_to_delete.length > 0) {
                 for (const module of company_modules_to_delete) {
                     await query.delete_company_module(company_id, module.id);
+                    await query.delete_company_module_permission(company_id, module.id);
                 }
             }
             if (company_modules_to_insert.length > 0) {
@@ -80,11 +81,11 @@ module.exports = app => {
                 is_success: true,
                 message: 'Company modules have been successfully created',
             });
-        } catch (err) {
-            logger.error(`Error while creating company modules: ${err}`);
+        } catch (error) {
+            logger.error(`Error while creating company modules: ${error.message}`);
             return res.status(200).send({
                 is_success: false,
-                message: err.message
+                message: error.message
             });
         }
     });

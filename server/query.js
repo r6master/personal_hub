@@ -744,7 +744,10 @@ const query = {
   delete_company: (id) => pool.query("DELETE FROM company WHERE id = $1", [id]),
   get_modules: () =>
     pool.query(
-      "SELECT id, name, description, is_default FROM feature ORDER BY LOWER(name) ASC"
+      `SELECT id, name, description, is_default 
+      FROM feature 
+      WHERE type = 'MODULE'
+      ORDER BY LOWER(name) ASC`
     ),
   get_company_module: (company_id) =>
     pool.query(
@@ -770,6 +773,13 @@ const query = {
       "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
       [company_id, feature_id]
     ),
+  delete_company_module_permission: (company_id, feature_id) =>
+    pool.query(
+      `DELETE FROM permission
+      WHERE company_id = $1 AND feature_id = $2;`,
+      [company_id, feature_id]
+    ),
+
 
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
@@ -2338,7 +2348,7 @@ const query = {
     ]),
   get_features_by_module_id: (feature_id) =>
     pool.query(
-      "SELECT * FROM feature WHERE feature_id = $1 AND is_sa_only = FALSE AND type = 'MODULE'",
+      "SELECT * FROM feature WHERE id = $1 AND is_sa_only = FALSE AND type = 'MODULE'",
       [feature_id]
     ),
   get_user_role_by_value: (key, value) =>

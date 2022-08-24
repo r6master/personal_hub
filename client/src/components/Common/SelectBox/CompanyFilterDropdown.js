@@ -11,22 +11,27 @@ import axios from 'axios';
 const CompanyFilterDropdown = props => {
     const dispatch = useDispatch();
     const companies = useSelector(state => state.companies.companies);
-    const { onChange, defaultValue } = props;
+    const { onChange, defaultValue, isExcludeAll } = props;
 
     React.useEffect(() => {
         if (!companies || companies.length === 0) {
-            fetchCompanies();
+            fetchCompanies(isExcludeAll);
         }
         // return () => {
         //     dispatch(resetCompanies());
         // };
     }, []);
 
-    const fetchCompanies = async () => {
+    const fetchCompanies = async (isExcludeAll) => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
-            dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
+            if (isExcludeAll) {
+                dispatch(setCompanies(...result.companies));
+            } else {
+                dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
+            }
+            
         }
     };
 
