@@ -10,12 +10,13 @@ import SubMenu from './SubMenu';
 import NotificationList from './NotificationList';
 import { Link, useLocation } from 'react-router-dom';
 import '../Style/Lobby.css';
+import UserAvatar from '../../Common/ETC/UserAvatar';
 
 const TopMenu = props => {
     const { menu } = props;
 
     const location = useLocation();
-    const current_user = useSelector(state => state.current_user);
+    const current_user = useSelector(state => state.current_user.data);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
 
     const [activateMenu, setActivateMenu] = useState(menu[0].type);
@@ -106,16 +107,15 @@ const TopMenu = props => {
                                                 handleMenuSelect('Personal', feature_id);
                                             }}
                                         >
-                                            {current_user.data.profile_url ? (
-                                                <Avatar
-                                                    src={`${current_user.data.profile_url}`}
-                                                    size={30}
+                                            {current_user.id && (
+                                                <UserAvatar
+                                                    user={{
+                                                        first_name: current_user.first_name,
+                                                        last_name: current_user.last_name,
+                                                        profile_url: current_user.profile_url,
+                                                    }}
+                                                    size={36}
                                                 />
-                                            ) : (
-                                                <Avatar size={30}>
-                                                    {current_user.data.first_name.charAt(0)}
-                                                    {current_user.data.last_name.charAt(0)}
-                                                </Avatar>
                                             )}
                                         </div>
 
