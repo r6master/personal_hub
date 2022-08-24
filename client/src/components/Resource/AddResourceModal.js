@@ -7,7 +7,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { fetchPrivacyLevelData, resetPrivacyLevel, fetchResourceGroup } from '../../actions';
+import { resetPrivacyLevel } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
 
@@ -55,8 +55,6 @@ const AddResourceModal = props => {
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
-        dispatch(fetchResourceGroup());
         setValues({
             ...values,
             company_id: currentUserCompanyID,
@@ -80,22 +78,19 @@ const AddResourceModal = props => {
             updator_id: currentUserID,
             type: resourceType,
         });
-        return () => {
-            dispatch(resetPrivacyLevel());
-        };
-    }, [isOpen]);
 
-    React.useEffect(() => {
-        let tempList = [];
-        privacy_level.map(element => {
-            tempList.push({ type: element.id, name: element.level });
-        });
-        setPrivacyLevelItem(tempList);
-        setValues({
-            ...values,
-            privacy_level: privacyLevel['company'],
-        });
-    }, [privacy_level]);
+        if (isOpen) {
+            let tempList = [];
+            privacy_level.map(element => {
+                tempList.push({ type: element.id, name: element.level });
+            });
+            setPrivacyLevelItem(tempList);
+            setValues({
+                ...values,
+                privacy_level: privacyLevel['company'],
+            });
+        }
+    }, [isOpen]);
 
     const addPdf = async () => {
         // extract img file from pdf canvas
@@ -118,20 +113,21 @@ const AddResourceModal = props => {
 
     const handleClose = () => {
         setValues({
-            company_id: null,
-            description: null,
-            name: null,
-            privacy_level: null,
-            size: null,
-            thumbnail_file: null,
-            title: null,
-            blob: null,
-            type: null,
-            updator_id: null,
+            company_id: '',
+            description: '',
+            name: '',
+            privacy_level: privacyLevel['company'],
+            size: '',
+            thumbnail_file: '',
+            title: '',
+            blob: '',
+            type: '',
+            updator_id: '',
         });
         setProgress(0);
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
+        dispatch(resetPrivacyLevel);
         onClose();
     };
 
@@ -229,6 +225,7 @@ const AddResourceModal = props => {
                         style={{ display: 'none' }}
                         id="contained-button-file"
                         multiple
+                        value={''}
                         type="file"
                         onChange={handleChangeFile('blob')}
                     />
