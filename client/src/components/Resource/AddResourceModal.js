@@ -50,6 +50,7 @@ const AddResourceModal = props => {
         blob: '',
         type: '',
         updator_id: '',
+        version: '',
     });
 
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
@@ -123,6 +124,7 @@ const AddResourceModal = props => {
             blob: '',
             type: '',
             updator_id: '',
+            version: '',
         });
         setProgress(0);
         setThumbnailUrl('/icon/image.png');
