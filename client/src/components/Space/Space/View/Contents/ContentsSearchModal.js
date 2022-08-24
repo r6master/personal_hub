@@ -105,7 +105,7 @@ const ContentsSearchModal = props => {
         <BaseFrameModal
             title={isContentUser ? 'Select User' : 'Contents'}
             isOpen={isOpen}
-            isClose={true}
+            isLeftClose={true}
             isBack={isContentUser}
             onClick={handleCloseModal}
             contents={

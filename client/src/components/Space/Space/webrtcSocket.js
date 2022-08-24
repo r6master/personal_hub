@@ -329,6 +329,7 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
                 isPeerConnection: connectionStatus[userID].isPeerConnection,
                 isDataChannel: connectionStatus[userID].isDataChannel,
                 isUsingTurn: connectionStatus[userID].isUsingTurn,
+                isConnecting: false
             }),
         );
 
@@ -500,6 +501,16 @@ function onICEConnectionStateChange(spaceID, targetUser) {
         delete peerConnections[targetUser];
     }
     updateConnectionStatus(targetUser);
+}
+
+export const reconnectWebrtc = (spaceID, targetUser) =>{
+    connect.emit('check_ready', { spaceID, targetUser });
+    globalDispatch(
+        setWebRTCUser({
+            user_id: targetUser,
+            isConnecting: true,
+        }),
+    );
 }
 
 export const disconnectWebrtc = (userID) => {
