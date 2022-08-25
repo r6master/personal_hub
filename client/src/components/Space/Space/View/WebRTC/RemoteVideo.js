@@ -29,6 +29,7 @@ const RemoteVideo = props => {
     useEffect(() => {
         try {
             let stream = webRTCUsers.find(element => element.user_id === user.user_id);
+            if (!stream) return;
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
                 if (stream.audio) {
                     let tempStream = zinnoViewStream;
@@ -42,6 +43,7 @@ const RemoteVideo = props => {
                 }
             }
 
+            if (!videoStream.current.srcObject) return;
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
                     track.enabled = webRTCOption.isSound;
@@ -55,7 +57,7 @@ const RemoteVideo = props => {
     useEffect(() => {
         try {
             let stream = webRTCUsers.find(element => element.user_id === user.user_id);
-
+            if (!stream) return;
             if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
                 if (stream.video) {
                     let tempStream = zinnoViewStream;

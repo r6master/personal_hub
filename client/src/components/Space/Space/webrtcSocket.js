@@ -256,7 +256,12 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     // }, 10000);
                 }
                 localStream.getTracks().forEach(track => {
-                    peerConnections[targetUser].addTrack(track, localStream);
+                    if (
+                        peerConnections[targetUser].getLocalStreams().length > 0 &&
+                        peerConnections[targetUser].getLocalStreams()[0].getTracks() &&
+                        peerConnections[targetUser].getLocalStreams()[0].getTracks().length >= 2
+                    )
+                        peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (error) {
                 console.log('Error:', error.message);
