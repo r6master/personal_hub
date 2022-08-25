@@ -22,8 +22,8 @@ function SearchClear(props) {
             <path
                 d="M10.6668 5.33313L5.3335 10.6665M5.33351 5.33313L10.6668 10.6665"
                 stroke="white"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

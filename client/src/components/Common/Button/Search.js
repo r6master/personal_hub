@@ -23,7 +23,8 @@ const Search = props => {
             onClick={handleClick}
             component="span"
         >
-            {isSearchMode ? <CloseIcon /> : <SearchIcon />}
+            {<SearchIcon />}
+            {/* {isSearchMode ? <CloseIcon /> : <SearchIcon />} */}
         </IconButton>
     );
 };

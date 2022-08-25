@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import DetailSearch from '../Button/DetailSearch';
+import ExitCircle from '../Button/ExitCircle';
 import Search from '../Button/Search';
+import CrossCircle from '../Icon/CrossCircle';
+import FilledCrossCircle from '../Icon/FilledCrossCircle';
 import '../Style/Common.css';
 
 const SearchBox = props => {
@@ -18,6 +21,8 @@ const SearchBox = props => {
         detailSearchComponent,
         onDetailSearchCancel,
         dropBoxTopPosition,
+        isTyping,
+        onResetKeyword,
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
@@ -53,7 +58,7 @@ const SearchBox = props => {
 
     return (
         <div className="SearchContainer">
-            <div className="SearchBox">
+            <div className={isTyping ? 'SearchBox' : 'SearchBox InActiveInput'}>
                 <div className="SearchButton">
                     <Search
                         isSearchMode={keyword && keyword.length > 0}
@@ -61,7 +66,7 @@ const SearchBox = props => {
                     />
                 </div>
                 <input
-                    className="SearchInput"
+                    className={isTyping ? 'SearchInput' : 'SearchInput InActiveInput'}
                     placeholder={`${searchType}`}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
@@ -72,13 +77,24 @@ const SearchBox = props => {
                     }}
                 />
 
-                {isDetailSearch && (
+                {
+                    <>
+                        <div onClick={onResetKeyword} className="ResetKeywordButton">
+                            <span className={isTyping ? 'ShowResetButton' : 'HideResetButton'}>
+                                <FilledCrossCircle />
+                            </span>
+                        </div>
+                    </>
+                }
+
+                {/* 상세 검색기능이 필요없으면 삭제  */}
+                {/* {isDetailSearch && (
                     <>
                         <div className="SearchDetailButton">
                             <DetailSearch IconColor="#000000" onClick={onDetailSearchCancel} />
                         </div>
                     </>
-                )}
+                )} */}
             </div>
 
             <div className="DropBox" style={{ top: dropBoxTopPosition }}>
