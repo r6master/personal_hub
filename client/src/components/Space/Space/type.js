@@ -44,7 +44,7 @@ export const MARK_UP_ARROW_UP = 'arrowUp';
 export const MARK_UP_CAUTION = 'caution';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
-export const MAIN_MENU_CONTENT = { type: 'content', name: 'Content' };
+export const MAIN_MENU_CONTENTS = { type: 'contents', name: 'Contents' };
 
 export const MARK_UP_COLOR_BLACK = {
     type: 'black',
@@ -102,4 +102,4 @@ export const POINTING = [
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;
 
-export const menu = [MAIN_MENU_SPACE];
+export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENTS];

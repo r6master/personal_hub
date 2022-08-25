@@ -5,13 +5,19 @@ import SettingIcon from '../Icon/Setting';
 // import EffectBadge from '../ETC/EffectBadge';
 
 const Setting = props => {
-    const { color, size } = props;
+    const { color, size, onClick } = props;
 
-    const handleClick = () => {};
+    const handleClick = () => {
+        onClick();
+    };
 
     return (
         <>
-            <IconButton onClick={handleClick} component="span">
+            <IconButton
+                onClick={onClick ? handleClick : null}
+                component="span"
+                sx={{ padding: 'unset' }}
+            >
                 <SettingIcon color={color} size={size} />
             </IconButton>
         </>

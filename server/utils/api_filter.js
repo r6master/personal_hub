@@ -1,8 +1,17 @@
 const logger = require("./logger")("api_filter.js");
-const validate = require('uuid-validate');
+const validate = require("uuid-validate");
 
 const sortKeys = {
-  resource: ["type", "title", "description", "first_name", "size", "download_count", "like_count", "comment_count"],
+  resource: [
+    "type",
+    "title",
+    "description",
+    "first_name",
+    "size",
+    "download_count",
+    "like_count",
+    "comment_count",
+  ],
   content: ["type", "title", "time_created", "first_name"],
   guide: ["type", "title", "time_created", "first_name"],
   user: ["first_name", "time_access", "company_name", "status"],
@@ -78,7 +87,7 @@ function validateDefaultValueFilter(input, defaultValue) {
       input == "null" ||
       input == "NULL" ||
       input == null ||
-      input == ''
+      input == ""
     ) {
       result = defaultValue;
     } else {
@@ -93,7 +102,7 @@ function validateDefaultValueFilter(input, defaultValue) {
 
 function validateUUIDFilter(input) {
   try {
-    return validate(input)
+    return validate(input);
   } catch (e) {
     logger.error("api filter validation error", e.message);
   }
@@ -168,8 +177,13 @@ function convertArrayForDBParam(originalArray, type) {
   let result = null;
 
   try {
-    if (originalArray != undefined && originalArray != "null" && originalArray != null && originalArray.length > 0) {
-      result = originalArray.map(d => `'${d}'::${type}`);
+    if (
+      originalArray != undefined &&
+      originalArray != "null" &&
+      originalArray != null &&
+      originalArray.length > 0
+    ) {
+      result = originalArray.map((d) => `'${d}'::${type}`);
       result = result.toString();
       result = `ARRAY[${result}]`;
     }
@@ -190,5 +204,5 @@ module.exports = {
   validateDefaultValueFilter,
   validateSortOrder,
   validateJSON,
-  convertArrayForDBParam
+  convertArrayForDBParam,
 };

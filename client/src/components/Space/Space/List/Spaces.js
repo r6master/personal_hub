@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { resetSpaceList } from '../../../../actions';
+// import { resetSpaceList } from '../../../../actions';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
@@ -27,7 +27,7 @@ const Spaces = props => {
         detailSearchComponent,
         isDetailSearchWindow,
         onDetailSearchCancel,
-        onFetchList
+        onFetchList,
     } = props;
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
@@ -37,6 +37,7 @@ const Spaces = props => {
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isTyping, setIsTyping] = useState(false);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -45,7 +46,8 @@ const Spaces = props => {
 
     useEffect(() => {
         return () => {
-            dispatch(resetSpaceList());
+            // dispatch(resetSpaceList());
+            onChangePage(0);
         };
     }, []);
 
@@ -94,8 +96,6 @@ const Spaces = props => {
         setIsCreateSpace(false);
     };
 
-
-
     const handleNotificationOpen = (message, type) => {
         setNotification({
             open: true,
@@ -104,9 +104,18 @@ const Spaces = props => {
         });
     };
 
-
     const handleNotificationClose = () => {
         setNotification({ ...notification, open: false });
+    };
+
+    const handleChangeKeyword = value => {
+        onChangeKeyword(value);
+        setIsTyping(true);
+    };
+
+    const handleResetKeyword = () => {
+        onChangeKeyword('');
+        setIsTyping(false);
     };
 
     return (
@@ -116,10 +125,7 @@ const Spaces = props => {
                     <div className="TitleLayout">
                         <label className="Title1 ">Spaces</label>
                         <div className="TitleLayoutBtns">
-                            <button
-                                onClick={onRefresh}
-                                className="RefreshButton"
-                            >
+                            <button onClick={onRefresh} className="RefreshButton">
                                 <Refresh color={isRefreshing ? '#3E7BFA' : null} />
                             </button>
 
@@ -136,17 +142,15 @@ const Spaces = props => {
                     </div>
                     <div className="SpacesHeaderBottom">
                         <SearchBox
-                            width="20rem"
-                            height="3rem"
-                            searchType="Space code or Name"
+                            width="17rem"
+                            height="2.5rem"
+                            searchType="Search"
                             onKeyPress={onSearch}
-                            onDetailSearchClick={null}
                             keyword={searchKeyword}
-                            onChangeKeyword={onChangeKeyword}
-                            isDetailSearchOption={true}
-                            detailSearchComponent={detailSearchComponent}
-                            isDetailSearchWindow={isDetailSearchWindow}
+                            onChangeKeyword={handleChangeKeyword}
                             onDetailSearchCancel={onDetailSearchCancel}
+                            isTyping={isTyping}
+                            onResetKeyword={handleResetKeyword}
                         />
                         {/* <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} /> */}
                     </div>

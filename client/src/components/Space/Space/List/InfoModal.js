@@ -91,9 +91,9 @@ const InfoModal = props => {
         });
     };
 
-    const handleCloseQR = () =>{
+    const handleCloseQR = () => {
         setIsQr(!isQr);
-    }
+    };
 
     const renderContents = (
         <div className="SpaceInfoModal">
@@ -123,9 +123,7 @@ const InfoModal = props => {
                         <label className="Body2">QR Code</label>
                         <label className="Caption1">Scan this and Join in instantly</label>
                     </div>
-                    <button
-                        onClick={handleCloseQR}
-                    >
+                    <button onClick={handleCloseQR}>
                         <ScanIcon size={38} />
                     </button>
                 </div>
@@ -148,11 +146,7 @@ const InfoModal = props => {
                 isDisabled={false}
             />
 
-            <QRModal
-                isOpen={isQr}
-                qr={JSON.stringify(qr)}
-                onClick={handleCloseQR}
-            />
+            <QRModal isOpen={isQr} qr={JSON.stringify(qr)} onClick={handleCloseQR} />
         </>
     );
 };
