@@ -20,7 +20,7 @@ const MarkUpArrowDown = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <MarkUpArrowDownIcon size={25} />
+                <MarkUpArrowDownIcon size={32} />
             </IconButton>
         </ThemeProvider>
     );

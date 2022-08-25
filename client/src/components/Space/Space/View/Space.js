@@ -26,7 +26,12 @@ import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
-import { unsubscribeWebRtcSocket, leaveWebRtcSokcet, testDisconnectWebrtc, testReconnectWebrtc } from '../webrtcSocket';
+import {
+    unsubscribeWebRtcSocket,
+    leaveWebRtcSokcet,
+    testDisconnectWebrtc,
+    testReconnectWebrtc,
+} from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
@@ -39,6 +44,8 @@ import * as types from '../type';
 import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
 import NoteIcon from '../../../Common/Icon/Note';
+import ChevronRightIcon from '../../../Common/Icon/ChevronRight';
+import AttendeesModal from './AttendeesModal';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -57,7 +64,7 @@ const Space = props => {
     const [isContents, setIsContents] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isContentsOption, setIsContentsOption] = React.useState(false);
+    const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
@@ -151,7 +158,7 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-        setIs2DMode(false)
+        setIs2DMode(false);
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -386,7 +393,7 @@ const Space = props => {
         testDisconnectWebrtc();
     };
 
-    const testReconnect = (spaceID) => {
+    const testReconnect = spaceID => {
         testReconnectWebrtc(spaceID);
     };
 
@@ -472,7 +479,19 @@ const Space = props => {
                                 >
                                     <SiderbarIcon />
                                 </button>
-                                <label className="Title3">{space.title}</label>
+                                <div className="Line"></div>
+                                <div>
+                                    <label className="Title3">{space.title}</label>
+                                    <button
+                                        className="Body2 AttendeesButton"
+                                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                                    >
+                                        {`${space.users ? space.users.length : 0} Attendees`}
+                                        <div>
+                                            <ChevronRightIcon size={16} color="#596777" />
+                                        </div>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div className="AvatarList">
@@ -503,30 +522,34 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
-                                {process.env.NODE_ENV === 'development' && 
-                                <BaseFrameButton
-                                    onClick={testDisconnect}
-                                    icon={null}
-                                    isOutlined={false}
-                                    isLoading={false}
-                                    width="3.688rem"
-                                    height="1.875rem"
-                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                    title="Disconnect"
-                                    fontSize="10px"
-                                />}
-                                {process.env.NODE_ENV === 'development' &&
-                                <BaseFrameButton
-                                    onClick={() => {testReconnect(space.id)}}
-                                    icon={null}
-                                    isOutlined={false}
-                                    isLoading={false}
-                                    width="3.688rem"
-                                    height="1.875rem"
-                                    baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                    title="Reconnect"
-                                    fontSize="10px"
-                                />}
+                                {process.env.NODE_ENV === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={testDisconnect}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="Disconnect"
+                                        fontSize="10px"
+                                    />
+                                )}
+                                {process.env.NODE_ENV === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={() => {
+                                            testReconnect(space.id);
+                                        }}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="Reconnect"
+                                        fontSize="10px"
+                                    />
+                                )}
                                 <BaseFrameButton
                                     onClick={toggleExitModal}
                                     icon={null}
@@ -709,6 +732,11 @@ const Space = props => {
                     onExit={handleExitSpace}
                     onEndSpace={EndSpace}
                     master={isControl}
+                />
+                <AttendeesModal
+                    isOpen={isAttendeesModal}
+                    space={space}
+                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
                 />
             </div>
             <Notification

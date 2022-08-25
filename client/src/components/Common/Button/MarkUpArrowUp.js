@@ -3,9 +3,9 @@ import { IconButton } from '@mui/material';
 import { ToolBarButtonStyle, ToolBarButtonActivateStyle } from '../Style/CommonComponentStyle';
 import * as ColorTypes from '../Style/ColorType';
 import { ThemeProvider } from '@mui/material/styles';
-import MarkUpCheckIcon from '../Icon/MarkUpCheck'
+import MarkUpArrowUpIcon from '../Icon/MarkUpArrowUp';
 
-const MarkUpCheck = props => {
+const MarkUpArrowUp = props => {
     const { onClick, type, isActivate } = props;
     const handleClick = prop => () => {
         onClick(prop);
@@ -20,10 +20,10 @@ const MarkUpCheck = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <MarkUpCheckIcon size={25} />
+                <MarkUpArrowUpIcon size={32} />
             </IconButton>
         </ThemeProvider>
     );
 };
 
-export default MarkUpCheck;
+export default MarkUpArrowUp;

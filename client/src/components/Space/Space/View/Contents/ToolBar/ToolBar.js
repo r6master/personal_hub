@@ -23,16 +23,11 @@ import TextAlignRightButton from '../../../../../Common/Button/TextAlignRight';
 import StampButton from '../../../../../Common/Button/Stamp';
 import PlayButton from '../../../../../Common/Button/Play';
 import MarkUpArrowDownButton from '../../../../../Common/Button/MarkUpArrowDown';
+import MarkUpArrowUpButton from '../../../../../Common/Button/MarkUpArrowUp';
 import MarkUpCautionButton from '../../../../../Common/Button/MarkUpCaution';
-import MarkUpThumbUpButton from '../../../../../Common/Button/MarkUpThumbUp';
-import MarkUpCheckButton from '../../../../../Common/Button/MarkUpCheck';
-import MarkUpXButton from '../../../../../Common/Button/MarkUpX';
-import MarkUpQuestionButton from '../../../../../Common/Button/MarkUpQuestion';
+import MarkUpArrowDownIcon from '../../../../../Common/Icon/MarkUpArrowDown';
+import MarkUpArrowUpIcon from '../../../../../Common/Icon/MarkUpArrowUp';
 import MarkUpCautionIcon from '../../../../../Common/Icon/MarkUpCaution';
-import MarkUpThumbUpIcon from '../../../../../Common/Icon/MarkUpThumbUp';
-import MarkUpQuestionIcon from '../../../../../Common/Icon/MarkUpQuestion';
-import MarkUpCheckIcon from '../../../../../Common/Icon/MarkUpCheck';
-import MarkUpXIcon from '../../../../../Common/Icon/MarkUpX';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
@@ -494,28 +489,14 @@ const ToolBar = props => {
     const renderIcon = prop => {
         switch (prop) {
             case types.MARK_UP_ARROW_DOWN:
-                return (
-                    <img
-                        alt="arrow-down"
-                        style={{ width: 12, height: 12 }}
-                        src="/icon/MarkUpArrowDown.png"
-                    />
-                );
+                return <MarkUpArrowDownIcon size={12} />;
+
+            case types.MARK_UP_ARROW_UP:
+            return <MarkUpArrowUpIcon size={12} />;
 
             case types.MARK_UP_CAUTION:
                 return <MarkUpCautionIcon size={12} />;
 
-            case types.MARK_UP_CHECK:
-                return <MarkUpCheckIcon size={12} />;
-
-            case types.MARK_UP_QUESTION:
-                return <MarkUpQuestionIcon size={12} />;
-
-            case types.MARK_UP_THUMB_UP:
-                return <MarkUpThumbUpIcon size={12} />;
-
-            case types.MARK_UP_X:
-                return <MarkUpXIcon size={12} />;
             default:
                 break;
         }
@@ -531,39 +512,19 @@ const ToolBar = props => {
                         isActivate={openTool.stamp === types.MARK_UP_ARROW_DOWN}
                     />
                 </div>
+                <div className="VerticalLine"></div>
+                <div className="ToolBarButton">
+                    <MarkUpArrowUpButton
+                        onClick={handleStampClick}
+                        type={types.MARK_UP_ARROW_UP}
+                        isActivate={openTool.stamp === types.MARK_UP_ARROW_UP}
+                    />
+                </div>
                 <div className="ToolBarButton">
                     <MarkUpCautionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CAUTION}
                         isActivate={openTool.stamp === types.MARK_UP_CAUTION}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <MarkUpThumbUpButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_THUMB_UP}
-                        isActivate={openTool.stamp === types.MARK_UP_THUMB_UP}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <MarkUpQuestionButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_QUESTION}
-                        isActivate={openTool.stamp === types.MARK_UP_QUESTION}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <MarkUpCheckButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_CHECK}
-                        isActivate={openTool.stamp === types.MARK_UP_CHECK}
-                    />
-                </div>
-                <div className="ToolBarButton">
-                    <MarkUpXButton
-                        onClick={handleStampClick}
-                        type={types.MARK_UP_X}
-                        isActivate={openTool.stamp === types.MARK_UP_X}
                     />
                 </div>
             </>
@@ -732,7 +693,7 @@ const ToolBar = props => {
 
     const renderOptionTools = () => {
         let xPosition = 0;
-        let renderTool = renderColorTools();
+        let renderTool = null;
         if (openTool.tool === types.PEN_TOOL) xPosition = 50;
         if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
         if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
@@ -741,9 +702,13 @@ const ToolBar = props => {
         if (openTool.tool === types.STAMP_TOOL) {
             renderTool = renderStampTools();
         }
+        else{
+            renderTool = renderColorTools();
+        }
 
         if (
             content.module_name !== 'zinnoGLASS' &&
+            openTool.tool === types.PEN_TOOL &&
             !is2DMode &&
             isPenDraw !== undefined &&
             !isPenDraw

@@ -15,7 +15,6 @@ const InfoModal = props => {
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
-    const [password, setPassword] = React.useState('');
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,

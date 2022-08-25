@@ -107,6 +107,7 @@
     margin-left: 2rem;
     margin-right: 2rem;
     width: 10%;
+    min-width: 11rem;
 }
 
 .SpaceInfoLayout label {
@@ -156,9 +157,29 @@
     padding: 0rem;
 }
 
+.SpaceTitle .Line {
+    min-width: 1px;
+    height: 24px;
+    margin: 0rem 16px;
+    background: #E7E9EC;
+}
+
 .SpaceTitle .SiderButton:hover {
     background: #E7E9EC;
     border-radius: 4px;
+}
+
+.SpaceTitle .AttendeesButton {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border: none;
+    background-color: transparent;
+    padding: 0rem;
+}
+
+.SpaceTitle .AttendeesButton div {
+    cursor: pointer;
 }
 
 .ContentsContainer img {
@@ -2014,5 +2035,125 @@ button.PenSizeFrame:nth-last-child {
     flex-grow: 0;
 }
 
-
 /* End Space Modal*/
+
+/*AttendeesModal*/
+.AttendeesModalFrame {
+    width: 100%;
+    height: 630px;
+    padding: 0rem 24px;
+}
+
+.AttendeesModalFrame .SearchBox {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 40px;
+    background: #F3F4F5;
+    border: 1px solid #E7E9EC;
+    border-radius: 8px;
+    padding: 8px;
+    align-items: center;
+}
+
+.AttendeesModalFrame .FrameActivate {
+    border: 2px solid #3E7BFA;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+.AttendeesModalFrame .SearchBox input {
+    display: flex;
+    flex: 1;
+    padding: 0rem;
+    border: none;
+    background-color: transparent;
+    margin-left: 8px;
+    color: #838D99;
+}
+
+.AttendeesModalFrame .SearchBox input:focus {
+    outline: none;
+}
+
+.AttendeesModalFrame .ContentsSearchOption {
+    padding-top: 16px;
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+}
+
+.AttendeesModalFrame .ContentsSearchOption .LeftItem {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.AttendeesModalFrame .ContentList {
+    padding-top: 24px;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer 10+ */
+}
+
+.AttendeesModalFrame .InformationBox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    margin: 24px 0px;
+    padding: 8px 16px;
+    background: #F3F4F5;
+    border-radius: 4px;
+}
+
+.AttendeesModalFrame .InformationBox label {
+    margin-left: 16px;
+    color: #3F5061;
+}
+
+.AttendeesModalFrame .UserList {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0px;
+}
+
+
+.AttendeesModalFrame .UserList .InfoText {
+    display: flex;
+    flex-direction: column;
+    margin-left: 16px;
+    justify-content: flex-start;
+    flex: 1;
+}
+
+.AttendeesModalFrame .UserList .InfoText .Name {
+    color: #000000;
+}
+
+.AttendeesModalFrame .UserList .InfoText .Name label {
+    color: #838D99;
+    margin-left: 5px;
+}
+
+.AttendeesModalFrame .UserList .ReconnectButton {
+    cursor: pointer;
+    padding: 8px 16px;
+    background: #FFFFFF;
+    border: 1px solid #D6DADD;
+    border-radius: 20px;
+}
+
+.AttendeesModalFrame .UserList .ReconnectButton:active,
+.AttendeesModalFrame .UserList .ReconnectButton:hover{
+    background: #E7E9EC;
+}

@@ -10,7 +10,7 @@ const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
-        title: null,
+        title: 'default title',
         description: null,
         privacy_level: null,
     });
@@ -28,7 +28,7 @@ const CreateModal = props => {
         }
         return () => {
             setValues({
-                title: null,
+                title: 'default title',
                 description: null,
                 privacy_level: null,
             });
@@ -39,7 +39,7 @@ const CreateModal = props => {
         // returned function will be called on component unmount
         return () => {
             setValues({
-                title: null,
+                title: 'default title',
                 description: null,
                 privacy_level: null,
             });
@@ -173,7 +173,11 @@ const CreateModal = props => {
                 <div className="InputLayout">
                     <div className="CreateName Body2">
                         <label className="Label">Name</label>
-                        <input onChange={e => handleChange('title')(e.target.value)}></input>
+                        <input
+                            onChange={e => handleChange('title')(e.target.value)}
+                            defaultValue={values.title}
+                            onFocus={e => e.target.select()}
+                        ></input>
                     </div>
                     <div className="CreateDescription">
                         <label className="Label Body2">Description(Optional)</label>

@@ -48,14 +48,14 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         connect.emit('check_ready', { spaceID: spaceID });
 
         //create user connection status
-        selfID = data.userID
+        selfID = data.userID;
         createUserConnectionStatus(selfID);
     });
 
     connect.on('relay_candidate', function (event) {
         // checking turn
         if (event.candidate.indexOf('typ relay') > -1) {
-            console.log(`using turn : ${event.other}`)
+            console.log(`using turn : ${event.other}`);
             updateConnectionStatus(event.other);
         }
 
@@ -64,7 +64,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
 
     connect.on('request_offer', function (data) {
         let other = data.other;
-        
+
         // create data channel
         createDataChannel(other, currentUser, peerConnections, dataChannels);
 
@@ -91,11 +91,11 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
             if (!peerConnections[other].ondatachannel) {
                 peerConnections[other].ondatachannel = function (event) {
                     dataChannels[other] = event.channel;
-    
+
                     registerDataChannelCallback(target, other, dataChannels);
                 };
             }
-            
+
             // answer : cross from and to
             await createAnswer(space_id, other, target, peerConnections);
         } catch (e) {
@@ -131,8 +131,8 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         );
     });
 
-    connect.on('error', (event) => {
-        console.log(event)
+    connect.on('error', event => {
+        console.log(event);
     });
 };
 
@@ -157,10 +157,10 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
                 // checking turn
                 if (event.candidate.candidate.indexOf('typ relay') > -1) {
-                    console.log(`using turn : ${currentUser}`)
+                    console.log(`using turn : ${currentUser}`);
                     updateConnectionStatus(currentUser, true);
-                } 
-                
+                }
+
                 connect.emit('candidate', {
                     type: 'candidate',
                     label: event.candidate.sdpMLineIndex,
@@ -174,7 +174,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            console.log(`remote stream received from :${targetID}`)
+            console.log(`remote stream received from :${targetID}`);
             let remoteStream = remoteSteams.find(element => element.user_id);
 
             if (!remoteStream) {
@@ -221,12 +221,12 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
                 if (!peerConnections[targetUser].oniceconnectionstatechange) {
                     peerConnections[targetUser].oniceconnectionstatechange = () =>
-                    onICEConnectionStateChange(spaceID, targetUser);
+                        onICEConnectionStateChange(spaceID, targetUser);
                 }
                 if (!peerConnections[targetUser].ontrack) {
                     peerConnections[targetUser].ontrack = async event => {
                         onRemoteStreamReceived(event, targetUser, dispatch);
-                }
+                    };
                     /** sound test 용 */
                     // window.setInterval(() => {
                     //     if (!peerConnections[targetUser]) {
@@ -254,9 +254,14 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     //         });
                     //     }, 10000);
                     // }, 10000);
-                };
+                }
                 localStream.getTracks().forEach(track => {
-                    peerConnections[targetUser].addTrack(track, localStream);
+                    if (
+                        peerConnections[targetUser].getLocalStreams().length > 0 &&
+                        peerConnections[targetUser].getLocalStreams()[0].getTracks() &&
+                        peerConnections[targetUser].getLocalStreams()[0].getTracks().length >= 2
+                    )
+                        peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (error) {
                 console.log('Error:', error.message);
@@ -269,24 +274,24 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
 export const leaveWebRtcSokcet = (spaceID, userID) => {
     console.log('leaving space');
-    
+
     connect.emit('leave', spaceID, userID);
 
     disconnectWebrtc();
 };
 
-const createUserConnectionStatus = (userID) => {
-    if(!connectionStatus[userID]) {
+const createUserConnectionStatus = userID => {
+    if (!connectionStatus[userID]) {
         let status = {
-            isUsingTurn : false,
-            isPeerConnection : false,
-            isDataChannel : false,
-            connectConut : 0
-        }
+            isUsingTurn: false,
+            isPeerConnection: false,
+            isDataChannel: false,
+            connectConut: 0,
+        };
 
         connectionStatus[userID] = status;
     }
-}
+};
 
 const updateConnectionStatus = (userID, isUsingTurn) => {
     if (userID != null) {
@@ -305,13 +310,12 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
             if (connectionStatus[selfID].isPeerConnection === false) {
                 connectionStatus[selfID].isPeerConnection = true;
             }
-
         } else {
             connectionStatus[userID].isPeerConnection = false;
         }
 
         //check data channel
-        if(dataChannels[userID] && dataChannels[userID].readyState === 'open') {
+        if (dataChannels[userID] && dataChannels[userID].readyState === 'open') {
             connectionStatus[userID].isDataChannel = true;
 
             //check my status
@@ -329,10 +333,15 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
                 isPeerConnection: connectionStatus[userID].isPeerConnection,
                 isDataChannel: connectionStatus[userID].isDataChannel,
                 isUsingTurn: connectionStatus[userID].isUsingTurn,
+                isConnecting: false,
             }),
         );
 
-        console.log(`user(${userID}) connection status updated : ${JSON.stringify(connectionStatus[userID])}`)
+        console.log(
+            `user(${userID}) connection status updated : ${JSON.stringify(
+                connectionStatus[userID],
+            )}`,
+        );
     }
 };
 
@@ -446,7 +455,10 @@ function onChannelMessageReceive(event, id) {
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
-    if (currentUser !== targetUser && (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')) {
+    if (
+        currentUser !== targetUser &&
+        (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')
+    ) {
         try {
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
 
@@ -486,12 +498,15 @@ function onICEConnectionStateChange(spaceID, targetUser) {
     console.log(`peer connection status : ${readyState} (with ${targetUser})`);
     if (readyState === 'connected') {
         connectionStatus[targetUser].connectConut = MAX_RECONNECT;
-    } else if (readyState === 'failed' && connectionStatus[targetUser].connectConut < MAX_RECONNECT) {
+    } else if (
+        readyState === 'failed' &&
+        connectionStatus[targetUser].connectConut < MAX_RECONNECT
+    ) {
         console.log(`reconnect peer connection with ${targetUser})`);
 
         connectionStatus[targetUser].connectConut += 1;
 
-        connect.emit('check_ready', { spaceID, targetUser });
+        connect.emit('check_ready', { spaceID, targetList: [targetUser] });
     } else if (readyState === 'closed') {
         dataChannels[targetUser].close();
         peerConnections[targetUser].close();
@@ -502,15 +517,25 @@ function onICEConnectionStateChange(spaceID, targetUser) {
     updateConnectionStatus(targetUser);
 }
 
-export const disconnectWebrtc = (userID) => {
+export const reconnectWebrtc = (spaceID, targetUser) => {
+    connect.emit('check_ready', { spaceID, targetList: [targetUser] });
+    globalDispatch(
+        setWebRTCUser({
+            user_id: targetUser,
+            isConnecting: true,
+        }),
+    );
+};
+
+export const disconnectWebrtc = userID => {
     try {
         if (userID) {
             console.log(`clearing ${userID}'s webrtc`);
 
             //closing channel
-            dataChannels[userID].close()
+            dataChannels[userID].close();
             peerConnections[userID].close();
-            
+
             updateConnectionStatus(userID);
 
             //clear memory
@@ -520,35 +545,33 @@ export const disconnectWebrtc = (userID) => {
         } else {
             console.log(`clearing all webrtc`);
 
-            for(const userID in peerConnections) {
+            for (const userID in peerConnections) {
                 peerConnections[userID].close();
 
-                delete peerConnections[userID];   
+                delete peerConnections[userID];
             }
-            for(const userID in dataChannels) {
+            for (const userID in dataChannels) {
                 dataChannels[userID].close();
 
                 delete dataChannels[userID];
             }
-            
+
             connectionStatus = {};
         }
-
     } catch (e) {
         console.log('(ERROR)' + e.message);
     }
 };
 
-
 export const testDisconnectWebrtc = () => {
     try {
-        for(const userID in dataChannels) {
+        for (const userID in dataChannels) {
             console.log(`disconnecting data channel with user ${userID}`);
             dataChannels[userID].close();
             // delete dataChannels[userID];
         }
 
-        for(const userID in peerConnections) {
+        for (const userID in peerConnections) {
             console.log(`disconnecting peer connection with user ${userID}`);
             peerConnections[userID].close();
             // delete peerConnections[userID];
@@ -556,26 +579,23 @@ export const testDisconnectWebrtc = () => {
     } catch (error) {
         console.log('(ERROR)' + error.message);
     }
-}
+};
 
-export const testReconnectWebrtc = (spaceID) => {
+export const testReconnectWebrtc = spaceID => {
     try {
         let targetList = [];
-        for(const userID in connectionStatus) {
+        for (const userID in connectionStatus) {
             if (userID != selfID) {
-                
-
                 delete dataChannels[userID];
                 delete peerConnections[userID];
 
                 targetList.push(userID);
             }
         }
-                
+
         console.log(`reconnecting peer connection with user ${targetList.toString()}`);
         connect.emit('check_ready', { spaceID, targetList });
-
     } catch (error) {
         console.log('(ERROR)' + error.message);
     }
-}
+};
