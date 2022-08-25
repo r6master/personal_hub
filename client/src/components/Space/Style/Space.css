@@ -1737,6 +1737,42 @@ button.PenSizeFrame:nth-last-child {
     z-index: 10;
 }
 
+.Mode2DButton {
+    cursor: pointer;
+    position: sticky;
+    width: 48px;
+    height: 48px;
+    padding: 8px;
+    float: right;
+    top: 0;
+    margin: 24px 23px;
+    background: #3E7BFA;
+    border-radius: 8px;
+    border: none;
+    filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
+    z-index: 10;
+}
+
+.ModeDone2DButton {
+    cursor: pointer;
+    position: sticky;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 16px;
+    width: 68px;
+    height: 32px;
+    background: rgba(89, 103, 119, 0.7);
+    border-radius: 14px;
+    float: right;
+    top: 0;
+    margin: 24px 22px;
+    border: none;
+    color: #FFFFFF;
+    z-index: 10;
+}
+
 /*End PDF Viewer Style*/
 
 /*Image Viewer Style*/

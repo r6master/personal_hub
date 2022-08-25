@@ -8,7 +8,7 @@ import { setContentMarkUp } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 
 const RemoveCamViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, is2DMode } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -28,6 +28,23 @@ const RemoveCamViewer = props => {
             setIsPlay(contentControl.control.data.isPlay);
         }
     }, [contentControl]);
+
+    React.useEffect(() => {
+        sendDataDataChannel(
+            JSON.stringify({
+                content_id: content.id,
+                mode: types.PLAY_TOOL,
+                data: { isPlay: is2DMode },
+            }),
+            content.user_id,
+        );
+        console.log(JSON.stringify({
+            content_id: content.id,
+            mode: types.PLAY_TOOL,
+            data: { isPlay: is2DMode },
+        }))
+        console.log(content.user_id)
+    }, [is2DMode]);
 
     React.useEffect(() => {
         return () => {
@@ -251,6 +268,7 @@ const RemoveCamViewer = props => {
                         onRedo={handleRedo}
                         onReset={handleClean}
                         isPlay={isPlay}
+                        is2DMode={is2DMode}
                     />
                 </>
             )}
