@@ -1,6 +1,6 @@
 const passport = require("passport");
 const query = require("../query");
-
+const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("products.js");
 const { AUTHENTICATE } = require("../services/authentication");
 
@@ -82,12 +82,10 @@ module.exports = (app) => {
     try {
       await query.update_product(id, name, description);
       logger.info(`product info updated: ${JSON.stringify(req.body)}`);
-      return res
-        .status(201)
-        .send({
-          is_success: true,
-          message: "product info has been successfully updated",
-        });
+      return res.status(201).send({
+        is_success: true,
+        message: "product info has been successfully updated",
+      });
     } catch (err) {
       logger.error(`Error while updating product item: ${err}`);
       return res.status(200).send({ is_success: true, message: err.message });
@@ -98,12 +96,10 @@ module.exports = (app) => {
     try {
       await query.delete_product(req.body.id);
       logger.info(`product item deleted: ${req.body.id}`);
-      return res
-        .status(201)
-        .send({
-          is_success: true,
-          message: "product item has been deleted successfully",
-        });
+      return res.status(201).send({
+        is_success: true,
+        message: "product item has been deleted successfully",
+      });
     } catch (err) {
       logger.error(`Error while deleting product item: ${err}`);
       return res.status(200).send({ is_success: false, message: err.message });
