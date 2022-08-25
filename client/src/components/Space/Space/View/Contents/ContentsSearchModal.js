@@ -89,7 +89,7 @@ const ContentsSearchModal = props => {
         const { is_success } = request.data;
 
         if (is_success) {
-            onNotificationOpen('request open content', 'success');
+            onNotificationOpen('Open request has been sent', 'success');
             setIsContentUser(false);
             onClose();
         } else {

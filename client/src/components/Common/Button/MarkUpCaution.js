@@ -20,7 +20,7 @@ const MarkUpCaution = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <MarkUpCautionIcon size={25} />
+                <MarkUpCautionIcon size={32} />
             </IconButton>
         </ThemeProvider>
     );

@@ -40,11 +40,8 @@ export const ALIGN_CENTER = 'center';
 export const ALIGN_RIGHT = 'right';
 
 export const MARK_UP_ARROW_DOWN = 'arrowDown';
+export const MARK_UP_ARROW_UP = 'arrowUp';
 export const MARK_UP_CAUTION = 'caution';
-export const MARK_UP_CHECK = 'check';
-export const MARK_UP_QUESTION = 'question';
-export const MARK_UP_THUMB_UP = 'thumbUp';
-export const MARK_UP_X = 'X';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
 export const MAIN_MENU_CONTENT = { type: 'content', name: 'Content' };
