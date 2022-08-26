@@ -1,5 +1,6 @@
 const passport = require("passport");
 const query = require("../query");
+const { getFirstLastDayMonth } = require('../utils/date');
 const { AUTHENTICATE } = require('../services/authentication');
 
 module.exports = (app) => {
@@ -8,26 +9,21 @@ module.exports = (app) => {
       const company_id = req.query.company_id;
       const year = req.query.year;
       const month = req.query.month;
+
+      const firstLastDay = getFirstLastDayMonth(year, month);
+
       //1. storage
       const storage = await query.get_storage_usage_by_company(company_id);
       //2. streaming
-      const streaming = await query.get_streaming_usage_by_company(company_id);
+      const streaming = await query.get_streaming_usage_by_company(company_id, firstLastDay.firstDay, firstLastDay.lastDay);
       //3. guide
       const guide = await query.get_guide_usage_by_company(company_id);
       //4. user
       const user = await query.get_user_usage_by_company(company_id);
       //5. space statistics
-      const space_stats = await query.get_space_stats_by_company(
-        company_id,
-        year,
-        month
-      );
+      const space_stats = await query.get_space_stats_by_company(company_id, firstLastDay.firstDay, firstLastDay.lastDay);
       //6. user statistics
-      const user_stats = await query.get_user_stats_by_company(
-        company_id,
-        year,
-        month
-      );
+      const user_stats = await query.get_user_stats_by_company(company_id, firstLastDay.firstDay, firstLastDay.lastDay);
 
       const bar_type = {
         storage: storage.rows[0] ?? null,
