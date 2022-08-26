@@ -194,7 +194,7 @@ class Profile extends Component {
         }
 
         return (
-            <div className={styles.Container}>
+            <div className={styles.Container} style={{ padding: '0.5em 0.8em' }}>
                 <div>
                     <Avatar
                         className={styles.UserAvatar}

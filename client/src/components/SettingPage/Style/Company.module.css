@@ -1,4 +1,7 @@
 /*Company Module*/
+.Container{
+  padding: 0.5em 0.8em;
+}
 .Table {
   overflow-y: scroll;
   margin-bottom: 2em;

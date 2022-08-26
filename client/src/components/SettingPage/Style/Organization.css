@@ -2,5 +2,7 @@
 .ProductManagementContainer{
     display: flex;
     flex-direction: row;
+    padding: 0.5em 0.8em;
+    height: 100%;
 }
 /* End ProductManagement */

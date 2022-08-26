@@ -132,7 +132,16 @@
 }
 /* End Notification */
 
+.MuiMenu-paper ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 
+}
+
+.MuiMenu-paper ul li {
+  padding: 6px 16px
+}
 
 /* Smartphone Layout */
 @media(max-width: 550px){
