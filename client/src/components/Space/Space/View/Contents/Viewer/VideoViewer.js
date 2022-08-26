@@ -7,6 +7,12 @@ import { addControl, updateControl } from '../../../socket';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
+import VideoTimeStamp from './VideoTimeStamp';
+
+const timeMarkers = [
+    { time: 10, title: '10sec mark', description: 'this is 10 seconds mark', thumbnail: null },
+    { time: 20, title: '20sec mark', description: 'this is 20 seconds mark', thumbnail: null },
+];
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -232,6 +238,7 @@ const VideoViewer = props => {
     return (
         <>
             <div className="VideoViewer">
+                <VideoTimeStamp />
                 <video
                     src={content.url}
                     ref={ref}

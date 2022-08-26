@@ -908,3 +908,9 @@
     height: 3rem;
   }
 }
+
+/* Video Time Stamp */
+.TimeStampContainer{
+  background-color: white;
+}
+/* End Video Time Stamp */
