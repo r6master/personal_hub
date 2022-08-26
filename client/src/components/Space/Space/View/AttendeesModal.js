@@ -1,7 +1,7 @@
 import * as React from 'react';
 import BaseFrameModal from './SpaceModalFrame';
 import '../../Style/Spaces.css';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import SearchIcon from '../../../Common/Icon/Search';
 import InfoCircleIcon from '../../../Common/Icon/InfoCircle';
 import SearchClearButton from '../../../Common/Button/SearchClear';
@@ -11,6 +11,7 @@ import { reconnectWebrtc } from '../webrtcSocket';
 
 const AttendeesModal = props => {
     const { isOpen, space, onClose } = props;
+    const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
     const [users, setUsers] = React.useState([]);
@@ -115,14 +116,14 @@ const AttendeesModal = props => {
                         <label className="Body1 Name">
                             {`${ncUser[i].first_name} ${ncUser[i].last_name}`}
                         </label>
-                        <label className="Caption1">{status}</label>
+                        <label className="Caption1">{webRtcStatus && webRtcStatus.isConnecting ? 'Connecting':status}</label>
                     </div>
                     <button
                         className="DropdownButtonText ReconnectButton"
-                        onClick={() => reconnectWebrtc(space.id, ncUser[i])}
+                        onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
                     >
                         {webRtcStatus && webRtcStatus.isConnecting ? (
-                            <InfiniteProgress />
+                            <InfiniteProgress size={20}/>
                         ) : (
                             'Reconnect'
                         )}

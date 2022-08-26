@@ -1,8 +1,6 @@
 import React from 'react';
 import Box from '@mui/material/Box';
-import CircularProgress, {
-  circularProgressClasses,
-} from '@mui/material/CircularProgress';
+import CircularProgress, { circularProgressClasses } from '@mui/material/CircularProgress';
 
 const InfiniteProgress = props => {
     return (
@@ -12,7 +10,7 @@ const InfiniteProgress = props => {
                 sx={{
                     color: theme => theme.palette.grey[theme.palette.mode === 'light' ? 200 : 800],
                 }}
-                size={40}
+                size={props.size ? props.size : 40}
                 thickness={4}
                 {...props}
                 value={100}

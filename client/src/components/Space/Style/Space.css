@@ -122,6 +122,10 @@
     text-align: start;
 }
 
+.SpaceInfoLayout .SpaceTitle{
+    margin: 0rem
+}
+
 .SpaceInfoLayout label .tooltip-text {
     display: none;
     position: absolute;

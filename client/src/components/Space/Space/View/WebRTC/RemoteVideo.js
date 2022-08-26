@@ -5,7 +5,6 @@ import * as types from '../../type';
 const RemoteVideo = props => {
     const { user } = props;
     const videoStream = useRef(null);
-    const [zinnoViewStream, setZinnoViewStream] = useState(new MediaStream());
     const ref = useRef(null);
     const [isArCAM, setIsArCAM] = useState(false);
     const contents = useSelector(state => state.spaces.space.contents);
@@ -30,23 +29,18 @@ const RemoteVideo = props => {
         try {
             let stream = webRTCUsers.find(element => element.user_id === user.user_id);
             if (!stream) return;
-            if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
-                if (stream.audio) {
-                    let tempStream = zinnoViewStream;
-                    tempStream.addTrack(stream.audio.getTracks()[0]);
-                    setZinnoViewStream(tempStream);
-                    videoStream.current.srcObject = zinnoViewStream;
-                }
-            } else {
-                if (stream.audio) {
-                    videoStream.current.srcObject = stream.audio;
-                }
+            if (stream.audio) {
+                videoStream.current.srcObject = stream.audio;
             }
-
+            if (stream.video) {
+                videoStream.current.srcObject = stream.video;
+                updateVideoTrack();
+            }
             if (!videoStream.current.srcObject) return;
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
                     track.enabled = webRTCOption.isSound;
+                    updateVideoTrack();
                 }
             });
         } catch (e) {
@@ -56,22 +50,7 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
-            let stream = webRTCUsers.find(element => element.user_id === user.user_id);
-            if (!stream) return;
-            if (user.module_name === 'zinnoVIEW_pc' || user.module_name === 'zinnoVIEW_ipad') {
-                if (stream.video) {
-                    let tempStream = zinnoViewStream;
-                    tempStream.addTrack(stream.video.getTracks()[0]);
-                    setZinnoViewStream(tempStream);
-                    videoStream.current.srcObject = zinnoViewStream;
-                    updateVideoTrack();
-                }
-            } else {
-                if (stream.video) {
-                    videoStream.current.srcObject = stream.video;
-                    updateVideoTrack();
-                }
-            }
+            updateVideoTrack();
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }

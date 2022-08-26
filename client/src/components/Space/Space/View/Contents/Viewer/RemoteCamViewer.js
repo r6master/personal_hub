@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
-import { setContentMarkUp } from '../../../../../../actions';
+import { setContentMarkUp, setSpaceToolBarOption } from '../../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 
 const RemoveCamViewer = props => {
@@ -30,20 +30,24 @@ const RemoveCamViewer = props => {
     }, [contentControl]);
 
     React.useEffect(() => {
+        if (content.module_name === 'zinnoGLASS') return;
+        
         sendDataDataChannel(
             JSON.stringify({
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
-                data: { isPlay: is2DMode },
+                data: {
+                    isPlay: !is2DMode,
+                },
             }),
             content.user_id,
         );
-        console.log(JSON.stringify({
-            content_id: content.id,
-            mode: types.PLAY_TOOL,
-            data: { isPlay: is2DMode },
+
+        dispatch(setSpaceToolBarOption({
+            type: 'mode',
+            mode: types.PEN_TOOL,
+            option:  { weight: types.SIZE_MIDDLE, color: types.MARK_UP_COLOR_GREEN },
         }))
-        console.log(content.user_id)
     }, [is2DMode]);
 
     React.useEffect(() => {
