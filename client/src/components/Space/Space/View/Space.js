@@ -481,7 +481,7 @@ const Space = props => {
                                 </button>
                                 <div className="Line"></div>
                                 <div>
-                                    <label className="Title3">{space.title}</label>
+                                    <label className="Title3 SpaceTitle">{space.title}</label>
                                     <button
                                         className="Body2 AttendeesButton"
                                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}
@@ -645,6 +645,7 @@ const Space = props => {
 
                         {content &&
                             content.activate &&
+                            content.module_name !== 'zinnoGLASS' &&
                             isControl &&
                             (content.type === types.AR_CAM_TOOL ||
                                 content.type === types.MODEL_TOOL) &&

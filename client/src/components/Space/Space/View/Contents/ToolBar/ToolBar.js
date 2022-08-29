@@ -492,7 +492,7 @@ const ToolBar = props => {
                 return <MarkUpArrowDownIcon size={12} />;
 
             case types.MARK_UP_ARROW_UP:
-            return <MarkUpArrowUpIcon size={12} />;
+                return <MarkUpArrowUpIcon size={12} />;
 
             case types.MARK_UP_CAUTION:
                 return <MarkUpCautionIcon size={12} />;
@@ -701,8 +701,7 @@ const ToolBar = props => {
 
         if (openTool.tool === types.STAMP_TOOL) {
             renderTool = renderStampTools();
-        }
-        else{
+        } else {
             renderTool = renderColorTools();
         }
 
@@ -748,8 +747,8 @@ const ToolBar = props => {
                     <PenButton
                         onClick={onOpenDrawToolClick}
                         BGColor={
-                            openTool.tool === types.PEN_TOOL
-                                ? openTool.color.colorCode
+                            toolBarOption.mode === types.PEN_TOOL
+                                ? toolBarOption.option.color.colorCode
                                 : ColorTypes.TOOL_BAR_COLOR
                         }
                         iconColor={ColorTypes.PEN_COLOR_WHITE}
@@ -757,7 +756,7 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.PEN_TOOL}
                     />
                 </div>
-                {toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL ? (
+                {(toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode ? (
                     <>
                         <div className="ToolBarButton">
                             <StampButton

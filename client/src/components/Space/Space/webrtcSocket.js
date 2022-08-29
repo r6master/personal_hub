@@ -117,7 +117,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     connect.on('leave', function (data) {
         let userID = data.userID;
 
-        disconnectWebrtc(data.userID, currentUser, peerConnections, dataChannels);
+        disconnectWebrtc(data.userID);
 
         console.log(`user left space : ${userID}`);
     });
@@ -210,6 +210,10 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
         const createPeerConnection = (targetUser, localStream) => {
             try {
+                if (peerConnections[targetUser]) {
+                    peerConnections[targetUser].close();
+                    delete peerConnections[targetUser];
+                }
                 if (currentUser != targetUser && !peerConnections[targetUser]) {
                     // create peer connection
                     peerConnections[targetUser] = new RTCPeerConnection(iceServers);
@@ -455,6 +459,11 @@ function onChannelMessageReceive(event, id) {
 
 function createDataChannel(targetUser, currentUser, peerConnections, dataChannels) {
     //check existance
+    if (dataChannels[targetUser]) {
+        dataChannels[targetUser].close();
+        delete dataChannels[targetUser];
+    }
+
     if (
         currentUser !== targetUser &&
         (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')
@@ -517,7 +526,7 @@ function onICEConnectionStateChange(spaceID, targetUser) {
     updateConnectionStatus(targetUser);
 }
 
-export const reconnectWebrtc = (spaceID, targetUser) => {
+export const reconnectWebrtc = (globalDispatch, spaceID, targetUser) => {
     connect.emit('check_ready', { spaceID, targetList: [targetUser] });
     globalDispatch(
         setWebRTCUser({
