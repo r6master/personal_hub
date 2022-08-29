@@ -23,9 +23,9 @@ function DeleteRound(props) {
                 <path
                     d="M23 11L11 23M11 11L23 23"
                     stroke="white"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                 />
             </g>
             <defs>

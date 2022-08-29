@@ -25,7 +25,7 @@ const multerStorage = multer.diskStorage({
 const upload = multer({
   multerStorage,
 }).single("file");
-const { AUTHENTICATE } = require('../services/authentication');
+const { AUTHENTICATE } = require("../services/authentication");
 const logger = require("../utils/logger")("resource.js");
 
 module.exports = (app) => {

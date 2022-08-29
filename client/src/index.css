@@ -13,7 +13,8 @@ body {
 
 .AppLayout {
   height: 100%;
-  display: flex
+  display: flex;
+  flex-direction: column;
 }
 
 .progress-circle .ant-progress-inner {
