@@ -33,6 +33,12 @@ const TopMenu = props => {
         }
     }, []);
 
+    useEffect(() => {
+        if (!location.pathname.includes('resource') && !location.pathname.includes('space')) {
+            setActivateMenu('');
+        }
+    }, [location.pathname]);
+
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
     const handleClick = (event, feature_name) => {
         setAnchorEl(event.currentTarget);
@@ -88,6 +94,7 @@ const TopMenu = props => {
                                             <NotificationIcon />
                                         </div>
                                         <Menu
+                                            className="TopMenuContainer"
                                             anchorEl={anchorEl}
                                             open={openMenu.isNotificationMenu}
                                             onClose={handleClose}
@@ -123,6 +130,7 @@ const TopMenu = props => {
                                             anchorEl={anchorEl}
                                             open={openMenu.isMyMenu}
                                             onClose={handleClose}
+                                            sx={{ display: 'flex', flexDirection: 'column' }}
                                         >
                                             <SubMenu level1FeatureId={feature_id} />
                                         </Menu>

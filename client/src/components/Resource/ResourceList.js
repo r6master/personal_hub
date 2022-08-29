@@ -412,7 +412,7 @@ const ResourceList = () => {
             justifyContent="flex-start"
             alignItems="flex-start"
             spacing={2}
-            sx={{ height: '100%' }}
+            sx={{ height: '100%', padding: '0.5em 0.8em' }}
         >
             <div className="TableContainer">
                 <Tabs value={searchParam.type} onChange={handleTypeChange}>
