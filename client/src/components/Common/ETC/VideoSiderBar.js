@@ -4,13 +4,13 @@ import { VideoSiderBarStyle } from '../Style/CommonComponentStyle';
 const VideoSiderBar = props => {
     const { value, onPlayChange, onPlayChangeCommitted } = props;
 
-    const handleChange = e =>{
-        onPlayChange(e.target.value)
-    }
+    const handleChange = e => {
+        onPlayChange(e.target.value);
+    };
 
-    const handleChangeCommitted = () =>{
-        onPlayChangeCommitted()
-    }
+    const handleChangeCommitted = () => {
+        onPlayChangeCommitted();
+    };
 
     return (
         <>
@@ -20,7 +20,6 @@ const VideoSiderBar = props => {
                 value={value}
                 onChange={handleChange}
                 onChangeCommitted={handleChangeCommitted}
-                
             />
         </>
     );

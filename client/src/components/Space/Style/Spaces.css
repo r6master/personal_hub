@@ -911,6 +911,53 @@
 
 /* Video Time Stamp */
 .TimeStampContainer{
-  background-color: white;
+  background-color: wheat;
+  width: 20%;
+  position: absolute;
+  z-index: 51;
+  height: 100%;
+  padding-top: 6rem;
+  max-width: 300px;
+}
+
+.TimeStampHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0.4rem;
+  border-top: 0.5rem solid #F3F4F5;
+  border-bottom: 1px solid #E7E9EC ;
+}
+
+.TimeStampBox{
+  border-bottom: 1px solid #E7E9EC;
+  display: flex;
+  padding: 1rem;
+  gap: 1rem;
+  
+}
+
+.TimeStampBox:hover {
+  background: #E7E9EC;
+  cursor: pointer;
+}
+
+.MarkerTime{
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 2px;
+gap: 10px;
+
+height: 20px;
+
+background: #ECF2FF;
+border-radius: 2px;
+  color: #3E7BFA;
+
+}
+.ActiveMarker {
+  background: #E7E9EC;
 }
 /* End Video Time Stamp */

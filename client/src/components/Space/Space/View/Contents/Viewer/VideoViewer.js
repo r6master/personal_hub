@@ -11,7 +11,27 @@ import VideoTimeStamp from './VideoTimeStamp';
 
 const timeMarkers = [
     { time: 10, title: '10sec mark', description: 'this is 10 seconds mark', thumbnail: null },
-    { time: 20, title: '20sec mark', description: 'this is 20 seconds mark', thumbnail: null },
+    {
+        time: 20,
+        title: '20sec mark',
+        description:
+            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+        thumbnail: null,
+    },
+    {
+        time: 30,
+        title: '70sec mark',
+        description:
+            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+        thumbnail: null,
+    },
+    {
+        time: 40,
+        title: '70sec mark',
+        description:
+            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+        thumbnail: null,
+    },
 ];
 
 const VideoViewer = props => {
@@ -39,6 +59,10 @@ const VideoViewer = props => {
             }),
         );
     }, [ref.current]);
+
+    // React.useEffect(() => {
+    //     console.log(timeLine);
+    // }, [timeLine.currentTime]);
 
     React.useEffect(() => {
         if (contentControl.control.content_id !== content.id) return;
@@ -152,12 +176,14 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
+        console.log(timeline);
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
                 ...timeLine,
                 currentTime: (timeline / 100) * timeLine.totalTime,
             });
+            console.log('curr', (timeline / 100) * timeLine.totalTime);
             observedVideoElement.currentTime = (timeline / 100) * timeLine.totalTime;
         }
     };
@@ -173,6 +199,7 @@ const VideoViewer = props => {
                     timeline: timeLine.currentTime,
                 },
             };
+
             updateControl(control_data);
         }
     };
@@ -235,10 +262,21 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
+    const handleMarkerClick = markerTime => {
+        const observedVideoElement = ref && ref.current;
+        observedVideoElement.currentTime = markerTime;
+    };
+
     return (
         <>
             <div className="VideoViewer">
-                <VideoTimeStamp />
+                {timeMarkers && (
+                    <VideoTimeStamp
+                        timeMarkers={timeMarkers}
+                        onMarkerClick={handleMarkerClick}
+                        currentTime={timeLine.current}
+                    />
+                )}
                 <video
                     src={content.url}
                     ref={ref}
