@@ -34,14 +34,16 @@ const CompanyUsage = () => {
     React.useEffect(async () => {
         const currentYear = new Date().getFullYear();
         const currentMonth = new Date().getMonth() + 1;
-        if (companies.length > 0 && currentUser.is_system_admin) {
-            dispatch(fetchCompanyUsageData(companies[0].id, null, currentYear, currentMonth));
-            setCompanyId(companies[0].id);
-        } else {
-            dispatch(
-                fetchCompanyUsageData(currentUser.company_id, null, currentYear, currentMonth),
-            );
-            setCompanyId(currentUser.company_id);
+        if (companies.length > 0) {
+            if (currentUser.is_system_admin) {
+                dispatch(fetchCompanyUsageData(companies[0].id, null, currentYear, currentMonth));
+                setCompanyId(companies[0].id);
+            } else {
+                dispatch(
+                    fetchCompanyUsageData(currentUser.company_id, null, currentYear, currentMonth),
+                );
+                setCompanyId(currentUser.company_id);
+            }
         }
     }, [companies]);
 
@@ -73,7 +75,7 @@ const CompanyUsage = () => {
     return (
         <div className={styles.Container}>
             <>
-                <CompanyFilterDropdown onChange={handleSelect} />
+                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DesktopDatePicker
                         label="Date"

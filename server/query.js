@@ -766,7 +766,6 @@ const query = {
       [company_id, feature_id]
     ),
 
-
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
       `

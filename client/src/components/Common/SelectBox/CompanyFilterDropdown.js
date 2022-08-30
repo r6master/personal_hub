@@ -22,16 +22,15 @@ const CompanyFilterDropdown = props => {
         // };
     }, []);
 
-    const fetchCompanies = async (isExcludeAll) => {
+    const fetchCompanies = async isExcludeAll => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             if (isExcludeAll) {
-                dispatch(setCompanies(...result.companies));
+                dispatch(setCompanies(result.companies));
             } else {
                 dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
             }
-            
         }
     };
 
