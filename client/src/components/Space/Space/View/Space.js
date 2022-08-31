@@ -34,6 +34,7 @@ import {
 } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
+import BundleViewer from './Contents/Viewer/BundleViewer';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
@@ -456,6 +457,21 @@ const Space = props => {
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.BUNDLE_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <BundleViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                                onNotificationOpen={handleNotificationOpen}
+                                spaceID={space.id}
                             />
                         </div>,
                     );

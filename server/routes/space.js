@@ -28,6 +28,9 @@ const {
 const keys = require("../../config/keys");
 const url = require("url");
 const getExtension = require("../utils/get_extension");
+const {
+    v4: uuidv4
+} = require("uuid");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -345,10 +348,72 @@ module.exports = (app) => {
                 option
             } = req.body;
 
+            let space_content = null;
+
+            if (resource_id === 'ede63481-f12d-4892-b604-757977278727') {
+                space_content = {
+                    id: 'ede63481-f12d-dddd-b604-757977278727',
+                    space_id: space_id,
+                    resource_id: 'ede63481-f12d-4892-b604-757977278727',
+                    type: "bundle",
+                    title: "bundle content",
+                    description: "......",
+                    privacy_level: "1f2e980f-c997-47f8-b018-435ab980e5d8",
+                    url: null,
+                    data: {
+                        'sub-resources': [{
+                            'id': 'cf2f46c3-8a93-4fcb-80f7-ce1b8da72ca3',
+                            'name': 'EMV_Card-Thumbnail_4',
+                            'type': 'image',
+                            'description': 'EMV Space 생성시 Thumbnail로 사용가능한 이미지',
+                            'info': {
+                                size: 41143
+                            }
+                        }, {
+                            'id': 'f0acb970-f0e2-453d-94e3-cf06909f992a',
+                            'name': 'EMV_Card-Thumbnail_3',
+                            'type': 'image',
+                            'description': 'EMV Space 생성시 Thumbnail로 사용가능한 이미지',
+                            'info': {
+                                size: 49514
+                            }
+                        }, {
+                            'id': '0a8d53ff-1334-48c9-aeaf-95397cab2e34',
+                            'name': 'EMV_Card-Thumbnail_2',
+                            'type': 'image',
+                            'description': 'EMV Space 생성시 Thumbnail로 사용가능한 이미지',
+                            'info': {
+                                size: 30189
+                            }
+                        }, {
+                            'id': 'a7721d74-07f0-4b97-8c35-5c617f711786',
+                            'name': 'EMV_Card-Thumbnail_1',
+                            'type': 'image',
+                            'description': 'EMV Space 생성시 Thumbnail로 사용가능한 이미지',
+                            'info': {
+                                size: 55225
+                            }
+                        }]
+                    },
+                    thumbnail_url: null,
+                    first_name: "soeun",
+                    last_name: "kim",
+                    time_last_use: '2022-08-09 07:09:58.185743+00',
+                    option: null,
+                }
+                openContent(space_id, space_content, id);
+
+                return res.status(201).send({
+                    is_success: true,
+                    content: space_content,
+                    message: "",
+                });
+            }
+
             option = apiFilter.validateJSON(option);
 
             // 1. DB 데이터 저장
-            const space_content = await query.add_space_content(
+            space_content = await query.add_space_content(
                 space_id,
                 id,
                 resource_id,
@@ -453,6 +518,21 @@ module.exports = (app) => {
                 id
             } = req.body;
 
+
+            if (id === 'ede63481-f12d-dddd-b604-757977278727') {
+                activateContents(space_id, user_id, id, [], []);
+
+                return res.status(201).send({
+                    is_success: true,
+                    result: {
+                        id: id,
+                        markups: null,
+                        controls: null,
+                    },
+                    message: "",
+                });
+            }
+
             const space_contents_control = await query.get_space_content_controls(id);
             const space_content_markups = await query.get_space_content_markups(id);
 
@@ -494,6 +574,16 @@ module.exports = (app) => {
                 space_id,
                 id
             } = req.body;
+
+            if (id === 'ede63481-f12d-dddd-b604-757977278727') {
+                closeContents(space_id, id, req.user.id);
+
+                return res.status(201).send({
+                    is_success: true,
+                    id: id,
+                    message: "",
+                });
+            }
 
             //1. contents 제거 시간 저장
             const content = await query.upsert_content_history(

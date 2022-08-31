@@ -13,6 +13,7 @@ import CameraRedIcon from '../../../../Common/Icon/CameraRed';
 import VideoIcon from '../../../../Common/Icon/Video';
 import ZipIcon from '../../../../Common/Icon/Zip';
 import DocumentIcon from '../../../../Common/Icon/Document';
+import BundleIcon from '../../../../Common/Icon/Bundle';
 import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
@@ -50,17 +51,19 @@ const ContentSubScreen = props => {
     const renderContentIcon = content => {
         switch (content.type) {
             case types.MODEL_TOOL:
-                return <Model3DIcon size={20}/>;
+                return <Model3DIcon size={20} />;
             case types.AR_CAM_TOOL:
-                return <CameraRedIcon size={20}/>;
+                return <CameraRedIcon size={20} />;
             case types.PDF_TOOL:
-                return <PdfIcon size={20}/>;
+                return <PdfIcon size={20} />;
             case types.IMAGE_TOOL:
-                return <ImageIcon size={20}/>;
+                return <ImageIcon size={20} />;
             case types.VIDEO_TOOL:
-                return <VideoIcon size={20}/>;
+                return <VideoIcon size={20} />;
             case 'zip':
-                return <ZipIcon size={20}/>;
+                return <ZipIcon size={20} />;
+            case types.BUNDLE_TOOL:
+                return <BundleIcon size={20}/>;
             case types.PROCEDURE_TOOL:
                 return <DocumentIcon />;
             default:

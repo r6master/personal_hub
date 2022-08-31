@@ -24,11 +24,11 @@ function ChevronDown(props) {
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M4 6L7.99161 10L12 6"
+                d="M4.66675 6.66675L8.00008 10.0001L11.3334 6.66675"
                 stroke={iconColor}
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
             />
         </svg>
     );
