@@ -8,6 +8,7 @@ import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
 import VideoTimeStamp from './VideoTimeStamp';
+import Bookmark from '../../../../../Common/Icon/Bookmark';
 
 const timeMarkers = [
     { time: 10, title: '10sec mark', description: 'this is 10 seconds mark', thumbnail: null },
@@ -48,6 +49,7 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
+    const [isTimeStampOpen, setIsTimeStampOpen] = React.useState(false);
 
     // initialize
     React.useEffect(() => {
@@ -267,14 +269,22 @@ const VideoViewer = props => {
         observedVideoElement.currentTime = markerTime;
     };
 
+    const handleTimeStampOpen = () => {
+        setIsTimeStampOpen(!isTimeStampOpen);
+    };
+
     return (
         <>
             <div className="VideoViewer">
+                <div className="TimeStampButton" onClick={handleTimeStampOpen}>
+                    <Bookmark color={'white'} />
+                </div>
                 {timeMarkers && (
                     <VideoTimeStamp
                         timeMarkers={timeMarkers}
                         onMarkerClick={handleMarkerClick}
-                        currentTime={timeLine.current}
+                        // currentTime={timeLine.current}
+                        open={isTimeStampOpen}
                     />
                 )}
                 <video
