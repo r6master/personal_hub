@@ -11,26 +11,46 @@ import VideoTimeStamp from './VideoTimeStamp';
 import Bookmark from '../../../../../Common/Icon/Bookmark';
 
 const timeMarkers = [
-    { time: 10, title: '10sec mark', description: 'this is 10 seconds mark', thumbnail: null },
+    { time: 0, title: 'intro', description: 'Beginning of the video', thumbnail: null },
+    {
+        time: 5,
+        title: '5sec mark',
+        description:
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        thumbnail: null,
+    },
+    {
+        time: 8,
+        title: '8sec mark',
+        description:
+            'Lorem ipsum dolor sit amet, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        thumbnail: null,
+    },
     {
         time: 20,
         title: '20sec mark',
         description:
-            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         thumbnail: null,
     },
     {
         time: 30,
-        title: '70sec mark',
+        title: '30sec mark',
         description:
-            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Tristique senectus et netus et malesuada. Arcu dictum varius duis at consectetur lorem. Tristique risus nec feugiat in fermentum posuere urna nec tincidunt. Euismod in pellentesque massa placerat. Bibendum at varius vel pharetra vel turpis nunc. Platea dictumst quisque sagittis purus sit amet volutpat consequat mauris.',
         thumbnail: null,
     },
     {
         time: 40,
-        title: '70sec mark',
+        title: '40sec mark',
         description:
-            'this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark this is 20 seconds mark',
+            'Lorem ipsum dolor sit amet, Tristique senectus et netus et malesuada. Arcu dictum varius duis at consectetur lorem. Tristique risus nec feugiat in fermentum posuere urna nec tincidunt. Euismod in pellentesque massa placerat. Bibendum at varius vel pharetra vel turpis nunc. Platea dictumst quisque sagittis purus sit amet volutpat consequat mauris.',
+        thumbnail: null,
+    },
+    {
+        time: 80,
+        title: '80sec mark',
+        description: 'Lorem ipsum dolor sit amet,',
         thumbnail: null,
     },
 ];
@@ -50,6 +70,7 @@ const VideoViewer = props => {
     });
     const [isPlay, setIsPlay] = React.useState(false);
     const [isTimeStampOpen, setIsTimeStampOpen] = React.useState(false);
+    const [selectedTimeMarker, setSelectedTimeMarker] = React.useState(timeMarkers[0]);
 
     // initialize
     React.useEffect(() => {
@@ -61,10 +82,6 @@ const VideoViewer = props => {
             }),
         );
     }, [ref.current]);
-
-    // React.useEffect(() => {
-    //     console.log(timeLine);
-    // }, [timeLine.currentTime]);
 
     React.useEffect(() => {
         if (contentControl.control.content_id !== content.id) return;
@@ -121,10 +138,23 @@ const VideoViewer = props => {
         }
     };
 
+    const checkActiveMarker = (currentTime, timeMarkers) => {
+        if (currentTime < timeMarkers[0].time) return setSelectedTimeMarker(timeMarkers[0]);
+
+        const activeMarker = timeMarkers.find((timeMarker, index) => {
+            if (!timeMarkers[index + 1]) return timeMarkers[index];
+            return currentTime < timeMarkers[index + 1]?.time;
+        });
+
+        setSelectedTimeMarker(activeMarker);
+    };
+
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
+            checkActiveMarker(observedVideoElement.currentTime, timeMarkers);
+
             if (
                 isControl &&
                 (Math.floor(observedVideoElement.currentTime) % 5 === 0 ||
@@ -178,14 +208,13 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
-        console.log(timeline);
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
                 ...timeLine,
                 currentTime: (timeline / 100) * timeLine.totalTime,
             });
-            console.log('curr', (timeline / 100) * timeLine.totalTime);
+
             observedVideoElement.currentTime = (timeline / 100) * timeLine.totalTime;
         }
     };
@@ -281,10 +310,11 @@ const VideoViewer = props => {
                 </div>
                 {timeMarkers && (
                     <VideoTimeStamp
-                        timeMarkers={timeMarkers}
-                        onMarkerClick={handleMarkerClick}
-                        // currentTime={timeLine.current}
                         open={isTimeStampOpen}
+                        timeMarkers={timeMarkers}
+                        selectedTimeMarker={selectedTimeMarker}
+                        onMarkerClick={handleMarkerClick}
+                        onClose={handleTimeStampOpen}
                     />
                 )}
                 <video
