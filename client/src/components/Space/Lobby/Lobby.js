@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Spaces from '../Space/List/Spaces';
-import TopMenu from './TopMenu';
 import PageLoading from '../../Common/ETC/PageLoading';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
-
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
 import '../Style/Spaces.css';
-import * as types from '../Space/type';
 
 const initParam = {
     searchParam: {
@@ -35,9 +32,7 @@ const initParam = {
 
 const Lobby = props => {
     const dispatch = useDispatch();
-
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    // const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [keyword, setKeyword] = useState('');
@@ -50,7 +45,6 @@ const Lobby = props => {
         searchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
             setKeyword('');
-            // dispatch(resetPrivacyLevel());
         };
     }, []);
 
@@ -93,10 +87,6 @@ const Lobby = props => {
         );
         return request.data;
     };
-
-    // const handleMenuClick = menu => {
-    //     setActivateMenu(menu);
-    // };
 
     const handlePageLoad = () => {
         setIsLoading(prev => !prev);
@@ -223,9 +213,7 @@ const Lobby = props => {
     return (
         <>
             <div className="LobbyMainLayout">
-                {/* <TopMenu menu={types.menu} onClick={handleMenuClick} activateMenu={activateMenu} /> */}
                 <div className="MainLayout">
-                    {/* {activateMenu === types.menu[0].type && ( */}
                     <Spaces
                         onLoad={handlePageLoad}
                         page={pageParam}
@@ -242,8 +230,6 @@ const Lobby = props => {
                         isDetailSearchWindow={isDetail}
                         onDetailSearchCancel={handleDetailSearchCancel}
                     />
-                    {/* )} */}
-                    {/* {activateMenu === types.menu[1].type && <ResourceList />} */}
                 </div>
             </div>
             {isLoading && <PageLoading />}

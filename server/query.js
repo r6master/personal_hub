@@ -332,10 +332,40 @@ const query = {
   }) => {
     return pool.query(
       `
+      SELECT *
+      FROM(
         SELECT * 
         FROM get_accessible_content_list($1)
+        UNION
+        SELECT     bc.id,
+                  ct.NAME AS type,
+                  bc.title,
+                  bc.description,
+                  bc.thumbnail_url,
+                  bc.creator_id,
+                  u.first_name,
+                  u.last_name,
+                  u.profile_url,
+                  bc.time_created,
+                  bc.time_updated,
+                  pl."level"     AS privacy_level,
+                  NULL           AS size,
+                  NULL           AS url,
+                  c."name"       AS company_name,
+                  0              AS like_count,
+                  0              AS download_count,
+                  0              AS comment_count
+        FROM       bundle_content AS bc
+        INNER JOIN users          AS u
+        ON         bc.creator_id = u.id
+        INNER JOIN content_type AS ct
+        ON         bc."type" = ct.id
+        INNER JOIN privacy_level AS pl
+        ON         bc.privacy_level = pl.id
+        INNER JOIN company AS c
+        ON         bc.company_id = c.id) AS c
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
         ${
           keyword
             ? `AND
@@ -352,7 +382,11 @@ const query = {
             )`
             : ""
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${
+          privacy_level
+            ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
+            : ""
+        }
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
@@ -765,7 +799,6 @@ const query = {
       WHERE company_id = $1 AND feature_id = $2;`,
       [company_id, feature_id]
     ),
-
 
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
@@ -3582,6 +3615,72 @@ const query = {
     FROM plan
     ORDER BY name desc
     `),
+
+  get_sub_resource_list: (bundle_id) =>
+    pool.query(
+      `
+            SELECT sc.resource_id AS id,
+              r.title        AS NAME,
+              ct.NAME        AS type,
+              sc.description,
+              r."size"
+        FROM   sub_content AS sc
+              INNER JOIN resource AS r
+                      ON sc.resource_id = r.id
+              INNER JOIN content_type AS ct
+                      ON r."type" = ct.id
+        WHERE  sc.bundle_content = $1 
+          `,
+      [bundle_id]
+    ),
+
+  add_space_bundle_content: (space_id, user_id, resource_id, option) => {
+    return pool.query(
+      `
+                    WITH updated AS (
+                        INSERT INTO space_contents
+                        (
+                            space_id,
+                            user_id,
+                            resource_id,
+                            type,
+                            time_last_use,
+                            option
+                        )
+                        SELECT $1 as space_id,
+                                $2 as user_id,
+                                $3 as resource_id,
+                                bc.type as type, 
+                                Now() as time_last_use,
+                                $4 as option
+                         FROM bundle_content AS bc
+                         WHERE R.id = $3
+                         Returning *
+                        )
+                           SELECT updated.id as id, 
+                                updated.space_id,
+                                updated.resource_id,
+                                CT.name as type,
+                                bc.title,
+                                bc.description,
+                                bc.privacy_level,
+                                NULL AS url,
+                                bc.thumbnail_url,
+                                U.first_name,
+                                U.last_name,
+                                updated.time_last_use,
+                                updated.option
+                           FROM updated
+                           INNER JOIN bundle_content AS bc
+                           ON updated.resource_id = bc.id
+                           INNER JOIN users AS U
+                           ON updated.user_id = U.id
+                           INNER JOIN content_type AS CT
+                               ON updated.type = CT.id
+                    `,
+      [space_id, user_id, resource_id, option]
+    );
+  },
 };
 
 module.exports = query;
