@@ -56,13 +56,8 @@ const AddResourceModal = props => {
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
-        setValues({
-            ...values,
-            company_id: currentUserCompanyID,
-            updator_id: currentUserID,
-            type: resourceType,
-        });
-    }, []);
+        console.log(values);
+    }, [values]);
 
     React.useEffect(() => {
         let tempObject = {};
@@ -73,21 +68,18 @@ const AddResourceModal = props => {
     }, [privacy_level]);
 
     React.useEffect(() => {
-        setValues({
-            ...values,
-            company_id: currentUserCompanyID,
-            updator_id: currentUserID,
-            type: resourceType,
-        });
-
         if (isOpen) {
             let tempList = [];
             privacy_level.map(element => {
                 tempList.push({ type: element.id, name: element.level });
             });
             setPrivacyLevelItem(tempList);
+
             setValues({
                 ...values,
+                company_id: currentUserCompanyID,
+                updator_id: currentUserID,
+                type: resourceType,
                 privacy_level: privacyLevel['company'],
             });
         }

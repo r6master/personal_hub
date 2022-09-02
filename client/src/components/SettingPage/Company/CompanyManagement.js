@@ -23,10 +23,11 @@ const CompanyManagement = () => {
         if (currentUser.is_system_admin) {
             setIsInformation(false);
         } else {
+            console.log('herexs');
             fetchCompany(currentUser.company_id);
             setIsInformation(true);
         }
-    }, []);
+    }, [currentUser]);
 
     const fetchCompany = async company_id => {
         const request = await axios.get(`/api/company?id=${company_id}`, await checkTokenExpire());

@@ -207,56 +207,51 @@ class GroupManagement extends Component {
         selectKey.push(this.props.groups.selected_group_item);
 
         return (
-            <Row className={styles.Row} gutter={14}>
-                <Col className={styles.Col} xl={18} lg={18} md={18} sm={12} xs={24}>
-                    <div className={styles.ContentContainer}>
-                        <React.Fragment>
-                            <CompanyFilterDropdown onChange={this.handleSelect} />
+            <>
+                <div className={styles.ContentContainer}>
+                    <React.Fragment>
+                        <CompanyFilterDropdown onChange={this.handleSelect} />
+                        <div>
+                            {(this.props.current_user.data.is_system_admin ||
+                                this.props.current_user.data.is_company_admin) && (
+                                <Button
+                                    className={styles.AddItemBtn}
+                                    icon="plus"
+                                    type="test"
+                                    onClick={this.handleAddModalOpen}
+                                >
+                                    Add Group
+                                </Button>
+                            )}
+                        </div>
+                        <div className={styles.ListContainer}>
                             <div>
-                                {(this.props.current_user.data.is_system_admin ||
-                                    this.props.current_user.data.is_company_admin) && (
-                                    <Button
-                                        className={styles.AddItemBtn}
-                                        icon="plus"
-                                        type="test"
-                                        onClick={this.handleAddModalOpen}
-                                    >
-                                        Add Group
-                                    </Button>
+                                {this.props.groups.length !== 0 && (
+                                    <CustomTree
+                                        itemName="Group"
+                                        item={this.props.groups.tree_data}
+                                        onSelect={this.handleTableData}
+                                        expandedKeysValue={this.props.groups.selected_expanded_keys}
+                                        onExpandedKey={this.props.setGroupExpandedKey}
+                                        onResetExpandedKey={this.props.resetGroupExpandedKey}
+                                        selectedKey={this.props.groups.selected_key}
+                                    />
                                 )}
                             </div>
-                            <div className={styles.ListContainer}>
-                                <div>
-                                    {this.props.groups.length !== 0 && (
-                                        <CustomTree
-                                            itemName="Group"
-                                            item={this.props.groups.tree_data}
-                                            onSelect={this.handleTableData}
-                                            expandedKeysValue={
-                                                this.props.groups.selected_expanded_keys
-                                            }
-                                            onExpandedKey={this.props.setGroupExpandedKey}
-                                            onResetExpandedKey={this.props.resetGroupExpandedKey}
-                                            selectedKey={this.props.groups.selected_key}
-                                        />
-                                    )}
+                            {this.props.groups.selected_group_detail === null ? null : (
+                                <div className={styles.TableContainer}>
+                                    <Form.Item label="Group Info">
+                                        {this.props.groups.selected_group_hierarchy}
+                                    </Form.Item>
+                                    <GroupManagementTable />
                                 </div>
-                                {this.props.groups.selected_group_detail === null ? null : (
-                                    <div className={styles.TableContainer}>
-                                        <Form.Item label="Group Info">
-                                            {this.props.groups.selected_group_hierarchy}
-                                        </Form.Item>
-                                        <GroupManagementTable />
-                                    </div>
-                                )}
-                            </div>
-                        </React.Fragment>
-                    </div>
-                </Col>
-                <Col className={styles.Col} xl={6} lg={6} md={6} sm={12} xs={24}>
-                    <GroupManagementDetailCard handleDefaultData={this.handleTableData} />
-                </Col>
-            </Row>
+                            )}
+                        </div>
+                    </React.Fragment>
+                </div>
+
+                <GroupManagementDetailCard handleDefaultData={this.handleTableData} />
+            </>
         );
     }
 

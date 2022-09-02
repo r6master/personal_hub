@@ -16,7 +16,8 @@ const Setting = props => {
             <IconButton
                 onClick={onClick ? handleClick : null}
                 component="span"
-                sx={{ padding: 'unset' }}
+                // 임시 //
+                sx={{ padding: 'unset !important' }}
             >
                 <SettingIcon color={color} size={size} />
             </IconButton>
