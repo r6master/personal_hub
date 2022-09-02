@@ -18,18 +18,18 @@ function ChevronRight(props) {
 
     return (
         <svg
-            xmlns="http://www.w3.org/2000/svg"
             width={iconSize}
             height={iconSize}
+            viewBox="0 0 16 16"
             fill="none"
-            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
         >
             <path
+                d="M6.6665 11.3332L9.99984 7.99984L6.6665 4.6665"
                 stroke={iconColor}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-                d="M9 20l8-8-8-8"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
             />
         </svg>
     );

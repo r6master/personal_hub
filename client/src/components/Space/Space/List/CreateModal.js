@@ -10,7 +10,7 @@ const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
-        title: null,
+        title: 'default title',
         description: null,
         privacy_level: null,
     });
@@ -28,7 +28,7 @@ const CreateModal = props => {
         }
         return () => {
             setValues({
-                title: null,
+                title: 'default title',
                 description: null,
                 privacy_level: null,
             });
@@ -39,7 +39,7 @@ const CreateModal = props => {
         // returned function will be called on component unmount
         return () => {
             setValues({
-                title: null,
+                title: 'default title',
                 description: null,
                 privacy_level: null,
             });
@@ -125,10 +125,13 @@ const CreateModal = props => {
                     <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
                     {privacyLevel
                         .map(privacy => {
-                            if(privacy.level.toLowerCase() !== 'group'){
+                            if (privacy.level.toLowerCase() !== 'group') {
                                 return (
-                                    <div className="PrivacySettings">
-                                        <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
+                                    <div className="PrivacySettings" key={privacy.level}>
+                                        <div
+                                            className="PriavcyBox"
+                                            onClick={e => e.stopPropagation()}
+                                        >
                                             <div className="PrivacyInfo">
                                                 <label className="PrivacyLabel Body1">
                                                     {privacy.level.toLowerCase()}
@@ -137,14 +140,19 @@ const CreateModal = props => {
                                                     {privacy.description && privacy.description}
                                                 </span>
                                             </div>
-                                            <label htmlFor={privacy.level} className="PrivacyOption">
+                                            <label
+                                                htmlFor={privacy.level}
+                                                className="PrivacyOption"
+                                            >
                                                 <input
                                                     type="radio"
                                                     id={privacy.level}
                                                     className="PrivacyRadio"
                                                     value={privacy.level}
                                                     checked={values.privacy_level === privacy.id}
-                                                    onClick={e => handleSettingChange(e, privacy.id)}
+                                                    onClick={e =>
+                                                        handleSettingChange(e, privacy.id)
+                                                    }
                                                 />
                                                 <span className="CustomRadio"></span>
                                             </label>
@@ -152,7 +160,6 @@ const CreateModal = props => {
                                     </div>
                                 );
                             }
-                            
                         })
                         .reverse()}
                 </div>
@@ -165,8 +172,12 @@ const CreateModal = props => {
             <div className="CreateModal">
                 <div className="InputLayout">
                     <div className="CreateName Body2">
-                        <label className='Label'>Name</label>
-                        <input onChange={e => handleChange('title')(e.target.value)}></input>
+                        <label className="Label">Name</label>
+                        <input
+                            onChange={e => handleChange('title')(e.target.value)}
+                            defaultValue={values.title}
+                            onFocus={e => e.target.select()}
+                        ></input>
                     </div>
                     <div className="CreateDescription">
                         <label className="Label Body2">Description(Optional)</label>

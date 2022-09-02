@@ -4,7 +4,6 @@ import axios from 'axios';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Button, Result } from 'antd';
 import Loader from './Loader';
-import Sidebar from './Sidebar';
 import AppLayout from './AppLayout';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
 import {
@@ -15,6 +14,7 @@ import {
 import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import { setToken, setRefreshToken } from '../utils/auth';
+import TopMenu from './Space/Lobby/TopMenu';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
@@ -62,6 +62,9 @@ const styles = {
     },
 };
 
+export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
+export const MAIN_MENU_CONTENTS = { type: 'resource', name: 'Contents' };
+export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENTS];
 class App extends Component {
     constructor(props) {
         super(props);
@@ -76,7 +79,6 @@ class App extends Component {
         //     console.log('token saved from app.js');
         //     window.location.replace('/');
         // }
-
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
@@ -94,7 +96,7 @@ class App extends Component {
             <BrowserRouter>
                 <main className="AppLayout">
                     {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
-                        <Sidebar />
+                        <TopMenu menu={menu} />
                     )}
                     <AppLayout>
                         <Suspense fallback={<Loader height="100%" delay={500} />}>

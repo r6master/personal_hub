@@ -144,6 +144,23 @@
   color: #3E7BFA;
 }
 
+.InActiveInput{
+  background-color: #F3F4F5;
+}
+
+.ResetKeywordButton{
+  display: flex;
+}
+
+.ShowResetButton{
+  visibility: unset;
+  cursor: pointer;
+  display: flex;
+}
+.HideResetButton{
+  visibility: hidden;
+}
+
 /*END Spaces*/
 
 /*Space Info Modal*/

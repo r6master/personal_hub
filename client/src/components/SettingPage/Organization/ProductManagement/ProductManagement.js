@@ -120,7 +120,7 @@ const ProductManagement = () => {
         if (is_system_admin) {
             // 회사 목록이 1개 이상일시 첫번째 회사 선택
             if (companies.length > 0) {
-                handleSelect(companies[0].id);
+                handleSelect(companies[1].id);
             }
         } else {
             handleSelect(company_id);
