@@ -113,7 +113,7 @@ function ContentsSearch(props) {
         setContents([]);
         setQuery({
             ...query,
-            privacy_level: element.type ? element.type : null,
+            privacy_level: element.name ? element.name : null,
         });
         setPage(0);
     };

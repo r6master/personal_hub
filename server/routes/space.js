@@ -377,6 +377,25 @@ module.exports = (app) => {
                         element.url = await storage.convertResourceAddress(element.url);
                     }
 
+                    let resources=[]
+                    const resource_list = await query.get_sub_resource_list(resource_id);
+                    await Promise.all(
+                        resource_list.rows.map(async (element) => {
+                            resources.push({
+                                id: element.id,
+                                name: element.name,
+                                type: element.type,
+                                info:{
+                                    size:element.size
+                                }
+                            })
+                        })
+                    )
+
+                    element.data = {
+                        'sub-resources':resources
+                    }
+
                     element.markups = space_content_markups.rows;
                 })
             );

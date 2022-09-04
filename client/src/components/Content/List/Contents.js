@@ -4,12 +4,19 @@ import Refresh from '../../Common/Icon/Refresh';
 import Dropdown from '../../Common/Icon/Dropdown';
 import Plus from '../../Common/Icon/Plus';
 import ResourceList from '../../Resource/ResourceList';
-import CreateBundleContentModal from './CreateBundleContetnModal'
+import CreateBundleContentModal from './CreateBundleContetnModal';
+import Notification from '../../Common/ETC/Notification';
 
 const Spaces = props => {
     const {} = props;
     const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+        type: null,
+    });
 
     React.useEffect(() => {
         return () => {};
@@ -18,6 +25,18 @@ const Spaces = props => {
     const handleRefresh = () => {
         setIsRefreshing(true);
         setIsRefreshing(false);
+    };
+
+    const handleNotificationOpen = (message, type) => {
+        setNotification({
+            open: true,
+            message: message,
+            type: type,
+        });
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
     };
 
     return (
@@ -47,7 +66,15 @@ const Spaces = props => {
                         {isUploadOption && (
                             <div className="DropDownOption">
                                 <div className="Body2 Item">File Upload</div>
-                                <div className="Body2 Item">Contents Bundle</div>
+                                <div
+                                    className="Body2 Item"
+                                    onClick={() => {
+                                        setIsCreateBundleModal(!isCreateBundleModal);
+                                        setIsUploadOption(!isUploadOption);
+                                    }}
+                                >
+                                    Contents Bundle
+                                </div>
                             </div>
                         )}
                     </div>
@@ -56,7 +83,17 @@ const Spaces = props => {
             <div className="Contents">
                 <ResourceList />
             </div>
-            <CreateBundleContentModal isOpen={true}/>
+            <CreateBundleContentModal
+                isOpen={isCreateBundleModal}
+                onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
+                onNotificationOpen={handleNotificationOpen}
+            />
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
         </div>
     );
 };

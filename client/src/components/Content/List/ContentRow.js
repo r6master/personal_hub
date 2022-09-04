@@ -43,7 +43,7 @@ const ContentRow = props => {
                             : 'ContentRowFrame'
                     }
                     onClick={() => {
-                        if (selectContent) onClick(null);
+                        if (selectContent && selectContent.id === content.id) onClick(null);
                         else onClick(content);
                     }}
                     onDoubleClick={()=>onDoubleClick(content)}

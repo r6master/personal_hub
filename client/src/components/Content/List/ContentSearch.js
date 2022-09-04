@@ -12,7 +12,7 @@ import * as types from '../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { onClickContent, selectContent, onDoubleClick } = props;
+    const { isAddContentMode, onDoubleClick } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
@@ -21,6 +21,7 @@ function ContentsSearch(props) {
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [privacyLevel, setPrivacyLevel] = useState({});
     const [isTableView, setIsTableView] = useState(true);
+    const [content, setContent] = useState(null);
     const [query, setQuery] = useState({
         type: null,
         keyword: null,
@@ -31,6 +32,29 @@ function ContentsSearch(props) {
         page: 0,
         limit: 12,
     });
+
+    useEffect(() => {
+        setQuery({
+            type: null,
+            keyword: null,
+            creator_name: null,
+            privacy_level: null,
+            sort_key: 'time_created',
+            sort_order: 'DESC',
+            page: 0,
+            limit: 12,
+        });
+        setPage(0);
+        setContents([])
+    }, [isAddContentMode]);
+
+    useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            tempObject.push({ type: element.id, name: element.level });
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     useEffect(() => {
         let tempObject = [];
@@ -53,6 +77,10 @@ function ContentsSearch(props) {
         }
         return () => observer && observer.disconnect();
     }, [loader.current]);
+
+    const handleClickContent = resource => {
+        setContent(resource);
+    };
 
     const fetchList = async (objParam, page) => {
         const request = await axios.get(
@@ -132,29 +160,17 @@ function ContentsSearch(props) {
             <ContentRow
                 key={element.id}
                 content={element}
-                onClick={(type, id) => {
-                    if (selectContent && id === selectContent.id) {
-                        onClickContent(null, null);
-                    } else {
-                        onClickContent(type, id);
-                    }
-                }}
+                onClick={handleClickContent}
                 onDoubleClick={onDoubleClick}
-                selectContent={selectContent}
+                selectContent={content}
             />
         ) : (
             <ContentBox
                 key={element.id}
                 content={element}
-                onClick={(type, id) => {
-                    if (id === selectContent) {
-                        onClickContent(null, null);
-                    } else {
-                        onClickContent(type, id);
-                    }
-                }}
+                onClick={handleClickContent}
                 onDoubleClick={onDoubleClick}
-                selectContent={selectContent}
+                selectContent={content}
             />
         ),
     );
@@ -201,11 +217,21 @@ function ContentsSearch(props) {
                         <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
                     </div>
                 </div>
-                <div className={isTableView ? "ContentList Table" : "ContentList Card"}>
+                <div className={isTableView ? 'ContentList Table' : 'ContentList Card'}>
                     <>
                         {renderCardList}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
                     </>
+                </div>
+                <div className="ActionFrame">
+                    <button
+                        className="AddContentButton ButtonText"
+                        onClick={() => {
+                            if (content) onDoubleClick(content);
+                        }}
+                    >
+                        Add Content
+                    </button>
                 </div>
             </div>
         </>

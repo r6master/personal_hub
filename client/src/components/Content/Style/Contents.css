@@ -181,8 +181,15 @@
 /*Add Bundle Content Modal*/
 .CreateBundleFrame {
     width: 100%;
-    height: auto;
+    height: 884px;
     padding: 32px 45px;
+    overflow-y: auto;
+}
+
+@media (max-height: 900px) {
+    .CreateBundleFrame {
+        height: 439px;
+    }
 }
 
 .CreateBundleFrame .Title {
@@ -199,6 +206,123 @@
     height: auto;
     display: flex;
     flex-direction: column;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    border: 1px solid #E7E9EC;
+    margin-bottom: 8px;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem {
+    cursor: pointer;
+    width: 100%;
+    height: 68px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 12px 8px;
+    gap: 8px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E7E9EC;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .RemoveButton {
+    cursor: pointer;
+    color: #2F5CBC;
+    background-color: transparent;
+    border: none;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem:last-child {
+    border-bottom: none;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo {
+    display: flex;
+    align-items: center;
+    width: 60%;
+    gap: 8px;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .extensionIconON {
+    display: flex;
+    transition: all ease 0.5s;
+    transform: rotate(90deg);
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .extensionIconOFF {
+    display: flex;
+    transition: all ease 0.5s;
+}
+
+
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 60%;
+    gap: 4px;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info .Title {
+    width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-bottom: 4px;
+    color: #060C19;
+    cursor: pointer;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info .Size {
+    color: #8692A6;
+    cursor: pointer;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .Extension {
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    width: 100%;
+    height: auto;
+    background: #F3F4F5;
+    border-left: 1px solid #E7E9EC;
+    border-right: 1px solid #E7E9EC;
+    border-bottom: 1px solid #E7E9EC;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: 8px;
+    padding-bottom: 16px;
+    gap: 8px;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame button {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    height: 100%;
+    width: 96px;
+    height: 43px;
+    color: #596777;
+}
+
+.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame button:hover {
+    background: #E7E9EC;
+    border-radius: 8px;
 }
 
 .CreateBundleFrame .ContentFrame .AddButton {
@@ -218,6 +342,7 @@
 .CreateBundleFrame .TitleFrame input {
     width: 100%;
     height: 47px;
+    padding: 12px 10px;
     background: #FFFFFF;
     border: 1.5px solid #E7E9EC;
     border-radius: 4px;
@@ -228,20 +353,12 @@
     width: 100%;
     height: 47px;
     resize: none;
-    padding: 0.5rem;
+    padding: 12px 10px;
     background: #FFFFFF;
     box-sizing: border-box;
     border: 1.5px solid #E7E9EC;
     border-radius: 4px;
     color: #28293D;
-}
-
-.CreateBundleFrame .VersionFrame .VersionBox {
-    width: 141px;
-    height: 43px;
-    background: #FFFFFF;
-    border: 1px solid #E7E9EC;
-    border-radius: 4px;
 }
 
 .CreateBundleFrame .VersionFrame .VersionBox {
@@ -486,7 +603,9 @@
     align-items: center;
     width: 100%;
     height: auto;
-    padding: 32px 45px;
+    padding-top: 32px;
+    padding-left: 45px;
+    padding-right: 45px;
 }
 
 .ContentsSearchContainer .ContentsSearchBox {
@@ -563,6 +682,23 @@
     height: 684px;
 }
 
+.ContentsSearchContainer .ActionFrame {
+    display: flex;
+    width: 100%;
+    height: 75px;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.ContentsSearchContainer .ActionFrame .AddContentButton {
+    cursor: pointer;
+    background: #E7E9EC;
+    border-radius: 8px;
+    width: 166px;
+    height: 43px;
+    border: none;
+}
+
 @media (max-height: 900px) {
     .ContentsSearchContainer .Table {
         display: flex;
@@ -633,5 +769,6 @@
     color: #FFFFFF;
     pointer-events: none;
 }
+
 
 /*End Contents Search Style*/
