@@ -814,7 +814,7 @@ const query = {
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () =>
-    pool.query("SELECT id, level, description FROM privacy_level"),
+    pool.query("SELECT id, level, description, sequence FROM privacy_level ORDER BY sequence asc"),
   get_privacy_id: (level) =>
     pool.query("SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);", [
       level,

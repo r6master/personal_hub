@@ -3,6 +3,7 @@ import BaseFrameModal from './ModalFrame';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import axios from 'axios';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import Plus from '../../Common/Icon/Plus';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
@@ -10,7 +11,6 @@ import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
 import ChevronRight from '../../Common/Icon/ChevronRight';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ContentSearch from './ContentSearch';
-import { useSelector } from 'react-redux';
 import Cross from '../../Common/Icon/Cross';
 import SampleImage from '../../Common/Icon/SampleImage';
 import Camera from '../../Common/Icon/Camera';
@@ -25,9 +25,11 @@ import ZipIcon from '../../Common/Icon/Zip';
 import DocumentIcon from '../../Common/Icon/Document';
 import BundleIcon from '../../Common/Icon/Bundle';
 import * as types from '../../type';
+import { useDispatch, useSelector } from 'react-redux';
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, onNotificationOpen } = props;
+    const dispatch = useDispatch();
     const [isAddContentMode, setIsAddContentMode] = React.useState(false);
     const [thumbnailUrl, setThumbnailUrl] = React.useState(null);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -45,6 +47,10 @@ const CreateBundleContentModal = props => {
 
     React.useEffect(() => {
         initParam();
+        dispatch(fetchPrivacyLevelData());
+        return () =>{
+            dispatch(resetPrivacyLevel());
+        }
     }, [isOpen]);
 
     React.useEffect(() => {

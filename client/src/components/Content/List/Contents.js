@@ -7,8 +7,7 @@ import ResourceList from '../../Resource/ResourceList';
 import CreateBundleContentModal from './CreateBundleContetnModal';
 import Notification from '../../Common/ETC/Notification';
 
-const Spaces = props => {
-    const {} = props;
+const Contents = props => {
     const [isRefreshing, setIsRefreshing] = React.useState(false);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
@@ -54,11 +53,15 @@ const Spaces = props => {
                                 Upload
                             </button>
                             <button
-                                className="UploadDropdown"
+                                className={
+                                    isUploadOption
+                                        ? 'UploadDropdown UploadDropdownON'
+                                        : 'UploadDropdown UploadDropdownOFF'
+                                }
                                 onClick={() => setIsUploadOption(!isUploadOption)}
                             >
                                 <div className={isUploadOption ? 'DropDownOn' : 'DropDownOff'}>
-                                    <Dropdown size={16} color="#FFFFFF" />
+                                    <Dropdown size={16} color={'#FFFFFF'} />
                                 </div>
                             </button>
                         </div>
@@ -98,4 +101,4 @@ const Spaces = props => {
     );
 };
 
-export default Spaces;
+export default Contents;

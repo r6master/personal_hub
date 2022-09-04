@@ -44,12 +44,16 @@
     border: none;
     width: 124px;
     height: 48px;
-    background: #3E61DE;
+    background: #3E7BFA;
     box-shadow: inset -1px 0px 0px rgba(0, 0, 0, 0.2);
     border-radius: 6px 0px 0px 6px;
     color: #FFFFFF;
     gap: 8px;
     cursor: pointer;
+}
+
+.ContentsMainLayout .TitleBar .Upload:active {
+    background: #3E61DE;
 }
 
 .ContentsMainLayout .TitleBar .UploadDropdown {
@@ -59,10 +63,18 @@
     border: none;
     width: 48px;
     height: 48px;
-    background: #3E61DE;
     border-radius: 0px 6px 6px 0px;
     cursor: pointer;
 }
+
+.ContentsMainLayout .TitleBar .UploadDropdownON {
+    background: #3E61DE;
+}
+
+.ContentsMainLayout .TitleBar .UploadDropdownOFF {
+    background: #3E7BFA;
+}
+
 
 .UploadFrame .DropDownOption {
     position: sticky;
