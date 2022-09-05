@@ -3697,7 +3697,7 @@ const query = {
     pool.query(
       `UPDATE space_users 
       SET time_disconnect = now() 
-      WHERE space_id=$1 and user_id=$2 AND time_exit IS NULL`,
+      WHERE space_id=$1 and user_id=$2`,
       [space_id, user_id]
     ),
 
@@ -3709,7 +3709,7 @@ const query = {
       WHERE id in (SELECT id
         FROM   space_users
         WHERE (time_exit is NULL OR time_entry > time_exit)
-        	AND Now() - time_disconnect >= interval '5 MINUTE')
+        	AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
       Returning user_id, space_id`,
       []
     ),
