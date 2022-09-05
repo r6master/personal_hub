@@ -245,3 +245,15 @@
 .MuiLinearProgress-barColorPrimary{
   background-color: white;
 }
+
+.CompanyPermissionDropdown  button{
+  padding: unset;
+}
+
+.GroupMnagementDropdown button{
+  padding: unset;
+}
+
+.ProductManagementDropdown button {
+  padding: unset;
+}

@@ -210,7 +210,9 @@ class GroupManagement extends Component {
             <>
                 <div className={styles.ContentContainer}>
                     <React.Fragment>
-                        <CompanyFilterDropdown onChange={this.handleSelect} />
+                        <div className={styles.GroupMnagementDropdown}>
+                            <CompanyFilterDropdown onChange={this.handleSelect} />
+                        </div>
                         <div>
                             {(this.props.current_user.data.is_system_admin ||
                                 this.props.current_user.data.is_company_admin) && (
