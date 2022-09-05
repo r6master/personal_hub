@@ -93,8 +93,8 @@ const ProductManagement = () => {
     const fetchProduct = useCallback(
         async company_id => {
             const Data = await dispatch(fetchProductData(company_id));
-
             const data = Data.payload;
+
             if (data[0].children.length === 0) {
                 handleTableData(null);
             } else {
@@ -171,6 +171,7 @@ const ProductManagement = () => {
                 await checkTokenExpire(),
             );
             const { is_success, product } = request.data;
+
             if (is_success) {
                 handleTableData(product.id);
                 notification.success({ message: 'Product item has been added' });

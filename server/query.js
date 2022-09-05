@@ -766,7 +766,6 @@ const query = {
       [company_id, feature_id]
     ),
 
-
   get_company_manager_assignable_users: (user_id, company_id, limit, keyword) =>
     pool.query(
       `
@@ -2142,27 +2141,24 @@ const query = {
         `,
       [company_id]
     ),
-  get_streaming_usage_by_company: (company_id) =>
+  get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
-        SELECT 
-            MAX(TDU.duration) AS current, MAX(PL.max_streaming) AS max
-        FROM 
-        (
-            SELECT EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60 AS duration, SP.company_id
-            FROM space_stream AS SS
-            JOIN space AS SP
-                ON SS.space_id = SP.id
-            WHERE SP.company_id = $1
-            GROUP BY SP.company_id
-        ) AS TDU
-        JOIN plan_company AS PC
-            ON TDU.company_id = PC.company_id
-        JOIN plan AS PL
-            ON PC.plan_id = PL.id
-        WHERE PC.company_id = $1
-        `,
-      [company_id]
+      SELECT         	
+        (SELECT EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60
+          FROM space_stream AS SS
+          JOIN space AS SP
+              ON SS.space_id = SP.id
+          WHERE SP.company_id = $1
+          AND SS.time_start >= $2 AND SS.time_finish <= $3
+          GROUP BY SP.company_id) AS current,
+          PL.max_streaming AS max
+      FROM plan_company AS PC
+      JOIN plan AS PL
+          ON PC.plan_id = PL.id
+      WHERE PC.company_id = $1
+      `,
+      [company_id, start, end]
     ),
   get_guide_usage_by_company: (company_id) =>
     pool.query(
@@ -2200,7 +2196,7 @@ const query = {
                 ON RS.id = ST.resource_id`
     ),
 
-  get_space_stats_by_company: (company_id, year, month) =>
+  get_space_stats_by_company: (company_id, start, end) =>
     pool.query(
       `
         SELECT 
@@ -2210,13 +2206,13 @@ const query = {
             SELECT time_start
             FROM space
             WHERE company_id = $1
-                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
+                AND time_start >= $2 AND time_start <= $3
         ) AS TLOG
         GROUP BY DATE_TRUNC('day', time_start);
         `,
-      [company_id, year, month]
+      [company_id, start, end]
     ),
-  get_user_stats_by_company: (company_id, year, month) =>
+  get_user_stats_by_company: (company_id, start, end) =>
     pool.query(
       `
         SELECT 
@@ -2226,12 +2222,12 @@ const query = {
             SELECT time_start
             FROM space
             WHERE company_id = $1
-                AND EXTRACT(YEAR FROM time_start) = $2 AND EXTRACT(MONTH FROM time_start) = $3
+             AND time_start >= $2 AND time_start <= $3
         ) AS TLOG
         GROUP BY DATE_TRUNC('day', time_start);
 
         `,
-      [company_id, year, month]
+      [company_id, start, end]
     ),
   get_storage_usage_by_user: (user_id) =>
     pool.query(`SELECT * FROM get_personal_storage_usage($1)`, [user_id]),
