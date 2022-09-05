@@ -61,26 +61,13 @@ const RemoteVideo = props => {
             let content = null;
             let isOpen = false;
             if (contents) {
-                let remoteContents = contents.filter(
-                    element => element.user_id === user.user_id && element.activate === true,
-                );
+                let remoteContents = contents.filter(element => element.user_id === user.user_id);
 
                 if (remoteContents && remoteContents.length !== 0) {
                     content = remoteContents.reduce(function (prev, current) {
                         return prev.last_time_use > current.last_time_use ? prev : current;
                     });
                 }
-            }
-
-            if (
-                !content ||
-                (content.type !== types.AR_CAM_TOOL &&
-                    content.type !== types.MODEL_TOOL &&
-                    content.type !== '3da')
-            ) {
-                content = {
-                    activate: false,
-                };
             }
 
             setIsArCAM(content.activate);

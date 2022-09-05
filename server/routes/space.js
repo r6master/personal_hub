@@ -385,6 +385,7 @@ module.exports = (app) => {
                                 id: element.id,
                                 name: element.name,
                                 type: element.type,
+                                description: element.description,
                                 info:{
                                     size:element.size
                                 }

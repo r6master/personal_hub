@@ -175,7 +175,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
             console.log(`remote stream received from :${targetID}`);
-            let remoteStream = remoteSteams.find(element => element.user_id);
+            let remoteStream = remoteSteams.find(element => element.user_id === targetID);
 
             if (!remoteStream) {
                 remoteStream = {
