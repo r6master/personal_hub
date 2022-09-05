@@ -11,6 +11,7 @@ import axios from 'axios';
 const CompanyFilterDropdown = props => {
     const dispatch = useDispatch();
     const companies = useSelector(state => state.companies.companies);
+    const isSystemAdmin = useSelector(state => state.current_user.data.is_system_admin);
     const { onChange, defaultValue, isExcludeAll } = props;
 
     React.useEffect(() => {
@@ -21,7 +22,6 @@ const CompanyFilterDropdown = props => {
 
     React.useEffect(() => {
         if (!companies || companies.length === 0) {
-            console.log('sss');
             fetchCompanies(isExcludeAll);
         }
     }, [companies]);
@@ -45,7 +45,7 @@ const CompanyFilterDropdown = props => {
 
     return (
         <>
-            {companies && companies.length > 0 && (
+            {companies && companies.length > 0 && isSystemAdmin && (
                 <Autocomplete
                     disablePortal
                     size="small"

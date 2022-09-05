@@ -34,7 +34,6 @@ class AvatarEditorModal extends Component {
     }
 
     componentDidMount() {
-        console.log(this.props.imgSrc);
         this.setState({ image: this.props.imgSrc });
     }
 

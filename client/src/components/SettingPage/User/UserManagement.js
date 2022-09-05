@@ -139,7 +139,6 @@ const UserManagement = () => {
     };
 
     const handleSelectStatus = (prop, element) => {
-        console.log(prop);
         let searchOption =
             prop === 'status'
                 ? { ...searchParam, status: { type: element } }

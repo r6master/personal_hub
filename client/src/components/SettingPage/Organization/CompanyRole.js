@@ -66,7 +66,6 @@ class CompanyRole extends Component {
     }
 
     handleCompanySelect(company) {
-        console.log(company.id);
         this.props.fetchCompanyRoles(company.id);
         this.setState({ selectedCompanyId: company.id, selectedRow: null });
     }

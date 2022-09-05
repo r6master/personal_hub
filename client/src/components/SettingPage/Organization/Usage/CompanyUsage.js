@@ -73,7 +73,7 @@ const CompanyUsage = () => {
     return (
         <div className={styles.Container}>
             <>
-                <CompanyFilterDropdown onChange={handleSelect} />
+                <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DesktopDatePicker
                         label="Date"

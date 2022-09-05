@@ -56,10 +56,6 @@ const AddResourceModal = props => {
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
-        console.log(values);
-    }, [values]);
-
-    React.useEffect(() => {
         let tempObject = {};
         privacy_level.map(element => {
             tempObject[element.level.toLowerCase()] = element.id;

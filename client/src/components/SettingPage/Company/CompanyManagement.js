@@ -23,7 +23,6 @@ const CompanyManagement = () => {
         if (currentUser.is_system_admin) {
             setIsInformation(false);
         } else {
-            console.log('herexs');
             fetchCompany(currentUser.company_id);
             setIsInformation(true);
         }
