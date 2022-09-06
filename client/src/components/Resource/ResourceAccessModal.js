@@ -9,7 +9,7 @@ import Notification from '../Common/ETC/Notification';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import SearchFrameModal from '../Common/Modal/SearchFrame';
 import UserPlus from '../Common/Icon/UserPlus';
-import './Style/Resource.css'
+import './Style/Resource.css';
 
 const ResourceAccessModal = props => {
     const { isOpen, onClick, onClose } = props;
@@ -104,7 +104,6 @@ const ResourceAccessModal = props => {
     };
 
     const handleListSearch = async value => {
-        console.log(value)
         setKeyword(value);
         setSearchList([]);
         if (value === '') return;
@@ -124,7 +123,6 @@ const ResourceAccessModal = props => {
         const { is_success, result } = request.data;
 
         if (is_success) {
-            console.log(result)
             result.users.forEach(user => {
                 resultSearchList.push(
                     <button
@@ -206,7 +204,7 @@ const ResourceAccessModal = props => {
         <>
             <SearchFrameModal
                 title={renderTitle}
-                icon={<UserPlus size={34} color='#3E7BFA'/>}
+                icon={<UserPlus size={34} color="#3E7BFA" />}
                 searchType="user"
                 isOpen={isOpen}
                 onClose={onClose}

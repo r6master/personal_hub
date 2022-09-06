@@ -93,8 +93,8 @@ const ProductManagement = () => {
     const fetchProduct = useCallback(
         async company_id => {
             const Data = await dispatch(fetchProductData(company_id));
-
             const data = Data.payload;
+
             if (data[0].children.length === 0) {
                 handleTableData(null);
             } else {
@@ -171,6 +171,7 @@ const ProductManagement = () => {
                 await checkTokenExpire(),
             );
             const { is_success, product } = request.data;
+
             if (is_success) {
                 handleTableData(product.id);
                 notification.success({ message: 'Product item has been added' });
@@ -187,7 +188,12 @@ const ProductManagement = () => {
     return (
         <div className="ProductManagementContainer">
             <div className={styles.ContentContainer}>
-                <CompanyFilterDropdown onChange={element => handleSelect(element.id)} />
+                <div className={styles.ProductManagementDropdown}>
+                    <CompanyFilterDropdown
+                        onChange={element => handleSelect(element.id)}
+                        // isExcludeAll={true}
+                    />
+                </div>
                 <div>
                     {current_user.data.is_system_admin && (
                         <Button
