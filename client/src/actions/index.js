@@ -1505,7 +1505,6 @@ export const resetGroupSelectKey = () => ({
 });
 
 export const fetchProductData = company_id => async dispatch => {
-    console.log(company_id, 'ss');
     const createTreeNodes = (data, parent_id) => {
         if (data == null) {
             return;

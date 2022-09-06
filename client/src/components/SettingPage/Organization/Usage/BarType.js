@@ -78,7 +78,6 @@ function BarType(props) {
     return (
         <>
             {Object.keys(bar_type).map((item, index) => {
-                console.log('bar type', bar_type);
                 const usagePercentage = (
                     (parseInt(bar_type[item].current) / parseInt(bar_type[item].max)) *
                     100

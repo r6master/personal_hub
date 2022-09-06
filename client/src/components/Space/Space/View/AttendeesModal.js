@@ -37,7 +37,6 @@ const AttendeesModal = props => {
         if (keyword === '' || keyword === null) return;
 
         if (e.key === 'Enter') {
-            console.log();
             setUsers(
                 space.users.filter(element => {
                     if (
@@ -46,7 +45,7 @@ const AttendeesModal = props => {
                         element.email.includes(keyword)
                     )
                         return element;
-                })
+                }),
             );
         }
     };
@@ -75,7 +74,7 @@ const AttendeesModal = props => {
                     </div>
                 </div>,
             );
-        };
+        }
 
         for (let i = 0; i < ncUser.length; i++) {
             //set color for webrtc status
@@ -116,14 +115,16 @@ const AttendeesModal = props => {
                         <label className="Body1 Name">
                             {`${ncUser[i].first_name} ${ncUser[i].last_name}`}
                         </label>
-                        <label className="Caption1">{webRtcStatus && webRtcStatus.isConnecting ? 'Connecting':status}</label>
+                        <label className="Caption1">
+                            {webRtcStatus && webRtcStatus.isConnecting ? 'Connecting' : status}
+                        </label>
                     </div>
                     <button
                         className="DropdownButtonText ReconnectButton"
                         onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
                     >
                         {webRtcStatus && webRtcStatus.isConnecting ? (
-                            <InfiniteProgress size={20}/>
+                            <InfiniteProgress size={20} />
                         ) : (
                             'Reconnect'
                         )}
