@@ -3099,9 +3099,12 @@ const query = {
   },
   get_space_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT id, title
-        FROM space
-        WHERE id = $1 `,
+      `SELECT s.id, s.title, s.description, u.first_name, u.last_name
+      FROM (select id, title, description from space where id=$1) as s
+      INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
+      ON s.id = su.space_id
+      INNER JOIN users as u
+      on u.id = su.user_id`,
       [space_id]
     );
   },
@@ -3303,7 +3306,7 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type

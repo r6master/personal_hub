@@ -240,8 +240,17 @@ const Space = props => {
 
         try {
             const result = [];
-            for (let i = 0; i < space.users.length; i++) {
-                if (!space.users[i].hasOwnProperty('first_name')) return;
+            let cUser = space.users.find(element => element.user_id === currentUser.data.id);
+            let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
+
+            result.push(
+                <div key={cUser.user_id} className="Avatar">
+                    <UserAvatar user={cUser} />
+                </div>,
+            );
+
+            for (let i = 0; i < ncUser.length; i++) {
+                if (!ncUser[i].hasOwnProperty('first_name')) return;
 
                 //set color for webrtc status
                 /*
@@ -255,7 +264,7 @@ const Space = props => {
                 //get user info
                 let webRtcStatus = webRtcStatusList.find(
                     element =>
-                        element.user_id === space.users[i].user_id &&
+                        element.user_id === ncUser[i].user_id &&
                         element.user_id !== currentUser.data.id,
                 );
 
@@ -275,10 +284,10 @@ const Space = props => {
                     }
                 }
 
-                let tempAvatar = <UserAvatar user={space.users[i]} color={color} />;
+                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} />;
 
                 tempAvatar = (
-                    <div key={space.users[i].user_id} className="Avatar">
+                    <div key={ncUser[i].user_id} className="Avatar">
                         {tempAvatar}
                     </div>
                 );

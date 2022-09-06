@@ -8,6 +8,7 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import * as types from '../../type';
 import VideoIcon from '../../Common/Icon/Video';
 import DocumentIcon from '../../Common/Icon/Document';
+import BundleIcon from '../../Common/Icon/Bundle';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
@@ -26,6 +27,8 @@ const ContentBox = props => {
                 return <DocumentIcon size={32} />;
             default:
                 return <NoContent size={60} />;
+                case types.BUNDLE_TOOL:
+                return <BundleIcon size={38} />;
         }
     };
 

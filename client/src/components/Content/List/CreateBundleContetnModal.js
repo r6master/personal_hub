@@ -379,7 +379,7 @@ const CreateBundleContentModal = props => {
     return (
         <>
             <BaseFrameModal
-                title={isAddContentMode ? 'Content' : 'Create Content Group'}
+                title={isAddContentMode ? 'Content' : 'Create Content Bundle'}
                 confirmButtonText={isAddContentMode ? null : 'Save'}
                 contents={isAddContentMode ? renderAddSubContent : renderContents}
                 isOpen={isOpen}

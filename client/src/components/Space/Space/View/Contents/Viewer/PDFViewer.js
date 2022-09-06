@@ -496,6 +496,7 @@ const PDFViewer = props => {
                             ? JSON.parse(element).data.page === index
                             : element.data.page === index,
                     );
+
                     markups.map(element => {
                         let markup = typeof element === 'string' ? JSON.parse(element) : element;
                         let markup_data = {

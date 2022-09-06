@@ -31,7 +31,7 @@ const RemoveCamViewer = props => {
 
     React.useEffect(() => {
         if (content.module_name === 'zinnoGLASS') return;
-        
+
         sendDataDataChannel(
             JSON.stringify({
                 content_id: content.id,
@@ -43,11 +43,17 @@ const RemoveCamViewer = props => {
             content.user_id,
         );
 
-        dispatch(setSpaceToolBarOption({
-            type: 'mode',
-            mode: types.PEN_TOOL,
-            option:  { weight: types.SIZE_MIDDLE, color: types.MARK_UP_COLOR_GREEN },
-        }))
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: types.PEN_TOOL,
+                option: {
+                    weight: types.SIZE_MIDDLE,
+                    color: types.MARK_UP_COLOR_GREEN,
+                    plane_mode: types.BY_SURFACE,
+                },
+            }),
+        );
     }, [is2DMode]);
 
     React.useEffect(() => {

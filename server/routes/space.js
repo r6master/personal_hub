@@ -349,16 +349,15 @@ module.exports = (app) => {
 
             const resource = await query.get_resource_data_by_id(resource_id);
             let space_content = null
-            if(resource.rows.length === 0){
+            if (resource.rows.length === 0) {
                 space_content = await query.add_space_bundle_content(
                     space_id,
                     id,
                     resource_id,
                     option
                 );
-            }
-            else{
-                 space_content = await query.add_space_content(
+            } else {
+                space_content = await query.add_space_content(
                     space_id,
                     id,
                     resource_id,
@@ -377,7 +376,7 @@ module.exports = (app) => {
                         element.url = await storage.convertResourceAddress(element.url);
                     }
 
-                    let resources=[]
+                    let resources = []
                     const resource_list = await query.get_sub_resource_list(resource_id);
                     await Promise.all(
                         resource_list.rows.map(async (element) => {
@@ -386,15 +385,15 @@ module.exports = (app) => {
                                 name: element.name,
                                 type: element.type,
                                 description: element.description,
-                                info:{
-                                    size:element.size
+                                info: {
+                                    size: element.size
                                 }
                             })
                         })
                     )
 
                     element.data = {
-                        'sub-resources':resources
+                        'sub-resources': resources
                     }
 
                     element.markups = space_content_markups.rows;
@@ -557,7 +556,9 @@ module.exports = (app) => {
         try {
             const {
                 id,
-                module_id
+                module_id,
+                first_name,
+                last_name
             } = req.user;
 
             let {
@@ -575,6 +576,7 @@ module.exports = (app) => {
             //2-1. send inviation
             let success_count = 0;
             const qr = await query.get_space_qr_data(space_id);
+            const space = await query.get_space_by_space_id(space_id);
             const encrypted = encodeAES({
                 ...qr.rows[0],
                 user_id: id,
@@ -592,7 +594,10 @@ module.exports = (app) => {
                         id,
                         user.id,
                         encodeURIComponent(encrypted),
-                        module
+                        module,
+                        space.rows[0].title,
+                        space.rows[0].description ? space.rows[0].description : '',
+                        `${space.rows[0].first_name} ${space.rows[0].last_name}`,
                     )
                     .then(() => {
                         success_count++;

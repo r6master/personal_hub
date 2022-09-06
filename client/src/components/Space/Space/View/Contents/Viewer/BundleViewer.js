@@ -85,12 +85,16 @@ const BundleViewer = props => {
                                         });
                                     }}
                                 >
-                                    <div className="Item">
+                                    <div className={'Item'}>
                                         <div className="Left">
                                             <input
                                                 type="checkbox"
                                                 id={'check' + element.id}
                                                 checked={values.includes(element.id)}
+                                                disabled={
+                                                    element.type === types.AR_CAM_TOOL ||
+                                                    element.type === types.MODEL_TOOL
+                                                }
                                                 onClick={() => {
                                                     values.includes(element.id)
                                                         ? setValues(
@@ -101,9 +105,7 @@ const BundleViewer = props => {
                                                         : setValues([...values, element.id]);
                                                 }}
                                             />
-                                            <label
-                                                for={'check' + element.id}
-                                            ></label>
+                                            <label for={'check' + element.id}></label>
                                             <div className="Icon">{renderContentIcon(element)}</div>
                                             <div className="InfoBox">
                                                 <label className="Body1 Name">{element.name}</label>
@@ -142,7 +144,14 @@ const BundleViewer = props => {
                 <div className="OpenTool">
                     <button
                         className="AllOpenButton ButtonText"
-                        onClick={() => handleOpenContent(content.data['sub-resources'].map(a => a.id))}
+                        onClick={() =>
+                            handleOpenContent(
+                                content.data['sub-resources'].filter(
+                                    a =>
+                                        a.type !== types.AR_CAM_TOOL && a.type !== types.MODEL_TOOL,
+                                ).map(b=>b.id),
+                            )
+                        }
                     >
                         Open All
                     </button>

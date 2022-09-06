@@ -6,6 +6,7 @@ export const CONTENT_TYPE = [
     { type: 'model', name: '3D Model' },
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
+    { type: 'bundle', name: 'Bundle' },
 ];
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';

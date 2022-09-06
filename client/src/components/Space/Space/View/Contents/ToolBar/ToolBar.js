@@ -876,7 +876,7 @@ const ToolBar = props => {
                             <label>%</label>
                         </div>
                         <div className="ToolBarButton">
-                            <PlusCircleButton onClick={handleClickZoom('in')} />
+                            <PlusCircleButton onClick={handleClickZoom('in')} color='#FFFFFF'/>
                         </div>
                     </>
                 )}

@@ -132,7 +132,7 @@ function ContentsSearch(props) {
         setContents([]);
         setQuery({
             ...query,
-            type: element.name ? element.name : null,
+            type: element.type ? element.type : null,
         });
         setPage(0);
     };
