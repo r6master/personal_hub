@@ -1397,34 +1397,17 @@ const query = {
       "DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2",
       [guide_id, user_id]
     ),
-  get_remote_user_list: (domain, user_id) =>
+  get_remote_user_list: (user_id) =>
     pool.query(
       `
     SELECT id, first_name, last_name, title
     FROM users
-    WHERE email LIKE $1
-      AND is_support_remote = true 
-      AND id != $2
+    WHERE is_support_remote = true 
+      AND id != $1
     ORDER BY first_name, last_name, title
   `,
-      [domain, user_id]
+      [user_id]
     ),
-  get_company_domain_list: () =>
-    pool.query(
-      "SELECT id, company_id, domain FROM company_domain ORDER BY LOWER(domain) ASC"
-    ),
-  get_company_domain_by_company_id: (company_id) =>
-    pool.query(
-      "SELECT id, company_id, domain FROM company_domain WHERE company_id = $1 ORDER BY LOWER(domain) ASC",
-      [company_id]
-    ),
-  create_company_domain: (company_id, domain) =>
-    pool.query(
-      "INSERT INTO company_domain (company_id, domain) VALUES ($1, $2) RETURNING *",
-      [company_id, domain]
-    ),
-  delete_company_domain: (id) =>
-    pool.query("DELETE FROM company_domain WHERE id = $1", [id]),
   get_user_info: (id) =>
     pool.query(
       `SELECT id, email, first_name, last_name, profile_url FROM users WHERE id = $1`,
@@ -2131,58 +2114,67 @@ const query = {
   get_storage_usage_by_company: (company_id) =>
     pool.query(
       `
-        SELECT SUM(RS.size) / 1000000 AS current, MAX(PL.max_storage) AS max
-        FROM resource AS RS
-        JOIN plan_company AS PC
-            ON RS.company_id = PC.company_id
+      SELECT COALESCE(SUM(RS.size) / 1000000, 0) AS current, 
+        (
+        SELECT PL.max_storage 
+        FROM plan_company AS PC
         JOIN plan AS PL
-            ON PC.plan_id = PL.id
-        WHERE RS.company_id = $1
+          ON PC.plan_id = PL.id
+        WHERE PC.company_id = $1
+        ) AS max
+      FROM resource AS RS
+      WHERE RS.company_id = $1
         `,
       [company_id]
     ),
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
-      SELECT         	
-        (SELECT EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60
-          FROM space_stream AS SS
-          JOIN space AS SP
-              ON SS.space_id = SP.id
-          WHERE SP.company_id = $1
-          AND SS.time_start >= $2 AND SS.time_finish <= $3
-          GROUP BY SP.company_id) AS current,
-          PL.max_streaming AS max
-      FROM plan_company AS PC
-      JOIN plan AS PL
+      SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
+        (
+        SELECT PL.max_streaming 
+        FROM plan_company AS PC
+        JOIN plan AS PL
           ON PC.plan_id = PL.id
-      WHERE PC.company_id = $1
+        WHERE PC.company_id = $1
+        ) AS max
+      FROM space_stream AS SS
+      JOIN space AS SP
+        ON SS.space_id = SP.id
+      WHERE SP.company_id = $1
+        AND SS.time_start >= $2 AND SS.time_finish <= $3
       `,
       [company_id, start, end]
     ),
   get_guide_usage_by_company: (company_id) =>
     pool.query(
       `
-        SELECT count(GD.id) AS current, MAX(PL.max_guide) AS max
-        FROM guide AS GD
-        JOIN plan_company AS PC
-            ON GD.company_id = PC.company_id
+      SELECT count(GD.id) AS current, 
+        (
+        SELECT PL.max_guide 
+        FROM plan_company AS PC
         JOIN plan AS PL
-            ON PC.plan_id = PL.id
-        WHERE GD.company_id = $1
+          ON PC.plan_id = PL.id
+        WHERE PC.company_id = $1
+        ) AS max
+      FROM guide AS GD
+      WHERE GD.company_id = $1
         `,
       [company_id]
     ),
   get_user_usage_by_company: (company_id) =>
     pool.query(
       `
-        SELECT count(US.id) AS current, MAX(PL.max_user) AS max
-        FROM users AS US
-        JOIN plan_company AS PC
-            ON US.company_id = PC.company_id
+      SELECT count(US.id) AS current,
+        (
+        SELECT PL.max_user 
+        FROM plan_company AS PC
         JOIN plan AS PL
-            ON PC.plan_id = PL.id
-        WHERE US.company_id = $1
+          ON PC.plan_id = PL.id
+        WHERE PC.company_id = $1
+        ) AS max
+      FROM users AS US
+      WHERE US.company_id = $1
         `,
       [company_id]
     ),
@@ -2786,7 +2778,7 @@ const query = {
         `,
       [user_id, is_company_admin]
     ),
-  DELETE_get_assign_user_list_by_company_id: (company_id, email) => {
+  get_invite_user_list_by_company: (company_id, email) => {
     let strEmail = "";
     if (email !== "null") {
       strEmail =
@@ -2811,7 +2803,7 @@ const query = {
       [company_id]
     );
   },
-  DELETE_get_assign_user_list_by_email: (email) =>
+  get_invite_user_list_by_email: (email) =>
     pool.query(
       `
       SELECT
@@ -3567,7 +3559,7 @@ const query = {
       SET time_exit = now()
       WHERE id in (SELECT id
         FROM   space_users
-        WHERE (time_exit is NULL OR time_start > time_exit)
+        WHERE (time_exit is NULL OR time_entry > time_exit)
         	AND Now() - time_disconnect >= interval '5 MINUTE')
       Returning user_id, space_id`,
       []
