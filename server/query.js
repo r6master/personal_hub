@@ -3710,8 +3710,8 @@ const query = {
       SET time_exit = now(), time_disconnect = null
       WHERE id in (SELECT id
         FROM   space_users
-        WHERE (time_exit is NULL OR time_start > time_exit)
-        	AND Now() - time_disconnect >= interval '5 MINUTE')
+        WHERE (time_exit is NULL OR time_entry > time_exit)
+        	AND (time_disconnect is not null and Now() - time_disconnect >= interval '5 MINUTE'))
       Returning user_id, space_id`,
       []
     ),
