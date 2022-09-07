@@ -50,7 +50,7 @@ const CreateModal = props => {
 
             setValues({
                 ...values,
-                privacy_level: privacyLevel[3].id,
+                privacy_level: privacyLevel[0].id,
             });
         }
     }, [privacyLevel]);

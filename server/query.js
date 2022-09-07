@@ -3697,7 +3697,7 @@ const query = {
 
   update_space_user_time_disconnect: (space_id, user_id) =>
     pool.query(
-      `UPDATE space_user
+      `UPDATE space_users
       SET time_disconnect = now() 
       WHERE space_id=$1 and user_id=$2`,
       [space_id, user_id]
