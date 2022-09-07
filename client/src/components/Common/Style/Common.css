@@ -867,6 +867,10 @@ color: rgba(0,0,0,.38);
 /* End AddUsers */
 
 /* Common SelectBox V2*/
+.SelectBoxBaseFrame{
+  height: 35px;
+}
+
 .SelectBoxBaseFrame .SelectBox {
   cursor: pointer;
   display: flex;
@@ -918,8 +922,8 @@ color: rgba(0,0,0,.38);
 }
 
 .SelectBoxBaseFrame .DropDownOption {
-  position: fixed;
-  width: inherit;
+  position: sticky;
+  width: min-content;
   height: auto;
   background: #FFFFFF;
   border-radius: 6px;

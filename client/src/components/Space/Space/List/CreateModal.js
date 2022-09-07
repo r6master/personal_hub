@@ -27,24 +27,18 @@ const CreateModal = props => {
         if (isOpen) {
             dispatch(fetchPrivacyLevelData());
         }
+        if (privacyLevel.length > 0) {
+            setValues({
+                ...values,
+                privacy_level: privacyLevel[0].id,
+            });
+        }
         return () => {
             setValues({
                 title: 'default title',
                 description: null,
                 privacy_level: null,
             });
-        };
-    }, [isOpen]);
-
-    React.useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {
-            setValues({
-                title: 'default title',
-                description: null,
-                privacy_level: null,
-            });
-            dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
 
@@ -56,7 +50,7 @@ const CreateModal = props => {
 
             setValues({
                 ...values,
-                privacy_level: initPrivacyValue.id,
+                privacy_level: privacyLevel[0].id,
             });
         }
     }, [privacyLevel]);
@@ -168,8 +162,7 @@ const CreateModal = props => {
                                     </div>
                                 );
                             }
-                        })
-                        .reverse()}
+                        })}
                 </div>
             );
         }

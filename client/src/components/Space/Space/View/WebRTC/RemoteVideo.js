@@ -62,7 +62,10 @@ const RemoteVideo = props => {
             let isOpen = false;
             if (contents) {
                 let remoteContents = contents.filter(
-                    element => element.user_id === user.user_id && element.activate === true,
+                    element =>
+                        element.user_id === user.user_id &&
+                        ((element.type === types.MODEL_TOOL && element.activate === true) ||
+                            (element.type === types.AR_CAM_TOOL && element.activate === true)),
                 );
 
                 if (remoteContents && remoteContents.length !== 0) {
@@ -70,17 +73,6 @@ const RemoteVideo = props => {
                         return prev.last_time_use > current.last_time_use ? prev : current;
                     });
                 }
-            }
-
-            if (
-                !content ||
-                (content.type !== types.AR_CAM_TOOL &&
-                    content.type !== types.MODEL_TOOL &&
-                    content.type !== '3da')
-            ) {
-                content = {
-                    activate: false,
-                };
             }
 
             setIsArCAM(content.activate);

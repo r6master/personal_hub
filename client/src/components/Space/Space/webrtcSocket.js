@@ -175,7 +175,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
             console.log(`remote stream received from :${targetID}`);
-            let remoteStream = remoteSteams.find(element => element.user_id);
+            let remoteStream = remoteSteams.find(element => element.user_id === targetID);
 
             if (!remoteStream) {
                 remoteStream = {
@@ -260,12 +260,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     // }, 10000);
                 }
                 localStream.getTracks().forEach(track => {
-                    if (
-                        peerConnections[targetUser].getLocalStreams().length > 0 &&
-                        peerConnections[targetUser].getLocalStreams()[0].getTracks() &&
-                        peerConnections[targetUser].getLocalStreams()[0].getTracks().length >= 2
-                    )
-                        peerConnections[targetUser].addTrack(track, localStream);
+                    peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (error) {
                 console.log('Error:', error.message);

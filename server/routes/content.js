@@ -9,7 +9,7 @@ const { randomColor } = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
+    const { id, is_company_admin, is_system_admin } = req.user;
     let {
       type,
       keyword,
@@ -48,6 +48,8 @@ module.exports = (app) => {
         privacy_level,
         duration,
         company_name,
+        is_company_admin, 
+        is_system_admin
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -61,6 +63,8 @@ module.exports = (app) => {
         sort_order,
         page,
         limit,
+        is_company_admin, 
+        is_system_admin
       });
 
       await Promise.all(
@@ -84,28 +88,6 @@ module.exports = (app) => {
           }
         })
       );
-
-      let result = {
-        page,
-        limit,
-        contents: await Promise.all(
-          content_list.rows.map(async (content) => {
-            const liked_content = await query.check_liked_content(
-              content.id,
-              req.user.id
-            );
-            const is_liked = liked_content.rowCount === 0 ? false : true;
-            return {
-              ...content,
-              is_liked,
-              download_count: parseInt(content.download_count),
-              like_count: parseInt(content.like_count),
-              comment_count: parseInt(content.comment_count),
-            };
-          })
-        ),
-        total_count: total_count.rows[0].total_count,
-      }
 
       logger.info("Content list requested");
       return res.status(200).send({

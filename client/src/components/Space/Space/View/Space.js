@@ -34,6 +34,7 @@ import {
 } from '../webrtcSocket';
 import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
+import BundleViewer from './Contents/Viewer/BundleViewer';
 import SiderbarIcon from '../../../Common/Icon/Siderbar';
 import CloudIcon from '../../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
@@ -239,8 +240,17 @@ const Space = props => {
 
         try {
             const result = [];
-            for (let i = 0; i < space.users.length; i++) {
-                if (!space.users[i].hasOwnProperty('first_name')) return;
+            let cUser = space.users.find(element => element.user_id === currentUser.data.id);
+            let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
+
+            result.push(
+                <div key={cUser.user_id} className="Avatar">
+                    <UserAvatar user={cUser} />
+                </div>,
+            );
+
+            for (let i = 0; i < ncUser.length; i++) {
+                if (!ncUser[i].hasOwnProperty('first_name')) return;
 
                 //set color for webrtc status
                 /*
@@ -254,7 +264,7 @@ const Space = props => {
                 //get user info
                 let webRtcStatus = webRtcStatusList.find(
                     element =>
-                        element.user_id === space.users[i].user_id &&
+                        element.user_id === ncUser[i].user_id &&
                         element.user_id !== currentUser.data.id,
                 );
 
@@ -274,10 +284,10 @@ const Space = props => {
                     }
                 }
 
-                let tempAvatar = <UserAvatar user={space.users[i]} color={color} />;
+                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} />;
 
                 tempAvatar = (
-                    <div key={space.users[i].user_id} className="Avatar">
+                    <div key={ncUser[i].user_id} className="Avatar">
                         {tempAvatar}
                     </div>
                 );
@@ -456,6 +466,21 @@ const Space = props => {
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.BUNDLE_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <BundleViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                                onNotificationOpen={handleNotificationOpen}
+                                spaceID={space.id}
                             />
                         </div>,
                     );

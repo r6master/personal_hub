@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-// import { resetSpaceList } from '../../../../actions';
+import { useSelector } from 'react-redux';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
@@ -24,19 +23,15 @@ const Spaces = props => {
         searchKeyword,
         onChangeKeyword,
         onSearch,
-        detailSearchComponent,
-        isDetailSearchWindow,
         onDetailSearchCancel,
         onFetchList,
     } = props;
-    const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces);
     const current_user = useSelector(state => state.current_user);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
-    const [isModalVisible, setIsModalVisible] = useState(false);
     const [isTyping, setIsTyping] = useState(false);
     const [notification, setNotification] = useState({
         open: false,
