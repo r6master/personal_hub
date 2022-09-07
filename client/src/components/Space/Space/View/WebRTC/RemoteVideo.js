@@ -61,7 +61,12 @@ const RemoteVideo = props => {
             let content = null;
             let isOpen = false;
             if (contents) {
-                let remoteContents = contents.filter(element => element.user_id === user.user_id);
+                let remoteContents = contents.filter(
+                    element =>
+                        element.user_id === user.user_id &&
+                        ((element.type === types.MODEL_TOOL && element.activate === true) ||
+                            (element.type === types.AR_CAM_TOOL && element.activate === true)),
+                );
 
                 if (remoteContents && remoteContents.length !== 0) {
                     content = remoteContents.reduce(function (prev, current) {

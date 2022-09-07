@@ -1,10 +1,6 @@
 const express = require("express");
-const {
-  createServer
-} = require("http");
-const {
-  Server
-} = require("socket.io");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
@@ -25,10 +21,7 @@ spaces = {
     }
 }
 */
-const onlineUser = [];
-const userGarbageCollector = require("../utils/user_garbage_collector")(
-  onlineUser
-);
+const userGarbageCollector = require("../utils/user_garbage_collector")();
 
 io.attach(httpServer, {
   path: "/socket.io",
@@ -40,12 +33,14 @@ io.attach(httpServer, {
 // space 참가
 io.on("connection", (socket) => {
   socket.on("space_join", async (data) => {
-    const {
-      space_id,
-      user_id
-    } = data;
+    const { space_id, user_id } = data;
 
     try {
+      await query.update_user_space_join_time(
+        space_id,
+        user_id
+      );
+
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
       const users = await query.get_space_users(space_id);
@@ -67,12 +62,14 @@ io.on("connection", (socket) => {
 
       await Promise.all(
         contents.rows.map(async (element) => {
-          if (element.type === 'bundle') {
+          if (element.type === "bundle") {
             const content = await query.get_bundle_content(element.resource_id);
             element.title = content.rows[0].title;
             element.description = content.rows[0].description;
-            let resources = []
-            const resource_list = await query.get_sub_resource_list(element.resource_id);
+            let resources = [];
+            const resource_list = await query.get_sub_resource_list(
+              element.resource_id
+            );
             await Promise.all(
               resource_list.rows.map(async (element) => {
                 resources.push({
@@ -81,15 +78,15 @@ io.on("connection", (socket) => {
                   type: element.type,
                   description: element.description,
                   info: {
-                    size: element.size
-                  }
-                })
+                    size: element.size,
+                  },
+                });
               })
-            )
+            );
 
             element.data = {
-              'sub-resources': resources
-            }
+              "sub-resources": resources,
+            };
           }
 
           const markups = contents_markup.rows
@@ -161,14 +158,16 @@ io.on("connection", (socket) => {
           markups: contents.rows[idx].markups,
         });
       }
-      joinUser(space_id, user_id, socket.id, current_user.has_control ? current_user.has_control : false);
+      joinUser(
+        space_id,
+        user_id,
+        socket.id,
+        current_user.has_control ? current_user.has_control : false
+      );
 
       //chat 이벤트 생성
       socket.on("message", async (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+        const { user_id, message } = event;
 
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
@@ -178,11 +177,7 @@ io.on("connection", (socket) => {
 
       //1:1 chat 이벤트 생성
       socket.on("private_message", async (event) => {
-        const {
-          space_id,
-          user_id,
-          message
-        } = event;
+        const { space_id, user_id, message } = event;
 
         io.in(findUser(space_id, user_id).socketID).emit("private_message", {
           user_id: user_id,
@@ -192,10 +187,7 @@ io.on("connection", (socket) => {
 
       //contents control 이벤트 생성
       socket.on("content_control", async (event) => {
-        const {
-          type,
-          control_data
-        } = event;
+        const { type, control_data } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -243,10 +235,7 @@ io.on("connection", (socket) => {
 
       //contents markup 이벤트 생성
       socket.on("content_markup", async (event) => {
-        const {
-          type,
-          markup_data
-        } = event;
+        const { type, markup_data } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -287,7 +276,7 @@ io.on("connection", (socket) => {
       });
 
       socket.on("disconnect", async (event, reason) => {
-        console.log('disconnect user:' + user_id);
+        console.log("disconnect user:" + user_id);
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
@@ -302,18 +291,18 @@ const joinUser = async (spaceID, userID, socketID, hasControl) => {
   }
 
   if (!spaces[spaceID][userID]) {
-    let user = {}
-    user['socketID'] = socketID;
-    user['hasControl'] = hasControl;
-
+    let user = {};
+    user["socketID"] = socketID;
+    user["hasControl"] = hasControl;
 
     spaces[spaceID][userID] = user;
 
     logger.info(`user (${userID}) joined space : ${spaceID}`);
   } else {
     let user = spaces[spaceID][userID];
-    user['socketID'] = socketID;
+    user["socketID"] = socketID;
     spaces[spaceID][userID] = user;
+    logger.info(`user (${userID}) socket reconnect space : ${spaceID}`);
   }
 };
 
@@ -324,20 +313,22 @@ const findUser = (spaceID, userID) => {
     logger.error(error.message);
     return null;
   }
-}
+};
 
 const updateUserControl = (spaceID, userID, hasControl) => {
   try {
-    return spaces[spaceID][userID].hasControl = hasControl;
+    return (spaces[spaceID][userID].hasControl = hasControl);
   } catch (error) {
     logger.error(error.message);
     return null;
   }
-}
+};
 
 exports.exitUser = async (spaceID, userID) => {
   try {
-    io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
+    if (spaces[spaceID] && spaces[spaceID][userID])
+      io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
+
     io.sockets.in(spaceID).emit("command", {
       type: "exit",
       id: userID,
@@ -431,7 +422,6 @@ exports.banUser = async (space_id, user_id) => {
       user_id: user_id,
     });
     io.in(user.socketID).socketsLeave(space_id);
-
   } catch (error) {
     logger.error(error.message);
   }

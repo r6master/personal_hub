@@ -3018,6 +3018,16 @@ const query = {
     );
   },
 
+  update_user_space_join_time: (
+    space_id,
+    user_id,
+  ) => {
+    return pool.query(
+      `update space_users set time_entry = now(), time_disconnect=null where space_id=$1 and user_id=$2`,
+      [space_id, user_id]
+    );
+  },
+
   invite_user_space: (space_id, user_id) =>
     pool.query(
       `
@@ -3043,7 +3053,7 @@ const query = {
   exit_user_space: (space_id, user_id) =>
     pool.query(
       `UPDATE space_users
-            SET time_exit = now()
+            SET time_exit = now(), time_disconnect=null
             WHERE space_id = $1
                 AND user_id = $2 
             RETURNING time_exit`,
@@ -3708,7 +3718,7 @@ const query = {
     pool.query(
       `
       UPDATE space_users
-      SET time_exit = now()
+      SET time_exit = now(), time_disconnect = null
       WHERE id in (SELECT id
         FROM   space_users
         WHERE (time_exit is NULL OR time_entry > time_exit)
