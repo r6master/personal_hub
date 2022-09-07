@@ -15,6 +15,7 @@ const CreateModal = props => {
         privacy_level: null,
     });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const isCompanyUser = useSelector(state => state.current_user.data.company_id);
 
     const [notification, setNotification] = React.useState({
         open: false,
@@ -43,9 +44,13 @@ const CreateModal = props => {
 
     React.useEffect(() => {
         if (privacyLevel.length > 0) {
+            const initPrivacyValue = privacyLevel.find(privacy =>
+                isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
+            );
+
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: privacyLevel[3].id,
             });
         }
     }, [privacyLevel]);
@@ -98,7 +103,6 @@ const CreateModal = props => {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
         } else {
-            console.log(message);
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
@@ -113,11 +117,15 @@ const CreateModal = props => {
     };
 
     const renderPrivacySettings = () => {
+        let privacyOptions = privacyLevel;
         if (privacyLevel) {
+            if (!isCompanyUser) {
+                privacyOptions = privacyLevel.filter(privacy => privacy.level !== 'COMPANY');
+            }
             return (
                 <div className="RadioLayout">
                     <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
-                    {privacyLevel
+                    {privacyOptions
                         .map(privacy => {
                             if (privacy.level.toLowerCase() !== 'group') {
                                 return (

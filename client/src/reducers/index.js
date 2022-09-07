@@ -9,7 +9,6 @@ import companyModulesReducer from './company_modules_reducer';
 import companyRolesReducer from './company_roles_reducer';
 import companiesReducer from './companies_reducer';
 import currentUserReducer from './current_user_reducer';
-import companyDomainsReducer from './company_domains_reducer';
 import guideReducer from './guide_reducer';
 import guidesReducer from './guides_reducer';
 import guideModeReducer from './guide_mode_reducer';
@@ -60,7 +59,6 @@ const rootReducer = combineReducers({
     comments: commentsReducer,
     company_group: companyGroupReducer,
     company: companyReducer,
-    company_domains: companyDomainsReducer,
     company_modules: companyModulesReducer,
     company_roles: companyRolesReducer,
     companies: companiesReducer,

@@ -1,21 +1,5 @@
-/*Company Domain*/
 .Input {
   width: 23em;
-}
-
-.DomainListItem {
-  background-color: #f0f4fb;
-  border-left: 0.2em solid #1890ff;
-  border-radius: 0.2em;
-  padding: 1em;
-  width: 23em;
-  display: flex;
-  justify-content: space-between;
-  margin: 1em 0;
-}
-
-.AddDomainBtn {
-  margin-left: 0.5em;
 }
 
 .Container {
@@ -146,8 +130,11 @@
   height: 30px;
 }
 .GroupContainer {
+  display: flex;
+  flex-direction: row;
   height: 100%;
   border-radius: 0.5em;
+  padding: 0.5em 0.8em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
 }
 .ListContainer{
@@ -171,7 +158,7 @@
 
 .ContentContainer {
   height: 99%;
-  /* width: 65%; */
+  width: 65%;
   background-color: #ffffff;
   padding: 0.5em 0.8em;
   border-radius: 0.5em;
@@ -185,7 +172,7 @@
   border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
   height: 99%;
-  /* width: 35%; */
+  width: 33%;
 }
 
 .DetailContainer {
@@ -241,4 +228,16 @@
 
 .MuiLinearProgress-barColorPrimary{
   background-color: white;
+}
+
+.CompanyPermissionDropdown  button{
+  padding: unset;
+}
+
+.GroupMnagementDropdown button{
+  padding: unset;
+}
+
+.ProductManagementDropdown button {
+  padding: unset;
 }

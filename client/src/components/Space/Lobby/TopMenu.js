@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectModule } from '../../../actions';
 import { extractMenuByNames } from '../../../utils/auth';
-import { Avatar, Menu, Tooltip } from '@mui/material';
+import { Menu, Tooltip } from '@mui/material';
 import ZinnoSpaceLobby from '../../Common/Icon/ZinnoSpaceLobby';
 import Setting from '../../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
@@ -68,9 +68,13 @@ const TopMenu = props => {
         <>
             {!location.pathname.includes('/space/view') && (
                 <div className="TopMenu">
-                    <div className="LogoContainer">
+                    <Link
+                        className="LogoContainer"
+                        to={'/space/lobby'}
+                        onClick={() => handleMenuClick('space')}
+                    >
                         <ZinnoSpaceLobby />
-                    </div>
+                    </Link>
                     <div className="MenuContainer">
                         {menu.map(element => (
                             <Link

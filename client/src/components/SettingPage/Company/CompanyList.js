@@ -58,6 +58,9 @@ const CompanyList = props => {
 
     React.useEffect(() => {
         fetchCompanies(searchParam, pageParam);
+        return () => {
+            dispatch(resetCompanies());
+        };
     }, []);
 
     const fetchCompanies = async (paramSearch, paramPage) => {

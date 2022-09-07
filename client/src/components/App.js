@@ -21,7 +21,6 @@ import Content from './Content';
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
-const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyPermission'));
@@ -158,11 +157,6 @@ class App extends Component {
                                     path="/3da/view/:id"
                                     component={ARCView}
                                     featureID={1100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/company/domain"
-                                    component={CompanyDomain}
-                                    featureID={6210}
                                 />
                                 <Route
                                     exact
