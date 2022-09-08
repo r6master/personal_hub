@@ -59,7 +59,7 @@ module.exports = (app) => {
       logger.error(`Error while fetching resource accessiblity: ${error}`);
       return res.status(200).send({
         is_success: false,
-        message: error.message,
+        message: err.message,
       });
     }
   });

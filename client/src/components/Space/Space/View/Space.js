@@ -8,22 +8,18 @@ import {
     resetSpaceChat,
     setWebRTCOption,
     resetWebRTCOption,
-    updateSpaceContent,
+    resetSpaceUsers,
 } from '../../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../../Style/Spaces.css';
-import ContentDownloadIcon from '../../../Common/Icon/ContentDownload';
-import CameraIcon from '../../../Common/Icon/Camera';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../../Common/Style/ColorType';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import EffectBadge from '../../../Common/ETC/EffectBadge';
 import BaseFrameButton from '../../../Common/Button/BaseFrame';
 import SoundButton from '../../../Common/Button/Sound';
 import MicButton from '../../../Common/Button/Mic';
 import AddUsersButton from '../../../Common/Button/AddUsers';
 import ChatButton from '../../../Common/Button/Chat';
-import { subscribeSocket, unsubscribeSocket, joinSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../../Common/ETC/Notification';
@@ -80,10 +76,8 @@ const Space = props => {
         message: null,
         type: null,
     });
-    const [contentListPadding, setContentListPadding] = React.useState(0);
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
-    // const [image, takeScreenshot] = useScreenshot();
 
     const handleDisconnect = e => {
         e.preventDefault();
@@ -142,8 +136,6 @@ const Space = props => {
     }, [space.isSpaceSocket]);
 
     React.useEffect(() => {
-=======
->>>>>>> master
         if (!space) return;
         if (!space.contents) return;
         let contents = space.contents;
@@ -209,8 +201,8 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeSocket(dispatch, closeSpace);
-                joinSocket(space_id, user_id);
+                subscribeHubSocket(dispatch, closeSpace, spaceId);
+                joinHubSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
             }
@@ -243,7 +235,7 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRTCUsers) => {
+    const renderAvatar = (space, webRtcStatusList) => {
         if (!space.users) return;
 
         try {
@@ -275,6 +267,7 @@ const Space = props => {
                         element.user_id === ncUser[i].user_id &&
                         element.user_id !== currentUser.data.id,
                 );
+
                 let color = null;
 
                 if (webRtcStatus) {
@@ -286,7 +279,7 @@ const Space = props => {
                         }
                     } else if (!webRtcStatus.isPeerConnection) {
                         color = '#FF3B3B';
-                    } else if (webRTCUser.isPeerConnection && !webRTCUser.isDataChannel) {
+                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
                         color = '#FFBB00';
                     }
                 }
@@ -393,9 +386,12 @@ const Space = props => {
             { space_id: space.id },
             await checkTokenExpire(),
         );
-        unsubscribeSocket();
-        leaveConnectSokcet(space.id, currentUser.data.id);
-        unsubscribeConnection(currentUser.data.id);
+
+        dispatch(resetSpaceUsers());
+
+        unsubscribeHubSocket();
+        leaveWebRtcSokcet(space.id, currentUser.data.id);
+        unsubscribeWebRtcSocket(currentUser.data.id);
         history.push(`/space/lobby`);
     };
 
@@ -724,7 +720,6 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
-                                    getImage={getImage}
                                 />
                             )}
                         </div>

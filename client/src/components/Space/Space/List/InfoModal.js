@@ -1,19 +1,17 @@
 import * as React from 'react';
-import * as ColorTypes from '../../../Common/Style/ColorType';
-import BaseFrame from '../../../Common/Modal/BaseFrame';
-import { Avatar, AvatarGroup } from '@mui/material';
-import LockRoundIcon from '../../../Common/Icon/LockRound';
+import BaseFrameModal from './SpacesModalFrame';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import QRCode from 'qrcode.react';
+import PrivateIcon from '../../../Common/Icon/Lock';
+import PublicIcon from '../../../Common/Icon/Public';
+import ScanIcon from '../../../Common/Icon/Scan';
+import QRModal from './QRModal';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
-import InfoCircleIcon from '../../../Common/Icon/InfoCircle';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
 
 const InfoModal = props => {
-    const { isOpen, onClose, currentUser, space, onLoad, onNotificationOpen } = props;
+    const { isOpen, onClose, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
@@ -42,12 +40,15 @@ const InfoModal = props => {
         return is_success;
     };
 
-    const handleClick = () => {
-        onLoad();
-        history.push({
-            pathname: `/space/view`,
-            search: `?space_id=${space.id}`,
-        });
+    const checkSpacePrivacy = privacyLevel => {
+        switch (privacyLevel) {
+            case 'PRIVATE':
+                return <PrivateIcon color="#B8BEC5" size={16} />;
+            case 'PUBLIC':
+                return <PublicIcon color="#B8BEC5" size={16} />;
+            default:
+                return '';
+        }
     };
 
     const renderUsers = () => {
@@ -95,14 +96,21 @@ const InfoModal = props => {
     };
 
     const renderContents = (
-        <div className="SpaceInfo">
-            <div className="Content">
-                <div className="LeftContent">
-                    <label id="title" className="Title3">
-                        {space.title}
-                    </label>
-                    <div id="description" className="DropdownButtonText">
-                        {space.description}
+        <div className="SpaceInfoModal">
+            <label className="Body2">{space.company_name}</label>
+            <label className="SpaceTitle Title2">
+                {space.title}
+                <div>{checkSpacePrivacy(space.privacy_level)}</div>
+            </label>
+            <label className="Body2">{`Create at ${
+                space.time_created && getLocalTime(space.time_created).daysAgo
+            }`}</label>
+            <label className="Body2 SpaceDescription">{space.description}</label>
+            <div className="SpaceMoreInfo">
+                <div className="Users">
+                    <div className="Owner">
+                        <label className="Title Body2">Owner</label>
+                        <UserAvatar user={space.creator} size={40} />
                     </div>
                     <div className="Attendee">
                         <label className="Title Body2">Attendee</label>
@@ -125,15 +133,17 @@ const InfoModal = props => {
 
     return (
         <>
-            <BaseFrame
-                icon={<InfoCircleIcon color={ColorTypes.MAINBLUE} size={34} />}
+            <BaseFrameModal
                 title="Space Info"
+                confirmButtonText={'Join'}
                 contents={renderContents}
                 isOpen={isOpen}
                 isClose={true}
                 onClick={onClose}
-                width="690px"
-                height="462px"
+                onConfirm={handleClick}
+                width="36.25rem"
+                action={null}
+                isDisabled={false}
             />
 
             <QRModal isOpen={isQr} qr={JSON.stringify(qr)} onClick={handleCloseQR} />

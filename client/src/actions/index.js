@@ -1778,6 +1778,10 @@ export const removeSpaceUser = user_id => ({
     payload: user_id,
 });
 
+export const resetSpaceUsers = () => ({
+    type: types.RESET_SPACE_USERS,
+});
+
 export const updateSpaceContent = content => ({
     type: types.UPDATE_SPACE_CONTENT,
     payload: content,

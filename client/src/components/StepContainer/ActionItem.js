@@ -1,104 +1,158 @@
-import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { Component } from 'react';
+import { connect } from 'react-redux';
+import { Button, Input, InputNumber, Typography } from 'antd';
 import { addAction, changeActionInput, deleteAction } from '../../actions';
-import AddButton from '../Common/Button/Plus';
-import CloseButton from '../Common/Button/Cross';
+import styles from './StepContainer.module.css';
 
-function ActionItem(props) {
-    const {
-        actionIndex,
-        actionSequence,
-        isReport,
-        multiple,
-        result,
-        stepSequence,
-        taskSequence,
-        taskType,
-        title,
-    } = props;
+class ActionItem extends Component {
+  constructor(props) {
+    super(props);
+    this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleInputNumberChange = this.handleInputNumberChange.bind(this);
+    this.handleActionAdd = this.handleActionAdd.bind(this);
+    this.handleActionDelete = this.handleActionDelete.bind(this);
+  }
 
-    const dispatch = useDispatch();
+  handleInputChange(e) {
+    this.props.changeActionInput(
+      e.target.value,
+      this.props.actionSequence,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
+  }
 
-    const is_modifying = useSelector(state => state.is_modifying);
-    const guide_mode = useSelector(state => state.guide_mode);
+  handleInputNumberChange(value) {
+    this.props.changeActionInput(
+      value,
+      this.props.actionSequence,
+      this.props.taskSequence,
+      this.props.stepSequence
+    );
+  }
 
-    const handleInputChange = e => {
-        dispatch(changeActionInput(e.target.value, actionSequence, taskSequence, stepSequence));
-    };
+  handleActionAdd() {
+    this.props.addAction(
+      this.props.stepSequence,
+      this.props.taskSequence,
+      this.props.actionSequence
+    );
+  }
 
-    const handleInputNumberChange = e => {
-        const value = e.target.value;
-        dispatch(changeActionInput(value, actionSequence, taskSequence, stepSequence));
-    };
+  handleActionDelete() {
+    this.props.deleteAction(
+      this.props.stepSequence,
+      this.props.taskSequence,
+      this.props.actionIndex
+    );
+  }
 
-    const handleActionAdd = () => {
-        dispatch(addAction(stepSequence, taskSequence, actionSequence));
-    };
-
-    const handleActionDelete = () => {
-        dispatch(deleteAction(stepSequence, taskSequence, actionIndex));
-    };
-
-    const renderActionBtn = () => {
-        if ((isReport && result) || taskType === 'CHECK' || taskType === 'RADIO') return null;
-
-        return (
-            <img alt="icon" className={'ActionIcon'} src={`/icon/${taskType.toLowerCase()}.png`} />
-        );
-    };
-
-    const renderActionInput = () => {
-        if (taskType === 'NUMBER') {
-            return (
-                <input
-                    type="number"
-                    disabled={guide_mode !== 'CREATE' && (isReport || !is_modifying)}
-                    placeholder="number"
-                    min={0}
-                    onChange={handleInputNumberChange}
-                    value={title || result || 0}
-                />
-            );
-        }
-        return (
-            <input
-                type="text"
-                disabled={guide_mode !== 'CREATE' && (isReport || !is_modifying)}
-                onChange={handleInputChange}
-                placeholder="title"
-                value={title || result}
-            />
-        );
-    };
-
-    const renderActionResult = () => {
-        if (taskType === 'PHOTO') {
-            return <img alt="action-result" className={'ActionsResultImg'} src={`/${result}`} />;
-        }
-        return <span>{result}</span>;
-    };
+  renderActionBtn() {
+    if (
+      (this.props.isReport && this.props.result) ||
+      this.props.taskType === 'CHECK' ||
+      this.props.taskType === 'RADIO'
+    ) {
+      return null;
+    }
 
     return (
-        <div className="ActionContainer">
-            {renderActionBtn()}
-            {result ? renderActionResult() : renderActionInput()}
-            {(guide_mode === 'CREATE' || (guide_mode === 'VIEW' && is_modifying)) && (
-                <div className={'ActionBtns'}>
-                    {multiple && (
-                        <div className="BlueActionButton">
-                            <AddButton size="1rem" color="#1890ff" onClick={handleActionAdd} />
-                        </div>
-                    )}
-
-                    {
-                        <div className="RedActionButton">
-                            <CloseButton size="1rem" color="#ff4d4f" onClick={handleActionDelete} />
-                        </div>
-                    }
-                </div>
-            )}
-        </div>
+      <img
+        alt='icon'
+        className={styles.ActionIcon}
+        src={`/icon/${this.props.taskType.toLowerCase()}.png`}
+      />
     );
+  }
+
+  renderActionInput() {
+    if (this.props.taskType === 'NUMBER') {
+      return (
+        <InputNumber
+          disabled={
+            this.props.guide_mode !== 'CREATE' &&
+            (this.props.isReport || !this.props.is_modifying)
+          }
+          placeholder='number'
+          min={0}
+          onChange={this.handleInputNumberChange}
+          defaultValue={0}
+          value={this.props.title || this.props.result}
+        />
+      );
+    }
+
+    return (
+      <Input
+        disabled={
+          this.props.guide_mode !== 'CREATE' &&
+          (this.props.isReport || !this.props.is_modifying)
+        }
+        onChange={this.handleInputChange}
+        placeholder='title'
+        value={this.props.title || this.props.result}
+      />
+    );
+  }
+
+  renderActionResult() {
+    if (this.props.taskType === 'PHOTO') {
+      return (
+        <img
+          alt='action-result'
+          className={styles.ActionsResultImg}
+          src={`/${this.props.result}`}
+        />
+      );
+    }
+    return <Typography>{this.props.result}</Typography>;
+  }
+
+  render() {
+    return (
+      <div className={styles.ActionContainer}>
+        {this.renderActionBtn()}
+        {this.props.result
+          ? this.renderActionResult()
+          : this.renderActionInput()}
+        {(this.props.guide_mode === 'CREATE' ||
+          (this.props.guide_mode === 'VIEW' && this.props.is_modifying)) && (
+          <div className={styles.ActionBtns}>
+            {this.props.multiple && (
+              <Button
+                ghost
+                className={styles.ActionAddBtn}
+                icon='plus'
+                shape='circle'
+                size='small'
+                type='primary'
+                onClick={this.handleActionAdd}
+              />
+            )}
+            <Button
+              ghost
+              icon='close'
+              shape='circle'
+              size='small'
+              type='danger'
+              onClick={this.handleActionDelete}
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
 }
 
-export default ActionItem;
+function mapStateToProps({ guide_mode, is_modifying }) {
+  return {
+    guide_mode,
+    is_modifying,
+  };
+}
+
+export default connect(mapStateToProps, {
+  addAction,
+  changeActionInput,
+  deleteAction,
+})(ActionItem);

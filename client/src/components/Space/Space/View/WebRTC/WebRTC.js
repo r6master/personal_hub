@@ -5,7 +5,7 @@ import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';
 
 const WebRTC = props => {
-    const { spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen, getImage } =
+    const { spaceID, currentUser, webRTCOption, isContents, handleNotificationOpen } =
         props;
     const space = useSelector(state => state.spaces.space);
 
@@ -15,14 +15,13 @@ const WebRTC = props => {
         let result = [];
 
         for (let i = 0; i < space.users.length; i++) {
-            if (space.users[i].user_id !== currentUser && space.users[i].remoteStream) {
+            if (space.users[i].user_id !== currentUser) {
                 result.push(
                     <RemoteVideo
                         key={space.users[i].user_id}
-                        isSound={webRTCOption.isSound}
+                        isSound={webRTCOption && webRTCOption.isSound}
                         user={space.users[i]}
                         spaceID={spaceID}
-                        getImage={getImage}
                     />,
                 );
             }
@@ -39,7 +38,6 @@ const WebRTC = props => {
                 currentUser={currentUser}
                 spaceID={spaceID}
                 isSound={false}
-                getImage={getImage}
             />
             {renderingRemoteVideo()}
         </div>

@@ -142,152 +142,140 @@
 /*END Spaces*/
 
 /*Space Info Modal*/
-.SpaceInfo {
+.SpaceInfoModal {
+  display: flex;
   width: 100%;
-  height: 100%;
+  height: auto;
+  flex-direction: column;
+  padding-top: 17px;
+  padding-left: 45px;
+  padding-right: 45px;
+  padding-bottom: 32px;
 }
 
-.SpaceInfo .Content {
+.SpaceInfoModal label {
+  color: #596777;
+  margin-bottom: 8px;
+}
+
+.SpaceInfoModal .SpaceTitle {
   display: flex;
   flex-direction: row;
-  flex: 1;
-  margin: 0 3rem;
+  color: #12273D;
 }
 
-.SpaceInfo .Content .LeftContent {
-  width: 50%;
-  height: 100%;
+.SpaceInfoModal .SpaceTitle div {
+  margin-left: 8px;
 }
 
-.SpaceInfo .Content .LeftContent #title {
-  display: block;
-  margin-top: 50px;
-  color: #1C1C28;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: start;
-}
-
-.SpaceInfo .Content .LeftContent #description {
-  display: block;
-  margin-top: 8px;
-  height: 108px;
-  color: #393939;
-  width: 260px;
+.SpaceInfoModal .SpaceDescription {
+  width: 100%;
+  height: 79px;
   overflow-y: auto;
-  text-overflow: ellipsis;
-  word-wrap: break-word;
+  white-space: pre-wrap;
 }
 
-.SpaceInfo .Content .LeftContent #ParticipantContent {
-  display: block;
-  margin-top: 34px;
+.SpaceInfoModal .SpaceMoreInfo {
+  position: relative;
+  display: flex;
   width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
 }
 
-.SpaceInfo .Content .LeftContent #IconContent {
+.SpaceInfoModal .SpaceMoreInfo .Users {
+  position: relative;
   display: flex;
   flex-direction: row;
-  align-items: center;
-  width: 100%;
+  padding: 8px;
 }
 
-.SpaceInfo .Content .LeftContent #IconContent #LockIcon {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
-}
-
-.SpaceInfo .Content .RightContent {
-  width: 50%;
-  height: 100%;
-  padding-top: 68px;
-  padding-left: 24px;
+.SpaceInfoModal .SpaceMoreInfo .Owner {
   display: flex;
   flex-direction: column;
-  color: #393939;
+  width: auto;
+  margin-right: 32px;
 }
 
-.SpaceInfo .Content .RightContentWithPW {
-  padding-top: 1rem;
+.SpaceInfoModal .SpaceMoreInfo .Users .Title {
+  margin-bottom: 16px;
 }
 
-.SpaceInfo .Content .RightContent .SpaceCodeContainer {
-  margin-top: 71px;
-}
-
-.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode {
+.SpaceInfoModal .SpaceMoreInfo .Users .Attendee {
   display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  margin-top: 8px;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  width: 282px;
-  height: 74px;
-  background: #F4F4F4;
-  border-radius: 8px;
-}
-
-.SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode button {
-  width: 70%;
-  border: none;
-  background-color: transparent;
-  text-align: left;
-  font-family: Noto Sans, Inter, Arial;
-  ;
-  font-style: normal;
-  font-weight: 500;
-  font-size: .625rem;
-  color: #000000;
-  cursor: pointer;
-  word-break: break-all;
+  flex-direction: column;
+  width: 136px;
 }
 
 
-.SpaceInfo .JoinLayout {
-  display: flex;
+.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars {
   position: relative;
-  width: 100%;
-  height: 3.125rem;
-  justify-content: center;
+  display: flex;
+  justify-content: flex-start;
+  width: 136px;
 }
 
-.SpaceInfo #JoinButton {
+.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars div {
   position: absolute;
-  width: 223px;
-  height: 32px;
-  background: #3E7BFA;
-  border: none;
-  box-shadow: 0px 0px 1px rgba(40, 41, 61, 0.04), 0px 2px 4px rgba(96, 97, 112, 0.16);
-  border-radius: 8px;
-  bottom: 39px;
-  font-family: Inter;
+  width: 40px;
+  height: 40px;
+}
+
+.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars .CountAvatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.81);
+  z-index: 1;
+}
+
+.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars .CountAvatar .Text {
+  font-family: 'Noto Sans';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 12px;
   line-height: 16px;
-  text-align: center;
-  letter-spacing: 0.2px;
   color: #FFFFFF;
-  top: 0;
+  margin-bottom: 0px;
 }
 
-.QRButton canvas {
-  cursor: pointer;
+.SpaceInfoModal .SpaceMoreInfo .QRFrame {
+  display: flex;
+  flex-direction: row;
+  width: 233px;
+  height: 93px;
+  background: #F3F4F5;
+  border-radius: 8px;
+  padding: 8px;
+  justify-content: space-between;
 }
 
-.QRModal {
+.SpaceInfoModal .SpaceMoreInfo .QRFrame button {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  width: 100%;
-  height: 100%;
-  padding-top: 30px;
+  align-items: center;
+  cursor: pointer;
+  width: 77px;
+  height: 77px;
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: none;
+  margin-right: 8px;
+}
+
+.SpaceInfoModal .SpaceMoreInfo .QRFrame .Description {
+  display: flex;
+  flex-direction: column;
+  width: 110px;
+  height: 61px;
+  margin: 8px;
+}
+
+.SpaceInfoModal .SpaceMoreInfo .QRFrame .Description label {
+  margin-bottom: 16px;
 }
 
 /*END Space Info Modal*/
@@ -590,7 +578,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
+  border-radius: 4px;
   z-index: 35000;
 }
 
@@ -641,6 +630,71 @@
 }
 
 
+/* End Spaces Modal*/
+
+/* Spaces Modal*/
+.SpaceQRModal {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  position: absolute;
+  width: 330px;
+  height: 433px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
+  border-radius: 4px;
+  z-index: 35000;
+  padding: 32px 45px;
+}
+
+.SpaceQRModal .Header{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 24px;
+}
+
+.SpaceQRModal .Header div{
+  width: 24px;
+  height: 24px;
+}
+
+.SpaceQRModal .Title {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Helvetica';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 20px;
+  color: #12273D;
+}
+
+.SpaceQRModal .QR{
+  margin-top: 32px;
+  padding: 8px;
+}
+
+.SpaceQRModal .MainLabel{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 16px;
+  color: #12273D;
+}
+
+.SpaceQRModal .SubLabel{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  color: #596777;
+  text-align: center;
+}
 /* End Spaces Modal*/
 
 /*MoreOption Button*/
@@ -790,25 +844,30 @@
 
 
 @media(max-width: 550px) {
+
   /* Space Info */
-  .ContentsSearchContainer #ContentsSearchBox{
+  .ContentsSearchContainer #ContentsSearchBox {
     width: 100%;
   }
-  .SpaceInfo .Content{
+
+  .SpaceInfo .Content {
     margin: 0 .5rem;
   }
-  .SpaceInfo .Content .LeftContent #description{
+
+  .SpaceInfo .Content .LeftContent #description {
     width: unset;
   }
-  .SpaceInfo .Content .RightContent{
+
+  .SpaceInfo .Content .RightContent {
     padding-left: .5rem;
     padding-top: 50px;
   }
-  .SpaceInfo .Content .RightContent .SpaceCodeContainer{
+
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer {
     margin-top: 5rem;
   }
 
-  .SpaceInfo .Content .RightContent .SpaceCodeContainer .DropdownButtonText{
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer .DropdownButtonText {
     font-weight: 600;
   }
 
@@ -818,7 +877,7 @@
   }
 
 
-  .SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode{
+  .SpaceInfo .Content .RightContent .SpaceCodeContainer .SpaceCode {
     gap: unset;
     padding: unset;
     margin-top: unset;
@@ -829,17 +888,18 @@
   }
 }
 
-@media(max-height: 550px){
+@media(max-height: 550px) {
+
   /* user search */
-  .InviteContents .UserListContainer{
+  .InviteContents .UserListContainer {
     min-height: 9.625rem;
   }
 
-  .InviteContents .UserListContainer .UserList{
+  .InviteContents .UserListContainer .UserList {
     max-height: 6.75rem;
   }
 
-  .InviteContents .UserListContainer .UserListActive{
+  .InviteContents .UserListContainer .UserListActive {
     max-height: 6.5rem;
   }
 
@@ -850,7 +910,8 @@
   .InviteContents .InviteUserListContainer {
     height: 4.375rem;
   }
-  .InviteFooter{
+
+  .InviteFooter {
     height: 3rem;
   }
 }

@@ -9,7 +9,6 @@ import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
-    const [spaceSetting, setSpaceSetting] = React.useState('COMPANY');
     const [values, setValues] = React.useState({
         title: 'default title',
         description: null,
@@ -63,11 +62,9 @@ const CreateModal = props => {
             description: null,
             privacy_level: null,
         });
-        setSpaceSetting('COMPANY');
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
-        setSpaceSetting(e.target.value);
         setValues({
             ...values,
             privacy_level: privacy_level_id,
