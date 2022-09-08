@@ -188,7 +188,12 @@ const ProductManagement = () => {
     return (
         <div className="ProductManagementContainer">
             <div className={styles.ContentContainer}>
-                <CompanyFilterDropdown onChange={element => handleSelect(element.id)} />
+                <div className={styles.ProductManagementDropdown}>
+                    <CompanyFilterDropdown
+                        onChange={element => handleSelect(element.id)}
+                        // isExcludeAll={true}
+                    />
+                </div>
                 <div>
                     {current_user.data.is_system_admin && (
                         <Button

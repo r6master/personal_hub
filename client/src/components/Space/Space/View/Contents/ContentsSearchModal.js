@@ -157,7 +157,7 @@ const ContentsSearchModal = props => {
                                     selectContent === null ||
                                     selectContent.type === types.MODEL_TOOL
                                 }
-                                onClick={handleOpenContent}
+                                onClick={()=>handleOpenContent(selectContent.id)}
                             >
                                 Open
                             </button>

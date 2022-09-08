@@ -66,7 +66,6 @@ class CompanyRole extends Component {
     }
 
     handleCompanySelect(company) {
-        console.log(company.id);
         this.props.fetchCompanyRoles(company.id);
         this.setState({ selectedCompanyId: company.id, selectedRow: null });
     }
@@ -350,7 +349,12 @@ class CompanyRole extends Component {
         return (
             <div className={styles.Container}>
                 <React.Fragment>
-                    <CompanyFilterDropdown onChange={this.handleCompanySelect} />
+                    <div className={styles.ComapnyRoleDropdown}>
+                        <CompanyFilterDropdown
+                            onChange={this.handleCompanySelect}
+                            isExcludeAll={true}
+                        />
+                    </div>
                     <MaterialTable
                         actions={this.renderActions()}
                         columns={this.getTableColumns()}

@@ -107,7 +107,6 @@ const PDFViewer = props => {
     // markup 동기화 logic
     React.useEffect(() => {
         try {
-            if (Object.keys(fabricObjects).length === 0) return;
             if (contentMarkup.content_markup.content_id !== content.id) return;
             if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
                 cleanObject();
@@ -184,6 +183,9 @@ const PDFViewer = props => {
                 fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
                 fabricObjects[contentMarkup.content_markup.data.page].renderAll();
             }
+
+            if (contentMarkup.content_markup.data.page)
+                handleControlPage(contentMarkup.content_markup.data.page);
         } catch (ex) {
             console.log(ex);
         }
@@ -496,6 +498,7 @@ const PDFViewer = props => {
                             ? JSON.parse(element).data.page === index
                             : element.data.page === index,
                     );
+
                     markups.map(element => {
                         let markup = typeof element === 'string' ? JSON.parse(element) : element;
                         let markup_data = {
@@ -511,10 +514,6 @@ const PDFViewer = props => {
                     canvas.renderAll();
                     result[index] = canvas;
                     setFabricObjects({ ...result });
-
-                    if (index === totalPage) {
-                        dispatch(ActionCreators.clearHistory());
-                    }
                 },
                 { crossOrigin: 'anonymous' },
             );
@@ -562,25 +561,29 @@ const PDFViewer = props => {
 
     //page move event
     const handleControlPage = value => {
-        setIsScroll(false);
-        setPage({
-            ...page,
-            currentPage: parseInt(value),
-        });
+        try {
+            setIsScroll(false);
+            setPage({
+                ...page,
+                currentPage: parseInt(value),
+            });
 
-        setContentControl({
-            ...contentControl,
-            page: value,
-        });
+            setContentControl({
+                ...contentControl,
+                page: value,
+            });
 
-        if (document.getElementById('page-' + content.id + '-' + value)) {
-            window.location.href = '#page-' + content.id + '-' + value;
-        } else {
-            pdfViewerRef.current.scrollTop =
-                (parseInt(value) - 1) * originImages[page.currentPage].height * (zoom * 0.01);
+            if (document.getElementById('page-' + content.id + '-' + value)) {
+                window.location.href = '#page-' + content.id + '-' + value;
+            } else {
+                pdfViewerRef.current.scrollTop =
+                    (parseInt(value) - 1) * originImages[page.currentPage].height * (zoom * 0.01);
+            }
+
+            if (isControl) sendSyncPageControl(parseInt(value));
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
         }
-
-        if (isControl) sendSyncPageControl(parseInt(value));
     };
 
     const sendSyncPageControl = value => {
@@ -741,7 +744,7 @@ const PDFViewer = props => {
     };
 
     const drawLaser = (x, y, page) => {
-        if(!fabricObjects[page]) return
+        if (!fabricObjects[page]) return;
         window.laser.push(x);
         window.laser.push(y);
         if (window.laser.length > 2) {
@@ -1085,20 +1088,17 @@ const PDFViewer = props => {
                 addMarkup(element);
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element);
-                handleControlPage(element.data.page);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
                 removeMarkup({ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id, element.data.page);
-                handleControlPage(element.data.page);
             });
         } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
                 updateMarkup(element);
                 addObject(fabricObjects[element.data.page], element);
-                handleControlPage(element.data.page);
             });
         }
     };

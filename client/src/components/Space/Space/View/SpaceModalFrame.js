@@ -14,13 +14,10 @@ const BaseFrame = props => {
         isLeftClose,
         isRightClose,
         onClick,
-        onConfirm,
         width,
         height,
         isHeader,
-        isDisabled,
         action,
-        confirmButtonText,
     } = props;
     const handleClose = () => {};
     let [isModalHeader, setIsModalHeader] = React.useState(true);

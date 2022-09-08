@@ -15,11 +15,12 @@ import * as types from './LandingPage/types';
 import queryString from 'query-string';
 import { setToken, setRefreshToken } from '../utils/auth';
 import TopMenu from './Space/Lobby/TopMenu';
+import * as commonTypes from './type';
+import Content from './Content';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
 const ARCView = lazy(() => import('./ARCList/ARCView'));
-const CompanyDomain = lazy(() => import('./SettingPage/Organization/CompanyDomain'));
 const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
 const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyPermission'));
@@ -36,7 +37,6 @@ const Entry = lazy(() => import('./LandingPage'));
 const Profile = lazy(() => import('./Profile'));
 const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
-const ResourcesList = lazy(() => import('./Resource'));
 const ResourceView = lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = lazy(() => import('./TermsOfService'));
@@ -49,10 +49,10 @@ const ProductManagement = lazy(() =>
 );
 const Lobby = lazy(() => import('./Space'));
 const Space = lazy(() => import('./Space/Space/View/Space'));
+const Contents = lazy(() => import('./Content'));
 
 const styles = {
     layout: { height: '100%' },
-    // layout: { height: '100vh' },
     result: {
         height: '80vh',
         display: 'flex',
@@ -62,9 +62,7 @@ const styles = {
     },
 };
 
-export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
-export const MAIN_MENU_CONTENTS = { type: 'resource', name: 'Contents' };
-export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENTS];
+
 class App extends Component {
     constructor(props) {
         super(props);
@@ -72,13 +70,6 @@ class App extends Component {
 
     // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
     async componentDidMount() {
-        // const params = new URLSearchParams(window.location.search);
-        // let token = params.get('token');
-        // if (token) {
-        //     setToken(token);
-        //     console.log('token saved from app.js');
-        //     window.location.replace('/');
-        // }
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
@@ -96,7 +87,7 @@ class App extends Component {
             <BrowserRouter>
                 <main className="AppLayout">
                     {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
-                        <TopMenu menu={menu} />
+                        <TopMenu menu={commonTypes.menu} />
                     )}
                     <AppLayout>
                         <Suspense fallback={<Loader height="100%" delay={500} />}>
@@ -166,11 +157,6 @@ class App extends Component {
                                     path="/3da/view/:id"
                                     component={ARCView}
                                     featureID={1100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/company/domain"
-                                    component={CompanyDomain}
-                                    featureID={6210}
                                 />
                                 <Route
                                     exact
@@ -261,7 +247,7 @@ class App extends Component {
                                 />
                                 <PrivateRouteWithModule
                                     path="/resource/list"
-                                    component={ResourcesList}
+                                    component={Contents}
                                     featureID={2100}
                                 />
                                 <PrivateRouteWithModule
