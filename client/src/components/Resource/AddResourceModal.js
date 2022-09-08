@@ -82,9 +82,9 @@ const AddResourceModal = props => {
     }, [isOpen]);
 
     const addPdf = async () => {
-        // extract img file from pdf canvas
+        // extract img file from pdf canvas;
         const pdfCanvas = document.querySelector('.react-pdf__Page__canvas');
-        const thumbnailDataURL = pdfCanvas.toDataURL('image/png');
+        const thumbnailDataURL = pdfCanvas.toDataURL('image/png');;
         const thumbnailUrl = await fetch(thumbnailDataURL);
         const thumbnailBlob = await thumbnailUrl.blob();
 
@@ -98,7 +98,7 @@ const AddResourceModal = props => {
 
         onAddResource(values);
         handleClose();
-    };
+    };;
 
     const handleClose = () => {
         setValues({
@@ -138,7 +138,7 @@ const AddResourceModal = props => {
         setValues({
             ...values,
             title: event.target.files[0].name,
-            size: event.target.files[0].size, //MB
+            size: event.target.files[0].size,
             blob: await getBase64Async(event.target.files[0], handleOnProgress),
         });
     };
@@ -352,7 +352,7 @@ const AddResourceModal = props => {
                 action={renderAction}
                 isOpen={isOpen}
                 width="26.625rem"
-                height="auto"
+                height="100%"
             />
         </>
     );

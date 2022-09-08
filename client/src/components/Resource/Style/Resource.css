@@ -80,6 +80,10 @@
   ;
 }
 
+.ThumbnailBox{
+  display: flex;
+  align-items: flex-end;
+}
 
 .ThumbnailBox img {
   max-width: 10rem;
@@ -151,7 +155,7 @@ input[type=text]:disabled {
   align-items: flex-start;
   width: 100%;
   height: auto;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   padding-left: 2.5rem;
   margin-bottom: 0.5rem;
 }

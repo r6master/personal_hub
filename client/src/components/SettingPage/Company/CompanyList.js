@@ -63,11 +63,19 @@ const CompanyList = props => {
         };
     }, []);
 
+    
+
     const fetchCompanies = async (paramSearch, paramPage) => {
-        const request = await axios.get(
-            `/api/companies?keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
-            await checkTokenExpire(),
-        );
+        const request = await axios.get(`/api/companies`, {
+            params: {
+                keyword: paramSearch.keyword,
+                sort_key: paramSearch.sort_key,
+                sort_order: paramSearch.sort_order,
+                page: paramPage.currentPage,
+                limit: paramPage.limit,
+            },
+            headers: await checkTokenExpire().headers,
+        });
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(resetCompanies());
@@ -198,7 +206,7 @@ const CompanyList = props => {
                     key="CompanyInformation"
                     data-value="CompanyInformation"
                     id="CompanyInformation"
-                    onClick={() => onOpenInformation(company.id)}
+                    onClick={()=>onOpenInformation(company.id)}
                 >
                     Information
                 </a>

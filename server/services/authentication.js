@@ -10,7 +10,7 @@ const jwtDecode = require('jwt-decode');
 
 const bcrypt = require('bcryptjs');
 const query = require('../query');
-const storage = require("../utils/storage");
+
 const logger = require('../utils/logger')('passport.js');
 
 const TOKEN_EXPIRETAION = '6h';
@@ -117,14 +117,6 @@ const getUserInformation = async (email) => {
         // Find user by email from db and get user's company & role
         const user = await query.get_user_by_value('email', email);
 
-        if(user.rows[0].profile_url !== null){
-            await Promise.all(
-                user.rows[0].profile_url = await storage.convertResourceAddress(
-                    user.rows[0].profile_url
-                )
-            )
-        }
-        
         // Send error if user is not found
         if (user.rowCount === 0) {
             const error = new Error('Invalid user information');

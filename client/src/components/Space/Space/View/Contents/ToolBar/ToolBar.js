@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../../../Style/Spaces.css';
+import '../../../../Style/Spacess.css';
 import * as ColorTypes from '../../../../../Common/Style/ColorType';
 import * as types from '../../../type';
 import WandButton from '../../../../../Common/Button/Wand';
@@ -876,7 +876,11 @@ const ToolBar = props => {
                             <label>%</label>
                         </div>
                         <div className="ToolBarButton">
-                            <PlusCircleButton onClick={handleClickZoom('in')} color='#FFFFFF'/>
+                            <PlusCircleButton
+                                onClick={handleClickZoom('in')}
+                                size={24}
+                                color="#FFFFFF"
+                            />
                         </div>
                     </>
                 )}

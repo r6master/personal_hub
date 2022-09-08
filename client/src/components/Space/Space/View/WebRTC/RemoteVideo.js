@@ -3,7 +3,7 @@ import '../../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import * as types from '../../type';
 const RemoteVideo = props => {
-    const { user } = props;
+    const { user, getImage } = props;
     const videoStream = useRef(null);
     const ref = useRef(null);
     const [isArCAM, setIsArCAM] = useState(false);
@@ -82,6 +82,14 @@ const RemoteVideo = props => {
                     isOpen = content.activate;
                 }
             });
+
+            if (isOpen) {
+                if (videoStream && content.activate && !content.screenShot) {
+                    setTimeout(() => {
+                        getImage(content, videoStream);
+                    }, 3000);
+                }
+            }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }

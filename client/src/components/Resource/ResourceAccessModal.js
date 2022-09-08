@@ -121,7 +121,7 @@ const ResourceAccessModal = props => {
         });
 
         const { is_success, result } = request.data;
-
+        console.log(request.data);
         if (is_success) {
             result.users.forEach(user => {
                 resultSearchList.push(

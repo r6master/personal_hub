@@ -1,11 +1,12 @@
 import React from 'react';
 
 function Siderbar(props) {
-    const { color, size } = props;
+    const { color, size, fill } = props;
 
     //default data
     let iconColor = '#B0B0B0';
     let iconSize = 20;
+    let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -13,6 +14,10 @@ function Siderbar(props) {
 
     if (size) {
         iconSize = size;
+    }
+
+    if (fill) {
+        iconFill = fill;
     }
 
     return (

@@ -31,20 +31,14 @@ const iceServers = {
     ],
 };
 
-export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
+export const subscribeConnection = (space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
-        console.log('webrtc socket connected');
-        globalDispatch(
-            setWebRTCUser({
-                user_id: currentUser,
-                isWebRTCSocket: true,
-            }),
-        );
+        console.log('connected');
     });
 
     connect.on('joined', data => {
-        const spaceID = data.spaceID;
+        let spaceID = data.spaceID;
         connect.emit('check_ready', { spaceID: spaceID });
 
         //create user connection status
@@ -115,6 +109,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     });
 
     connect.on('leave', function (data) {
+        // let spaceID = data.spaceID;
         let userID = data.userID;
 
         disconnectWebrtc(data.userID);
@@ -136,22 +131,23 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     });
 };
 
-export const joinWebRTC = (spaceID, userID, availableCAM) => {
-    console.log('joining space');
-    connect.emit('join', { spaceID: spaceID, userID: userID, availableCAM });
+export const joinWebRTC = (spaceID, userID) => {
+    console.log('join space');
+    connect.emit('join', { spaceID: spaceID, userID: userID });
 };
 
-export const unsubscribeWebRtcSocket = currentUser => {
+export const unsubscribeConnection = currentUser => {
     if (connect) connect.disconnect();
 };
 
 export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream, users) => {
     connect.on('request_pc', data => {
-        console.log(data, 'requesting peer connection');
+        console.log(data, 'request pc');
         let other = data.other;
         globalDispatch = dispatch;
 
         const onicecandidate = event => {
+            console.log('ice candidate');
             if (event.candidate) {
                 console.log(`received my ice candidate`);
 
@@ -201,7 +197,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
             let user = {
                 user_id: targetID,
-                ...remoteStream,
+                remoteStream: remoteStream,
             };
 
             remoteSteams.push(user);
@@ -347,9 +343,10 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
 /*********************************************
  * CUSTOM FUNCTION
  *********************************************/
+
 function createCandidate(event, peerConnections) {
-    console.log(`received other user's ice candidate`);
     try {
+        // let from = event.from;
         let other = event.other;
 
         let iceCandidate = new RTCIceCandidate({
@@ -387,7 +384,7 @@ function createOffer(spaceID, target, other, peerConnections) {
                 });
             })
             .catch(e => {
-                console.log(`(ERROR)Offer, Failed to create session description: ${e.message}`);
+                console.log(`(ERROR)Offer, Failed to create session description: ${e.toString()}`);
             });
     }
 }
@@ -399,6 +396,7 @@ function createAnswer(spaceID, other, target, peerConnections) {
         peerConnections[other]
             .createAnswer()
             .then(sessionDescription => {
+                // console.log("set local description", sessionDescription);
                 peerConnections[other].setLocalDescription(sessionDescription);
                 console.log(`answer sent to user : ${other}`);
                 connect.emit('answer', {
@@ -410,7 +408,7 @@ function createAnswer(spaceID, other, target, peerConnections) {
                 });
             })
             .catch(error => {
-                console.log(error.message);
+                console.log(error);
             });
     } catch (e) {
         console.log(`(ERROR)Answer, Failed to create session description: ${e.toString()}`);
@@ -464,6 +462,8 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
         (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')
     ) {
         try {
+            console.log(`data channel created with user : ${targetUser}`);
+
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
 
             registerDataChannelCallback(currentUser, targetUser, dataChannels);
@@ -474,8 +474,6 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
 }
 
 function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
-    console.log(`registering data channel`);
-
     // add event handlers
     dataChannels[targetUser].onopen = event =>
         onChannelStateChange(event, currentUser, targetUser, dataChannels);
@@ -487,9 +485,32 @@ function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
 function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
     if (dataChannels[targetUser]) {
         const readyState = dataChannels[targetUser].readyState;
-        console.log(`Data channel state : ${readyState} with ${targetUser}`);
+        console.log('Send channel state is: ' + readyState);
+        if (readyState === 'open') {
+            console.log(`Channel opened with user : ${targetUser}`);
+            globalDispatch(
+                setWebRTCUser({
+                    user_id: targetUser,
+                    isDataChannel: true,
+                }),
+            );
+            // do enable buttons if needed
+        } else {
+            console.log(`Channel closed with user : ${targetUser}`);
+            globalDispatch(
+                setWebRTCUser({
+                    user_id: targetUser,
+                    isDataChannel: false,
+                }),
+            );
+            // do disable buttons if needed
+            dataChannels[targetUser].close();
+            delete dataChannels[targetUser];
 
-        updateConnectionStatus(targetUser);
+            if (peerConnections[targetUser]) {
+                createDataChannel(targetUser, currentUser, peerConnections, dataChannels);
+            }
+        }
     }
 }
 

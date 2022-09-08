@@ -1,11 +1,9 @@
-const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
-const { randomColor } = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -51,6 +49,7 @@ module.exports = (app) => {
         is_company_admin, 
         is_system_admin
       });
+      
       content_list = await query.get_content_list({
         user_id: id,
         type,
