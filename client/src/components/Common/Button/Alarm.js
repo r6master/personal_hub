@@ -12,7 +12,7 @@ const Alarm = props => {
 
     return (
         <>
-            <IconButton onClick={handleClick} component="span">
+            <IconButton onClick={handleClick} component="span" sx={{ padding: 'unset !important' }}>
                 {isNew ? (
                     <EffectBadge
                         color={ColorTypes.RED}
@@ -22,7 +22,7 @@ const Alarm = props => {
                         component={<AlarmIcon color={color} size={size} />}
                     />
                 ) : (
-                    <AlarmIcon color={color} />
+                    <AlarmIcon color={color} size={size} />
                 )}
             </IconButton>
         </>

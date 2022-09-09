@@ -80,10 +80,6 @@
   ;
 }
 
-.ThumbnailBox{
-  display: flex;
-  align-items: flex-end;
-}
 
 .ThumbnailBox img {
   max-width: 10rem;
@@ -155,7 +151,7 @@ input[type=text]:disabled {
   align-items: flex-start;
   width: 100%;
   height: auto;
-  padding-top: 1rem;
+  padding-top: 1.5rem;
   padding-left: 2.5rem;
   margin-bottom: 0.5rem;
 }
@@ -256,127 +252,6 @@ input:disabled {
 }
 /* End ResourceAccessModal */
 
-/* Resource View */
-.ResourceContainer{
-  display: flex;
-}
-
-.resource-col-1{
-  width: 50%;
-}
-.resource-col-2{
-  width: 50%;
-}
-
-.ResourceViewContainer{
-  height: 85vh;
-  overflow-x: hidden;
-  overflow-y: scroll;
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 24%);
-  border-radius: 0.5em;
-}
-
-.ResourceDetails{
-  display: flex;
-  flex-direction: column;
-}
-/* End Resource View */
-
-/* CommentList */
-.CommentBox{
-  display: flex;
-  flex-direction: column;
-  margin-bottom: .5rem;
-  background-color: #f0f4fb;
-  padding: 1rem 0.5rem;
-  border-radius: 1rem;
-}
-
-.Comment{
-  display: flex;
-  flex-direction: row;
-  margin-bottom: 2rem;
-}
-
-.ChildComment {
-  margin-left: 4rem;
-
-}
-
-.CommentContent{
-  margin-bottom: .5rem;
-}
-
-.CommentActions{
-  display: flex;
-  gap: .5rem;
-}
-
-.CommentActions span{
-  display: flex;
-  align-items: center;
-}
-
-.DeletePopup{
-  display: flex;
-  flex-direction: column;
-  background-color: white;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
-  padding: 0.8rem 1.2rem;
-}
-.DeletePopup span {
-  display: flex;
-  margin-top: .5rem;
-}
-
-.PopupButtons {
-  margin-left: auto;
-  margin-top: .5rem;
-}
-
-.ReplyInput{
-  width: 100%;
-  display: flex;
-  margin-left: 1rem;
-}
-
-.ReplyInput input{
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  width: 100%;
-  margin-left: unset;
-}
-
-.MentionedUser{
-  display: flex;
-  align-items: center;
-  border-radius: 1.5em 0 0 1.5em;
-  background-color: #1890ff;
-  color: #ffffff;
-  padding: .5rem;
-  white-space: nowrap;
-  
-}
-.CommentDetails{
-  width: 100%;
-}
-
-.commentAction:hover{
-  cursor: pointer;
-}
-/* EndCommentList */
-
-/* Related ARC */
-.RelatedARCContainer{
-  display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: center;
-    align-items: center;
-}
-/* End Related ARC */
 /* File Uploading */
 .FileUploading{
   position: absolute;
@@ -394,3 +269,7 @@ input:disabled {
   z-index: 100;
 }
 /* End File Uploading */
+
+.hidePdf{
+  display: none;
+}

@@ -11,28 +11,16 @@ const BaseFrame = props => {
         isBack,
         contents,
         isOpen,
-        isClose,
+        isLeftClose,
+        isRightClose,
         onClick,
-        onConfirm,
         width,
         height,
         isHeader,
-        isDisabled,
         action,
-        confirmButtonText,
     } = props;
     const handleClose = () => {};
     let [isModalHeader, setIsModalHeader] = React.useState(true);
-
-    const confirmButtonStyle = {
-        textTransform: 'none',
-        fontFamily: 'Helvetica',
-        fontSize: '17px',
-        fontWeight: '510',
-        lineHeight: '20px',
-        letterSpacing: '0em',
-        textAlign: 'left',
-    };
 
     React.useEffect(() => {
         if (isHeader !== undefined) {
@@ -52,7 +40,7 @@ const BaseFrame = props => {
             >
                 {isModalHeader && (
                     <div className="SpaceModalHeader">
-                        {isClose && (
+                        {isLeftClose ? (
                             isBack ? (
                                 <div className="SpaceModalClose">
                                     <ArrowLeftButton onClick={onClick} size="24" />
@@ -62,12 +50,26 @@ const BaseFrame = props => {
                                     <CrossButton onClick={onClick} size="12" />
                                 </div>
                             )
+                        ) : (
+                            <div className="SpaceModalConfirmButton"></div>
                         )}
                         <div className="SpaceModalTitle">
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="SpaceModalConfirmButton"></div>
+                        {isRightClose ? (
+                            isBack ? (
+                                <div className="SpaceModalClose">
+                                    <ArrowLeftButton onClick={onClick} size="24" />
+                                </div>
+                            ) : (
+                                <div className="SpaceModalClose">
+                                    <CrossButton onClick={onClick} size="12" />
+                                </div>
+                            )
+                        ) : (
+                            <div className="SpaceModalConfirmButton"></div>
+                        )}
                     </div>
                 )}
                 <div className="SpaceModalContent">{contents}</div>

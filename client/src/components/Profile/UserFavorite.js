@@ -27,7 +27,7 @@ const UserFavorite = () => {
     });
     const [searchParam, setSearchParam] = React.useState({
         keyword: null,
-        sort_key: 'time_create',
+        sort_key: 'time_created',
         sort_order: 'DESC',
     });
     const [pageParam, setPageParam] = React.useState({
@@ -51,7 +51,7 @@ const UserFavorite = () => {
             ...searchParam,
             user_id: null,
             keyword: null,
-            sort_key: 'time_create',
+            sort_key: 'time_created',
             sort_order: 'DESC',
         };
         let paramPage = {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import './Style/Resource.css';
-import styles from './Style/Resource.module.css';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
 import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
 import {
     setResources,
@@ -14,24 +14,16 @@ import {
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    updateResource,
+    // updateResource,
 } from '../../actions';
-import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router';
+
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
 import CardView from '../Common/Card/CardView';
 import PageLoading from '../Common/ETC/PageLoading';
 import AddResourceModalTemp from './AddResourceModal';
-import {
-    Add,
-    ChatBubble,
-    Download,
-    FileUpload,
-    ThumbUpAlt,
-    ThumbUpOffAlt,
-} from '@mui/icons-material';
+import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
 import { checkTokenExpire } from '../../utils/auth';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
@@ -39,7 +31,8 @@ import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
-import FileUploading from './FileUploading';
+import './Style/Resource.css';
+import styles from './Style/Resource.module.css';
 
 const ResourceList = () => {
     const dispatch = useDispatch();
@@ -74,8 +67,6 @@ const ResourceList = () => {
 
     // Add modal related states
     const [isAddModalVisible, setIsAddModalVisible] = useState(false);
-    const [progress, setProgress] = useState(0);
-    const [isUploading, setIsUploading] = useState(false);
 
     const [notification, setNotification] = useState({
         open: false,
@@ -283,7 +274,6 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
-            dispatch(updateResource(result));
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
@@ -371,7 +361,6 @@ const ResourceList = () => {
     const handleAddResource = async values => {
         try {
             let request;
-            let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
                     open: true,
@@ -380,15 +369,7 @@ const ResourceList = () => {
                 });
                 return;
             }
-
-            if (axiosConfig) {
-                axiosConfig.onUploadProgress = progressEvent => {
-                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
-                };
-            }
-            setIsUploading(true);
-            // request = await axios.post('/api/resource', values, await checkTokenExpire());
-            request = await axios.post('/api/resource', values, axiosConfig);
+            request = await axios.post('/api/resource', values, await checkTokenExpire());
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -396,7 +377,6 @@ const ResourceList = () => {
                     message: 'Resource could not be added',
                     type: 'error',
                 });
-                setIsUploading(false);
                 return;
             }
             if (values.privacy_level === groupPrivacyLevel) {
@@ -417,16 +397,12 @@ const ResourceList = () => {
                 message: 'Resource has been added',
                 type: 'success',
             });
-            setIsUploading(false);
-            setProgress(0);
-            fetchResources(searchParam, pageParam);
         } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,
                 type: 'error',
             });
-            setIsUploading(false);
         }
     };
 
@@ -436,7 +412,7 @@ const ResourceList = () => {
             justifyContent="flex-start"
             alignItems="flex-start"
             spacing={2}
-            sx={{ height: '100%' }}
+            sx={{ height: '100%', padding: '0.5em 0.8em' }}
         >
             <div className="TableContainer">
                 <Tabs value={searchParam.type} onChange={handleTypeChange}>
@@ -478,7 +454,7 @@ const ResourceList = () => {
                         />
                     ) : (
                         <CardView
-                            data={resources}
+                            cardData={resources}
                             actions={renderCardActions}
                             onClick={handleResourceItemClick}
                             selectedCard={selectedRow}
@@ -521,7 +497,6 @@ const ResourceList = () => {
                 onClose={handleNotificationClose}
             />
             {isLoading && <PageLoading />}
-            {isUploading && <FileUploading value={progress} />}
         </Stack>
     );
 };

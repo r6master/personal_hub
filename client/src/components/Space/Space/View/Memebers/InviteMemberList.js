@@ -73,7 +73,7 @@ const InviteMemberList = props => {
                 );
                 const { is_success } = request.data;
                 if (is_success) {
-                    onOpenNotification('Space invite user', 'success');
+                    onOpenNotification('Invitation email has been sent', 'success');
                 }
                 onClose();
             } else {

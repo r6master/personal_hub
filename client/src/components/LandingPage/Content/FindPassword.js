@@ -58,7 +58,7 @@ const FindPassword = props => {
                 message: 'Please check your inbox and/or spam folder',
                 type: 'success',
             });
-            onChangePage(types.PAGE_TYPE.landingPage)()
+            onChangePage(types.PAGE_TYPE.landingPage)
         } else {
             setNotification({
                 open: true,

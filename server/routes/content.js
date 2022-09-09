@@ -1,13 +1,15 @@
+const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
+const { randomColor } = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
+    const { id, is_company_admin, is_system_admin } = req.user;
     let {
       type,
       keyword,
@@ -46,8 +48,9 @@ module.exports = (app) => {
         privacy_level,
         duration,
         company_name,
+        is_company_admin, 
+        is_system_admin
       });
-      
       content_list = await query.get_content_list({
         user_id: id,
         type,
@@ -60,6 +63,8 @@ module.exports = (app) => {
         sort_order,
         page,
         limit,
+        is_company_admin, 
+        is_system_admin
       });
 
       await Promise.all(

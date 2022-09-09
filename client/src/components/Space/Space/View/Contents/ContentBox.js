@@ -8,6 +8,7 @@ import { getLocalTime } from '../../../../../utils/getLocalTime';
 import * as types from '../../type';
 import VideoIcon from '../../../../Common/Icon/Video';
 import DocumentIcon from '../../../../Common/Icon/Document';
+import BundleIcon from '../../../../Common/Icon/Bundle';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
@@ -24,6 +25,8 @@ const ContentBox = props => {
                 return <VideoIcon size={32} />;
             case types.PROCEDURE_TOOL:
                 return <DocumentIcon size={32} />;
+            case types.BUNDLE_TOOL:
+                return <BundleIcon size={38} />;
             default:
                 return <NoContent size={60} />;
         }
@@ -38,7 +41,7 @@ const ContentBox = props => {
                         if (selectContent) onClick(null);
                         else onClick(content);
                     }}
-                    onDoubleClick={()=>onDoubleClick(content)}
+                    onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
                         {content.thumbnail_url ? (

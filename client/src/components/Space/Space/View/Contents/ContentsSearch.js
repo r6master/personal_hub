@@ -12,7 +12,7 @@ import * as types from '../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { onNotificationOpen, spaceID, onClose, onClickContent, selectContent, onDoubleClick } = props;
+    const { onClickContent, selectContent, onDoubleClick } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
@@ -113,7 +113,7 @@ function ContentsSearch(props) {
         setContents([]);
         setQuery({
             ...query,
-            privacy_level: element.type ? element.type : null,
+            privacy_level: element.name ? element.name : null,
         });
         setPage(0);
     };

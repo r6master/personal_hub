@@ -18,7 +18,6 @@ const {
 } = require("../utils/soket_server");
 const {
     randomString,
-    randomColor
 } = require("../utils/random_string");
 const notification = require("../utils/notification");
 const storage = require("../utils/storage");
@@ -150,10 +149,11 @@ module.exports = (app) => {
                 },
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -220,6 +220,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space.rows[0].id,
                 id,
+                false,
                 true,
                 true,
                 module_id
@@ -231,10 +232,11 @@ module.exports = (app) => {
                 address: space.rows[0].id,
                 message: "Space successfully created",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -289,10 +291,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "Space successfully updated",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -317,10 +320,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "Space successfully deleted",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -343,13 +347,23 @@ module.exports = (app) => {
 
             option = apiFilter.validateJSON(option);
 
-            // 1. DB 데이터 저장
-            const space_content = await query.add_space_content(
-                space_id,
-                id,
-                resource_id,
-                option
-            );
+            const resource = await query.get_resource_data_by_id(resource_id);
+            let space_content = null
+            if (resource.rows.length === 0) {
+                space_content = await query.add_space_bundle_content(
+                    space_id,
+                    id,
+                    resource_id,
+                    option
+                );
+            } else {
+                space_content = await query.add_space_content(
+                    space_id,
+                    id,
+                    resource_id,
+                    option
+                );
+            }
 
             const space_content_markups = await query.get_space_content_markups(
                 space_content.rows[0].id
@@ -360,6 +374,26 @@ module.exports = (app) => {
                     if (element.url !== null) {
                         element.extension = getExtension(element.url);
                         element.url = await storage.convertResourceAddress(element.url);
+                    }
+
+                    let resources = []
+                    const resource_list = await query.get_sub_resource_list(resource_id);
+                    await Promise.all(
+                        resource_list.rows.map(async (element) => {
+                            resources.push({
+                                id: element.id,
+                                name: element.name,
+                                type: element.type,
+                                description: element.description,
+                                info: {
+                                    size: element.size
+                                }
+                            })
+                        })
+                    )
+
+                    element.data = {
+                        'sub-resources': resources
                     }
 
                     element.markups = space_content_markups.rows;
@@ -381,10 +415,11 @@ module.exports = (app) => {
                 content: space_content.rows[0],
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -431,10 +466,11 @@ module.exports = (app) => {
                 content: content.rows[0],
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -473,11 +509,11 @@ module.exports = (app) => {
                 },
                 message: "",
             });
-        } catch (err) {
-            console.log(err.message)
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -507,10 +543,11 @@ module.exports = (app) => {
                 id: content.rows[0].space_content_id,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -519,7 +556,9 @@ module.exports = (app) => {
         try {
             const {
                 id,
-                module_id
+                module_id,
+                first_name,
+                last_name
             } = req.user;
 
             let {
@@ -537,6 +576,7 @@ module.exports = (app) => {
             //2-1. send inviation
             let success_count = 0;
             const qr = await query.get_space_qr_data(space_id);
+            const space = await query.get_space_by_space_id(space_id);
             const encrypted = encodeAES({
                 ...qr.rows[0],
                 user_id: id,
@@ -554,7 +594,10 @@ module.exports = (app) => {
                         id,
                         user.id,
                         encodeURIComponent(encrypted),
-                        module
+                        module,
+                        space.rows[0].title,
+                        space.rows[0].description ? space.rows[0].description : '',
+                        `${space.rows[0].first_name} ${space.rows[0].last_name}`,
                     )
                     .then(() => {
                         success_count++;
@@ -568,10 +611,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: `sent invitation to ${success_count} user`,
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -587,13 +631,12 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            
-
             space_id = apiFilter.validateFilter(space_id);
 
             await query.insert_user_space(
                 space_id,
                 id,
+                true,
                 false,
                 false,
                 module_id
@@ -606,10 +649,11 @@ module.exports = (app) => {
                 space_id: space_id,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -652,10 +696,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: user.rows[0].time_exit,
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -690,10 +735,11 @@ module.exports = (app) => {
                     message: "You do not have control.",
                 });
             }
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -730,10 +776,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -766,10 +813,11 @@ module.exports = (app) => {
                 is_success: true,
                 message: "",
             });
-        } catch (err) {
+        } catch (error) {
+            logger.error(error.message);
             return res.status(200).send({
                 is_success: false,
-                message: err.message,
+                message: error.message,
             });
         }
     });
@@ -794,10 +842,11 @@ module.exports = (app) => {
         }/api/space_join_qr?qr=${encodeURIComponent(encrypted)}`,
                 message: "You have successfully Space QR data",
             });
-        } catch (e) {
-            res.status(200).send({
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
                 is_success: false,
-                message: e.message,
+                message: error.message,
             });
         }
     });
@@ -834,6 +883,7 @@ module.exports = (app) => {
             await query.insert_user_space(
                 space_id,
                 user_id,
+                true,
                 false,
                 false,
                 module_id
@@ -855,11 +905,11 @@ module.exports = (app) => {
                 space_id: space_id,
                 message: "",
             });
-        } catch (e) {
-            logger.error(`QR login: ${e.message}`);
-            res.status(200).send({
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
                 is_success: false,
-                message: e.message,
+                message: error.message,
             });
         }
     });

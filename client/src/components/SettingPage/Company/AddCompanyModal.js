@@ -151,19 +151,17 @@ const AddCompanyModal = props => {
         </div>
     );
     return (
-        <>
-            <BaseFrameModal
-                isClose={true}
-                onClick={onClose}
-                icon={null}
-                title="Add Company"
-                contents={renderContent()}
-                action={renderAction}
-                isOpen={isOpen}
-                width="45.25rem"
-                height="25rem"
-            />
-        </>
+        <BaseFrameModal
+            isClose={true}
+            onClick={onClose}
+            icon={null}
+            title="Add Company"
+            contents={renderContent()}
+            action={renderAction}
+            isOpen={isOpen}
+            width="45.25rem"
+            height="auto"
+        />
     );
 };
 

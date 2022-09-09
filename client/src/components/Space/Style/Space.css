@@ -107,6 +107,7 @@
     margin-left: 2rem;
     margin-right: 2rem;
     width: 10%;
+    min-width: 11rem;
 }
 
 .SpaceInfoLayout label {
@@ -119,6 +120,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     text-align: start;
+}
+
+.SpaceInfoLayout .SpaceTitle {
+    margin: 0rem
 }
 
 .SpaceInfoLayout label .tooltip-text {
@@ -156,9 +161,29 @@
     padding: 0rem;
 }
 
+.SpaceTitle .Line {
+    min-width: 1px;
+    height: 24px;
+    margin: 0rem 16px;
+    background: #E7E9EC;
+}
+
 .SpaceTitle .SiderButton:hover {
     background: #E7E9EC;
     border-radius: 4px;
+}
+
+.SpaceTitle .AttendeesButton {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border: none;
+    background-color: transparent;
+    padding: 0rem;
+}
+
+.SpaceTitle .AttendeesButton div {
+    cursor: pointer;
 }
 
 .ContentsContainer img {
@@ -333,18 +358,6 @@
 
 .ContentOpenOption .Option:hover {
     background: rgba(18, 39, 61, 0.1);
-}
-
-@keyframes slideDown {
-    0% {
-        opacity: 0;
-        transform: translateY(-30px)
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0)
-    }
 }
 
 
@@ -641,6 +654,8 @@
     word-break: normal;
     background: #3568D4;
     border-radius: 1.25rem;
+    white-space: pre-line;
+    word-break: break-all;
 }
 
 .ChatContainerMy {
@@ -1694,15 +1709,81 @@ button.PenSizeFrame:nth-last-child {
     position: relative;
     display: flex;
     flex-direction: column;
-    overflow-y: scroll;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: auto;
     width: 100%;
     height: 100%;
+    touch-action: auto;
+    touch-action: pinch-zoom;
 }
 
 .pdf-canvas {
+    position: absolute;
+    top: 0px;
     display: block;
     flex-direction: column;
     margin-top: 0.625rem;
+}
+
+.PDFViewer .ScrollFrame {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, 0%);
+    cursor: grab;
+    z-index: 2;
+}
+
+.FollowButton {
+    cursor: pointer;
+    position: sticky;
+    width: 68px;
+    height: 68px;
+    float: right;
+    top: 0;
+    margin: 29px 24px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    border: none;
+    filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
+    z-index: 10;
+}
+
+.Mode2DButton {
+    cursor: pointer;
+    position: sticky;
+    width: 48px;
+    height: 48px;
+    padding: 8px;
+    float: right;
+    top: 0;
+    margin: 24px 23px;
+    background: #3E7BFA;
+    border-radius: 8px;
+    border: none;
+    filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
+    z-index: 10;
+}
+
+.ModeDone2DButton {
+    cursor: pointer;
+    position: sticky;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 16px;
+    width: 68px;
+    height: 32px;
+    background: rgba(89, 103, 119, 0.7);
+    border-radius: 14px;
+    float: right;
+    top: 0;
+    margin: 24px 22px;
+    border: none;
+    color: #FFFFFF;
+    z-index: 10;
 }
 
 /*End PDF Viewer Style*/
@@ -1946,5 +2027,328 @@ button.PenSizeFrame:nth-last-child {
     flex-grow: 0;
 }
 
-
 /* End Space Modal*/
+
+/*AttendeesModal*/
+.AttendeesModalFrame {
+    width: 100%;
+    height: 630px;
+    padding: 0rem 24px;
+}
+
+.AttendeesModalFrame .SearchBox {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 40px;
+    background: #F3F4F5;
+    border: 1px solid #E7E9EC;
+    border-radius: 8px;
+    padding: 8px;
+    align-items: center;
+}
+
+.AttendeesModalFrame .FrameActivate {
+    border: 2px solid #3E7BFA;
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+.AttendeesModalFrame .SearchBox input {
+    display: flex;
+    flex: 1;
+    padding: 0rem;
+    border: none;
+    background-color: transparent;
+    margin-left: 8px;
+    color: #838D99;
+}
+
+.AttendeesModalFrame .SearchBox input:focus {
+    outline: none;
+}
+
+.AttendeesModalFrame .ContentsSearchOption {
+    padding-top: 16px;
+    align-items: center;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+}
+
+.AttendeesModalFrame .ContentsSearchOption .LeftItem {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.AttendeesModalFrame .ContentList {
+    padding-top: 24px;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer 10+ */
+}
+
+.AttendeesModalFrame .InformationBox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    margin: 24px 0px;
+    padding: 8px 16px;
+    background: #F3F4F5;
+    border-radius: 4px;
+}
+
+.AttendeesModalFrame .InformationBox label {
+    margin-left: 16px;
+    color: #3F5061;
+}
+
+.AttendeesModalFrame .UserList {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding: 10px 0px;
+}
+
+
+.AttendeesModalFrame .UserList .InfoText {
+    display: flex;
+    flex-direction: column;
+    margin-left: 16px;
+    justify-content: flex-start;
+    flex: 1;
+}
+
+.AttendeesModalFrame .UserList .InfoText .Name {
+    color: #000000;
+}
+
+.AttendeesModalFrame .UserList .InfoText .Name label {
+    color: #838D99;
+    margin-left: 5px;
+}
+
+.AttendeesModalFrame .UserList .ReconnectButton {
+    cursor: pointer;
+    padding: 8px 16px;
+    background: #FFFFFF;
+    border: 1px solid #D6DADD;
+    border-radius: 20px;
+}
+
+.AttendeesModalFrame .UserList .ReconnectButton:active,
+.AttendeesModalFrame .UserList .ReconnectButton:hover {
+    background: #E7E9EC;
+}
+
+/*bundle viewer*/
+.BundleViewer {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.BundleViewer .Viewer {
+    display: flex;
+    width: 967px;
+    height: 100%;
+    background: #F3F4F5;
+    padding: 32px 45px;
+    align-items: flex-start;
+    flex-direction: column;
+}
+
+.BundleViewer .Viewer .TitleBox {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 87px;
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.BundleViewer .Viewer .TitleBox .Title {
+    font-family: 'Noto Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 33px;
+    color: #000000;
+    margin-bottom: 4px;
+}
+
+.BundleViewer .Viewer .TitleBox .Name {
+    color: #8692A6;
+}
+
+.BundleViewer .Title {
+    color: #596777;
+    margin-bottom: 8px;
+}
+
+.BundleViewer .Viewer .BoxContainer {
+    width: 100%;
+    height: 100%;
+}
+
+.BundleViewer .Viewer .BoxContainer div:first-child {
+    border-radius: 8px 8px 0px 0px;
+}
+
+.BundleViewer .Viewer .BoxContainer div:last-child {
+    border-radius: 0px 0px 8px 8px;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: auto;
+    width: 100%;
+    background: #FFFFFF;
+    border-bottom: #E7E9EC solid 1px;
+    padding: 10px 16px;
+    min-height: 68px;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    cursor: pointer;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    align-items: center;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOn {
+    display: flex;
+    align-items: center;
+    transition: all ease 0.5s;
+    transform: rotate(-180deg);
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOff {
+    display: flex;
+    align-items: center;
+    transition: all ease 0.5s;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left .Icon {
+    width: 38px;
+    height: 38px;
+    margin-left: 14px;
+    margin-right: 16px;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left .InfoBox {
+    display: flex;
+    justify-content: flex-start;
+    flex-direction: column;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left .InfoBox .Name {
+    color: #000000;
+    margin-bottom: 4px;
+    cursor: pointer;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left .InfoBox .Size {
+    color: #8692A6;
+    cursor: pointer;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox] {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    -o-appearance: none;
+    outline: none;
+    content: none;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:before {
+    content: "✓";
+    font-size: 15px;
+    color: transparent !important;
+    display: block;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #3E7BFA;
+    border-radius: 2px;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:checked:before {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white !important;
+    background: #3E7BFA;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Title {
+    margin-top: 20px;
+    margin-bottom: 8px;
+    color: #596777;
+}
+
+.BundleViewer .Viewer .BoxContainer .Box .Description {
+    padding: 8px;
+    width: 100%;
+    height: 88px;
+    background: #F3F4F5;
+    border-radius: 4px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    color: #596777;
+}
+
+.BundleViewer .OpenTool {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 16px 45px;
+    align-items: center;
+    width: 100%;
+    height: 75px;
+    background: #12273D;
+}
+
+.BundleViewer .AllOpenButton {
+    width: 166px;
+    height: 43px;
+    background: #12273D;
+    border: 1px solid #EBEBEB;
+    border-radius: 8px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.BundleViewer .OpenButton {
+    width: 166px;
+    height: 43px;
+    background: #FFFFFF;
+    border-radius: 8px;
+    color: #12273D;
+    margin-left: 16px;
+    cursor: pointer;
+}

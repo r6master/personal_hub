@@ -15,6 +15,7 @@ import Loader from '../../Loader';
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
+import { style } from '@mui/system';
 
 const tableStyle = { boxShadow: 'none' };
 const tableOptions = {
@@ -294,7 +295,9 @@ class CompanyPermission extends Component {
         return (
             <div className={styles.Container}>
                 <React.Fragment>
-                    <CompanyFilterDropdown onChange={this.handleCompanySelect} />
+                    <div className={styles.CompanyPermissionDropdown}>
+                        <CompanyFilterDropdown onChange={this.handleCompanySelect} />
+                    </div>
                     <MaterialTable
                         columns={
                             this.props.permissions.data.length > 0

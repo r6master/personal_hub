@@ -6,6 +6,7 @@ export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
+export const BUNDLE_TOOL = 'bundle';
 export const PROCEDURE_TOOL = 'procedure';
 export const CHECKLIST_TOOL = 'checklist';
 
@@ -40,14 +41,11 @@ export const ALIGN_CENTER = 'center';
 export const ALIGN_RIGHT = 'right';
 
 export const MARK_UP_ARROW_DOWN = 'arrowDown';
+export const MARK_UP_ARROW_UP = 'arrowUp';
 export const MARK_UP_CAUTION = 'caution';
-export const MARK_UP_CHECK = 'check';
-export const MARK_UP_QUESTION = 'question';
-export const MARK_UP_THUMB_UP = 'thumbUp';
-export const MARK_UP_X = 'X';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
-export const MAIN_MENU_CONTENT = { type: 'content', name: 'Content' };
+export const MAIN_MENU_CONTENTS = { type: 'contents', name: 'Contents' };
 
 export const MARK_UP_COLOR_BLACK = {
     type: 'black',
@@ -85,6 +83,7 @@ export const CONTENT_TYPE = [
     { type: 'model', name: '3D Model' },
     { type: 'image', name: 'Image' },
     { type: 'video', name: 'Video' },
+    { type: 'bundle', name: 'Bundle' },
 ];
 
 export const DURATION = [
@@ -105,4 +104,4 @@ export const POINTING = [
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;
 
-export const menu = [MAIN_MENU_SPACE];
+export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENTS];

@@ -97,13 +97,6 @@ const ARCList = () => {
     });
     const [viewMode, setViewMode] = useState('listView');
 
-    const [pageParam, setPageParam] = useState({
-        limit: 10,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    });
-
     useEffect(() => {
         handleTableDataFetch();
     }, []);
@@ -141,22 +134,18 @@ const ARCList = () => {
         const request = await dispatch(
             fetchGuideList({
                 type: '3da',
+                page: 0,
                 privacy_level,
                 keyword,
-                page: 0,
                 limit: null,
             }),
         );
 
         setData({
             data: request.guides,
+            // page: parseInt(request.page),
+            // limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
-        });
-        setPageParam({
-            limit: request.limit,
-            totalCount: request.total_count,
-            totalPage: Math.ceil(request.total_count / parseInt(request.limit)),
-            currentPage: parseInt(request.page),
         });
     };
 
@@ -217,10 +206,10 @@ const ARCList = () => {
         }
     };
 
-    const handleCardClick = async (_e, data) => {
-        if (selectedRow === data.id) return;
-        await dispatch(fetchGuideData(data.id));
-        setSelectedRow(data.id);
+    const handleCardClick = async (_e, dataId) => {
+        if (selectedRow === dataId) return;
+        await dispatch(fetchGuideData(dataId));
+        setSelectedRow(dataId);
     };
 
     const renderCardActions = cardData => {
@@ -305,6 +294,7 @@ const ARCList = () => {
                                 width="130px"
                                 // item={CONTENT_TYPE(privacy_level)}
                                 item={PRIVACY_LEVEL}
+                                optionType={'privacy_level'}
                                 onClick={handlePrivacyLevel}
                                 activateOption={privacyLevel.privacy_level}
                             />
@@ -316,13 +306,13 @@ const ARCList = () => {
                 {data &&
                     (viewMode === 'listView' ? (
                         <Table
-                            data={data.data}
+                            tableData={data}
                             onRowClick={handleRowClick}
                             onDoubleClick={handleDoubleClick}
                             selectedRow={selectedRow}
                             columnList={columnList}
                             actions={<MenuIcon fetchLike={handleTableDataFetch} />}
-                            page={pageParam}
+                            page={page}
                             onPageChange={handleChangePage}
                             rowsPerPage={rowsPerPage}
                             onRowsPerPageChange={handleChangeRowsPerPage}
@@ -330,7 +320,7 @@ const ARCList = () => {
                         />
                     ) : (
                         <CardView
-                            data={data.data}
+                            cardData={data}
                             actions={renderCardActions}
                             onClick={handleCardClick}
                             selectedCard={selectedRow}

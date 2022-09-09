@@ -11,22 +11,30 @@ import axios from 'axios';
 const CompanyFilterDropdown = props => {
     const dispatch = useDispatch();
     const companies = useSelector(state => state.companies.companies);
-    const { onChange, defaultValue } = props;
+    const isSystemAdmin = useSelector(state => state.current_user.data.is_system_admin);
+    const { onChange, defaultValue, isExcludeAll } = props;
 
     React.useEffect(() => {
-        if (!companies || companies.length === 0) {
-            fetchCompanies();
-        }
         return () => {
             dispatch(resetCompanies());
         };
     }, []);
 
-    const fetchCompanies = async () => {
+    React.useEffect(() => {
+        if (!companies || companies.length === 0) {
+            fetchCompanies(isExcludeAll);
+        }
+    }, [companies]);
+
+    const fetchCompanies = async isExcludeAll => {
         const request = await axios.get(`/api/companies`, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
-            dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
+            if (isExcludeAll) {
+                dispatch(setCompanies(result.companies));
+            } else {
+                dispatch(setCompanies([{ id: null, name: 'All' }, ...result.companies]));
+            }
         }
     };
 
@@ -37,7 +45,7 @@ const CompanyFilterDropdown = props => {
 
     return (
         <>
-            {companies && companies.length > 0 && (
+            {companies && companies.length > 0 && isSystemAdmin && (
                 <Autocomplete
                     disablePortal
                     size="small"

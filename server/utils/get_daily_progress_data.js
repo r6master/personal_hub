@@ -1,7 +1,7 @@
 // DAILY PROGRESS DATA 리턴하는 로직
 
 const query = require('../query');
-const get_date_range = require('./get_date_range');
+const { get_date_range } = require('./date');
 
 module.exports = async ({
   company_id,

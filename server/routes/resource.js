@@ -2,15 +2,21 @@ const passport = require("passport");
 const apiFilter = require("../utils/api_filter");
 const fs = require("fs");
 const unzipper = require("unzipper");
-const { zip } = require("zip-a-folder");
+const {
+  zip
+} = require("zip-a-folder");
 const query = require("../query");
 const storage = require("../utils/storage");
 
 const keys = require("../../config/keys");
 const mv = require("mv");
 const multer = require("multer");
-const { storage_v1beta2 } = require("googleapis");
-const { type } = require("os");
+const {
+  storage_v1beta2
+} = require("googleapis");
+const {
+  type
+} = require("os");
 
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -25,7 +31,9 @@ const multerStorage = multer.diskStorage({
 const upload = multer({
   multerStorage,
 }).single("file");
-const { AUTHENTICATE } = require('../services/authentication');
+const {
+  AUTHENTICATE
+} = require("../services/authentication");
 const logger = require("../utils/logger")("resource.js");
 
 module.exports = (app) => {
@@ -51,7 +59,7 @@ module.exports = (app) => {
       logger.error(`Error while fetching resource accessiblity: ${error}`);
       return res.status(200).send({
         is_success: false,
-        message: error.message,
+        message: err.message,
       });
     }
   });
@@ -67,7 +75,9 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-    const { id } = req.user;
+    const {
+      id
+    } = req.user;
 
     let total_count;
     let resource_list;
@@ -148,7 +158,9 @@ module.exports = (app) => {
   app.get("/api/resource", AUTHENTICATE, async (req, res) => {
     try {
       let resource_data;
-      const { id } = req.user;
+      const {
+        id
+      } = req.user;
 
       const liked_resource = await query.check_liked_resource(req.query.id, id);
       const is_liked = liked_resource.rowCount === 0 ? false : true;
@@ -238,7 +250,9 @@ module.exports = (app) => {
   });
 
   app.delete("/api/resource", AUTHENTICATE, async (req, res) => {
-    const { id } = req.body;
+    const {
+      id
+    } = req.body;
 
     try {
       // 1. get resource's original location
@@ -257,6 +271,74 @@ module.exports = (app) => {
       });
     } catch (err) {
       logger.error(`Error while deleting resource: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+  app.post("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+    const {
+      id,
+      company_id
+    } = req.user;
+    const {
+      sub_resource,
+      title,
+      description,
+      privacy_level,
+      version,
+      thumbnail
+    } = req.body;
+    try {
+
+      const bundle_content = await query.insert_bundle_content(
+        title,
+        description,
+        id,
+        company_id,
+        privacy_level,
+        version
+      )
+
+      // 1. upload thumbnail
+      let thumbnail_path = null;
+      if (thumbnail) {
+        const extractedThumbnailFile = storage.extractPathData(
+          'image',
+          thumbnail,
+          bundle_content.rows[0].id,
+          null,
+          true
+        );
+        await storage.uploadFile(extractedThumbnailFile);
+        thumbnail_path = `image/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+      }
+
+      await query.update_bundle_content_thumbnail(
+        bundle_content.rows[0].id,
+        thumbnail_path
+      )
+
+      await Promise.all(sub_resource.map(async element => {
+        await query.insert_sub_content(
+          bundle_content.rows[0].id,
+          element.id,
+          element.description
+        )
+      }))
+
+
+
+      logger.info(`Bundle Content created: ${bundle_content.rows[0].id}`);
+      return res.status(201).send({
+        is_success: true,
+        result: bundle_content.rows[0].id,
+        message: "Bundle Content has been added successfully",
+      });
+    } catch (err) {
+      logger.error(`Error while creating resource: ${err}`);
       return res.status(200).send({
         is_success: false,
         message: err.message,
@@ -363,7 +445,9 @@ module.exports = (app) => {
   });
 
   app.get("/api/resource_like", AUTHENTICATE, async (req, res) => {
-    const { resource_id } = req.query;
+    const {
+      resource_id
+    } = req.query;
     try {
       const request = await query.get_resource_like_count(resource_id);
       logger.info(`Resource like count requested ${resource_id}`);
@@ -383,7 +467,10 @@ module.exports = (app) => {
   });
 
   app.post("/api/resource_like", AUTHENTICATE, async (req, res) => {
-    const { resource_id, user_id } = req.body;
+    const {
+      resource_id,
+      user_id
+    } = req.body;
     try {
       await query.create_resource_like(resource_id, user_id);
       logger.info(`Resource liked successfully ${resource_id}`);
@@ -401,7 +488,10 @@ module.exports = (app) => {
   });
 
   app.delete("/api/resource_like", AUTHENTICATE, async (req, res) => {
-    const { resource_id, user_id } = req.body;
+    const {
+      resource_id,
+      user_id
+    } = req.body;
     try {
       await query.delete_resource_like(resource_id, user_id);
       logger.info(`Resource unliked successfully ${resource_id}`);
@@ -419,7 +509,10 @@ module.exports = (app) => {
   });
 
   app.get("/api/resource_comments", AUTHENTICATE, async (req, res) => {
-    const { resource_id, limit } = req.query;
+    const {
+      resource_id,
+      limit
+    } = req.query;
     try {
       const request = await query.get_comments_by_resource_id(
         resource_id,
@@ -429,11 +522,15 @@ module.exports = (app) => {
         resource_id
       );
       const merged_data = request.rows
-        .filter(({ parent_id }) => !parent_id)
+        .filter(({
+          parent_id
+        }) => !parent_id)
         .map((comment) => ({
           ...comment,
           children: request.rows.filter(
-            ({ parent_id }) => parent_id === comment.id
+            ({
+              parent_id
+            }) => parent_id === comment.id
           ),
         }))
         .sort(
@@ -515,7 +612,9 @@ module.exports = (app) => {
 
   app.get("/api/related_arc", async (req, res) => {
     try {
-      const { resource_id } = req.query;
+      const {
+        resource_id
+      } = req.query;
       const request = await query.get_related_arc_by_resource_id(resource_id);
       logger.info(`Related ARC list requested ${resource_id}`);
       return res.status(200).send({
@@ -576,7 +675,12 @@ module.exports = (app) => {
             });
           }
 
-          const { destination, size, path, originalname } = req.file;
+          const {
+            destination,
+            size,
+            path,
+            originalname
+          } = req.file;
           const new_dir = `${destination}/${type}/${id}`;
           const new_path_to_zip_file = `${new_dir}/${originalname}`;
 
@@ -606,8 +710,7 @@ module.exports = (app) => {
           // move zip file into new_path_to_zip_file
           mv(
             path,
-            new_path_to_zip_file,
-            {
+            new_path_to_zip_file, {
               mkdirp: true,
             },
             (err) => {

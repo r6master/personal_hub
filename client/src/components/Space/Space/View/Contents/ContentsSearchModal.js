@@ -89,7 +89,7 @@ const ContentsSearchModal = props => {
         const { is_success } = request.data;
 
         if (is_success) {
-            onNotificationOpen('request open content', 'success');
+            onNotificationOpen('Open request has been sent', 'success');
             setIsContentUser(false);
             onClose();
         } else {
@@ -105,7 +105,7 @@ const ContentsSearchModal = props => {
         <BaseFrameModal
             title={isContentUser ? 'Select User' : 'Contents'}
             isOpen={isOpen}
-            isClose={true}
+            isLeftClose={true}
             isBack={isContentUser}
             onClick={handleCloseModal}
             contents={
@@ -157,7 +157,7 @@ const ContentsSearchModal = props => {
                                     selectContent === null ||
                                     selectContent.type === types.MODEL_TOOL
                                 }
-                                onClick={handleOpenContent}
+                                onClick={()=>handleOpenContent(selectContent.id)}
                             >
                                 Open
                             </button>

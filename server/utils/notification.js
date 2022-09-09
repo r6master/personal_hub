@@ -37,7 +37,7 @@ async function getSenderReceiverInfo(senderID, receiverID) {
     }
 }
 
-async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_name) {
+async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_name, title, description, creator) {
     const subject = 'zinnoVERSE Space invitation'
 
     try {
@@ -57,7 +57,9 @@ async function sendSpaceInvitation(senderID, receiverID, spaceAddress, module_na
                     <a href='${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}' style='text-decoration: none;'>
                         <button style='padding: 1em; background-color: #1890ff; border-radius: 0.5em; border: none; color: white'>Join</button>
                     </a>		
-                    <p>Address: ${config.server_address}/api/space_join_qr?qr=${spaceAddress}&module_name=${module_name}</p>
+                    <p>Space Title: ${title}</p>
+                    <p>Space Description: ${description}</p>
+                    <p>Space Creator: ${creator}</p>
                     <p>Thank you</p>
                     `
                 }

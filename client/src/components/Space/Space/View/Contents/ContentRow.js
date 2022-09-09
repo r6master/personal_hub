@@ -7,10 +7,11 @@ import { getLocalTime } from '../../../../../utils/getLocalTime';
 import * as types from '../../type';
 import VideoIcon from '../../../../Common/Icon/Video';
 import DocumentIcon from '../../../../Common/Icon/Document';
+import BundleIcon from '../../../../Common/Icon/Bundle';
 import { Tooltip } from '@mui/material';
 
 const ContentRow = props => {
-    const { content, onClick, selectContent, onDoubleClick} = props;
+    const { content, onClick, selectContent, onDoubleClick } = props;
 
     const renderContentIcon = content => {
         switch (content.type) {
@@ -28,6 +29,8 @@ const ContentRow = props => {
                 return <DocumentIcon size={48} />;
             case types.CHECKLIST_TOOL:
                 return <DocumentIcon size={48} />;
+            case types.BUNDLE_TOOL:
+                return <BundleIcon size={38} />;
             default:
                 return <div style={{ width: '36px', height: '36px' }}></div>;
         }
@@ -46,7 +49,7 @@ const ContentRow = props => {
                         if (selectContent) onClick(null);
                         else onClick(content);
                     }}
-                    onDoubleClick={()=>onDoubleClick(content)}
+                    onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div>
                         {renderContentIcon(content)}
