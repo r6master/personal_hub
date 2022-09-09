@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import styles from '../../Style/Organization.module.css';
-import '../../Style/Organization.css'
+import '../../Style/Organization.css';
 import { Button, Form, notification } from 'antd';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
 import {
@@ -93,8 +93,8 @@ const ProductManagement = () => {
     const fetchProduct = useCallback(
         async company_id => {
             const Data = await dispatch(fetchProductData(company_id));
-
             const data = Data.payload;
+
             if (data[0].children.length === 0) {
                 handleTableData(null);
             } else {
@@ -107,6 +107,7 @@ const ProductManagement = () => {
 
     const handleSelect = useCallback(
         id => {
+            if (id === null) return;
             dispatch(setProductCompanyItem(id));
             fetchProduct(id);
         },
@@ -119,7 +120,7 @@ const ProductManagement = () => {
         if (is_system_admin) {
             // 회사 목록이 1개 이상일시 첫번째 회사 선택
             if (companies.length > 0) {
-                handleSelect(companies[0].id);
+                handleSelect(companies[1].id);
             }
         } else {
             handleSelect(company_id);
@@ -170,6 +171,7 @@ const ProductManagement = () => {
                 await checkTokenExpire(),
             );
             const { is_success, product } = request.data;
+
             if (is_success) {
                 handleTableData(product.id);
                 notification.success({ message: 'Product item has been added' });
@@ -184,57 +186,59 @@ const ProductManagement = () => {
     };
 
     return (
-        <div className='ProductManagementContainer'>
-            <div>
-                <div className={styles.ContentContainer}>
-                    <CompanyFilterDropdown onChange={element => handleSelect(element.id)} />
-                    <div>
-                        {current_user.data.is_system_admin && (
-                            <Button
-                                className={styles.AddItemBtn}
-                                icon="plus"
-                                type="test"
-                                onClick={handleAddModalOpen}
-                            >
-                                Add Product
-                            </Button>
-                        )}
-                    </div>
-                    <div className={styles.ListContainer}>
-                        <div>
-                            {products.length !== 0 && (
-                                <CustomTree
-                                    itemName="Product"
-                                    item={products.tree_data}
-                                    onSelect={handleTableData}
-                                    expandedKeysValue={products.selected_expanded_keys}
-                                    onExpandedKey={keys => dispatch(setProductExpandedKey(keys))}
-                                    onResetExpandedKey={() => dispatch(resetProductExpandedKey())}
-                                    selectedKey={products.selected_key}
-                                />
-                            )}
-                        </div>
-                        {products.selected_product_item === null ? null : (
-                            <div className={styles.TableContainer}>
-                                <Form.Item label="Product Info">
-                                    {products.selected_product_hierarchy}
-                                </Form.Item>
-                                <ProductManagementTable />
-                            </div>
-                        )}
-                    </div>
+        <div className="ProductManagementContainer">
+            <div className={styles.ContentContainer}>
+                <div className={styles.ProductManagementDropdown}>
+                    <CompanyFilterDropdown
+                        onChange={element => handleSelect(element.id)}
+                        // isExcludeAll={true}
+                    />
                 </div>
-                <AddProductModal
-                    ref={saveFormRef}
-                    isSubmitting={isSubmitting}
-                    onCancel={handleAddModalCancel}
-                    onOk={handleProductItemAdd}
-                    visible={isAddModalOpen}
-                />
+                <div>
+                    {current_user.data.is_system_admin && (
+                        <Button
+                            className={styles.AddItemBtn}
+                            icon="plus"
+                            type="test"
+                            onClick={handleAddModalOpen}
+                        >
+                            Add Product
+                        </Button>
+                    )}
+                </div>
+                <div className={styles.ListContainer}>
+                    <div>
+                        {products.length !== 0 && (
+                            <CustomTree
+                                itemName="Product"
+                                item={products.tree_data}
+                                onSelect={handleTableData}
+                                expandedKeysValue={products.selected_expanded_keys}
+                                onExpandedKey={keys => dispatch(setProductExpandedKey(keys))}
+                                onResetExpandedKey={() => dispatch(resetProductExpandedKey())}
+                                selectedKey={products.selected_key}
+                            />
+                        )}
+                    </div>
+                    {products.selected_product_item === null ? null : (
+                        <div className={styles.TableContainer}>
+                            <Form.Item label="Product Info">
+                                {products.selected_product_hierarchy}
+                            </Form.Item>
+                            <ProductManagementTable />
+                        </div>
+                    )}
+                </div>
             </div>
-            <div>
-                <ProductManagementDetailCard handleDefaultData={handleTableData} />
-            </div>
+            <AddProductModal
+                ref={saveFormRef}
+                isSubmitting={isSubmitting}
+                onCancel={handleAddModalCancel}
+                onOk={handleProductItemAdd}
+                visible={isAddModalOpen}
+            />
+
+            <ProductManagementDetailCard handleDefaultData={handleTableData} />
         </div>
     );
 };

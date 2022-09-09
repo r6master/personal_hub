@@ -60,11 +60,22 @@ const BaseFrame = props => {
         setIsOption(false);
     };
 
+    const isActivated = () => {
+        if (isOption) return 'selectActivate';
+
+        return 'select';
+    };
+
+    const isDisabled = () => {
+        if (disabled) return 'SelectDisabled';
+        return '';
+    };
+
     return (
         <section className="ComboBaseFrame">
             <div
                 disabled={disabled}
-                className={isOption ? 'selectActivate' : 'select'}
+                className={`${isActivated()} ${isDisabled()}`}
                 style={{ width: defaultWidth, height: defaultHeight }}
                 ref={ref}
             >

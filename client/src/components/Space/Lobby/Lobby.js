@@ -1,23 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import '../Style/Spaces.css';
-import Spaces from '../Spaces/Spaces';
-import TopMenu from './TopMenu';
+import React, { useState, useEffect } from 'react';
+import Spaces from '../Space/List/Spaces';
 import PageLoading from '../../Common/ETC/PageLoading';
-import * as types from '../Spaces/type';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-    addSpaceListData,
-    resetSpaceList,
-    fetchPrivacyLevelData,
-    resetPrivacyLevel,
-    setSpaceData,
-} from '../../../actions';
-
+import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckIcon from '@mui/icons-material/Check';
+import '../Style/Spaces.css';
 
 const initParam = {
     searchParam: {
@@ -27,7 +18,7 @@ const initParam = {
         company_name: '',
         privacy_level: null,
         duration: null,
-        sort_key: 'time_create',
+        sort_key: 'time_created',
         sort_order: 'DESC',
         is_invited: null,
     },
@@ -39,11 +30,9 @@ const initParam = {
     },
 };
 
-const Lobby = () => {
+const Lobby = props => {
     const dispatch = useDispatch();
-
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const [activateMenu, setActivateMenu] = useState(types.menu[0].type);
     const [isLoading, setIsLoading] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [keyword, setKeyword] = useState('');
@@ -54,10 +43,8 @@ const Lobby = () => {
     useEffect(() => {
         dispatch(fetchPrivacyLevelData());
         searchSpaceList(initParam.searchParam, initParam.pageParam);
-
         return () => {
             setKeyword('');
-            dispatch(resetPrivacyLevel());
         };
     }, []);
 
@@ -99,10 +86,6 @@ const Lobby = () => {
             await checkTokenExpire(),
         );
         return request.data;
-    };
-
-    const handleMenuClick = menu => {
-        setActivateMenu(menu);
     };
 
     const handlePageLoad = () => {
@@ -230,29 +213,23 @@ const Lobby = () => {
     return (
         <>
             <div className="LobbyMainLayout">
-                <TopMenu
-                    menu={types.menu}
-                    onClick={handleMenuClick}
-                    activateMenu={activateMenu}
-                    page={pageParam}
-                />
                 <div className="MainLayout">
-                    {activateMenu === types.menu[0].type && (
-                        <Spaces
-                            onLoad={handlePageLoad}
-                            page={pageParam}
-                            onFetchList={()=>searchSpaceList(initParam.searchParam, initParam.pageParam)}
-                            onChangePage={handleChangePage}
-                            onRefresh={refreshSpaces}
-                            isRefreshing={isRefreshing}
-                            onSearch={handleSearch}
-                            searchKeyword={keyword}
-                            onChangeKeyword={handleChangeKeyword}
-                            detailSearchComponent={renderDetailSearch()}
-                            isDetailSearchWindow={isDetail}
-                            onDetailSearchCancel={handleDetailSearchCancel}
-                        />
-                    )}
+                    <Spaces
+                        onLoad={handlePageLoad}
+                        page={pageParam}
+                        onFetchList={() =>
+                            searchSpaceList(initParam.searchParam, initParam.pageParam)
+                        }
+                        onChangePage={handleChangePage}
+                        onRefresh={refreshSpaces}
+                        isRefreshing={isRefreshing}
+                        onSearch={handleSearch}
+                        searchKeyword={keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        detailSearchComponent={renderDetailSearch()}
+                        isDetailSearchWindow={isDetail}
+                        onDetailSearchCancel={handleDetailSearchCancel}
+                    />
                 </div>
             </div>
             {isLoading && <PageLoading />}

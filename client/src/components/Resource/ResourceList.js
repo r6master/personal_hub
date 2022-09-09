@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import './Style/Resource.css';
-import { Stack } from '@mui/material';
-import styles from './Style/Resource.module.css';
-import { Tabs, Tab, IconButton, Button } from '@mui/material';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
 import {
     setResources,
     resetResources,
@@ -15,10 +14,9 @@ import {
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    updateResource,
+    // updateResource,
 } from '../../actions';
-import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router';
+
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
@@ -33,6 +31,8 @@ import ResourceDetailContent from './ResourceDetailContent';
 import MenuIcon from './MenuIcon';
 import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
+import './Style/Resource.css';
+import styles from './Style/Resource.module.css';
 
 const ResourceList = () => {
     const dispatch = useDispatch();
@@ -274,7 +274,6 @@ const ResourceList = () => {
         const { is_success, result } = request.data;
         if (is_success) {
             dispatch(setResource(result));
-            dispatch(updateResource(result));
         }
         fetchContentAccess(data.type, data.id);
         setSelectedRow(data.id);
@@ -413,7 +412,7 @@ const ResourceList = () => {
             justifyContent="flex-start"
             alignItems="flex-start"
             spacing={2}
-            sx={{ height: '100%' }}
+            sx={{ height: '100%', padding: '0.5em 0.8em' }}
         >
             <div className="TableContainer">
                 <Tabs value={searchParam.type} onChange={handleTypeChange}>

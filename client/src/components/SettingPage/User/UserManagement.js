@@ -102,7 +102,7 @@ const UserManagement = () => {
             ...searchParam,
             user_id: null,
             keyword: null,
-            sort_key: 'time_create',
+            sort_key: 'first_name',
             sort_order: 'DESC',
         };
         let paramPage = {
@@ -139,7 +139,6 @@ const UserManagement = () => {
     };
 
     const handleSelectStatus = (prop, element) => {
-        console.log(prop);
         let searchOption =
             prop === 'status'
                 ? { ...searchParam, status: { type: element } }

@@ -1,13 +1,11 @@
 import React from 'react';
-import * as ColorTypes from '../Style/ColorType';
 
 function Plus(props) {
-    const { color, size, fill } = props;
+    const { color, size } = props;
 
     //default data
-    let iconColor = ColorTypes.BLACK;
+    let iconColor = 'black';
     let iconSize = 24;
-    let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -17,23 +15,20 @@ function Plus(props) {
         iconSize = size;
     }
 
-    if (fill) {
-        iconFill = fill;
-    }
-
     return (
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 36 35"
-            fill={iconFill}
+            viewBox="0 0 24 24"
+            fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M18.0005 7.44434L18.0013 17.399L27.956 17.3999H8.04492L18.0009 17.4003L18.0005 27.3554V7.44434Z"
+                d="M13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5V11H5C4.44772 11 4 11.4477 4 12C4 12.5523 4.44772 13 5 13H11V19C11 19.5523 11.4477 20 12 20C12.5523 20 13 19.5523 13 19V13H19C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11H13V5Z"
+                fill={iconColor}
                 stroke={iconColor}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                stroke-linecap="round"
+                stroke-linejoin="round"
             />
         </svg>
     );

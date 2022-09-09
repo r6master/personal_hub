@@ -57,7 +57,6 @@ require('./server/routes/ai_reports')(app);
 require('./server/routes/assign_guide')(app);
 require('./server/routes/auth')(app);
 require('./server/routes/company')(app);
-require('./server/routes/company_domain')(app);
 require('./server/routes/company_invitation')(app);
 require('./server/routes/company_module')(app);
 require('./server/routes/company_role')(app);

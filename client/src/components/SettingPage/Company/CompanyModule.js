@@ -102,7 +102,7 @@ class CompanyModule extends Component {
     renderContent() {
         return (
             <React.Fragment>
-                <CompanyFilterDropdown onChange={this.handleSelect} />
+                <CompanyFilterDropdown onChange={this.handleSelect} isExcludeAll={true} />
                 {this.renderModulesTable()}
                 <Button
                     disabled={!this.state['isChanged' || 'loading']}

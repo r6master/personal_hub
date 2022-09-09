@@ -172,6 +172,11 @@
   left: -0.063px;
   z-index: 1;
 }
+#ComboBaseFrame .SelectDisabled {
+  pointer-events: none;
+background-color: #f5f5f5;
+color: rgba(0,0,0,.38);
+}
 
 .ComboBaseFrame .select .ExpandButton {
   display: flex;
@@ -316,8 +321,8 @@
   margin-top: 20px;
 
   display: flex;
-    justify-content: center;
-    align-items: center;
+  justify-content: center;
+  align-items: center;
 }
 
 .Pagination li {
@@ -405,7 +410,7 @@
   width: 100%;
   height: 100%;
   border: 1px solid #E7E9EC;
-border-radius: 8px;
+  border-radius: 8px;
 
 }
 
@@ -540,6 +545,7 @@ border-radius: 8px;
   left: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  /* overflow-y: auto; */
 }
 
 .ModalHeader {
@@ -596,6 +602,7 @@ border-radius: 8px;
 /* Common Modal V2*/
 .ModalFrameV2 {
   display: flex;
+  justify-content: space-between;
   flex-direction: column;
   background-color: #FFFFFF;
   position: absolute;
@@ -698,6 +705,7 @@ border-radius: 8px;
 .CardViewContainer {
   width: 100%;
   margin-top: 0.625rem;
+  padding: .4rem;
   display: flex;
   flex-direction: row;
   gap: 0.625rem;
@@ -791,3 +799,163 @@ border-radius: 8px;
   color: #B3B3B3;
 }
 /* End AddUsers */
+
+
+
+/* Smartphone Layout */
+@media(max-width: 550px){
+
+  /* Modal */
+  .MuiModal-root .ModalFrame{
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .MuiModal-root .ModalFrameV2{
+    max-width: 100%;
+  }
+
+  .ModalContent{
+    overflow: auto;
+  }
+
+ 
+}
+
+@media(max-height: 550px){
+  /* Modal */
+  .MuiModal-root .ModalFrame{
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .ModalFrame .ModalHeader{
+    padding-top: 1rem;
+  }
+
+  .ModalFrame .ContentsSearchContainer{
+    margin-top: 1rem;
+  }
+  .ModalFrame .ContentType{
+    margin-top: .5rem;
+    margin-bottom: .5rem;
+  }
+  .ModalContent{
+    overflow: auto;
+  }
+
+
+ /* Modal V2 */
+ .ModalHeaderV2{
+  height: unset;
+  padding-top: 1rem;
+ }
+ .CreateModal .InputLayout{
+  padding-top: 1rem;
+ }
+ .CreateModal .RadioLayout{
+  padding-top: .3rem;
+  padding-bottom: .3rem;
+}
+.PrivacyLevelSetingLabel{
+  margin-bottom: .5rem;
+}
+.PriavcyBox{
+  margin-bottom: .5rem;
+}
+}
+
+/* End AddUsers */
+
+/* Common SelectBox V2*/
+.SelectBoxBaseFrame{
+  height: 35px;
+}
+
+.SelectBoxBaseFrame .SelectBox {
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  background: #FFFFFF;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
+  color: #596777;
+  padding: 8px 16px;
+}
+
+.SelectBoxBaseFrame .On {
+  background: #F3F4F5;
+  border: 1px solid #E7E9EC;
+  border-radius: 8px;
+}
+
+.SelectBoxBaseFrame .Selected {
+  border: 2px solid #3E7BFA;
+  padding-top: 1.5px ;
+  padding-bottom: 1.5px ;
+  padding-left: 16px ;
+  padding-right: 8px ;
+}
+
+.SelectBoxBaseFrame .SelectBox label {
+  cursor: pointer;
+  width: auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+  margin-right: 8px;
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOn {
+  display: flex;
+  transition: all ease 0.5s;
+  transform: rotate(-180deg);
+}
+
+.SelectBoxBaseFrame .SelectBox .DropDownOff{
+  display: flex;
+  transition: all ease 0.5s;
+}
+
+.SelectBoxBaseFrame .DropDownOption {
+  position: sticky;
+  width: min-content;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 6px;
+  margin-top: 8px;
+  box-shadow: 0px 0px 40px rgb(0 0 0 / 8%);
+  z-index: 30000;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item {
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: max-content;
+  min-width: 134px;
+  padding: 16px;
+}
+
+.SelectBoxBaseFrame .DropDownOption label {
+  cursor: pointer;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover {
+  background: rgba(18, 39, 61, 0.1);
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:first-child {
+  border-radius: 6px 6px 0px 0px;
+}
+
+.SelectBoxBaseFrame .DropDownOption .Item:hover:last-child {
+  border-radius: 0px 0px 6px 6px;
+}
+
+/* End Common SelectBox V2*/

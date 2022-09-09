@@ -1,0 +1,81 @@
+import * as React from 'react';
+import { Button, Modal } from '@mui/material';
+import CrossButton from '../../Common/Button/Cross';
+import '../Style/Contents.css';
+
+const BaseFrame = props => {
+    const {
+        title,
+        icon,
+        contents,
+        isOpen,
+        isClose,
+        onClick,
+        onConfirm,
+        width,
+        height,
+        isHeader,
+        isDisabled,
+        action,
+        confirmButtonText,
+    } = props;
+    const handleClose = () => {};
+    let [isModalHeader, setIsModalHeader] = React.useState(true);
+
+    const confirmButtonStyle = {
+        textTransform: 'none',
+        fontFamily: 'Helvetica',
+        fontSize: '17px',
+        fontWeight: '510',
+        lineHeight: '20px',
+        letterSpacing: '0em',
+        textAlign: 'left',
+    };
+
+    React.useEffect(() => {
+        if (isHeader !== undefined) {
+            setIsModalHeader(isHeader);
+        }
+
+        return () => {
+            setIsModalHeader(true);
+        };
+    }, [isHeader]);
+
+    return (
+        <Modal open={isOpen} onClose={handleClose}>
+            <div
+                style={{ width: width, height: height ? height : 'auto' }}
+                className="ContentsModalFrame"
+            >
+                {isModalHeader && (
+                    <div className="ContentsModalHeader">
+                        {isClose && (
+                            <div className="ContentsModalClose">
+                                <CrossButton onClick={onClick} size="12" />
+                            </div>
+                        )}
+                        <div className="ContentsModalTitle">
+                            {icon}
+                            <label className="Headline">{title}</label>
+                        </div>
+                        <div className="ContentsModalConfirmButton">
+                            <Button
+                                sx={confirmButtonStyle}
+                                variant="text"
+                                onClick={onConfirm}
+                                disabled={isDisabled}
+                            >
+                                {confirmButtonText}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+                <div className="ContentsModalContent">{contents}</div>
+                {action && <div className="ContentsModalAction">{action}</div>}
+            </div>
+        </Modal>
+    );
+};
+
+export default BaseFrame;

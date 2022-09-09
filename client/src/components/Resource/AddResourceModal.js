@@ -1,18 +1,18 @@
 import * as React from 'react';
 import BaseFrameModal from '../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
-import FileUploadIcon from '@mui/icons-material/FileUpload';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
+import FileUploadIcon from '@mui/icons-material/FileUpload';
 import LinearProgress from '@mui/material/LinearProgress';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
-import {
-    fetchResourceGroup,
-} from '../../actions';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../actions';
+import { resetPrivacyLevel } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
+
+import { Document, Page, pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 function LinearProgressWithLabel(props) {
     return (
@@ -30,13 +30,7 @@ function LinearProgressWithLabel(props) {
 }
 
 const AddResourceModal = props => {
-    const {
-        isOpen,
-        onClose,
-        resourceType,
-        onGroupModalOpen,
-        onAddResource,
-    } = props;
+    const { isOpen, onClose, resourceType, onGroupModalOpen, onAddResource } = props;
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -46,28 +40,20 @@ const AddResourceModal = props => {
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [progress, setProgress] = React.useState(0);
     const [values, setValues] = React.useState({
-        company_id: null,
-        description: null,
-        name: null,
-        privacy_level: null,
-        size: null,
-        thumbnail: null,
-        title: null,
-        blob: null,
-        type: null,
-        updator_id: null,
+        company_id: '',
+        description: '',
+        name: '',
+        privacy_level: '',
+        size: '',
+        thumbnail_file: '',
+        title: '',
+        blob: '',
+        type: '',
+        updator_id: '',
+        version: '',
     });
 
-    React.useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
-        dispatch(fetchResourceGroup());
-        setValues({
-            ...values,
-            company_id: currentUserCompanyID,
-            updator_id: currentUserID,
-            type: resourceType,
-        });
-    }, []);
+    const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
         let tempObject = {};
@@ -78,45 +64,60 @@ const AddResourceModal = props => {
     }, [privacy_level]);
 
     React.useEffect(() => {
-        setValues({
-            ...values,
-            company_id: currentUserCompanyID,
-            updator_id: currentUserID,
-            type: resourceType,
-        });
+        if (isOpen) {
+            let tempList = [];
+            privacy_level.map(element => {
+                tempList.push({ type: element.id, name: element.level });
+            });
+            setPrivacyLevelItem(tempList);
+
+            setValues({
+                ...values,
+                company_id: currentUserCompanyID,
+                updator_id: currentUserID,
+                type: resourceType,
+                privacy_level: privacyLevel['company'],
+            });
+        }
     }, [isOpen]);
 
-    React.useEffect(() => {
-        let tempList = []
-        privacy_level.map(element => {
-            tempList.push({ type: element.id, name: element.level })
-        });
-        setPrivacyLevelItem(tempList);
-        setValues({
-            ...values,
-            privacy_level: privacyLevel['company'],
-        });
-    }, [privacy_level]);
+    const addPdf = async () => {
+        // extract img file from pdf canvas
+        const pdfCanvas = document.querySelector('.react-pdf__Page__canvas');
+        const thumbnailDataURL = pdfCanvas.toDataURL('image/png');
+        const thumbnailUrl = await fetch(thumbnailDataURL);
+        const thumbnailBlob = await thumbnailUrl.blob();
 
-    const handleSave = () =>{
+        onAddResource({ ...values, thumbnail_file: await getBase64Async(thumbnailBlob) });
+
+        handleClose();
+    };
+
+    const handleSave = () => {
+        if (resourceType === 'pdf') return addPdf();
+
         onAddResource(values);
         handleClose();
-    }
+    };
 
     const handleClose = () => {
         setValues({
-            company_id: null,
-            description: null,
-            name: null,
-            privacy_level: null,
-            size: null,
-            thumbnail: null,
-            title: null,
-            blob: null,
-            type: null,
-            updator_id: null,
+            company_id: '',
+            description: '',
+            name: '',
+            privacy_level: privacyLevel['company'],
+            size: '',
+            thumbnail_file: '',
+            title: '',
+            blob: '',
+            type: '',
+            updator_id: '',
+            version: '',
         });
         setProgress(0);
+        setThumbnailUrl('/icon/image.png');
+        setPdfThumbnail('');
+        dispatch(resetPrivacyLevel);
         onClose();
     };
 
@@ -129,10 +130,15 @@ const AddResourceModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
+        if (event.target.files[0].type === 'application/pdf') {
+            const pdfUrl = URL.createObjectURL(event.target.files[0]);
+            setPdfThumbnail(pdfUrl);
+        }
+
         setValues({
             ...values,
             title: event.target.files[0].name,
-            size: event.target.files[0].size,
+            size: event.target.files[0].size, //MB
             blob: await getBase64Async(event.target.files[0], handleOnProgress),
         });
     };
@@ -148,7 +154,7 @@ const AddResourceModal = props => {
         setThumbnailUrl('/icon/image.png');
         setValues({
             ...values,
-            thumbnail: null,
+            thumbnail_file: null,
         });
     };
 
@@ -184,6 +190,22 @@ const AddResourceModal = props => {
         }
     };
 
+    const fetchPdfPage = pdfUrl => {
+        return (
+            <div className="ThumbnailBox">
+                <Document file={`${pdfUrl}`} width={150} height={200} loading="">
+                    <Page
+                        key={`page_1`}
+                        pageNumber={1}
+                        width={150}
+                        height={200}
+                        className={'hidePdf'}
+                    />
+                </Document>
+            </div>
+        );
+    };
+
     const renderContent = (
         <div className="AddResourceContainer">
             <div className="AddUploadBox">
@@ -193,6 +215,7 @@ const AddResourceModal = props => {
                         style={{ display: 'none' }}
                         id="contained-button-file"
                         multiple
+                        value={''}
                         type="file"
                         onChange={handleChangeFile('blob')}
                     />
@@ -260,6 +283,7 @@ const AddResourceModal = props => {
                     onChange={handleChangeInput('version')}
                 />
             </div>
+            {pdfThumbnail && fetchPdfPage(pdfThumbnail)}
             {resourceType === 'model' && (
                 <div className="AddInputBox">
                     <label className="SmallTitle" htmlFor="thumbnail">

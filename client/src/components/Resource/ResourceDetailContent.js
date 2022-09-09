@@ -10,7 +10,6 @@ import {
     Avatar,
     AvatarGroup,
 } from '@mui/material';
-import { Document, Page, pdfjs } from 'react-pdf';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import {
@@ -36,7 +35,6 @@ import CloseIcon from '@mui/icons-material/Close';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import MessageModal from '../Common/Modal/Message';
 import './Style/Resource.css';
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const ResourceDetailContent = props => {
     const { onNotificationOpen, onResourceItemClick } = props;
@@ -56,7 +54,6 @@ const ResourceDetailContent = props => {
     });
     const [thumbnailUrl, setThumbnailUrl] = useState(null);
     const [thumbnail, setThumbnail] = useState(null);
-    const [pdfUrl, setPdfUrl] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [isEditing, setIsEditing] = useState(true);
@@ -92,7 +89,7 @@ const ResourceDetailContent = props => {
                 ? `${data.thumbnail_url}`
                 : '/icon/image.png',
         );
-        setPdfUrl(data.url);
+
         setValues({
             title: data.title,
             description: data.description,
@@ -235,7 +232,8 @@ const ResourceDetailContent = props => {
     const handleSave = async () => {
         const { title, description } = values;
         const { id, thumbnail_url, type } = data;
-
+        const thumbnailBase64 = await fetch(thumbnail_url);
+        const thumbnailBlob = await thumbnailBase64.blob();
         const privacyLevelUUID = privacyLevelTextToUUID(values.privacy_level);
 
         const formData = {
@@ -244,8 +242,7 @@ const ResourceDetailContent = props => {
             privacy_level: privacyLevelUUID,
             id,
             type,
-            thumbnail,
-            thumbnail_url,
+            thumbnail: type === 'pdf' ? await getBase64Async(thumbnailBlob) : thumbnail,
             time_updated: new Date().toUTCString(),
         };
 
@@ -359,15 +356,14 @@ const ResourceDetailContent = props => {
             case 'pdf':
                 return (
                     <div className="ThumbnailBox">
-                        <Document file={`${pdfUrl}`} width={200} height={300}>
-                            <Page key={`page_1`} pageNumber={1} width={200} height={300} />
-                        </Document>
+                        <img alt="pdf-thumbnail" src={data.thumbnail_url || '/icon/pdf.png'} />
                     </div>
                 );
 
             case 'model':
                 return (
                     <div className="ThumbnailBox">
+                        {/* <img alt="resource-thumbnail" src={data.thumbnail_url} /> */}
                         <img alt="resource-thumbnail" src={thumbnailUrl} />
                         {isModifying && (
                             <span className="ThumbnailButtons">

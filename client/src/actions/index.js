@@ -537,40 +537,9 @@ export const resetCompanyFilter = id => ({
     payload: id,
 });
 
-export const fetchCompanyDomains = company_id => async dispatch => {
-    dispatch({ type: types.FETCH_COMPANY_DOMAINS_REQUEST, payload: true });
-    const request = await axios.get(
-        `/api/company_domain?company_id=${company_id}`,
-        await checkTokenExpire(),
-    );
-    const { is_success, company_domain, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.FETCH_COMPANY_DOMAINS_SUCCESS,
-            payload: company_domain,
-        });
-    } else {
-        dispatch({ type: types.FETCH_COMPANY_DOMAINS_FAIL, payload: message });
-    }
-};
-
-export const addDomain = data => ({
-    type: types.ADD_COMPANY_DOMAIN,
-    payload: data,
-});
-
-export const deleteDomain = id => ({
-    type: types.DELETE_COMPANY_DOMAIN,
-    payload: id,
-});
-
 export const changeCompanyModules = modules => ({
     type: types.CHANGE_COMPANY_MODULES,
     payload: modules,
-});
-
-export const resetDomainList = () => ({
-    type: types.RESET_COMPANY_DOMAINS,
 });
 
 export const resetCompanyModules = () => ({
@@ -1809,6 +1778,10 @@ export const removeSpaceUser = user_id => ({
     payload: user_id,
 });
 
+export const resetSpaceUsers = () => ({
+    type: types.RESET_SPACE_USERS,
+});
+
 export const updateSpaceContent = content => ({
     type: types.UPDATE_SPACE_CONTENT,
     payload: content,
@@ -1874,6 +1847,15 @@ export const setWebRTCOption = option => ({
 
 export const resetWebRTCOption = () => ({
     type: types.RESET_SPACE_WEB_RTC_OPTION,
+});
+
+export const setWebRTCUser = user => ({
+    type: types.SET_SPACE_WEB_RTC_USER,
+    payload: user,
+});
+
+export const resetWebRTCUsers = () => ({
+    type: types.RESET_SPACE_WEB_RTC_USERS,
 });
 
 export const setContentMarkUp = mark_up_data => ({

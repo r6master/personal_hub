@@ -5,6 +5,7 @@ import {
     RESET_SPACE,
     CHANGE_SPACE,
     REMOVE_SPACE_USER,
+    RESET_SPACE_USERS,
     ADD_SPACE_CHAT,
     CONFIRM_SPACE_CHAT,
     RESET_SPACE_CHAT,
@@ -18,6 +19,8 @@ import {
     UPDATE_SPACE_CONTENT_MARKUP,
     REMOVE_SPACE_CONTENT_MARKUP,
     RESET_SPACE_CONTENT_MARKUP,
+    SET_SPACE_WEB_RTC_USER,
+    RESET_SPACE_WEB_RTC_USERS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -28,6 +31,7 @@ const INITIAL_STATE = {
         isSound: true,
         isArCAM: false,
     },
+    webRTCUsers: [],
     space_chat: {
         isNew: false,
         messages: [],
@@ -112,13 +116,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+        case RESET_SPACE_USERS: {
+            return {
+                ...state,
+                space: {
+                    users: []
+                }
+            };
+        }
         case UPDATE_SPACE_CONTENT: {
-
             let space_content = {};
             if (state.space.contents) {
                 space_content = state.space.contents.find(element => element.id === payload.id);
             }
-            
+
             if (!space_content) {
                 space_content = {};
             }
@@ -208,7 +219,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case RESET_SPACE_CONTENT_MARKUP: {
             let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.id === payload);
             let content = contents[idx];
             content = {
                 ...content,
@@ -290,6 +301,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 toolBarOption: {},
+            };
+        case SET_SPACE_WEB_RTC_USER: {
+            let webRTCUser = state.webRTCUsers.find(element => element.user_id === payload.user_id);
+
+            webRTCUser = {
+                ...webRTCUser,
+                ...payload,
+            };
+
+            let webRTCUsers = state.webRTCUsers.filter(
+                element => element.user_id !== payload.user_id,
+            );
+
+            webRTCUsers.push(webRTCUser);
+            return {
+                ...state,
+                webRTCUsers: webRTCUsers,
+            };
+        }
+
+        case RESET_SPACE_WEB_RTC_USERS:
+            return {
+                ...state,
+                webRTCUsers: [],
             };
         default:
             return state;

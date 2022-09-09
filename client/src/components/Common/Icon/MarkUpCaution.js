@@ -4,7 +4,7 @@ function MarkUpCaution(props) {
     const { size } = props;
 
     //default data
-    let iconSize = 24;
+    let iconSize = 32;
 
     if (size) {
         iconSize = size;
@@ -14,32 +14,16 @@ function MarkUpCaution(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 28 28"
+            viewBox="0 0 32 32"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M15.7755 4.51405C14.9779 3.16199 13.0221 3.16198 12.2245 4.51405L2.78828 20.5103C1.97764 21.8845 2.96832 23.6191 4.5638 23.6191H23.4362C25.0317 23.6191 26.0224 21.8845 25.2117 20.5103L15.7755 4.51405Z"
-                fill="url(#paint0_linear_348_6989)"
-                stroke="white"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M17.537 5.44935C16.8466 4.27893 15.1535 4.27893 14.463 5.44935L3.6788 23.7308C2.97707 24.9203 3.83466 26.4219 5.21579 26.4219H26.7842C28.1654 26.4219 29.023 24.9203 28.3212 23.7307L17.537 5.44935ZM16.5514 19.6909L17.1429 14.3384V11.4287H14.8572V14.3384L15.4633 19.6909H16.5514ZM17.0845 22.8573V20.6089H14.9083V22.8573H17.0845Z"
+                fill="white"
             />
-            <path
-                d="M15 12.5459L14.4824 17.2294H13.5304L13 12.5459V10H15V12.5459ZM14.9489 18.0327V20H13.0447V18.0327H14.9489Z"
-                fill="#282828"
-            />
-            <defs>
-                <linearGradient
-                    id="paint0_linear_348_6989"
-                    x1="13.3145"
-                    y1="12.3367"
-                    x2="7.22905"
-                    y2="22.7438"
-                    gradientUnits="userSpaceOnUse"
-                >
-                    <stop stop-color="#FFE604" />
-                    <stop offset="1" stop-color="#CAB600" />
-                </linearGradient>
-            </defs>
         </svg>
     );
 }
