@@ -914,7 +914,7 @@
   cursor: pointer;
 }
 
-.MarkerTime{
+.ChapterTime{
 display: flex;
 flex-direction: row;
 justify-content: center;
@@ -929,10 +929,10 @@ border-radius: 2px;
   color: #3E7BFA;
 
 }
-.ActiveMarker {
+.ActiveChapter {
   background: #E7E9EC;
 }
-.ActiveMarker span{
+.ActiveChapter span{
   font-weight: 700;
 }
 

@@ -1,6 +1,10 @@
 const express = require("express");
-const { createServer } = require("http");
-const { Server } = require("socket.io");
+const {
+  createServer
+} = require("http");
+const {
+  Server
+} = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
@@ -33,7 +37,10 @@ io.attach(httpServer, {
 // space 참가
 io.on("connection", (socket) => {
   socket.on("space_join", async (data) => {
-    const { space_id, user_id } = data;
+    const {
+      space_id,
+      user_id
+    } = data;
 
     try {
       await query.update_user_space_join_time(
@@ -62,31 +69,40 @@ io.on("connection", (socket) => {
 
       await Promise.all(
         contents.rows.map(async (element) => {
-          if (element.type === "bundle") {
-            const content = await query.get_bundle_content(element.resource_id);
-            element.title = content.rows[0].title;
-            element.description = content.rows[0].description;
-            let resources = [];
-            const resource_list = await query.get_sub_resource_list(
-              element.resource_id
-            );
-            await Promise.all(
-              resource_list.rows.map(async (element) => {
-                resources.push({
-                  id: element.id,
-                  name: element.name,
-                  type: element.type,
-                  description: element.description,
-                  info: {
-                    size: element.size,
-                  },
-                });
-              })
-            );
+          switch (element.type) {
+            case 'bundle':
+              const content = await query.get_bundle_content(element.resource_id);
+              element.title = content.rows[0].title;
+              element.description = content.rows[0].description;
+              let resources = [];
+              const resource_list = await query.get_sub_resource_list(
+                element.resource_id
+              );
+              await Promise.all(
+                resource_list.rows.map(async (element) => {
+                  resources.push({
+                    id: element.id,
+                    name: element.name,
+                    type: element.type,
+                    description: element.description,
+                    info: {
+                      size: element.size,
+                    },
+                  });
+                })
+              );
 
-            element.data = {
-              "sub-resources": resources,
-            };
+              element.data = {
+                "sub-resources": resources,
+              };
+              break;
+
+            case 'video':
+              const chapter = await query.get_chapter_list(element.resource_id);
+              element.data = {
+                'chapter': chapter.rows
+              }
+              break;
           }
 
           const markups = contents_markup.rows
@@ -167,7 +183,10 @@ io.on("connection", (socket) => {
 
       //chat 이벤트 생성
       socket.on("message", async (event) => {
-        const { user_id, message } = event;
+        const {
+          user_id,
+          message
+        } = event;
 
         io.sockets.in(space.rows[0].id).emit("message", {
           user_id: user_id,
@@ -177,7 +196,11 @@ io.on("connection", (socket) => {
 
       //1:1 chat 이벤트 생성
       socket.on("private_message", async (event) => {
-        const { space_id, user_id, message } = event;
+        const {
+          space_id,
+          user_id,
+          message
+        } = event;
 
         io.in(findUser(space_id, user_id).socketID).emit("private_message", {
           user_id: user_id,
@@ -187,7 +210,10 @@ io.on("connection", (socket) => {
 
       //contents control 이벤트 생성
       socket.on("content_control", async (event) => {
-        const { type, control_data } = event;
+        const {
+          type,
+          control_data
+        } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -235,7 +261,10 @@ io.on("connection", (socket) => {
 
       //contents markup 이벤트 생성
       socket.on("content_markup", async (event) => {
-        const { type, markup_data } = event;
+        const {
+          type,
+          markup_data
+        } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;

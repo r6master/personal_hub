@@ -547,7 +547,7 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
-                                {process.env.NODE_ENV === 'development' && (
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
                                         onClick={testDisconnect}
                                         icon={null}
@@ -560,7 +560,7 @@ const Space = props => {
                                         fontSize="10px"
                                     />
                                 )}
-                                {process.env.NODE_ENV === 'development' && (
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
                                         onClick={() => {
                                             testReconnect(space.id);

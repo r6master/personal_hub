@@ -11,12 +11,6 @@ const storage = require("../utils/storage");
 const keys = require("../../config/keys");
 const mv = require("mv");
 const multer = require("multer");
-const {
-  storage_v1beta2
-} = require("googleapis");
-const {
-  type
-} = require("os");
 
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {

@@ -1,4 +1,3 @@
-const passport = require("passport");
 const query = require("../query");
 const {
     AUTHENTICATE
@@ -376,24 +375,35 @@ module.exports = (app) => {
                         element.url = await storage.convertResourceAddress(element.url);
                     }
 
-                    let resources = []
-                    const resource_list = await query.get_sub_resource_list(resource_id);
-                    await Promise.all(
-                        resource_list.rows.map(async (element) => {
-                            resources.push({
-                                id: element.id,
-                                name: element.name,
-                                type: element.type,
-                                description: element.description,
-                                info: {
-                                    size: element.size
-                                }
-                            })
-                        })
-                    )
+                    switch (element.type) {
+                        case 'bundle':
+                            let resources = []
+                            const resource_list = await query.get_sub_resource_list(resource_id);
+                            await Promise.all(
+                                resource_list.rows.map(async (element) => {
+                                    resources.push({
+                                        id: element.id,
+                                        name: element.name,
+                                        type: element.type,
+                                        description: element.description,
+                                        info: {
+                                            size: element.size
+                                        }
+                                    })
+                                })
+                            )
 
-                    element.data = {
-                        'sub-resources': resources
+                            element.data = {
+                                'sub-resources': resources
+                            }
+                            break;
+
+                        case 'video':
+                            const chapter = await query.get_chapter_list(element.resource_id);
+                            element.data = {
+                                'chapter': chapter.rows
+                            }
+                            break;
                     }
 
                     element.markups = space_content_markups.rows;

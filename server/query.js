@@ -3740,6 +3740,16 @@ const query = {
       [bundle_id]
     ),
 
+  get_chapter_list: (content_id) =>
+    pool.query(
+      `
+        SELECT id, resource_id, time, title, description, thumbnail_url
+        FROM   chapter AS c
+        WHERE  c.resource_id = $1 
+      `,
+      [content_id]
+    ),
+
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
     return pool.query(
       `

@@ -7,53 +7,8 @@ import { addControl, updateControl } from '../../../socket';
 import { setSpaceToolBarOption } from '../../../../../../actions';
 import FastForward from '../../../../../Common/Icon/FastForward';
 import FastBackward from '../../../../../Common/Icon/FastBackward';
-import VideoTimeStamp from './VideoTimeStamp';
 import Bookmark from '../../../../../Common/Icon/Bookmark';
-
-const timeMarkers = [
-    { time: 0, title: 'intro', description: 'Beginning of the video', thumbnail: null },
-    {
-        time: 5,
-        title: '5sec mark',
-        description:
-            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        thumbnail: null,
-    },
-    {
-        time: 8,
-        title: '8sec mark',
-        description:
-            'Lorem ipsum dolor sit amet, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        thumbnail: null,
-    },
-    {
-        time: 20,
-        title: '20sec mark',
-        description:
-            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-        thumbnail: null,
-    },
-    {
-        time: 30,
-        title: '30sec mark',
-        description:
-            'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Tristique senectus et netus et malesuada. Arcu dictum varius duis at consectetur lorem. Tristique risus nec feugiat in fermentum posuere urna nec tincidunt. Euismod in pellentesque massa placerat. Bibendum at varius vel pharetra vel turpis nunc. Platea dictumst quisque sagittis purus sit amet volutpat consequat mauris.',
-        thumbnail: null,
-    },
-    {
-        time: 40,
-        title: '40sec mark',
-        description:
-            'Lorem ipsum dolor sit amet, Tristique senectus et netus et malesuada. Arcu dictum varius duis at consectetur lorem. Tristique risus nec feugiat in fermentum posuere urna nec tincidunt. Euismod in pellentesque massa placerat. Bibendum at varius vel pharetra vel turpis nunc. Platea dictumst quisque sagittis purus sit amet volutpat consequat mauris.',
-        thumbnail: null,
-    },
-    {
-        time: 80,
-        title: '80sec mark',
-        description: 'Lorem ipsum dolor sit amet,',
-        thumbnail: null,
-    },
-];
+import Cross from '../../../../../Common/Button/Cross';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -70,7 +25,7 @@ const VideoViewer = props => {
     });
     const [isPlay, setIsPlay] = React.useState(false);
     const [isTimeStampOpen, setIsTimeStampOpen] = React.useState(false);
-    const [selectedTimeMarker, setSelectedTimeMarker] = React.useState(timeMarkers[0]);
+    const [selectedChapter, setSelectedChapter] = React.useState(null);
 
     // initialize
     React.useEffect(() => {
@@ -81,6 +36,8 @@ const VideoViewer = props => {
                 option: null,
             }),
         );
+
+        if (content.data.chapter) setSelectedChapter(content.data.chapter[0]);
     }, [ref.current]);
 
     React.useEffect(() => {
@@ -138,22 +95,22 @@ const VideoViewer = props => {
         }
     };
 
-    const checkActiveMarker = (currentTime, timeMarkers) => {
-        if (currentTime < timeMarkers[0].time) return setSelectedTimeMarker(timeMarkers[0]);
+    const checkActiveChapter = (currentTime, chapters) => {
+        if (currentTime < chapters[0].time) return setSelectedChapter(chapters[0]);
 
-        const activeMarker = timeMarkers.find((timeMarker, index) => {
-            if (!timeMarkers[index + 1]) return timeMarkers[index];
-            return currentTime < timeMarkers[index + 1]?.time;
+        const activeChapter = chapters.find((chapter, index) => {
+            if (!chapter[index + 1]) return chapter[index];
+            return currentTime < chapter[index + 1]?.time;
         });
 
-        setSelectedTimeMarker(activeMarker);
+        setSelectedChapter(activeChapter);
     };
 
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveMarker(observedVideoElement.currentTime, timeMarkers);
+            checkActiveChapter(observedVideoElement.currentTime, content.data.chapter);
 
             if (
                 isControl &&
@@ -293,13 +250,57 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    const handleMarkerClick = markerTime => {
-        const observedVideoElement = ref && ref.current;
-        observedVideoElement.currentTime = markerTime;
-    };
-
     const handleTimeStampOpen = () => {
         setIsTimeStampOpen(!isTimeStampOpen);
+    };
+
+    const renderChapter = () => {
+        const handleChapterClick = chapterTime => {
+            const observedVideoElement = ref && ref.current;
+            observedVideoElement.currentTime = chapterTime;
+        };
+
+        return (
+            <>
+                {isTimeStampOpen && (
+                    <>
+                        <div className="TimeStampContainer">
+                            <div className="TimeStampHeader Body1">
+                                <span>Time Stamp</span>
+                                <Cross size="14" onClick={handleTimeStampOpen} />
+                            </div>
+                            <ul className="TimeStampBody">
+                                {content.data.chapter &&
+                                    content.data.chapter.map(({ time, title }) => {
+                                        return (
+                                            <>
+                                                <li
+                                                    className={
+                                                        time === selectedChapter.time
+                                                            ? 'TimeStampBox ActiveChapter'
+                                                            : 'TimeStampBox'
+                                                    }
+                                                    onClick={() => handleChapterClick(time)}
+                                                >
+                                                    <div className="ChapterTime Caption1">
+                                                        {time}
+                                                    </div>
+                                                    <span className="Body1">
+                                                        {title}
+                                                    </span>
+                                                </li>
+                                            </>
+                                        );
+                                    })}
+                            </ul>
+                        </div>
+                        <div className="TimeStampDescriptionBox">
+                            <span>{selectedChapter.description}</span>
+                        </div>
+                    </>
+                )}
+            </>
+        );
     };
 
     return (
@@ -308,15 +309,7 @@ const VideoViewer = props => {
                 <div className="TimeStampButton" onClick={handleTimeStampOpen}>
                     <Bookmark color={'white'} />
                 </div>
-                {timeMarkers && (
-                    <VideoTimeStamp
-                        open={isTimeStampOpen}
-                        timeMarkers={timeMarkers}
-                        selectedTimeMarker={selectedTimeMarker}
-                        onMarkerClick={handleMarkerClick}
-                        onClose={handleTimeStampOpen}
-                    />
-                )}
+                {content.data.chapter && renderChapter()}
                 <video
                     src={content.url}
                     ref={ref}
