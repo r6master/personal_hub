@@ -19,6 +19,17 @@
     background: #F3F4F5;
 }
 
+.StartLayout .Version {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 2rem 3rem;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: #F3F4F5;
+}
+
 .StartLayout .TopLinkFrame {
     position: absolute;
     width: auto;

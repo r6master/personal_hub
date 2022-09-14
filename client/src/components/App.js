@@ -16,7 +16,6 @@ import queryString from 'query-string';
 import { setToken, setRefreshToken } from '../utils/auth';
 import TopMenu from './Space/Lobby/TopMenu';
 import * as commonTypes from './type';
-import Content from './Content';
 
 // 컴포넌트 import
 const ARCList = lazy(() => import('./ARCList'));
