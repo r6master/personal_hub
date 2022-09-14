@@ -17,9 +17,9 @@ const LocalVideo = props => {
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const touchRef = useRef(null);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
-
+    const [mediaStream, setMediaStream] = React.useState(null);
     useEffect(async () => {
-        try{
+        try {
             let localStream = null;
             let availableCAM = false;
 
@@ -28,29 +28,39 @@ const LocalVideo = props => {
             } else {
                 // 카메라와 마이크 리스트
                 navigator.mediaDevices
-                .enumerateDevices()
-                .then(function (devices) {
-                    devices.forEach(function (device) {});
-                })
-                .catch(function (err) {
-                    handleNotificationOpen(err.name + ': ' + err.message, 'error');
-                });
+                    .enumerateDevices()
+                    .then(function (devices) {
+                        devices.forEach(function (device) {});
+                    })
+                    .catch(function (err) {
+                        handleNotificationOpen(err.name + ': ' + err.message, 'error');
+                    });
 
                 localStream = await getLocalStream();
+                setMediaStream(localStream);
                 availableCAM = true;
             }
-    
+
             subscribeWebRtcSocket(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
-        }
-        catch(e){
+        } catch (e) {
             console.log(e.message);
         }
-        
+
         return () => {};
     }, []);
+
+    React.useEffect(() => {
+        return () => {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => {
+                    track.stop();
+                });
+            }
+        };
+    }, [mediaStream]);
 
     React.useEffect(() => {
         try {
