@@ -28,14 +28,14 @@ const TopMenu = props => {
     });
 
     useEffect(() => {
-        if (location.pathname.includes('resource')) {
-            setActivateMenu(menu[1].type);
-        }
-    }, []);
-
-    useEffect(() => {
         if (!location.pathname.includes('resource') && !location.pathname.includes('space')) {
             setActivateMenu('');
+        }
+
+        if (location.pathname.includes('resource')) {
+            setActivateMenu(menu[1].type);
+        } else if (location.pathname.includes('space')) {
+            setActivateMenu(menu[0].type);
         }
     }, [location.pathname]);
 
