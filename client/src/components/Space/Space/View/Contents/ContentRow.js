@@ -9,6 +9,7 @@ import VideoIcon from '../../../../Common/Icon/Video';
 import DocumentIcon from '../../../../Common/Icon/Document';
 import BundleIcon from '../../../../Common/Icon/Bundle';
 import { Tooltip } from '@mui/material';
+import numberFormatter from '../../../../../utils/numberFormatter';
 
 const ContentRow = props => {
     const { content, onClick, selectContent, onDoubleClick } = props;
@@ -58,7 +59,9 @@ const ContentRow = props => {
                                 <label className="Title Body1">{content.title}</label>
                             </Tooltip>
                             {content.size && (
-                                <label className="Caption1">{`${content.size}MB`}</label>
+                                <label className="Caption1">
+                                    {content.size && numberFormatter(content.size, 2)}
+                                </label>
                             )}
                         </div>
                     </div>
