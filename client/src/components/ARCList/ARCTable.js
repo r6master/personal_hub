@@ -4,7 +4,7 @@ import { withRouter } from 'react-router-dom';
 import MaterialTable, { MTableBody, MTableBodyRow, MTableToolbar } from 'material-table';
 import { Tooltip } from '@material-ui/core';
 import { Avatar, Button, Empty, Select } from 'antd';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import {
     fetchGuideData,
     fetchGuideList,

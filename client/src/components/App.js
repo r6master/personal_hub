@@ -33,7 +33,6 @@ const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
 const ResourceView = React.lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
-const UserDetail = React.lazy(() => import('./UserDetail'));
 const UserManagement = React.lazy(() => import('./SettingPage/User/UserManagement'));
 const Start = React.lazy(() => import('./LandingPage'));
 const QR = React.lazy(() => import('./Profile/QR/QR'));
@@ -236,11 +235,6 @@ const App = () => {
                             <PrivateRouteWithModule
                                 path="/user/management"
                                 component={UserManagement}
-                                featureID={6310}
-                            />
-                            <PrivateRouteWithModule
-                                path="/user/:id"
-                                component={UserDetail}
                                 featureID={6310}
                             />
                             <Route

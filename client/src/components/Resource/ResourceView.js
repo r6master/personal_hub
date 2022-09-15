@@ -11,7 +11,7 @@ import {
     resetRelatedArc,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import styles from './Style/Resource.module.css';
 import CommentList from './CommentList';
 import RelatedARC from './RelatedARC';
