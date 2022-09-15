@@ -1,324 +1,265 @@
-import React, { Component, Suspense, lazy } from 'react';
-import { connect } from 'react-redux';
-import axios from 'axios';
+import * as React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { BrowserRouter, Route, Switch, Redirect } from 'react-router-dom';
-import { Button, Result } from 'antd';
-import Loader from './Loader';
-import AppLayout from './AppLayout';
+import TopMenu from './TopMenu';
+import * as types from './LandingPage/types';
 import PrivateRouteWithModule from './Routes/PrivateRouteWithModule';
+import queryString from 'query-string';
 import {
     fetchCurrentUserData,
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
 } from '../actions';
-import * as types from './LandingPage/types';
-import queryString from 'query-string';
-import { setToken, setRefreshToken } from '../utils/auth';
-import TopMenu from './Space/Lobby/TopMenu';
-import * as commonTypes from './type';
 
 // 컴포넌트 import
-const ARCList = lazy(() => import('./ARCList'));
-const ARCView = lazy(() => import('./ARCList/ARCView'));
-const CompanyManagement = lazy(() => import('./SettingPage/Company/CompanyManagement'));
-const CompanyModule = lazy(() => import('./SettingPage/Company/CompanyModule'));
-const CompanyPermission = lazy(() => import('./SettingPage/Organization/CompanyPermission'));
-const CompanyRole = lazy(() => import('./SettingPage/Organization/CompanyRole'));
-const CompanyUsage = lazy(() => import('./SettingPage/Organization/Usage/CompanyUsage'));
-const DiscourseSSO = lazy(() => import('./DiscourseSSO'));
-const GroupManagement = lazy(() =>
+const ARCList = React.lazy(() => import('./ARCList'));
+const ARCView = React.lazy(() => import('./ARCList/ARCView'));
+const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
+const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
+const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
+const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
+const CompanyUsage = React.lazy(() => import('./SettingPage/Organization/Usage/CompanyUsage'));
+const DiscourseSSO = React.lazy(() => import('./DiscourseSSO'));
+const GroupManagement = React.lazy(() =>
     import('./SettingPage/Organization/GroupManagement/GroupManagement'),
 );
-const GuideCreate = lazy(() => import('./Guide/GuideCreate'));
-const GuideList = lazy(() => import('./Guide'));
-const GuideView = lazy(() => import('./Guide/GuideView'));
-const Entry = lazy(() => import('./LandingPage'));
-const Profile = lazy(() => import('./Profile'));
-const ProfileUsage = lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
-const UserFavorite = lazy(() => import('./Profile/UserFavorite'));
-const ResourceView = lazy(() => import('./Resource/ResourceView'));
-const ResetPasswordForm = lazy(() => import('./ResetPasswordForm'));
-const TermsOfService = lazy(() => import('./TermsOfService'));
-const UserDetail = lazy(() => import('./UserDetail'));
-const UserManagement = lazy(() => import('./SettingPage/User/UserManagement'));
-const Start = lazy(() => import('./LandingPage'));
-const QR = lazy(() => import('./Profile/QR/QR'));
-const ProductManagement = lazy(() =>
+const GuideCreate = React.lazy(() => import('./Guide/GuideCreate'));
+const GuideList = React.lazy(() => import('./Guide'));
+const GuideView = React.lazy(() => import('./Guide/GuideView'));
+const Entry = React.lazy(() => import('./LandingPage'));
+const Profile = React.lazy(() => import('./Profile'));
+const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
+const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
+const ResourceView = React.lazy(() => import('./Resource/ResourceView'));
+const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
+const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
+const UserDetail = React.lazy(() => import('./UserDetail'));
+const UserManagement = React.lazy(() => import('./SettingPage/User/UserManagement'));
+const Start = React.lazy(() => import('./LandingPage'));
+const QR = React.lazy(() => import('./Profile/QR/QR'));
+const ProductManagement = React.lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
 );
-const Lobby = lazy(() => import('./Space'));
-const Space = lazy(() => import('./Space/Space/View/Space'));
-const Contents = lazy(() => import('./Content'));
+const Lobby = React.lazy(() => import('./Space'));
+const Space = React.lazy(() => import('./Space/View/Space'));
+const Contents = React.lazy(() => import('./Content'));
 
-const styles = {
-    layout: { height: '100%' },
-    result: {
-        height: '80vh',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexDirection: 'column',
-    },
-};
+const App = () => {
+    const dispatch = useDispatch();
+    const current_user = useSelector(state => state.current_user);
+    const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
+    const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
+    const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
 
-
-class App extends Component {
-    constructor(props) {
-        super(props);
-    }
-
-    // 컴포넌트 마운트시 현재 사용자 정보 & 파이어베이스 노티피케이션 요청
-    async componentDidMount() {
+    React.useEffect(async () => {
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
             window.location.pathname !== '/signup'
         ) {
-            await this.props.fetchCurrentUserData();
+            await dispatch(fetchCurrentUserData());
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-            await this.props.fetchNotificationsFromFirebase(true);
-            await this.props.fetchPrivacyLevelData();
+            await dispatch(fetchNotificationsFromFirebase());
+            await dispatch(fetchPrivacyLevelData());
         }
-    }
+    }, []);
 
-    render() {
-        return (
-            <BrowserRouter>
-                <main className="AppLayout">
-                    {this.props.current_user.data && this.props.current_user.data.is_email_auth && (
-                        <TopMenu menu={commonTypes.menu} />
-                    )}
-                    <AppLayout>
-                        <Suspense fallback={<Loader height="100%" delay={500} />}>
-                            <Switch>
-                                <Route
-                                    exact
-                                    path="/"
-                                    render={() => {
-                                        // 현재 사용자 정보가 있을시 레벨 1~3 단계 접근 가능 메뉴를 하나로 취합 & feature_id로 sort
-                                        if (this.props.current_user.data) {
-                                            const allMenus = [
-                                                ...this.props.level1Menus,
-                                                ...this.props.level2Menus,
-                                                ...this.props.level3Menus,
-                                            ].sort((a, b) => a.feature_id - b.feature_id);
+    return (
+        <BrowserRouter>
+            <main className="AppLayout">
+                {current_user.data && current_user.data.is_email_auth && <TopMenu />}
+                <div className="ContentLayout">
+                    <React.Suspense fallback={null}>
+                        <Switch>
+                            <Route
+                                exact
+                                path="/"
+                                render={() => {
+                                    // 현재 사용자 정보가 있을시 레벨 1~3 단계 접근 가능 메뉴를 하나로 취합 & feature_id로 sort
+                                    if (current_user.data) {
+                                        const allMenus = [
+                                            ...level1Menus,
+                                            ...level2Menus,
+                                            ...level3Menus,
+                                        ].sort((a, b) => a.feature_id - b.feature_id);
 
-                                            // 접근 가능 메뉴가 없을시 경고 출력
-                                            if (allMenus.length === 0) {
-                                                return (
-                                                    <div style={styles.result}>
-                                                        <Result
-                                                            status="warning"
-                                                            title="Access Denied"
-                                                            subTitle="You do not have any permissions to access the menu. Please contact the system administrator"
-                                                        />
-                                                        <Button
-                                                            icon="logout"
-                                                            onClick={async () => {
-                                                                await axios.get('/api/logout');
-                                                                setToken('');
-                                                                setRefreshToken('');
-                                                                window.location.href = '/';
-                                                            }}
-                                                        >
-                                                            Logout
-                                                        </Button>
-                                                    </div>
-                                                );
-                                            }
+                                        // 레벨 1~3 메뉴들중 url 이 있는 메뉴를 선택후 이동
+                                        const firstAvailableUrl = allMenus.find(({ url }) => url);
+                                        return (
+                                            <Redirect
+                                                to={firstAvailableUrl ? '/space/lobby' : '/'}
+                                            />
+                                        );
+                                        // url 없을시 랜딩페이지로 이동
+                                    } else {
+                                        return <Entry />;
+                                    }
+                                }}
+                            />
 
-                                            // 레벨 1~3 메뉴들중 url 이 있는 메뉴를 선택후 이동
-                                            const firstAvailableUrl = allMenus.find(
-                                                ({ url }) => url,
-                                            );
-                                            return (
-                                                <Redirect
-                                                    to={firstAvailableUrl ? '/space/lobby' : '/'}
-                                                />
-                                            );
-                                            // url 없을시 랜딩페이지로 이동
-                                        } else {
-                                            return <Entry />;
-                                        }
-                                    }}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/space/lobby"
-                                    component={Lobby}
-                                    featureID={9100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/3da/list"
-                                    component={ARCList}
-                                    featureID={1100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/3da/view/:id"
-                                    component={ARCView}
-                                    featureID={1100}
-                                />
-                                <Route
-                                    exact
-                                    path="/company/management"
-                                    render={props => <CompanyManagement {...props} />}
-                                />
-                                <Route
-                                    exact
-                                    path="/company/module"
-                                    render={props => <CompanyModule {...props} />}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/company/permission"
-                                    component={CompanyPermission}
-                                    featureID={6230}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/company/role"
-                                    component={CompanyRole}
-                                    featureID={6220}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/company/usage"
-                                    component={CompanyUsage}
-                                    featureID={6260}
-                                />
-                                <Route
-                                    exact
-                                    path="/discourse/sso"
-                                    render={props => <DiscourseSSO {...props} />}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/guide/create"
-                                    component={GuideCreate}
-                                    featureID={3200}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/guide/list"
-                                    component={GuideList}
-                                    featureID={3100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/guide/view/:id"
-                                    component={GuideView}
-                                    featureID={3100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/group/management"
-                                    component={GroupManagement}
-                                    featureID={6240}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/product/management"
-                                    component={ProductManagement}
-                                    featureID={6245}
-                                />
-                                <Route
-                                    exact
-                                    path="/policy"
-                                    render={props => {
-                                        // 시스템에 접속 되어있을시 / path 로 강제이동
-                                        if (this.props.current_user.data) {
-                                            return <Redirect to="/" />;
-                                        } else {
-                                            return <TermsOfService {...props} />;
-                                        }
-                                    }}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/profile/info"
-                                    component={Profile}
-                                    featureID={8100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/profile/qr"
-                                    component={QR}
-                                    featureID={8200}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/profile/usage"
-                                    component={ProfileUsage}
-                                    featureID={8300}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/profile/userfavorite"
-                                    component={UserFavorite}
-                                    featureID={8400}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/resource/list"
-                                    component={Contents}
-                                    featureID={2100}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/resource/view/id=:id&type=:type"
-                                    component={ResourceView}
-                                    featureID={2100}
-                                />
-                                <Route
-                                    exact
-                                    path="/signup"
-                                    render={props => {
-                                        // 접속된 사용자가 있을시 / path 로 강제이동
-                                        if (this.props.current_user.data) {
-                                            return <Redirect to="/" />;
-                                        } else {
-                                            return <Start status={types.PAGE_TYPE.signUp} />;
-                                        }
-                                    }}
-                                />
-                                <Route
-                                    exact
-                                    path="/resetpassword"
-                                    render={props => {
-                                        // 접속된 사용자가 있을시 / path 로 강제이동
-                                        if (this.props.current_user.data) {
-                                            return <Redirect to="/" />;
-                                        } else {
-                                            return <ResetPasswordForm {...props} />;
-                                        }
-                                    }}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/user/management"
-                                    component={UserManagement}
-                                    featureID={6310}
-                                />
-                                <PrivateRouteWithModule
-                                    path="/user/:id"
-                                    component={UserDetail}
-                                    featureID={6310}
-                                />
-                                <Route
-                                    exact
-                                    path="/space/view"
-                                    render={e => {
-                                        const query = queryString.parse(e.location.search);
-                                        return <Space space_id={query.space_id} />;
-                                    }}
-                                />
-                                {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
-                                <Route exact path="*" render={() => <Redirect to="/" />} />
-                            </Switch>
-                        </Suspense>
-                    </AppLayout>
-                </main>
-            </BrowserRouter>
-        );
-    }
-}
+                            <PrivateRouteWithModule
+                                path="/space/lobby"
+                                component={Lobby}
+                                featureID={9100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/3da/list"
+                                component={ARCList}
+                                featureID={1100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/3da/view/:id"
+                                component={ARCView}
+                                featureID={1100}
+                            />
+                            <Route
+                                exact
+                                path="/company/management"
+                                render={props => <CompanyManagement {...props} />}
+                            />
+                            <Route
+                                exact
+                                path="/company/module"
+                                render={props => <CompanyModule {...props} />}
+                            />
+                            <PrivateRouteWithModule
+                                path="/company/permission"
+                                component={CompanyPermission}
+                                featureID={6230}
+                            />
+                            <PrivateRouteWithModule
+                                path="/company/role"
+                                component={CompanyRole}
+                                featureID={6220}
+                            />
+                            <PrivateRouteWithModule
+                                path="/company/usage"
+                                component={CompanyUsage}
+                                featureID={6260}
+                            />
+                            <Route
+                                exact
+                                path="/discourse/sso"
+                                render={props => <DiscourseSSO {...props} />}
+                            />
+                            <PrivateRouteWithModule
+                                path="/guide/create"
+                                component={GuideCreate}
+                                featureID={3200}
+                            />
+                            <PrivateRouteWithModule
+                                path="/guide/list"
+                                component={GuideList}
+                                featureID={3100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/guide/view/:id"
+                                component={GuideView}
+                                featureID={3100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/group/management"
+                                component={GroupManagement}
+                                featureID={6240}
+                            />
+                            <PrivateRouteWithModule
+                                path="/product/management"
+                                component={ProductManagement}
+                                featureID={6245}
+                            />
+                            <Route
+                                exact
+                                path="/policy"
+                                render={props => {
+                                    // 시스템에 접속 되어있을시 / path 로 강제이동
+                                    if (this.props.current_user.data) {
+                                        return <Redirect to="/" />;
+                                    } else {
+                                        return <TermsOfService {...props} />;
+                                    }
+                                }}
+                            />
+                            <PrivateRouteWithModule
+                                path="/profile/info"
+                                component={Profile}
+                                featureID={8100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/profile/qr"
+                                component={QR}
+                                featureID={8200}
+                            />
+                            <PrivateRouteWithModule
+                                path="/profile/usage"
+                                component={ProfileUsage}
+                                featureID={8300}
+                            />
+                            <PrivateRouteWithModule
+                                path="/profile/userfavorite"
+                                component={UserFavorite}
+                                featureID={8400}
+                            />
+                            <PrivateRouteWithModule
+                                path="/resource/list"
+                                component={Contents}
+                                featureID={2100}
+                            />
+                            <PrivateRouteWithModule
+                                path="/resource/view/id=:id&type=:type"
+                                component={ResourceView}
+                                featureID={2100}
+                            />
+                            <Route
+                                exact
+                                path="/signup"
+                                render={props => {
+                                    // 접속된 사용자가 있을시 / path 로 강제이동
+                                    if (this.props.current_user.data) {
+                                        return <Redirect to="/" />;
+                                    } else {
+                                        return <Start status={types.PAGE_TYPE.signUp} />;
+                                    }
+                                }}
+                            />
+                            <Route
+                                exact
+                                path="/resetpassword"
+                                render={props => {
+                                    // 접속된 사용자가 있을시 / path 로 강제이동
+                                    if (this.props.current_user.data) {
+                                        return <Redirect to="/" />;
+                                    } else {
+                                        return <ResetPasswordForm {...props} />;
+                                    }
+                                }}
+                            />
+                            <PrivateRouteWithModule
+                                path="/user/management"
+                                component={UserManagement}
+                                featureID={6310}
+                            />
+                            <PrivateRouteWithModule
+                                path="/user/:id"
+                                component={UserDetail}
+                                featureID={6310}
+                            />
+                            <Route
+                                exact
+                                path="/space/view"
+                                render={e => {
+                                    const query = queryString.parse(e.location.search);
+                                    return <Space space_id={query.space_id} />;
+                                }}
+                            />
 
-function mapStateToProps({ current_user, selected_module }) {
-    return {
-        current_user,
-        level1Menus: current_user.data.menu?.level_1_menus,
-        level2Menus: current_user.data.menu?.level_2_menus,
-        level3Menus: current_user.data.menu?.level_3_menus,
-        selected_module,
-    };
-}
+                            {/* 위에 명시된 route 이외의 url을 입력하면 / path 로 강제이동 */}
+                            <Route exact path="*" render={() => <Redirect to="/" />} />
+                        </Switch>
+                    </React.Suspense>
+                </div>
+            </main>
+        </BrowserRouter>
+    );
+};
 
-export default connect(mapStateToProps, {
-    fetchCurrentUserData,
-    fetchNotificationsFromFirebase,
-    fetchPrivacyLevelData,
-})(App);
+export default App;

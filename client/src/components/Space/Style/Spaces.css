@@ -25,7 +25,7 @@
   box-sizing: content-box;
   width: 32px;
   height: 32px;
-  font-family: Helvetica;
+  font-family: Noto Sans;
   font-style: normal;
   font-weight: normal;
   font-size: 12px;
@@ -59,6 +59,10 @@
   height: 3.5rem;
   margin: 0rem;
   padding: 0rem;
+}
+
+.SpacesLayout .TitleLayout .Title{
+  color: #12273D;
 }
 
 .TitleLayoutBtns {
@@ -98,15 +102,6 @@
 .SubTitle {
   margin-top: 1rem;
   margin-left: 0.875rem;
-}
-
-.ContentLayout {
-  display: flex;
-  justify-content: flex-start;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  width: 100%;
-  overflow-y: scroll;
 }
 
 /*Space Create Button*/
@@ -150,6 +145,7 @@
 
 .ResetKeywordButton{
   display: flex;
+  margin-right: 8px;
 }
 
 .ShowResetButton{
@@ -688,7 +684,7 @@
   flex: 1;
   justify-content: center;
   align-items: center;
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 700;
   font-size: 17px;

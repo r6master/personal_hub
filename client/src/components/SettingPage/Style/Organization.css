@@ -1,5 +1,6 @@
 /* ProductManagement */
 .ProductManagementContainer{
+    width: 100%;
     display: flex;
     flex-direction: row;
     padding: 0.5em 0.8em;

@@ -3,12 +3,13 @@
 }
 
 .Container {
+  width: 100%;
   background-color: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
   height: 100%;
   border-radius: 0.5em;
   padding: 0.5em 0.8em;
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 
 /*Company Role*/
@@ -41,7 +42,7 @@
   padding: 0.5em 0.8em;
   border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-  overflow-y: scroll;
+  overflow-y: auto;
 }
 
 .MenuL1,
@@ -130,6 +131,7 @@
   height: 30px;
 }
 .GroupContainer {
+  width: 100%;
   display: flex;
   flex-direction: row;
   height: 100%;
@@ -158,7 +160,7 @@
 
 .ContentContainer {
   height: 99%;
-  /* width: 65%; */
+  width: 65%;
   background-color: #ffffff;
   padding: 0.5em 0.8em;
   border-radius: 0.5em;
@@ -172,7 +174,7 @@
   border-radius: 0.5em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
   height: 99%;
-  /* width: 35%; */
+  width: 35%;
 }
 
 .DetailContainer {
@@ -191,7 +193,6 @@
   display: flex;
   align-items: center;
   margin-bottom: 1rem
-  ;
 }
 
 .ProgressContainer p:last-child{
@@ -206,7 +207,6 @@
 
 .MuiFormControl-root input {
   padding: 8px 100px;
-  /* border: 1px solid #d9d9d9; */
 }
 
 .MuiFormControl-root fieldset legend{
