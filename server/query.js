@@ -3745,12 +3745,30 @@ const query = {
       [bundle_id]
     ),
 
-  get_chapter_list: (content_id) =>
+  get_video_chapter_list: (content_id) =>
     pool.query(
       `
         SELECT id, resource_id, time, title, description, thumbnail_url
         FROM   chapter AS c
         WHERE  c.resource_id = $1 
+      `,
+      [content_id]
+    ),
+
+  get_video_chapter_keywords: (chapter_id) =>
+    pool.query(
+      `
+        SELECT keyword
+        FROM   content_keyword AS ck
+        WHERE  ck.sub_id = $1 
+      `,
+      [chapter_id]
+    ),
+
+  add_video_chapter: (content_id) =>
+    pool.query(
+      `
+        
       `,
       [content_id]
     ),
@@ -3849,12 +3867,6 @@ const query = {
   },
 
   insert_sub_content: (bundle_id, resource_id, description) => {
-    console.log(`
-    INSERT INTO sub_content (bundle_id, resource_id, description)
-     SELECT '${bundle_id}' as bundle_id,
-     '${resource_id}' as resource_id,
-     '${description}' as description
-    `)
     return pool.query(
       `
       INSERT INTO sub_content (bundle_id, resource_id, description)
@@ -3863,6 +3875,27 @@ const query = {
               $3 as description
       `,
       [bundle_id, resource_id, description]
+    );
+  },
+
+  insert_video_chapter: (resource_id, time, title, description, thumbnail_url) => {
+    return pool.query(
+      `
+      INSERT INTO chapter (resource_id, time, title, description, thumbnail_url)
+      VALUES($1, $2, $3, $4, $5)
+      returning id
+    `,
+      [resource_id, time, title, description, thumbnail_url]
+    );
+  },
+
+  insert_content_keyword: (content_id, sub_id, keyword) => {
+    return pool.query(
+      `
+      INSERT INTO content_keyword (content_id, sub_id, keyword)
+      VALUES($1, $2, $3)
+    `,
+      [content_id, sub_id, keyword]
     );
   },
 };

@@ -10,7 +10,9 @@ import { getBase64Async } from '../../utils/getBase64Async';
 import { resetPrivacyLevel } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
-
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import Notification from '../Common/ETC/Notification';
 import { Document, Page, pdfjs } from 'react-pdf';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
@@ -39,6 +41,7 @@ const AddResourceModal = props => {
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [progress, setProgress] = React.useState(0);
+    const [informationProgress, setInformationProgress] = React.useState(0);
     const [values, setValues] = React.useState({
         company_id: '',
         description: '',
@@ -51,6 +54,12 @@ const AddResourceModal = props => {
         type: '',
         updator_id: '',
         version: '',
+        chapter: null,
+    });
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+        type: null,
     });
 
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
@@ -113,8 +122,10 @@ const AddResourceModal = props => {
             type: '',
             updator_id: '',
             version: '',
+            chapter: null,
         });
         setProgress(0);
+        setInformationProgress(0);
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
         dispatch(resetPrivacyLevel);
@@ -143,6 +154,63 @@ const AddResourceModal = props => {
         });
     };
 
+    const handlePasrseJsonFile = async event => {
+        try {
+            let data = await event.target.files[0].text();
+            const chapters = JSON.parse(data).chapters;
+            if (chapters) {
+                for (let i = 0; i < chapters.length; i++) {
+                    if (!chapters[i].timestamp) {
+                        setNotification({
+                            open: true,
+                            message: 'There is no timestamp value',
+                            type: 'error',
+                        });
+                        return;
+                    }
+
+                    if (!chapters[i].title) {
+                        setNotification({
+                            open: true,
+                            message: 'There is no title value',
+                            type: 'error',
+                        });
+                        return;
+                    }
+
+                    if (chapters[i].info) {
+                        chapters[i].info.keywords.map(item => {
+                            if (typeof item !== 'string') {
+                                setNotification({
+                                    open: true,
+                                    message: 'Keyword is not a string',
+                                    type: 'error',
+                                });
+                                return;
+                            }
+                        });
+                    }
+                    setInformationProgress(((i+1) / chapters.length) * 100);
+                }
+            }
+            setValues({
+                ...values,
+                chapters: chapters,
+            });
+            setNotification({
+                open: true,
+                message: 'Information File has been added successfully',
+                type: 'success',
+            });
+        } catch (e) {
+            setNotification({
+                open: true,
+                message: 'Information File could not be added',
+                type: 'error',
+            });
+        }
+    };
+
     const handleChangeInput = prop => async event => {
         setValues({
             ...values,
@@ -164,6 +232,10 @@ const AddResourceModal = props => {
             ...values,
             [prop]: event,
         });
+    };
+
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
     };
 
     const getAcceptedFileTypes = () => {
@@ -231,6 +303,28 @@ const AddResourceModal = props => {
                 </label>
                 <label>({getAcceptedFileTypes()})</label>
             </div>
+            {resourceType === 'video' && (
+                <button className="DropdownButtonText CapturingButton">
+                    <ContentCutIcon />
+                    Use Auto Chapter Capturing
+                </button>
+            )}
+            {resourceType === 'video' && (
+                <div className="AddInformationFileLayout">
+                    <label className="DropdownButtonText AddInformationButton" for="input-file">
+                        <UploadFileIcon />
+                        Add Information File
+                    </label>
+                    <input
+                        type="file"
+                        id="input-file"
+                        style={{ display: 'none' }}
+                        accept={'.txt, .json'}
+                        onChange={handlePasrseJsonFile}
+                    />
+                    <LinearProgressWithLabel value={informationProgress} />
+                </div>
+            )}
             <div className="AddInputBox">
                 <label className="SmallTitle" htmlFor="title">
                     Title:
@@ -353,6 +447,12 @@ const AddResourceModal = props => {
                 isOpen={isOpen}
                 width="26.625rem"
                 height="auto"
+            />
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
             />
         </>
     );
