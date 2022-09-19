@@ -78,22 +78,6 @@ export const MARK_UP_COLOR_RED = {
     colorACode: convertHexToRGBA(ColorTypes.PEN_COLOR_RED, 0.5),
 };
 
-export const CONTENT_TYPE = [
-    { type: 'pdf', name: 'PDF' },
-    { type: 'model', name: '3D Model' },
-    { type: 'image', name: 'Image' },
-    { type: 'video', name: 'Video' },
-    { type: 'bundle', name: 'Bundle' },
-];
-
-export const DURATION = [
-    { type: 'null', name: 'All' },
-    { type: '30', name: '30 Minutes' },
-    { type: '60', name: '1 Hour' },
-    { type: '180', name: '3 Hours' },
-    { type: '360', name: '6 Hours' },
-];
-
 export const POINTING = [
     { type: 'click', value: 'Click' },
     { type: 'mousedown', value: 'StartMove' },
@@ -103,5 +87,3 @@ export const POINTING = [
 
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 0;
-
-export const menu = [MAIN_MENU_SPACE, MAIN_MENU_CONTENTS];

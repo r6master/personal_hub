@@ -12,7 +12,7 @@ import {
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Spaces.css';
-import ContentsSearchModal from './Contents/ContentsSearchModal';
+import ContentsSearchModal from './Contents/Search/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import SoundButton from '../../Common/Button/Sound';
@@ -24,7 +24,7 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
-import ContentListItem from './Contents/ContentListItem';
+import ContentListItem from './Contents/Search/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import {
     unsubscribeWebRtcSocket,
