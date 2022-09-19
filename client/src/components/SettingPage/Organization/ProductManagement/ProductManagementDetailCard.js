@@ -1,7 +1,7 @@
 import axios from 'axios';
 import React, { useState } from 'react';
 import { Button, Card, Form, Typography, Input, notification } from 'antd';
-import Loader from '../../../Loader';
+import Loader from '../../../Common/ETC/Loader';
 import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import { fetchProductData, fetchProductItemData } from '../../../../actions';
 import styles from '../../Style/Organization.module.css';

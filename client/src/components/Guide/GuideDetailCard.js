@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Typography } from 'antd';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import { resetGuideData } from '../../actions';
 import styles from './Style/Guide.module.css';

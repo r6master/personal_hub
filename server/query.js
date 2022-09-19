@@ -340,7 +340,9 @@ const query = {
     page,
     limit,
     is_system_admin,
-    is_company_admin
+    is_company_admin,
+    search_name,
+    search_company
   }) => {
     return pool.query(
       `
@@ -376,13 +378,14 @@ const query = {
         ON         bc.privacy_level = pl.id
         INNER JOIN company AS c
         ON         bc.company_id = c.id
-        where pl.level = 'PUBLIC'
-        ${!is_company_admin && !is_system_admin && creator_name ? `(pl.level = 'PRIVATE' AND
-        (LOWER(u.first_name) LIKE LOWER('%${creator_name}%') OR
-        LOWER(u.last_name) LIKE LOWER('%${creator_name}%')
+        where 1=1
+        ${!is_company_admin && !is_system_admin ? `OR pl.level = 'PUBLIC'` : ""}
+        ${!is_company_admin && !is_system_admin && search_name ? `OR pl.level = 'PRIVATE' AND
+        (LOWER(u.first_name) LIKE LOWER('%${search_name}%') OR
+        LOWER(u.last_name) LIKE LOWER('%${search_name}%')
         )` : ""}
-        ${!is_system_admin && company_name ? `pl.level = 'COMPANY' AND
-        LOWER(c.company_name) LIKE LOWER('%${company_name}%')` : ""}
+        ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
+        LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS c
         WHERE 1=1
         ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
@@ -427,17 +430,19 @@ const query = {
   },
 
   get_content_count: ({
-      user_id,
-      type,
-      keyword,
-      creator_name,
-      privacy_level,
-      duration,
-      company_name,
-      is_system_admin,
-      is_company_admin
-    }) =>
-    pool.query(
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level,
+    duration,
+    company_name,
+    is_system_admin,
+    is_company_admin,
+    search_name,
+    search_company
+  }) => {
+    return pool.query(
       `
         SELECT count(id) AS total_count 
         FROM (
@@ -470,13 +475,13 @@ const query = {
             ON         bc.privacy_level = pl.id
             INNER JOIN company AS c
             ON         bc.company_id = c.id
-            where pl.level = 'PUBLIC'
-          ${!is_company_admin && !is_system_admin && creator_name ? `(pl.level = 'PRIVATE' AND
-            (LOWER(u.first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(u.last_name) LIKE LOWER('%${creator_name}%')
-            )` : ""}
-            ${!is_system_admin && company_name ? `pl.level = 'COMPANY' AND
-            LOWER(c.company_name) LIKE LOWER('%${company_name}%')` : ""}
+            where 1=1
+            ${!is_company_admin && !is_system_admin ? `OR pl.level = 'PUBLIC'` : ""}
+            ${!is_company_admin && !is_system_admin && search_name ? `OR pl.level = 'PRIVATE' AND
+            (LOWER(u.first_name) LIKE LOWER('%${search_name}%') OR
+            LOWER(u.last_name) LIKE LOWER('%${search_name}%'))` : ""}
+            ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
+            LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS INNER_TABLE
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
@@ -509,8 +514,8 @@ const query = {
             : ""
         }
     `,
-      [user_id]
-    ),
+      [user_id])
+  },
 
   get_guide_list: ({
       user_id,

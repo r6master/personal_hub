@@ -76,6 +76,7 @@ const Start = (props) => {
                     <SubContentFrame status={status} onChangePage={handleChangePage} />
                 </>
             )}
+            <label className='Version'>Ver.{process.env.REACT_APP_VERSION}</label>
         </div>
     );
 };

@@ -438,7 +438,7 @@ color: rgba(0,0,0,.38);
 }
 
 .SearchBox .SearchInput::placeholder {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -457,7 +457,7 @@ color: rgba(0,0,0,.38);
   display: flex;
   align-items: center;
   color: #ACACAC;
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-size: .75rem;
   font-style: normal;
   font-weight: 300;
@@ -959,3 +959,10 @@ color: rgba(0,0,0,.38);
 }
 
 /* End Common SelectBox V2*/
+
+.LoaderContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}

@@ -8,176 +8,28 @@
 html,
 body {
   height: 100%;
-  overflow: hidden;
 }
 
 .AppLayout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: #F4F4F4;
+}
+
+.Result {
   height: 100%;
   display: flex;
+  justify-content: center;
+  align-items: center;
   flex-direction: column;
 }
 
-.progress-circle .ant-progress-inner {
-  width: 200px !important;
-  height: 200px !important;
-}
-
-.ant-collapse-header {
-  background-color: #1890ff;
-  color: #ffffff !important;
-}
-
-.task-panel .ant-collapse-header {
-  background-color: #e6f7ff;
-  color: #1890ff !important;
-}
-
-.ant-table-thead tr th {
-  background-color: #1890ff;
-  color: #ffffff;
-}
-
-.ant-table-header-column .ant-checkbox-inner {
-  background-color: #ffffff;
-  border-color: #ffffff;
-}
-
-.ant-table-header-column .ant-checkbox-checked .ant-checkbox-inner:after {
-  border-color: #1890ff;
-}
-
-.ant-card-body::-webkit-scrollbar {
-  width: 0.3em;
-}
-
-.ant-input[disabled],
-.ant-input-number-disabled,
-.ant-radio-wrapper-disabled span,
-.ant-select-disabled,
-.ant-select-selection__choice {
-  color: #000000 !important;
-}
-
-.ant-upload-list.ant-upload-list-picture {
+.ContentLayout {
   display: flex;
-  flex-wrap: wrap;
-}
-
-.ant-menu-inline-collapsed {
-  width: 100%;
-}
-
-.ant-menu-inline-collapsed>.ant-menu-item,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title,
-.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title {
-  padding: 0px 0px !important;
-}
-
-.ant-menu-inline-collapsed>.ant-menu-item .anticon,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-item .anticon,
-.ant-menu-inline-collapsed>.ant-menu-item-group>.ant-menu-item-group-list>.ant-menu-submenu>.ant-menu-submenu-title .anticon,
-.ant-menu-inline-collapsed>.ant-menu-submenu>.ant-menu-submenu-title .anticon {
-  text-align: center;
-  display: block;
-}
-
-.ant-upload-list-item-info .anticon.anticon-delete {
-  color: red;
-}
-
-.ant-select-selection__placeholder {
-  color: rgba(0, 0, 0, 0.85);
-}
-
-.ant-layout-sider-zero-width-trigger {
-  top: 0;
-  background-color: #3a4150 !important;
-  color: #ffffff !important;
-}
-
-.ant-layout-content {
-  height: 100%;
-}
-
-.ant-avatar>img {
-  object-fit: contain;
-}
-
-.ant-list-item-meta-title {
-  font-size: 12px !important;
-}
-
-.ant-list-item-meta-description {
-  font-size: 10px !important;
-}
-
-.react-audio-player {
-  width: 100%;
-}
-
-.rdrDateRangeWrapper,
-.rdrMonth {
-  width: 100%;
-}
-
-.ant-form-item-label>label {
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.65);
-}
-
-.ant-btn[disabled] {
-  background-color: rgba(217, 217, 217, 0.8) !important;
-}
-
-.ant-menu-item-group-title {
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.65);
-}
-
-.ant-card-meta-title,
-.ant-card-meta-description {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 12em;
-}
-
-.avatar-uploader>.ant-upload {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  margin: auto;
-  width: 100%;
-  height: 100%;
-}
-
-.avatar-uploader>.ant-upload-list-picture-card {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  margin: auto;
-  width: 100%;
-  height: 100%;
-}
-
-.avatar-uploader>.ant-upload-list-picture-card .ant-upload-list-item {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  margin: auto;
-  width: 100%;
-  height: 100%;
-}
-
-.ant-tabs-bar {
-  margin: 0;
+  flex: 1;
+  background-color: #FFFFFF;
 }
 
 /* For pdf */
@@ -191,7 +43,7 @@ body {
 
 /* Typography Style */
 .LargeTitle {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 34px;
@@ -199,7 +51,7 @@ body {
 }
 
 .Title1 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 700;
   font-size: 28px;
@@ -207,7 +59,7 @@ body {
 }
 
 .Title2 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 700;
   font-size: 22px;
@@ -215,7 +67,7 @@ body {
 }
 
 .Title3 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 20px;
@@ -223,7 +75,7 @@ body {
 }
 
 .SmallTitle {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 18px;
@@ -231,13 +83,13 @@ body {
 }
 
 .Headline {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-size: 17px;
   line-height: 20px;
 }
 
 .InputText {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 16px;
@@ -245,14 +97,14 @@ body {
 }
 
 .Body1 {
-  font-family: Helvetica;
+  font-family: 'Noto Sans';
   font-size: 15px;
   font-weight: 400;
   line-height: 17px;
 }
 
 .ButtonText {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
@@ -260,7 +112,7 @@ body {
 }
 
 .DropdownButtonText {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 14px;
@@ -268,7 +120,7 @@ body {
 }
 
 .Body2 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 13px;
@@ -276,7 +128,7 @@ body {
 }
 
 .Caption1 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
   font-size: 12px;
@@ -284,7 +136,7 @@ body {
 }
 
 .Caption2 {
-  font-family: 'Helvetica';
+  font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 500;
   font-size: 0.75rem;
@@ -329,12 +181,12 @@ body {
 
 @keyframes slideDown {
   0% {
-      opacity: 0;
-      transform: translateY(-30px)
+    opacity: 0;
+    transform: translateY(-30px)
   }
 
   100% {
-      opacity: 1;
-      transform: translateY(0)
+    opacity: 1;
+    transform: translateY(0)
   }
 }

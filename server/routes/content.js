@@ -2,14 +2,25 @@ const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
-const { AUTHENTICATE } = require('../services/authentication');
+const {
+  AUTHENTICATE
+} = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
-const { randomColor } = require("../utils/random_string");
+const {
+  randomColor
+} = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
-    const { id, is_company_admin, is_system_admin } = req.user;
+    const {
+      id,
+      is_company_admin,
+      is_system_admin,
+      first_name,
+      last_name,
+      company_id
+    } = req.user;
     let {
       type,
       keyword,
@@ -26,6 +37,7 @@ module.exports = (app) => {
     try {
       let total_count;
       let content_list;
+      let company_data = await query.get_company_info(company_id);
 
       // validate filters
       type = apiFilter.validateTypeFilter(type);
@@ -48,8 +60,10 @@ module.exports = (app) => {
         privacy_level,
         duration,
         company_name,
-        is_company_admin, 
-        is_system_admin
+        is_company_admin,
+        is_system_admin,
+        search_name: `${first_name}${last_name}`,
+        search_company: company_data.rows[0].name
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -63,8 +77,10 @@ module.exports = (app) => {
         sort_order,
         page,
         limit,
-        is_company_admin, 
-        is_system_admin
+        is_company_admin,
+        is_system_admin,
+        search_name: `${first_name}${last_name}`,
+        search_company: company_data.rows[0].name
       });
 
       await Promise.all(
@@ -125,14 +141,21 @@ module.exports = (app) => {
   });
 
   app.get("/api/content_assginable_users", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
-    let { privacy_level, group_id, limit, keyword } = req.query;
+    const {
+      id
+    } = req.user;
+    let {
+      privacy_level,
+      group_id,
+      limit,
+      keyword
+    } = req.query;
 
     try {
       keyword = apiFilter.validateFilter(keyword, false);
       group_id = apiFilter.convertArrayForDBParam(group_id, 'uuid');
       limit = apiFilter.validateDefaultValueFilter(limit, 5);
-    
+
       const result = await query.get_assignable_user_list(
         id,
         privacy_level,
@@ -149,13 +172,21 @@ module.exports = (app) => {
         message: "",
       });
     } catch (err) {
-      return res.status(200).send({ is_success: false, message: err.message });
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
   app.get("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
-    let { type, content_id } = req.query;
+    const {
+      id
+    } = req.user;
+    let {
+      type,
+      content_id
+    } = req.query;
 
     try {
       type = apiFilter.validateFilter(type, false);
@@ -187,8 +218,14 @@ module.exports = (app) => {
   });
 
   app.put("/api/contents_additional_access", AUTHENTICATE, async (req, res) => {
-    const { id } = req.user;
-    let { type, content_id, user_id } = req.body;
+    const {
+      id
+    } = req.user;
+    let {
+      type,
+      content_id,
+      user_id
+    } = req.body;
 
     try {
       type = apiFilter.validateFilter(type, false);
@@ -221,8 +258,14 @@ module.exports = (app) => {
     "/api/contents_additional_access",
     AUTHENTICATE,
     async (req, res) => {
-      const { id } = req.user;
-      let { type, content_id, user_id } = req.body;
+      const {
+        id
+      } = req.user;
+      let {
+        type,
+        content_id,
+        user_id
+      } = req.body;
 
       try {
         type = apiFilter.validateFilter(type, false);

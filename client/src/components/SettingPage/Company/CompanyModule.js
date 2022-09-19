@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import axios from 'axios';
 import { connect } from 'react-redux';
 import { Button, Icon, Result, Table, notification } from 'antd';
-import Loader from '../../Loader';
+import Loader from '../../Common/ETC/Loader';
 import {
     changeCompanyModules,
     fetchCompanyModules,

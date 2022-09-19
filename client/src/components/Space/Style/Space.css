@@ -1,7 +1,8 @@
 /*Space Main Style*/
 .SpaceContainer {
-    width: 100%;
-    height: 100%;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
 }
 
 .TopBarContainer {
@@ -38,29 +39,33 @@
     text-align: left;
 }
 
-.ContentsContainer {
+.SpaceContainer .ContentsContainer {
     display: flex;
     position: relative;
-    width: 100%;
-    height: 82vh;
+    flex: 1;
     overflow-x: none;
 }
 
-.ContentsScreen {
+.SpaceContainer .ContentsContainer .ContentsScreen {
     position: relative;
     width: 100%;
     height: 100%;
 }
 
-.ContentsScreen .Content {
+.SpaceContainer .ContentsContainer .ContentsScreen .Content {
     position: relative;
     width: 100%;
     height: 100%;
 }
 
 #EmptyScreen {
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
     width: 100%;
-    height: 82vh;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 .ContentsContainer .ChatContainer {
@@ -186,12 +191,7 @@
     cursor: pointer;
 }
 
-.ContentsContainer img {
-    display: block;
-    width: 12px;
-    height: 12px;
-    object-fit: cover;
-}
+
 
 .TopBarContainer .AvatarList {
     display: flex;
@@ -375,7 +375,7 @@
     border-radius: 8px;
     border: none;
 
-    font-family: 'Helvetica';
+    font-family: 'Noto Sans';
     font-style: normal;
     font-weight: 590;
     font-size: 13px;
@@ -618,7 +618,7 @@
 }
 
 .ChatBoxOtherLabel {
-    font-family: Helvetica;
+    font-family: Noto Sans;
     font-style: normal;
     font-weight: normal;
     font-size: 0.875rem;
@@ -695,7 +695,7 @@
     display: flex;
     flex: 1;
     height: 100%;
-    font-family: Helvetica;
+    font-family: Noto Sans;
     font-style: normal;
     font-weight: normal;
     font-size: 1rem;
@@ -812,7 +812,7 @@
     display: flex;
     flex: 1;
     height: 100%;
-    font-family: Helvetica;
+    font-family: Noto Sans;
     font-style: normal;
     font-weight: normal;
     font-size: 1rem;

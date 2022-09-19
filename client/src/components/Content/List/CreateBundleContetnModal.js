@@ -1,7 +1,5 @@
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
-import { useHistory } from 'react-router-dom';
-import { getLocalTime } from '../../../utils/getLocalTime';
 import axios from 'axios';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
@@ -26,6 +24,7 @@ import DocumentIcon from '../../Common/Icon/Document';
 import BundleIcon from '../../Common/Icon/Bundle';
 import * as types from '../../type';
 import { useDispatch, useSelector } from 'react-redux';
+import numberFormatter from '../../../utils/numberFormatter';
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, onNotificationOpen } = props;
@@ -48,17 +47,24 @@ const CreateBundleContentModal = props => {
     React.useEffect(() => {
         initParam();
         dispatch(fetchPrivacyLevelData());
-        return () =>{
+        return () => {
             dispatch(resetPrivacyLevel());
-        }
+        };
     }, [isOpen]);
 
     React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
+            if (element.level.toLowerCase() !== 'group')
+                tempObject.push({ type: element.id, name: element.level });
         });
         setPrivacyLevel(tempObject);
+        setValues({
+            ...values,
+            privacy_level: privacy_level.length>0
+                ? privacy_level.find(element => element.level.toLowerCase() === 'company').id
+                : null,
+        });
     }, [privacy_level]);
 
     const initParam = () => {
@@ -132,7 +138,7 @@ const CreateBundleContentModal = props => {
             ...content,
             description: editContent.description,
         };
-        contents[idx] = content
+        contents[idx] = content;
         setValues({
             ...values,
             sub_resource: contents,
@@ -225,7 +231,7 @@ const CreateBundleContentModal = props => {
                                                 </label>
                                                 <label className="Caption1 Size">
                                                     {content.size &&
-                                                        `${(content.size * 0.001).toFixed(2)} KB`}
+                                                        numberFormatter(content.size, 2)}
                                                 </label>
                                             </div>
                                         </div>

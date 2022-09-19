@@ -16,6 +16,17 @@
     border: 0;
     padding: 0;
     cursor: pointer;
+    background: transparent;
+}
+
+.StartLayout .Version {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 2rem 3rem;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
     background: #F3F4F5;
 }
 
@@ -54,7 +65,7 @@
 }
 
 .StartLayout .MainLayout .MainLabel {
-    font-family: 'Helvetica';
+    font-family: 'Noto Sans';
     font-style: normal;
     font-weight: 700;
     font-size: 2.125rem;
@@ -67,7 +78,7 @@
     width: 44.25rem;
     height: 2.625rem;
     margin: 1rem 0rem;
-    font-family: 'Helvetica';
+    font-family: 'Noto Sans';
     font-style: normal;
     font-weight: 274;
     font-size: 1.125rem;
