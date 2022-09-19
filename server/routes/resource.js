@@ -352,6 +352,7 @@ module.exports = (app) => {
       title,
       type,
       updator_id,
+      chapter
     } = req.body;
     try {
       // 1. upload file
@@ -395,6 +396,27 @@ module.exports = (app) => {
       };
 
       const resource = await query.create_resource(data);
+
+      if (type === 'video') {
+        await Promise.all(chapter.map(async element => {
+          const chapter = await query.insert_video_chapter(
+            resource.rows[0].id,
+            element.timestamp,
+            element.title,
+            element.description,
+            null
+          );
+
+          await Promise.all(element.info.keywords.map(async element => {
+            await query.insert_content_keyword(
+              null,
+              chapter.rows[0].id,
+              element
+            );
+          }))
+        }))
+      }
+
       logger.info(`Resource created: ${resource.rows[0].id}`);
       return res.status(201).send({
         is_success: true,

@@ -98,9 +98,22 @@ io.on("connection", (socket) => {
               break;
 
             case 'video':
-              const chapter = await query.get_chapter_list(element.resource_id);
+              let chapters = []
+              const chapter = await query.get_video_chapter_list(element.resource_id);
+              await Promise.all(chapter.rows.map(async element => {
+                const keywords = await query.get_video_chapter_keywords(element.id);
+                chapters.push({
+                  timestamp: element.time,
+                  title: element.title,
+                  description: element.description,
+                  info: {
+                    keyword: keywords.rows.map(row => row.keyword)
+                  }
+                })
+              }));
+
               element.data = {
-                'chapter': chapter.rows
+                'chapter': chapters
               }
               break;
           }
