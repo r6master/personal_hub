@@ -398,6 +398,7 @@ module.exports = (app) => {
       const resource = await query.create_resource(data);
 
       if (type === 'video') {
+        if(chapter)
         await Promise.all(chapter.map(async element => {
           const chapter = await query.insert_video_chapter(
             resource.rows[0].id,
@@ -407,6 +408,7 @@ module.exports = (app) => {
             null
           );
 
+          if(element.info.keywords)
           await Promise.all(element.info.keywords.map(async element => {
             await query.insert_content_keyword(
               null,
