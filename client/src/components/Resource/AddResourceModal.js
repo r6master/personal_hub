@@ -125,6 +125,7 @@ const AddResourceModal = props => {
             chapter: null,
         });
         setProgress(0);
+        setInformationProgress(0);
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
         dispatch(resetPrivacyLevel);
@@ -194,7 +195,7 @@ const AddResourceModal = props => {
             }
             setValues({
                 ...values,
-                chapter: chapters,
+                chapters: chapters,
             });
             setNotification({
                 open: true,

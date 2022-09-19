@@ -352,7 +352,7 @@ module.exports = (app) => {
       title,
       type,
       updator_id,
-      chapter
+      chapters
     } = req.body;
     try {
       // 1. upload file
@@ -398,8 +398,8 @@ module.exports = (app) => {
       const resource = await query.create_resource(data);
 
       if (type === 'video') {
-        if(chapter)
-        await Promise.all(chapter.map(async element => {
+        if(chapters)
+        await Promise.all(chapters.map(async element => {
           const chapter = await query.insert_video_chapter(
             resource.rows[0].id,
             element.timestamp,
