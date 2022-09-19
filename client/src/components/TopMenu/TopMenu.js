@@ -32,7 +32,7 @@ const TopMenu = props => {
         commonTypes.menu.map(element => {
             if (location.pathname.includes(element.url)) setActivateMenu(element.type);
         });
-    }, []);
+    }, [location.pathname]);
 
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
