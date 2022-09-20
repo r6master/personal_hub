@@ -11,6 +11,9 @@ const storage = require("../utils/storage");
 const keys = require("../../config/keys");
 const mv = require("mv");
 const multer = require("multer");
+const {
+  v4: uuidv4
+} = require("uuid");
 
 const multerStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -398,25 +401,47 @@ module.exports = (app) => {
       const resource = await query.create_resource(data);
 
       if (type === 'video') {
-        if(chapters)
-        await Promise.all(chapters.map(async element => {
-          const chapter = await query.insert_video_chapter(
-            resource.rows[0].id,
-            element.timestamp,
-            element.title,
-            element.description,
-            null
-          );
-
-          if(element.info.keywords)
-          await Promise.all(element.info.keywords.map(async element => {
-            await query.insert_content_keyword(
-              null,
-              chapter.rows[0].id,
-              element
+        if (chapters)
+          await Promise.all(chapters.map(async element => {
+            const chapter = await query.insert_video_chapter(
+              resource.rows[0].id,
+              element.timestamp,
+              element.title,
+              element.description,
+              null
             );
+
+            // 2. upload thumbnail
+            let thumbnail_url = null;
+            if (element.thumbnail_file) {
+              const extractedThumbnailFile = storage.extractPathData(
+                type,
+                element.thumbnail_file,
+                extractedFile.uuid,
+                null,
+                true
+              );
+
+              await storage.uploadFile({
+                data: extractedThumbnailFile.data,
+                fileName: chapter.rows[0].id + '.png',
+                folder: extractedThumbnailFile.folder,
+                uuid: extractedFile.uuid
+              });
+              thumbnail_url = `/${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${chapter.rows[0].id+'.png'}`;
+
+              await query.update_video_chapter_thumbnail(thumbnail_url, chapter.rows[0].id)
+            }
+
+            if (element.info.keywords)
+              await Promise.all(element.info.keywords.map(async element => {
+                await query.insert_content_keyword(
+                  null,
+                  chapter.rows[0].id,
+                  element
+                );
+              }))
           }))
-        }))
       }
 
       logger.info(`Resource created: ${resource.rows[0].id}`);

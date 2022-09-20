@@ -1,14 +1,14 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../type';
-import ToolBar from '../ToolBar/ToolBar';
-import { addControl, updateControl } from '../../../socket';
-import { setSpaceToolBarOption } from '../../../../../actions';
-import FastForward from '../../../../Common/Icon/FastForward';
-import FastBackward from '../../../../Common/Icon/FastBackward';
-import Bookmark from '../../../../Common/Icon/Bookmark';
-import Cross from '../../../../Common/Button/Cross';
+import * as types from '../../../../type';
+import ToolBar from '../../ToolBar/ToolBar';
+import { addControl, updateControl } from '../../../../socket';
+import { setSpaceToolBarOption } from '../../../../../../actions';
+import FastForward from '../../../../../Common/Icon/FastForward';
+import FastBackward from '../../../../../Common/Icon/FastBackward';
+import Bookmark from '../../../../../Common/Icon/Bookmark';
+import ChapterToolBar from './ChapterToolBar';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -37,7 +37,8 @@ const VideoViewer = props => {
             }),
         );
 
-        if (content.data.chapter) setSelectedChapter(content.data.chapter[0]);
+        if (content.data.chapters) {
+        }
     }, [ref.current]);
 
     React.useEffect(() => {
@@ -96,7 +97,7 @@ const VideoViewer = props => {
     };
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if (currentTime < chapters[0].time) return setSelectedChapter(chapters[0]);
+        if (chapters && currentTime < chapters[0].timestamp) return setSelectedChapter(chapters[0]);
 
         const activeChapter = chapters.find((chapter, index) => {
             if (!chapter[index + 1]) return chapter[index];
@@ -110,7 +111,7 @@ const VideoViewer = props => {
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime, content.data.chapter);
+            checkActiveChapter(observedVideoElement.currentTime, content.data.chapters);
 
             if (
                 isControl &&
@@ -254,62 +255,13 @@ const VideoViewer = props => {
         setIsTimeStampOpen(!isTimeStampOpen);
     };
 
-    const renderChapter = () => {
-        const handleChapterClick = chapterTime => {
-            const observedVideoElement = ref && ref.current;
-            observedVideoElement.currentTime = chapterTime;
-        };
-
-        return (
-            <>
-                {isTimeStampOpen && (
-                    <>
-                        <div className="TimeStampContainer">
-                            <div className="TimeStampHeader Body1">
-                                <span>Time Stamp</span>
-                                <Cross size="14" onClick={handleTimeStampOpen} />
-                            </div>
-                            <ul className="TimeStampBody">
-                                {content.data.chapter &&
-                                    content.data.chapter.map(({ time, title }) => {
-                                        return (
-                                            <>
-                                                <li
-                                                    className={
-                                                        time === selectedChapter.time
-                                                            ? 'TimeStampBox ActiveChapter'
-                                                            : 'TimeStampBox'
-                                                    }
-                                                    onClick={() => handleChapterClick(time)}
-                                                >
-                                                    <div className="ChapterTime Caption1">
-                                                        {time}
-                                                    </div>
-                                                    <span className="Body1">
-                                                        {title}
-                                                    </span>
-                                                </li>
-                                            </>
-                                        );
-                                    })}
-                            </ul>
-                        </div>
-                        <div className="TimeStampDescriptionBox">
-                            <span>{selectedChapter.description}</span>
-                        </div>
-                    </>
-                )}
-            </>
-        );
-    };
-
     return (
         <>
             <div className="VideoViewer">
-                <div className="TimeStampButton" onClick={handleTimeStampOpen}>
-                    <Bookmark color={'white'} />
-                </div>
-                {content.data.chapter && renderChapter()}
+                <button className="TimeStampButton" onClick={handleTimeStampOpen}>
+                    <Bookmark color={'#596777'} size={28} />
+                </button>
+                <ChapterToolBar content={content}/>  
                 <video
                     src={content.url}
                     ref={ref}

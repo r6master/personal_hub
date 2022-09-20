@@ -1,13 +1,12 @@
 import React from 'react';
 
 function Bookmark(props) {
-    const { color, width, height, fill } = props;
+    const { color, width, height } = props;
 
     //default data
     let iconColor = '#596777';
     let iconWidth = 23;
     let iconHeight = 14;
-    let iconFill = 'none';
 
     if (color) {
         iconColor = color;
@@ -18,9 +17,6 @@ function Bookmark(props) {
         iconHeight = height;
     }
 
-    if (fill) {
-        iconFill = fill;
-    }
     return (
         <svg
             width={iconWidth}

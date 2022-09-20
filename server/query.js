@@ -3750,7 +3750,8 @@ const query = {
       `
         SELECT id, resource_id, time, title, description, thumbnail_url
         FROM   chapter AS c
-        WHERE  c.resource_id = $1 
+        WHERE  c.resource_id = $1
+        ORDER BY time asc
       `,
       [content_id]
     ),
@@ -3886,6 +3887,15 @@ const query = {
       returning id
     `,
       [resource_id, time, title, description, thumbnail_url]
+    );
+  },
+
+  update_video_chapter_thumbnail: (thumbnail_url, chapter_id) => {
+    return pool.query(
+      `
+     update chapter set thumbnail_url=$1 where id = $2
+    `,
+      [thumbnail_url, chapter_id]
     );
   },
 

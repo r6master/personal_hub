@@ -403,12 +403,18 @@ module.exports = (app) => {
                             const chapter = await query.get_video_chapter_list(element.resource_id);
                             await Promise.all(chapter.rows.map(async element => {
                                 const keywords = await query.get_video_chapter_keywords(element.id);
+                                if (element.thumbnail_url !== null) {
+                                    element.thumbnail_url = await storage.convertResourceAddress(
+                                        element.thumbnail_url
+                                    );
+                                }
                                 chapters.push({
                                     timestamp: element.time,
                                     title: element.title,
                                     description: element.description,
                                     info: {
-                                        keywords: keywords.rows.map(row=>row.keyword)
+                                        keywords: keywords.rows.map(row => row.keyword),
+                                        thumbnail_url: element.thumbnail_url
                                     }
                                 })
                             }));

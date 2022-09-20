@@ -228,7 +228,7 @@
 }
 
 
-.ContentsContainer .ContentListContainerOn {
+.ContentsContainer .SideToolbarContainerOn {
     position: absolute;
     display: flex;
     flex-direction: column;
@@ -244,7 +244,7 @@
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .ContentListContainerOff {
+.ContentsContainer .SideToolbarContainerOff {
     position: relative;
     display: none;
     flex-direction: column;
@@ -257,6 +257,47 @@
     z-index: 30;
     background-color: #FFFFFF;
     animation: slideUpOUT 300ms ease-in-out forwards;
+}
+
+.ContentsContainer .SideToolbarContainerOn .TabContainter {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 30px;
+    margin-bottom: 10px;
+}
+
+.ContentsContainer .SideToolbarContainerOn .TabContainter .ActiveTab {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid #3E7BFA;
+}
+
+.ContentsContainer .SideToolbarContainerOn .TabContainter .DisabledTab {
+    border: none;
+}
+
+.ContentsContainer .SideToolbarContainerOn .TabContainter button {
+    width: 50%;
+    cursor: pointer;
+    background-color: #FFFFFF;
+}
+
+.SubScreenBox {
+    display: block;
+    overflow: auto;
+    width: 100%;
+    height: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+/* invisible scrollbar */
+.SubScreenBox::-webkit-scrollbar {
+    /* WebKit */
+    width: 0;
+    height: 0;
 }
 
 @keyframes slideUp {
@@ -386,24 +427,6 @@
     letter-spacing: -0.01em;
     text-transform: capitalize;
     color: #EDF0F7;
-}
-
-.SubScreenBox {
-    display: block;
-    overflow: auto;
-    width: 100%;
-    height: 100%;
-    scrollbar-width: none;
-    /* Firefox */
-    -ms-overflow-style: none;
-    /* Internet Explorer 10+ */
-}
-
-/* invisible scrollbar */
-.SubScreenBox::-webkit-scrollbar {
-    /* WebKit */
-    width: 0;
-    height: 0;
 }
 
 .CrownIcon {
@@ -1909,6 +1932,22 @@ button.PenSizeFrame:nth-last-child {
     opacity: 0;
 }
 
+.TimeStampButton {
+    position: absolute;
+    right: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    z-index: 50;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), #FFFFFF;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border: none;
+    margin: 16px 24px;
+}
+
 
 @keyframes fadeinout {
     50% {
@@ -1961,6 +2000,68 @@ button.PenSizeFrame:nth-last-child {
 }
 
 /*END Video Viewer Style*/
+
+/* Video Viewer Chapter Style*/
+.ChaptersLayout {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    width: 360px;
+    height: 100%;
+    padding-top: 80px;
+}
+
+.ChaptersLayout .TopBorder {
+    width: inherit;
+    height: 8px;
+    background: #F3F4F5;
+    border-width: 1px 0px;
+    border-style: solid;
+    border-color: #E7E9EC;
+}
+
+.ChaptersLayout .Header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: inherit;
+    height: 72px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E7E9EC;
+    padding: 26px 16px;
+}
+
+.ChaptersLayout .Header label {
+    color: #2D3648;
+}
+
+.ChaptersLayout .ChaptersContainer {
+    overflow-y: auto;
+}
+
+.ChapterFrame {
+    width: inherit;
+    height: auto;
+}
+
+.ChapterFrame .TopData {
+    display: flex;
+    width: inherit;
+    flex-direction: row;
+    padding: 24px 26px;
+}
+
+.ChapterFrame .TopData label {
+    width: auto;
+    height: 20px;
+    background: #E7E9EC;
+    border-radius: 2px;
+    padding: 2px 6px;
+    color: #596777;
+}
+
+/*END Video Viewer Chapter Style*/
 
 /* Space Modal*/
 .SpaceModalFrame {

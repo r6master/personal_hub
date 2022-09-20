@@ -40,7 +40,7 @@ import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
-import VideoViewer from './Contents/Viewer/VideoViewer';
+import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
@@ -491,6 +491,25 @@ const Space = props => {
         return result;
     };
 
+    const renderSideToolbar = () => {
+        return (
+            <div className={isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
+                <div className="SubScreenBox">
+                    {space.contents &&
+                        space.contents.map(element => (
+                            <ContentListItem
+                                key={element.id}
+                                content={element}
+                                currentUser={currentUser.data.id}
+                                onClick={handleArCAMCloseClick}
+                                handleNotificationOpen={handleNotificationOpen}
+                            />
+                        ))}
+                </div>
+            </div>
+        );
+    };
+
     return (
         <>
             <div className="SpaceContainer">
@@ -632,24 +651,7 @@ const Space = props => {
                         </div>
                     )}
 
-                    <div
-                        className={
-                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
-                        }
-                    >
-                        <div className="SubScreenBox">
-                            {space.contents &&
-                                space.contents.map(element => (
-                                    <ContentListItem
-                                        key={element.id}
-                                        content={element}
-                                        currentUser={currentUser.data.id}
-                                        onClick={handleArCAMCloseClick}
-                                        handleNotificationOpen={handleNotificationOpen}
-                                    />
-                                ))}
-                        </div>
-                    </div>
+                    {renderSideToolbar()}
 
                     <div ref={ref} className="ContentsScreen">
                         {!isContents && (
