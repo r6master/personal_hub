@@ -61,8 +61,8 @@ const AddResourceModal = props => {
         message: null,
         type: null,
     });
-
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
+    const [file, setFile] = React.useState(null);
 
     React.useEffect(() => {
         let tempObject = {};
@@ -89,6 +89,56 @@ const AddResourceModal = props => {
             });
         }
     }, [isOpen]);
+
+    const importFileandPreview = (file, revoke) => {
+        return new Promise((resolve, reject) => {
+            window.URL = window.URL || window.webkitURL;
+            let preview = window.URL.createObjectURL(file);
+            // remove reference
+            if (revoke) {
+                window.URL.revokeObjectURL(preview);
+            }
+            setTimeout(() => {
+                resolve(preview);
+            }, 100);
+        });
+    };
+
+    const getVideoThumbnail = (file, videoTimeInSeconds) => {
+        return new Promise((resolve, reject) => {
+            if (file.type.match('video')) {
+                importFileandPreview(file).then(urlOfFIle => {
+                    var video = document.createElement('video');
+                    video.addEventListener('loadeddata', function () {
+                        video.currentTime = videoTimeInSeconds;
+                        video.play();
+                        var SETTIMEOUT_NAME = setTimeout(() => {
+                            video.pause();
+                            snapImage();
+                            clearTimeout(SETTIMEOUT_NAME);
+                        }, 1000);
+                    });
+                    var snapImage = function () {
+                        var canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                        var image = canvas.toDataURL();
+                        URL.revokeObjectURL(urlOfFIle);
+                        resolve(image);
+                    };
+                    video.preload = 'metadata';
+                    video.src = urlOfFIle;
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.currentTime = videoTimeInSeconds;
+                    video.play();
+                });
+            } else {
+                reject('file not valid');
+            }
+        });
+    };
 
     const addPdf = async () => {
         // extract img file from pdf canvas
@@ -146,6 +196,8 @@ const AddResourceModal = props => {
             setPdfThumbnail(pdfUrl);
         }
 
+        setFile(event.target.files[0]);
+
         setValues({
             ...values,
             title: event.target.files[0].name,
@@ -190,9 +242,18 @@ const AddResourceModal = props => {
                             }
                         });
                     }
-                    setInformationProgress(((i+1) / chapters.length) * 100);
+
+                    var a = chapters[i].timestamp.split(':');
+                    var seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
+
+                    await getVideoThumbnail(file, seconds).then(data => {
+                        chapters[i].thumbnail_file = data;
+                    });
+
+                    setInformationProgress(((i + 1) / chapters.length) * 100);
                 }
             }
+
             setValues({
                 ...values,
                 chapters: chapters,

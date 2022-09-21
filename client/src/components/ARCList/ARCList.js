@@ -292,7 +292,6 @@ const ARCList = () => {
                             <SelectBaseFrame
                                 title="ALL"
                                 width="130px"
-                                // item={CONTENT_TYPE(privacy_level)}
                                 item={PRIVACY_LEVEL}
                                 optionType={'privacy_level'}
                                 onClick={handlePrivacyLevel}

@@ -3750,7 +3750,8 @@ const query = {
       `
         SELECT id, resource_id, time, title, description, thumbnail_url
         FROM   chapter AS c
-        WHERE  c.resource_id = $1 
+        WHERE  c.resource_id = $1
+        ORDER BY time asc
       `,
       [content_id]
     ),
@@ -3761,16 +3762,9 @@ const query = {
         SELECT keyword
         FROM   content_keyword AS ck
         WHERE  ck.sub_id = $1 
+        ORDER BY keyword asc
       `,
       [chapter_id]
-    ),
-
-  add_video_chapter: (content_id) =>
-    pool.query(
-      `
-        
-      `,
-      [content_id]
     ),
 
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
@@ -3886,6 +3880,15 @@ const query = {
       returning id
     `,
       [resource_id, time, title, description, thumbnail_url]
+    );
+  },
+
+  update_video_chapter_thumbnail: (thumbnail_url, chapter_id) => {
+    return pool.query(
+      `
+     update chapter set thumbnail_url=$1 where id = $2
+    `,
+      [thumbnail_url, chapter_id]
     );
   },
 

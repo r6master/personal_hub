@@ -1,15 +1,15 @@
 import * as React from 'react';
-import '../../Style/Spaces.css';
-import NoContent from '../../../Common/Icon/NoContent';
-import ImageIcon from '../../../Common/Icon/Image';
-import Model3DIcon from '../../../Common/Icon/Model3D';
-import PdfIcon from '../../../Common/Icon/Pdf';
-import { getLocalTime } from '../../../../utils/getLocalTime';
-import * as types from '../../type';
-import VideoIcon from '../../../Common/Icon/Video';
-import DocumentIcon from '../../../Common/Icon/Document';
-import BundleIcon from '../../../Common/Icon/Bundle';
-import numberFormatter from '../../../../utils/numberFormatter';
+import '../../../Style/Spaces.css';
+import NoContent from '../../../../Common/Icon/NoContent';
+import ImageIcon from '../../../../Common/Icon/Image';
+import Model3DIcon from '../../../../Common/Icon/Model3D';
+import PdfIcon from '../../../../Common/Icon/Pdf';
+import { getLocalTime } from '../../../../../utils/getLocalTime';
+import * as types from '../../../type';
+import VideoIcon from '../../../../Common/Icon/Video';
+import DocumentIcon from '../../../../Common/Icon/Document';
+import BundleIcon from '../../../../Common/Icon/Bundle';
+import numberFormatter from '../../../../../utils/numberFormatter';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;

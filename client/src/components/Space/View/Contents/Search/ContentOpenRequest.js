@@ -1,7 +1,7 @@
 import * as React from 'react';
-import '../../Style/Spaces.css';
+import '../../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
-import UserAvatar from '../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../../Common/ETC/UserAvatar';
 
 const ContentOpenRequest = props => {
     const { content, onDoubleClick, onClick, selectUser } = props;

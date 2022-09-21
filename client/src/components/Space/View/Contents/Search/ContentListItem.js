@@ -1,24 +1,22 @@
 import React from 'react';
 import { Tooltip } from '@mui/material';
-import '../../Style/Spaces.css';
+import '../../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import * as types from '../../type';
-import NoContent from '../../../Common/Icon/NoContent';
-import ImageIcon from '../../../Common/Icon/Image';
-import Model3DIcon from '../../../Common/Icon/Model3D';
-import PdfIcon from '../../../Common/Icon/Pdf';
-import CameraRedIcon from '../../../Common/Icon/CameraRed';
-import VideoIcon from '../../../Common/Icon/Video';
-import ZipIcon from '../../../Common/Icon/Zip';
-import DocumentIcon from '../../../Common/Icon/Document';
-import BundleIcon from '../../../Common/Icon/Bundle';
-import { useDispatch } from 'react-redux';
+import { checkTokenExpire } from '../../../../../utils/auth';
+import * as types from '../../../type';
+import NoContent from '../../../../Common/Icon/NoContent';
+import ImageIcon from '../../../../Common/Icon/Image';
+import Model3DIcon from '../../../../Common/Icon/Model3D';
+import PdfIcon from '../../../../Common/Icon/Pdf';
+import CameraRedIcon from '../../../../Common/Icon/CameraRed';
+import VideoIcon from '../../../../Common/Icon/Video';
+import ZipIcon from '../../../../Common/Icon/Zip';
+import DocumentIcon from '../../../../Common/Icon/Document';
+import BundleIcon from '../../../../Common/Icon/Bundle';
 
-const ContentSubScreen = props => {
-    const dispatch = useDispatch();
-    const { content, onClick, currentUser, handleNotificationOpen } = props;
+const ContentListItem = props => {
+    const { content, onClick, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
@@ -112,4 +110,4 @@ const ContentSubScreen = props => {
         </>
     );
 };
-export default ContentSubScreen;
+export default ContentListItem;

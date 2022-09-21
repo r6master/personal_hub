@@ -1,13 +1,13 @@
 import * as React from 'react';
-import BaseFrameModal from '../SpaceModalFrame';
+import BaseFrameModal from '../../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
 import ContentOpenRequest from './ContentOpenRequest';
-import '../../Style/Spaces.css';
+import '../../../Style/Spaces.css';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
+import { checkTokenExpire } from '../../../../../utils/auth';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../../actions';
 import { useDispatch } from 'react-redux';
-import * as types from '../../type';
+import * as types from '../../../type';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
