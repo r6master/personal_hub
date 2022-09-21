@@ -409,6 +409,7 @@ module.exports = (app) => {
                                     );
                                 }
                                 chapters.push({
+                                    id: element.id,
                                     timestamp: element.time,
                                     title: element.title,
                                     description: element.description,

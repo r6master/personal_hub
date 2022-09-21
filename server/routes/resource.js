@@ -428,7 +428,7 @@ module.exports = (app) => {
                 folder: extractedThumbnailFile.folder,
                 uuid: extractedFile.uuid
               });
-              thumbnail_url = `/${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${chapter.rows[0].id+'.png'}`;
+              thumbnail_url = `${extractedThumbnailFile.folder}/${extractedThumbnailFile.uuid}/${chapter.rows[0].id+'.png'}`;
 
               await query.update_video_chapter_thumbnail(thumbnail_url, chapter.rows[0].id)
             }

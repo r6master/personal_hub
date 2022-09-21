@@ -3766,14 +3766,6 @@ const query = {
       [chapter_id]
     ),
 
-  add_video_chapter: (content_id) =>
-    pool.query(
-      `
-        
-      `,
-      [content_id]
-    ),
-
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
     return pool.query(
       `

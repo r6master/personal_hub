@@ -114,6 +114,7 @@ io.on("connection", (socket) => {
                   }
 
                   chapters.push({
+                    id: element.id,
                     timestamp: element.time,
                     title: element.title,
                     description: element.description,
@@ -415,7 +416,6 @@ exports.openContent = async (space_id, space_content, user_id) => {
 
 exports.requestOpenContents = async (
   space_id,
-  user_id,
   resource_id,
   target_user_id
 ) => {

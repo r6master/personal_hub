@@ -24,7 +24,7 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isTimeStampOpen, setIsTimeStampOpen] = React.useState(false);
+    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
 
     // initialize
@@ -252,8 +252,25 @@ const VideoViewer = props => {
     };
 
     const handleTimeStampOpen = () => {
-        setIsTimeStampOpen(!isTimeStampOpen);
+        setIsChapterOpen(!isChapterOpen);
     };
+
+    const handleChangeTime = (seconds) =>{
+        handlePlayChange(seconds/timeLine.totalTime * 100);
+        const observedVideoElement = ref && ref.current;
+        if (observedVideoElement) {
+            let control_data = {
+                content_id: content.id,
+                mode: types.TIMELINE_TOOL,
+                data: {
+                    state: !observedVideoElement.paused ? types.PLAY_TOOL : types.PAUSE_TOOL,
+                    timeline: observedVideoElement.currentTime,
+                },
+            };
+
+            updateControl(control_data);
+        }
+    }
 
     return (
         <>
@@ -261,7 +278,7 @@ const VideoViewer = props => {
                 <button className="TimeStampButton" onClick={handleTimeStampOpen}>
                     <Bookmark color={'#596777'} size={28} />
                 </button>
-                <ChapterToolBar content={content}/>  
+                {isChapterOpen && <ChapterToolBar content={content} onChangeTime={handleChangeTime} onClose={handleTimeStampOpen}/>}  
                 <video
                     src={content.url}
                     ref={ref}

@@ -109,16 +109,14 @@ const AddResourceModal = props => {
             if (file.type.match('video')) {
                 importFileandPreview(file).then(urlOfFIle => {
                     var video = document.createElement('video');
-                    var timeupdate = function () {
-                        if (snapImage()) {
-                            video.removeEventListener('timeupdate', timeupdate);
-                            video.pause();
-                        }
-                    };
                     video.addEventListener('loadeddata', function () {
-                        if (snapImage()) {
-                            video.removeEventListener('timeupdate', timeupdate);
-                        }
+                        video.currentTime = videoTimeInSeconds;
+                        video.play();
+                        var SETTIMEOUT_NAME = setTimeout(() => {
+                            video.pause();
+                            snapImage();
+                            clearTimeout(SETTIMEOUT_NAME);
+                        }, 1000);
                     });
                     var snapImage = function () {
                         var canvas = document.createElement('canvas');
@@ -126,17 +124,11 @@ const AddResourceModal = props => {
                         canvas.height = video.videoHeight;
                         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
                         var image = canvas.toDataURL();
-                        var success = image.length > 100000;
-                        if (success) {
-                            URL.revokeObjectURL(urlOfFIle);
-                            resolve(image);
-                        }
-                        return success;
+                        URL.revokeObjectURL(urlOfFIle);
+                        resolve(image);
                     };
-                    video.addEventListener('timeupdate', timeupdate);
                     video.preload = 'metadata';
                     video.src = urlOfFIle;
-                    // Load video in Safari / IE11
                     video.muted = true;
                     video.playsInline = true;
                     video.currentTime = videoTimeInSeconds;
