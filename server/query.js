@@ -3762,6 +3762,7 @@ const query = {
         SELECT keyword
         FROM   content_keyword AS ck
         WHERE  ck.sub_id = $1 
+        ORDER BY keyword asc
       `,
       [chapter_id]
     ),
