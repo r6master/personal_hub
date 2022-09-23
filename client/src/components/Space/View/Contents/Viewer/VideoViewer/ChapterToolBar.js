@@ -6,16 +6,18 @@ import { formatTimeHIS } from '../../../../../../utils/formatTime';
 import ChevronDown from '../../../../../Common/Icon/ChevronDown';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime } = props;
+    const { content, onClose, onChangeTime, time } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {}, []);
 
     const renderKeyword = (chapterID, keywords) => {
+        let stringLen = 0;
         let result = [];
         for (let i = 0; i < keywords.length; i++) {
+            stringLen = keywords[i].length + stringLen;
             if (activeChapter !== chapterID && i > 1) {
-                if (keywords[i].length >= 7) {
+                if (stringLen > 37) {
                     result.push(<label className="Keyword Caption1">+{keywords.length - i}</label>);
                     break;
                 }
@@ -23,6 +25,89 @@ const ChapterToolBar = props => {
             result.push(<label className="Keyword Caption1">{keywords[i]}</label>);
         }
 
+        return result;
+    };
+
+    const renderChapters = chapters => {
+        let result = [];
+        for (let i = 0; i < chapters.length; i++) {
+            let nowTime = chapters[i].timestamp.split(':');
+            let nowSeconds = +nowTime[0] * 60 * 60 + +nowTime[1] * 60 + +nowTime[2];
+            let isActivate = false;
+
+            if (i === chapters.length - 1) {
+                if (chapters.length === 1 && nowSeconds >= time) {
+                    isActivate = true;
+                } else {
+                    let prevTime = chapters[i - 1].timestamp.split(':');
+                    let prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+                    if (prevSeconds < time && nowSeconds <= time) {
+                        isActivate = true;
+                    }
+                }
+            } else {
+                let nextTime = chapters[i + 1].timestamp.split(':');
+                let nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+
+                if (i < chapters.length && nowSeconds <= time && nextSeconds > time) {
+                    isActivate = true;
+                }
+            }
+
+            result.push(
+                <div className={isActivate ? 'ChapterFrame Now' : 'ChapterFrame'}>
+                    <div className="MainFrame">
+                        <div
+                            className="SnapShotFrame"
+                            onClick={() => {
+                                onChangeTime(nowSeconds);
+                            }}
+                        >
+                            <img className="SnapShot" src={chapters[i].info.thumbnail_url} />
+                        </div>
+                        <div className="BasicInformation">
+                            <div className="TopContent">
+                                <label
+                                    className={isActivate ? 'Caption1 Time Now' : 'Caption1 Time'}
+                                >
+                                    {formatTimeHIS(nowSeconds, true)}
+                                </label>
+                                <button
+                                    className={
+                                        activeChapter !== chapters[i].id
+                                            ? 'ExpandButton ButtonOff'
+                                            : 'ExpandButton ButtonOn'
+                                    }
+                                    onClick={event => {
+                                        event.stopPropagation();
+                                        if (activeChapter === chapters[i].id) {
+                                            setActiveChapter(null);
+                                        } else {
+                                            setActiveChapter(chapters[i].id);
+                                        }
+                                    }}
+                                >
+                                    <ChevronDown size={24} color="#838D99" />
+                                </button>
+                            </div>
+                            <label className="Title Body2">{chapters[i].title}</label>
+                        </div>
+                    </div>
+                    <div
+                        className={
+                            activeChapter !== chapters[i].id
+                                ? 'Keywords Collapse'
+                                : 'Keywords Expand'
+                        }
+                    >
+                        {renderKeyword(chapters[i].id, chapters[i].info.keywords)}
+                    </div>
+                    {activeChapter === chapters[i].id && (
+                        <div className="Description Body2">{chapters[i].description}</div>
+                    )}
+                </div>,
+            );
+        }
         return result;
     };
 
@@ -34,67 +119,7 @@ const ChapterToolBar = props => {
                 <CrossButton size={24} color="#596777" onClick={onClose} />
             </div>
             <div className="ChaptersContainer">
-                {content.data.chapters
-                    .sort((a, b) => {
-                        return a.timestamp - b.timestamp;
-                    })
-                    .map(chapter => {
-                        var time = chapter.timestamp.split(':');
-                        var seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
-                        return (
-                            <div
-                                className={
-                                    activeChapter !== chapter.id
-                                        ? 'ChapterFrame'
-                                        : 'ChapterFrame Expand'
-                                }
-                            >
-                                <div className="TopFrame">
-                                    <label className="Caption1 Time">
-                                        {formatTimeHIS(seconds, true)}
-                                    </label>
-                                    <button
-                                        className={
-                                            activeChapter !== chapter.id
-                                                ? 'ExpandButton ButtonOff'
-                                                : 'ExpandButton ButtonOn'
-                                        }
-                                        onClick={event => {
-                                            event.stopPropagation();
-                                            if (activeChapter === chapter.id) {
-                                                setActiveChapter(null);
-                                            } else {
-                                                setActiveChapter(chapter.id);
-                                            }
-                                        }}
-                                    >
-                                        <ChevronDown size={24} color="#838D99" />
-                                    </button>
-                                </div>
-                                <div
-                                    className="SnapShotFrame"
-                                    onClick={() => {
-                                        onChangeTime(seconds);
-                                    }}
-                                >
-                                    <img className="SnapShot" src={chapter.info.thumbnail_url} />
-                                </div>
-                                <label className="Title Headline">{chapter.title}</label>
-                                <div
-                                    className={
-                                        activeChapter !== chapter.id
-                                            ? 'Keywords Collapse'
-                                            : 'Keywords Expand'
-                                    }
-                                >
-                                    {renderKeyword(chapter.id, chapter.info.keywords)}
-                                </div>
-                                {activeChapter === chapter.id && (
-                                    <div className="Description Body2">{chapter.description}</div>
-                                )}
-                            </div>
-                        );
-                    })}
+                {content.data.chapters && renderChapters(content.data.chapters)}
             </div>
         </div>
     );

@@ -281,11 +281,12 @@ const VideoViewer = props => {
                         <Bookmark color={'#596777'} size={28} />
                     </button>
                 )}
-                {isChapterOpen && (
+                {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
                         onChangeTime={handleChangeTime}
                         onClose={handleTimeStampOpen}
+                        time={ref.current.currentTime}
                     />
                 )}
                 <video
