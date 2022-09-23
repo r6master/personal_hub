@@ -101,30 +101,24 @@ io.on("connection", (socket) => {
               const chapter = await query.get_video_chapter_list(
                 element.resource_id
               );
-              await Promise.all(
-                chapter.rows.map(async (element) => {
-                  const keywords = await query.get_video_chapter_keywords(
-                    element.id
+              for (let i = 0; i < chapter.rows.length; i++) {
+                const keywords = await query.get_video_chapter_keywords(chapter.rows[i].id);
+                if (chapter.rows[i].thumbnail_url !== null) {
+                  chapter.rows[i].thumbnail_url = await storage.convertResourceAddress(
+                    chapter.rows[i].thumbnail_url
                   );
-
-                  if (element.thumbnail_url !== null) {
-                    element.thumbnail_url = await storage.convertResourceAddress(
-                      element.thumbnail_url
-                    );
+                }
+                chapters.push({
+                  id: chapter.rows[i].id,
+                  timestamp: chapter.rows[i].time,
+                  title: chapter.rows[i].title,
+                  description: chapter.rows[i].description,
+                  info: {
+                    keywords: keywords.rows.map(row => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url
                   }
-
-                  chapters.push({
-                    id: element.id,
-                    timestamp: element.time,
-                    title: element.title,
-                    description: element.description,
-                    info: {
-                      keywords: keywords.rows.map((row) => row.keyword),
-                      thumbnail_url: element.thumbnail_url
-                    },
-                  });
                 })
-              );
+              }
 
               element.data = {
                 chapters: chapters,
