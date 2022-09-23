@@ -97,7 +97,8 @@ const VideoViewer = props => {
     };
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if (chapters && currentTime < chapters[0].timestamp) return setSelectedChapter(chapters[0]);
+        if (chapters && chapters.length > 0 && currentTime < chapters[0].timestamp)
+            return setSelectedChapter(chapters[0]);
 
         const activeChapter = chapters.find((chapter, index) => {
             if (!chapter[index + 1]) return chapter[index];
@@ -255,8 +256,8 @@ const VideoViewer = props => {
         setIsChapterOpen(!isChapterOpen);
     };
 
-    const handleChangeTime = (seconds) =>{
-        handlePlayChange(seconds/timeLine.totalTime * 100);
+    const handleChangeTime = seconds => {
+        handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
@@ -270,15 +271,23 @@ const VideoViewer = props => {
 
             updateControl(control_data);
         }
-    }
+    };
 
     return (
         <>
             <div className="VideoViewer">
-                <button className="TimeStampButton" onClick={handleTimeStampOpen}>
-                    <Bookmark color={'#596777'} size={28} />
-                </button>
-                {isChapterOpen && <ChapterToolBar content={content} onChangeTime={handleChangeTime} onClose={handleTimeStampOpen}/>}  
+                {content.data.chapters && content.data.chapters.length > 0 && (
+                    <button className="TimeStampButton" onClick={handleTimeStampOpen}>
+                        <Bookmark color={'#596777'} size={28} />
+                    </button>
+                )}
+                {isChapterOpen && (
+                    <ChapterToolBar
+                        content={content}
+                        onChangeTime={handleChangeTime}
+                        onClose={handleTimeStampOpen}
+                    />
+                )}
                 <video
                     src={content.url}
                     ref={ref}
