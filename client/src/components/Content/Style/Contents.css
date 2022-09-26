@@ -146,7 +146,7 @@
     position: relative;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     width: 100%;
     height: 56px;
     padding-top: 32px;
@@ -181,7 +181,7 @@
 .ContentsModalTitle label {
     display: flex;
     align-items: center;
-    color: #535353;
+    color: #000000;
     flex: none;
     order: 1;
     flex-grow: 0;
@@ -781,6 +781,14 @@
     color: #FFFFFF;
     pointer-events: none;
 }
-
-
 /*End Contents Search Style*/
+
+/*Auto Chapter Capturing Modal Style*/
+.ContentFrame{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100px;
+    align-items: center;
+}
+/*End Auto Chapter Capturing Modal Style*/

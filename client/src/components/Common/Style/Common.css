@@ -172,10 +172,11 @@
   left: -0.063px;
   z-index: 1;
 }
+
 #ComboBaseFrame .SelectDisabled {
   pointer-events: none;
-background-color: #f5f5f5;
-color: rgba(0,0,0,.38);
+  background-color: #f5f5f5;
+  color: rgba(0, 0, 0, .38);
 }
 
 .ComboBaseFrame .select .ExpandButton {
@@ -798,76 +799,85 @@ color: rgba(0,0,0,.38);
 .NumberLabel {
   color: #B3B3B3;
 }
+
 /* End AddUsers */
 
 
 
 /* Smartphone Layout */
-@media(max-width: 550px){
+@media(max-width: 550px) {
 
   /* Modal */
-  .MuiModal-root .ModalFrame{
+  .MuiModal-root .ModalFrame {
     max-width: 100%;
     max-height: 100%;
   }
-  .MuiModal-root .ModalFrameV2{
+
+  .MuiModal-root .ModalFrameV2 {
     max-width: 100%;
   }
 
-  .ModalContent{
+  .ModalContent {
     overflow: auto;
   }
 
- 
+
 }
 
-@media(max-height: 550px){
+@media(max-height: 550px) {
+
   /* Modal */
-  .MuiModal-root .ModalFrame{
+  .MuiModal-root .ModalFrame {
     max-width: 100%;
     max-height: 100%;
   }
 
-  .ModalFrame .ModalHeader{
+  .ModalFrame .ModalHeader {
     padding-top: 1rem;
   }
 
-  .ModalFrame .ContentsSearchContainer{
+  .ModalFrame .ContentsSearchContainer {
     margin-top: 1rem;
   }
-  .ModalFrame .ContentType{
+
+  .ModalFrame .ContentType {
     margin-top: .5rem;
     margin-bottom: .5rem;
   }
-  .ModalContent{
+
+  .ModalContent {
     overflow: auto;
   }
 
 
- /* Modal V2 */
- .ModalHeaderV2{
-  height: unset;
-  padding-top: 1rem;
- }
- .CreateModal .InputLayout{
-  padding-top: 1rem;
- }
- .CreateModal .RadioLayout{
-  padding-top: .3rem;
-  padding-bottom: .3rem;
-}
-.PrivacyLevelSetingLabel{
-  margin-bottom: .5rem;
-}
-.PriavcyBox{
-  margin-bottom: .5rem;
-}
+  /* Modal V2 */
+  .ModalHeaderV2 {
+    height: unset;
+    padding-top: 1rem;
+  }
+
+  .CreateModal .InputLayout {
+    padding-top: 1rem;
+  }
+
+  .CreateModal .RadioLayout {
+    padding-top: .3rem;
+    padding-bottom: .3rem;
+  }
+
+  .PrivacyLevelSetingLabel {
+    margin-bottom: .5rem;
+  }
+
+  .PriavcyBox {
+    margin-bottom: .5rem;
+  }
 }
 
 /* End AddUsers */
 
 /* Common SelectBox V2*/
-.SelectBoxBaseFrame{
+.SelectBoxBaseFrame {
   height: 35px;
 }
 
@@ -894,10 +904,10 @@ color: rgba(0,0,0,.38);
 
 .SelectBoxBaseFrame .Selected {
   border: 2px solid #3E7BFA;
-  padding-top: 1.5px ;
-  padding-bottom: 1.5px ;
-  padding-left: 16px ;
-  padding-right: 8px ;
+  padding-top: 1.5px;
+  padding-bottom: 1.5px;
+  padding-left: 16px;
+  padding-right: 8px;
 }
 
 .SelectBoxBaseFrame .SelectBox label {
@@ -916,7 +926,7 @@ color: rgba(0,0,0,.38);
   transform: rotate(-180deg);
 }
 
-.SelectBoxBaseFrame .SelectBox .DropDownOff{
+.SelectBoxBaseFrame .SelectBox .DropDownOff {
   display: flex;
   transition: all ease 0.5s;
 }
@@ -966,3 +976,31 @@ color: rgba(0,0,0,.38);
   align-items: center;
   width: 100%;
 }
+
+/* Circle Loader*/
+.dotCarousel {
+  position: relative;
+  left: -9999px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(62, 123, 250, 0.5);
+  box-shadow: 9984px 0 0 0 rgba(62, 123, 250, 0.5), 9999px 0 0 0 #3E7BFA, 10014px 0 0 0 rgba(62, 123, 250, 0.5);
+  animation: dotCarouselA 2.5s infinite ease-in-out;
+}
+
+@keyframes dotCarouselA {
+  0% {
+    box-shadow: 9999px 0 0 1px #3E7BFA, 10014px 0 0 -4px rgba(62, 123, 250, 0.5), 9984px 0 0 -4px rgba(62, 123, 250, 0.5);
+  }
+
+  50% {
+    box-shadow: 10014px 0 0 -4px rgba(62, 123, 250, 0.5), 9984px 0 0 -4px rgba(62, 123, 250, 0.5), 9999px 0 0 1px #3E7BFA;
+  }
+
+  100% {
+    box-shadow: 9984px 0 0 -4px rgba(62, 123, 250, 0.5), 9999px 0 0 1px #3E7BFA, 10014px 0 0 -4px rgba(62, 123, 250, 0.5);
+  }
+}
+
+/* End Circle Loader*/
