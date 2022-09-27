@@ -259,6 +259,8 @@ const VideoViewer = props => {
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
+        observedVideoElement.play();
+        setIsPlay(true);
         if (observedVideoElement) {
             let control_data = {
                 content_id: content.id,
