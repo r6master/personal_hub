@@ -13,18 +13,9 @@ import Cross from '../../Common/Icon/Cross';
 import SampleImage from '../../Common/Icon/SampleImage';
 import Camera from '../../Common/Icon/Camera';
 import { getBase64Async } from '../../../utils/getBase64Async';
-import NoContent from '../../Common/Icon/NoContent';
-import ImageIcon from '../../Common/Icon/Image';
-import Model3DIcon from '../../Common/Icon/Model3D';
-import PdfIcon from '../../Common/Icon/Pdf';
-import CameraRedIcon from '../../Common/Icon/CameraRed';
-import VideoIcon from '../../Common/Icon/Video';
-import ZipIcon from '../../Common/Icon/Zip';
-import DocumentIcon from '../../Common/Icon/Document';
-import BundleIcon from '../../Common/Icon/Bundle';
-import * as types from '../../type';
 import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
+import ContentIcon from '../../Common/ETC/ContentIcon';
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, onNotificationOpen } = props;
@@ -166,29 +157,6 @@ const CreateBundleContentModal = props => {
         return result;
     };
 
-    const renderContentIcon = content => {
-        switch (content.type) {
-            case types.MODEL_TOOL:
-                return <Model3DIcon size={38} />;
-            case types.AR_CAM_TOOL:
-                return <CameraRedIcon size={38} />;
-            case types.PDF_TOOL:
-                return <PdfIcon size={38} />;
-            case types.IMAGE_TOOL:
-                return <ImageIcon size={38} />;
-            case types.VIDEO_TOOL:
-                return <VideoIcon size={38} />;
-            case 'zip':
-                return <ZipIcon size={38} />;
-            case types.BUNDLE_TOOL:
-                return <BundleIcon size={38} />;
-            case types.PROCEDURE_TOOL:
-                return <DocumentIcon size={38} />;
-            default:
-                return <NoContent size={38} />;
-        }
-    };
-
     const renderAddSubContent = (
         <ContentSearch onDoubleClick={handleAddContent} isAddContentMode={isAddContentMode} />
     );
@@ -224,7 +192,7 @@ const CreateBundleContentModal = props => {
                                             >
                                                 <ChevronRight size={24} color="#060C19" />
                                             </div>
-                                            {renderContentIcon(content)}
+                                            <ContentIcon type={content.type} size={38}/>
                                             <div className="Info">
                                                 <label className="Body1 Title">
                                                     {content.title}

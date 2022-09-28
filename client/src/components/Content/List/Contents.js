@@ -6,7 +6,6 @@ import Plus from '../../Common/Icon/Plus';
 import ResourceList from '../../Resource/ResourceList';
 import CreateBundleContentModal from './CreateBundleContetnModal';
 import Notification from '../../Common/ETC/Notification';
-import AutoChapterCapturingModal from './AutoChapterCapturingModal'
 
 const Contents = props => {
     const [isRefreshing, setIsRefreshing] = React.useState(false);
@@ -91,9 +90,6 @@ const Contents = props => {
                 isOpen={isCreateBundleModal}
                 onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                 onNotificationOpen={handleNotificationOpen}
-            />
-            <AutoChapterCapturingModal 
-                isOpen={true}
             />
             <Notification
                 visible={notification.open}

@@ -1,15 +1,12 @@
-const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
+const ffmpeg = require('ffmpeg');
 const {
   AUTHENTICATE
 } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
-const {
-  randomColor
-} = require("../utils/random_string");
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -297,4 +294,45 @@ module.exports = (app) => {
       }
     }
   );
+
+  app.post("/api/video_content_information", AUTHENTICATE, async (req, res) => {
+    const {
+      id
+    } = req.user;
+
+    let {
+      blob
+    } = req.body;
+
+    try {
+
+      const extractedFile = storage.extractPathData(
+        'audio',
+        blob,
+        null,
+        null,
+        false
+      );
+      await storage.uploadFile(extractedFile);
+      let audioPath = `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`;
+
+      audioPath = await storage.convertResourceAddress(
+        audioPath,
+        true
+      );
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          users: result.rows,
+        },
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
+    }
+  });
 };

@@ -4,7 +4,6 @@ import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import LinearProgress from '@mui/material/LinearProgress';
-
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { resetPrivacyLevel } from '../../actions';
@@ -13,7 +12,13 @@ import { Delete, PhotoCamera } from '@mui/icons-material';
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Notification from '../Common/ETC/Notification';
+import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
+import VideoToAudio from 'video-to-audio';
+import * as types from '../type';
+import * as ffmpeg from 'ffmpeg';
+import axios from 'axios';
+
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 function LinearProgressWithLabel(props) {
@@ -42,6 +47,7 @@ const AddResourceModal = props => {
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [progress, setProgress] = React.useState(0);
     const [informationProgress, setInformationProgress] = React.useState(0);
+    const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
     const [values, setValues] = React.useState({
         company_id: '',
         description: '',
@@ -63,6 +69,7 @@ const AddResourceModal = props => {
     });
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
     const [file, setFile] = React.useState(null);
+    const [audio, setAudio] = React.useState(null);
 
     React.useEffect(() => {
         let tempObject = {};
@@ -110,6 +117,7 @@ const AddResourceModal = props => {
                 importFileandPreview(file).then(urlOfFIle => {
                     var video = document.createElement('video');
                     video.addEventListener('loadeddata', function () {
+                        const audioStream = video.captureStream().getAudioTracks();
                         video.currentTime = videoTimeInSeconds;
                         video.play();
                         var SETTIMEOUT_NAME = setTimeout(() => {
@@ -191,19 +199,38 @@ const AddResourceModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
-        if (event.target.files[0].type === 'application/pdf') {
-            const pdfUrl = URL.createObjectURL(event.target.files[0]);
+        const sourceFile = event.target.files[0];
+
+        if (sourceFile.type === 'application/pdf') {
+            const pdfUrl = URL.createObjectURL(sourceFile);
             setPdfThumbnail(pdfUrl);
         }
 
-        setFile(event.target.files[0]);
+        setFile(sourceFile);
 
         setValues({
             ...values,
-            title: event.target.files[0].name,
-            size: event.target.files[0].size, //MB
-            blob: await getBase64Async(event.target.files[0], handleOnProgress),
+            title: sourceFile.name,
+            size: sourceFile.size, //MB
+            blob: await getBase64Async(sourceFile, handleOnProgress),
         });
+
+        if (sourceFile.type.includes(types.VIDEO_TOOL)) {
+            const convertedAudioDataObj = await VideoToAudio.convert(sourceFile, 'mp3');
+            axios({
+                method: 'get',
+                url: convertedAudioDataObj.data, // blob url eg. blob:http://127.0.0.1:8000/e89c5d87-a634-4540-974c-30dc476825cc
+                responseType: 'blob'
+            }).then(function(response){
+                 var reader = new FileReader();
+                 reader.readAsDataURL(response.data);
+                 reader.onloadend = function() {
+                     var base64data = reader.result;
+                     setAudio(base64data)
+                 }
+        
+            })
+        }
     };
 
     const handlePasrseJsonFile = async event => {
@@ -365,7 +392,12 @@ const AddResourceModal = props => {
                 <label>({getAcceptedFileTypes()})</label>
             </div>
             {resourceType === 'video' && (
-                <button className="DropdownButtonText CapturingButton">
+                <button
+                    className="DropdownButtonText CapturingButton"
+                    onClick={() => {
+                        if (file) setIsAutoChapterCapture(!isAutoChapterCapture);
+                    }}
+                >
                     <ContentCutIcon />
                     Use Auto Chapter Capturing
                 </button>
@@ -515,6 +547,7 @@ const AddResourceModal = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+            <AutoChapterCapturingModal isOpen={isAutoChapterCapture} file={file} audio={audio} />
         </>
     );
 };

@@ -1,20 +1,34 @@
 import React from 'react';
 
 function Download(props) {
+    const { size, color } = props;
+
+    //default data
+    let iconSize = 24;
+    let iconColor = "white";
+
+    if (size) {
+        iconSize = size;
+    }
+
+    if (color) {
+        iconColor = color;
+    }
+
     return (
         <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 16 17"
             fill="none"
-            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                stroke={props.color}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-                d="M20 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4m8 1V3m0 12l-4-4m4 4l4-4"
+                d="M13.3337 9.83333V12.5C13.3337 13.2364 12.7367 13.8333 12.0003 13.8333H4.00033C3.26395 13.8333 2.66699 13.2364 2.66699 12.5V9.83333M8.00033 10.5L8.00033 2.5M8.00033 10.5L5.33366 7.83333M8.00033 10.5L10.667 7.83333"
+                stroke={iconColor}
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
             />
         </svg>
     );
