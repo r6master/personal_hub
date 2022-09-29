@@ -1,7 +1,6 @@
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
-const ffmpeg = require('ffmpeg');
 const {
   AUTHENTICATE
 } = require('../services/authentication');

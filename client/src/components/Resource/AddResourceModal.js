@@ -16,7 +16,6 @@ import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal
 import { Document, Page, pdfjs } from 'react-pdf';
 import VideoToAudio from 'video-to-audio';
 import * as types from '../type';
-import * as ffmpeg from 'ffmpeg';
 import axios from 'axios';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
@@ -239,7 +238,7 @@ const AddResourceModal = props => {
             const chapters = JSON.parse(data).chapters;
             if (chapters) {
                 for (let i = 0; i < chapters.length; i++) {
-                    if (!chapters[i].timestamp) {
+                    if (!chapters[i].timestamp || chapters[i].timestamp instanceof Date) {
                         setNotification({
                             open: true,
                             message: 'There is no timestamp value',
