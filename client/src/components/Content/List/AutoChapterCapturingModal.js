@@ -15,13 +15,13 @@ const AutoChapterCapturingModal = props => {
     const [isAddContentMode, setIsAddContentMode] = React.useState(false);
 
     React.useEffect(() => {
-        if (audio) getVideoText();
+        if (file) getVideoText();
     }, [isOpen]);
 
     const getVideoText = async () => {
         await axios.post(
             '/api/video_content_information',
-            { blob: audio },
+            { blob: await getBase64Async(file) },
             await checkTokenExpire(),
         );
     };

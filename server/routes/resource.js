@@ -7,6 +7,7 @@ const {
 } = require("zip-a-folder");
 const query = require("../query");
 const storage = require("../utils/storage");
+const moment = require("moment");
 
 const keys = require("../../config/keys");
 const mv = require("mv");
@@ -403,6 +404,13 @@ module.exports = (app) => {
       if (type === 'video') {
         if (chapters)
           await Promise.all(chapters.map(async element => {
+            if (!element.timestamp || !moment(element.timestamp , 'HH:mm:ss', true).isValid()) {
+              return res.status(200).send({
+                is_success: false,
+                message: 'There is no timestamp value',
+              });
+          }
+
             const chapter = await query.insert_video_chapter(
               resource.rows[0].id,
               element.timestamp,
