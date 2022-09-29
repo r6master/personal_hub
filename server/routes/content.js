@@ -1,4 +1,3 @@
-const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
@@ -7,9 +6,9 @@ const {
 } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
-const {
-  randomColor
-} = require("../utils/random_string");
+const storage_local = require("../utils/storage_local");
+const config = require("../../config/keys");
+const fs = require('fs');
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -297,4 +296,81 @@ module.exports = (app) => {
       }
     }
   );
+
+  app.post("/api/video_content_information", AUTHENTICATE, async (req, res) => {
+    const {
+      id
+    } = req.user;
+
+    let {
+      blob
+    } = req.body;
+
+    try {
+
+      const extractedFile = storage.extractPathData(
+        'video',
+        blob,
+        null,
+        null,
+        false
+      );
+      await storage_local.uploadFile(extractedFile);
+
+      const ffmpeg = require('fluent-ffmpeg');
+      const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+      const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`
+      ffmpeg(targetMP4File)
+        .setStartTime(30)
+        .setDuration(180)
+        .output(to_audio_file)
+        .outputFPS(44100)
+        .outputOption('-ac', 1)
+        .on('start', function (commandLine) {
+          console.log('start : ' + commandLine);
+        })
+        .on('progress', function (progress) {
+          console.log('In Progress !!' + Date());
+        })
+        .on('end', async function () {
+          console.log("downlaod resolved");
+          let base64_audio = fs.readFileSync(to_audio_file, {
+            encoding: 'base64'
+          });
+          base64_audio = 'data:audio/mp3;base64,' + base64_audio;
+
+          const extractedAudioFile = storage.extractPathData(
+            'audio',
+            base64_audio,
+            null,
+            null,
+            false
+          );
+
+          await storage.uploadFile(extractedAudioFile);
+          let audio_gsutil_url = await storage.convertResourceAddress(
+            `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`,
+            true
+          );
+          await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
+        })
+        .on('error', function (err) {
+          console.log("reject");
+        })
+        .run()
+
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          users: result.rows,
+        },
+        message: "",
+      });
+    } catch (err) {
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
+    }
+  });
 };

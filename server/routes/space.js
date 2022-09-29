@@ -837,7 +837,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
-            requestOpenContents(space_id, req.user.id, resource_id, target_user_id);
+            requestOpenContents(space_id, resource_id, target_user_id);
 
             return res.status(201).send({
                 is_success: true,

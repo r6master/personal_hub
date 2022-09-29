@@ -1,45 +1,15 @@
 import * as React from 'react';
 import '../../../Style/Spaces.css';
-import { useDispatch } from 'react-redux';
 import * as types from '../../../type';
-import NoContent from '../../../../Common/Icon/NoContent';
-import ImageIcon from '../../../../Common/Icon/Image';
-import Model3DIcon from '../../../../Common/Icon/Model3D';
-import PdfIcon from '../../../../Common/Icon/Pdf';
-import CameraRedIcon from '../../../../Common/Icon/CameraRed';
-import VideoIcon from '../../../../Common/Icon/Video';
-import ZipIcon from '../../../../Common/Icon/Zip';
-import DocumentIcon from '../../../../Common/Icon/Document';
 import ChevronDownIcon from '../../../../Common/Icon/ChevronDown';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
+import ContentIcon from '../../../../Common/ETC/ContentIcon';
 
 const BundleViewer = props => {
     const { content, onNotificationOpen, spaceID } = props;
-    const dispatch = useDispatch();
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
-
-    const renderContentIcon = content => {
-        switch (content.type) {
-            case types.MODEL_TOOL:
-                return <Model3DIcon size={38} />;
-            case types.AR_CAM_TOOL:
-                return <CameraRedIcon size={38} />;
-            case types.PDF_TOOL:
-                return <PdfIcon size={38} />;
-            case types.IMAGE_TOOL:
-                return <ImageIcon size={38} />;
-            case types.VIDEO_TOOL:
-                return <VideoIcon size={38} />;
-            case 'zip':
-                return <ZipIcon size={38} />;
-            case types.PROCEDURE_TOOL:
-                return <DocumentIcon />;
-            default:
-                return <NoContent size={38} />;
-        }
-    };
 
     const handleOpenContent = contents => {
         contents.map(async element => {
@@ -106,7 +76,9 @@ const BundleViewer = props => {
                                                 }}
                                             />
                                             <label for={'check' + element.id}></label>
-                                            <div className="Icon">{renderContentIcon(element)}</div>
+                                            <div className="Icon">
+                                                <ContentIcon type={element.type} size={38} />
+                                            </div>
                                             <div className="InfoBox">
                                                 <label className="Body1 Name">{element.name}</label>
                                                 <label className="Caption1 Size">
@@ -146,10 +118,13 @@ const BundleViewer = props => {
                         className="AllOpenButton ButtonText"
                         onClick={() =>
                             handleOpenContent(
-                                content.data['sub-resources'].filter(
-                                    a =>
-                                        a.type !== types.AR_CAM_TOOL && a.type !== types.MODEL_TOOL,
-                                ).map(b=>b.id),
+                                content.data['sub-resources']
+                                    .filter(
+                                        a =>
+                                            a.type !== types.AR_CAM_TOOL &&
+                                            a.type !== types.MODEL_TOOL,
+                                    )
+                                    .map(b => b.id),
                             )
                         }
                     >

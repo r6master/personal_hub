@@ -171,7 +171,7 @@ const App = () => {
                                 path="/policy"
                                 render={props => {
                                     // 시스템에 접속 되어있을시 / path 로 강제이동
-                                    if (this.props.current_user.data) {
+                                    if (current_user.data) {
                                         return <Redirect to="/" />;
                                     } else {
                                         return <TermsOfService {...props} />;
@@ -213,7 +213,7 @@ const App = () => {
                                 path="/signup"
                                 render={props => {
                                     // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (this.props.current_user.data) {
+                                    if (current_user.data) {
                                         return <Redirect to="/" />;
                                     } else {
                                         return <Start status={types.PAGE_TYPE.signUp} />;
@@ -225,7 +225,7 @@ const App = () => {
                                 path="/resetpassword"
                                 render={props => {
                                     // 접속된 사용자가 있을시 / path 로 강제이동
-                                    if (this.props.current_user.data) {
+                                    if (current_user.data) {
                                         return <Redirect to="/" />;
                                     } else {
                                         return <ResetPasswordForm {...props} />;

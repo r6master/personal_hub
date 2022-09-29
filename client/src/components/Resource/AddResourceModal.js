@@ -4,7 +4,6 @@ import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import LinearProgress from '@mui/material/LinearProgress';
-
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { resetPrivacyLevel } from '../../actions';
@@ -13,7 +12,12 @@ import { Delete, PhotoCamera } from '@mui/icons-material';
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Notification from '../Common/ETC/Notification';
+import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
+import * as types from '../type';
+import axios from 'axios';
+import moment from 'moment';
+
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 function LinearProgressWithLabel(props) {
@@ -42,6 +46,7 @@ const AddResourceModal = props => {
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [progress, setProgress] = React.useState(0);
     const [informationProgress, setInformationProgress] = React.useState(0);
+    const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
     const [values, setValues] = React.useState({
         company_id: '',
         description: '',
@@ -191,40 +196,57 @@ const AddResourceModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
-        if (event.target.files[0].type === 'application/pdf') {
-            const pdfUrl = URL.createObjectURL(event.target.files[0]);
+        const sourceFile = event.target.files[0];
+
+        if (sourceFile.type === 'application/pdf') {
+            const pdfUrl = URL.createObjectURL(sourceFile);
             setPdfThumbnail(pdfUrl);
         }
 
-        setFile(event.target.files[0]);
+        setFile(sourceFile);
 
         setValues({
             ...values,
-            title: event.target.files[0].name,
-            size: event.target.files[0].size, //MB
-            blob: await getBase64Async(event.target.files[0], handleOnProgress),
+            title: sourceFile.name,
+            size: sourceFile.size, //MB
+            blob: await getBase64Async(sourceFile, handleOnProgress),
         });
     };
 
     const handlePasrseJsonFile = async event => {
         try {
+            if (!file) {
+                setNotification({
+                    open: true,
+                    message: 'There is no video file.',
+                    type: 'error',
+                });
+                return;
+            }
+
+            if (
+                !event.target.files[0].type.includes('json') &&
+                !event.target.files[0].type.includes('text')
+            ) {
+                setNotification({
+                    open: true,
+                    message: 'The file format is invalid.',
+                    type: 'error',
+                });
+                return;
+            }
+
             let data = await event.target.files[0].text();
             const chapters = JSON.parse(data).chapters;
             if (chapters) {
                 for (let i = 0; i < chapters.length; i++) {
-                    if (!chapters[i].timestamp) {
+                    if (
+                        !chapters[i].timestamp ||
+                        !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
+                    ) {
                         setNotification({
                             open: true,
                             message: 'There is no timestamp value',
-                            type: 'error',
-                        });
-                        return;
-                    }
-
-                    if (!chapters[i].title) {
-                        setNotification({
-                            open: true,
-                            message: 'There is no title value',
                             type: 'error',
                         });
                         return;
@@ -365,7 +387,12 @@ const AddResourceModal = props => {
                 <label>({getAcceptedFileTypes()})</label>
             </div>
             {resourceType === 'video' && (
-                <button className="DropdownButtonText CapturingButton">
+                <button
+                    className="DropdownButtonText CapturingButton"
+                    onClick={() => {
+                        if (file) setIsAutoChapterCapture(!isAutoChapterCapture);
+                    }}
+                >
                     <ContentCutIcon />
                     Use Auto Chapter Capturing
                 </button>
@@ -515,6 +542,7 @@ const AddResourceModal = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+            <AutoChapterCapturingModal isOpen={isAutoChapterCapture} file={file} />
         </>
     );
 };
