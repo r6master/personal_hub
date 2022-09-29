@@ -6,7 +6,7 @@ import { Typography } from '@mui/material';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
-import TermsOfService from '../../TermsOfService/TermsOfService';
+import TermsOfService from './TermsOfService/TermsOfService';
 import * as types from '../types';
 
 const SignIn = props => {

@@ -17,6 +17,7 @@ import { fetchCurrentUserData } from '../../actions';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import ProfileSecurity from './ProfileSecurity';
 import styles from './Style/Profile.css';
+import './Style/Profile.css';
 
 const { Text } = Typography;
 
@@ -194,7 +195,7 @@ class Profile extends Component {
         }
 
         return (
-            <div className={styles.Container} style={{ padding: '0.5em 0.8em' }}>
+            <div className="Container">
                 <div>
                     <Avatar
                         className={styles.UserAvatar}
@@ -232,112 +233,122 @@ class Profile extends Component {
                         </div>
                     </div>
                 </div>
-                <Form onSubmit={this.handleSubmit}>
-                    <Form.Item label="Email">
-                        <Input disabled className={styles.Input} value={email} />
-                    </Form.Item>
-                    <Form.Item required label="First Name">
-                        {getFieldDecorator('first_name', {
-                            rules: [{ required: true, message: 'First name is required' }],
-                            initialValue: first_name,
-                        })(
-                            <Input
-                                autoComplete="off"
-                                className={styles.Input}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 8101)
-                                        ? false
-                                        : true
-                                }
-                            />,
-                        )}
-                    </Form.Item>
-                    <Form.Item required label="Last Name">
-                        {getFieldDecorator('last_name', {
-                            rules: [{ required: true, message: 'Last name is required' }],
-                            initialValue: last_name,
-                        })(
-                            <Input
-                                autoComplete="off"
-                                className={styles.Input}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 8101)
-                                        ? false
-                                        : true
-                                }
-                            />,
-                        )}
-                    </Form.Item>
-                    <Form.Item label="Title">
-                        {getFieldDecorator('title', {
-                            initialValue: title,
-                        })(
-                            <Input
-                                autoComplete="off"
-                                className={styles.Input}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 8101)
-                                        ? false
-                                        : true
-                                }
-                            />,
-                        )}
-                    </Form.Item>
-                    <Form.Item label="Telephone">
-                        {getFieldDecorator('telephone', {
-                            initialValue: telephone,
-                        })(
-                            <Input
-                                autoComplete="off"
-                                className={styles.Input}
-                                disabled={
-                                    this.props.buttons.find(({ feature_id }) => feature_id === 8101)
-                                        ? false
-                                        : true
-                                }
-                            />,
-                        )}
-                    </Form.Item>
-                    <Button
-                        disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 8101) &&
-                            (isFieldsTouched() || this.state.isAvatarChanged)
-                                ? false
-                                : true
-                        }
-                        htmlType="submit"
-                        icon="save"
-                        type="primary"
-                    >
-                        Save
-                    </Button>
-                    <Button
-                        className={styles.Button}
-                        disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 8103)
-                                ? false
-                                : true
-                        }
-                        icon="lock"
-                        onClick={this.handleUpdatePasswordModalOpen}
-                    >
-                        Update Password
-                    </Button>
-                    <Button
-                        ghost
-                        className={styles.Button}
-                        disabled={
-                            this.props.buttons.find(({ feature_id }) => feature_id === 8102)
-                                ? false
-                                : true
-                        }
-                        icon="delete"
-                        type="danger"
-                        onClick={this.handleDeleteModalOpen}
-                    >
-                        Delete My Account
-                    </Button>
-                </Form>
+                <div className='ProfileInfo'>
+                    <Form onSubmit={this.handleSubmit}>
+                        <Form.Item label="Email">
+                            <Input disabled className={styles.Input} value={email} />
+                        </Form.Item>
+                        <Form.Item required label="First Name">
+                            {getFieldDecorator('first_name', {
+                                rules: [{ required: true, message: 'First name is required' }],
+                                initialValue: first_name,
+                            })(
+                                <Input
+                                    autoComplete="off"
+                                    className={styles.Input}
+                                    disabled={
+                                        this.props.buttons.find(
+                                            ({ feature_id }) => feature_id === 8101,
+                                        )
+                                            ? false
+                                            : true
+                                    }
+                                />,
+                            )}
+                        </Form.Item>
+                        <Form.Item required label="Last Name">
+                            {getFieldDecorator('last_name', {
+                                rules: [{ required: true, message: 'Last name is required' }],
+                                initialValue: last_name,
+                            })(
+                                <Input
+                                    autoComplete="off"
+                                    className={styles.Input}
+                                    disabled={
+                                        this.props.buttons.find(
+                                            ({ feature_id }) => feature_id === 8101,
+                                        )
+                                            ? false
+                                            : true
+                                    }
+                                />,
+                            )}
+                        </Form.Item>
+                        <Form.Item label="Title">
+                            {getFieldDecorator('title', {
+                                initialValue: title,
+                            })(
+                                <Input
+                                    autoComplete="off"
+                                    className={styles.Input}
+                                    disabled={
+                                        this.props.buttons.find(
+                                            ({ feature_id }) => feature_id === 8101,
+                                        )
+                                            ? false
+                                            : true
+                                    }
+                                />,
+                            )}
+                        </Form.Item>
+                        <Form.Item label="Telephone">
+                            {getFieldDecorator('telephone', {
+                                initialValue: telephone,
+                            })(
+                                <Input
+                                    autoComplete="off"
+                                    className={styles.Input}
+                                    disabled={
+                                        this.props.buttons.find(
+                                            ({ feature_id }) => feature_id === 8101,
+                                        )
+                                            ? false
+                                            : true
+                                    }
+                                />,
+                            )}
+                        </Form.Item>
+                        <Button
+                            disabled={
+                                this.props.buttons.find(({ feature_id }) => feature_id === 8101) &&
+                                (isFieldsTouched() || this.state.isAvatarChanged)
+                                    ? false
+                                    : true
+                            }
+                            htmlType="submit"
+                            icon="save"
+                            type="primary"
+                        >
+                            Save
+                        </Button>
+                        <Button
+                            className={styles.Button}
+                            disabled={
+                                this.props.buttons.find(({ feature_id }) => feature_id === 8103)
+                                    ? false
+                                    : true
+                            }
+                            icon="lock"
+                            onClick={this.handleUpdatePasswordModalOpen}
+                        >
+                            Update Password
+                        </Button>
+                        <Button
+                            ghost
+                            className={styles.Button}
+                            disabled={
+                                this.props.buttons.find(({ feature_id }) => feature_id === 8102)
+                                    ? false
+                                    : true
+                            }
+                            icon="delete"
+                            type="danger"
+                            onClick={this.handleDeleteModalOpen}
+                        >
+                            Delete My Account
+                        </Button>
+                    </Form>
+                </div>
                 <AvatarEditorModal
                     onCancel={this.handleProfileModalClose}
                     onOk={this.handleProfileModalOk}

@@ -3745,14 +3745,26 @@ const query = {
       [bundle_id]
     ),
 
-  get_chapter_list: (content_id) =>
+  get_video_chapter_list: (content_id) =>
     pool.query(
       `
         SELECT id, resource_id, time, title, description, thumbnail_url
         FROM   chapter AS c
-        WHERE  c.resource_id = $1 
+        WHERE  c.resource_id = $1
+        ORDER BY time asc
       `,
       [content_id]
+    ),
+
+  get_video_chapter_keywords: (chapter_id) =>
+    pool.query(
+      `
+        SELECT keyword
+        FROM   content_keyword AS ck
+        WHERE  ck.sub_id = $1 
+        ORDER BY keyword asc
+      `,
+      [chapter_id]
     ),
 
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
@@ -3849,12 +3861,6 @@ const query = {
   },
 
   insert_sub_content: (bundle_id, resource_id, description) => {
-    console.log(`
-    INSERT INTO sub_content (bundle_id, resource_id, description)
-     SELECT '${bundle_id}' as bundle_id,
-     '${resource_id}' as resource_id,
-     '${description}' as description
-    `)
     return pool.query(
       `
       INSERT INTO sub_content (bundle_id, resource_id, description)
@@ -3863,6 +3869,36 @@ const query = {
               $3 as description
       `,
       [bundle_id, resource_id, description]
+    );
+  },
+
+  insert_video_chapter: (resource_id, time, title, description, thumbnail_url) => {
+    return pool.query(
+      `
+      INSERT INTO chapter (resource_id, time, title, description, thumbnail_url)
+      VALUES($1, $2, $3, $4, $5)
+      returning id
+    `,
+      [resource_id, time, title, description, thumbnail_url]
+    );
+  },
+
+  update_video_chapter_thumbnail: (thumbnail_url, chapter_id) => {
+    return pool.query(
+      `
+     update chapter set thumbnail_url=$1 where id = $2
+    `,
+      [thumbnail_url, chapter_id]
+    );
+  },
+
+  insert_content_keyword: (content_id, sub_id, keyword) => {
+    return pool.query(
+      `
+      INSERT INTO content_keyword (content_id, sub_id, keyword)
+      VALUES($1, $2, $3)
+    `,
+      [content_id, sub_id, keyword]
     );
   },
 };
