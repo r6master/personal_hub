@@ -210,7 +210,7 @@ const PDFViewer = props => {
     //page rendering logic
     React.useEffect(async () => {
         try {
-            let tempDiv = document.getElementsByClassName('pdf-canvas');
+            let tempDiv = document.getElementsByClassName('pdf-canvas-'+content.id);
 
             let pageNums = [];
             if (page.currentPage < 4) {
@@ -445,7 +445,7 @@ const PDFViewer = props => {
             let scale = 1;
             pdf.getPage(i).then(function (page) {
                 let div = document.createElement('div');
-                div.className = 'pdf-canvas';
+                div.className = `pdf-canvas pdf-canvas-${content.id}`;
                 div.id = 'page-' + content.id + '-' + i;
                 div.style.transform = `translateY(${(i - 1) * page.view[3]}px)`;
                 pdfViewerRef.current.appendChild(div);
@@ -1187,7 +1187,7 @@ const PDFViewer = props => {
 
     const handleZoom = zoom => {
         setZoom(zoom);
-        let tempDiv = document.getElementsByClassName('pdf-canvas');
+        let tempDiv = document.getElementsByClassName('pdf-canvas-'+content.id);
         Object.keys(tempDiv).map((key, value) => {
             let page = Number(
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
