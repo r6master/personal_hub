@@ -7,6 +7,7 @@ const {
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
 const storage_local = require("../utils/storage_local");
+const storage_gcp = require("../utils/storage_gcp");
 const config = require("../../config/keys");
 const fs = require('fs');
 
@@ -308,62 +309,90 @@ module.exports = (app) => {
 
     try {
 
-      const extractedFile = storage.extractPathData(
-        'video',
-        blob,
-        null,
-        null,
-        false
-      );
-      await storage_local.uploadFile(extractedFile);
+      var str = ''
+      var pos = str.search(/[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/);
+      console.log(pos)
 
-      const ffmpeg = require('fluent-ffmpeg');
-      const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
-      const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`
-      ffmpeg(targetMP4File)
-        .setStartTime(30)
-        .setDuration(180)
-        .output(to_audio_file)
-        .outputFPS(44100)
-        .outputOption('-ac', 1)
-        .on('start', function (commandLine) {
-          console.log('start : ' + commandLine);
-        })
-        .on('progress', function (progress) {
-          console.log('In Progress !!' + Date());
-        })
-        .on('end', async function () {
-          console.log("downlaod resolved");
-          let base64_audio = fs.readFileSync(to_audio_file, {
-            encoding: 'base64'
-          });
-          base64_audio = 'data:audio/mp3;base64,' + base64_audio;
+      // const extractedFile = storage.extractPathData(
+      //   'video',
+      //   blob,
+      //   null,
+      //   null,
+      //   false
+      // );
+      // await storage_local.uploadFile(extractedFile);
 
-          const extractedAudioFile = storage.extractPathData(
-            'audio',
-            base64_audio,
-            null,
-            null,
-            false
-          );
+      // const ffmpeg = require('fluent-ffmpeg');
+      // const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+      // const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`
+      // await Promise.all(ffmpeg(targetMP4File)
+      //   .setStartTime(30)
+      //   .setDuration(180)
+      //   .output(to_audio_file)
+      //   .outputFPS(44100)
+      //   .outputOption('-ac', 1)
+      //   .on('start', function (commandLine) {
+      //     console.log('start : ' + commandLine);
+      //   })
+      //   .on('progress', function (progress) {
+      //     console.log('In Progress !!' + Date());
+      //   })
+      //   .on('end', async function () {
+      //     console.log("downlaod resolved");
 
-          await storage.uploadFile(extractedAudioFile);
-          let audio_gsutil_url = await storage.convertResourceAddress(
-            `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`,
-            true
-          );
-          await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
-        })
-        .on('error', function (err) {
-          console.log("reject");
-        })
-        .run()
+      //     let base64_audio = fs.readFileSync(to_audio_file, {
+      //       encoding: 'base64'
+      //     });
+      //     base64_audio = 'data:audio/mp3;base64,' + base64_audio;
+
+      //     const extractedAudioFile = storage.extractPathData(
+      //       'audio',
+      //       base64_audio,
+      //       null,
+      //       null,
+      //       false
+      //     );
+
+      //     await storage.uploadFile(extractedAudioFile);
+      //     let audio_gsutil_url = await storage.convertResourceAddress(
+      //       `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`,
+      //       true
+      //     );
+
+      //     await storage_gcp.asyncRecognizeGCSWords(
+      //       audio_gsutil_url,
+      //       'MP3',
+      //       44100,
+      //       'ko-KR',
+      //       []
+      //     ).then((response) => {
+      //       response.results.forEach(result => {
+      //         console.log(`Transcription: ${result.alternatives[0].transcript}`);
+      //         result.alternatives[0].words.forEach(wordInfo => {
+      //           const startSecs =
+      //             `${wordInfo.startTime.seconds}` +
+      //             '.' +
+      //             wordInfo.startTime.nanos / 100000000;
+      //           const endSecs =
+      //             `${wordInfo.endTime.seconds}` +
+      //             '.' +
+      //             wordInfo.endTime.nanos / 100000000;
+      //           console.log(`Word: ${wordInfo.word}`);
+      //           console.log(`\t ${startSecs} secs - ${endSecs} secs`);
+      //         });
+      //       });
+      //     });
+
+      //     await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
+      //   })
+      //   .on('error', function (err) {
+      //     console.log("reject");
+      //   })
+      //   .run());
 
       return res.status(200).send({
         is_success: true,
-        result: {
-          users: result.rows,
-        },
+        result: null,
         message: "",
       });
     } catch (err) {
