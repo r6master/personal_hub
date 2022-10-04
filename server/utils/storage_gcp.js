@@ -115,9 +115,8 @@ function uploadFile(extractedFile) {
         const cloud_blob = bucket.file(path);
         const blob_stream = cloud_blob.createWriteStream();
 
-
         blob_stream.write(fileBuffer);
-        blob_stream.end(fileBuffer);
+        blob_stream.end();
 
         blob_stream.on('finish', () => {
             const url = attachCloudUrl(path);

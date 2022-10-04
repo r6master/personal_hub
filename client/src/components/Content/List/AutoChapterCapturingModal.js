@@ -20,7 +20,7 @@ const AutoChapterCapturingModal = props => {
 
     const getVideoText = async () => {
         await axios.post(
-            '/api/video_content_information',
+            '/api/chapter_auto_capturing',
             { blob: await getBase64Async(file) },
             await checkTokenExpire(),
         );
@@ -29,7 +29,7 @@ const AutoChapterCapturingModal = props => {
     const renderContent = (
         <>
             {file && (
-                <div className="ContentFrame">
+                <div className="ChapterCaptureFrame">
                     <label className="Body2 Title">File</label>
                     <div className="FileBox">
                         <div className="Info">
@@ -42,7 +42,6 @@ const AutoChapterCapturingModal = props => {
                         <div className="Spinner">
                             <CircleLoader />
                         </div>
-                        <label className="Title2 Title">64%</label>
                         <label className="Body2 Message">Loading Message...</label>
                     </div>
                     <div className="ButtonBox">

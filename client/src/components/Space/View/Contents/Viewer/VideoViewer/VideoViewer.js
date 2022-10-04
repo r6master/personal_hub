@@ -276,7 +276,7 @@ const VideoViewer = props => {
     return (
         <>
             <div className="VideoViewer">
-                {content.data.chapters && content.data.chapters.length > 0 && (
+                {content.data.chapters && content.data.chapters.length > 0 && isControl && (
                     <button className="TimeStampButton" onClick={handleTimeStampOpen}>
                         <Bookmark color={'#596777'} size={28} />
                     </button>

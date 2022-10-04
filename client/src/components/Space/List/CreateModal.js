@@ -7,13 +7,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 
 const CreateModal = props => {
-    const { isOpen, onCreate, onClose } = props;
-    const dispatch = useDispatch();
-    const [values, setValues] = React.useState({
+    const initValues = {
         title: 'default title',
         description: null,
         privacy_level: null,
-    });
+    }
+    const { isOpen, onCreate, onClose } = props;
+    const dispatch = useDispatch();
+    const [values, setValues] = React.useState(initValues);
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const isCompanyUser = useSelector(state => state.current_user.data.company_id);
     const [notification, setNotification] = React.useState({
@@ -32,13 +33,7 @@ const CreateModal = props => {
                 privacy_level: privacyLevel[0].id,
             });
         }
-        return () => {
-            setValues({
-                title: 'default title',
-                description: null,
-                privacy_level: null,
-            });
-        };
+        setValues(initValues);
     }, [isOpen]);
 
     React.useEffect(() => {
@@ -56,11 +51,6 @@ const CreateModal = props => {
 
     const handleClose = () => {
         onClose();
-        setValues({
-            title: 'default title',
-            description: null,
-            privacy_level: null,
-        });
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
@@ -166,7 +156,7 @@ const CreateModal = props => {
                         <label className="Label">Name</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
-                            defaultValue={values.title}
+                            value={values.title}
                             onFocus={e => e.target.select()}
                         ></input>
                     </div>

@@ -785,7 +785,7 @@
 /*End Contents Search Style*/
 
 /*Auto Chapter Capturing Modal Style*/
-.ContentFrame {
+.ChapterCaptureFrame {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -793,12 +793,12 @@
     padding: 32px;
 }
 
-.ContentFrame .Title {
+.ChapterCaptureFrame .Title {
     color: #596777;
     margin-bottom: 8px;
 }
 
-.ContentFrame .FileBox {
+.ChapterCaptureFrame .FileBox {
     width: 100%;
     height: 44px;
     background: #F3F4F5;
@@ -810,7 +810,7 @@
     padding: 10px 16px;
 }
 
-.ContentFrame .FileBox .Info {
+.ChapterCaptureFrame .FileBox .Info {
     height: 100%;
     display: flex;
     flex-direction: row;
@@ -818,7 +818,7 @@
     gap: 16px;
 }
 
-.ContentFrame .FileBox .Size {
+.ChapterCaptureFrame .FileBox .Size {
     font-family: 'Inter';
     font-style: normal;
     font-weight: 500;
@@ -830,7 +830,7 @@
     margin: 14px 0px;
 }
 
-.ContentFrame .FileBox .Info .Title {
+.ChapterCaptureFrame .FileBox .Info .Title {
     display: block;
     width: 439px;
     color: #12273D;
@@ -840,7 +840,7 @@
     margin: 0;
 }
 
-.ContentFrame .LoaderBox {
+.ChapterCaptureFrame .LoaderBox {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -851,7 +851,7 @@
     padding: 8px;
 }
 
-.ContentFrame .LoaderBox .Spinner {
+.ChapterCaptureFrame .LoaderBox .Spinner {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -860,16 +860,11 @@
     padding: 8px;
 }
 
-.ContentFrame .LoaderBox .Title {
-    margin: 8px 0px;
-    color: #12273D;
-}
-
-.ContentFrame .LoaderBox .Message {
+.ChapterCaptureFrame .LoaderBox .Message {
     color: #838D99;
 }
 
-.ContentFrame .ButtonBox {
+.ChapterCaptureFrame .ButtonBox {
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
@@ -878,7 +873,7 @@
     height: 43px;
 }
 
-.ContentFrame .ButtonBox .ShowInFinderButton {
+.ChapterCaptureFrame .ButtonBox .ShowInFinderButton {
     width: 133px;
     height: 43px;
     background: #FFFFFF;
@@ -887,7 +882,7 @@
     color: #596777;
 }
 
-.ContentFrame .ButtonBox .ShowInFinderButton {
+.ChapterCaptureFrame .ButtonBox .ShowInFinderButton {
     cursor: pointer;
     width: 133px;
     height: 43px;
@@ -897,8 +892,8 @@
     color: #596777;
 }
 
-.ContentFrame .ButtonBox .ShowInFinderButton:disabled,
-.ContentFrame .ButtonBox .ShowInFinderButton[disabled] {
+.ChapterCaptureFrame .ButtonBox .ShowInFinderButton:disabled,
+.ChapterCaptureFrame .ButtonBox .ShowInFinderButton[disabled] {
     background: #FFFFFF;
     border: 1px solid #E7E9EC;
     border-radius: 8px;
@@ -908,7 +903,7 @@
 }
 
 
-.ContentFrame .ButtonBox .DownloadButton {
+.ChapterCaptureFrame .ButtonBox .DownloadButton {
     cursor: pointer;
     display: flex;
     flex-direction: row;
@@ -923,8 +918,8 @@
     gap: 8px;
 }
 
-.ContentFrame .ButtonBox .DownloadButton:disabled,
-.ContentFrame .ButtonBox .DownloadButton[disabled] {
+.ChapterCaptureFrame .ButtonBox .DownloadButton:disabled,
+.ChapterCaptureFrame .ButtonBox .DownloadButton[disabled] {
     background: #E7E9EC;
     border: 1px solid #E7E9EC;
     border-radius: 8px;
