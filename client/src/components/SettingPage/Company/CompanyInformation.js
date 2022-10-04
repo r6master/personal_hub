@@ -61,13 +61,14 @@ const CompanyInformation = props => {
     }, [company]);
 
     const fetchCompanyManager = async paramSearch => {
+        const { headers } = await checkTokenExpire();
         const request = await axios.get(`/api/company_manager_assignable_users`, {
             params: {
                 company_id: paramSearch.company_id,
                 keyword: paramSearch.keyword,
                 limit: paramSearch.limit,
             },
-            headers: await checkTokenExpire().headers,
+            headers,
         });
         return request;
     };
@@ -204,6 +205,7 @@ const CompanyInformation = props => {
 
         let spacesData = await fetchCompanyManager(searchOption);
         const { is_success, result } = spacesData.data;
+        console.log({ result });
         setAddUser(result.users[0]);
         if (is_success) {
             result.users.map(element => {
@@ -409,7 +411,7 @@ const CompanyInformation = props => {
                         keyword={keyword}
                         onChangeKeyword={handleChangeManagerKeyword}
                         onKeyPress={handleOnPressAddManager}
-                        dropBoxTopPosition="28rem"
+                        dropBoxTopPosition="37rem"
                     />
                     {company.managers && (
                         <div className="SelectSearchItem">

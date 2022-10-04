@@ -76,6 +76,10 @@ const UserManagement = () => {
         limit: 10,
     });
 
+    React.useEffect(() => {
+        console.log(pageParam);
+    }, [pageParam]);
+
     React.useEffect(async () => {
         if (currentUser.is_system_admin) {
             if (companies.length === 0) return;
@@ -133,7 +137,9 @@ const UserManagement = () => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().paramSearch, company_id: element.id };
         setCompany(element);
-        fetchUsers(searchOption, pageParam);
+        fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
+
+        // setPageParam({ ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
     };
@@ -144,6 +150,7 @@ const UserManagement = () => {
                 ? { ...searchParam, status: { type: element } }
                 : { ...searchParam, [prop]: element };
         fetchUsers(searchOption, pageParam);
+        // fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
     };
 
@@ -154,6 +161,7 @@ const UserManagement = () => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
+            console.log({ result });
             dispatch(resetUsers());
             setPageParam({
                 limit: result.limit,
