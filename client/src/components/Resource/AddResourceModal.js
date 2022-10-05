@@ -237,7 +237,7 @@ const AddResourceModal = props => {
             }
 
             let data = await event.target.files[0].text();
-            const chapters = JSON.parse(data).chapters;
+            const chapters = JSON.parse(data);
             if (chapters) {
                 for (let i = 0; i < chapters.length; i++) {
                     if (
@@ -542,7 +542,11 @@ const AddResourceModal = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
-            <AutoChapterCapturingModal isOpen={isAutoChapterCapture} file={file} />
+            <AutoChapterCapturingModal
+                isOpen={isAutoChapterCapture}
+                onClose={()=>setIsAutoChapterCapture(false)}
+                file={file}
+            />
         </>
     );
 };

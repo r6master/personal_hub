@@ -1,6 +1,5 @@
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
-import { useDispatch, useSelector } from 'react-redux';
 import CircleLoader from '../../Common/ETC/CircleLoader';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import DownloadIcon from '../../Common/Icon/Download';
@@ -10,19 +9,23 @@ import { getBase64Async } from '../../../utils/getBase64Async';
 import axios from 'axios';
 
 const AutoChapterCapturingModal = props => {
-    const { isOpen, file, audio } = props;
-    const dispatch = useDispatch();
-    const [isAddContentMode, setIsAddContentMode] = React.useState(false);
+    const { isOpen, file, onClose } = props;
+    const [informationData, setInformationData] = React.useState(null);
 
     React.useEffect(() => {
+        setInformationData(null);
         if (file) getVideoText();
     }, [isOpen]);
 
     const getVideoText = async () => {
-        await axios.post(
+        const request = await axios.post(
             '/api/chapter_auto_capturing',
             { blob: await getBase64Async(file) },
             await checkTokenExpire(),
+        );
+        setInformationData(
+            'data:text/json;charset=utf-8,' +
+                encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
         );
     };
 
@@ -40,18 +43,24 @@ const AutoChapterCapturingModal = props => {
                     </div>
                     <div className="LoaderBox">
                         <div className="Spinner">
-                            <CircleLoader />
+                            {informationData ? <img src="/icon/checkMate.svg" /> : <CircleLoader />}
                         </div>
-                        <label className="Body2 Message">Loading Message...</label>
+                        {informationData ? (
+                            <label className="SmallTitle ResultMessage">Completed</label>
+                        ) : (
+                            <label className="SmallTitle Message">Creating Chapters...</label>
+                        )}
                     </div>
                     <div className="ButtonBox">
-                        <button className="ButtonText ShowInFinderButton" disabled>
-                            Show in Finder
-                        </button>
-                        <button className="ButtonText DownloadButton" disabled>
+                        <a
+                            className="ButtonText DownloadButton"
+                            disabled={informationData ? false : true}
+                            href={informationData}
+                            download={file.name.split('.')[0] + '.json'}
+                        >
                             <DownloadIcon size={16} color="#B8BEC5" />
                             Download
-                        </button>
+                        </a>
                     </div>
                 </div>
             )}
@@ -66,7 +75,7 @@ const AutoChapterCapturingModal = props => {
                 contents={renderContent}
                 isOpen={isOpen}
                 isRightClose={true}
-                onClick={null}
+                onClick={onClose}
                 onConfirm={null}
                 width={'40.813rem'}
                 action={null}
