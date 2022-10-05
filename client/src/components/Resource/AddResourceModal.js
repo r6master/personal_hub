@@ -207,7 +207,7 @@ const AddResourceModal = props => {
 
         setValues({
             ...values,
-            title: sourceFile.name,
+            title: sourceFile.name.normalize('NFC'),
             size: sourceFile.size, //MB
             blob: await getBase64Async(sourceFile, handleOnProgress),
         });

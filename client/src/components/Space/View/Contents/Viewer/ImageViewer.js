@@ -972,17 +972,9 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
-    // const handleCanvasMouseMove = event => {
-    //     if (!window.isDrag || !textSubToolOption.isView) return;
-    //     setTextSubToolOptionPosition({
-    //         optionToolX: textSubToolOption.object.getBoundingRect().left,
-    //         optionToolY: textSubToolOption.object.getBoundingRect().top,
-    //     });
-    // };
-
     return (
         <>
-            <div className="ImageViewer" ref={imageRef} /*onMouseMove={handleCanvasMouseMove}*/>
+            <div className="ImageViewer" ref={imageRef}>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}
