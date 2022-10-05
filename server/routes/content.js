@@ -409,7 +409,9 @@ module.exports = (app) => {
                 title: '',
                 timestamp: timestamp,
                 description: description,
-                keyword: []
+                info: {
+                  keyword: []
+                }
               })
               description = '';
               timestamp = new Date(words[i].startSecs * 1000).toISOString().substring(11, 19);
@@ -426,7 +428,9 @@ module.exports = (app) => {
                 title: '',
                 timestamp: timestamp,
                 description: description,
-                keyword: []
+                info: {
+                  keyword: []
+                }
               })
             }
           }

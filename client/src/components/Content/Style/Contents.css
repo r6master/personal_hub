@@ -891,6 +891,7 @@
     border: 1px solid #E7E9EC;
     border-radius: 8px;
     gap: 8px;
+    opacity: 1;
 }
 
 .ChapterCaptureFrame .ButtonBox .DownloadButton:disabled,
@@ -899,7 +900,7 @@
     border: 1px solid #E7E9EC;
     border-radius: 8px;
     color: #B8BEC5;
-    cursor:default;
+    cursor: default;
 }
 
 /*End Auto Chapter Capturing Modal Style*/

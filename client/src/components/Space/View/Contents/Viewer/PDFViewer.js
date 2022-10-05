@@ -102,6 +102,21 @@ const PDFViewer = props => {
             let value = contentControl.control.data.page;
             handleControlPage(value);
         }
+
+        if (contentControl.control.mode === types.PAN_TOOL) {
+            console.log(contentControl.control)
+            const point_ratio = contentControl.control.data.point_ratio;
+
+            const rtCenterW =
+                pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
+            const rtCenterH =
+                pdfViewerRef.current.clientHeight / pdfViewerRef.current.scrollHeight / 2;
+
+            pdfViewerRef.current.scrollTop =
+                (point_ratio.y - rtCenterH) * pdfViewerRef.current.scrollHeight;
+            pdfViewerRef.current.scrollLeft =
+                (point_ratio.x - rtCenterW) * pdfViewerRef.current.scrollWidth;
+        }
     }, [contentControl]);
 
     React.useEffect(() => {
@@ -210,7 +225,7 @@ const PDFViewer = props => {
     //page rendering logic
     React.useEffect(async () => {
         try {
-            let tempDiv = document.getElementsByClassName('pdf-canvas-'+content.id);
+            let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
 
             let pageNums = [];
             if (page.currentPage < 4) {
@@ -823,8 +838,8 @@ const PDFViewer = props => {
 
     const handleLaserStart = event => {
         isDrag = true;
-        let page = event.e.target.offsetParent.offsetParent
-            .id.replace('page-' + content.id + '-')
+        let page = event.e.target.offsetParent.offsetParent.id
+            .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
 
         drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
@@ -849,8 +864,8 @@ const PDFViewer = props => {
 
     const handleLaser = event => {
         if (!isDrag) return;
-        let page = event.e.target.offsetParent.offsetParent
-            .id.replace('page-' + content.id + '-')
+        let page = event.e.target.offsetParent.offsetParent.id
+            .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
 
         console.log(page);
@@ -882,8 +897,8 @@ const PDFViewer = props => {
         isDrag = false;
         drawLaserEnd();
 
-        let page = event.e.target.offsetParent.offsetParent
-            .id.replace('page-' + content.id + '-')
+        let page = event.e.target.offsetParent.offsetParent.id
+            .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
 
         let eventType = types.POINTING.find(element => element.type === 'mouseup');
@@ -1187,7 +1202,7 @@ const PDFViewer = props => {
 
     const handleZoom = zoom => {
         setZoom(zoom);
-        let tempDiv = document.getElementsByClassName('pdf-canvas-'+content.id);
+        let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         Object.keys(tempDiv).map((key, value) => {
             let page = Number(
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),

@@ -252,7 +252,11 @@ const AddResourceModal = props => {
                         return;
                     }
 
-                    if (chapters[i].info) {
+                    if (
+                        chapters[i].info &&
+                        chapters[i].info.keywords &&
+                        chapters[i].info.keywords.length > 0
+                    ) {
                         chapters[i].info.keywords.map(item => {
                             if (typeof item !== 'string') {
                                 setNotification({
@@ -544,7 +548,7 @@ const AddResourceModal = props => {
             />
             <AutoChapterCapturingModal
                 isOpen={isAutoChapterCapture}
-                onClose={()=>setIsAutoChapterCapture(false)}
+                onClose={() => setIsAutoChapterCapture(false)}
                 file={file}
             />
         </>

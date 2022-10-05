@@ -11,10 +11,14 @@ import axios from 'axios';
 const AutoChapterCapturingModal = props => {
     const { isOpen, file, onClose } = props;
     const [informationData, setInformationData] = React.useState(null);
+    const [isResultStatus, setIsResultStatus] = React.useState({
+        is_success: false,
+        message: null,
+    });
 
     React.useEffect(() => {
         setInformationData(null);
-        if (file) getVideoText();
+        if (file && isOpen) getVideoText();
     }, [isOpen]);
 
     const getVideoText = async () => {
@@ -23,10 +27,17 @@ const AutoChapterCapturingModal = props => {
             { blob: await getBase64Async(file) },
             await checkTokenExpire(),
         );
-        setInformationData(
-            'data:text/json;charset=utf-8,' +
-                encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
-        );
+        const { is_success, result, message } = request.data;
+        setIsResultStatus({
+            is_success: is_success,
+            message: message,
+        });
+        if (is_success) {
+            setInformationData(
+                'data:text/json;charset=utf-8,' +
+                    encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
+            );
+        }
     };
 
     const renderContent = (
@@ -43,12 +54,22 @@ const AutoChapterCapturingModal = props => {
                     </div>
                     <div className="LoaderBox">
                         <div className="Spinner">
-                            {informationData ? <img src="/icon/checkMate.svg" /> : <CircleLoader />}
+                            {informationData ? (
+                                isResultStatus.is_success ? (
+                                    <img src="/icon/checkMate.svg" />
+                                ) : (
+                                    <img src="/icon/block.svg" />
+                                )
+                            ) : (
+                                <CircleLoader />
+                            )}
                         </div>
                         {informationData ? (
-                            <label className="SmallTitle ResultMessage">Completed</label>
+                            <label className="SmallTitle ResultMessage">
+                                {isResultStatus.is_success ? 'Completed' : 'Failed  to capture'}
+                            </label>
                         ) : (
-                            <label className="SmallTitle Message">Creating Chapters...</label>
+                            <label className="SmallTitle Message">Capturing Chapters...</label>
                         )}
                     </div>
                     <div className="ButtonBox">
