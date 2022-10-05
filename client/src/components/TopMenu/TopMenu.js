@@ -16,7 +16,7 @@ import { useLocation } from 'react-router-dom';
 
 const TopMenu = props => {
     const history = useHistory();
-    const [activateMenu, setActivateMenu] = React.useState(commonTypes.menu[0].type);
+    const [activateMenu, setActivateMenu] = React.useState(null);
     const location = useLocation();
     const [anchorEl, setAnchorEl] = React.useState(null);
     const current_user = useSelector(state => state.current_user.data);
@@ -29,9 +29,12 @@ const TopMenu = props => {
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
 
     React.useEffect(() => {
-        commonTypes.menu.map(element => {
-            if (location.pathname.includes(element.url)) setActivateMenu(element.type);
+        const currentPath = commonTypes.menu.find(element => {
+            return location.pathname === element.url;
         });
+        if (currentPath) {
+            setActivateMenu(currentPath.type);
+        } else setActivateMenu(null);
     }, [location.pathname]);
 
     const handleMenuClick = (menuType, url) => {

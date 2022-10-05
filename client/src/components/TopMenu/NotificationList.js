@@ -21,14 +21,15 @@ class NotificationList extends Component {
     }
 
     async handleNotificationDelete(id) {
-        const request = await axios.delete(
-            '/api/inapp_noti',
-            {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.delete('/api/inapp_noti', {
+            data: {
                 noti_id: id,
             },
-            await checkTokenExpire(),
-        );
+            headers,
+        });
 
+        console.log({ request });
         const { is_success, message } = request.data;
         if (is_success) {
             await this.props.fetchNotificationsFromFirebase();

@@ -76,10 +76,6 @@ const UserManagement = () => {
         limit: 10,
     });
 
-    React.useEffect(() => {
-        console.log(pageParam);
-    }, [pageParam]);
-
     React.useEffect(async () => {
         if (currentUser.is_system_admin) {
             if (companies.length === 0) return;
@@ -149,9 +145,10 @@ const UserManagement = () => {
             prop === 'status'
                 ? { ...searchParam, status: { type: element } }
                 : { ...searchParam, [prop]: element };
-        fetchUsers(searchOption, pageParam);
-        // fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
+        // fetchUsers(searchOption, pageParam);
+        fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
+        // setKeyword('');
     };
 
     const fetchUsers = async (paramSearch, paramPage) => {
@@ -161,7 +158,6 @@ const UserManagement = () => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
-            console.log({ result });
             dispatch(resetUsers());
             setPageParam({
                 limit: result.limit,
@@ -169,6 +165,7 @@ const UserManagement = () => {
                 totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
             });
+
             dispatch(setUsers(result.users));
         }
     };
@@ -472,16 +469,18 @@ const UserManagement = () => {
                         />
                     </div>
                     <div className="OptionFrame">
-                        <SelectBaseFrame
-                            title="Content Type"
-                            width="160px"
-                            height="2.25rem"
-                            item={types.userStatus}
-                            icon={null}
-                            onClick={handleSelectStatus}
-                            optionType="status"
-                            activateOption={searchParam.status.type}
-                        />
+                        {currentUser.id && (
+                            <SelectBaseFrame
+                                title="Content Type"
+                                width="160px"
+                                height="2.25rem"
+                                item={types.userStatus}
+                                icon={null}
+                                onClick={handleSelectStatus}
+                                optionType="status"
+                                activateOption={searchParam.status.type}
+                            />
+                        )}
                     </div>
                     <div className="ButtonFrame">
                         <ButtonBaseFrame
@@ -511,7 +510,7 @@ const UserManagement = () => {
                             {users.length > 0 &&
                                 users.map(row => (
                                     <TableRow
-                                        key={row.first_name}
+                                        key={row.id}
                                         sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                                     >
                                         <TableCell component="th" scope="row">
