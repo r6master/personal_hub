@@ -1,4 +1,3 @@
-const passport = require("passport");
 const query = require("../query");
 const apiFilter = require("../utils/api_filter");
 const getExtension = require("../utils/get_extension");
@@ -7,9 +6,14 @@ const {
 } = require('../services/authentication');
 const logger = require("../utils/logger")("content.js");
 const storage = require("../utils/storage");
+const storage_local = require("../utils/storage_local");
+const storage_gcp = require("../utils/storage_gcp");
+const config = require("../../config/keys");
+const fs = require('fs');
 const {
-  randomColor
-} = require("../utils/random_string");
+  checkStdWordCount,
+  getChapter
+} = require('../utils/create_chapter_method');
 
 module.exports = (app) => {
   app.get("/api/contents", AUTHENTICATE, async (req, res) => {
@@ -297,4 +301,176 @@ module.exports = (app) => {
       }
     }
   );
+
+  app.post("/api/chapter_auto_capturing", AUTHENTICATE, async (req, res) => {
+    let {
+      blob
+    } = req.body;
+
+    let extractedFile = null;
+    let extractedAudioFile = null;
+
+    try {
+
+      if (!blob) {
+        return res.status(200).send({
+          is_success: false,
+          message: "No blob value."
+        });
+      }
+
+      const stdWordList = ['문단나눔'];
+      let chapterInfo = [];
+
+      extractedFile = storage.extractPathData(
+        'video',
+        blob,
+        null,
+        null,
+        false
+      );
+
+      await storage_local.uploadFile(extractedFile);
+
+      const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`;
+      const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`;
+
+      const ffmpeg = require('fluent-ffmpeg');
+      ffmpeg(targetMP4File)
+        .output(to_audio_file)
+        .outputFPS(44100)
+        .outputOption('-ac', 1)
+        .on('start', function (commandLine) {
+          console.log('start : ' + commandLine);
+        })
+        .on('progress', function (progress) {
+          console.log('In Progress !!' + Date());
+        })
+        .on('end', async function () {
+          console.log("downlaod resolved");
+
+          let base64_audio = fs.readFileSync(to_audio_file, 'base64');
+          base64_audio = 'data:audio/mp3;base64,' + base64_audio;
+
+          extractedAudioFile = storage.extractPathData(
+            'audio',
+            base64_audio,
+            null,
+            null,
+            false
+          );
+
+          await storage.uploadFile(extractedAudioFile);
+          let audio_gsutil_url = await storage.convertResourceAddress(
+            `${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`,
+            true
+          );
+
+          let all_str = '';
+          let words = [];
+
+          await storage_gcp.asyncRecognizeGCSWords(
+            audio_gsutil_url,
+            'MP3',
+            44100,
+            'ko-KR',
+            []
+          ).then(async (response) => {
+
+            response.results.forEach(async result => {
+
+              all_str += result.alternatives[0].transcript;
+              await Promise.all(result.alternatives[0].words.map(element => {
+                const startSecs =
+                  `${element.startTime.seconds}` +
+                  '.' +
+                  element.startTime.nanos / 100000000;
+                const endSecs =
+                  `${element.endTime.seconds}` +
+                  '.' +
+                  element.endTime.nanos / 100000000;
+                words.push({
+                  word: element.word,
+                  startSecs: startSecs,
+                  endSecs: endSecs
+                })
+              }))
+            });
+          });
+
+          const chapters = await getChapter(stdWordList, words);
+          let timestamp = "00:00:00";
+          let description = '';
+          for (let i = 0; i < words.length; i++) {
+            const chapter = chapters[words[i].startSecs];
+
+            if (chapter) {
+              chapterInfo.push({
+                title: '',
+                timestamp: timestamp,
+                description: description,
+                info: {
+                  keyword: []
+                }
+              })
+              description = '';
+              timestamp = new Date(words[i].startSecs * 1000).toISOString().substring(11, 19);
+            }
+
+            if (i === 0) {
+              description = words[i].word
+            } else {
+              description = description + " " + words[i].word
+            }
+
+            if (i === words.length - 1) {
+              chapterInfo.push({
+                title: '',
+                timestamp: timestamp,
+                description: description,
+                info: {
+                  keyword: []
+                }
+              })
+            }
+          }
+
+
+          await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
+          await storage_gcp.deleteFile(`${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`);
+
+          const result = {
+            chapters: chapterInfo
+          }
+          return res.status(200).send({
+            is_success: true,
+            result: result,
+            message: "",
+          });
+        })
+        .on('error', async function (err) {
+          if (extractedFile)
+            await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
+          if (extractedAudioFile)
+            await storage_gcp.deleteFile(`${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`);
+
+          return res.status(200).send({
+            is_success: false,
+            message: err.message
+          });
+        })
+        .run()
+    } catch (err) {
+      if (extractedFile)
+        await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
+      if (extractedAudioFile)
+        await storage_gcp.deleteFile(`${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`);
+
+      logger.error(`Error while create chapter: ${err.message}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
+    }
+  });
 };

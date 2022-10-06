@@ -1,0 +1,31 @@
+import React from 'react';
+import '../Style/Common.css';
+import NoContent from '../Icon/NoContent';
+import ImageIcon from '../Icon/Image';
+import Model3DIcon from '../Icon/Model3D';
+import PdfIcon from '../Icon/Pdf';
+import VideoIcon from '../Icon/Video';
+import DocumentIcon from '../Icon/Document';
+import BundleIcon from '../Icon/Bundle';
+import * as types from '../../../components/type';
+
+const ContentIcon = ({type, size}) => {
+    switch (type) {
+        case types.MODEL_TOOL:
+            return <Model3DIcon size={size} />;
+        case types.PDF_TOOL:
+            return <PdfIcon size={size} />;
+        case types.IMAGE_TOOL:
+            return <ImageIcon size={size} />;
+        case types.VIDEO_TOOL:
+            return <VideoIcon size={size} />;
+        case types.PROCEDURE_TOOL:
+            return <DocumentIcon size={size} />;
+        case types.BUNDLE_TOOL:
+            return <BundleIcon size={size} />;
+        default:
+            return <div style={{ width: '36px', height: '36px' }}></div>;
+    }
+};
+
+export default ContentIcon;

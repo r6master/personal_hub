@@ -10,6 +10,7 @@ const BaseFrame = props => {
         contents,
         isOpen,
         isClose,
+        isRightClose,
         onClick,
         onConfirm,
         width,
@@ -50,25 +51,29 @@ const BaseFrame = props => {
             >
                 {isModalHeader && (
                     <div className="ContentsModalHeader">
-                        {isClose && (
-                            <div className="ContentsModalClose">
-                                <CrossButton onClick={onClick} size="12" />
-                            </div>
-                        )}
+                        <div className="ContentsModalClose">
+                            {isClose && <CrossButton onClick={onClick} size="24" color="#596777" />}
+                        </div>
                         <div className="ContentsModalTitle">
                             {icon}
                             <label className="Headline">{title}</label>
                         </div>
-                        <div className="ContentsModalConfirmButton">
-                            <Button
-                                sx={confirmButtonStyle}
-                                variant="text"
-                                onClick={onConfirm}
-                                disabled={isDisabled}
-                            >
-                                {confirmButtonText}
-                            </Button>
-                        </div>
+                        {isRightClose ? (
+                            <div className="ContentsModalClose">
+                                <CrossButton onClick={onClick} size="24" color="#596777" />
+                            </div>
+                        ) : (
+                            <div className="ContentsModalConfirmButton">
+                                <Button
+                                    sx={confirmButtonStyle}
+                                    variant="text"
+                                    onClick={onConfirm}
+                                    disabled={isDisabled}
+                                >
+                                    {confirmButtonText}
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 )}
                 <div className="ContentsModalContent">{contents}</div>
