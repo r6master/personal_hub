@@ -237,7 +237,7 @@ const AddResourceModal = props => {
             }
 
             let data = await event.target.files[0].text();
-            const chapters = JSON.parse(data);
+            const chapters = JSON.parse(data).chapters;
             if (chapters) {
                 for (let i = 0; i < chapters.length; i++) {
                     if (

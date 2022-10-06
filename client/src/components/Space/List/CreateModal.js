@@ -7,14 +7,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 
 const CreateModal = props => {
-    const initValues = {
-        title: 'default title',
-        description: null,
-        privacy_level: null,
-    }
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
-    const [values, setValues] = React.useState(initValues);
+    const [values, setValues] = React.useState({
+        title: '',
+        description: null,
+        privacy_level: null,
+    });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const isCompanyUser = useSelector(state => state.current_user.data.company_id);
     const [notification, setNotification] = React.useState({
@@ -27,13 +26,21 @@ const CreateModal = props => {
         if (isOpen) {
             dispatch(fetchPrivacyLevelData());
         }
+
+        const initPrivacyValue = privacyLevel.find(privacy =>
+            isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
+        );
+
         if (privacyLevel.length > 0) {
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
-        setValues(initValues);
+        setValues({
+            ...values,
+            title: 'Space_' + Math.floor(100000 + Math.random() * 900000)
+        });
     }, [isOpen]);
 
     React.useEffect(() => {
@@ -44,7 +51,7 @@ const CreateModal = props => {
 
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
     }, [privacyLevel]);

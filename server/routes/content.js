@@ -439,9 +439,12 @@ module.exports = (app) => {
           await storage_local.deleteFile(`${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`);
           await storage_gcp.deleteFile(`${extractedAudioFile.folder}/${extractedAudioFile.uuid}/${extractedAudioFile.fileName}`);
 
+          const result = {
+            chapters: chapterInfo
+          }
           return res.status(200).send({
             is_success: true,
-            result: chapterInfo,
+            result: result,
             message: "",
           });
         })
