@@ -447,7 +447,8 @@ const UserManagement = () => {
                 )}
                 <div className="SmallTitle UserLabel">
                     <label>
-                        User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}
+                        User : {pageParam.totalCount}{' '}
+                        {company?.id ? `(limit :  ${company.max_user})` : ''}
                     </label>
                 </div>
                 <div className="SearchContainer">

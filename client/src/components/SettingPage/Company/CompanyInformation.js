@@ -205,7 +205,6 @@ const CompanyInformation = props => {
 
         let spacesData = await fetchCompanyManager(searchOption);
         const { is_success, result } = spacesData.data;
-        console.log({ result });
         setAddUser(result.users[0]);
         if (is_success) {
             result.users.map(element => {

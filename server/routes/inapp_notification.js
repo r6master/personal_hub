@@ -54,7 +54,7 @@ module.exports = (app) => {
       is_read = apiFilter.validateBoolFilter(is_read);
       is_read_all = apiFilter.validateBoolFilter(is_read_all);
 
-      if (noti_id) {
+      if (noti_id || is_read_all) {
         let query;
         let data = { time_read: Date.now() };
 
@@ -97,12 +97,11 @@ module.exports = (app) => {
       const { id } = req.user;
 
       let { noti_id, is_delete_all } = req.body;
-
       // validate filters
       noti_id = apiFilter.validateFilter(noti_id);
       is_delete_all = apiFilter.validateBoolFilter(is_delete_all);
 
-      if (noti_id) {
+      if (noti_id || is_delete_all) {
         let query;
 
         if (is_delete_all) {
