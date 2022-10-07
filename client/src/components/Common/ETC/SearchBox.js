@@ -81,7 +81,7 @@ const SearchBox = props => {
                     <>
                         <div onClick={onResetKeyword} className="ResetKeywordButton">
                             <span className={isTyping ? 'ShowResetButton' : 'HideResetButton'}>
-                                <FilledCrossCircle />
+                                <FilledCrossCircle size={24} color='#FFFFFF' BGColor='#B8BEC5'/>
                             </span>
                         </div>
                     </>

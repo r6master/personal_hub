@@ -7,7 +7,7 @@ import { Button, Checkbox, Empty, Form, Icon, Input, Modal, notification, Typogr
 import { Menu, MenuItem } from '@material-ui/core';
 import MaterialTable, { MTableToolbar } from 'material-table';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';
-import Loader from '../../Loader';
+import Loader from '../../Common/ETC/Loader';
 import {
     addCompanyRole,
     changeCompanyRoleField,

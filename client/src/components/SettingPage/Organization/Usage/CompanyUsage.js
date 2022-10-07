@@ -6,14 +6,12 @@ import {
     resetCompanyUsageData,
 } from '../../../../actions';
 import CompanyFilterDropdown from '../../../Common/SelectBox/CompanyFilterDropdown';
-import { UsageDatePicker } from '../../Style/OrganizationStyle';
-import styles from '../../Style/Organization.module.css';
-import { TextField } from '@mui/material';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
-import LocalizationProvider from '@mui/lab/LocalizationProvider';
-import DesktopDatePicker from '@mui/lab/DesktopDatePicker';
 import BarType from './BarType';
 import ChartType from './ChartType';
+import DatePicker from 'react-datepicker';
+
+import 'react-datepicker/dist/react-datepicker.css';
+import styles from '../../Style/Organization.module.css';
 
 const CompanyUsage = () => {
     const dispatch = useDispatch();
@@ -21,8 +19,9 @@ const CompanyUsage = () => {
     const currentUser = useSelector(state => state.current_user.data);
     const companyUsage = useSelector(state => state.company_usage);
 
-    const [date, setDate] = useState(new Date());
+    // const [date, setDate] = useState(new Date());
     const [companyId, setCompanyId] = useState('');
+    const [targetDate, setTargetDate] = useState(new Date());
 
     const bar_type = companyUsage.bar_type;
     const chart_type = companyUsage.chart_type;
@@ -48,7 +47,7 @@ const CompanyUsage = () => {
     }, [companies]);
 
     const handleDateChange = async newValue => {
-        setDate(newValue);
+        setTargetDate(newValue);
 
         dispatch(
             fetchCompanyUsageChartData(
@@ -66,8 +65,8 @@ const CompanyUsage = () => {
             fetchCompanyUsageData(
                 element.id,
                 null,
-                new Date(date).getFullYear(),
-                new Date(date).getMonth() + 1,
+                new Date(targetDate).getFullYear(),
+                new Date(targetDate).getMonth() + 1,
             ),
         );
     };
@@ -76,20 +75,14 @@ const CompanyUsage = () => {
         <div className={styles.Container}>
             <>
                 <CompanyFilterDropdown onChange={handleSelect} isExcludeAll={true} />
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                    <DesktopDatePicker
-                        label="Date"
-                        views={['month', 'year']}
-                        value={date}
-                        inputFormat="yyyy-MM"
-                        onChange={handleDateChange}
-                        renderInput={params => (
-                            <TextField {...params} size="small" style={UsageDatePicker} />
-                        )}
-                    />
-                </LocalizationProvider>
+                <DatePicker
+                    selected={targetDate}
+                    onChange={date => handleDateChange(date)}
+                    dateFormat="MM/yyyy"
+                    showMonthYearPicker
+                />
                 <BarType bar_type={bar_type} />
-                <ChartType chart_type={chart_type} bar_type={bar_type} date={date} />
+                <ChartType chart_type={chart_type} bar_type={bar_type} date={targetDate} />
             </>
         </div>
     );

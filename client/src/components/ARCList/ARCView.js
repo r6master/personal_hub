@@ -16,7 +16,7 @@ import {
     setGuideMode,
     sortSteps,
 } from '../../actions';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getLocalTime } from '../../utils/getLocalTime';
 import { getBase64Async } from '../../utils/getBase64Async';

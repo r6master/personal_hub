@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { Empty } from 'antd';
 import MaterialTable from 'material-table';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 
 const components = {
   OverlayLoading: props => <Loader {...props} delay={500} height='100%' />,

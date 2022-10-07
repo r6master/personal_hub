@@ -196,6 +196,41 @@ input:disabled {
   padding: 0.5rem;
 }
 
+.CapturingButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 36.5px;
+  margin: 16px 40px;
+  background: #FFFFFF;
+  border: 1px solid #8F90A6;
+  border-radius: 4px;
+  color: #8F90A6;
+  cursor: pointer;
+}
+
+.AddInformationFileLayout{
+  width: 100%;
+  height: auto;
+  padding: 16px 40px;
+}
+
+.AddInformationButton 
+{
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  width: 210px;
+  height: 36.5px;
+  background: #FFFFFF;
+  border: 1px solid #8F90A6;
+  border-radius: 4px;
+  color: #8F90A6;
+  cursor: pointer;
+}
+
 /* End Add Resource */
 
 /* ResourceCard */
@@ -245,15 +280,16 @@ input:disabled {
 /* End ResourceCard */
 
 /* ResourceAccessModal */
-.ContentAccessModalTitle{
+.ContentAccessModalTitle {
   display: flex;
   flex-direction: row;
   width: 100%;
 }
+
 /* End ResourceAccessModal */
 
 /* File Uploading */
-.FileUploading{
+.FileUploading {
   position: absolute;
   left: 0;
   top: 0;
@@ -268,8 +304,9 @@ input:disabled {
   backdrop-filter: blur(0.188rem);
   z-index: 100;
 }
+
 /* End File Uploading */
 
-.hidePdf{
+.hidePdf {
   display: none;
 }

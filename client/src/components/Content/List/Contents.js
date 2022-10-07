@@ -41,7 +41,7 @@ const Contents = props => {
     return (
         <div className="ContentsMainLayout">
             <div className="TitleBar">
-                <label className="Title1 Title">Contents</label>
+                <label className="Title1 Title">Content</label>
                 <div className="ButtonContainer">
                     <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />

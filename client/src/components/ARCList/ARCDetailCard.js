@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { withRouter } from 'react-router';
 import { Button, Card, Form, Typography, Select, Input, notification } from 'antd';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';
 import DeleteGuideModal from '../Modals/DeleteGuideModal';
 import {

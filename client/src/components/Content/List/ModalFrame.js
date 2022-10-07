@@ -24,7 +24,7 @@ const BaseFrame = props => {
 
     const confirmButtonStyle = {
         textTransform: 'none',
-        fontFamily: 'Helvetica',
+        fontFamily: 'Noto Sans',
         fontSize: '17px',
         fontWeight: '510',
         lineHeight: '20px',

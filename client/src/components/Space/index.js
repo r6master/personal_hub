@@ -1,1 +1,1 @@
-export { default } from './Lobby/Lobby';
+export { default } from './List/Spaces';

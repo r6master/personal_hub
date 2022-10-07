@@ -9,6 +9,7 @@ import * as types from '../../type';
 import VideoIcon from '../../Common/Icon/Video';
 import DocumentIcon from '../../Common/Icon/Document';
 import BundleIcon from '../../Common/Icon/Bundle';
+import numberFormatter from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
@@ -27,7 +28,7 @@ const ContentBox = props => {
                 return <DocumentIcon size={32} />;
             default:
                 return <NoContent size={60} />;
-                case types.BUNDLE_TOOL:
+            case types.BUNDLE_TOOL:
                 return <BundleIcon size={38} />;
         }
     };
@@ -41,7 +42,7 @@ const ContentBox = props => {
                         if (selectContent && selectContent.id === content.id) onClick(null);
                         else onClick(content);
                     }}
-                    onDoubleClick={()=>onDoubleClick(content)}
+                    onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
                         {content.thumbnail_url ? (
@@ -63,7 +64,7 @@ const ContentBox = props => {
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
                     <div className="Info Caption1">
-                        {content.size && `${(content.size * 0.001).toFixed(2)} KB`}
+                        {content.size && numberFormatter(content.size, 2)}
                     </div>
                 </div>
             )}

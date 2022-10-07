@@ -43,10 +43,7 @@ io.on("connection", (socket) => {
     } = data;
 
     try {
-      await query.update_user_space_join_time(
-        space_id,
-        user_id
-      );
+      await query.update_user_space_join_time(space_id, user_id);
 
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
@@ -70,8 +67,10 @@ io.on("connection", (socket) => {
       await Promise.all(
         contents.rows.map(async (element) => {
           switch (element.type) {
-            case 'bundle':
-              const content = await query.get_bundle_content(element.resource_id);
+            case "bundle":
+              const content = await query.get_bundle_content(
+                element.resource_id
+              );
               element.title = content.rows[0].title;
               element.description = content.rows[0].description;
               let resources = [];
@@ -97,11 +96,33 @@ io.on("connection", (socket) => {
               };
               break;
 
-            case 'video':
-              const chapter = await query.get_chapter_list(element.resource_id);
-              element.data = {
-                'chapter': chapter.rows
+            case "video":
+              let chapters = [];
+              const chapter = await query.get_video_chapter_list(
+                element.resource_id
+              );
+              for (let i = 0; i < chapter.rows.length; i++) {
+                const keywords = await query.get_video_chapter_keywords(chapter.rows[i].id);
+                if (chapter.rows[i].thumbnail_url !== null) {
+                  chapter.rows[i].thumbnail_url = await storage.convertResourceAddress(
+                    chapter.rows[i].thumbnail_url
+                  );
+                }
+                chapters.push({
+                  id: chapter.rows[i].id,
+                  timestamp: chapter.rows[i].time,
+                  title: chapter.rows[i].title,
+                  description: chapter.rows[i].description,
+                  info: {
+                    keywords: keywords.rows.map(row => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url
+                  }
+                })
               }
+
+              element.data = {
+                chapters: chapters,
+              };
               break;
           }
 
@@ -389,7 +410,6 @@ exports.openContent = async (space_id, space_content, user_id) => {
 
 exports.requestOpenContents = async (
   space_id,
-  user_id,
   resource_id,
   target_user_id
 ) => {
