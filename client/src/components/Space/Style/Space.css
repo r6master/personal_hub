@@ -1756,7 +1756,6 @@ button.PenSizeFrame:nth-last-child {
     justify-content: flex-start;
     align-items: flex-start;
     cursor: grab;
-    background-color: black;
     z-index: 2;
 }
 
