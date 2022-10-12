@@ -6,7 +6,6 @@ const RemoteVideo = props => {
     const { user } = props;
     const videoStream = useRef(null);
     const ref = useRef(null);
-    const [isArCAM, setIsArCAM] = useState(false);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
@@ -75,7 +74,6 @@ const RemoteVideo = props => {
                 }
             }
 
-            setIsArCAM(content.activate);
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'video') {
                     track.enabled = content.activate;
@@ -87,8 +85,21 @@ const RemoteVideo = props => {
         }
     };
 
+    const renderVideo = () => {
+        if(!contents) return;
+        
+        const content = contents.find(
+            element =>
+                element.user_id === user.user_id &&
+                ((element.type === types.MODEL_TOOL && element.activate === true) ||
+                    (element.type === types.AR_CAM_TOOL && element.activate === true)),
+        );
+        if (content && content.activate) return 'Video';
+        else return 'VideoNone';
+    };
+
     return (
-        <div id={'video_' + user.user_id} className={isArCAM ? 'Video' : 'VideoNone'} ref={ref}>
+        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
             <video playsInline autoPlay ref={videoStream}></video>
         </div>
     );

@@ -40,10 +40,6 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
-        optionToolX: 0,
-        optionToolY: 0,
-    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -634,10 +630,6 @@ const ImageViewer = props => {
             ...textSubToolOption,
             isView: true,
             object: event.target,
-        });
-        setTextSubToolOptionPosition({
-            optionToolX: event.target.getBoundingRect().left,
-            optionToolY: event.target.getBoundingRect().top,
         });
     };
 
