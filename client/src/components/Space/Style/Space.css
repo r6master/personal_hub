@@ -1746,14 +1746,15 @@ button.PenSizeFrame:nth-last-child {
     top: 0px;
     display: block;
     flex-direction: column;
-    margin-top: 0.625rem;
 }
 
 .PDFViewer .ScrollFrame {
+    display: flex;
     position: absolute;
     top: 0;
-    left: 50%;
-    transform: translate(-50%, 0%);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
     cursor: grab;
     z-index: 2;
 }

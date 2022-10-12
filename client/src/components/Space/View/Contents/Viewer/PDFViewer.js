@@ -40,12 +40,13 @@ const PDFViewer = props => {
         height: 0,
     });
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const [zoom, setZoom] = React.useState(100);
     const [page, setPage] = React.useState({
         totalPage: 0,
         currentPage: 1,
     });
     const [pdf, setPdf] = React.useState(null);
+    const [zoom, setZoom] = React.useState(100);
+    const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
@@ -67,6 +68,7 @@ const PDFViewer = props => {
                 option: null,
             }),
         );
+        window.zoom = 100;
 
         return () => {
             dispatch(resetContentMarkUps());
@@ -76,6 +78,10 @@ const PDFViewer = props => {
             delete window.lastPoint;
         };
     }, []);
+
+    React.useEffect(() => {
+        window.page = page.currentPage;
+    }, [page.currentPage]);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -96,24 +102,42 @@ const PDFViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (Object.keys(fabricObjects).length === 0 || !isFollow || isControl) return;
+        if (Object.keys(fabricObjects).length === 0) return;
         if (contentControl.control.content_id !== content.id) return;
-        if (contentControl.control.mode === types.PAGE_TOOL) {
-            let value = contentControl.control.data.page;
-            handleControlPage(value);
+        if (!isFollow && !isControl) return;
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = contentControl.control.data.ratio * stdRatio * 100;
+            changeZoom(zoom);
         }
 
-        if (contentControl.control.mode === types.PAN_TOOL) {
-            console.log(contentControl.control)
+        if (isControl) return;
+
+        if (contentControl.control.mode === types.PAGED_PAN_TOOL) {
+            let currentPage = contentControl.control.data.page;
+            handleControlPage(currentPage);
+
+            console.log(contentControl.control.data);
+
             const point_ratio = contentControl.control.data.point_ratio;
 
             const rtCenterW =
                 pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
-            const rtCenterH =
-                pdfViewerRef.current.clientHeight / pdfViewerRef.current.scrollHeight / 2;
 
-            pdfViewerRef.current.scrollTop =
-                (point_ratio.y - rtCenterH) * pdfViewerRef.current.scrollHeight;
+            let scrollTop =
+                pdfViewerRef.current.scrollTop +
+                point_ratio.y * originImages[currentPage].height -
+                pdfViewerRef.current.clientHeight / 2;
+
+            if (scrollTop < 0) {
+                scrollTop = 0;
+            }
+
+            if (page.totalPage === currentPage) {
+                scrollTop = pdfViewerRef.current.scrollHeight;
+            }
+
+            pdfViewerRef.current.scrollTop = scrollTop;
             pdfViewerRef.current.scrollLeft =
                 (point_ratio.x - rtCenterW) * pdfViewerRef.current.scrollWidth;
         }
@@ -123,10 +147,14 @@ const PDFViewer = props => {
         let maxWidth = 0;
         let totalHeight = 0;
         Object.keys(originImages).map((key, value) => {
-            if (maxWidth < originImages[value + 1].width * zoom * 0.01)
-                maxWidth = originImages[value + 1].width * zoom * 0.01;
+            let page = Number(key);
+            if (maxWidth < originImages[page].width * zoom * 0.01)
+                maxWidth = originImages[page].width * zoom * 0.01;
 
-            totalHeight += originImages[value + 1].height * zoom * 0.01;
+            totalHeight += originImages[page].height * zoom * 0.01;
+
+            originImages[page].scrollTop =
+                (page - 1) * originImages[page].height * zoom * 0.01 + page * 10;
         });
 
         setScrollInfo({
@@ -479,7 +507,7 @@ const PDFViewer = props => {
                 let renderTask = page.render(renderContext);
                 renderTask.promise.then(function () {
                     console.log(`render page : ${i}`);
-                    initFabric(i, canvas, pdf.numPages, zoom);
+                    initFabric(i, canvas, zoom);
                 });
             });
         } catch (ex) {
@@ -488,7 +516,7 @@ const PDFViewer = props => {
     };
 
     // fabric canvas render
-    const initFabric = (index, object, totalPage, zoom) => {
+    const initFabric = (index, object, currentZoom) => {
         try {
             let result = fabricObjects;
             var background = object.toDataURL('image/png');
@@ -507,14 +535,13 @@ const PDFViewer = props => {
                     image.set('erasable', false);
 
                     let ratio = 1;
-                    if (!zoom) {
-                        if (image.width > width) {
-                            ratio = height / image.width;
-                        }
-
+                    if (!currentZoom) {
+                        ratio = pdfViewerRef.current.clientWidth / image.width;
+                        setStdRatio(ratio);
                         setZoom(ratio * 100);
+                        window.zoom = ratio * 100;
                     } else {
-                        ratio = zoom * 0.01;
+                        ratio = currentZoom * 0.01;
                     }
 
                     canvas.add(image);
@@ -533,11 +560,11 @@ const PDFViewer = props => {
                         document.getElementById('page-' + content.id + '-' + index).style.width =
                             image.width * ratio;
                         document.getElementById('page-' + content.id + '-' + index).style.height =
-                            image.height * ratio + 10 + 'px';
+                            image.height * ratio + 'px';
                         document.getElementById(
                             'page-' + content.id + '-' + index,
                         ).style.transform = `translateY(${
-                            (index - 1) * image.height * ratio + 10
+                            (index - 1) * image.height * ratio + index * 10
                         }px)`;
                     }
 
@@ -1201,27 +1228,70 @@ const PDFViewer = props => {
     /** End undo, redo, clean */
 
     const handleZoom = zoom => {
-        setZoom(zoom);
+        let control_data = {
+            content_id: content.id,
+            mode: types.ZOOM_TOOL,
+            data: { ratio: (zoom * 0.01) / stdRatio },
+        };
+
+        addControl(control_data);
+        sendPanData();
+
+        if (!isFollow) {
+            changeZoom(zoom);
+        }
+    };
+
+    const changeZoom = async currentZoom => {
+        window.zoom = currentZoom;
+        setZoom(currentZoom);
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+        scrollRef.current.style.width =
+            originImages[page.currentPage].width * (currentZoom * 0.01) + 'px';
+
+        let scrollHeight = 0;
         Object.keys(tempDiv).map((key, value) => {
             let page = Number(
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
             );
 
-            tempDiv[value].style.width = originImages[page].width * (zoom * 0.01);
-            tempDiv[value].style.height = originImages[page].height * (zoom * 0.01) + 10 + 'px';
+            const width = originImages[page].width * (currentZoom * 0.01);
+            const height = originImages[page].height * (currentZoom * 0.01);
+            scrollHeight += height;
+
+            tempDiv[value].style.width = width + 'px';
+            tempDiv[value].style.height = height + 'px';
             tempDiv[value].style.transform = `translateY(${
-                (page - 1) * originImages[page].height * (zoom * 0.01) + 10
+                (page - 1) * originImages[page].height * (currentZoom * 0.01) + page * 10
             }px)`;
 
-            fabricObjects[page].setWidth(originImages[page].width * (zoom * 0.01));
-            fabricObjects[page].setHeight(originImages[page].height * (zoom * 0.01));
+            if (pdfViewerRef.current.clientWidth < width) {
+                tempDiv[value].style.left = '0px';
+            }
+
+            if (pdfViewerRef.current.clientWidth > width) {
+                tempDiv[value].style.left = '50%';
+                tempDiv[value].style.transform =
+                    tempDiv[value].style.transform + ' translateX(-50%)';
+            }
+        });
+
+        scrollRef.current.style.height =
+            (page.totalPage - 1) * originImages[page.totalPage].height * (currentZoom * 0.01) +
+            originImages[page.totalPage].height * (currentZoom * 0.01) +
+            page.totalPage * 10 +
+            'px';
+
+        Object.keys(fabricObjects).map((key, value) => {
+            let page = Number(key);
+            fabricObjects[page].setWidth(originImages[page].width * (currentZoom * 0.01));
+            fabricObjects[page].setHeight(originImages[page].height * (currentZoom * 0.01));
             fabricObjects[page].zoomToPoint(
                 {
                     x: 0,
                     y: 0,
                 },
-                zoom * 0.01,
+                currentZoom * 0.01,
             );
 
             fabricObjects[page].renderAll.bind(fabricObjects[page]);
@@ -1241,7 +1311,7 @@ const PDFViewer = props => {
             x: e.clientX,
             y: e.clientY,
         };
-        handleZoom(zoom);
+        handleZoom(window.zoom);
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     };
@@ -1254,21 +1324,29 @@ const PDFViewer = props => {
         // Scroll the element
         pdfViewerRef.current.scrollTop = pos.top - dy;
         pdfViewerRef.current.scrollLeft = pos.left - dx;
+        sendPanData();
+    };
 
+    const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
-        const rtCenterH = pdfViewerRef.current.clientHeight / pdfViewerRef.current.scrollHeight / 2;
+        const currentTop =
+            (window.page - 1) * originImages[window.page].height * zoom * 0.01 +
+            page.currentPage * 10;
+
+        let pointRatioY =
+            (pdfViewerRef.current.scrollTop + window.page * 10 - currentTop) /
+            originImages[page.currentPage].height;
 
         let control_data = {
             content_id: content.id,
-            mode: types.PAN_TOOL,
+            mode: types.PAGED_PAN_TOOL,
             data: {
+                page: window.page,
                 point_ratio: {
                     x:
                         pdfViewerRef.current.scrollLeft / pdfViewerRef.current.scrollWidth +
                         rtCenterW,
-                    y:
-                        pdfViewerRef.current.scrollTop / pdfViewerRef.current.scrollHeight +
-                        rtCenterH,
+                    y: pointRatioY,
                 },
             },
         };
@@ -1288,13 +1366,24 @@ const PDFViewer = props => {
                 setIsScroll(true);
                 return;
             }
+
             const scrollY = pdfViewerRef.current.scrollTop;
+
             const currentPagePosition =
-                (page.currentPage - 1) * originImages[page.currentPage].height * (zoom * 0.01);
+                (page.currentPage - 1) *
+                    originImages[page.currentPage].height *
+                    (window.zoom * 0.01) +
+                10;
             const nextPagePosition =
                 page.currentPage + 1 >= page.totalPage
-                    ? page.currentPage * originImages[page.totalPage].height * (zoom * 0.01)
-                    : page.currentPage * originImages[page.currentPage + 1].height * (zoom * 0.01);
+                    ? page.currentPage *
+                          originImages[page.totalPage].height *
+                          (window.zoom * 0.01) +
+                      10
+                    : page.currentPage *
+                          originImages[page.currentPage + 1].height *
+                          (window.zoom * 0.01) +
+                      10;
             // 이전의 스크롤 위치 비교
             if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
                 let tempPage = page.currentPage;

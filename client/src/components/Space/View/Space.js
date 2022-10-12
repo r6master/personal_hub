@@ -154,6 +154,7 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
+                setIsFollow(false)
                 return;
             }
         }

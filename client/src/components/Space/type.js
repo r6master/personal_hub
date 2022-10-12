@@ -20,6 +20,7 @@ export const TEXT_TOOL = 'text';
 export const STAMP_TOOL = 'stamp';
 export const ZOOM_TOOL = 'zoom';
 export const PAN_TOOL = 'pan';
+export const PAGED_PAN_TOOL = 'paged_pan';
 export const CLEAN_TOOL = 'clean';
 export const UNDO_TOOL = 'undo';
 export const REDO_TOOL = 'redo';
