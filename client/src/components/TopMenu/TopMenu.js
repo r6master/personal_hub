@@ -9,30 +9,48 @@ import NotificationIcon from './NotificationIcon';
 import { extractMenuByNames } from '../../utils/auth';
 import SubMenu from './SubMenu';
 import NotificationList from './NotificationList';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
-import { selectModule } from '../../actions';
+import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 
 const TopMenu = props => {
     const history = useHistory();
+    const dispatch = useDispatch();
     const [activateMenu, setActivateMenu] = React.useState(commonTypes.menu[0].type);
-    const location = useLocation();
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const location = useLocation();
     const current_user = useSelector(state => state.current_user.data);
+    const companyLogo = useSelector(state => state.company.data.logo_url);
+    const company = useSelector(state => state.company.data);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
         isNotificationMenu: false,
         isMyMenu: false,
     });
+
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
+
+    React.useEffect(() => {
+        dispatch(fetchCompanyData(current_user.company_id));
+    }, []);
 
     React.useEffect(() => {
         commonTypes.menu.map(element => {
             if (location.pathname.includes(element.url)) setActivateMenu(element.type);
         });
     }, [location.pathname]);
+
+    const renderLogo = () => {
+        if (company.id) {
+            return company.logo_url === null ? (
+                <ZinnoSpaceLobby width={'150px'} />
+            ) : (
+                <img src={companyLogo} alt="company logo" />
+            );
+        }
+    };
 
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
@@ -74,7 +92,7 @@ const TopMenu = props => {
                                 )
                             }
                         >
-                            <ZinnoSpaceLobby />
+                            {renderLogo()}
                         </button>
                         <div className="MenuContainer">
                             {commonTypes.menu.map(element => (
