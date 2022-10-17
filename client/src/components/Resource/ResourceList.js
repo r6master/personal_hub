@@ -16,7 +16,6 @@ import {
     resetResourceGroup,
     // updateResource,
 } from '../../actions';
-
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import ViewMode from '../Common/Button/ViewMode';
@@ -369,7 +368,21 @@ const ResourceList = () => {
                 });
                 return;
             }
-            request = await axios.post('/api/resource', values, await checkTokenExpire());
+
+            request = await axios.post(
+                '/api/resource',
+                {
+                    company_id: values.company_id,
+                    description: values.description,
+                    privacy_level: values.privacy_level,
+                    size: values.size,
+                    title: values.title,
+                    type: values.type,
+                    updator_id: values.updator_id,
+                    chapters: values.chapters
+                },
+                await checkTokenExpire(),
+            );
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -379,6 +392,30 @@ const ResourceList = () => {
                 });
                 return;
             }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', values.thumbnail_file);
+            formData.append('id', result);
+            formData.append('type', values.type);
+
+            request = await axios.post(
+                '/api/uploadfile',
+                formData,
+                await checkTokenExpire(),
+            );
+            const upload_is_success = request.data.is_success;
+            const error_message = request.data.message;
+
+            if (!upload_is_success) {
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                return;
+            }
+
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
                     '/api/resource_group_info',

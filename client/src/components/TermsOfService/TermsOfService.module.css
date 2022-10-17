@@ -1,0 +1,8 @@
+.Container {
+  height: 100%;
+  width: 100%;
+  background-color: #ffffff;
+  padding: 2em;
+  overflow-y: scroll;
+  border-radius: 0.5em;
+}

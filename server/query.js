@@ -976,7 +976,6 @@ const query = {
       [task_id, title, description, sequence]
     ),
   create_resource: ({
-    uuid,
     updator_id,
     type,
     title,
@@ -990,7 +989,7 @@ const query = {
   }) => {
     return pool.query(
       `INSERT INTO resource
-                (id,
+                (
                 updator_id,
                 type,
                 title,
@@ -1001,22 +1000,20 @@ const query = {
                 size,
                 folder,
                 thumbnail_name)
-            SELECT $1 as id, 
-                $2 as updator_id, 
+            SELECT $1 as updator_id, 
                 CT.id as type, 
-                $4 as title, 
-                $5 as description, 
-                $6 as company_id, 
-                $7 as privacy_level, 
-                $8 as file_name, 
-                $9 as size, 
-                $10 as folder, 
-                $11 as thumbnail_name
+                $3 as title, 
+                $4 as description, 
+                $5 as company_id, 
+                $6 as privacy_level, 
+                $7 as file_name, 
+                $8 as size, 
+                $9 as folder, 
+                $10 as thumbnail_name
             FROM   content_type AS CT 
-            WHERE CT.name = $3
+            WHERE CT.name = $2
             returning id`,
       [
-        uuid,
         updator_id,
         type,
         title,
@@ -1027,6 +1024,21 @@ const query = {
         size,
         folder,
         thumbnail_name,
+      ]
+    );
+  },
+  update_resource_fileupload: (id,
+    file_name,
+    thumbnail_name) => {
+    return pool.query(
+      `UPDATE resource
+      SET file_name = $2,
+          thumbnail_name = $3
+      WHERE id = $1`,
+      [
+        id,
+        file_name,
+        thumbnail_name
       ]
     );
   },
@@ -1585,12 +1597,17 @@ const query = {
   get_company_feature_based_on_module: (company_id) =>
     pool.query(
       `
-    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
-    FROM feature AS FT
-    JOIN company_module AS CM
-      ON CM.feature_id = FT.id
-    WHERE CM.company_id = $1 AND FT.is_sa_only = FALSE
-    ORDER BY id
+            SELECT FT.id,
+            FT.parent_id,
+            FT.NAME,
+            FT.type,
+            FT.is_for_ca
+      FROM   feature AS FT
+      LEFT OUTER JOIN (SELECT *
+                      FROM   company_module
+                      WHERE company_id = $1) AS CM
+                  ON CM.feature_id = FT.id
+      ORDER  BY id 
   `,
       [company_id]
     ),

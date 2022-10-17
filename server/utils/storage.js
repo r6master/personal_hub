@@ -21,7 +21,7 @@ const upload = multer({
   dest: multerStorage,
 });
 
-function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
+function extractPathData(resourceType, blob, uuid, originalName, isThumbnail, isBlob) {
   // let path;
   let typeFolder;
   let fileType;
@@ -35,6 +35,23 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
       uuid = uuidv4();
       logger.info(`uuid is created for contents : ${uuid}`);
     }
+
+    if (isBlob) {
+      if (!isThumbnail) {
+        typeFolder = get_file_type(blob.mimetype.split("/")[0]);
+      } else {
+        typeFolder = resourceType;
+      }
+      fileExtension = blob.mimetype.split("/")[1];
+      fileName = `${uuid}.${fileExtension}`;
+      return {
+        folder: typeFolder,
+        uuid,
+        fileName,
+        data: blob
+      };
+    }
+
 
     fileType = blob.split(";base64")[0].split(":")[1];
     if (originalName) {
