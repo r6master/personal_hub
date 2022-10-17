@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import CompanyList from './CompanyList';
 import CompanyInformation from './CompanyInformation';
 import { checkTokenExpire } from '../../../utils/auth';
-import { updateCompany } from '../../../actions';
+import { resetCompanies, resetCompany, updateCompany } from '../../../actions';
 import axios from 'axios';
 import Notification from '../../Common/ETC/Notification';
 
@@ -18,6 +18,13 @@ const CompanyManagement = () => {
         message: null,
         type: null,
     });
+
+    React.useEffect(() => {
+        return () => {
+            dispatch(resetCompany());
+            dispatch(resetCompanies());
+        };
+    }, []);
 
     React.useEffect(() => {
         if (currentUser.is_system_admin) {

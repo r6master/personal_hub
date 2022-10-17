@@ -5,7 +5,11 @@ import ChevronLeft from '../Icon/ChevronLeft';
 
 const Pagination = props => {
     const { page, onChangePage } = props;
-    const [lastPresentPage, setLastPresentPage] = React.useState(5);
+    const [lastPresentPage, setLastPresentPage] = React.useState(null);
+
+    React.useEffect(() => {
+        setLastPresentPage(5);
+    }, [page.totalPage]);
 
     const handleChangePage = prop => () => {
         onChangePage(prop);
@@ -14,7 +18,6 @@ const Pagination = props => {
     const renderPage = () => {
         let result = [];
         let startPage = 0;
-
         if (lastPresentPage > page.totalPage) {
             setLastPresentPage(page.totalPage);
         }
@@ -39,7 +42,6 @@ const Pagination = props => {
                 </li>,
             );
         }
-
         return result;
     };
 
