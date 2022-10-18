@@ -21,13 +21,13 @@ class NotificationList extends Component {
     }
 
     async handleNotificationDelete(id) {
-        const request = await axios.delete(
-            '/api/inapp_noti',
-            {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.delete('/api/inapp_noti', {
+            data: {
                 noti_id: id,
             },
-            await checkTokenExpire(),
-        );
+            headers,
+        });
 
         const { is_success, message } = request.data;
         if (is_success) {
@@ -69,7 +69,6 @@ class NotificationList extends Component {
             },
             await checkTokenExpire(),
         );
-
         const { is_success, message } = request.data;
         if (is_success) {
             await this.props.fetchNotificationsFromFirebase();
@@ -83,13 +82,13 @@ class NotificationList extends Component {
 
     async handleClearAll() {
         //FIXME: 기존 직접 firebase 컨트롤에서 api 방식 변경 테스트 필요
-        const request = await axios.delete(
-            '/api/inapp_noti',
-            {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.delete('/api/inapp_noti', {
+            data: {
                 is_delete_all: true,
             },
-            await checkTokenExpire(),
-        );
+            headers,
+        });
 
         const { is_success, message } = request.data;
         if (is_success) {

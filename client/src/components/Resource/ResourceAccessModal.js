@@ -109,6 +109,7 @@ const ResourceAccessModal = props => {
         if (value === '') return;
 
         let resultSearchList = [];
+        const { headers } = await checkTokenExpire();
 
         let request = await axios.get(`/api/content_assginable_users`, {
             params: {
@@ -117,7 +118,7 @@ const ResourceAccessModal = props => {
                 keyword: value,
                 limit: 5,
             },
-            headers: await checkTokenExpire().headers,
+            headers,
         });
 
         const { is_success, result } = request.data;
