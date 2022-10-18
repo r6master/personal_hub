@@ -35,6 +35,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import MessageModal from '../Common/Modal/Message';
 import './Style/Resource.css';
+import { getLocalTime } from '../../utils/getLocalTime';
 
 const ResourceDetailContent = props => {
     const { onNotificationOpen, onResourceItemClick } = props;
@@ -476,11 +477,7 @@ const ResourceDetailContent = props => {
 
                     <span>
                         <strong>Time Created: </strong>
-                        {data.time_created}
-                    </span>
-                    <span>
-                        <strong>Time Updated: </strong>
-                        {data.time_updated}
+                        {getLocalTime(data.time_created).fullDate}
                     </span>
                     <span>
                         <strong>Downloads: </strong>

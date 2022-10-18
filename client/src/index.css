@@ -111,6 +111,22 @@ body {
   line-height: 16px;
 }
 
+.ButtonText1 {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 23px;
+}
+
+.ButtonText2 {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 23px;
+}
+
 .DropdownButtonText {
   font-family: 'Noto Sans';
   font-style: normal;

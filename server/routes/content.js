@@ -335,6 +335,8 @@ module.exports = (app) => {
 
         await storage_local.uploadFile(extractedFile);
 
+        fs.unlinkSync(files.file.filepath)
+
         const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`;
         const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`;
         console.log("fluent-ffmpeg")

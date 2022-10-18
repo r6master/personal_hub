@@ -393,7 +393,8 @@ module.exports = (app) => {
         }
 
         await query.update_resource_fileupload(fields.id, extractedFile.fileName, thumbnail_name);
-
+        fs.unlinkSync(files.file.filepath);
+        
         return res.status(200).send({
           is_success: true,
           message: "",

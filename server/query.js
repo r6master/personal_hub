@@ -672,7 +672,7 @@ const query = {
     pool.query(
       `
       SELECT 
-      RS.id, RS.title, RS.description, PL.level AS privacy_level,
+      RS.id, RS.title, RS.description, PL.level AS privacy_level, RS.time_created,
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
       CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,

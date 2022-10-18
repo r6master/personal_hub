@@ -1359,7 +1359,6 @@ const PDFViewer = props => {
             },
         };
 
-        console.log(control_data);
         addControl(control_data);
     };
 
