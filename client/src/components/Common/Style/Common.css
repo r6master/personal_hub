@@ -1004,3 +1004,127 @@
 }
 
 /* End Circle Loader*/
+
+/* MessageBox */
+.MessageBox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  z-index: 35000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  background: #F2F2F2;
+  backdrop-filter: blur(11px);
+  border-radius: 8px;
+}
+
+.MessageBox .MessageBoxContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 16px;
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  gap: 4px;
+}
+
+.MessageBox .MessageBoxContent .Title {
+  color: #12273D;
+  font-family: Noto Sans;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0em;
+  text-align: center;
+}
+
+.MessageBox .MessageBoxContent .Description {
+  font-family: Noto Sans;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: -0.07999999821186066px;
+  text-align: center;
+  color: #12273D;
+}
+
+.MessageBox .MessageBoxVerticalButtons {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.MessageBox .MessageBoxHorizonButtons {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 44px;
+}
+
+.MessageBox .MessageBoxHorizonButtons .CancelButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  color: #007AFF;
+  cursor: pointer;
+}
+
+.MessageBox .MessageBoxHorizonButtons .ConfirmButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  color: #007AFF;
+  cursor: pointer;
+}
+
+.MessageBox .MessageBoxHorizonButtons .OKButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  color: #007AFF;
+  cursor: pointer;
+}
+
+.MessageBox .MessageBoxVerticalButtons .Button1 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 45px;
+  color: #FF6565;
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  cursor: pointer;
+}
+
+.MessageBox .MessageBoxVerticalButtons .Button2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 45px;
+  color: #007AFF;
+  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  cursor: pointer;
+}
+
+.MessageBox .MessageBoxVerticalButtons .CancelButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 45px;
+  color: #007AFF;
+  cursor: pointer;
+}
+/* End MessageBox */

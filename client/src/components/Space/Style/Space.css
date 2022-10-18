@@ -2388,6 +2388,7 @@ button.PenSizeFrame:nth-last-child {
     padding: 32px 45px;
     align-items: flex-start;
     flex-direction: column;
+    overflow: auto;
 }
 
 .BundleViewer .Viewer .TitleBox {

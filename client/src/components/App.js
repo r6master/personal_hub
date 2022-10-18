@@ -26,7 +26,7 @@ const GroupManagement = React.lazy(() =>
 const GuideCreate = React.lazy(() => import('./Guide/GuideCreate'));
 const GuideList = React.lazy(() => import('./Guide'));
 const GuideView = React.lazy(() => import('./Guide/GuideView'));
-const Entry = React.lazy(() => import('./LandingPage'));
+const Start = React.lazy(() => import('./LandingPage'));
 const Profile = React.lazy(() => import('./Profile'));
 const ProfileUsage = React.lazy(() => import('./SettingPage/Organization/Usage/ProfileUsage'));
 const UserFavorite = React.lazy(() => import('./Profile/UserFavorite'));
@@ -34,7 +34,7 @@ const ResourceView = React.lazy(() => import('./Resource/ResourceView'));
 const ResetPasswordForm = React.lazy(() => import('./ResetPasswordForm'));
 const TermsOfService = React.lazy(() => import('./LandingPage/Content/TermsOfService'));
 const UserManagement = React.lazy(() => import('./SettingPage/User/UserManagement'));
-const Start = React.lazy(() => import('./LandingPage'));
+
 const QR = React.lazy(() => import('./Profile/QR/QR'));
 const ProductManagement = React.lazy(() =>
     import('./SettingPage/Organization/ProductManagement/ProductManagement'),
@@ -54,7 +54,9 @@ const App = () => {
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
-            window.location.pathname !== '/signup'
+            window.location.pathname !== '/signup' &&
+            window.location.pathname !== '/signin' &&
+            window.location.pathname !== '/findpassword'
         ) {
             await dispatch(fetchCurrentUserData());
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
@@ -91,7 +93,7 @@ const App = () => {
                                         );
                                         // url 없을시 랜딩페이지로 이동
                                     } else {
-                                        return <Entry />;
+                                        return <Start status={types.PAGE_TYPE.landingPage} />;
                                     }
                                 }}
                             />
@@ -208,6 +210,7 @@ const App = () => {
                                 component={ResourceView}
                                 featureID={2100}
                             />
+
                             <Route
                                 exact
                                 path="/signup"
@@ -217,6 +220,31 @@ const App = () => {
                                         return <Redirect to="/" />;
                                     } else {
                                         return <Start status={types.PAGE_TYPE.signUp} />;
+                                    }
+                                }}
+                            />
+                            <Route
+                                exact
+                                path="/signin"
+                                render={props => {
+                                    // 접속된 사용자가 있을시 / path 로 강제이동
+                                    if (current_user.data) {
+                                        console.log(current_user.data);
+                                        return <Redirect to="/" />;
+                                    } else {
+                                        return <Start status={types.PAGE_TYPE.signIn} />;
+                                    }
+                                }}
+                            />
+                            <Route
+                                exact
+                                path="/findpassword"
+                                render={props => {
+                                    // 접속된 사용자가 있을시 / path 로 강제이동
+                                    if (current_user.data) {
+                                        return <Redirect to="/" />;
+                                    } else {
+                                        return <Start status={types.PAGE_TYPE.findPassword} />;
                                     }
                                 }}
                             />

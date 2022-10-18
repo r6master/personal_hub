@@ -126,7 +126,7 @@ const PDFViewer = props => {
 
             let scrollTop =
                 pdfViewerRef.current.scrollTop +
-                point_ratio.y * originImages[currentPage].height -
+                point_ratio.y * originImages[currentPage].height * zoom * 0.01 -
                 pdfViewerRef.current.clientHeight / 2;
 
             if (scrollTop < 0) {
@@ -1329,19 +1329,27 @@ const PDFViewer = props => {
 
     const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
-        const currentTop =
-            (window.page - 1) * originImages[window.page].height * zoom * 0.01 +
-            page.currentPage * 10;
 
-        let pointRatioY =
-            (pdfViewerRef.current.scrollTop + window.page * 10 - currentTop) /
-            originImages[page.currentPage].height;
+        let page = window.page;
+
+        const pageHeight = (page - 1) * originImages[page].height * zoom * 0.01 + page * 10;
+
+        const screenHeight = pdfViewerRef.current.clientHeight / 2;
+
+        const imageHeight = originImages[page].height * zoom * 0.01;
+
+        let pointRatioY = (pdfViewerRef.current.scrollTop - pageHeight + screenHeight) / imageHeight;
+
+        if(pointRatioY > 1){
+            pointRatioY = pointRatioY - 1;
+            page += 1
+        }
 
         let control_data = {
             content_id: content.id,
             mode: types.PAGED_PAN_TOOL,
             data: {
-                page: window.page,
+                page: page,
                 point_ratio: {
                     x:
                         pdfViewerRef.current.scrollLeft / pdfViewerRef.current.scrollWidth +
@@ -1350,6 +1358,7 @@ const PDFViewer = props => {
                 },
             },
         };
+
         addControl(control_data);
     };
 

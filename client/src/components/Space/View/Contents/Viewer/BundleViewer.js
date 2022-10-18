@@ -7,7 +7,7 @@ import { checkTokenExpire } from '../../../../../utils/auth';
 import ContentIcon from '../../../../Common/ETC/ContentIcon';
 
 const BundleViewer = props => {
-    const { content, onNotificationOpen, spaceID } = props;
+    const { content, onNotificationOpen, spaceID, isControl } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 
@@ -113,7 +113,7 @@ const BundleViewer = props => {
                         })}
                     </div>
                 </div>
-                <div className="OpenTool">
+                {isControl && <div className="OpenTool">
                     <button
                         className="AllOpenButton ButtonText"
                         onClick={() =>
@@ -136,7 +136,7 @@ const BundleViewer = props => {
                     >
                         Open Selected
                     </button>
-                </div>
+                </div>}
             </div>
         </>
     );

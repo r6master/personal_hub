@@ -22,9 +22,12 @@ const AutoChapterCapturingModal = props => {
     }, [isOpen]);
 
     const getVideoText = async () => {
+        let formData = new FormData();
+        formData.append('file', file);
+
         const request = await axios.post(
             '/api/chapter_auto_capturing',
-            { blob: await getBase64Async(file) },
+            formData,
             await checkTokenExpire(),
         );
         const { is_success, result, message } = request.data;
