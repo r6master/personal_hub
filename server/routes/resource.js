@@ -194,13 +194,14 @@ module.exports = (app) => {
 
       // 1. update thumbnail
       let thumbnail_name = null;
-      if (thumbnail) {
+      if (typeof thumbnail === 'string') {
         const extractedThumbnailFile = storage.extractPathData(
           type,
           thumbnail,
           id,
           null,
-          true
+          true,
+          false
         );
         await storage.uploadFile(extractedThumbnailFile);
         thumbnail_name = extractedThumbnailFile.fileName;

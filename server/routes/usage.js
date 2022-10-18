@@ -1,4 +1,3 @@
-const passport = require("passport");
 const query = require("../query");
 const { getFirstLastDayMonth } = require("../utils/date");
 const { AUTHENTICATE } = require("../services/authentication");

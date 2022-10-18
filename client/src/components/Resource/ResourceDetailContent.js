@@ -243,7 +243,7 @@ const ResourceDetailContent = props => {
             privacy_level: privacyLevelUUID,
             id,
             type,
-            thumbnail: type === 'pdf' ? await getBase64Async(thumbnailBlob) : thumbnail,
+            thumbnail: await getBase64Async(thumbnailBlob),
             time_updated: new Date().toUTCString(),
         };
 

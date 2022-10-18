@@ -68,7 +68,7 @@ module.exports = (app) => {
         is_system_admin,
         search_first_name: first_name,
         search_last_name :last_name,
-        search_company: company_data.rows[0].name
+        search_company: company_data.rows.length > 0 ?company_data.rows[0].name:null
       });
       content_list = await query.get_content_list({
         user_id: id,
@@ -85,7 +85,7 @@ module.exports = (app) => {
         is_system_admin,
         search_first_name: first_name,
         search_last_name :last_name,
-        search_company: company_data.rows[0].name
+        search_company: company_data.rows.length > 0 ?company_data.rows[0].name:null
       });
 
       await Promise.all(

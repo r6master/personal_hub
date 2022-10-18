@@ -292,7 +292,7 @@ const query = {
         SELECT count(id) AS total_count 
         FROM (
             SELECT SL.*
-            FROM get_accessible_space_list(${user_id}) AS SL
+            FROM get_accessible_space_list($1) AS SL
         ) AS INNER_TABLE
         WHERE 1=1
         ${
@@ -841,11 +841,14 @@ const query = {
       "INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)",
       [company_id, feature_id]
     ),
-  delete_company_module: (company_id, feature_id) =>
-    pool.query(
+  delete_company_module: (company_id, feature_id) => {
+    console.log(`DELETE FROM company_module WHERE company_id = '${company_id}' AND feature_id = '${feature_id}'`)
+    return pool.query(
       "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
       [company_id, feature_id]
-    ),
+    )
+  }
+    ,
   delete_company_module_permission: (company_id, feature_id) =>
     pool.query(
       `DELETE FROM permission
@@ -2243,12 +2246,12 @@ const query = {
       guide_id,
       thumbnail_url,
     ]),
-  get_storage_usage_by_company: (company_id) =>
-    pool.query(
+  get_storage_usage_by_company: (company_id) =>{
+    return pool.query(
       `
       SELECT COALESCE(SUM(RS.size) / 1000000, 0) AS current, 
         (
-        SELECT PL.max_storage 
+        SELECT distinct PL.max_storage 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2258,13 +2261,13 @@ const query = {
       WHERE RS.company_id = $1
         `,
       [company_id]
-    ),
+    )},
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
       SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
         (
-        SELECT PL.max_streaming 
+        SELECT distinct PL.max_streaming 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2283,7 +2286,7 @@ const query = {
       `
       SELECT count(GD.id) AS current, 
         (
-        SELECT PL.max_guide 
+        SELECT distinct PL.max_guide 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2299,7 +2302,7 @@ const query = {
       `
       SELECT count(US.id) AS current,
         (
-        SELECT PL.max_user 
+        SELECT distinct PL.max_user 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
