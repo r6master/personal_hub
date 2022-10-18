@@ -1,21 +1,21 @@
 import * as React from 'react';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
-import Notification from '../../../Common/ETC/Notification';
+import { checkTokenExpire } from '../../../utils/auth';
+import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
+import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
-        title: 'default title',
+        title: '',
         description: null,
         privacy_level: null,
     });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
-
+    const isCompanyUser = useSelector(state => state.current_user.data.company_id);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -26,37 +26,38 @@ const CreateModal = props => {
         if (isOpen) {
             dispatch(fetchPrivacyLevelData());
         }
+
+        const initPrivacyValue = privacyLevel.find(privacy =>
+            isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
+        );
+
         if (privacyLevel.length > 0) {
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
-        return () => {
-            setValues({
-                title: 'default title',
-                description: null,
-                privacy_level: null,
-            });
-        };
+        setValues({
+            ...values,
+            title: 'Space_' + Math.floor(100000 + Math.random() * 900000)
+        });
     }, [isOpen]);
 
     React.useEffect(() => {
         if (privacyLevel.length > 0) {
+            const initPrivacyValue = privacyLevel.find(privacy =>
+                isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
+            );
+
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
     }, [privacyLevel]);
 
     const handleClose = () => {
         onClose();
-        setValues({
-            title: null,
-            description: null,
-            privacy_level: null,
-        });
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
@@ -98,7 +99,6 @@ const CreateModal = props => {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
         } else {
-            console.log(message);
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
         }
@@ -113,48 +113,43 @@ const CreateModal = props => {
     };
 
     const renderPrivacySettings = () => {
+        let privacyOptions = privacyLevel;
         if (privacyLevel) {
+            if (!isCompanyUser) {
+                privacyOptions = privacyLevel.filter(privacy => privacy.level !== 'COMPANY');
+            }
             return (
                 <div className="RadioLayout">
                     <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
-                    {privacyLevel
-                        .map(privacy => {
-                            if (privacy.level.toLowerCase() !== 'group') {
-                                return (
-                                    <div className="PrivacySettings" key={privacy.level}>
-                                        <div
-                                            className="PriavcyBox"
-                                            onClick={e => e.stopPropagation()}
-                                        >
-                                            <div className="PrivacyInfo">
-                                                <label className="PrivacyLabel Body1">
-                                                    {privacy.level.toLowerCase()}
-                                                </label>
-                                                <span className="PrivacyDescription Caption1">
-                                                    {privacy.description && privacy.description}
-                                                </span>
-                                            </div>
-                                            <label
-                                                htmlFor={privacy.level}
-                                                className="PrivacyOption"
-                                            >
-                                                <input
-                                                    type="radio"
-                                                    id={privacy.level}
-                                                    className="PrivacyRadio"
-                                                    value={privacy.level}
-                                                    checked={values.privacy_level === privacy.id}
-                                                    onClick={e =>
-                                                        handleSettingChange(e, privacy.id)
-                                                    }
-                                                />
-                                                <span className="CustomRadio"></span>
+                    {privacyOptions.map(privacy => {
+                        if (privacy.level.toLowerCase() !== 'group') {
+                            return (
+                                <div className="PrivacySettings" key={privacy.level}>
+                                    <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
+                                        <div className="PrivacyInfo">
+                                            <label className="PrivacyLabel Body1">
+                                                {privacy.level.toLowerCase()}
                                             </label>
+                                            <span className="PrivacyDescription Caption1">
+                                                {privacy.description && privacy.description}
+                                            </span>
                                         </div>
+                                        <label htmlFor={privacy.level} className="PrivacyOption">
+                                            <input
+                                                type="radio"
+                                                id={privacy.level}
+                                                className="PrivacyRadio"
+                                                value={privacy.level}
+                                                checked={values.privacy_level === privacy.id}
+                                                onClick={e => handleSettingChange(e, privacy.id)}
+                                            />
+                                            <span className="CustomRadio"></span>
+                                        </label>
                                     </div>
-                                );
-                            }
-                        })}
+                                </div>
+                            );
+                        }
+                    })}
                 </div>
             );
         }
@@ -168,7 +163,7 @@ const CreateModal = props => {
                         <label className="Label">Name</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
-                            defaultValue={values.title}
+                            value={values.title}
                             onFocus={e => e.target.select()}
                         ></input>
                     </div>
