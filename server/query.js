@@ -292,7 +292,7 @@ const query = {
         SELECT count(id) AS total_count 
         FROM (
             SELECT SL.*
-            FROM get_accessible_space_list($1) AS SL
+            FROM get_accessible_space_list(${user_id}) AS SL
         ) AS INNER_TABLE
         WHERE 1=1
         ${
@@ -331,7 +331,6 @@ const query = {
     user_id,
     type,
     keyword,
-    creator_name,
     privacy_level,
     duration,
     company_name,
@@ -341,7 +340,8 @@ const query = {
     limit,
     is_system_admin,
     is_company_admin,
-    search_name,
+    search_first_name,
+    search_last_name,
     search_company
   }) => {
     return pool.query(
@@ -379,12 +379,12 @@ const query = {
         INNER JOIN company AS c
         ON         bc.company_id = c.id
         where 1=1
-        ${!is_company_admin && !is_system_admin ? `OR pl.level = 'PUBLIC'` : ""}
-        ${!is_company_admin && !is_system_admin && search_name ? `OR pl.level = 'PRIVATE' AND
-        (LOWER(u.first_name) LIKE LOWER('%${search_name}%') OR
-        LOWER(u.last_name) LIKE LOWER('%${search_name}%')
-        )` : ""}
-        ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
+        AND pl.level = 'PUBLIC'
+        ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+        (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
+        LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
+        ))` : ""}
+        ${!is_system_admin ? `OR (pl.level = 'COMPANY' AND
         LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS c
         WHERE 1=1
@@ -393,16 +393,8 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
-            )`
-            : ""
-        }
-        ${
-          creator_name
-            ? `AND
-            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(last_name) LIKE LOWER('%${creator_name}%')
-            )`
+            LOWER(description) LIKE LOWER('%${keyword}%')OR
+            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
             : ""
         }
         ${
@@ -433,13 +425,13 @@ const query = {
     user_id,
     type,
     keyword,
-    creator_name,
     privacy_level,
     duration,
     company_name,
     is_system_admin,
     is_company_admin,
-    search_name,
+    search_first_name,
+    search_last_name,
     search_company
   }) => {
     return pool.query(
@@ -476,10 +468,10 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
-            ${!is_company_admin && !is_system_admin ? `OR pl.level = 'PUBLIC'` : ""}
-            ${!is_company_admin && !is_system_admin && search_name ? `OR pl.level = 'PRIVATE' AND
-            (LOWER(u.first_name) LIKE LOWER('%${search_name}%') OR
-            LOWER(u.last_name) LIKE LOWER('%${search_name}%'))` : ""}
+            AND pl.level = 'PUBLIC'
+            ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+            (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
+            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))` : ""}
             ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
             LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS INNER_TABLE
@@ -489,15 +481,8 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
-            )`
-            : ""
-        }
-        ${
-          creator_name
-            ? `AND
-            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(last_name) LIKE LOWER('%${creator_name}%')
+            LOWER(description) LIKE LOWER('%${keyword}%')OR
+            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
             )`
             : ""
         }
