@@ -46,7 +46,6 @@ module.exports = app => {
         }
 
         await query.verify_user_email(email);
-        await query.create_user_role(user_id, role_id);
         logger.info(`Email verified: ${email}`);
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>

@@ -370,7 +370,7 @@ module.exports = (app) => {
 
             await Promise.all(
                 space_content.rows.map(async (element) => {
-                    if (element.url !== null) {
+                    if (element.url) {
                         element.extension = getExtension(element.url);
                         element.url = await storage.convertResourceAddress(element.url);
                     }

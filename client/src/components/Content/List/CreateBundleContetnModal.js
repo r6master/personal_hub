@@ -86,7 +86,7 @@ const CreateBundleContentModal = props => {
         let contentList = values.sub_resource.filter(element => element.id !== value.id);
         setValues({
             ...values,
-            sub_resource: [...contentList, { ...value, description: '' }],
+            sub_resource: [...contentList, value],
         });
         setIsAddContentMode(false);
     };
@@ -262,12 +262,13 @@ const CreateBundleContentModal = props => {
             </div>
             <div className="BoxFrame TitleFrame">
                 <label className="Body2 Title">Title</label>
-                <input className="InputText" onChange={handleChangeValue('title')}></input>
+                <input className="InputText" value={values.title} onChange={handleChangeValue('title')}></input>
             </div>
             <div className="BoxFrame DescriptionFrame">
                 <label className="Body2 Title">{`Description(Option)`}</label>
                 <textarea
                     className="InputText"
+                    value={values.description}
                     onChange={handleChangeValue('description')}
                 ></textarea>
             </div>
