@@ -14,9 +14,15 @@ import 'react-datepicker/dist/react-datepicker.css';
 import HorizontalMenu from '../../Common/Button/HorizontalMenu';
 import { useHistory } from 'react-router';
 import ArrowLeft from '../../Common/Button/ArrowLeft';
+import LogoEditorModal from './LogoEditorModal';
+import { IconButton } from '@mui/material';
+import Camera from '../../Common/Icon/Camera';
+import { useSelector } from 'react-redux';
 
 const CompanyInformation = props => {
     const { company, onFetchCompany, onNotificationOpen, isSystemAdmin } = props;
+    const currentLogo = useSelector(state => state.companies.company.logo_url);
+
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const history = useHistory();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
@@ -24,6 +30,7 @@ const CompanyInformation = props => {
     const [keyword, setKeyword] = React.useState('');
     const [isEdit, setIsEdit] = React.useState(false);
     const [isSave, setIsSave] = React.useState(false);
+    const [isEditLogo, setIsEditLogo] = React.useState(false);
     const [addUser, setAddUser] = React.useState({});
     const [searchManagerList, setSearchManagerList] = React.useState([]);
     const [searchManagerParam, setSearchManagerParam] = React.useState({
@@ -80,14 +87,29 @@ const CompanyInformation = props => {
         });
     };
 
-    const handleChangeThumbnail = async event => {
+    const handleChangeThumbnail = async thumbnailFile => {
         setIsSave(true);
-        setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
+        setThumbnailUrl(URL.createObjectURL(thumbnailFile));
         setValues({
             ...values,
             is_logo_changed: true,
-            blob: await getBase64Async(event.target.files[0]),
+            blob: await getBase64Async(thumbnailFile),
         });
+    };
+
+    // const handleChangeThumbnail = async event => {
+    //     setIsSave(true);
+    //     setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
+    //     setValues({
+    //         ...values,
+    //         is_logo_changed: true,
+    //         blob: await getBase64Async(event.target.files[0]),
+    //     });
+
+    // };
+
+    const handleLogoEditorOpen = () => {
+        setIsEditLogo(!isEditLogo);
     };
 
     const handleThumbnailRemove = event => {
@@ -278,15 +300,15 @@ const CompanyInformation = props => {
     };
 
     return (
-        <div className="CompanyInformationConatiner">
+        <div className="CompanyInformationContainer">
             {isSystemAdmin && (
-                <div className="Conatainer">
+                <div className="Container">
                     <ArrowLeft size={34} onClick={() => history.go(0)} />
                 </div>
             )}
-            <div className="CompanyContainer Conatainer">
+            <div className="CompanyContainer Container">
                 <div className="Content">
-                    <div className="InformationConatiner">
+                    <div className="InformationContainer">
                         <label className="SmallTitle">Basic Information</label>
                         <div className="Information">
                             <div className="InputBox">
@@ -311,7 +333,7 @@ const CompanyInformation = props => {
                             </div>
                         </div>
                     </div>
-                    <div className="PlanConatainer">
+                    <div className="PlanContainer">
                         <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox
@@ -349,7 +371,10 @@ const CompanyInformation = props => {
                     <img alt="resource-thumbnail" src={thumbnailUrl} />
                     {isEdit && (
                         <div>
-                            <CameraButton onChange={handleChangeThumbnail} />
+                            {/* <CameraButton onChange={handleChangeThumbnail} /> */}
+                            <IconButton component="span" onClick={handleLogoEditorOpen}>
+                                <Camera />
+                            </IconButton>
                             {values.blob !== null && (
                                 <TrashButton color="#FF3B3B" onClick={handleThumbnailRemove} />
                             )}
@@ -398,7 +423,7 @@ const CompanyInformation = props => {
                     />
                 )}
             </div>
-            <div className="Conatainer">
+            <div className="Container">
                 <label className="SmallTitle">Manager</label>
                 <div className="ManagerSelectBox">
                     <SearchBox
@@ -418,9 +443,15 @@ const CompanyInformation = props => {
                     )}
                 </div>
             </div>
-            <div className="Conatainer">
+            <div className="Container">
                 <label className="SmallTitle">{`User: ${company.user_count}`}</label>
             </div>
+            <LogoEditorModal
+                isOpen={isEditLogo}
+                onClose={handleLogoEditorOpen}
+                onChangeThumbnail={handleChangeThumbnail}
+                currentLogo={company.logo_url}
+            />
         </div>
     );
 };
