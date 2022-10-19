@@ -7,10 +7,6 @@ const { TreeNode } = Tree;
 const CustomTree = props => {
     const [autoExpandParent, setAutoExpandParent] = useState(true);
 
-    useEffect(() => {
-        console.log(props.item);
-    }, [props.item]);
-
     const onExpand = expandedKeys => {
         props.onExpandedKey(expandedKeys);
         setAutoExpandParent(true);

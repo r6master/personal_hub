@@ -13,7 +13,12 @@ async function uploadFile(extractedFile) {
                 recursive: true
             });
         }
-        fs.writeFileSync(path, extractedFile.data, 'base64');
+        if (typeof val === 'string') {
+            fs.writeFileSync(path, extractedFile.data, 'base64');
+        }
+        else{
+            fs.copyFileSync(extractedFile.data.filepath, path)
+        }
 
         logger.info(`file successfully uploaded : ${path}`);
     } catch (e) {

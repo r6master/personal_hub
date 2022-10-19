@@ -17,7 +17,7 @@ const SearchFrame = props => {
         keyword,
         searchList,
         onClick,
-        onClose
+        onClose,
     } = props;
 
     const renderContents = (
@@ -31,7 +31,7 @@ const SearchFrame = props => {
                     keyword={keyword}
                     onChangeKeyword={onChangeKeyword}
                     onKeyPress={onKeyPress}
-                    dropBoxTopPosition='8.125rem'
+                    dropBoxTopPosition="3.125rem"
                 />
                 {selectItems && <div className="SelectSearchItem">{selectItems}</div>}
             </div>

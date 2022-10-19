@@ -103,34 +103,46 @@ function downloadFile(url) {
 }
 
 function uploadFile(extractedFile) {
-    return new Promise((resolve, reject) => {
-        if (!extractedFile.data) {
-            resolve(null);
+    return new Promise(async (resolve, reject) => {
+        try {
+            if (!extractedFile.data) {
+                resolve(null);
+            }
+
+            const dir = `${extractedFile.folder}/${extractedFile.uuid}`;
+            const path = `${dir}/${extractedFile.fileName}`;
+
+            let fileBuffer = extractedFile.data
+            if (typeof fileBuffer === 'string') {
+                fileBuffer = Buffer.from(extractedFile.data, 'base64');
+                const cloud_blob = bucket.file(path);
+                const blob_stream = cloud_blob.createWriteStream();
+
+                blob_stream.write(fileBuffer);
+                blob_stream.end();
+
+                blob_stream.on('finish', () => {
+                    const url = attachCloudUrl(path);
+                    logger.info(`file successfully uploaded : ${path}`);
+
+                    resolve();
+                });
+
+                blob_stream.on('error', error => {
+                    logger.error(error);
+
+                    reject(error);
+                });
+            } else {
+                const options = {
+                    destination: path,
+                };
+                await bucket.upload(fileBuffer.filepath, options);
+                resolve();
+            }
+        } catch (e) {
+            reject(e);
         }
-
-        const dir = `${extractedFile.folder}/${extractedFile.uuid}`;
-        const path = `${dir}/${extractedFile.fileName}`;
-
-        const fileBuffer = Buffer.from(extractedFile.data, 'base64');
-        const cloud_blob = bucket.file(path);
-        const blob_stream = cloud_blob.createWriteStream();
-
-
-        blob_stream.write(fileBuffer);
-        blob_stream.end(fileBuffer);
-
-        blob_stream.on('finish', () => {
-            const url = attachCloudUrl(path);
-            logger.info(`file successfully uploaded : ${path}`);
-
-            resolve();
-        });
-
-        blob_stream.on('error', error => {
-            logger.error(error);
-
-            reject(error);
-        });
     })
 }
 

@@ -14,8 +14,6 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Notification from '../Common/ETC/Notification';
 import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
-import * as types from '../type';
-import axios from 'axios';
 import moment from 'moment';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
@@ -44,7 +42,6 @@ const AddResourceModal = props => {
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
-    const [progress, setProgress] = React.useState(0);
     const [informationProgress, setInformationProgress] = React.useState(0);
     const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
     const [values, setValues] = React.useState({
@@ -67,7 +64,6 @@ const AddResourceModal = props => {
         type: null,
     });
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
-    const [file, setFile] = React.useState(null);
 
     React.useEffect(() => {
         let tempObject = {};
@@ -179,7 +175,6 @@ const AddResourceModal = props => {
             version: '',
             chapter: null,
         });
-        setProgress(0);
         setInformationProgress(0);
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
@@ -203,19 +198,17 @@ const AddResourceModal = props => {
             setPdfThumbnail(pdfUrl);
         }
 
-        setFile(sourceFile);
-
         setValues({
             ...values,
-            title: sourceFile.name,
+            title: sourceFile.name.normalize('NFC'),
             size: sourceFile.size, //MB
-            blob: await getBase64Async(sourceFile, handleOnProgress),
+            blob: sourceFile,
         });
     };
 
     const handlePasrseJsonFile = async event => {
         try {
-            if (!file) {
+            if (!values.blob) {
                 setNotification({
                     open: true,
                     message: 'There is no video file.',
@@ -252,7 +245,11 @@ const AddResourceModal = props => {
                         return;
                     }
 
-                    if (chapters[i].info) {
+                    if (
+                        chapters[i].info &&
+                        chapters[i].info.keywords &&
+                        chapters[i].info.keywords.length > 0
+                    ) {
                         chapters[i].info.keywords.map(item => {
                             if (typeof item !== 'string') {
                                 setNotification({
@@ -268,7 +265,7 @@ const AddResourceModal = props => {
                     var a = chapters[i].timestamp.split(':');
                     var seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
 
-                    await getVideoThumbnail(file, seconds).then(data => {
+                    await getVideoThumbnail(values.blob, seconds).then(data => {
                         chapters[i].thumbnail_file = data;
                     });
 
@@ -338,13 +335,6 @@ const AddResourceModal = props => {
         }
     };
 
-    const handleOnProgress = event => {
-        if (event.loaded && event.total) {
-            const percent = (event.loaded / event.total) * 100;
-            setProgress(percent);
-        }
-    };
-
     const fetchPdfPage = pdfUrl => {
         return (
             <div className="ThumbnailBox">
@@ -382,7 +372,6 @@ const AddResourceModal = props => {
                         <FileUploadIcon />
                         Select a file
                     </Button>
-                    <LinearProgressWithLabel value={progress} />
                 </label>
                 <label>({getAcceptedFileTypes()})</label>
             </div>
@@ -390,7 +379,7 @@ const AddResourceModal = props => {
                 <button
                     className="DropdownButtonText CapturingButton"
                     onClick={() => {
-                        if (file) setIsAutoChapterCapture(!isAutoChapterCapture);
+                        if (values.blob) setIsAutoChapterCapture(!isAutoChapterCapture);
                     }}
                 >
                     <ContentCutIcon />
@@ -542,7 +531,11 @@ const AddResourceModal = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
-            <AutoChapterCapturingModal isOpen={isAutoChapterCapture} file={file} />
+            <AutoChapterCapturingModal
+                isOpen={isAutoChapterCapture}
+                onClose={() => setIsAutoChapterCapture(false)}
+                file={values.blob}
+            />
         </>
     );
 };

@@ -157,12 +157,15 @@ const VideoViewer = props => {
 
     const applyControl = element => {
         const observedVideoElement = ref && ref.current;
+        
         if (element.data.state === types.PLAY_TOOL) {
             observedVideoElement.currentTime = element.data.timeline;
             observedVideoElement.play();
+            setIsPlay(true)
         } else if (element.data.state === types.PAUSE_TOOL) {
             observedVideoElement.currentTime = element.data.timeline;
             observedVideoElement.pause();
+            setIsPlay(false)
         }
     };
 
@@ -266,7 +269,7 @@ const VideoViewer = props => {
                 content_id: content.id,
                 mode: types.TIMELINE_TOOL,
                 data: {
-                    state: !observedVideoElement.paused ? types.PLAY_TOOL : types.PAUSE_TOOL,
+                    state: types.PLAY_TOOL,
                     timeline: observedVideoElement.currentTime,
                 },
             };
@@ -278,7 +281,7 @@ const VideoViewer = props => {
     return (
         <>
             <div className="VideoViewer">
-                {content.data.chapters && content.data.chapters.length > 0 && (
+                {content.data.chapters && content.data.chapters.length > 0 && isControl && (
                     <button className="TimeStampButton" onClick={handleTimeStampOpen}>
                         <Bookmark color={'#596777'} size={28} />
                     </button>

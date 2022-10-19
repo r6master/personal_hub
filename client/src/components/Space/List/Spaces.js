@@ -205,12 +205,11 @@ const Spaces = props => {
         setIsTyping(true);
     };
 
-    const handleResetKeyword = () =>
-    {
+    const handleResetKeyword = () => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setKeyword('');
         setIsTyping(false);
-    }
+    };
 
     return (
         <div className="SpacesMainLayout">
