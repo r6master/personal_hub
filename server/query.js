@@ -379,7 +379,7 @@ const query = {
         INNER JOIN company AS c
         ON         bc.company_id = c.id
         where 1=1
-        AND pl.level = 'PUBLIC'
+        ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
         ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
         (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
         LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
@@ -468,7 +468,7 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
-            AND pl.level = 'PUBLIC'
+            ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
             ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
             (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
             LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))` : ""}
@@ -842,7 +842,6 @@ const query = {
       [company_id, feature_id]
     ),
   delete_company_module: (company_id, feature_id) => {
-    console.log(`DELETE FROM company_module WHERE company_id = '${company_id}' AND feature_id = '${feature_id}'`)
     return pool.query(
       "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
       [company_id, feature_id]
@@ -3774,48 +3773,46 @@ const query = {
 
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
     return pool.query(
-      `
-                    WITH updated AS (
-                        INSERT INTO space_contents
-                        (
-                            space_id,
-                            user_id,
-                            resource_id,
-                            type,
-                            time_last_use,
-                            option
-                        )
-                        SELECT $1 as space_id,
-                                $2 as user_id,
-                                $3 as resource_id,
-                                bc.type as type, 
-                                Now() as time_last_use,
-                                $4 as option
-                         FROM bundle_content AS bc
-                         where bc.id = $3
-                         Returning *
-                        )
-                           SELECT updated.id as id, 
-                                updated.space_id,
-                                updated.resource_id,
-                                CT.name as type,
-                                bc.title,
-                                bc.description,
-                                bc.privacy_level,
-                                NULL AS url,
-                                bc.thumbnail_url,
-                                U.first_name,
-                                U.last_name,
-                                updated.time_last_use,
-                                updated.option
-                           FROM updated
-                           INNER JOIN bundle_content AS bc
-                           ON updated.resource_id = bc.id
-                           INNER JOIN users AS U
-                           ON updated.user_id = U.id
-                           INNER JOIN content_type AS CT
-                               ON updated.type = CT.id
-                    `,
+      `WITH updated AS (
+        INSERT INTO space_contents
+        (
+            space_id,
+            user_id,
+            resource_id,
+            type,
+            time_last_use,
+            option
+        )
+        SELECT $1 as space_id,
+                $2 as user_id,
+                $3 as resource_id,
+                bc.type as type, 
+                Now() as time_last_use,
+                $4 as option
+         FROM bundle_content AS bc
+         where bc.id = $3
+         Returning *
+        )
+           SELECT updated.id as id, 
+                updated.space_id,
+                updated.resource_id,
+                CT.name as type,
+                bc.title,
+                bc.description,
+                bc.privacy_level,
+                NULL AS url,
+                bc.thumbnail_url,
+                U.first_name,
+                U.last_name,
+                updated.time_last_use,
+                updated.option
+           FROM updated
+           INNER JOIN bundle_content AS bc
+           ON updated.resource_id = bc.id
+           INNER JOIN users AS U
+           ON updated.user_id = U.id
+           INNER JOIN content_type AS CT
+               ON updated.type = CT.id`,
       [space_id, user_id, resource_id, option]
     );
   },

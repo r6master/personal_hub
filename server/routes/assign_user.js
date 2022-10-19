@@ -2,7 +2,9 @@ const passport = require('passport');
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
 const logger = require('../utils/logger')('user.js');
-const { AUTHENTICATE } = require('../services/authentication');
+const {
+  AUTHENTICATE
+} = require('../services/authentication');
 const {
   randomColor
 } = require("../utils/random_string");
@@ -34,7 +36,10 @@ module.exports = app => {
         message: "",
       });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
@@ -51,7 +56,7 @@ module.exports = app => {
 
     try {
       company_id = apiFilter.validateFilter(company_id, false);
-       //status : (all | active | suspended | not authorized)
+      //status : (all | active | suspended | not authorized)
       status = apiFilter.validateFilter(status, false);
       keyword = apiFilter.validateFilter(keyword, false);
       sort_order = apiFilter.validateSortOrder(sort_order);
@@ -73,7 +78,10 @@ module.exports = app => {
         message: "",
       });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
@@ -86,13 +94,22 @@ module.exports = app => {
     try {
       const result = await query.assign_company_user(company_id, user_id);
 
+      const company_roles = await query.get_company_roles_by_company_id(
+        company_id
+      );
+      const default_role = company_roles.rows.find(element=>element.is_default=true)
+      await query.create_user_role(user_id, default_role.id);
+
       return res.status(200).send({
         is_success: true,
         result: result.rows[0],
         message: "",
       });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
@@ -110,7 +127,10 @@ module.exports = app => {
         message: "",
       });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
@@ -119,20 +139,27 @@ module.exports = app => {
     try {
       let users;
       users = await query.get_invite_user_list_by_company(req.query.company_id, req.query.email);
-      
+
       await Promise.all(
         users.rows.map(async (element) => {
-            if (element.profile_url !== null) {
-                element.profile_url = await storage.convertResourceAddress(
-                    element.profile_url
-                );
-            }
+          if (element.profile_url !== null) {
+            element.profile_url = await storage.convertResourceAddress(
+              element.profile_url
+            );
+          }
         })
-    );
-    
-      return res.status(200).send({is_success:true, users:users.rows, message:''});
+      );
+
+      return res.status(200).send({
+        is_success: true,
+        users: users.rows,
+        message: ''
+      });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 
@@ -145,17 +172,24 @@ module.exports = app => {
 
       await Promise.all(
         users.rows.map(async (element) => {
-            if (element.profile_url !== null) {
-                element.profile_url = await storage.convertResourceAddress(
-                    element.profile_url
-                );
-            }
+          if (element.profile_url !== null) {
+            element.profile_url = await storage.convertResourceAddress(
+              element.profile_url
+            );
+          }
         })
-    );
+      );
 
-      return res.status(200).send({is_success:true, users:users.rows, message:''});
+      return res.status(200).send({
+        is_success: true,
+        users: users.rows,
+        message: ''
+      });
     } catch (err) {
-      return res.status(200).send({is_success:false, message:err.message});
+      return res.status(200).send({
+        is_success: false,
+        message: err.message
+      });
     }
   });
 };
