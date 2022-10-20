@@ -290,7 +290,9 @@
 }
 
 .previewContainer{
- 
+    width: 100%;
+    /* float: right; */
+    height: 300px;
         display: inline-block;
         padding: 10px;
         box-sizing: border-box;
@@ -298,6 +300,9 @@
 }
 
 .imgPreview{
+    width: 155px;
+    /* float: left; */
+    height: 46.9697px;
     overflow: hidden;
     max-width: 155px;
     max-height: 55px;
