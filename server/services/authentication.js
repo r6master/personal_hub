@@ -187,8 +187,7 @@ const createTokenSet = async (userID, email, moduleID) => {
     }
 }
 
-function AUTHENTICATE(request, response, next) {
-    passport.authenticate('jwt', {
+function AUTHENTICATE(request, response, next) {passport.authenticate('jwt', {
         session: false,
         failureRedirect: '/'
     }, async (error, user, info) => {

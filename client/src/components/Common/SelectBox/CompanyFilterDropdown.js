@@ -15,6 +15,8 @@ const CompanyFilterDropdown = props => {
     const { onChange, defaultValue, isExcludeAll } = props;
 
     React.useEffect(() => {
+        // console.log(defaultValue);
+        // fetchCompanies(isExcludeAll);
         return () => {
             dispatch(resetCompanies());
         };

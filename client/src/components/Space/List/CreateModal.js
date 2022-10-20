@@ -10,7 +10,7 @@ const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
-        title: 'default title',
+        title: '',
         description: null,
         privacy_level: null,
     });
@@ -26,19 +26,21 @@ const CreateModal = props => {
         if (isOpen) {
             dispatch(fetchPrivacyLevelData());
         }
+
+        const initPrivacyValue = privacyLevel.find(privacy =>
+            isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
+        );
+
         if (privacyLevel.length > 0) {
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
-        return () => {
-            setValues({
-                title: 'default title',
-                description: null,
-                privacy_level: null,
-            });
-        };
+        setValues({
+            ...values,
+            title: 'Space_' + Math.floor(100000 + Math.random() * 900000)
+        });
     }, [isOpen]);
 
     React.useEffect(() => {
@@ -49,18 +51,13 @@ const CreateModal = props => {
 
             setValues({
                 ...values,
-                privacy_level: privacyLevel[0].id,
+                privacy_level: initPrivacyValue.id,
             });
         }
     }, [privacyLevel]);
 
     const handleClose = () => {
         onClose();
-        setValues({
-            title: 'default title',
-            description: null,
-            privacy_level: null,
-        });
     };
 
     const handleSettingChange = (e, privacy_level_id) => {
@@ -166,7 +163,7 @@ const CreateModal = props => {
                         <label className="Label">Name</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
-                            defaultValue={values.title}
+                            value={values.title}
                             onFocus={e => e.target.select()}
                         ></input>
                     </div>

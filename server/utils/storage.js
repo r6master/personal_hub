@@ -4,14 +4,15 @@ const cloudStorage = require("./storage_gcp");
 const get_file_type = require("./get_file_type");
 const multer = require("multer");
 
-const { v4: uuidv4 } = require("uuid");
+const {
+  v4: uuidv4
+} = require("uuid");
 
 const logger = require("./logger")("storage.js");
 
 //init
 let multerStorage;
-if (config.storage_type === "CLOUD") {
-} else {
+if (config.storage_type === "CLOUD") {} else {
   multerStorage = config.path_resource + "/";
 }
 multerStorage = config.path_resource + "/";
@@ -20,7 +21,7 @@ const upload = multer({
   dest: multerStorage,
 });
 
-function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
+function extractPathData(resourceType, blob, uuid, originalName, isThumbnail, isBlob) {
   // let path;
   let typeFolder;
   let fileType;
@@ -34,6 +35,23 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
       uuid = uuidv4();
       logger.info(`uuid is created for contents : ${uuid}`);
     }
+
+    if (isBlob) {
+      if (!isThumbnail) {
+        typeFolder = get_file_type(blob.mimetype.split("/")[0]);
+      } else {
+        typeFolder = resourceType;
+      }
+      fileExtension = blob.mimetype.split("/")[1];
+      fileName = `${uuid}.${fileExtension}`;
+      return {
+        folder: typeFolder,
+        uuid,
+        fileName,
+        data: blob
+      };
+    }
+
 
     fileType = blob.split(";base64")[0].split(":")[1];
     if (originalName) {
@@ -52,7 +70,12 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail) {
       typeFolder = resourceType;
     }
 
-    return { folder: typeFolder, uuid, fileName, data: base64Data };
+    return {
+      folder: typeFolder,
+      uuid,
+      fileName,
+      data: base64Data
+    };
   } catch (e) {
     logger.error(`extracting from blob : ${e.message}`);
     throw new Error(e);
@@ -111,14 +134,18 @@ async function deleteFile(url) {
 }
 
 // convert resource url to real storage address
-async function convertResourceAddress(url) {
+async function convertResourceAddress(url, isgsUtil) {
   if (!url) {
     return null;
   }
   try {
     if (config.storage_type === "CLOUD") {
-      // attach google object storage address
-      url = await cloudStorage.generateV4ReadSignedUrl(url);
+      if (isgsUtil) {
+        url = await cloudStorage.gsutilUrl(url);
+      } else {
+        // attach google object storage address
+        url = await cloudStorage.generateV4ReadSignedUrl(url);
+      }
     } else {
       //attach / for local storage address
       url = "/" + url;

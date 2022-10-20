@@ -17,9 +17,9 @@ import { useLocation } from 'react-router-dom';
 const TopMenu = props => {
     const history = useHistory();
     const dispatch = useDispatch();
-    const [activateMenu, setActivateMenu] = React.useState(commonTypes.menu[0].type);
-    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [activateMenu, setActivateMenu] = React.useState(null);
     const location = useLocation();
+    const [anchorEl, setAnchorEl] = React.useState(null);
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
@@ -37,9 +37,12 @@ const TopMenu = props => {
     }, []);
 
     React.useEffect(() => {
-        commonTypes.menu.map(element => {
-            if (location.pathname.includes(element.url)) setActivateMenu(element.type);
+        const currentPath = commonTypes.menu.find(element => {
+            return location.pathname === element.url;
         });
+        if (currentPath) {
+            setActivateMenu(currentPath.type);
+        } else setActivateMenu(null);
     }, [location.pathname]);
 
     const renderLogo = () => {

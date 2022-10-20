@@ -1,0 +1,150 @@
+/* *{
+    font-family: Noto Sans, Inter, Arial;
+} */
+
+
+
+
+.EntryPageContainer{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+}
+
+.ImgContainer{
+    position: relative;
+    height: 100%;
+    width: 40%;
+
+}
+
+.Img{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+
+}
+
+.ZinnoverseIcon{
+    top: 2rem;
+    left: 2rem;
+    position: absolute;
+}
+
+.ZinnoverseIcon img:first-child{
+    height: 70px;
+}
+.ZinnoverseIcon img:last-child{
+    margin-bottom: 1.1rem;
+}
+
+.EntryRight{
+    display: flex;
+    width: 60%;
+    height: 100%;
+    position: relative;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+
+}
+
+.EntryTop{
+    font-size: 1.125rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    width: 100%;
+    height: 3%;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    margin-right: 3rem;
+
+}
+
+.EntryTop span{
+    margin-right: .5rem;
+}
+
+.Header{
+    align-self: flex-start;
+   width: 100%;
+   display: flex;
+   flex-direction: column;
+}
+
+
+.Footer{
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.Footer span {
+    color:  #C4C4C4;
+    margin-bottom: 4rem; 
+    font-size: 1.125rem;
+}
+
+.Footer span:hover{
+    color: #1890ff;
+    transition: .5s ease-in-out;
+    cursor:pointer;
+}
+
+
+.MuiFormControl-root legend{
+    width: 0;
+}
+
+.CheckBox .MuiFormControlLabel-label{
+    font-family: Inter;
+font-size: 16px;
+font-style: normal;
+font-weight: 500;
+line-height: 19px;
+letter-spacing: 0em;
+text-align: left;
+
+}
+
+
+.InputPlaceholder input::placeholder{
+
+font-family: Noto Sans, Inter, Arial;
+font-size: 14px;
+font-style: normal;
+font-weight: 500;
+line-height: 19px;
+letter-spacing: 0em;
+text-align: left;
+
+}
+
+.TermsButton{
+    font-family: Inter;
+font-size: 14px;
+font-style: normal;
+font-weight: 400;
+line-height: 17px;
+letter-spacing: 0em;
+text-align: center;
+
+}
+
+.LandingFormContainer {
+    width: 100%;
+    height: 97%;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    overflow-y: auto;
+}
+
+.LandingForm{
+    width: 450px;
+}

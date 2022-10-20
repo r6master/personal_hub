@@ -40,10 +40,6 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [textSubToolOptionPosition, setTextSubToolOptionPosition] = React.useState({
-        optionToolX: 0,
-        optionToolY: 0,
-    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -635,10 +631,6 @@ const ImageViewer = props => {
             isView: true,
             object: event.target,
         });
-        setTextSubToolOptionPosition({
-            optionToolX: event.target.getBoundingRect().left,
-            optionToolY: event.target.getBoundingRect().top,
-        });
     };
 
     const handleAddText = event => {
@@ -972,17 +964,9 @@ const ImageViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
-    // const handleCanvasMouseMove = event => {
-    //     if (!window.isDrag || !textSubToolOption.isView) return;
-    //     setTextSubToolOptionPosition({
-    //         optionToolX: textSubToolOption.object.getBoundingRect().left,
-    //         optionToolY: textSubToolOption.object.getBoundingRect().top,
-    //     });
-    // };
-
     return (
         <>
-            <div className="ImageViewer" ref={imageRef} /*onMouseMove={handleCanvasMouseMove}*/>
+            <div className="ImageViewer" ref={imageRef}>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}

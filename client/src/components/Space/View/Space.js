@@ -32,7 +32,6 @@ import {
     testDisconnectWebrtc,
     testReconnectWebrtc,
 } from '../webrtcSocket';
-import ExitModal from './ExitModal';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import BundleViewer from './Contents/Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
@@ -47,6 +46,7 @@ import UnFollowIcon from '../../Common/Icon/UnFollow';
 import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
+import MessageBox from '../../Common/Modal/MessageBox';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -58,10 +58,11 @@ const Space = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(false);
+    const [isFollow, setIsFollow] = React.useState(true);
     const [is2DMode, setIs2DMode] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
+    const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -154,6 +155,7 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
+                setIsFollow(true);
                 return;
             }
         }
@@ -175,6 +177,10 @@ const Space = props => {
     };
 
     const closeSpace = () => {
+        setIsEndSpace(true);
+    };
+
+    const handleEndSpace = () => {
         history.push(`/space/lobby`);
     };
 
@@ -754,13 +760,6 @@ const Space = props => {
                     onNotificationOpen={handleNotificationOpen}
                     spaceID={space.id}
                 />
-                <ExitModal
-                    isOpen={isExit}
-                    onClose={toggleExitModal}
-                    onExit={handleExitSpace}
-                    onEndSpace={EndSpace}
-                    master={isControl}
-                />
                 <AttendeesModal
                     isOpen={isAttendeesModal}
                     space={space}
@@ -773,6 +772,36 @@ const Space = props => {
                 message={notification.message}
                 onClose={handleNotificationClose}
             />
+            <MessageBox
+                title="End Space"
+                description="The Master has ended this space. Please return to the lobby."
+                isOpen={isEndSpace}
+                onClick={handleEndSpace}
+            />
+            {!isControl && (
+                <MessageBox
+                    title="Leave Space"
+                    description="Would you like to leave the space?"
+                    buttonText1="Leave"
+                    isOpen={isExit}
+                    buttonCount={2}
+                    onClick={handleExitSpace}
+                    onCancel={toggleExitModal}
+                />
+            )}
+            {isControl && (
+                <MessageBox
+                    title="End Space"
+                    description="Would you like to end the space? If you don’t want, you can just leave the space."
+                    buttonText1="End"
+                    buttonText2="Leave"
+                    isOpen={isExit}
+                    buttonCount={3}
+                    onClick1={EndSpace}
+                    onClick2={handleExitSpace}
+                    onCancel={toggleExitModal}
+                />
+            )}
         </>
     );
 };

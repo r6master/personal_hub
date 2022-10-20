@@ -82,7 +82,7 @@ module.exports = app => {
                 message: 'Company modules have been successfully created',
             });
         } catch (error) {
-            logger.error(`Error while creating company modules: ${error.message}`);
+             logger.error(`Error while creating company modules: ${error.message}`);
             return res.status(200).send({
                 is_success: false,
                 message: error.message

@@ -1,0 +1,13 @@
+.Content {
+  padding: 1em;
+  margin: 0;
+  background-color: #f0f4fb;
+}
+
+.Layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+  overflow-x: hidden;
+}

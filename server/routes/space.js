@@ -370,7 +370,7 @@ module.exports = (app) => {
 
             await Promise.all(
                 space_content.rows.map(async (element) => {
-                    if (element.url !== null) {
+                    if (element.url) {
                         element.extension = getExtension(element.url);
                         element.url = await storage.convertResourceAddress(element.url);
                     }
@@ -837,7 +837,7 @@ module.exports = (app) => {
             }
 
             //2. hand over request
-            requestOpenContents(space_id, req.user.id, resource_id, target_user_id);
+            requestOpenContents(space_id, resource_id, target_user_id);
 
             return res.status(201).send({
                 is_success: true,
