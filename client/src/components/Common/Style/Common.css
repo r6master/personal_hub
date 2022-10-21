@@ -519,6 +519,25 @@
   padding: 1rem;
 }
 
+.InActiveInput{
+  background-color: #F3F4F5;
+}
+
+.ResetKeywordButton{
+  display: flex;
+  margin-right: 8px;
+}
+
+.ShowResetButton{
+  visibility: unset;
+  cursor: pointer;
+  display: flex;
+}
+.HideResetButton{
+  visibility: hidden;
+}
+
+
 @keyframes growDown {
   0% {
     transform: scaleY(0)
@@ -877,6 +896,7 @@
 /* End AddUsers */
 
 /* Common SelectBox V2*/
+
 .SelectBoxBaseFrame {
   height: 35px;
 }
@@ -932,7 +952,7 @@
 }
 
 .SelectBoxBaseFrame .DropDownOption {
-  position: sticky;
+  position: fixed;
   width: min-content;
   height: auto;
   background: #FFFFFF;

@@ -48,7 +48,6 @@ const Spaces = props => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
-    const [isTyping, setIsTyping] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [isDetail, setIsDetail] = useState(false);
     const [notification, setNotification] = useState({
@@ -202,13 +201,11 @@ const Spaces = props => {
 
     const handleChangeKeyword = value => {
         setKeyword(value);
-        setIsTyping(true);
     };
 
     const handleResetKeyword = () => {
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setKeyword('');
-        setIsTyping(false);
     };
 
     return (
@@ -242,7 +239,6 @@ const Spaces = props => {
                             keyword={keyword}
                             onChangeKeyword={handleChangeKeyword}
                             onDetailSearchCancel={handleDetailSearchCancel}
-                            isTyping={isTyping}
                             onResetKeyword={handleResetKeyword}
                         />
                         {/* <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} /> */}

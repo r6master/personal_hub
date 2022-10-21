@@ -279,7 +279,7 @@ const VideoViewer = props => {
     return (
         <>
             <div className="VideoViewer">
-                {content.data.chapters && content.data.chapters.length > 0 && isControl && (
+                {content.data.chapters && content.data.chapters.length > 0 && (
                     <button className="TimeStampButton" onClick={handleTimeStampOpen}>
                         <Bookmark color={'#596777'} size={28} />
                     </button>
@@ -287,6 +287,7 @@ const VideoViewer = props => {
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
+                        isControl={isControl}
                         onChangeTime={handleChangeTime}
                         onClose={handleTimeStampOpen}
                         time={ref.current.currentTime}

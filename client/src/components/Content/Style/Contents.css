@@ -1,5 +1,7 @@
 /*content list*/
 .ContentsMainLayout {
+    display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
     padding: 24px 83px;
@@ -122,11 +124,64 @@
 }
 
 .ContentsMainLayout .Contents {
-    width: 100%;
-    height: 100%;
+    display: flex;
+    flex: 1;
 }
 
 /*End content list*/
+
+/*ContentTable*/
+.ContentTableLayout {
+    display: flex;
+    flex-direction: column;
+    height: 900px;
+}
+
+@media(max-height: 950px) {
+    .ContentTableLayout {
+        display: flex;
+        height: 556px;
+    }
+}
+
+.ContentSearchBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+}
+
+.ContentSearchBar .LeftItem{
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+}
+
+.TableCellContent {
+    display: flex;
+    align-items: center;
+    width: 330px;
+    gap: 18px
+  }
+  
+  .TableCellTitle {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    width: 240px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-wrap: normal;
+    overflow: hidden;
+    word-break: break-all;
+  }
+  
+  .PrivacyIcon {
+    margin-top: 8px
+  }
+
+/*End ContentTable*/
 
 /* Modal Frame */
 .ContentsModalFrame {

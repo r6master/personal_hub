@@ -334,6 +334,7 @@ const query = {
     privacy_level,
     duration,
     company_name,
+    creator_name,
     sort_key,
     sort_order,
     page,
@@ -388,6 +389,7 @@ const query = {
         LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS c
         WHERE 1=1
+        ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
         ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
         ${
           keyword
@@ -428,6 +430,7 @@ const query = {
     privacy_level,
     duration,
     company_name,
+    creator_name,
     is_system_admin,
     is_company_admin,
     search_first_name,
@@ -468,6 +471,7 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
+            ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
             ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
             ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
             (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR

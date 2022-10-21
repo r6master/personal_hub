@@ -19,7 +19,6 @@ import notificationsReducer from './notifications_reducer';
 import permissionsReducer from './permissions_reducer';
 import relatedArcReducer from './related_arc_reducer';
 import resourcesReducer from './resources_reducer';
-import resourceReducer from './resource_reducer';
 import resourceCommentsReducer from './resource_comments_reducer';
 import resourceGroupReducer from './resource_group_reducer';
 import rolePermissionsReducer from './role_permissions_reducer';
@@ -42,6 +41,7 @@ import contentMarkupReducer from './content_markup_reducer';
 import contentMarkupsReducer from './content_markups_reducer';
 import contentControlReducer from './content_control_reducer';
 import planReducer from './plan_reducer';
+import contentReducer from './content_reducer';
 
 // combine all the reducers into on rootReducer
 
@@ -72,7 +72,6 @@ const rootReducer = combineReducers({
     notifications: notificationsReducer,
     permissions: permissionsReducer,
     related_arc: relatedArcReducer,
-    resource: resourceReducer,
     resource_comments: resourceCommentsReducer,
     resources: resourcesReducer,
     resource_group: resourceGroupReducer,
@@ -96,6 +95,7 @@ const rootReducer = combineReducers({
     content_markups: contentMarkupsReducer,
     content_control: contentControlReducer,
     plans: planReducer,
+    contents: contentReducer,
 });
 
 export default rootReducer;

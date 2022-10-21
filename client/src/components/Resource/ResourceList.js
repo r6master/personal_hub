@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
-import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import {
-    setResources,
-    resetResources,
     setResource,
     resetResource,
     likeResource,
@@ -14,12 +12,8 @@ import {
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    // updateResource,
 } from '../../actions';
-import Table from '../Common/Table/Table';
-import SearchBox from '../Common/ETC/SearchBox';
-import ViewMode from '../Common/Button/ViewMode';
-import CardView from '../Common/Card/CardView';
+import ContentTable from '../Content/List/ContentTable';
 import PageLoading from '../Common/ETC/PageLoading';
 import AddResourceModalTemp from './AddResourceModal';
 import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
@@ -33,15 +27,13 @@ import AssignGroupModal from '../Modals/AssignGroupModal';
 import './Style/Resource.css';
 import styles from './Style/Resource.module.css';
 
-const ResourceList = () => {
+const ResourceList = (props) => {
     const dispatch = useDispatch();
     const history = useHistory();
-    const currentUserID = useSelector(state => state.current_user.data.id);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [groupPrivacyLevel, setGroupPrivacyLevel] = React.useState('');
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resources.resource);
-    const resources = useSelector(state => state.resources.resources);
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGroupPath, setIsGroupPath] = React.useState(false);
@@ -51,12 +43,6 @@ const ResourceList = () => {
         keyword: null,
         sort_key: 'title',
         sort_order: 'DESC',
-    });
-    const [pageParam, setPageParam] = React.useState({
-        limit: 10,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
     });
 
     // Table related states
@@ -136,9 +122,7 @@ const ResourceList = () => {
     ];
 
     React.useEffect(() => {
-        fetchResources(searchParam, pageParam);
         return () => {
-            dispatch(resetResources());
             dispatch(resetResource());
         };
     }, []);
@@ -159,35 +143,9 @@ const ResourceList = () => {
             ...searchParam,
             keyword: null,
         };
-        let paramPage = {
-            ...pageParam,
-            totalCount: 0,
-            currentPage: 0,
-            totalPage: 0,
-        };
         setSearchParam(paramSearch);
-        setPageParam(paramPage);
 
-        return { paramSearch, paramPage };
-    };
-
-    const fetchResources = async (paramSearch, paramPage) => {
-        const request = await axios.get(
-            `/api/resources?type=${paramSearch.type}&keyword=${paramSearch.keyword}&page=${paramPage.currentPage}&limit=${paramPage.limit}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result, message } = request.data;
-        if (is_success) {
-            dispatch(resetResources());
-            setPageParam({
-                limit: result.limit,
-                totalCount: result.total_count,
-                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
-                currentPage: parseInt(result.page),
-            });
-            dispatch(setResources(result.resources));
-        } else {
-        }
+        return { paramSearch };
     };
 
     const fetchContentAccess = async (contentType, contentID) => {
@@ -241,23 +199,19 @@ const ResourceList = () => {
     const handleTypeChange = (event, newValue) => {
         let tempParams = initParam();
         let paramSearch = { ...tempParams.paramSearch, type: newValue };
-        fetchResources(paramSearch, tempParams.paramPage);
         setSearchParam(paramSearch);
     };
 
     const handleSearch = async keyword => {
         let paramSearch = { ...searchParam, keyword: keyword };
         setSearchParam(paramSearch);
-        fetchResources(paramSearch, pageParam);
     };
 
     const handleKeywordChange = keyword => {
         setSearchKeyword(keyword);
     };
 
-    const handleCancelSearch = async () => {
-        fetchResources(searchParam, pageParam);
-    };
+    const handleCancelSearch = async () => {};
 
     const handleViewModeClick = () => {
         if (viewMode === 'listView') {
@@ -279,82 +233,14 @@ const ResourceList = () => {
     };
 
     const handleDoubleClick = (id, type) => {
-        history.push(`/resource/view/id=${id}&type=${type}`);
+        if (type === 'bundle') {
+        } else {
+            history.push(`/resource/view/id=${id}&type=${type}`);
+        }
     };
 
     const handleModalVisibility = () => {
         setIsAddModalVisible(!isAddModalVisible);
-    };
-
-    const handleChangePage = value => {
-        let result = {
-            ...pageParam,
-            currentPage: value,
-        };
-        fetchResources(searchParam, result);
-        setPageParam(result);
-    };
-
-    const handleChangeSort = (sortKey, sortOrder) => {
-        let paramSearch = {
-            ...searchParam,
-            sort_key: sortKey === 'creator' ? 'first_name' : sortKey,
-            sort_order: sortOrder,
-        };
-        fetchResources(paramSearch, pageParam);
-        setSearchParam(paramSearch);
-    };
-
-    const renderCardActions = cardData => {
-        const { download_count, like_count, comment_count, id, is_liked } = cardData;
-
-        return (
-            <>
-                <Button variant="text" startIcon={<Download />}>
-                    {download_count}
-                </Button>
-                {is_liked ? (
-                    <Button
-                        variant="text"
-                        startIcon={<ThumbUpAlt />}
-                        onClick={async () => {
-                            await dispatch(
-                                unlikeResource({
-                                    resource_id: id,
-                                    user_id: currentUserID,
-                                }),
-                            );
-                            await dispatch(resetResourceLike());
-                        }}
-                    >
-                        {like_count}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="text"
-                        startIcon={<ThumbUpOffAlt />}
-                        onClick={async () => {
-                            await dispatch(
-                                likeResource({
-                                    resource_id: id,
-                                    user_id: currentUserID,
-                                }),
-                            );
-                            await dispatch(resetResourceLike());
-                        }}
-                    >
-                        {like_count}
-                    </Button>
-                )}
-                <Button
-                    variant="text"
-                    startIcon={<ChatBubble />}
-                    onClick={() => history.push(`/resource/view/${id}?show_comments=true`)}
-                >
-                    {comment_count}
-                </Button>
-            </>
-        );
     };
 
     const handleAddResource = async values => {
@@ -379,7 +265,7 @@ const ResourceList = () => {
                     title: values.title,
                     type: values.type,
                     updator_id: values.updator_id,
-                    chapters: values.chapters
+                    chapters: values.chapters,
                 },
                 await checkTokenExpire(),
             );
@@ -399,11 +285,7 @@ const ResourceList = () => {
             formData.append('id', result);
             formData.append('type', values.type);
 
-            request = await axios.post(
-                '/api/uploadfile',
-                formData,
-                await checkTokenExpire(),
-            );
+            request = await axios.post('/api/uploadfile', formData, await checkTokenExpire());
             const upload_is_success = request.data.is_success;
             const error_message = request.data.message;
 
@@ -444,97 +326,46 @@ const ResourceList = () => {
     };
 
     return (
-        <Stack
-            direction="row"
-            justifyContent="flex-start"
-            alignItems="flex-start"
-            spacing={2}
-            sx={{ height: '100%', padding: '0.5em 0.8em' }}
-        >
-            <div className="TableContainer">
-                <Tabs value={searchParam.type} onChange={handleTypeChange}>
-                    {TABLABEL.map(label => {
-                        return <Tab label={label.label} value={label.key} key={label.key} />;
-                    })}
-                </Tabs>
-                <div className="TableToolBar">
-                    <SearchBox
-                        onKeyPress={handleSearch}
-                        onCancel={handleCancelSearch}
-                        searchType="content"
-                        keyword={searchKeyword}
-                        onChangeKeyword={handleKeywordChange}
-                    />
-                    <div className="ToolBarRight">
-                        <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
-                        <IconButton onClick={handleModalVisibility}>
-                            <Add />
-                        </IconButton>
-                    </div>
+        <>
+            <ContentTable
+                    onRowClick={handleResourceItemClick}
+                    onRowDoubleClick={handleDoubleClick}
+                />
+                <div className={styles.DetailCardHeight}>
+                    <DetailCardContainer title={'Detail'} isContent={resource.id ? true : false}>
+                        <ResourceDetailContent
+                            onResourceItemClick={handleResourceItemClick}
+                            onNotificationOpen={handleNotificationOpen}
+                        />
+                    </DetailCardContainer>
                 </div>
-                {resources &&
-                    (viewMode === 'listView' ? (
-                        <Table
-                            data={resources}
-                            columnList={COLUMNS}
-                            actions={
-                                <MenuIcon
-                                    fetchData={() => fetchResources(searchParam, pageParam)}
-                                />
-                            }
-                            onRowClick={handleResourceItemClick}
-                            onDoubleClick={handleDoubleClick}
-                            selectedRow={selectedRow}
-                            page={pageParam}
-                            onPageChange={handleChangePage}
-                            onChangeSort={handleChangeSort}
-                        />
-                    ) : (
-                        <CardView
-                            cardData={resources}
-                            actions={renderCardActions}
-                            onClick={handleResourceItemClick}
-                            selectedCard={selectedRow}
-                            onPageChange={handleChangePage}
-                            page={pageParam}
-                        />
-                    ))}
-            </div>
-            <div className={styles.DetailCardHeight}>
-                <DetailCardContainer title={'Detail'} isContent={resource.id ? true : false}>
-                    <ResourceDetailContent
-                        onResourceItemClick={handleResourceItemClick}
-                        onNotificationOpen={handleNotificationOpen}
-                    />
-                </DetailCardContainer>
-            </div>
-            <AddResourceModalTemp
-                isOpen={isAddModalVisible}
-                onLoad={handlePageLoad}
-                onAddResource={handleAddResource}
-                onClose={handleModalVisibility}
-                onGroupModalOpen={handleGroupModalOpen}
-                resourceType={searchParam.type}
-            />
-            <AssignGroupModal
-                visible={isGroupModalVisible}
-                onCancel={handleGroupModalCancel}
-                onGroupChange={handleGroupChange}
-                handleGroupPath={handleGroupPath}
-                item={resource_group.data}
-                onFetchGroup={fetchResourceGroup}
-                onResetGroup={resetResourceGroup}
-                onChangeGroup={changeResourceGroup}
-                modalType="asset"
-            />
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
-            {isLoading && <PageLoading />}
-        </Stack>
+                <AddResourceModalTemp
+                    isOpen={isAddModalVisible}
+                    onLoad={handlePageLoad}
+                    onAddResource={handleAddResource}
+                    onClose={handleModalVisibility}
+                    onGroupModalOpen={handleGroupModalOpen}
+                    resourceType={searchParam.type}
+                />
+                <AssignGroupModal
+                    visible={isGroupModalVisible}
+                    onCancel={handleGroupModalCancel}
+                    onGroupChange={handleGroupChange}
+                    handleGroupPath={handleGroupPath}
+                    item={resource_group.data}
+                    onFetchGroup={fetchResourceGroup}
+                    onResetGroup={resetResourceGroup}
+                    onChangeGroup={changeResourceGroup}
+                    modalType="asset"
+                />
+                <Notification
+                    visible={notification.open}
+                    type={notification.type}
+                    message={notification.message}
+                    onClose={handleNotificationClose}
+                />
+                {isLoading && <PageLoading />}
+        </>
     );
 };
 
