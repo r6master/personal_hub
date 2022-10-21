@@ -11,11 +11,9 @@ import {
     resetPermissions,
     resetRolePermissions,
 } from '../../../actions';
-import Loader from '../../Loader';
 import CompanyFilterDropdown from '../../../components/Common/SelectBox/CompanyFilterDropdown';
 import { checkTokenExpire } from '../../../utils/auth';
 import styles from '../Style/Organization.module.css';
-import { style } from '@mui/system';
 
 const tableStyle = { boxShadow: 'none' };
 const tableOptions = {

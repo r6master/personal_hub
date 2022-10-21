@@ -13,6 +13,8 @@ const path = require('path');
 const keys = require('./config/keys');
 const logger = require('./server/utils/logger')();
 
+const bodyParser = require("body-parser");
+
 //get environment from .env
 dotenv.config({
     path: path.resolve(
@@ -34,12 +36,9 @@ require('./server/services/authentication');
 
 app.use(cors());
 app.use(helmet());
-app.use(express.json({
-    limit: '500mb'
-}));
-app.use(express.urlencoded({
-    extended: true,
-    limit: '500mb'
+app.use(bodyParser.json({limit: '1tb'}));
+app.use(bodyParser.urlencoded({
+	extended: true
 }));
 app.use(express.static(keys.path_resource));
 app.use('/api/login', apiLimiter);

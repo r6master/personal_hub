@@ -133,7 +133,9 @@ const UserManagement = () => {
         dispatch(resetUsers());
         let searchOption = { ...initParam().paramSearch, company_id: element.id };
         setCompany(element);
-        fetchUsers(searchOption, pageParam);
+        fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
+
+        // setPageParam({ ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
     };
@@ -143,8 +145,10 @@ const UserManagement = () => {
             prop === 'status'
                 ? { ...searchParam, status: { type: element } }
                 : { ...searchParam, [prop]: element };
-        fetchUsers(searchOption, pageParam);
+        // fetchUsers(searchOption, pageParam);
+        fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
+        // setKeyword('');
     };
 
     const fetchUsers = async (paramSearch, paramPage) => {
@@ -161,6 +165,7 @@ const UserManagement = () => {
                 totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
                 currentPage: parseInt(result.page),
             });
+
             dispatch(setUsers(result.users));
         }
     };
@@ -442,7 +447,8 @@ const UserManagement = () => {
                 )}
                 <div className="SmallTitle UserLabel">
                     <label>
-                        User : {pageParam.totalCount} {company && `(limit :  ${company.max_user})`}
+                        User : {pageParam.totalCount}{' '}
+                        {company?.id ? `(limit :  ${company.max_user})` : ''}
                     </label>
                 </div>
                 <div className="SearchContainer">
@@ -464,16 +470,18 @@ const UserManagement = () => {
                         />
                     </div>
                     <div className="OptionFrame">
-                        <SelectBaseFrame
-                            title="Content Type"
-                            width="160px"
-                            height="2.25rem"
-                            item={types.userStatus}
-                            icon={null}
-                            onClick={handleSelectStatus}
-                            optionType="status"
-                            activateOption={searchParam.status.type}
-                        />
+                        {currentUser.id && (
+                            <SelectBaseFrame
+                                title="Content Type"
+                                width="160px"
+                                height="2.25rem"
+                                item={types.userStatus}
+                                icon={null}
+                                onClick={handleSelectStatus}
+                                optionType="status"
+                                activateOption={searchParam.status.type}
+                            />
+                        )}
                     </div>
                     <div className="ButtonFrame">
                         <ButtonBaseFrame
@@ -503,7 +511,7 @@ const UserManagement = () => {
                             {users.length > 0 &&
                                 users.map(row => (
                                     <TableRow
-                                        key={row.first_name}
+                                        key={row.id}
                                         sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                                     >
                                         <TableCell component="th" scope="row">

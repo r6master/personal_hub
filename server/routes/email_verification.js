@@ -4,7 +4,6 @@ const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require('../utils/logger')('email_verification.js');
 const query = require('../query');
 const config = require('../../config/keys');
-const emailComposer = require('../utils/email_composer');
 module.exports = app => {
   app.get('/api/request_verification', async (req, res) => {
     const { token } = req.query;
@@ -47,7 +46,6 @@ module.exports = app => {
         }
 
         await query.verify_user_email(email);
-        await query.create_user_role(user_id, role_id);
         logger.info(`Email verified: ${email}`);
         return res.status(200).send(`
           <div style='height: 80vh; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center'>

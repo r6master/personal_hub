@@ -3,21 +3,37 @@ import './Style/Start.css';
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
 import * as types from './types';
 import SubContentFrame from './Content/SubContentFrame';
+import { useHistory } from 'react-router';
 
-const Start = (props) => {
-    React.useEffect(()=>{
-        if(props.status){
-            setStatus(props.status)
+const Start = props => {
+    const history = useHistory();
+    React.useEffect(() => {
+        if (props.status) {
+            setStatus(props.status);
         }
-    },[])
+    }, [props.status]);
     const [status, setStatus] = React.useState(types.PAGE_TYPE.landingPage);
 
     const handleLogoClick = () => {
-        setStatus(types.PAGE_TYPE.landingPage);
+        history.push('/');
     };
 
     const handleChangePage = prop => event => {
-        setStatus(prop);
+        switch (prop) {
+            case 'Sign Up':
+                history.push(`/signup`);
+                break;
+            case 'Sign In':
+                history.push(`/signin`);
+                break;
+            case 'Find Password':
+                history.push(`/findpassword`);
+                break;
+
+            default:
+                history.push('/');
+                break;
+        }
     };
 
     return (
@@ -59,6 +75,7 @@ const Start = (props) => {
                             className="Headline"
                             id="SignIn"
                             onClick={handleChangePage(types.PAGE_TYPE.signIn)}
+                            // onClick={handleChangePage(types.PAGE_TYPE.signIn)}
                         >
                             Sign In
                         </button>
@@ -76,6 +93,7 @@ const Start = (props) => {
                     <SubContentFrame status={status} onChangePage={handleChangePage} />
                 </>
             )}
+            <label className="Version">Ver.{process.env.REACT_APP_VERSION}</label>
         </div>
     );
 };

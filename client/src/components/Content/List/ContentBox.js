@@ -1,36 +1,11 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import NoContent from '../../Common/Icon/NoContent';
-import ImageIcon from '../../Common/Icon/Image';
-import Model3DIcon from '../../Common/Icon/Model3D';
-import PdfIcon from '../../Common/Icon/Pdf';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import * as types from '../../type';
-import VideoIcon from '../../Common/Icon/Video';
-import DocumentIcon from '../../Common/Icon/Document';
-import BundleIcon from '../../Common/Icon/Bundle';
+import ContentIcon from '../../Common/ETC/ContentIcon';
+import numberFormatter from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
-
-    const renderContentIcon = content => {
-        switch (content.type) {
-            case types.MODEL_TOOL:
-                return <Model3DIcon size={32} />;
-            case types.PDF_TOOL:
-                return <PdfIcon size={32} />;
-            case types.IMAGE_TOOL:
-                return <ImageIcon size={32} />;
-            case types.VIDEO_TOOL:
-                return <VideoIcon size={32} />;
-            case types.PROCEDURE_TOOL:
-                return <DocumentIcon size={32} />;
-            default:
-                return <NoContent size={60} />;
-                case types.BUNDLE_TOOL:
-                return <BundleIcon size={38} />;
-        }
-    };
 
     return (
         <>
@@ -41,13 +16,15 @@ const ContentBox = props => {
                         if (selectContent && selectContent.id === content.id) onClick(null);
                         else onClick(content);
                     }}
-                    onDoubleClick={()=>onDoubleClick(content)}
+                    onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
                         {content.thumbnail_url ? (
                             <img src={content.thumbnail_url} />
                         ) : (
-                            <div>{renderContentIcon(content)}</div>
+                            <div>
+                                <ContentIcon type={content.type} size={32} />
+                            </div>
                         )}
                     </div>
                     <label
@@ -63,7 +40,7 @@ const ContentBox = props => {
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
                     <div className="Info Caption1">
-                        {content.size && `${(content.size * 0.001).toFixed(2)} KB`}
+                        {content.size && numberFormatter(content.size, 2)}
                     </div>
                 </div>
             )}

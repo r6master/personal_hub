@@ -331,7 +331,6 @@ const query = {
     user_id,
     type,
     keyword,
-    creator_name,
     privacy_level,
     duration,
     company_name,
@@ -340,7 +339,10 @@ const query = {
     page,
     limit,
     is_system_admin,
-    is_company_admin
+    is_company_admin,
+    search_first_name,
+    search_last_name,
+    search_company
   }) => {
     return pool.query(
       `
@@ -376,13 +378,14 @@ const query = {
         ON         bc.privacy_level = pl.id
         INNER JOIN company AS c
         ON         bc.company_id = c.id
-        where pl.level = 'PUBLIC'
-        ${!is_company_admin && !is_system_admin && creator_name ? `(pl.level = 'PRIVATE' AND
-        (LOWER(u.first_name) LIKE LOWER('%${creator_name}%') OR
-        LOWER(u.last_name) LIKE LOWER('%${creator_name}%')
-        )` : ""}
-        ${!is_system_admin && company_name ? `pl.level = 'COMPANY' AND
-        LOWER(c.company_name) LIKE LOWER('%${company_name}%')` : ""}
+        where 1=1
+        ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
+        ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+        (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
+        LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
+        ))` : ""}
+        ${!is_system_admin ? `OR (pl.level = 'COMPANY' AND
+        LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS c
         WHERE 1=1
         ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
@@ -390,16 +393,8 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
-            )`
-            : ""
-        }
-        ${
-          creator_name
-            ? `AND
-            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(last_name) LIKE LOWER('%${creator_name}%')
-            )`
+            LOWER(description) LIKE LOWER('%${keyword}%')OR
+            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
             : ""
         }
         ${
@@ -427,17 +422,19 @@ const query = {
   },
 
   get_content_count: ({
-      user_id,
-      type,
-      keyword,
-      creator_name,
-      privacy_level,
-      duration,
-      company_name,
-      is_system_admin,
-      is_company_admin
-    }) =>
-    pool.query(
+    user_id,
+    type,
+    keyword,
+    privacy_level,
+    duration,
+    company_name,
+    is_system_admin,
+    is_company_admin,
+    search_first_name,
+    search_last_name,
+    search_company
+  }) => {
+    return pool.query(
       `
         SELECT count(id) AS total_count 
         FROM (
@@ -470,13 +467,13 @@ const query = {
             ON         bc.privacy_level = pl.id
             INNER JOIN company AS c
             ON         bc.company_id = c.id
-            where pl.level = 'PUBLIC'
-          ${!is_company_admin && !is_system_admin && creator_name ? `(pl.level = 'PRIVATE' AND
-            (LOWER(u.first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(u.last_name) LIKE LOWER('%${creator_name}%')
-            )` : ""}
-            ${!is_system_admin && company_name ? `pl.level = 'COMPANY' AND
-            LOWER(c.company_name) LIKE LOWER('%${company_name}%')` : ""}
+            where 1=1
+            ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
+            ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+            (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
+            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))` : ""}
+            ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
+            LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS INNER_TABLE
         WHERE 1=1
         ${type ? `AND type = '${type}'` : ""}
@@ -484,15 +481,8 @@ const query = {
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
-            LOWER(description) LIKE LOWER('%${keyword}%')
-            )`
-            : ""
-        }
-        ${
-          creator_name
-            ? `AND
-            (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
-            LOWER(last_name) LIKE LOWER('%${creator_name}%')
+            LOWER(description) LIKE LOWER('%${keyword}%')OR
+            LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
             )`
             : ""
         }
@@ -509,8 +499,8 @@ const query = {
             : ""
         }
     `,
-      [user_id]
-    ),
+      [user_id])
+  },
 
   get_guide_list: ({
       user_id,
@@ -667,7 +657,7 @@ const query = {
     pool.query(
       `
       SELECT 
-      RS.id, RS.title, RS.description, PL.level AS privacy_level,
+      RS.id, RS.title, RS.description, PL.level AS privacy_level, RS.time_created,
       CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
       CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
       CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
@@ -851,11 +841,13 @@ const query = {
       "INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)",
       [company_id, feature_id]
     ),
-  delete_company_module: (company_id, feature_id) =>
-    pool.query(
+  delete_company_module: (company_id, feature_id) => {
+    return pool.query(
       "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
       [company_id, feature_id]
-    ),
+    )
+  }
+    ,
   delete_company_module_permission: (company_id, feature_id) =>
     pool.query(
       `DELETE FROM permission
@@ -971,7 +963,6 @@ const query = {
       [task_id, title, description, sequence]
     ),
   create_resource: ({
-    uuid,
     updator_id,
     type,
     title,
@@ -985,7 +976,7 @@ const query = {
   }) => {
     return pool.query(
       `INSERT INTO resource
-                (id,
+                (
                 updator_id,
                 type,
                 title,
@@ -996,22 +987,20 @@ const query = {
                 size,
                 folder,
                 thumbnail_name)
-            SELECT $1 as id, 
-                $2 as updator_id, 
+            SELECT $1 as updator_id, 
                 CT.id as type, 
-                $4 as title, 
-                $5 as description, 
-                $6 as company_id, 
-                $7 as privacy_level, 
-                $8 as file_name, 
-                $9 as size, 
-                $10 as folder, 
-                $11 as thumbnail_name
+                $3 as title, 
+                $4 as description, 
+                $5 as company_id, 
+                $6 as privacy_level, 
+                $7 as file_name, 
+                $8 as size, 
+                $9 as folder, 
+                $10 as thumbnail_name
             FROM   content_type AS CT 
-            WHERE CT.name = $3
+            WHERE CT.name = $2
             returning id`,
       [
-        uuid,
         updator_id,
         type,
         title,
@@ -1022,6 +1011,21 @@ const query = {
         size,
         folder,
         thumbnail_name,
+      ]
+    );
+  },
+  update_resource_fileupload: (id,
+    file_name,
+    thumbnail_name) => {
+    return pool.query(
+      `UPDATE resource
+      SET file_name = $2,
+          thumbnail_name = $3
+      WHERE id = $1`,
+      [
+        id,
+        file_name,
+        thumbnail_name
       ]
     );
   },
@@ -1580,12 +1584,17 @@ const query = {
   get_company_feature_based_on_module: (company_id) =>
     pool.query(
       `
-    SELECT FT.id, FT.parent_id, FT.name, FT.type, FT.is_for_ca
-    FROM feature AS FT
-    JOIN company_module AS CM
-      ON CM.feature_id = FT.id
-    WHERE CM.company_id = $1 AND FT.is_sa_only = FALSE
-    ORDER BY id
+            SELECT FT.id,
+            FT.parent_id,
+            FT.NAME,
+            FT.type,
+            FT.is_for_ca
+      FROM   feature AS FT
+      LEFT OUTER JOIN (SELECT *
+                      FROM   company_module
+                      WHERE company_id = $1) AS CM
+                  ON CM.feature_id = FT.id
+      ORDER  BY id 
   `,
       [company_id]
     ),
@@ -2236,12 +2245,12 @@ const query = {
       guide_id,
       thumbnail_url,
     ]),
-  get_storage_usage_by_company: (company_id) =>
-    pool.query(
+  get_storage_usage_by_company: (company_id) =>{
+    return pool.query(
       `
       SELECT COALESCE(SUM(RS.size) / 1000000, 0) AS current, 
         (
-        SELECT PL.max_storage 
+        SELECT distinct PL.max_storage 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2251,13 +2260,13 @@ const query = {
       WHERE RS.company_id = $1
         `,
       [company_id]
-    ),
+    )},
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
       SELECT COALESCE(EXTRACT(epoch FROM sum(SS.time_finish - SS.time_start))/60, 0) AS current,
         (
-        SELECT PL.max_streaming 
+        SELECT distinct PL.max_streaming 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2276,7 +2285,7 @@ const query = {
       `
       SELECT count(GD.id) AS current, 
         (
-        SELECT PL.max_guide 
+        SELECT distinct PL.max_guide 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -2292,7 +2301,7 @@ const query = {
       `
       SELECT count(US.id) AS current,
         (
-        SELECT PL.max_user 
+        SELECT distinct PL.max_user 
         FROM plan_company AS PC
         JOIN plan AS PL
           ON PC.plan_id = PL.id
@@ -3740,50 +3749,70 @@ const query = {
       [bundle_id]
     ),
 
+  get_video_chapter_list: (content_id) =>
+    pool.query(
+      `
+        SELECT id, resource_id, time, title, description, thumbnail_url
+        FROM   chapter AS c
+        WHERE  c.resource_id = $1
+        ORDER BY time asc
+      `,
+      [content_id]
+    ),
+
+  get_video_chapter_keywords: (chapter_id) =>
+    pool.query(
+      `
+        SELECT keyword
+        FROM   content_keyword AS ck
+        WHERE  ck.sub_id = $1 
+        ORDER BY keyword asc
+      `,
+      [chapter_id]
+    ),
+
   add_space_bundle_content: (space_id, user_id, resource_id, option) => {
     return pool.query(
-      `
-                    WITH updated AS (
-                        INSERT INTO space_contents
-                        (
-                            space_id,
-                            user_id,
-                            resource_id,
-                            type,
-                            time_last_use,
-                            option
-                        )
-                        SELECT $1 as space_id,
-                                $2 as user_id,
-                                $3 as resource_id,
-                                bc.type as type, 
-                                Now() as time_last_use,
-                                $4 as option
-                         FROM bundle_content AS bc
-                         where bc.id = $3
-                         Returning *
-                        )
-                           SELECT updated.id as id, 
-                                updated.space_id,
-                                updated.resource_id,
-                                CT.name as type,
-                                bc.title,
-                                bc.description,
-                                bc.privacy_level,
-                                NULL AS url,
-                                bc.thumbnail_url,
-                                U.first_name,
-                                U.last_name,
-                                updated.time_last_use,
-                                updated.option
-                           FROM updated
-                           INNER JOIN bundle_content AS bc
-                           ON updated.resource_id = bc.id
-                           INNER JOIN users AS U
-                           ON updated.user_id = U.id
-                           INNER JOIN content_type AS CT
-                               ON updated.type = CT.id
-                    `,
+      `WITH updated AS (
+        INSERT INTO space_contents
+        (
+            space_id,
+            user_id,
+            resource_id,
+            type,
+            time_last_use,
+            option
+        )
+        SELECT $1 as space_id,
+                $2 as user_id,
+                $3 as resource_id,
+                bc.type as type, 
+                Now() as time_last_use,
+                $4 as option
+         FROM bundle_content AS bc
+         where bc.id = $3
+         Returning *
+        )
+           SELECT updated.id as id, 
+                updated.space_id,
+                updated.resource_id,
+                CT.name as type,
+                bc.title,
+                bc.description,
+                bc.privacy_level,
+                NULL AS url,
+                bc.thumbnail_url,
+                U.first_name,
+                U.last_name,
+                updated.time_last_use,
+                updated.option
+           FROM updated
+           INNER JOIN bundle_content AS bc
+           ON updated.resource_id = bc.id
+           INNER JOIN users AS U
+           ON updated.user_id = U.id
+           INNER JOIN content_type AS CT
+               ON updated.type = CT.id`,
       [space_id, user_id, resource_id, option]
     );
   },
@@ -3834,12 +3863,6 @@ const query = {
   },
 
   insert_sub_content: (bundle_id, resource_id, description) => {
-    console.log(`
-    INSERT INTO sub_content (bundle_id, resource_id, description)
-     SELECT '${bundle_id}' as bundle_id,
-     '${resource_id}' as resource_id,
-     '${description}' as description
-    `)
     return pool.query(
       `
       INSERT INTO sub_content (bundle_id, resource_id, description)
@@ -3848,6 +3871,36 @@ const query = {
               $3 as description
       `,
       [bundle_id, resource_id, description]
+    );
+  },
+
+  insert_video_chapter: (resource_id, time, title, description, thumbnail_url) => {
+    return pool.query(
+      `
+      INSERT INTO chapter (resource_id, time, title, description, thumbnail_url)
+      VALUES($1, $2, $3, $4, $5)
+      returning id
+    `,
+      [resource_id, time, title, description, thumbnail_url]
+    );
+  },
+
+  update_video_chapter_thumbnail: (thumbnail_url, chapter_id) => {
+    return pool.query(
+      `
+     update chapter set thumbnail_url=$1 where id = $2
+    `,
+      [thumbnail_url, chapter_id]
+    );
+  },
+
+  insert_content_keyword: (content_id, sub_id, keyword) => {
+    return pool.query(
+      `
+      INSERT INTO content_keyword (content_id, sub_id, keyword)
+      VALUES($1, $2, $3)
+    `,
+      [content_id, sub_id, keyword]
     );
   },
 };

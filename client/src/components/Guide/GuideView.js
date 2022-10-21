@@ -18,7 +18,7 @@ import {
     saveModifyGuide,
 } from '../../actions';
 import arrayMove from 'array-move';
-import Loader from '../Loader';
+import Loader from '../Common/ETC/Loader';
 import GuideSummary from './GuideSummary';
 import StepContainer from '../StepContainer';
 import { checkTokenExpire, fetchToken } from '../../utils/auth';

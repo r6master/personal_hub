@@ -4,14 +4,18 @@ import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import LinearProgress from '@mui/material/LinearProgress';
-
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
 import { resetPrivacyLevel } from '../../actions';
 import { IconButton, Box, Button, Typography } from '@mui/material';
 import { Delete, PhotoCamera } from '@mui/icons-material';
-
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import Notification from '../Common/ETC/Notification';
+import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
+import moment from 'moment';
+
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 function LinearProgressWithLabel(props) {
@@ -38,7 +42,8 @@ const AddResourceModal = props => {
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
-    const [progress, setProgress] = React.useState(0);
+    const [informationProgress, setInformationProgress] = React.useState(0);
+    const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
     const [values, setValues] = React.useState({
         company_id: '',
         description: '',
@@ -51,8 +56,13 @@ const AddResourceModal = props => {
         type: '',
         updator_id: '',
         version: '',
+        chapter: null,
     });
-
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+        type: null,
+    });
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
@@ -80,6 +90,56 @@ const AddResourceModal = props => {
             });
         }
     }, [isOpen]);
+
+    const importFileandPreview = (file, revoke) => {
+        return new Promise((resolve, reject) => {
+            window.URL = window.URL || window.webkitURL;
+            let preview = window.URL.createObjectURL(file);
+            // remove reference
+            if (revoke) {
+                window.URL.revokeObjectURL(preview);
+            }
+            setTimeout(() => {
+                resolve(preview);
+            }, 100);
+        });
+    };
+
+    const getVideoThumbnail = (file, videoTimeInSeconds) => {
+        return new Promise((resolve, reject) => {
+            if (file.type.match('video')) {
+                importFileandPreview(file).then(urlOfFIle => {
+                    var video = document.createElement('video');
+                    video.addEventListener('loadeddata', function () {
+                        video.currentTime = videoTimeInSeconds;
+                        video.play();
+                        var SETTIMEOUT_NAME = setTimeout(() => {
+                            video.pause();
+                            snapImage();
+                            clearTimeout(SETTIMEOUT_NAME);
+                        }, 1000);
+                    });
+                    var snapImage = function () {
+                        var canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                        var image = canvas.toDataURL();
+                        URL.revokeObjectURL(urlOfFIle);
+                        resolve(image);
+                    };
+                    video.preload = 'metadata';
+                    video.src = urlOfFIle;
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.currentTime = videoTimeInSeconds;
+                    video.play();
+                });
+            } else {
+                reject('file not valid');
+            }
+        });
+    };
 
     const addPdf = async () => {
         // extract img file from pdf canvas
@@ -113,8 +173,9 @@ const AddResourceModal = props => {
             type: '',
             updator_id: '',
             version: '',
+            chapter: null,
         });
-        setProgress(0);
+        setInformationProgress(0);
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
         dispatch(resetPrivacyLevel);
@@ -130,17 +191,104 @@ const AddResourceModal = props => {
     };
 
     const handleChangeFile = prop => async event => {
-        if (event.target.files[0].type === 'application/pdf') {
-            const pdfUrl = URL.createObjectURL(event.target.files[0]);
+        const sourceFile = event.target.files[0];
+
+        if (sourceFile.type === 'application/pdf') {
+            const pdfUrl = URL.createObjectURL(sourceFile);
             setPdfThumbnail(pdfUrl);
         }
 
         setValues({
             ...values,
-            title: event.target.files[0].name,
-            size: event.target.files[0].size, //MB
-            blob: await getBase64Async(event.target.files[0], handleOnProgress),
+            title: sourceFile.name.normalize('NFC'),
+            size: sourceFile.size, //MB
+            blob: sourceFile,
         });
+    };
+
+    const handlePasrseJsonFile = async event => {
+        try {
+            if (!values.blob) {
+                setNotification({
+                    open: true,
+                    message: 'There is no video file.',
+                    type: 'error',
+                });
+                return;
+            }
+
+            if (
+                !event.target.files[0].type.includes('json') &&
+                !event.target.files[0].type.includes('text')
+            ) {
+                setNotification({
+                    open: true,
+                    message: 'The file format is invalid.',
+                    type: 'error',
+                });
+                return;
+            }
+
+            let data = await event.target.files[0].text();
+            const chapters = JSON.parse(data).chapters;
+            if (chapters) {
+                for (let i = 0; i < chapters.length; i++) {
+                    if (
+                        !chapters[i].timestamp ||
+                        !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
+                    ) {
+                        setNotification({
+                            open: true,
+                            message: 'There is no timestamp value',
+                            type: 'error',
+                        });
+                        return;
+                    }
+
+                    if (
+                        chapters[i].info &&
+                        chapters[i].info.keywords &&
+                        chapters[i].info.keywords.length > 0
+                    ) {
+                        chapters[i].info.keywords.map(item => {
+                            if (typeof item !== 'string') {
+                                setNotification({
+                                    open: true,
+                                    message: 'Keyword is not a string',
+                                    type: 'error',
+                                });
+                                return;
+                            }
+                        });
+                    }
+
+                    var a = chapters[i].timestamp.split(':');
+                    var seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
+
+                    await getVideoThumbnail(values.blob, seconds).then(data => {
+                        chapters[i].thumbnail_file = data;
+                    });
+
+                    setInformationProgress(((i + 1) / chapters.length) * 100);
+                }
+            }
+
+            setValues({
+                ...values,
+                chapters: chapters,
+            });
+            setNotification({
+                open: true,
+                message: 'Information File has been added successfully',
+                type: 'success',
+            });
+        } catch (e) {
+            setNotification({
+                open: true,
+                message: 'Information File could not be added',
+                type: 'error',
+            });
+        }
     };
 
     const handleChangeInput = prop => async event => {
@@ -166,6 +314,10 @@ const AddResourceModal = props => {
         });
     };
 
+    const handleNotificationClose = () => {
+        setNotification({ ...notification, open: false });
+    };
+
     const getAcceptedFileTypes = () => {
         switch (resourceType) {
             case 'model':
@@ -180,13 +332,6 @@ const AddResourceModal = props => {
                 return '.pdf';
             default:
                 return '.zip';
-        }
-    };
-
-    const handleOnProgress = event => {
-        if (event.loaded && event.total) {
-            const percent = (event.loaded / event.total) * 100;
-            setProgress(percent);
         }
     };
 
@@ -227,10 +372,36 @@ const AddResourceModal = props => {
                         <FileUploadIcon />
                         Select a file
                     </Button>
-                    <LinearProgressWithLabel value={progress} />
                 </label>
                 <label>({getAcceptedFileTypes()})</label>
             </div>
+            {resourceType === 'video' && (
+                <button
+                    className="DropdownButtonText CapturingButton"
+                    onClick={() => {
+                        if (values.blob) setIsAutoChapterCapture(!isAutoChapterCapture);
+                    }}
+                >
+                    <ContentCutIcon />
+                    Use Auto Chapter Capturing
+                </button>
+            )}
+            {resourceType === 'video' && (
+                <div className="AddInformationFileLayout">
+                    <label className="DropdownButtonText AddInformationButton" for="input-file">
+                        <UploadFileIcon />
+                        Add Information File
+                    </label>
+                    <input
+                        type="file"
+                        id="input-file"
+                        style={{ display: 'none' }}
+                        accept={'.txt, .json'}
+                        onChange={handlePasrseJsonFile}
+                    />
+                    <LinearProgressWithLabel value={informationProgress} />
+                </div>
+            )}
             <div className="AddInputBox">
                 <label className="SmallTitle" htmlFor="title">
                     Title:
@@ -353,6 +524,17 @@ const AddResourceModal = props => {
                 isOpen={isOpen}
                 width="26.625rem"
                 height="auto"
+            />
+            <Notification
+                visible={notification.open}
+                type={notification.type}
+                message={notification.message}
+                onClose={handleNotificationClose}
+            />
+            <AutoChapterCapturingModal
+                isOpen={isAutoChapterCapture}
+                onClose={() => setIsAutoChapterCapture(false)}
+                file={values.blob}
             />
         </>
     );
