@@ -58,7 +58,7 @@ const Space = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(false);
+    const [isFollow, setIsFollow] = React.useState(true);
     const [is2DMode, setIs2DMode] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
@@ -155,7 +155,7 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
-                setIsFollow(false);
+                setIsFollow(true);
                 return;
             }
         }

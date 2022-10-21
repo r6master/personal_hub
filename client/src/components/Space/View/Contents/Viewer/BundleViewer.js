@@ -113,30 +113,35 @@ const BundleViewer = props => {
                         })}
                     </div>
                 </div>
-                {isControl && <div className="OpenTool">
-                    <button
-                        className="AllOpenButton ButtonText"
-                        onClick={() =>
-                            handleOpenContent(
-                                content.data['sub-resources']
-                                    .filter(
-                                        a =>
-                                            a.type !== types.AR_CAM_TOOL &&
-                                            a.type !== types.MODEL_TOOL,
-                                    )
-                                    .map(b => b.id),
-                            )
-                        }
-                    >
-                        Open All
-                    </button>
-                    <button
-                        className="OpenButton ButtonText"
-                        onClick={() => handleOpenContent(values)}
-                    >
-                        Open Selected
-                    </button>
-                </div>}
+                {isControl && (
+                    <div className="OpenTool">
+                        <button
+                            className="AllOpenButton ButtonText"
+                            onClick={() => {
+                                handleOpenContent(
+                                    content.data['sub-resources']
+                                        .filter(
+                                            a =>
+                                                a.type !== types.AR_CAM_TOOL &&
+                                                a.type !== types.MODEL_TOOL,
+                                        )
+                                        .map(b => b.id),
+                                );
+                                setValues([]);
+                            }}
+                        >
+                            Open All
+                        </button>
+                        <button
+                            className="OpenButton ButtonText"
+                            onClick={() => {
+                                handleOpenContent(values); setValues([]);
+                            }}
+                        >
+                            Open Selected
+                        </button>
+                    </div>
+                )}
             </div>
         </>
     );
