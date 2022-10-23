@@ -83,11 +83,7 @@ const Space = props => {
     const handleDisconnect = e => {
         e.preventDefault();
         console.log('unexpected space exit detected');
-
-        console.log(process.env.NODE_ENV);
-
-        unsubscribeHubSocket();
-        unsubscribeWebRtcSocket(currentUser.data.id);
+        handleExitSpace();
     };
 
     React.useEffect(() => {
@@ -116,6 +112,7 @@ const Space = props => {
             }
 
             return () => {
+                handleExitSpace();
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());

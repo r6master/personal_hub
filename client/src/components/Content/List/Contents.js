@@ -22,7 +22,7 @@ const initParam = {
         duration: null,
         sort_key: 'time_created',
         sort_order: 'DESC',
-    }
+    },
 };
 
 const Contents = props => {
@@ -40,9 +40,10 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const contents = useSelector(state => state.contents);
+    const [isAddModal, setIsAddModal] = React.useState(false);
 
     React.useEffect(async () => {
-        onSearchContents(); 
+        onSearchContents();
 
         return () => {
             dispatch(resetContents());
@@ -50,7 +51,7 @@ const Contents = props => {
     }, []);
 
     React.useEffect(() => {
-        onSearchContents(); 
+        onSearchContents();
     }, [searchParam, contents.page.currentPage]);
 
     React.useEffect(() => {
@@ -61,7 +62,7 @@ const Contents = props => {
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
 
-    const onSearchContents = () =>{
+    const onSearchContents = () => {
         dispatch(
             fetchContents(
                 searchParam.type,
@@ -76,7 +77,7 @@ const Contents = props => {
                 contents.page.limit,
             ),
         );
-    }
+    };
 
     const handleChangeTypeOption = element => {
         dispatch(resetContents());
@@ -99,8 +100,8 @@ const Contents = props => {
     const handleSearch = value => {
         setSearchParam({
             ...searchParam,
-            keyword: value
-        })
+            keyword: value,
+        });
         dispatch(setContentsPage(0));
     };
 
@@ -139,7 +140,7 @@ const Contents = props => {
                     </button>
                     <div className="UploadFrame">
                         <div className="ButtonContainer">
-                            <button className="Headline Upload">
+                            <button className="Headline Upload" onClick={()=>{setIsAddModal(!isAddModal)}}>
                                 <Plus size={24} color="#F3F4F5" />
                                 Upload
                             </button>
@@ -198,12 +199,17 @@ const Contents = props => {
                 </div>
             </div>
             <div className="Contents">
-                <ResourceList />
+                <ResourceList
+                    isAddModal={isAddModal}
+                    onSetIsAddModalStatus={() => setIsAddModal(!isAddModal)}
+                    onSearchContents={onSearchContents}
+                />
             </div>
             <CreateBundleContentModal
                 isOpen={isCreateBundleModal}
                 onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                 onNotificationOpen={handleNotificationOpen}
+                onSearchContents={onSearchContents}
             />
             <Notification
                 visible={notification.open}

@@ -15,6 +15,8 @@ import Notification from '../Common/ETC/Notification';
 import AutoChapterCapturingModal from '../Content/List/AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
 import moment from 'moment';
+import * as commonTypes from '../type';
+import BaseSelectBox from '../Common/SelectBox/BaseFrameV2';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
@@ -34,13 +36,14 @@ function LinearProgressWithLabel(props) {
 }
 
 const AddResourceModal = props => {
-    const { isOpen, onClose, resourceType, onGroupModalOpen, onAddResource } = props;
+    const { isOpen, onClose, onGroupModalOpen, onAddResource } = props;
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
+    const [resourceType, setResourceType] = React.useState(null);
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [informationProgress, setInformationProgress] = React.useState(0);
     const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
@@ -90,6 +93,14 @@ const AddResourceModal = props => {
             });
         }
     }, [isOpen]);
+
+    const handleChangeTypeOption = element => {
+        setResourceType(element.type);
+        setValues({
+            ...values,
+            type: element.type
+        })
+    };
 
     const importFileandPreview = (file, revoke) => {
         return new Promise((resolve, reject) => {
@@ -353,6 +364,13 @@ const AddResourceModal = props => {
 
     const renderContent = (
         <div className="AddResourceContainer">
+            <div className="AddUploadBox">
+                <BaseSelectBox
+                    title="Type"
+                    item={commonTypes.CONTENT_TYPE}
+                    onChange={handleChangeTypeOption}
+                />
+            </div>
             <div className="AddUploadBox">
                 <label htmlFor="contained-button-file">
                     <input
