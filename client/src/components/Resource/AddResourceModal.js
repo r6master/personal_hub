@@ -44,6 +44,7 @@ const AddResourceModal = props => {
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [resourceType, setResourceType] = React.useState(null);
+    const [cotentType, setContentType] = React.useState(null);
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [informationProgress, setInformationProgress] = React.useState(0);
     const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
@@ -83,7 +84,7 @@ const AddResourceModal = props => {
                 tempList.push({ type: element.id, name: element.level });
             });
             setPrivacyLevelItem(tempList);
-
+            setContentType(commonTypes.CONTENT_TYPE.filter(element=>element.type !== 'bundle'))
             setValues({
                 ...values,
                 company_id: currentUserCompanyID,
@@ -159,7 +160,7 @@ const AddResourceModal = props => {
         const thumbnailUrl = await fetch(thumbnailDataURL);
         const thumbnailBlob = await thumbnailUrl.blob();
 
-        onAddResource({ ...values, thumbnail_file: await getBase64Async(thumbnailBlob) });
+        onAddResource({ ...values, thumbnail_file: thumbnailBlob });
 
         handleClose();
     };
@@ -367,7 +368,7 @@ const AddResourceModal = props => {
             <div className="AddUploadBox">
                 <BaseSelectBox
                     title="Type"
-                    item={commonTypes.CONTENT_TYPE}
+                    item={cotentType}
                     onChange={handleChangeTypeOption}
                 />
             </div>

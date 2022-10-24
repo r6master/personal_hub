@@ -160,7 +160,7 @@ const Contents = props => {
 
                         {isUploadOption && (
                             <div className="DropDownOption">
-                                <div className="Body2 Item">File Upload</div>
+                                <div className="Body2 Item" onClick={()=>{setIsAddModal(!isAddModal)}}>File Upload</div>
                                 <div
                                     className="Body2 Item"
                                     onClick={() => {
