@@ -126,7 +126,7 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if (space.user.length > 0 && !space.isSpaceSocket) {
+            if (!space.isSpaceSocket) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
