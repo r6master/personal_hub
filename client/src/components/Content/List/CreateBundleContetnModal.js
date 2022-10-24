@@ -16,13 +16,15 @@ import { getBase64Async } from '../../../utils/getBase64Async';
 import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
+import { fetchToken } from '../../utils/token';
 
 const CreateBundleContentModal = props => {
-    const { isOpen, onClose, onNotificationOpen } = props;
+    const { isOpen, onClose, onNotificationOpen, isEditMode, onSearchContents } = props;
     const dispatch = useDispatch();
     const [isAddContentMode, setIsAddContentMode] = React.useState(false);
     const [thumbnailUrl, setThumbnailUrl] = React.useState(null);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const resource = useSelector(state => state.resources.resource);
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [editContent, setEditContent] = React.useState({});
     const thumbnailInputRef = React.useRef();
@@ -33,15 +35,48 @@ const CreateBundleContentModal = props => {
         privacy_level: null,
         version: 0,
         thumbnail: null,
+        is_edit_thumbnail: false,
+        is_edit_sub_content: false,
     });
 
     React.useEffect(() => {
-        initParam();
         dispatch(fetchPrivacyLevelData());
+
+        if (isEditMode) {
+            setValues({
+                ...values,
+                title: resource.title,
+                description: resource.description,
+                privacy_level: resource.privacy_level,
+                version: resource.version,
+                sub_resource: resource.sub_resource,
+            });
+            setThumbnailUrl(resource.thumbnail_url);
+        } else {
+            initParam();
+        }
         return () => {
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
+
+    React.useEffect(() => {
+        if (isEditMode) {
+            setValues({
+                ...values,
+                is_edit_sub_content: true,
+            });
+        }
+    }, [values.sub_resource]);
+
+    React.useEffect(() => {
+        if (isEditMode) {
+            setValues({
+                ...values,
+                is_edit_thumbnail: true,
+            });
+        }
+    }, [values.thumbnail]);
 
     React.useEffect(() => {
         let tempObject = [];
@@ -50,11 +85,14 @@ const CreateBundleContentModal = props => {
                 tempObject.push({ type: element.id, name: element.level });
         });
         setPrivacyLevel(tempObject);
+
+        if(!isEditMode)
         setValues({
             ...values,
-            privacy_level: privacy_level.length>0
-                ? privacy_level.find(element => element.level.toLowerCase() === 'company').id
-                : null,
+            privacy_level:
+                privacy_level.length > 0
+                    ? privacy_level.find(element => element.level.toLowerCase() === 'company').id
+                    : null,
         });
     }, [privacy_level]);
 
@@ -67,16 +105,58 @@ const CreateBundleContentModal = props => {
             privacy_level: null,
             version: 0,
             thumbnail: null,
+            is_edit_thumbnail: false,
+            is_edit_sub_content: false,
         });
     };
 
+    const handleDelteBundleContent = async () => {
+        const request = await axios.delete(
+            '/api/bundle_resource',
+            {
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { id: resource.id },
+            },
+            await checkTokenExpire(),
+        );
+
+        const { is_success } = request.data;
+
+        if (is_success) {
+            onNotificationOpen('Bundle Content has been deleted successfully', 'success');
+            initParam();
+            onClose();
+            onSearchContents();
+        } else {
+            onNotificationOpen('Error while deleting resource', 'error');
+        }
+    };
+
     const handleCreateBundleContent = async () => {
+        if (isEditMode) {
+            const request = await axios.put(
+                '/api/bundle_resource',
+                { id: resource.id, ...values },
+                await checkTokenExpire(),
+            );
+            const { is_success, result } = request.data;
+            if (is_success) {
+                initParam();
+                onClose();
+                onNotificationOpen('Bundle Content has been updated successfully', 'success');
+            } else {
+                onNotificationOpen('Error while updating resource', 'error');
+            }
+            onSearchContents();
+            return;
+        }
         const request = await axios.post('/api/bundle_resource', values, await checkTokenExpire());
         const { is_success, result } = request.data;
         if (is_success) {
             initParam();
             onClose();
             onNotificationOpen('Bundle Content has been added successfully', 'success');
+            onSearchContents();
         } else {
             onNotificationOpen('Error while creating resource', 'error');
         }
@@ -148,8 +228,10 @@ const CreateBundleContentModal = props => {
     const handleDisabledButton = () => {
         let result = true;
         if (
+            values.title &&
             values.title.length > 0 &&
             values.privacy_level !== null &&
+            values.sub_resource &&
             values.sub_resource.length > 0
         ) {
             result = false;
@@ -192,7 +274,7 @@ const CreateBundleContentModal = props => {
                                             >
                                                 <ChevronRight size={24} color="#060C19" />
                                             </div>
-                                            <ContentIcon type={content.type} size={38}/>
+                                            <ContentIcon type={content.type} size={38} />
                                             <div className="Info">
                                                 <label className="Body1 Title">
                                                     {content.title}
@@ -262,7 +344,11 @@ const CreateBundleContentModal = props => {
             </div>
             <div className="BoxFrame TitleFrame">
                 <label className="Body2 Title">Title</label>
-                <input className="InputText" value={values.title} onChange={handleChangeValue('title')}></input>
+                <input
+                    className="InputText"
+                    value={values.title}
+                    onChange={handleChangeValue('title')}
+                ></input>
             </div>
             <div className="BoxFrame DescriptionFrame">
                 <label className="Body2 Title">{`Description(Option)`}</label>
@@ -348,6 +434,11 @@ const CreateBundleContentModal = props => {
                     </button>
                 </label>
             </div>
+            {isEditMode && (
+                <button className="ButtonText DeleteButton" onClick={handleDelteBundleContent}>
+                    Delete
+                </button>
+            )}
         </div>
     );
 
@@ -355,7 +446,7 @@ const CreateBundleContentModal = props => {
         <>
             <BaseFrameModal
                 title={isAddContentMode ? 'Content' : 'Create Content Bundle'}
-                confirmButtonText={isAddContentMode ? null : 'Save'}
+                confirmButtonText={isEditMode ? 'Edit' : 'Save'}
                 contents={isAddContentMode ? renderAddSubContent : renderContents}
                 isOpen={isOpen}
                 isClose={true}

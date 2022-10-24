@@ -1,8 +1,5 @@
 import {
-    SET_RESOURCES,
-    RESET_RESOURCES,
     DELETE_RESOURCE,
-    UPDATE_RESOURCE,
     RESET_RESOURCE_LIKE,
     LIKE_RESOURCE_REQUEST,
     LIKE_RESOURCE_SUCCESS,
@@ -19,25 +16,11 @@ const INITIAL_STATE = {
 
 function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
     switch (type) {
-        case SET_RESOURCES:
-            return {
-                ...state,
-                resources: payload,
-            };
         case SET_RESOURCE:
             return {
                 ...state,
                 resource: payload,
             };
-        case UPDATE_RESOURCE: {
-            let resources = state.resources;
-            const idx = resources.findIndex(element => element.id === payload.id);
-            resources[idx] = payload;
-            return {
-                ...state,
-                resources: resources,
-            };
-        }
         case DELETE_RESOURCE:
             return {
                 ...state,
@@ -91,11 +74,6 @@ function resourcesReducer(state = INITIAL_STATE, { type, payload }) {
             return {
                 ...state,
                 is_liked: payload,
-            };
-        case RESET_RESOURCES:
-            return {
-                ...state,
-                resources: [],
             };
         case RESET_RESOURCE:
             return {

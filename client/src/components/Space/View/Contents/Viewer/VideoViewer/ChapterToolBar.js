@@ -6,7 +6,7 @@ import { formatTimeHIS } from '../../../../../../utils/formatTime';
 import ChevronDown from '../../../../../Common/Icon/ChevronDown';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time } = props;
+    const { content, onClose, onChangeTime, time, isControl } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {}, []);
@@ -60,7 +60,7 @@ const ChapterToolBar = props => {
                         <div
                             className="SnapShotFrame"
                             onClick={() => {
-                                onChangeTime(nowSeconds);
+                                if (isControl) onChangeTime(nowSeconds);
                             }}
                         >
                             <img className="SnapShot" src={chapters[i].info.thumbnail_url} />

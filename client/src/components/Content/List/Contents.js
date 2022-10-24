@@ -6,9 +6,29 @@ import Plus from '../../Common/Icon/Plus';
 import ResourceList from '../../Resource/ResourceList';
 import CreateBundleContentModal from './CreateBundleContetnModal';
 import Notification from '../../Common/ETC/Notification';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchContents, resetContents, setContentsPage } from '../../../actions';
+import SearchBox from '../../Common/ETC/SearchBox';
+import * as commonTypes from '../../type';
+import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+
+const initParam = {
+    searchParam: {
+        type: null,
+        keyword: null,
+        creator_name: '',
+        company_name: '',
+        privacy_level: null,
+        duration: null,
+        sort_key: 'time_created',
+        sort_order: 'DESC',
+    },
+};
 
 const Contents = props => {
+    const dispatch = useDispatch();
     const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
     const [notification, setNotification] = React.useState({
@@ -16,10 +36,82 @@ const Contents = props => {
         message: null,
         type: null,
     });
+    const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
+    const [keyword, setKeyword] = React.useState('');
+    const [privacyLevel, setPrivacyLevel] = React.useState({});
+    const contents = useSelector(state => state.contents);
+    const [isAddModal, setIsAddModal] = React.useState(false);
+
+    React.useEffect(async () => {
+        onSearchContents();
+
+        return () => {
+            dispatch(resetContents());
+        };
+    }, []);
 
     React.useEffect(() => {
-        return () => {};
-    }, []);
+        onSearchContents();
+    }, [searchParam, contents.page.currentPage]);
+
+    React.useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            tempObject.push({ type: element.id, name: element.level });
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
+    const onSearchContents = () => {
+        dispatch(
+            fetchContents(
+                searchParam.type,
+                searchParam.keyword,
+                searchParam.creator_name,
+                searchParam.company_name,
+                searchParam.privacy_level,
+                searchParam.duration,
+                searchParam.sort_key,
+                searchParam.sort_order,
+                contents.page.currentPage,
+                contents.page.limit,
+            ),
+        );
+    };
+
+    const handleChangeTypeOption = element => {
+        dispatch(resetContents());
+        setSearchParam({
+            ...searchParam,
+            type: element.type ? element.type : null,
+        });
+        dispatch(setContentsPage(0));
+    };
+
+    const handleChangePrivacyLevelOption = element => {
+        dispatch(resetContents());
+        setSearchParam({
+            ...searchParam,
+            privacy_level: element.name ? element.name : null,
+        });
+        dispatch(setContentsPage(0));
+    };
+
+    const handleSearch = value => {
+        setSearchParam({
+            ...searchParam,
+            keyword: value,
+        });
+        dispatch(setContentsPage(0));
+    };
+
+    const handleChangeKeyword = value => {
+        setKeyword(value);
+    };
+
+    const handleResetKeyword = () => {
+        setKeyword('');
+    };
 
     const handleRefresh = () => {
         setIsRefreshing(true);
@@ -48,7 +140,7 @@ const Contents = props => {
                     </button>
                     <div className="UploadFrame">
                         <div className="ButtonContainer">
-                            <button className="Headline Upload">
+                            <button className="Headline Upload" onClick={()=>{setIsAddModal(!isAddModal)}}>
                                 <Plus size={24} color="#F3F4F5" />
                                 Upload
                             </button>
@@ -68,7 +160,7 @@ const Contents = props => {
 
                         {isUploadOption && (
                             <div className="DropDownOption">
-                                <div className="Body2 Item">File Upload</div>
+                                <div className="Body2 Item" onClick={()=>{setIsAddModal(!isAddModal)}}>File Upload</div>
                                 <div
                                     className="Body2 Item"
                                     onClick={() => {
@@ -83,13 +175,41 @@ const Contents = props => {
                     </div>
                 </div>
             </div>
+            <div className="ContentSearchBar">
+                <SearchBox
+                    width="17rem"
+                    height="2.5rem"
+                    searchType="Search"
+                    onKeyPress={handleSearch}
+                    keyword={keyword}
+                    onChangeKeyword={handleChangeKeyword}
+                    onResetKeyword={handleResetKeyword}
+                />
+                <div className="LeftItem">
+                    <BaseSelectBox
+                        title="Type"
+                        item={commonTypes.CONTENT_TYPE}
+                        onChange={handleChangeTypeOption}
+                    />
+                    <BaseSelectBox
+                        title="Privacy Level"
+                        item={privacyLevel}
+                        onChange={handleChangePrivacyLevelOption}
+                    />
+                </div>
+            </div>
             <div className="Contents">
-                <ResourceList />
+                <ResourceList
+                    isAddModal={isAddModal}
+                    onSetIsAddModalStatus={() => setIsAddModal(!isAddModal)}
+                    onSearchContents={onSearchContents}
+                />
             </div>
             <CreateBundleContentModal
                 isOpen={isCreateBundleModal}
                 onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                 onNotificationOpen={handleNotificationOpen}
+                onSearchContents={onSearchContents}
             />
             <Notification
                 visible={notification.open}

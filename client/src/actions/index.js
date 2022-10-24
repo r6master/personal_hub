@@ -4,15 +4,58 @@ import * as types from './types';
 import { checkTokenExpire, fetchToken, extractMenuStructure } from '../utils/auth';
 import { getBase64Async } from '../utils/getBase64Async';
 
-export const setResources = resources => async dispatch => {
-    dispatch({
-        type: types.SET_RESOURCES,
-        payload: resources,
-    });
-};
+export const fetchContents =
+    (
+        type,
+        keyword,
+        creator_name,
+        company_name,
+        privacy_level,
+        duration,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+    ) =>
+    async dispatch => {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.get(`/api/contents`, {
+            params: {
+                type: type,
+                keyword: keyword,
+                creator_name: creator_name,
+                company_name: company_name,
+                privacy_level: privacy_level,
+                duration: duration,
+                sort_key: sort_key,
+                sort_order: sort_order,
+                page: page,
+                limit: limit,
+            },
+            headers,
+        });
 
-export const resetResources = () => ({
-    type: types.RESET_RESOURCES,
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.SET_CONTENTS,
+                payload: result,
+            });
+        }
+        return { is_success, result, message };
+    };
+
+export const resetContents = () => ({
+    type: types.RESET_CONTENTS,
+});
+
+export const setContentsPage = page => ({
+    type: types.SET_CONTENTS_PAGE,
+    payload: page
+});
+
+export const resetContentsPage = () => ({
+    type: types.RESET_CONTENTS_PAGE,
 });
 
 export const setResource = resource => async dispatch => {
@@ -40,11 +83,6 @@ export const fetchResourceData = id => async dispatch => {
 export const deleteResource = id => ({
     type: types.DELETE_RESOURCE,
     payload: id,
-});
-
-export const updateResource = resource => ({
-    type: types.UPDATE_RESOURCE,
-    payload: resource,
 });
 
 export const updateGuideList = () => ({
@@ -1805,6 +1843,11 @@ export const removeSpaceContentMarkup = markup => ({
 export const resetSpaceContentMarkup = content_id => ({
     type: types.RESET_SPACE_CONTENT_MARKUP,
     payload: content_id,
+});
+
+export const setIsWebrtcStatus = (isWebRTCSocket) => ({
+    type: types.SET_WEBRTC_SOCKET_STATUS,
+    payload: isWebRTCSocket
 });
 
 export const resetSpace = () => ({

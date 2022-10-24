@@ -21,11 +21,20 @@ import {
     RESET_SPACE_CONTENT_MARKUP,
     SET_SPACE_WEB_RTC_USER,
     RESET_SPACE_WEB_RTC_USERS,
+    SET_WEBRTC_SOCKET_STATUS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: [],
-    space: {},
+    space: {
+        id: null,
+        title: null,
+        description: null,
+        first_name: null,
+        last_name: null,
+        isSpaceSocket: false,
+        isWebRTCSocket: false,
+    },
     webRTCOption: {
         isMic: true,
         isSound: true,
@@ -39,8 +48,6 @@ const INITIAL_STATE = {
     toolBarOption: {},
     current_page: 0,
     zoom: 100,
-    is_spaces_fetching: false,
-    is_space_fetching: false,
     error_msg: null,
 };
 
@@ -70,6 +77,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 space: payload,
             };
+
+        case SET_WEBRTC_SOCKET_STATUS:
+            return {
+                ...state,
+                space: { ...state.space, isWebRTCSocket: payload },
+            };
+
         case UPDATE_SPACE_USER: {
             if (payload === undefined || !state.space) return;
 
@@ -120,8 +134,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 space: {
-                    users: []
-                }
+                    users: [],
+                },
             };
         }
         case UPDATE_SPACE_CONTENT: {

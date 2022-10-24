@@ -12,14 +12,11 @@ import {
     fetchResourceGroup,
     resetResourceData,
     resetResourceGroup,
-    resetUpdateResource,
-    updateResource,
     changeResourceGroup,
     fetchResourceData,
 } from '../../actions';
 import styles from './Style/Resource.module.css';
 import '../../index.css';
-import 'antd/dist/antd.css';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
 import { IconButton, Stack } from '@mui/material';
@@ -159,9 +156,7 @@ class ResourceDetailCard extends Component {
                 const request = await axios.put('/api/resource', formData, authorizeRequest());
                 const { is_success } = request.data;
                 if (is_success) {
-                    this.props.updateResource();
                     notification.success({ message: 'Resource successfully updated' });
-                    this.props.resetUpdateResource();
                     this.props.fetchResourceData(id, privacy_level);
                 } else {
                     notification.error({ message: 'Resource could not be modified' });
@@ -603,8 +598,6 @@ export default withRouter(
         fetchResourceGroup,
         resetResourceData,
         resetResourceGroup,
-        resetUpdateResource,
-        updateResource,
         changeResourceGroup,
         fetchResourceData,
     })(Form.create({ name: 'modify-resource' })(ResourceDetailCard)),
