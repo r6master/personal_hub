@@ -114,9 +114,10 @@ export const fetchCurrentUserData = () => async dispatch => {
 export const fetchCompanyData = company_id => async dispatch => {
     dispatch({ type: types.FETCH_COMPANY_DATA_REQUEST, payload: true });
     const request = await axios.get(`/api/company?id=${company_id}`, await checkTokenExpire());
-    const { is_success, company, message } = request.data;
+    const { is_success, result, message } = request.data;
+
     if (is_success) {
-        dispatch({ type: types.FETCH_COMPANY_DATA_SUCCESS, payload: company });
+        dispatch({ type: types.FETCH_COMPANY_DATA_SUCCESS, payload: result });
     } else {
         dispatch({ type: types.FETCH_COMPANY_DATA_FAIL, payload: message });
     }
