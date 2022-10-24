@@ -1,6 +1,6 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
-import { setContentMarkUp, setContentControl, setWebRTCUser } from '../../actions';
+import { setContentMarkUp, setContentControl, setWebRTCUser, setIsWebrtcStatus } from '../../actions';
 
 const MAX_RECONNECT = 3;
 
@@ -35,10 +35,10 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
         console.log('webrtc socket connected');
+        globalDispatch(setIsWebrtcStatus(true));
         globalDispatch(
             setWebRTCUser({
                 user_id: currentUser,
-                isWebRTCSocket: true,
             }),
         );
     });
@@ -124,11 +124,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
 
     connect.on('disconnect', () => {
         console.log('webRTC socket disconnected');
-        globalDispatch(
-            setWebRTCUser({
-                isWebRTCSocket: false,
-            }),
-        );
+        globalDispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {

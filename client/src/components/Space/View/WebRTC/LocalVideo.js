@@ -11,6 +11,7 @@ const LocalVideo = props => {
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
+    const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const touchRef = useRef(null);
@@ -62,12 +63,18 @@ const LocalVideo = props => {
 
     React.useEffect(() => {
         try {
-            if (webRTCUsers.isWebRTCSocket !== undefined && !webRTCUsers.isWebRTCSocket) {
+            
+        } catch (e) {}
+    }, [webRTCUsers.isWebRTCSocket]);
+
+    React.useEffect(() => {
+        try {
+            if (!space.isWebRTCSocket) {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
         } catch (e) {}
-    }, [webRTCUsers.isWebRTCSocket]);
+    }, [space.isWebRTCSocket]);
 
     useEffect(() => {
         if (videoStream.current.srcObject === null) return;

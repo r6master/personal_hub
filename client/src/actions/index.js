@@ -1845,6 +1845,11 @@ export const resetSpaceContentMarkup = content_id => ({
     payload: content_id,
 });
 
+export const setIsWebrtcStatus = (isWebRTCSocket) => ({
+    type: types.SET_WEBRTC_SOCKET_STATUS,
+    payload: isWebRTCSocket
+});
+
 export const resetSpace = () => ({
     type: types.RESET_SPACE,
 });
