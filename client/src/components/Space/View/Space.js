@@ -9,6 +9,7 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     resetSpaceUsers,
+    updateSpaceContent
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Spaces.css';
@@ -152,7 +153,7 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
-                setIsFollow(true);
+                setIsFollow(contents[i].is_follow);
                 return;
             }
         }
@@ -667,7 +668,15 @@ const Space = props => {
                                 content.type === types.PDF_TOOL) && (
                                 <button
                                     className="FollowButton"
-                                    onClick={() => setIsFollow(!isFollow)}
+                                    onClick={() => {
+                                        dispatch(
+                                            updateSpaceContent({
+                                                ...content,
+                                                is_follow: !isFollow,
+                                            }),
+                                        );
+                                        setIsFollow(!isFollow);
+                                    }}
                                 >
                                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                 </button>

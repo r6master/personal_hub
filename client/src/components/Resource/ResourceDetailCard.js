@@ -17,7 +17,6 @@ import {
 } from '../../actions';
 import styles from './Style/Resource.module.css';
 import '../../index.css';
-import 'antd/dist/antd.css';
 import { getBase64Async } from '../../utils/getBase64Async';
 import AttachModal from '../Modals/AttachModal';
 import { IconButton, Stack } from '@mui/material';

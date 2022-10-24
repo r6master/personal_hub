@@ -3853,7 +3853,7 @@ const query = {
            INNER JOIN bundle_content AS bc
            ON updated.resource_id = bc.id
            INNER JOIN users AS U
-           ON updated.user_id = U.id
+           ON bc.creator_id = U.id
            INNER JOIN content_type AS CT
                ON updated.type = CT.id`,
       [space_id, user_id, resource_id, option]

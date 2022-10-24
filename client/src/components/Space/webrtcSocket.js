@@ -231,33 +231,6 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     peerConnections[targetUser].ontrack = async event => {
                         onRemoteStreamReceived(event, targetUser, dispatch);
                     };
-                    /** sound test 용 */
-                    // window.setInterval(() => {
-                    //     if (!peerConnections[targetUser]) {
-                    //         return;
-                    //     }
-
-                    //     const receiver = peerConnections[targetUser]
-                    //         .getReceivers()
-                    //         .find(r => r.track.kind === 'audio');
-                    //     const sources = receiver.getSynchronizationSources();
-                    //     sources.forEach(source => {
-                    //         console.log('Remove sound' + JSON.stringify(source));
-                    //     });
-
-                    //     window.setInterval(() => {
-                    //         if (!peerConnections[targetUser]) {
-                    //             return;
-                    //         }
-                    //         const receiver = peerConnections[targetUser]
-                    //             .getReceivers()
-                    //             .find(r => r.track.kind === 'audio');
-                    //         const sources = receiver.getSynchronizationSources();
-                    //         sources.forEach(source => {
-                    //             console.log('Remote sound' + JSON.stringify(source));
-                    //         });
-                    //     }, 10000);
-                    // }, 10000);
                 }
                 localStream.getTracks().forEach(track => {
                     peerConnections[targetUser].addTrack(track, localStream);
@@ -426,7 +399,6 @@ export function sendDataDataChannel(data, user_id) {
             for (let i = 0; i < channelIDs.length; i++) {
                 let id = channelIDs[i];
                 if (dataChannels[id]) {
-                    console.log(data);
                     dataChannels[id].send(data);
                 }
             }
@@ -440,7 +412,6 @@ function onChannelMessageReceive(event, id) {
     try {
         if (event.data) {
             const data = JSON.parse(event.data);
-            console.log(data);
             if (data.mode === types.PLAY_TOOL) {
                 globalDispatch(setContentControl(data));
             } else {
