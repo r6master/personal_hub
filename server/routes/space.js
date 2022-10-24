@@ -673,7 +673,7 @@ module.exports = (app) => {
             );
 
             logger.debug(space_id)
-
+            logger.info(`Space join requested: ${id}`);
             return res.status(201).send({
                 is_success: true,
                 space_id: space_id,

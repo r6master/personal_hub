@@ -39,7 +39,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: 'Space_' + Math.floor(100000 + Math.random() * 900000)
+            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
         });
     }, [isOpen]);
 

@@ -334,6 +334,7 @@ const query = {
     privacy_level,
     duration,
     company_name,
+    creator_name,
     sort_key,
     sort_order,
     page,
@@ -388,6 +389,7 @@ const query = {
         LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
         ) AS c
         WHERE 1=1
+        ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
         ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
         ${
           keyword
@@ -428,6 +430,7 @@ const query = {
     privacy_level,
     duration,
     company_name,
+    creator_name,
     is_system_admin,
     is_company_admin,
     search_first_name,
@@ -468,6 +471,7 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
+            ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
             ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
             ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
             (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
@@ -697,6 +701,45 @@ const query = {
             `,
       [id]
     ),
+  get_bundle_resource_data_by_id: (id) =>{
+    return pool.query(
+      `
+      SELECT
+        bc.id,
+        bc.type,
+        bc.title,
+        bc.description,
+        bc.creator_id,
+        bc.time_created,
+        bc.company_id,
+        bc.privacy_level,
+        bc.version,
+        bc.thumbnail_url
+      FROM
+        bundle_content AS bc
+      where bc.id = $1
+            `,
+      [id]
+    )
+  },
+  get_bundle_sub_content_by_id: (id) =>
+    pool.query(
+      `
+      SELECT
+        r.title,
+        ct. "name" as type,
+        sc.bundle_id,
+        sc.resource_id as id,
+        sc.description
+      FROM
+        sub_content AS sc
+        INNER JOIN resource AS r ON r.id = sc.resource_id
+        INNER JOIN content_type AS ct ON r. "type" = ct.id
+      WHERE
+        sc.bundle_id = $1
+      `,
+      [id]
+    ),
   delete_resource: (id) =>
     pool.query("DELETE FROM resource WHERE id = $1", [id]),
   modify_resource: ({
@@ -846,8 +889,7 @@ const query = {
       "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
       [company_id, feature_id]
     )
-  }
-    ,
+  },
   delete_company_module_permission: (company_id, feature_id) =>
     pool.query(
       `DELETE FROM permission
@@ -2245,7 +2287,7 @@ const query = {
       guide_id,
       thumbnail_url,
     ]),
-  get_storage_usage_by_company: (company_id) =>{
+  get_storage_usage_by_company: (company_id) => {
     return pool.query(
       `
       SELECT COALESCE(SUM(RS.size) / 1000000, 0) AS current, 
@@ -2260,7 +2302,8 @@ const query = {
       WHERE RS.company_id = $1
         `,
       [company_id]
-    )},
+    )
+  },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
       `
@@ -3810,7 +3853,7 @@ const query = {
            INNER JOIN bundle_content AS bc
            ON updated.resource_id = bc.id
            INNER JOIN users AS U
-           ON updated.user_id = U.id
+           ON bc.creator_id = U.id
            INNER JOIN content_type AS CT
                ON updated.type = CT.id`,
       [space_id, user_id, resource_id, option]
@@ -3849,6 +3892,40 @@ const query = {
     );
   },
 
+  delete_bundle_content: (id) => {
+    return pool.query(
+      `
+      delete from bundle_content where id = $1 returning thumbnail_url
+      `,
+      [id]
+    );
+  },
+
+  update_bundle_content: (
+    id,
+    title,
+    description,
+    privacy_level,
+    version) => {
+    return pool.query(
+      `
+      update bundle_content as bc
+      set title = $2,
+      description = $3,
+      privacy_level = $4,
+      version = $5
+      where id = $1
+      returning id, thumbnail_url
+      `,
+      [id,
+        title,
+        description,
+        privacy_level,
+        version
+      ]
+    );
+  },
+
   update_bundle_content_thumbnail: (
     id,
     thumbnail) => {
@@ -3871,6 +3948,15 @@ const query = {
               $3 as description
       `,
       [bundle_id, resource_id, description]
+    );
+  },
+
+  delete_sub_content: (bundle_id) => {
+    return pool.query(
+      `
+      delete from sub_content where bundle_id = $1
+      `,
+      [bundle_id]
     );
   },
 

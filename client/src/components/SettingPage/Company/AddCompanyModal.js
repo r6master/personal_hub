@@ -72,7 +72,7 @@ const AddCompanyModal = props => {
         return (
             <div className="CompanyContainer">
                 <div className="Content">
-                    <div className="InformationConatiner">
+                    <div className="InformationContainer">
                         <label className="SmallTitle">Basic Information</label>
                         <div className="Information">
                             <div className="InputBox">
@@ -95,7 +95,7 @@ const AddCompanyModal = props => {
                             </div>
                         </div>
                     </div>
-                    <div className="PlanConatainer">
+                    <div className="PlanContainer">
                         <label className="SmallTitle">Plan</label>
                         <div className="SelectBox">
                             <PlanSelectBox

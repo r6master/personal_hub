@@ -5,7 +5,6 @@ import ContentIcon from '../../Common/ETC/ContentIcon';
 import DownloadIcon from '../../Common/Icon/Download';
 import numberFormatter from '../../../utils/numberFormatter';
 import { checkTokenExpire } from '../../../utils/auth';
-import { getBase64Async } from '../../../utils/getBase64Async';
 import axios from 'axios';
 
 const AutoChapterCapturingModal = props => {

@@ -139,24 +139,6 @@
   color: #3E7BFA;
 }
 
-.InActiveInput{
-  background-color: #F3F4F5;
-}
-
-.ResetKeywordButton{
-  display: flex;
-  margin-right: 8px;
-}
-
-.ShowResetButton{
-  visibility: unset;
-  cursor: pointer;
-  display: flex;
-}
-.HideResetButton{
-  visibility: hidden;
-}
-
 /*END Spaces*/
 
 /*Space Info Modal*/
@@ -804,7 +786,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 320px;
+  max-width: 260px;
 }
 
 .PrivacyIcon {

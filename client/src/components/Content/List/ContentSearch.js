@@ -17,6 +17,7 @@ function ContentsSearch(props) {
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
     const [page, setPage] = useState(0);
+    const [cotentType, setContentType] = React.useState(null);
     const [keyword, setKeyword] = useState('');
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [privacyLevel, setPrivacyLevel] = useState({});
@@ -33,6 +34,12 @@ function ContentsSearch(props) {
         limit: 12,
     });
 
+    
+
+    useEffect(() => {
+        setContentType(types.CONTENT_TYPE.filter(element=>element.type !== 'bundle'));
+    }, []);
+
     useEffect(() => {
         setQuery({
             type: null,
@@ -47,14 +54,6 @@ function ContentsSearch(props) {
         setPage(0);
         setContents([])
     }, [isAddContentMode]);
-
-    useEffect(() => {
-        let tempObject = [];
-        privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
-        });
-        setPrivacyLevel(tempObject);
-    }, [privacy_level]);
 
     useEffect(() => {
         let tempObject = [];
@@ -88,9 +87,9 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-
+        const resource = result.contents.filter(element=>element.type !== 'bundle');
         if (is_success) {
-            setContents(prev => [...prev, ...result.contents]);
+            setContents(prev => [...prev, ...resource]);
         }
         return is_success;
     };
@@ -204,7 +203,7 @@ function ContentsSearch(props) {
                     <div className="LeftItem">
                         <BaseSelectBox
                             title="Type"
-                            item={types.CONTENT_TYPE}
+                            item={cotentType}
                             onChange={handleChangeTypeOption}
                         />
                         <BaseSelectBox

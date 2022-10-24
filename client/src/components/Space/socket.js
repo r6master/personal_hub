@@ -33,6 +33,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
+                        element.is_follow = true;
                         element.markups = await Promise.all(
                             element.markups.map(item => {
                                 return JSON.parse(item);
@@ -88,6 +89,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
                     updateSpaceContent({
                         ...data.content,
                         activate: true,
+                        is_follow: true
                     }),
                 );
                 break;
