@@ -11,6 +11,11 @@ const Chat = props => {
     const [chatText, setChatText] = React.useState('');
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const current_user = useSelector(state => state.current_user);
+    const scrollRef = React.useRef();
+
+    React.useEffect(() => {
+        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }, [spaceChat]);
 
     const handleChangeText = event => {
         setChatText(event.target.value);
@@ -36,7 +41,7 @@ const Chat = props => {
                 <label>Space </label>
                 <label id="ParticipantsCount">{props.participantsCount}</label>
             </div>
-            <div className="ContentsContainer">
+            <div className="ContentsContainer" ref={scrollRef}>
                 {spaceChat.messages.map(element => {
                     if (current_user.data.id === element.user_id) {
                         return (

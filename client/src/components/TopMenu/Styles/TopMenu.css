@@ -33,7 +33,14 @@
     padding: 0;
     cursor: pointer;
     background-color: transparent;
-    border: none;
+    border: none;    
+    width: 140px;
+    height: 55px;
+}
+
+.TopMenu .LeftContent .Logo img {
+    width: 150px;
+    height: 55px;
 }
 
 .TopMenu .LeftContent .Menu {

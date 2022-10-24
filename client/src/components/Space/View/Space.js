@@ -9,6 +9,7 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     resetSpaceUsers,
+    updateSpaceContent
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Spaces.css';
@@ -83,11 +84,7 @@ const Space = props => {
     const handleDisconnect = e => {
         e.preventDefault();
         console.log('unexpected space exit detected');
-
-        console.log(process.env.NODE_ENV);
-
-        unsubscribeHubSocket();
-        unsubscribeWebRtcSocket(currentUser.data.id);
+        handleExitSpace();
     };
 
     React.useEffect(() => {
@@ -116,6 +113,7 @@ const Space = props => {
             }
 
             return () => {
+                handleExitSpace();
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -128,7 +126,7 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if (space.user.length > 0 && !space.isSpaceSocket) {
+            if (!space.isSpaceSocket) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
@@ -155,7 +153,7 @@ const Space = props => {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
                 setContent(contents[i]);
-                setIsFollow(true);
+                setIsFollow(contents[i].is_follow);
                 return;
             }
         }
@@ -670,7 +668,15 @@ const Space = props => {
                                 content.type === types.PDF_TOOL) && (
                                 <button
                                     className="FollowButton"
-                                    onClick={() => setIsFollow(!isFollow)}
+                                    onClick={() => {
+                                        dispatch(
+                                            updateSpaceContent({
+                                                ...content,
+                                                is_follow: !isFollow,
+                                            }),
+                                        );
+                                        setIsFollow(!isFollow);
+                                    }}
                                 >
                                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                 </button>
