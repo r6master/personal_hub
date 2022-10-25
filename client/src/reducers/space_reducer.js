@@ -32,8 +32,8 @@ const INITIAL_STATE = {
         description: null,
         first_name: null,
         last_name: null,
-        isSpaceSocket: false,
-        isWebRTCSocket: false,
+        isSpaceSocket: undefined,
+        isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -89,7 +89,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             let user = {};
             let users = [];
-            if (state.space.users) {
+            if (state.space && state.space.users) {
                 user = state.space.users.find(element => element.user_id === payload.user_id);
                 users = state.space.users.filter(element => element.user_id !== payload.user_id);
             }
@@ -101,14 +101,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 });
             }
 
-            user = [
-                {
-                    ...user,
-                    ...payload,
-                },
-            ];
+            user = {
+                ...user,
+                ...payload,
+            };
 
-            users = [...new Set([...users, ...user])];
+            users.push(user);
             return {
                 ...state,
                 space: {
@@ -153,20 +151,23 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...payload,
             };
 
-            let space_contents = state.space.contents.map(element => {
-                if (element.id !== payload.id) {
-                    if (element.activate) {
-                        element.activate = false;
+            let space_contents = null;
+            if (state.space.contents) {
+                space_contents = state.space.contents.map(element => {
+                    if (element.id !== payload.id) {
+                        if (element.activate) {
+                            element.activate = false;
+                            return element;
+                        }
                         return element;
                     }
-                    return element;
-                }
-                return (element = space_content);
-            });
+                    return (element = space_content);
+                });
 
-            const isNew = space_contents.findIndex(content => content.id === payload.id);
-            if (isNew === -1) {
-                space_contents.push(space_content);
+                const isNew = space_contents.findIndex(content => content.id === payload.id);
+                if (isNew === -1) {
+                    space_contents.push(space_content);
+                }
             }
 
             return {
