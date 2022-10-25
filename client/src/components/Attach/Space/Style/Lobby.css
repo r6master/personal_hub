@@ -1,0 +1,103 @@
+.LobbyMainLayout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: scroll;
+}
+
+.TopMenu {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 80px;
+  background: #FFFFFF;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1), 0px 10px 40px rgba(0, 0, 0, 0.06);
+  padding-right: 43px;
+  padding-left: 121px;
+  z-index: 1;
+}
+
+.TopMenu .LogoContainer {
+  
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.TopMenu .MenuContainer {
+  display: flex;
+  flex: 1;
+}
+
+.TopMenu .MenuContainer button {
+  margin-left: 32px;
+  border: none;
+  background-color: transparent;
+  font-style: normal;
+  color: #555770;
+  cursor: pointer;
+}
+
+.TopMenu .MenuContainer button:hover {
+  color: #3E7BFA;
+}
+
+.TopMenu .UserTool {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.TopMenu .UserTool .UserData {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.TopMenu .UserTool .UserData label {
+  display: flex;
+  flex-direction: row;
+  font-family: Noto Sans, Inter, Arial;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  margin-left: 9px;
+}
+
+/*Detail Search Component*/
+.SpaceDetailSearch{
+  width: 100%;
+  height: 100%;
+}
+
+.SpaceDetailSearch .SearchGroup{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .SearchGroup label{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 30%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .ButtonGroup{
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  height: 20%;
+}
+
+.SpaceDetailSearch .ButtonGroup div{
+  margin-left: 0.5rem;
+}

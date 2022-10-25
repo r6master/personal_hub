@@ -113,7 +113,6 @@ const Space = props => {
             }
 
             return () => {
-                handleExitSpace();
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -126,7 +125,7 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if (!space.isSpaceSocket) {
+            if (space.isSpaceSocket && !space.isSpaceSocket) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
@@ -168,6 +167,8 @@ const Space = props => {
                 space.users.find(element => element.user_id === currentUser.data.id).has_control,
             );
         }
+        if(space.users)
+        console.log('====users===='+space.users.length)
     }, [space.users]);
 
     const syncLoading = value => {
@@ -247,11 +248,13 @@ const Space = props => {
             let cUser = space.users.find(element => element.user_id === currentUser.data.id);
             let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
 
-            result.push(
-                <div key={cUser.user_id} className="Avatar">
-                    <UserAvatar user={cUser} />
-                </div>,
-            );
+            if(cUser && cUser.user_id){
+                result.push(
+                    <div key={cUser.user_id} className="Avatar">
+                        <UserAvatar user={cUser} />
+                    </div>,
+                );
+            }
 
             for (let i = 0; i < ncUser.length; i++) {
                 if (!ncUser[i].hasOwnProperty('first_name')) return;
@@ -299,7 +302,9 @@ const Space = props => {
                 result.push(tempAvatar);
             }
             return result;
-        } catch (e) {}
+        } catch (e) {
+            console.log(e.message)
+        }
     };
 
     const handleChatClick = isChat => {
