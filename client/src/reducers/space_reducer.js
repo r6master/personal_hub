@@ -32,8 +32,8 @@ const INITIAL_STATE = {
         description: null,
         first_name: null,
         last_name: null,
-        isSpaceSocket: false,
-        isWebRTCSocket: false,
+        isSpaceSocket: undefined,
+        isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -87,28 +87,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_USER: {
             if (payload === undefined || !state.space) return;
 
-            let user = {};
-            let users = [];
-            if (state.space.users) {
-                user = state.space.users.find(element => element.user_id === payload.user_id);
-                users = state.space.users.filter(element => element.user_id !== payload.user_id);
-            }
-
+            let users = state.space.users ? state.space.users : [];
+            const isNew = users.findIndex(element => element.user_id === payload.user_id);
+            
             if (payload.has_control) {
                 users = users.map(element => {
                     element.has_control = false;
-                    return element;
+                    return element
                 });
             }
 
-            user = [
-                {
-                    ...user,
+            if (isNew === -1) {
+                users.push(payload);
+            }
+            else{
+                users[isNew] = {
+                    ...users[isNew],
                     ...payload,
-                },
-            ];
+                };
+            }
 
-            users = [...new Set([...users, ...user])];
             return {
                 ...state,
                 space: {
@@ -139,34 +137,28 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
         case UPDATE_SPACE_CONTENT: {
-            let space_content = {};
-            if (state.space.contents) {
-                space_content = state.space.contents.find(element => element.id === payload.id);
-            }
+            if (payload === undefined || !state.space) return;
 
-            if (!space_content) {
-                space_content = {};
-            }
-
-            space_content = {
-                ...space_content,
-                ...payload,
-            };
-
-            let space_contents = state.space.contents.map(element => {
+            let space_contents = state.space.contents ? state.space.contents : [];
+            space_contents = state.space.contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
-                        return element;
+                        return element
                     }
-                    return element;
                 }
-                return (element = space_content);
+                return element
             });
 
             const isNew = space_contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
-                space_contents.push(space_content);
+                space_contents.push(payload);
+            }
+            else{
+                space_contents[isNew] = {
+                    ...space_contents[isNew],
+                    ...payload,
+                };
             }
 
             return {

@@ -341,6 +341,7 @@ function createOffer(spaceID, target, other, peerConnections) {
     console.log('creating offer...');
 
     if (target !== other) {
+        if(!peerConnections[other]) return;
         peerConnections[other]
             .createOffer(offerOptions)
             .then(sessionDescription => {
