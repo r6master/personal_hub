@@ -301,8 +301,6 @@ const Space = props => {
 
                 result.push(tempAvatar);
             }
-
-            console.log(result)
             return result;
         } catch (e) {
             console.log(e.message)
