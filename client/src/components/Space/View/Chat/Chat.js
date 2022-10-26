@@ -38,8 +38,7 @@ const Chat = props => {
     return (
         <div className="SpaceChat">
             <div className="TitleContainer">
-                <label>Space </label>
-                <label id="ParticipantsCount">{props.participantsCount}</label>
+                <label>{props.spaceTitle}</label>
             </div>
             <div className="ContentsContainer" ref={scrollRef}>
                 {spaceChat.messages.map(element => {

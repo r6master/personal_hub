@@ -9,7 +9,7 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     resetSpaceUsers,
-    updateSpaceContent
+    updateSpaceContent,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Spaces.css';
@@ -746,9 +746,7 @@ const Space = props => {
                                 onClick={handleChatClick}
                             />
                         </div>
-                        {isChat && (
-                            <Chat participantsCount={space.users ? space.users.length : 0} />
-                        )}
+                        {isChat && <Chat spaceTitle={space.title} />}
                     </div>
                 </div>
                 <MembersModal
