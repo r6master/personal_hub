@@ -1,47 +1,36 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
-import { Tabs, Tab, IconButton, Button, Stack } from '@mui/material';
 import {
-    setResources,
-    resetResources,
     setResource,
     resetResource,
-    likeResource,
-    resetResourceLike,
     setUsers,
-    unlikeResource,
     changeResourceGroup,
     fetchResourceGroup,
     resetResourceGroup,
-    // updateResource,
 } from '../../actions';
-import Table from '../Common/Table/Table';
-import SearchBox from '../Common/ETC/SearchBox';
-import ViewMode from '../Common/Button/ViewMode';
-import CardView from '../Common/Card/CardView';
+import ContentTable from '../Content/List/ContentTable';
 import PageLoading from '../Common/ETC/PageLoading';
 import AddResourceModalTemp from './AddResourceModal';
-import { Add, ChatBubble, Download, ThumbUpAlt, ThumbUpOffAlt } from '@mui/icons-material';
 import Notification from '../Common/ETC/Notification';
 import { checkTokenExpire } from '../../utils/auth';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import ResourceDetailContent from './ResourceDetailContent';
-import MenuIcon from './MenuIcon';
 import axios from 'axios';
 import AssignGroupModal from '../Modals/AssignGroupModal';
 import './Style/Resource.css';
 import styles from './Style/Resource.module.css';
+import CreateBundleContentModal from '../Content/List/CreateBundleContetnModal';
 
-const ResourceList = () => {
+const ResourceList = props => {
+    const { isAddModal, onSetIsAddModalStatus, onSearchContents } = props;
     const dispatch = useDispatch();
     const history = useHistory();
-    const currentUserID = useSelector(state => state.current_user.data.id);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [groupPrivacyLevel, setGroupPrivacyLevel] = React.useState('');
     const resource_group = useSelector(state => state.resource_group);
     const resource = useSelector(state => state.resources.resource);
-    const resources = useSelector(state => state.resources.resources);
+    const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [isGroupPath, setIsGroupPath] = React.useState(false);
@@ -52,20 +41,9 @@ const ResourceList = () => {
         sort_key: 'title',
         sort_order: 'DESC',
     });
-    const [pageParam, setPageParam] = React.useState({
-        limit: 10,
-        totalCount: 0,
-        currentPage: 0,
-        totalPage: 0,
-    });
 
     // Table related states
     const [selectedRow, setSelectedRow] = useState('');
-    const [viewMode, setViewMode] = useState('listView');
-    const [searchKeyword, setSearchKeyword] = useState('');
-
-    // Add modal related states
-    const [isAddModalVisible, setIsAddModalVisible] = useState(false);
 
     const [notification, setNotification] = useState({
         open: false,
@@ -73,72 +51,9 @@ const ResourceList = () => {
         type: null,
     });
 
-    const TABLABEL = [
-        { label: 'Model', key: 'model' },
-        { label: 'Video', key: 'video' },
-        { label: 'Image', key: 'image' },
-        { label: 'Audio', key: 'audio' },
-        { label: 'PDF', key: 'pdf' },
-    ];
-
-    const COLUMNS = [
-        {
-            id: 'title',
-            label: 'TITLE',
-            minWidth: 300,
-            maxWidth: 300,
-            width: '15%',
-            align: 'left',
-        },
-        {
-            id: 'description',
-            label: 'DESCRIPTION',
-            minWidth: 150,
-            maxWidth: 150,
-            width: '15%',
-            align: 'center',
-        },
-        {
-            id: 'creator',
-            label: 'CREATOR',
-            maxWidth: 120,
-            minWidth: 120,
-            align: 'center',
-        },
-        {
-            id: 'size',
-            label: 'SIZE',
-            maxWidth: 120,
-            minWidth: 120,
-            align: 'center',
-        },
-        {
-            id: 'download_count',
-            label: 'DOWNLOADS',
-            maxWidth: 150,
-            minWidth: 150,
-            align: 'center',
-        },
-        {
-            id: 'like_count',
-            label: 'LIKES',
-            maxWidth: 100,
-            minWidth: 100,
-            align: 'center',
-        },
-        {
-            id: 'comment_count',
-            label: 'COMMENTS',
-            maxWidth: 100,
-            minWidth: 100,
-            align: 'center',
-        },
-    ];
 
     React.useEffect(() => {
-        fetchResources(searchParam, pageParam);
         return () => {
-            dispatch(resetResources());
             dispatch(resetResource());
         };
     }, []);
@@ -154,42 +69,6 @@ const ResourceList = () => {
         setIsLoading(prev => !prev);
     };
 
-    const initParam = () => {
-        let paramSearch = {
-            ...searchParam,
-            keyword: null,
-        };
-        let paramPage = {
-            ...pageParam,
-            totalCount: 0,
-            currentPage: 0,
-            totalPage: 0,
-        };
-        setSearchParam(paramSearch);
-        setPageParam(paramPage);
-
-        return { paramSearch, paramPage };
-    };
-
-    const fetchResources = async (paramSearch, paramPage) => {
-        const request = await axios.get(
-            `/api/resources?type=${paramSearch.type}&keyword=${paramSearch.keyword}&page=${paramPage.currentPage}&limit=${paramPage.limit}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result, message } = request.data;
-        if (is_success) {
-            dispatch(resetResources());
-            setPageParam({
-                limit: result.limit,
-                totalCount: result.total_count,
-                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
-                currentPage: parseInt(result.page),
-            });
-            dispatch(setResources(result.resources));
-        } else {
-        }
-    };
-
     const fetchContentAccess = async (contentType, contentID) => {
         const request = await axios.get(
             `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
@@ -203,13 +82,13 @@ const ResourceList = () => {
 
     // GROUP Asssignment related functions //
     const handleGroupModalOpen = () => {
-        setIsAddModalVisible(false);
+        onSetIsAddModalStatus()
         setIsGroupModalVisible(true);
         setIsGroupPath(false);
     };
 
     const handleGroupModalCancel = () => {
-        setIsAddModalVisible(true);
+        onSetIsAddModalStatus()
         setIsGroupModalVisible(false);
         setIsGroupPath(true);
     };
@@ -238,35 +117,6 @@ const ResourceList = () => {
         setNotification(notification);
     };
 
-    const handleTypeChange = (event, newValue) => {
-        let tempParams = initParam();
-        let paramSearch = { ...tempParams.paramSearch, type: newValue };
-        fetchResources(paramSearch, tempParams.paramPage);
-        setSearchParam(paramSearch);
-    };
-
-    const handleSearch = async keyword => {
-        let paramSearch = { ...searchParam, keyword: keyword };
-        setSearchParam(paramSearch);
-        fetchResources(paramSearch, pageParam);
-    };
-
-    const handleKeywordChange = keyword => {
-        setSearchKeyword(keyword);
-    };
-
-    const handleCancelSearch = async () => {
-        fetchResources(searchParam, pageParam);
-    };
-
-    const handleViewModeClick = () => {
-        if (viewMode === 'listView') {
-            setViewMode('cardView');
-        } else {
-            setViewMode('listView');
-        }
-    };
-
     const handleResourceItemClick = async (e, data) => {
         if (selectedRow === data.id) return;
         const request = await axios.get(`/api/resource?id=${data.id}`, await checkTokenExpire());
@@ -278,83 +128,26 @@ const ResourceList = () => {
         setSelectedRow(data.id);
     };
 
-    const handleDoubleClick = (id, type) => {
-        history.push(`/resource/view/id=${id}&type=${type}`);
-    };
+    const handleDoubleClick = async (id, type) => {
+        if (type === 'bundle') {
+            const { headers } = await checkTokenExpire();
+            const request = await axios.get('/api/bundle_resource', {
+                params:{
+                    id: id
+                },
+                headers
+            });
 
-    const handleModalVisibility = () => {
-        setIsAddModalVisible(!isAddModalVisible);
-    };
+            const {is_success, result} = request.data;
 
-    const handleChangePage = value => {
-        let result = {
-            ...pageParam,
-            currentPage: value,
-        };
-        fetchResources(searchParam, result);
-        setPageParam(result);
-    };
+            if(is_success){
+                dispatch(setResource(result))
+            }
 
-    const handleChangeSort = (sortKey, sortOrder) => {
-        let paramSearch = {
-            ...searchParam,
-            sort_key: sortKey === 'creator' ? 'first_name' : sortKey,
-            sort_order: sortOrder,
-        };
-        fetchResources(paramSearch, pageParam);
-        setSearchParam(paramSearch);
-    };
-
-    const renderCardActions = cardData => {
-        const { download_count, like_count, comment_count, id, is_liked } = cardData;
-
-        return (
-            <>
-                <Button variant="text" startIcon={<Download />}>
-                    {download_count}
-                </Button>
-                {is_liked ? (
-                    <Button
-                        variant="text"
-                        startIcon={<ThumbUpAlt />}
-                        onClick={async () => {
-                            await dispatch(
-                                unlikeResource({
-                                    resource_id: id,
-                                    user_id: currentUserID,
-                                }),
-                            );
-                            await dispatch(resetResourceLike());
-                        }}
-                    >
-                        {like_count}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="text"
-                        startIcon={<ThumbUpOffAlt />}
-                        onClick={async () => {
-                            await dispatch(
-                                likeResource({
-                                    resource_id: id,
-                                    user_id: currentUserID,
-                                }),
-                            );
-                            await dispatch(resetResourceLike());
-                        }}
-                    >
-                        {like_count}
-                    </Button>
-                )}
-                <Button
-                    variant="text"
-                    startIcon={<ChatBubble />}
-                    onClick={() => history.push(`/resource/view/${id}?show_comments=true`)}
-                >
-                    {comment_count}
-                </Button>
-            </>
-        );
+            setIsCreateBundleModal(!isCreateBundleModal)
+        } else {
+            history.push(`/resource/view/id=${id}&type=${type}`);
+        }
     };
 
     const handleAddResource = async values => {
@@ -379,7 +172,7 @@ const ResourceList = () => {
                     title: values.title,
                     type: values.type,
                     updator_id: values.updator_id,
-                    chapters: values.chapters
+                    chapters: values.chapters,
                 },
                 await checkTokenExpire(),
             );
@@ -399,11 +192,7 @@ const ResourceList = () => {
             formData.append('id', result);
             formData.append('type', values.type);
 
-            request = await axios.post(
-                '/api/uploadfile',
-                formData,
-                await checkTokenExpire(),
-            );
+            request = await axios.post('/api/uploadfile', formData, await checkTokenExpire());
             const upload_is_success = request.data.is_success;
             const error_message = request.data.message;
 
@@ -414,6 +203,9 @@ const ResourceList = () => {
                     type: 'error',
                 });
                 return;
+            }
+            else{
+                onSearchContents()
             }
 
             if (values.privacy_level === groupPrivacyLevel) {
@@ -444,62 +236,11 @@ const ResourceList = () => {
     };
 
     return (
-        <Stack
-            direction="row"
-            justifyContent="flex-start"
-            alignItems="flex-start"
-            spacing={2}
-            sx={{ height: '100%', padding: '0.5em 0.8em' }}
-        >
-            <div className="TableContainer">
-                <Tabs value={searchParam.type} onChange={handleTypeChange}>
-                    {TABLABEL.map(label => {
-                        return <Tab label={label.label} value={label.key} key={label.key} />;
-                    })}
-                </Tabs>
-                <div className="TableToolBar">
-                    <SearchBox
-                        onKeyPress={handleSearch}
-                        onCancel={handleCancelSearch}
-                        searchType="content"
-                        keyword={searchKeyword}
-                        onChangeKeyword={handleKeywordChange}
-                    />
-                    <div className="ToolBarRight">
-                        <ViewMode viewMode={viewMode} onClick={handleViewModeClick} />
-                        <IconButton onClick={handleModalVisibility}>
-                            <Add />
-                        </IconButton>
-                    </div>
-                </div>
-                {resources &&
-                    (viewMode === 'listView' ? (
-                        <Table
-                            data={resources}
-                            columnList={COLUMNS}
-                            actions={
-                                <MenuIcon
-                                    fetchData={() => fetchResources(searchParam, pageParam)}
-                                />
-                            }
-                            onRowClick={handleResourceItemClick}
-                            onDoubleClick={handleDoubleClick}
-                            selectedRow={selectedRow}
-                            page={pageParam}
-                            onPageChange={handleChangePage}
-                            onChangeSort={handleChangeSort}
-                        />
-                    ) : (
-                        <CardView
-                            cardData={resources}
-                            actions={renderCardActions}
-                            onClick={handleResourceItemClick}
-                            selectedCard={selectedRow}
-                            onPageChange={handleChangePage}
-                            page={pageParam}
-                        />
-                    ))}
-            </div>
+        <>
+            <ContentTable
+                onRowClick={handleResourceItemClick}
+                onRowDoubleClick={handleDoubleClick}
+            />
             <div className={styles.DetailCardHeight}>
                 <DetailCardContainer title={'Detail'} isContent={resource.id ? true : false}>
                     <ResourceDetailContent
@@ -509,12 +250,11 @@ const ResourceList = () => {
                 </DetailCardContainer>
             </div>
             <AddResourceModalTemp
-                isOpen={isAddModalVisible}
+                isOpen={isAddModal}
                 onLoad={handlePageLoad}
                 onAddResource={handleAddResource}
-                onClose={handleModalVisibility}
+                onClose={onSetIsAddModalStatus}
                 onGroupModalOpen={handleGroupModalOpen}
-                resourceType={searchParam.type}
             />
             <AssignGroupModal
                 visible={isGroupModalVisible}
@@ -527,6 +267,13 @@ const ResourceList = () => {
                 onChangeGroup={changeResourceGroup}
                 modalType="asset"
             />
+            <CreateBundleContentModal
+                isOpen={isCreateBundleModal}
+                onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
+                onNotificationOpen={handleNotificationOpen}
+                onSearchContents={onSearchContents}
+                isEditMode={true}
+            />
             <Notification
                 visible={notification.open}
                 type={notification.type}
@@ -534,7 +281,7 @@ const ResourceList = () => {
                 onClose={handleNotificationClose}
             />
             {isLoading && <PageLoading />}
-        </Stack>
+        </>
     );
 };
 

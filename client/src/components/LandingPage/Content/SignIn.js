@@ -170,7 +170,7 @@ const SignIn = props => {
                 </p>
                 <a
                     className="Body1 ChangePageButton"
-                    onClick={()=>onChangePage(types.PAGE_TYPE.findPassword)}
+                    onClick={() => onChangePage(types.PAGE_TYPE.findPassword)}
                 >
                     Forgot password?
                 </a>

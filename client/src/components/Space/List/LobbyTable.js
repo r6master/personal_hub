@@ -9,7 +9,6 @@ import {
     TableBody,
     TableContainer,
 } from '@mui/material';
-
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';

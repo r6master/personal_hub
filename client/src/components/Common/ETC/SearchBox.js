@@ -21,11 +21,11 @@ const SearchBox = props => {
         detailSearchComponent,
         onDetailSearchCancel,
         dropBoxTopPosition,
-        isTyping,
         onResetKeyword,
     } = props;
 
     const [isDetailSearch, setIsDetailSearch] = useState(false);
+    const [isTyping, setIsTyping] = useState(false);
 
     useEffect(() => {
         setIsDetailSearch(isDetailSearchOption);
@@ -58,7 +58,7 @@ const SearchBox = props => {
 
     return (
         <div className="SearchContainer">
-            <div className={isTyping ? 'SearchBox' : 'SearchBox InActiveInput'}>
+            <div className={keyword.length > 0 || isTyping ? 'SearchBox' : 'SearchBox InActiveInput'}>
                 <div className="SearchButton">
                     <Search
                         isSearchMode={keyword && keyword.length > 0}
@@ -66,8 +66,16 @@ const SearchBox = props => {
                     />
                 </div>
                 <input
-                    className={isTyping ? 'SearchInput' : 'SearchInput InActiveInput'}
+                    className={
+                        keyword.length > 0 || isTyping ? 'SearchInput' : 'SearchInput InActiveInput'
+                    }
                     placeholder={`${searchType}`}
+                    onFocus={() => {
+                        setIsTyping(true);
+                    }}
+                    onBlur={() => {
+                        setIsTyping(false);
+                    }}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
@@ -80,8 +88,8 @@ const SearchBox = props => {
                 {
                     <>
                         <div onClick={onResetKeyword} className="ResetKeywordButton">
-                            <span className={isTyping ? 'ShowResetButton' : 'HideResetButton'}>
-                                <FilledCrossCircle size={24} color='#FFFFFF' BGColor='#B8BEC5'/>
+                            <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
+                                <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B8BEC5" />
                             </span>
                         </div>
                     </>

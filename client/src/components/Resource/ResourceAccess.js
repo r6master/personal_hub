@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-
 import ResourceAccessModal from './ResourceAccessModal';
 import { useSelector } from 'react-redux';
 import { AvatarGroup } from '@mui/material';
@@ -7,8 +6,6 @@ import { Avatar } from '@mui/material';
 import UserPlus from '../Common/Icon/UserPlus';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
 import UserAvatar from '../Common/ETC/UserAvatar';
-
-// import './Style/Resource.css';
 
 const ResourceAccess = props => {
     const { isModifying } = props;

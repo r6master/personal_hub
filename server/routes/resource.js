@@ -180,6 +180,40 @@ module.exports = (app) => {
     }
   });
 
+  app.get("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+    try {
+      const {
+        id
+      } = req.query;
+
+      const resource_data = await query.get_bundle_resource_data_by_id(id);
+      const sub_contents = await query.get_bundle_sub_content_by_id(id);
+
+      // convert resource's url to real address
+      resource_data.rows[0].thumbnail_url = await storage.convertResourceAddress(
+        resource_data.rows[0].thumbnail_url
+      );
+
+      logger.info(`Resource detail requested: ${req.query.id}`);
+      return res.status(200).send({
+        is_success: true,
+        result: {
+          ...resource_data.rows[0],
+          sub_resource: sub_contents.rows
+        },
+        message: "",
+      });
+    } catch (err) {
+      logger.error(
+        `Error while fetching resource ${req.query.id} detail: ${err}`
+      );
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
   app.put("/api/resource", AUTHENTICATE, async (req, res) => {
     try {
       const {
@@ -330,6 +364,109 @@ module.exports = (app) => {
     }
   });
 
+  app.put("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+    const {
+      id,
+      sub_resource,
+      title,
+      description,
+      privacy_level,
+      version,
+      thumbnail,
+      is_edit_thumbnail,
+      is_edit_sub_content
+    } = req.body;
+    try {
+      const bundle_content = await query.update_bundle_content(
+        id,
+        title,
+        description,
+        privacy_level,
+        version
+      );
+
+      if (is_edit_thumbnail) {
+        await storage.deleteFile(bundle_content.rows[0].thumbnail_url);
+        let thumbnail_path = null;
+        if (thumbnail) {
+          const extractedThumbnailFile = storage.extractPathData(
+            "image",
+            thumbnail,
+            id,
+            null,
+            true,
+            false
+          );
+          await storage.uploadFile(extractedThumbnailFile);
+          thumbnail_path = `image/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
+        }
+
+        await query.update_bundle_content_thumbnail(
+          id,
+          thumbnail_path
+        );
+      }
+
+      if (is_edit_sub_content) {
+        await query.delete_sub_content(
+          id
+        );
+        await Promise.all(
+          sub_resource.map(async (element) => {
+            await query.insert_sub_content(
+              id,
+              element.id,
+              element.description
+            );
+          })
+        );
+      }
+
+
+      logger.info(`Bundle Content updated: ${bundle_content.rows[0].id}`);
+      return res.status(201).send({
+        is_success: true,
+        message: "Bundle Content has been updated successfully",
+      });
+    } catch (err) {
+      logger.error(`Error while updating resource: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
+  app.delete("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+    const {
+      id
+    } = req.body;
+
+    try {
+      // 1. get resource's original location
+      const resource_data = await query.delete_bundle_content(id);
+
+      // 2. delete from storage
+      if (resource_data.rows[0].thumbnail_url)
+        await storage.deleteFile(resource_data.rows[0].thumbnail_url);
+
+      // 3. delete fro db
+      await query.delete_sub_content(id);
+
+      return res.status(200).send({
+        is_success: true,
+        result: id,
+        message: `Resource file ${id} has been successfully deleted`,
+      });
+    } catch (err) {
+      logger.error(`Error while deleting resource: ${err}`);
+      return res.status(200).send({
+        is_success: false,
+        message: err.message,
+      });
+    }
+  });
+
   app.post("/api/uploadfile", AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
@@ -395,7 +532,7 @@ module.exports = (app) => {
 
         await query.update_resource_fileupload(fields.id, extractedFile.fileName, thumbnail_name);
         fs.unlinkSync(files.file.filepath);
-        
+
         return res.status(200).send({
           is_success: true,
           message: "",

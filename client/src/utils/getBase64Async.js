@@ -3,7 +3,7 @@ export const getBase64Async = (file, onProgress) =>
     new Promise((resolve, reject) => {
         if (file) {
             const reader = new FileReader();
-            reader.readAsArrayBuffer(file);
+            reader.readAsDataURL(file);
             reader.onload = e => {
                 resolve(e.target.result);
             };
