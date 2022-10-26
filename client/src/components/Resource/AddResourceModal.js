@@ -70,6 +70,23 @@ const AddResourceModal = props => {
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
+        setValues({
+            ...values,
+            company_id: '',
+            description: '',
+            name: '',
+            privacy_level: '',
+            size: '',
+            thumbnail_file: '',
+            title: '',
+            blob: '',
+            updator_id: '',
+            version: '',
+            chapter: null,
+        });
+    }, [values.type]);
+
+    React.useEffect(() => {
         let tempObject = {};
         privacy_level.map(element => {
             tempObject[element.level.toLowerCase()] = element.id;
@@ -84,7 +101,7 @@ const AddResourceModal = props => {
                 tempList.push({ type: element.id, name: element.level });
             });
             setPrivacyLevelItem(tempList);
-            setContentType(commonTypes.CONTENT_TYPE.filter(element=>element.type !== 'bundle'))
+            setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
             setValues({
                 ...values,
                 company_id: currentUserCompanyID,
@@ -99,8 +116,8 @@ const AddResourceModal = props => {
         setResourceType(element.type);
         setValues({
             ...values,
-            type: element.type
-        })
+            type: element.type,
+        });
     };
 
     const importFileandPreview = (file, revoke) => {
@@ -366,11 +383,7 @@ const AddResourceModal = props => {
     const renderContent = (
         <div className="AddResourceContainer">
             <div className="AddUploadBox">
-                <BaseSelectBox
-                    title="Type"
-                    item={cotentType}
-                    onChange={handleChangeTypeOption}
-                />
+                <BaseSelectBox title="Type" item={cotentType} onChange={handleChangeTypeOption} />
             </div>
             <div className="AddUploadBox">
                 <label htmlFor="contained-button-file">
