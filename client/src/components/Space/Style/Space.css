@@ -2450,9 +2450,7 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     width: 100%;
     flex-direction: row;
-    cursor: pointer;
     justify-content: space-between;
-    cursor: pointer;
 }
 
 .BundleViewer .Viewer .BoxContainer .Box .Item .Left {
@@ -2465,6 +2463,7 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOn {
     display: flex;
     align-items: center;
+    cursor: pointer;
     transition: all ease 0.5s;
     transform: rotate(-180deg);
 }
@@ -2472,6 +2471,7 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOff {
     display: flex;
     align-items: center;
+    cursor: pointer;
     transition: all ease 0.5s;
 }
 
