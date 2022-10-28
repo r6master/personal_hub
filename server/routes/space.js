@@ -193,10 +193,6 @@ module.exports = (app) => {
                 }
             }
 
-            if (title) {
-                title = `${first_name}'s space`;
-            }
-
             if (thumbnail_url) {
                 const result = await query.get_space_sample_thumbnail();
                 thumbnail_url = result.rows[0].url;
