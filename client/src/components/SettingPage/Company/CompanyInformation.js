@@ -12,7 +12,7 @@ import { getBase64Async } from '../../../utils/getBase64Async';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import HorizontalMenu from '../../Common/Button/HorizontalMenu';
-import { useHistory } from 'react-router';
+import { useHistory, useLocation } from 'react-router';
 import ArrowLeft from '../../Common/Button/ArrowLeft';
 import LogoEditorModal from './LogoEditorModal';
 import { IconButton } from '@mui/material';
@@ -23,8 +23,11 @@ const CompanyInformation = props => {
     const { company, onFetchCompany, onNotificationOpen, isSystemAdmin } = props;
     const currentLogo = useSelector(state => state.companies.company.logo_url);
 
-    const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const history = useHistory();
+    const location = useLocation();
+
+    // const [companyInfo, setCompanyInfo]
+    const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const [user, setUser] = React.useState(null);
     const [keyword, setKeyword] = React.useState('');
@@ -48,6 +51,12 @@ const CompanyInformation = props => {
         time_to: null,
         is_logo_changed: false,
     });
+
+    React.useEffect(() => {
+        if (location.state) {
+            console.log(location.state);
+        }
+    }, [location.state]);
 
     React.useEffect(() => {
         if (company.logo_url) setThumbnailUrl(company.logo_url);

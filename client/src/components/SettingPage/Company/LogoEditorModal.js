@@ -30,6 +30,8 @@ const LogoEditorModal = props => {
 
     const getCropData = () => {
         if (typeof cropper !== 'undefined') {
+            // cropper.image.setAttribute('crossorigin', 'anonymous');
+            // cropper.image.crossOrigin = 'anonymous';
             cropper.getCroppedCanvas().toBlob(blob => {
                 onChangeThumbnail(blob);
             });
@@ -53,10 +55,12 @@ const LogoEditorModal = props => {
                     responsive={true}
                     checkCrossOrigin={false}
                     autoCropArea={1}
+                    crossOrigin="anonymous"
                     onInitialized={instance => {
                         setCropper(instance);
                     }}
                     guides={true}
+                    checkOrientation={false}
                 />
             </div>
             <div className="rightSide" style={{ width: '45%' }}>

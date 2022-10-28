@@ -7,9 +7,11 @@ import { checkTokenExpire } from '../../../utils/auth';
 import { resetCompanies, resetCompany, updateCompany } from '../../../actions';
 import axios from 'axios';
 import Notification from '../../Common/ETC/Notification';
+import { useHistory } from 'react-router';
 
 const CompanyManagement = () => {
     const dispatch = useDispatch();
+    const history = useHistory();
     const [isInformation, setIsInformation] = React.useState(true);
     const companies = useSelector(state => state.companies);
     const currentUser = useSelector(state => state.current_user.data);
@@ -45,7 +47,12 @@ const CompanyManagement = () => {
 
     const handleOpenInformation = company_id => {
         fetchCompany(company_id);
-        setIsInformation(true);
+        // setIsInformation(true);
+
+        history.push({
+            pathname: '/company/management/information',
+            state: { company_id },
+        });
     };
 
     const handleNotificationClose = () => {
