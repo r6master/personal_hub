@@ -73,9 +73,69 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case CHANGE_SPACE:
+            let space = state.space ? state.space : {};
+
+            if (space === {}) {
+                space = payload;
+            } else {
+                space = {
+                    ...space,
+                    id: payload.id,
+                    title: payload.title,
+                    description: payload.description,
+                    first_name: payload.first_name,
+                    last_name: payload.last_name,
+                    contents: payload.contents,
+                    isSpaceSocket: payload.isSpaceSocket !== undefined
+                        ? payload.isSpaceSocket
+                        : space.isSpaceSocket,
+                    isWebRTCSocket: payload.isWebRTCSocket !== undefined
+                        ? payload.isWebRTCSocket
+                        : space.isWebRTCSocket,
+                };
+                if (space.users) {
+                    let users = [];
+                    space.users = space.users.map(item => {
+                        if (item.id) {
+                            return {
+                                user_id: item.id,
+                                email: item.email,
+                                first_name: item.first_name,
+                                last_name: item.last_name,
+                                has_control: item.has_control,
+                                is_owner: item.is_owner,
+                                module_name: item.module_name,
+                                profile_url: item.profile_url,
+                                time_entry: item.time_entry,
+                            };
+                        }
+                        return item;
+                    });
+
+                    payload.users.map(element => {
+                        const duplCount = space.users.filter(
+                            item => item.user_id === element.user_id,
+                        ).length;
+                        if (duplCount === 0) {
+                            users.push(element);
+                        }
+                    });
+
+                    space = {
+                        ...space,
+                        users: [...space.users, ...users],
+                    };
+                } else {
+                    space = {
+                        ...space,
+                        users: payload.users,
+                    };
+                }
+            }
+
             return {
                 ...state,
-                space: payload,
+                space: space,
             };
 
         case SET_WEBRTC_SOCKET_STATUS:
@@ -89,18 +149,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
             let users = state.space.users ? state.space.users : [];
             const isNew = users.findIndex(element => element.user_id === payload.user_id);
-            
+
             if (payload.has_control) {
                 users = users.map(element => {
                     element.has_control = false;
-                    return element
+                    return element;
                 });
             }
 
             if (isNew === -1) {
                 users.push(payload);
-            }
-            else{
+            } else {
                 users[isNew] = {
                     ...users[isNew],
                     ...payload,
@@ -115,6 +174,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
         case REMOVE_SPACE_USER: {
             let space_user =
                 state.space.users !== null
@@ -136,6 +196,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
         case UPDATE_SPACE_CONTENT: {
             if (payload === undefined || !state.space) return;
 
@@ -144,17 +205,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
-                        return element
+                        return element;
                     }
                 }
-                return element
+                return element;
             });
 
             const isNew = space_contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
                 space_contents.push(payload);
-            }
-            else{
+            } else {
                 space_contents[isNew] = {
                     ...space_contents[isNew],
                     ...payload,

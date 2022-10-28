@@ -81,22 +81,23 @@ const Space = props => {
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
 
-    const handleDisconnect = e => {
+    const handleDisconnect = (e, space_id) => {
         e.preventDefault();
         console.log('unexpected space exit detected');
-        handleExitSpace();
+        handleExitSpace(space_id);
     };
 
     React.useEffect(() => {
+        if (!space.id) return;
         console.log('add unexpected space exit event handling');
 
-        window.addEventListener('beforeunload', handleDisconnect);
-        window.addEventListener('unload', handleDisconnect);
+        window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
+        window.addEventListener('unload', e => handleDisconnect(e, space.id));
         return () => {
-            window.removeEventListener('beforeunload', handleDisconnect);
-            window.removeEventListener('unload', handleDisconnect);
+            window.removeEventListener('beforeunload', e => handleDisconnect(e, space.id));
+            window.removeEventListener('unload', e => handleDisconnect(e, space.id));
         };
-    }, []);
+    }, [space.id]);
 
     React.useEffect(() => {
         try {
@@ -125,7 +126,7 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if (space.isSpaceSocket && !space.isSpaceSocket) {
+            if (space.isSpaceSocket === false) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
@@ -162,13 +163,18 @@ const Space = props => {
     }, [space.contents]);
 
     React.useEffect(() => {
-        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
-            setIsControl(
-                space.users.find(element => element.user_id === currentUser.data.id).has_control,
-            );
+        let has_control = false;
+        if (
+            space.users &&
+            space.users.find(element => element.user_id === currentUser.data.id) &&
+            space.users.find(element => element.user_id === currentUser.data.id).has_control
+        ) {
+            has_control = space.users.find(
+                element => element.user_id === currentUser.data.id,
+            ).has_control;
         }
-        if(space.users)
-        console.log('====users===='+space.users.length)
+
+        setIsControl(has_control);
     }, [space.users]);
 
     const syncLoading = value => {
@@ -248,7 +254,7 @@ const Space = props => {
             let cUser = space.users.find(element => element.user_id === currentUser.data.id);
             let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
 
-            if(cUser && cUser.user_id){
+            if (cUser && cUser.user_id) {
                 result.push(
                     <div key={cUser.user_id} className="Avatar">
                         <UserAvatar user={cUser} />
@@ -303,7 +309,7 @@ const Space = props => {
             }
             return result;
         } catch (e) {
-            console.log(e.message)
+            console.log(e.message);
         }
     };
 
@@ -389,10 +395,10 @@ const Space = props => {
         );
     };
 
-    const handleExitSpace = async () => {
+    const handleExitSpace = async space_id => {
         await axios.put(
-            `/api/space_exit?space_id=${space.id}`,
-            { space_id: space.id },
+            `/api/space_exit?space_id=${space_id}`,
+            { space_id: space_id },
             await checkTokenExpire(),
         );
 
@@ -794,7 +800,7 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={handleExitSpace}
+                    onClick={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -807,7 +813,7 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={EndSpace}
-                    onClick2={handleExitSpace}
+                    onClick2={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}

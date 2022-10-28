@@ -44,6 +44,10 @@ const UserAvatar = props => {
                 );
             }
 
+            tempAvatar = (
+                <Tooltip title={`${user.first_name} ${user.last_name}`}>{tempAvatar}</Tooltip>
+            );
+
             if (color) {
                 tempAvatar = (
                     <EffectBadge
@@ -55,10 +59,6 @@ const UserAvatar = props => {
                     />
                 );
             }
-
-            tempAvatar = (
-                <Tooltip title={`${user.first_name} ${user.last_name}`}>{tempAvatar}</Tooltip>
-            );
 
             return tempAvatar;
         } catch (e) {

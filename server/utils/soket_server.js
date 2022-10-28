@@ -163,6 +163,14 @@ io.on("connection", (socket) => {
       // 2. room join
       socket.join(space.rows[0].id);
 
+      
+
+      // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
+      io.sockets.in(space.rows[0].id).emit("command", {
+        type: "join",
+        user: current_user,
+      });
+
       // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       io.in(socket.id).emit("command", {
         type: "join_sync_data",
@@ -171,12 +179,6 @@ io.on("connection", (socket) => {
           users: users.rows.filter((element) => element.user_id !== user_id),
           contents: contents.rows,
         },
-      });
-
-      // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
-      io.sockets.in(space.rows[0].id).emit("command", {
-        type: "join",
-        user: current_user,
       });
 
       if (contents.rows && contents.rows.length > 0) {
@@ -376,16 +378,16 @@ const updateUserControl = (spaceID, userID, hasControl) => {
 
 exports.exitUser = async (spaceID, userID) => {
   try {
-    if (spaces[spaceID] && spaces[spaceID][userID])
-      io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
-
     io.sockets.in(spaceID).emit("command", {
       type: "exit",
       id: userID,
     });
 
-    delete spaces[spaceID][userID];
-
+    if (spaces[spaceID] && spaces[spaceID][userID]){
+      delete spaces[spaceID][userID];
+      io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
+    }
+      
     logger.info(`user (${userID}) exited space : ${spaceID}`);
   } catch (error) {
     if (!spaces[spaceID]) {
