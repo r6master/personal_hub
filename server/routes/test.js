@@ -4,15 +4,20 @@ const {
     AUTHENTICATE
 } = require('../services/authentication');
 module.exports = app => {
-    app.put('/api/api_test_email_auth', AUTHENTICATE, async (req, res) => {
+    app.put('/api/test_email_auth', AUTHENTICATE, async (req, res) => {
         const {
             is_system_admin
-        } = req.users;
+        } = req.user;
+        
+        const {
+            email
+        } = req.body;
+
         try {
             if (is_system_admin) {
                 await query.verify_user_email(email);
                 return res.status(200).send({
-                    is_success: false
+                    is_success: true
                 });
             } else {
                 return res.status(200).send({
