@@ -17,8 +17,8 @@ import { useLocation } from 'react-router-dom';
 const TopMenu = props => {
     const history = useHistory();
     const dispatch = useDispatch();
-    const [activateMenu, setActivateMenu] = React.useState(null);
     const location = useLocation();
+    const [activateMenu, setActivateMenu] = React.useState(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);

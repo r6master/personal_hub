@@ -115,13 +115,14 @@ const App = () => {
                                 component={ARCView}
                                 featureID={1100}
                             />
-                            <Route
+                            <PrivateRouteWithModule
                                 exact
                                 path="/company/management"
-                                render={props => <CompanyManagement {...props} />}
+                                component={CompanyManagement}
+                                featureID={6110}
                             />
 
-                            <Route
+                            {/* <Route
                                 exact
                                 path="/company/management/information"
                                 render={props => (
@@ -131,7 +132,7 @@ const App = () => {
                                         {...props}
                                     />
                                 )}
-                            />
+                            /> */}
 
                             <Route
                                 exact
