@@ -3006,7 +3006,6 @@ const query = {
       privacy_level,
       description,
       company_id,
-      address,
       thumbnail_url
     ) =>
     pool.query(
@@ -3015,7 +3014,6 @@ const query = {
                 privacy_level,
                 description,
                 company_id,
-                address,
                 thumbnail_url
                 )
             VALUES
@@ -3023,11 +3021,10 @@ const query = {
                 $2,
                 $3,
                 $4,
-                $5,
-                $6
+                $5
                 )
             RETURNING id`,
-      [title, privacy_level, description, company_id, address, thumbnail_url]
+      [title, privacy_level, description, company_id, thumbnail_url]
     ),
   insert_user_space: (
     space_id,

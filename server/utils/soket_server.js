@@ -376,16 +376,16 @@ const updateUserControl = (spaceID, userID, hasControl) => {
 
 exports.exitUser = async (spaceID, userID) => {
   try {
-    if (spaces[spaceID] && spaces[spaceID][userID])
-      io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
-
     io.sockets.in(spaceID).emit("command", {
       type: "exit",
       id: userID,
     });
 
-    delete spaces[spaceID][userID];
-
+    if (spaces[spaceID] && spaces[spaceID][userID]){
+      delete spaces[spaceID][userID];
+      io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
+    }
+      
     logger.info(`user (${userID}) exited space : ${spaceID}`);
   } catch (error) {
     if (!spaces[spaceID]) {

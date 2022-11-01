@@ -73,21 +73,22 @@ const RemoteVideo = props => {
                     });
                 }
             }
-
-            videoStream.current.srcObject.getTracks().forEach(track => {
-                if (track.kind == 'video') {
-                    track.enabled = content.activate;
-                    isOpen = content.activate;
-                }
-            });
+            if (videoStream.current.srcObject.getTracks())
+                videoStream.current.srcObject.getTracks().forEach(track => {
+                    if (track.kind == 'video') {
+                        let activate = content && content.activate ? content.activate : false;
+                        track.enabled = activate;
+                        isOpen = activate;
+                    }
+                });
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
     };
 
     const renderVideo = () => {
-        if(!contents) return;
-        
+        if (!contents) return;
+
         const content = contents.find(
             element =>
                 element.user_id === user.user_id &&

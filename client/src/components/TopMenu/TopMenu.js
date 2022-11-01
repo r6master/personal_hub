@@ -46,12 +46,10 @@ const TopMenu = props => {
     }, [location.pathname]);
 
     const renderLogo = () => {
-        if (company.id) {
-            return company.logo_url === null ? (
-                <ZinnoSpaceLobby width={'150px'} />
-            ) : (
-                <img src={companyLogo} alt="company logo" />
-            );
+        if (company.id && company.logo_url) {
+            return <img src={companyLogo} alt="company logo" />;
+        } else {
+            return <ZinnoSpaceLobby width={'150px'} />;
         }
     };
 

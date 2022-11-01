@@ -79,7 +79,6 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
                 if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
                 break;
         }
-        console.log(data);
     });
 
     socket.on('content_control', async data => {

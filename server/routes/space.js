@@ -193,17 +193,10 @@ module.exports = (app) => {
                 }
             }
 
-            if (title == null) {
-                title = `${first_name}'s space`;
-            }
-
-            if (thumbnail_url == null) {
+            if (thumbnail_url) {
                 const result = await query.get_space_sample_thumbnail();
                 thumbnail_url = result.rows[0].url;
             }
-
-            // 4. 방 주소 생성
-            const address = randomString();
 
             // 5. space 생성 정보 저장
             const space = await query.create_space(
@@ -211,7 +204,6 @@ module.exports = (app) => {
                 privacy_level,
                 description,
                 company_id,
-                address,
                 thumbnail_url
             );
 
@@ -228,7 +220,6 @@ module.exports = (app) => {
             logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
-                address: space.rows[0].id,
                 message: "Space successfully created",
             });
         } catch (error) {
