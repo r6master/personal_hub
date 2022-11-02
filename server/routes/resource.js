@@ -386,7 +386,9 @@ module.exports = (app) => {
       );
 
       if (is_edit_thumbnail) {
-        await storage.deleteFile(bundle_content.rows[0].thumbnail_url);
+        if (bundle_content.rows[0].thumbnail_url)
+          await storage.deleteFile(bundle_content.rows[0].thumbnail_url);
+
         let thumbnail_path = null;
         if (thumbnail) {
           const extractedThumbnailFile = storage.extractPathData(

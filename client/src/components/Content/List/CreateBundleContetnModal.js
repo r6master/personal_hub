@@ -61,24 +61,6 @@ const CreateBundleContentModal = props => {
     }, [isOpen]);
 
     React.useEffect(() => {
-        if (isEditMode) {
-            setValues({
-                ...values,
-                is_edit_sub_content: true,
-            });
-        }
-    }, [values.sub_resource]);
-
-    React.useEffect(() => {
-        if (isEditMode) {
-            setValues({
-                ...values,
-                is_edit_thumbnail: true,
-            });
-        }
-    }, [values.thumbnail]);
-
-    React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
             if (element.level.toLowerCase() !== 'group')
@@ -167,6 +149,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: [...contentList, value],
+            is_edit_sub_content: true,
         });
         setIsAddContentMode(false);
     };
@@ -176,6 +159,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             thumbnail: await getBase64Async(event.target.files[0]),
+            is_edit_thumbnail: true,
         });
     };
 
@@ -184,6 +168,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             thumbnail: null,
+            is_edit_thumbnail: true,
         });
     };
 
@@ -213,6 +198,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: contents,
+            is_edit_sub_content: true,
         });
         setEditContent(null);
     };
@@ -222,6 +208,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: contents,
+            is_edit_sub_content: true,
         });
     };
 
