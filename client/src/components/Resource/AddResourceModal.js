@@ -72,15 +72,12 @@ const AddResourceModal = props => {
     React.useEffect(() => {
         setValues({
             ...values,
-            company_id: '',
             description: '',
             name: '',
-            privacy_level: '',
             size: '',
             thumbnail_file: '',
             title: '',
             blob: '',
-            updator_id: '',
             version: '',
             chapter: null,
         });

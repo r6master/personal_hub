@@ -28,7 +28,7 @@ import {
 import PageLoading from '../../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, height, syncLoading, isFollow } = props;
+    const { content, isControl, width, syncLoading, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -77,7 +77,7 @@ const PDFViewer = props => {
             delete window.laser;
             delete window.lastPoint;
         };
-    }, []);
+    }, [content.activate]);
 
     React.useEffect(() => {
         window.page = page.currentPage;
@@ -116,8 +116,6 @@ const PDFViewer = props => {
         if (contentControl.control.mode === types.PAGED_PAN_TOOL) {
             let currentPage = contentControl.control.data.page;
             handleControlPage(currentPage);
-
-            console.log(contentControl.control.data);
 
             const point_ratio = contentControl.control.data.point_ratio;
 
@@ -447,29 +445,29 @@ const PDFViewer = props => {
         syncLoading(true);
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.url);
-        return loadingTask.promise.then(pdf => {
+        return loadingTask.promise.then(originPdf => {
             setPage({
                 ...page,
-                totalPage: pdf.numPages,
+                totalPage: originPdf.numPages,
             });
-            setPdf(pdf);
+            setPdf(originPdf);
 
             let images = {};
-            for (let i = 1; i <= pdf.numPages; i++) {
-                pdf.getPage(i).then(async function (page) {
+            for (let i = 1; i <= originPdf.numPages; i++) {
+                originPdf.getPage(i).then(async function (page) {
                     images[i] = {
                         width: page.view[2],
                         height: page.view[3],
                     };
 
-                    if (i === pdf.numPages) {
+                    if (i === originPdf.numPages) {
                         setOriginImages({ ...images });
                     }
                 });
             }
 
             for (let i = 1; i <= 5; i++) {
-                renderPDF(pdf, i);
+                renderPDF(originPdf, i);
                 if (i === 5) {
                     setIsLoading(false);
                     syncLoading(false);
@@ -536,7 +534,7 @@ const PDFViewer = props => {
 
                     let ratio = 1;
                     if (!currentZoom) {
-                        ratio = pdfViewerRef.current.clientWidth / image.width;
+                        ratio = width / image.width;
                         setStdRatio(ratio);
                         setZoom(ratio * 100);
                         window.zoom = ratio * 100;
@@ -1267,6 +1265,11 @@ const PDFViewer = props => {
 
             if (pdfViewerRef.current.clientWidth < width) {
                 tempDiv[value].style.left = '0px';
+                // pdfViewerRef.current.scrollLeft =
+                //     (pdfViewerRef.current.scrollWidth +
+                //         pdfViewerRef.current.scrollLeft -
+                //         pdfViewerRef.current.clientWidth) /
+                //     2;
             }
 
             if (pdfViewerRef.current.clientWidth > width) {
@@ -1338,11 +1341,12 @@ const PDFViewer = props => {
 
         const imageHeight = originImages[page].height * zoom * 0.01;
 
-        let pointRatioY = (pdfViewerRef.current.scrollTop - pageHeight + screenHeight) / imageHeight;
+        let pointRatioY =
+            (pdfViewerRef.current.scrollTop - pageHeight + screenHeight) / imageHeight;
 
-        if(pointRatioY > 1){
+        if (pointRatioY > 1) {
             pointRatioY = pointRatioY - 1;
-            page += 1
+            page += 1;
         }
 
         let control_data = {

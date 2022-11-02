@@ -17,7 +17,7 @@ import {
 
 let socket = null;
 
-export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
+export const subscribeHubSocket = (dispatch, closeSpace) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
