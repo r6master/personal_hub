@@ -38,6 +38,8 @@ const PDFViewer = props => {
     const [scrollInfo, setScrollInfo] = React.useState({
         width: 0,
         height: 0,
+        scrollWidth: 0,
+        scrollHeight: 0,
     });
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [page, setPage] = React.useState({
@@ -156,6 +158,7 @@ const PDFViewer = props => {
         });
 
         setScrollInfo({
+            ...scrollInfo,
             width: maxWidth,
             height: totalHeight,
         });
@@ -1240,36 +1243,30 @@ const PDFViewer = props => {
         }
     };
 
-    const changeZoom = async currentZoom => {
-        window.zoom = currentZoom;
-        setZoom(currentZoom);
+    const changeZoom = async result => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         scrollRef.current.style.width =
-            originImages[page.currentPage].width * (currentZoom * 0.01) + 'px';
+            originImages[page.currentPage].width * (result * 0.01) + 'px';
+        const currentScrollHeight = pdfViewerRef.current.scrollHeight;
 
         let scrollHeight = 0;
         Object.keys(tempDiv).map((key, value) => {
-            let page = Number(
+            let pageNum = Number(
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
             );
 
-            const width = originImages[page].width * (currentZoom * 0.01);
-            const height = originImages[page].height * (currentZoom * 0.01);
+            const width = originImages[pageNum].width * (result * 0.01);
+            const height = originImages[pageNum].height * (result * 0.01);
             scrollHeight += height;
 
             tempDiv[value].style.width = width + 'px';
             tempDiv[value].style.height = height + 'px';
             tempDiv[value].style.transform = `translateY(${
-                (page - 1) * originImages[page].height * (currentZoom * 0.01) + page * 10
+                (pageNum - 1) * originImages[pageNum].height * (result * 0.01) + pageNum * 10
             }px)`;
 
             if (pdfViewerRef.current.clientWidth < width) {
                 tempDiv[value].style.left = '0px';
-                // pdfViewerRef.current.scrollLeft =
-                //     (pdfViewerRef.current.scrollWidth +
-                //         pdfViewerRef.current.scrollLeft -
-                //         pdfViewerRef.current.clientWidth) /
-                //     2;
             }
 
             if (pdfViewerRef.current.clientWidth > width) {
@@ -1277,24 +1274,36 @@ const PDFViewer = props => {
                 tempDiv[value].style.transform =
                     tempDiv[value].style.transform + ' translateX(-50%)';
             }
+
+            if (page.currentPage === pageNum) {
+                const currentWidth = originImages[pageNum].width * (zoom * 0.01);
+                const currentHeight = originImages[pageNum].height * (zoom * 0.01);
+
+                pdfViewerRef.current.scrollLeft =
+                    pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
+                pdfViewerRef.current.scrollTop =
+                    pdfViewerRef.current.scrollTop +( (height - currentHeight) / 2) + (20 * pageNum);
+            }
+            window.zoom = result;
+            setZoom(result);
         });
 
         scrollRef.current.style.height =
-            (page.totalPage - 1) * originImages[page.totalPage].height * (currentZoom * 0.01) +
-            originImages[page.totalPage].height * (currentZoom * 0.01) +
+            (page.totalPage - 1) * originImages[page.totalPage].height * (zoom * 0.01) +
+            originImages[page.totalPage].height * (zoom * 0.01) +
             page.totalPage * 10 +
             'px';
 
         Object.keys(fabricObjects).map((key, value) => {
             let page = Number(key);
-            fabricObjects[page].setWidth(originImages[page].width * (currentZoom * 0.01));
-            fabricObjects[page].setHeight(originImages[page].height * (currentZoom * 0.01));
+            fabricObjects[page].setWidth(originImages[page].width * (zoom * 0.01));
+            fabricObjects[page].setHeight(originImages[page].height * (zoom * 0.01));
             fabricObjects[page].zoomToPoint(
                 {
                     x: 0,
                     y: 0,
                 },
-                currentZoom * 0.01,
+                zoom * 0.01,
             );
 
             fabricObjects[page].renderAll.bind(fabricObjects[page]);
