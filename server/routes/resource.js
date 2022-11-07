@@ -561,6 +561,40 @@ module.exports = (app) => {
       chapters,
     } = req.body;
     try {
+      if (!title) {
+        return res.status(200).send({
+          is_success: false,
+          message: "title is required",
+        });
+      }
+
+      if (!type) {
+        return res.status(200).send({
+          is_success: false,
+          message: "type is required",
+        });
+      }
+
+      if (!updator_id) {
+        return res.status(200).send({
+          is_success: false,
+          message: "updator_id is required",
+        });
+      }
+      if (!company_id) {
+        return res.status(200).send({
+          is_success: false,
+          message: "company_id is required",
+        });
+      }
+
+      if (!privacy_level) {
+        return res.status(200).send({
+          is_success: false,
+          message: "privacy_level is required",
+        });
+      }
+
       // 1. save meta data
       //create data
       const data = {
