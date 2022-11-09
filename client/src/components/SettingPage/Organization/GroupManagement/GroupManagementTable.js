@@ -13,6 +13,8 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import styles from '../../Style/Organization.module.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import Plus from '../../../Common/Button/Plus';
+import AssignUserModal from '../../../Modals/AssignUserModal';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const { Option } = Select;
@@ -297,6 +299,9 @@ const GroupManagementTable = () => {
     return (
         <div>
             <Form.Item label={'User'}>
+                <span className={styles.AddUserBtn}>
+                    <Plus onClick />
+                </span>
                 <MaterialTable
                     columns={getTableColumns()}
                     data={groups.selected_group_user_data}
@@ -342,6 +347,7 @@ const GroupManagementTable = () => {
                     onRowClick={handleAssetRowClick}
                 />
             </Form.Item>
+            <AssignUserModal visible={true} />
         </div>
     );
 };

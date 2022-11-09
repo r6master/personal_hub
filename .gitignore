@@ -23,6 +23,7 @@ dev.js
 .vscode
 /files
 client/yarn.lock
+.prettierignore
 
 npm-debug.log*
 yarn-debug.log*

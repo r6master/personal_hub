@@ -4,11 +4,11 @@ import axios from 'axios';
 import { Modal, Select, notification } from 'antd';
 import {
     addUserToGroup,
-    fetchUsersList,
-    fetchAssignUserCompanyUsers,
-    fetchAssignUserDomainUser,
+    // fetchUsersList,
+    // fetchAssignUserCompanyUsers,
+    // fetchAssignUserDomainUser,
 } from '../../actions';
-import { authorizeRequest } from '../../utils/token';
+import { authorizeRequest } from '../../components/utils/token';
 import styles from './Modals.module.css';
 
 const { Option } = Select;
@@ -67,11 +67,11 @@ class AssignUserModal extends Component {
 
     handleInputSearch(value) {
         if (value !== null && value.length >= 2) {
-            if (/\S+@\S+\.\S+/.test(value)) {
-                this.props.fetchAssignUserDomainUser(value);
-            } else {
-                this.props.fetchAssignUserCompanyUsers(this.props.assignUsers.company_id, value);
-            }
+            // if (/\S+@\S+\.\S+/.test(value)) {
+            //     this.props.fetchAssignUserDomainUser(value);
+            // } else {
+            //     this.props.fetchAssignUserCompanyUsers(this.props.assignUsers.company_id, value);
+            // }
         }
     }
 
@@ -97,18 +97,18 @@ class AssignUserModal extends Component {
                         showSearch
                         autoFocus
                         className={styles.AddUserInput}
-                        disabled={this.props.assignUsers.is_fetching}
-                        loading={this.props.assignUsers.is_fetching}
+                        disabled={this.props.assignUsers?.is_fetching}
+                        loading={this.props.assignUsers?.is_fetching}
                         placeholder={
-                            this.props.assignUsers.is_fetching
+                            this.props.assignUsers?.is_fetching
                                 ? 'Please wait while fetching users list...'
                                 : 'Enter an email'
                         }
                         onChange={this.handleInputChange}
                         onSearch={this.handleInputSearch}
                     >
-                        {this.props.assignUsers.users_data !== null &&
-                            this.props.assignUsers.users_data.map(({ id, email }) => (
+                        {this.props.assignUsers?.users_data !== null &&
+                            this.props.assignUsers?.users_data.map(({ id, email }) => (
                                 <Option key={id} value={email}>
                                     {email}
                                 </Option>
@@ -130,7 +130,7 @@ function mapStateToProps({ current_user, groups, assignUsers }) {
 
 export default connect(mapStateToProps, {
     addUserToGroup,
-    fetchUsersList,
-    fetchAssignUserCompanyUsers,
-    fetchAssignUserDomainUser,
+    // fetchUsersList,
+    // fetchAssignUserCompanyUsers,
+    // fetchAssignUserDomainUser,
 })(AssignUserModal);
