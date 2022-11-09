@@ -109,6 +109,7 @@ const PDFViewer = props => {
         if (!isFollow && !isControl) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
+            console.log(contentControl.control.data);
             const zoom = contentControl.control.data.ratio * stdRatio * 100;
             changeZoom(zoom);
         }
@@ -116,6 +117,7 @@ const PDFViewer = props => {
         if (isControl) return;
 
         if (contentControl.control.mode === types.PAGED_PAN_TOOL) {
+            console.log(contentControl.control.data);
             let currentPage = contentControl.control.data.page;
             handleControlPage(currentPage);
 
@@ -252,19 +254,20 @@ const PDFViewer = props => {
     }, [contentMarkup]);
 
     React.useEffect(async () => {
-        if (Object.keys(originImages).length === page.totalPage && page.totalPage !== 0){
-            setTimeout(()=>{
-                setPage({ ...page, currentPage: 1 });
-                setZoom(null);              
-            },1000);
-            
+        if (Object.keys(originImages).length === page.totalPage && page.totalPage !== 0) {
+            setPage({ ...page, currentPage: 1 });
+            setZoom(null);
         }
     }, [originImages]);
 
     //page rendering logic
     React.useEffect(async () => {
         try {
-            if (pdfViewerRef.current && (page.totalPage === 0 || Object.keys(originImages).length !== page.totalPage)) return;
+            if (
+                pdfViewerRef.current &&
+                (page.totalPage === 0 || Object.keys(originImages).length !== page.totalPage)
+            )
+                return;
             let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
             let pageNums = [];
             if (page.currentPage < 4) {
@@ -308,13 +311,13 @@ const PDFViewer = props => {
 
             await Promise.all(
                 addPage.map(key => {
+                    if (document.getElementById('page-' + content.id + '-' + key)) return;
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.id}`;
                     div.id = 'page-' + content.id + '-' + key;
                     div.style.transform = `translateY(${(key - 1) * originImages[key].height}px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(originImages[key].canvas);
-                    console.log(div)
                 }),
             );
 
@@ -326,7 +329,7 @@ const PDFViewer = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    }, [page.currentPage, originImages]);
+    }, [page, originImages]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
     React.useEffect(async () => {
@@ -489,28 +492,30 @@ const PDFViewer = props => {
                             viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                         canvas.width =
                             viewport.width || viewport.viewBox[2]; /* viewport.width is also NaN */
-                            element.render({
-                            canvasContext,
-                            viewport,
-                        }).promise.then(res => {
-                            let url = canvas.toDataURL();
+                        element
+                            .render({
+                                canvasContext,
+                                viewport,
+                            })
+                            .promise.then(res => {
+                                let url = canvas.toDataURL();
 
-                            // console.log(`render page : ${i}`);
-                            // initFabric(i, canvas, url, zoom);
+                                // console.log(`render page : ${i}`);
+                                // initFabric(i, canvas, url, zoom);
 
-                            images[i] = {
-                                canvas: canvas,
-                                url: url,
-                                width: element.view[2],
-                                height: element.view[3],
-                            };
-                            if (Object.keys(images).length === pdf.numPages) {
-                                setOriginImages({ ...images });
-                                setIsLoading(false);
-                                syncLoading(false);
-                                setPage({ ...page, totalPage: pdf.numPages}); 
-                            }
-                        });
+                                images[i] = {
+                                    canvas: canvas,
+                                    url: url,
+                                    width: element.view[2],
+                                    height: element.view[3],
+                                };
+                                if (Object.keys(images).length === pdf.numPages) {
+                                    setOriginImages({ ...images });
+                                    setIsLoading(false);
+                                    syncLoading(false);
+                                    setPage({ ...page, totalPage: pdf.numPages });
+                                }
+                            });
                     } catch (e) {
                         console.log(e);
                     }
