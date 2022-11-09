@@ -48,6 +48,7 @@ import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
+import EditIcon from '../../Common/Icon/Edit';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -521,6 +522,10 @@ const Space = props => {
                             />
                         ))}
                 </div>
+                <button className="Note">
+                    <EditIcon color="#3E7BFA" size={18} />
+                    Note
+                </button>
             </div>
         );
     };

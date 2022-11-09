@@ -13,7 +13,7 @@ const BaseFrame = props => {
         props.onClick(event);
     };
 
-    let defaultFontSize = '12px';
+    let defaultFontSize = '0.75rem';
     if (props.fontSize) {
         defaultFontSize = props.fontSize;
     }

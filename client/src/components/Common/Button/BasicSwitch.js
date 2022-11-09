@@ -16,10 +16,10 @@ const BasicSwitchRoot = styled('span')`
     font-size: 0;
     position: relative;
     display: inline-block;
-    width: 40px;
-    height: 20px;
+    width: 2.5rem;
+    height: 1.25rem;
     background: ${grey[400]};
-    border-radius: 10px;
+    border-radius: 0.625rem;
     cursor: pointer;
 
     &.Switch-disabled {
@@ -46,23 +46,23 @@ const BasicSwitchInput = styled('input')`
 
 const BasicSwitchThumb = styled('span')`
     display: block;
-    width: 14px;
-    height: 14px;
-    top: 3px;
-    left: 3px;
-    border-radius: 16px;
+    width: 0.875rem;
+    height: 0.875rem;
+    top: 0.188rem;
+    left: 0.188rem;
+    border-radius: 1rem;
     background-color: #fff;
     position: relative;
     transition: all 200ms ease;
 
     &.Switch-focusVisible {
         background-color: ${grey[500]};
-        box-shadow: 0 0 1px 8px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 0 0.063rem 0.5rem rgba(0, 0, 0, 0.25);
     }
 
     &.Switch-checked {
-        left: 22px;
-        top: 3px;
+        left: 1.375rem;
+        top: 0.188rem;
         background-color: #fff;
     }
 `;
