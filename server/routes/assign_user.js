@@ -92,6 +92,20 @@ module.exports = app => {
     } = req.body;
 
     try {
+      if(!company_id){
+        return res.status(200).send({
+          is_success: false,
+          message: 'company_id is required'
+        });
+      }
+
+      if(!user_id){
+        return res.status(200).send({
+          is_success: false,
+          message: 'user_id is required'
+        });
+      }
+
       const result = await query.assign_company_user(company_id, user_id);
 
       const company_roles = await query.get_company_roles_by_company_id(

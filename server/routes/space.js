@@ -747,14 +747,6 @@ module.exports = (app) => {
 
             exitUser(space_id, id);
 
-            // 3-1. space에 사용자가 없다면 space 종료
-            if (user_count.rows[0].user_count <= 0) {
-                await query.quit_space(space_id);
-
-                //content history 종료처리
-                await query.force_end_content_history(space_id);
-            }
-
             return res.status(201).send({
                 is_success: true,
                 message: user.rows[0].time_exit,
