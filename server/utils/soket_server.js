@@ -12,6 +12,9 @@ const query = require("../query");
 const storage = require("../utils/storage");
 const logger = require("./logger")("socket_server.js");
 const getExtension = require("../utils/get_extension");
+const {
+  v4: uuidv4
+} = require("uuid");
 
 let spaces = {};
 /*
@@ -21,7 +24,8 @@ spaces = {
         {
             socketID,
             hasControl : BOOL
-        }
+        },
+        memos:[] ----temp data
     }
 }
 */
@@ -163,6 +167,31 @@ io.on("connection", (socket) => {
       // 2. room join
       socket.join(space.rows[0].id);
 
+      let tempMemos = [{
+        "space_id": space_id,
+        "memo_id": uuidv4(),
+        "user_id": user_id,
+        "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
+        "content_id": null,
+        "time_created": new Date().toISOString(),
+        "closed": false
+      }, {
+        "space_id": space_id,
+        "memo_id": uuidv4(),
+        "user_id": user_id,
+        "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
+        "content_id": null,
+        "time_created": new Date().toISOString(),
+        "closed": false
+      }, {
+        "space_id": space_id,
+        "memo_id": uuidv4(),
+        "user_id": user_id,
+        "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
+        "content_id": null,
+        "time_created": new Date().toISOString(),
+        "closed": false
+      }]
       // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       io.in(socket.id).emit("command", {
         type: "join_sync_data",
@@ -170,6 +199,7 @@ io.on("connection", (socket) => {
           ...space.rows[0],
           users: users.rows.filter((element) => element.user_id !== user_id),
           contents: contents.rows,
+          memos: spaces[space_id] && spaces[space_id]["memos"] ? [...spaces[space_id]["memos"], ...tempMemos] : tempMemos
         },
       });
 
@@ -337,7 +367,7 @@ io.on("connection", (socket) => {
 
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
-    spaces[spaceID] = {};
+    spaces[spaceID] = {memos:[]};
   }
 
   if (!spaces[spaceID][userID]) {
@@ -381,11 +411,11 @@ exports.exitUser = async (spaceID, userID) => {
       id: userID,
     });
 
-    if (spaces[spaceID] && spaces[spaceID][userID]){
+    if (spaces[spaceID] && spaces[spaceID][userID]) {
       delete spaces[spaceID][userID];
       io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
     }
-      
+
     logger.info(`user (${userID}) exited space : ${spaceID}`);
   } catch (error) {
     if (!spaces[spaceID]) {
@@ -485,6 +515,29 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
       type: "take_control",
       target: receiver,
     });
+  } catch (error) {
+    logger.error(error.message);
+  }
+};
+
+exports.addMemo = async (space_id, user_id, memo_id, time_created, content_id, data) => {
+  try {
+    const memo_data = {
+      "space_id": space_id, // space id , cannot be null
+      "memo_id": memo_id, // memo id generated , cannot be null
+      "user_id": user_id, // user registering this memo , if not me, this memo is not modifiable by me. , cannot be null
+      "data": data, // memo data, can be null
+      "content_id": content_id, // related content , can be null
+      "time_created": time_created, // memo timestamp , cannot be null
+      "closed": false // always false because closed memo will not be transfered
+    }
+
+    io.sockets.in(space_id).emit("memo", {
+      type: "add_memo",
+      memo_data: memo_data
+    });
+
+    spaces[space_id]["memos"] = [...spaces[space_id]["memos"], memo_data];
   } catch (error) {
     logger.error(error.message);
   }

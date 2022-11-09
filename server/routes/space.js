@@ -14,6 +14,7 @@ const {
     closeContents,
     requestOpenContents,
     exitUser,
+    addMemo
 } = require("../utils/soket_server");
 const {
     randomString,
@@ -27,6 +28,9 @@ const {
 const keys = require("../../config/keys");
 const url = require("url");
 const getExtension = require("../utils/get_extension");
+const {
+    v4: uuidv4
+} = require("uuid");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -485,6 +489,44 @@ module.exports = (app) => {
             return res.status(201).send({
                 is_success: true,
                 content: content.rows[0],
+                message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.post("/api/memo", AUTHENTICATE, async (req, res) => {
+        try {
+            // 1. 추가할 contents 정보
+            const {
+                id
+            } = req.user;
+
+            const {
+                space_id,
+                content_id,
+                data
+            } = req.body;
+
+            const memo_id = uuidv4();
+            const time_created = new Date().toISOString();
+
+            if (!space_id) {
+                return res.status(200).send({
+                    is_success: false,
+                    message: "space_id is required",
+                });
+            }
+
+            addMemo(space_id, id, memo_id, time_created, content_id, data);
+
+            return res.status(201).send({
+                is_success: true,
                 message: "",
             });
         } catch (error) {
