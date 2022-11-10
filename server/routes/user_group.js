@@ -17,8 +17,9 @@ module.exports = app => {
 
   app.post('/api/user_group', AUTHENTICATE, async (req, res) => {
     try {
-      const { email, group_id } = req.body;
-      const user_data = await query.get_user_by_value('email', email);
+      const { user_id, group_id } = req.body;
+      const user_data = await query.get_user_by_value('id', user_id);
+      // const user_data = await query.get_user_by_value('email', email);
       if (user_data.rowCount !== 1) {
         logger.info(`Email not found: ${email}`);
         return res.status(200).send({

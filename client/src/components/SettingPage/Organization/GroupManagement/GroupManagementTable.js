@@ -14,17 +14,22 @@ import styles from '../../Style/Organization.module.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Plus from '../../../Common/Button/Plus';
-import AssignUserModal from '../../../Modals/AssignUserModal';
+import GroupUserAssign from './GroupUserAssign';
+import Cross from '../../../Common/Button/Cross';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const { Option } = Select;
 
-const GroupManagementTable = () => {
+const GroupManagementTable = props => {
+    const { companyID } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const groups = useSelector(state => state.groups);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const company_roles = useSelector(state => state.company_roles);
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    const handleModalOpen = () => setIsOpen(!isOpen);
 
     const handleGuideDoubleClick = id => {
         history.push(`/guide/view/${id}`);
@@ -177,6 +182,13 @@ const GroupManagementTable = () => {
                     }
                 },
             },
+            {
+                title: '',
+                field: 'delete',
+                render: () => {
+                    return <Cross />;
+                },
+            },
         ];
     };
 
@@ -300,7 +312,7 @@ const GroupManagementTable = () => {
         <div>
             <Form.Item label={'User'}>
                 <span className={styles.AddUserBtn}>
-                    <Plus onClick />
+                    <Plus onClick={handleModalOpen} />
                 </span>
                 <MaterialTable
                     columns={getTableColumns()}
@@ -347,7 +359,7 @@ const GroupManagementTable = () => {
                     onRowClick={handleAssetRowClick}
                 />
             </Form.Item>
-            <AssignUserModal visible={true} />
+            <GroupUserAssign isOpen={isOpen} companyID={companyID} onClose={handleModalOpen} />
         </div>
     );
 };
