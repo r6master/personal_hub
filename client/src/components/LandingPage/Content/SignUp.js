@@ -6,7 +6,7 @@ import { Snackbar } from '@material-ui/core';
 import * as types from '../types';
 
 const SignUp = props => {
-    const {onChangePage} = props
+    const { onChangePage } = props;
     const [password, setPassword] = React.useState('');
     const [repeatPassword, setRepeatPassword] = React.useState('');
     const [email, setEmail] = React.useState('');
@@ -48,35 +48,35 @@ const SignUp = props => {
         setPassword(e.target.value);
         setPasswordError('');
         validatePassword();
-        setIsNext(true)
+        setIsNext(true);
     };
 
     const handleRepeatPassword = e => {
         setRepeatPassword(e.target.value);
         setRepeatPasswordError('');
         confirmPassword();
-        setIsNext(true)
+        setIsNext(true);
     };
 
     const handleEmail = e => {
         setEmail(e.target.value);
         setEmailError('');
-        setIsNext(true)
+        setIsNext(true);
     };
     const handleFirstName = e => {
         setFirstName(e.target.value);
         setFirstNameError('');
-        setIsNext(true)
+        setIsNext(true);
     };
     const handleLastName = e => {
         setLastName(e.target.value);
         setLastNameError('');
-        setIsNext(true)
+        setIsNext(true);
     };
 
     const handleCheckBox = e => {
         setAgreement(!agreement);
-        setIsNext(true)
+        setIsNext(true);
     };
 
     const handleEmailModalClose = () => {
@@ -91,6 +91,16 @@ const SignUp = props => {
                 first_name: firstName.trim(),
                 last_name: lastName.trim(),
             };
+
+            const userDomain = email.split('@')[1];
+            const isDomainExist = types.COMPANY_DOMAIN.includes(userDomain);
+
+            if (!isDomainExist) {
+                setEmailError(
+                    'Not an authorized organization, please contact admin for authorization',
+                );
+                return;
+            }
 
             const request = await axios.post('/api/signup', formData);
             const { is_success, message } = request.data;
@@ -163,7 +173,11 @@ const SignUp = props => {
 
     return (
         <>
-            <a className={isNext?"Headline NextButton":"Headline NextButtonDisabled"} onClick={handleFormSubmit} disabled={isNext}>
+            <a
+                className={isNext ? 'Headline NextButton' : 'Headline NextButtonDisabled'}
+                onClick={handleFormSubmit}
+                disabled={isNext}
+            >
                 Next
             </a>
             <div className="InputBox">
@@ -176,7 +190,9 @@ const SignUp = props => {
                             value={firstName}
                             onChange={handleFirstName}
                         ></input>
-                        <FormHelperText error={true}>{firstNameError ? firstNameError : null}</FormHelperText>
+                        <FormHelperText error={true}>
+                            {firstNameError ? firstNameError : null}
+                        </FormHelperText>
                     </div>
                     <div className="FormHelperTextContainer">
                         <input
@@ -185,7 +201,9 @@ const SignUp = props => {
                             value={lastName}
                             onChange={handleLastName}
                         ></input>
-                        <FormHelperText error={true}>{lastNameError ? lastNameError : null}</FormHelperText>
+                        <FormHelperText error={true}>
+                            {lastNameError ? lastNameError : null}
+                        </FormHelperText>
                     </div>
                 </div>
             </div>
@@ -241,7 +259,9 @@ const SignUp = props => {
                             {<a className="Policy">{`Terms & Conditions`}</a>} &nbsp; apply.
                         </label>
                     </p>
-                    <FormHelperText error={true}>{agreementError ? agreementError : null}</FormHelperText>
+                    <FormHelperText error={true}>
+                        {agreementError ? agreementError : null}
+                    </FormHelperText>
                 </div>
             </div>
             {
