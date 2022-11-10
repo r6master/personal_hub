@@ -22,6 +22,7 @@ import {
     SET_SPACE_WEB_RTC_USER,
     RESET_SPACE_WEB_RTC_USERS,
     SET_WEBRTC_SOCKET_STATUS,
+    ADD_SPACE_MEMO,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -32,6 +33,7 @@ const INITIAL_STATE = {
         description: null,
         first_name: null,
         last_name: null,
+        memos: [],
         isSpaceSocket: undefined,
         isWebRTCSocket: undefined,
     },
@@ -86,12 +88,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     first_name: payload.first_name,
                     last_name: payload.last_name,
                     contents: payload.contents,
-                    isSpaceSocket: payload.isSpaceSocket !== undefined
-                        ? payload.isSpaceSocket
-                        : space.isSpaceSocket,
-                    isWebRTCSocket: payload.isWebRTCSocket !== undefined
-                        ? payload.isWebRTCSocket
-                        : space.isWebRTCSocket,
+                    memos: payload.memos,
+                    isSpaceSocket:
+                        payload.isSpaceSocket !== undefined
+                            ? payload.isSpaceSocket
+                            : space.isSpaceSocket,
+                    isWebRTCSocket:
+                        payload.isWebRTCSocket !== undefined
+                            ? payload.isWebRTCSocket
+                            : space.isWebRTCSocket,
                 };
                 if (space.users) {
                     let users = [];
@@ -392,6 +397,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 webRTCUsers: [],
             };
+
+        case ADD_SPACE_MEMO: {
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    memos: [payload, ...state.space.memos],
+                },
+            };
+        }
+
         default:
             return state;
     }

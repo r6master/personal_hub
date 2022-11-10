@@ -504,7 +504,10 @@ module.exports = (app) => {
         try {
             // 1. 추가할 contents 정보
             const {
-                id
+                id,
+                first_name,
+                last_name,
+                profile_url
             } = req.user;
 
             const {
@@ -523,7 +526,13 @@ module.exports = (app) => {
                 });
             }
 
-            addMemo(space_id, id, memo_id, time_created, content_id, data);
+            let content = null
+            if (content_id) {
+                content = await query.get_space_content_name(content_id);
+                content = content.rows.length > 0 ? content.rows[0].title : null;
+            }
+
+            addMemo(space_id, id, first_name, last_name, profile_url, memo_id, time_created, content_id, content, data);
 
             return res.status(201).send({
                 is_success: true,

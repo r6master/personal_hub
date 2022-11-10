@@ -3986,6 +3986,19 @@ const query = {
       [content_id, sub_id, keyword]
     );
   },
+
+  get_space_content_name: (content_id) => {
+    return pool.query(
+      `
+        select r.title
+        from space_contents as sc
+        inner join resource as r
+        on sc.resource_id = r.id
+        where sc.id = $1
+      `,
+      [content_id]
+    );
+  },
 };
 
 module.exports = query;

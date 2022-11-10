@@ -171,24 +171,39 @@ io.on("connection", (socket) => {
         "space_id": space_id,
         "memo_id": uuidv4(),
         "user_id": user_id,
+        "last_name": "Zinnotech",
+        "first_name": "Admin",
+        "profile_url": "https://dev-zinno-contents-bucket.storage.googleapis.com/image/1384ee40-0910-4f98-95c9-75e9dd278a2e/1384ee40-0910-4f98-95c9-75e9dd278a2e.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=contents-viewer%40zinnoemv.iam.gserviceaccount.com%2F20221110%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20221110T055300Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=309e7ba9e2f2479569188337d58a98661da44d558cde34c274d8d65ca881c56e644447ced08fc45353ca8a27b6c2bb5e4c6d065f80d293e8a8bbc3b7d1bae72e36d0ead1cc389f2fec4728d23b28e5c29d1f4132023a4caa48c3fcc68361b9a9177806529bbabb7cdd18fbc84c4aff825f9137117866102777b1eabd26b036c5d3fdc4db53654263701f1810486474373032e0a831628d3215556effcee7165fb64a71e64b06dd5431ac62ce97b16a5c3c269249f58cd59ba66d70a5914295a38a7d5f59a66b0b6dbbd34aba47da341d63c16f406cb150f416834a763b1a0be4690f5cbf8a228ff74142ba755b2acb64f11ddeddf0444e5b613b80538bfc3a7f",
         "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
         "content_id": null,
+        "content_name": 'test',
+        "user_id": user_id,
         "time_created": new Date().toISOString(),
         "closed": false
       }, {
         "space_id": space_id,
         "memo_id": uuidv4(),
         "user_id": user_id,
+        "last_name": "Zinnotech",
+        "first_name": "Admin",
+        "profile_url": "https://dev-zinno-contents-bucket.storage.googleapis.com/image/1384ee40-0910-4f98-95c9-75e9dd278a2e/1384ee40-0910-4f98-95c9-75e9dd278a2e.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=contents-viewer%40zinnoemv.iam.gserviceaccount.com%2F20221110%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20221110T055300Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=309e7ba9e2f2479569188337d58a98661da44d558cde34c274d8d65ca881c56e644447ced08fc45353ca8a27b6c2bb5e4c6d065f80d293e8a8bbc3b7d1bae72e36d0ead1cc389f2fec4728d23b28e5c29d1f4132023a4caa48c3fcc68361b9a9177806529bbabb7cdd18fbc84c4aff825f9137117866102777b1eabd26b036c5d3fdc4db53654263701f1810486474373032e0a831628d3215556effcee7165fb64a71e64b06dd5431ac62ce97b16a5c3c269249f58cd59ba66d70a5914295a38a7d5f59a66b0b6dbbd34aba47da341d63c16f406cb150f416834a763b1a0be4690f5cbf8a228ff74142ba755b2acb64f11ddeddf0444e5b613b80538bfc3a7f",
         "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
         "content_id": null,
+        "content_name": 'test',
+        "user_id": user_id,
         "time_created": new Date().toISOString(),
         "closed": false
       }, {
         "space_id": space_id,
         "memo_id": uuidv4(),
         "user_id": user_id,
+        "last_name": "Zinnotech",
+        "first_name": "Admin",
+        "profile_url": "https://dev-zinno-contents-bucket.storage.googleapis.com/image/1384ee40-0910-4f98-95c9-75e9dd278a2e/1384ee40-0910-4f98-95c9-75e9dd278a2e.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=contents-viewer%40zinnoemv.iam.gserviceaccount.com%2F20221110%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20221110T055300Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=309e7ba9e2f2479569188337d58a98661da44d558cde34c274d8d65ca881c56e644447ced08fc45353ca8a27b6c2bb5e4c6d065f80d293e8a8bbc3b7d1bae72e36d0ead1cc389f2fec4728d23b28e5c29d1f4132023a4caa48c3fcc68361b9a9177806529bbabb7cdd18fbc84c4aff825f9137117866102777b1eabd26b036c5d3fdc4db53654263701f1810486474373032e0a831628d3215556effcee7165fb64a71e64b06dd5431ac62ce97b16a5c3c269249f58cd59ba66d70a5914295a38a7d5f59a66b0b6dbbd34aba47da341d63c16f406cb150f416834a763b1a0be4690f5cbf8a228ff74142ba755b2acb64f11ddeddf0444e5b613b80538bfc3a7f",
         "data": '테스트 메시지 입니다. 안녕하세요. 테스트 입니다.',
         "content_id": null,
+        "content_name": 'test',
+        "user_id": user_id,
         "time_created": new Date().toISOString(),
         "closed": false
       }]
@@ -520,14 +535,18 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
   }
 };
 
-exports.addMemo = async (space_id, user_id, memo_id, time_created, content_id, data) => {
+exports.addMemo = async (space_id, user_id, first_name, last_name, profile_url, memo_id, time_created, content_id, content_name, data) => {
   try {
     const memo_data = {
       "space_id": space_id, // space id , cannot be null
       "memo_id": memo_id, // memo id generated , cannot be null
       "user_id": user_id, // user registering this memo , if not me, this memo is not modifiable by me. , cannot be null
+      "first_name":first_name,
+      "last_name":last_name,
+      "profile_url":profile_url,
       "data": data, // memo data, can be null
       "content_id": content_id, // related content , can be null
+      "content_name":content_name,
       "time_created": time_created, // memo timestamp , cannot be null
       "closed": false // always false because closed memo will not be transfered
     }
