@@ -5,16 +5,17 @@ import {
     setGroupGuideItem,
     setGroupAssetItem,
     changeGroupUserRole,
+    fetchGroupUserData,
 } from '../../../../actions';
 import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
 import MaterialTable, { MTableBodyRow } from 'material-table';
-import { checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import styles from '../../Style/Organization.module.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Plus from '../../../Common/Button/Plus';
-import GroupUserAssign from './GroupUserAssign';
+import GroupUserAssignModal from './GroupUserAssign';
 import Cross from '../../../Common/Button/Cross';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
@@ -93,6 +94,22 @@ const GroupManagementTable = props => {
     const handleAssetRowClick = (_e, data) => {
         if (groups.selected_group_asset_item !== data.tableData.id) {
             dispatch(setGroupAssetItem(data.tableData.id));
+        }
+    };
+
+    const handleDeleteUserGroup = async groupID => {
+        const request = await axios.delete('/api/user_group', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: groupID },
+        });
+
+        const { is_success, message } = request.data;
+
+        if (is_success) {
+            notification.success({
+                message,
+            });
+            dispatch(fetchGroupUserData(groups.selected_group_item));
         }
     };
 
@@ -185,8 +202,14 @@ const GroupManagementTable = props => {
             {
                 title: '',
                 field: 'delete',
-                render: () => {
-                    return <Cross />;
+                render: ({ group_id }) => {
+                    return (
+                        <Cross
+                            onClick={() => {
+                                handleDeleteUserGroup(group_id);
+                            }}
+                        />
+                    );
                 },
             },
         ];
@@ -359,7 +382,7 @@ const GroupManagementTable = props => {
                     onRowClick={handleAssetRowClick}
                 />
             </Form.Item>
-            <GroupUserAssign isOpen={isOpen} companyID={companyID} onClose={handleModalOpen} />
+            <GroupUserAssignModal isOpen={isOpen} companyID={companyID} onClose={handleModalOpen} />
         </div>
     );
 };
