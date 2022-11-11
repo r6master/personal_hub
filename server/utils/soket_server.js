@@ -207,6 +207,14 @@ io.on("connection", (socket) => {
         "time_created": new Date().toISOString(),
         "closed": false
       }]
+
+      let memos = spaces[space_id] && spaces[space_id]["memos"] ? [...spaces[space_id]["memos"], ...tempMemos] : tempMemos
+      memos = memos.sort(function(a,b){
+        // Turn your strings into dates, and then subtract them
+        // to get a value that is either negative, positive, or zero.
+        return new Date(b.time_created) - new Date(a.time_created);
+      }).reverse();
+
       // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       io.in(socket.id).emit("command", {
         type: "join_sync_data",
@@ -214,7 +222,7 @@ io.on("connection", (socket) => {
           ...space.rows[0],
           users: users.rows.filter((element) => element.user_id !== user_id),
           contents: contents.rows,
-          memos: spaces[space_id] && spaces[space_id]["memos"] ? [...spaces[space_id]["memos"], ...tempMemos] : tempMemos
+          memos: memos
         },
       });
 
