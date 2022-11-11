@@ -470,7 +470,18 @@ const PDFViewer = props => {
         return window['pdfjs-dist/build/pdf'];
     };
 
+    const UrlExists = (url) => {
+        var http = new XMLHttpRequest();
+        http.open('HEAD', url, false);
+        http.send();
+        if (http.status != 404)
+            return true;
+        else
+            return false;
+    }
+
     const initPDF = async () => {
+        if(!UrlExists(content.url)) return;
         setIsLoading(true);
         syncLoading(true);
         const pdfjsLib = await getPdfHandler();
@@ -520,6 +531,7 @@ const PDFViewer = props => {
                         console.log(e);
                     }
                 });
+
             }
         });
     };

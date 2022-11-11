@@ -125,7 +125,7 @@
 
 .ContentsContainer .Memo .BottomBolder{
     width: 100%;
-    height: 4px;
+    min-height: 4px;
     background: #F2F2F2;
 }
 
@@ -277,6 +277,7 @@
 
 .ContentsContainer .Memo .Content .MemoCard .Data {
     color: #000000;
+    white-space: pre-wrap;
 }
 
 .ContentsContainer .Contents .ContentOn {
@@ -468,6 +469,7 @@
     display: flex;
     overflow: auto;
     flex: 1;
+    flex-direction: column;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
