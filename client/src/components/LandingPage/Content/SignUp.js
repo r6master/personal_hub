@@ -4,6 +4,7 @@ import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import { Snackbar } from '@material-ui/core';
 import * as types from '../types';
+import BaseFrame from '../../Common/Modal/BaseFrame';
 
 const SignUp = props => {
     const { onChangePage } = props;
@@ -23,6 +24,7 @@ const SignUp = props => {
     const [repeatPasswordError, setRepeatPasswordError] = React.useState(null);
     const [agreementError, setAgreementError] = React.useState(null);
     const [openAlert, setOpenAlert] = React.useState(false);
+    const [isOpenWarning, setIsOpenWarning] = React.useState(false);
     const [isNext, setIsNext] = React.useState(false);
 
     // call stored email
@@ -81,6 +83,7 @@ const SignUp = props => {
 
     const handleEmailModalClose = () => {
         setVerificationModalVisible(false);
+        onChangePage(types.PAGE_TYPE.landingPage);
     };
 
     const handleFormSubmit = async e => {
@@ -95,18 +98,14 @@ const SignUp = props => {
             const userDomain = email.split('@')[1];
             const isDomainExist = types.COMPANY_DOMAIN.includes(userDomain);
 
-            if (!isDomainExist) {
-                setEmailError(
-                    'Not an authorized organization, please contact admin for authorization',
-                );
-                return;
-            }
-
             const request = await axios.post('/api/signup', formData);
             const { is_success, message } = request.data;
 
             if (is_success) {
-                onChangePage(types.PAGE_TYPE.landingPage);
+                if (!isDomainExist) {
+                    setIsOpenWarning(!isOpenWarning);
+                    return;
+                }
                 await axios.post('/api/request_verification', {
                     email: formData.email,
                     first_name: formData.first_name,
@@ -170,6 +169,12 @@ const SignUp = props => {
             return repeatPasswordError;
         }
     };
+
+    const renderContent = (
+        <div className="SmallTitle" style={{ padding: '1.5rem 2rem' }}>
+            Not an authorized organization, please contact admin for verification
+        </div>
+    );
 
     return (
         <>
@@ -271,6 +276,16 @@ const SignUp = props => {
                     onCancel={handleEmailModalClose}
                 />
             }
+            <BaseFrame
+                title={'Verification Required'}
+                isOpen={isOpenWarning}
+                isClose={true}
+                contents={renderContent}
+                onClick={() => {
+                    setIsOpenWarning(!isOpenWarning);
+                    onChangePage(types.PAGE_TYPE.landingPage);
+                }}
+            />
             <Snackbar open={openAlert} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
                 <Alert severity="error" onClose={handleClose}>
                     There was an error while trying to create a new account
