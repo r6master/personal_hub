@@ -35,6 +35,7 @@ const ImageViewer = props => {
     const imageRef = React.useRef();
     const canvasRef = React.useRef();
     const scrollRef = React.useRef();
+    const originImage = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [zoom, setZoom] = React.useState(100);
     const [stdRatio, setStdRatio] = React.useState(1);
@@ -330,11 +331,13 @@ const ImageViewer = props => {
                     }
                 }
 
-                window.originImageWidth = image.width;
-                window.originImageHeight = image.height;
+                originImage.current = {
+                    width:image.width,
+                    height:image.height
+                }
 
-                canvas.setWidth(image.width * ratio);
-                canvas.setHeight(image.height * ratio);
+                canvas.setWidth((image.width + 10) * ratio);
+                canvas.setHeight((image.height + 10) * ratio);
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -896,8 +899,8 @@ const ImageViewer = props => {
 
     const changeZoom = (canvas, zoom) => {
         setZoom(zoom);
-        canvas.setWidth(window.originImageWidth * zoom * 0.01);
-        canvas.setHeight(window.originImageHeight * zoom * 0.01);
+        canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
+        canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
 
         canvas.zoomToPoint(
             {
@@ -966,7 +969,7 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div className="ImageViewer" ref={imageRef}>
+            <div className="ImageViewer" id={'ImageViewer_'+content.id} ref={imageRef}>
                 <div
                     className="ScrollFrame"
                     ref={scrollRef}

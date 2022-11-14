@@ -3,7 +3,6 @@ import '../../Style/Space.css';
 import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
 import { updateSpaceContent } from '../../../../actions';
-import { da } from 'date-fns/locale';
 
 const RemoteVideo = props => {
     const dispatch = useDispatch();
@@ -16,6 +15,7 @@ const RemoteVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     const handleResize = () => {
+        if(content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return
         const ratio = getRatio(
             current_content.current.option.width,
             current_content.current.option.height,
