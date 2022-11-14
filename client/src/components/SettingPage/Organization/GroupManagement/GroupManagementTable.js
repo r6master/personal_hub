@@ -5,24 +5,32 @@ import {
     setGroupGuideItem,
     setGroupAssetItem,
     changeGroupUserRole,
+    fetchGroupUserData,
 } from '../../../../actions';
 import { Tooltip } from '@material-ui/core';
 import axios from 'axios';
 import MaterialTable, { MTableBodyRow } from 'material-table';
-import { checkTokenExpire } from '../../../../utils/auth';
+import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import styles from '../../Style/Organization.module.css';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import Plus from '../../../Common/Button/Plus';
+import GroupUserAssignModal from './GroupUserAssign';
+import Cross from '../../../Common/Button/Cross';
 
 const tableStyle = { marginBottom: '1em', boxShadow: 'none' };
 const { Option } = Select;
 
-const GroupManagementTable = () => {
+const GroupManagementTable = props => {
+    const { companyID } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const groups = useSelector(state => state.groups);
     const buttons = useSelector(state => state.current_user.data.menu.buttons);
     const company_roles = useSelector(state => state.company_roles);
+    const [isOpen, setIsOpen] = React.useState(false);
+
+    const handleModalOpen = () => setIsOpen(!isOpen);
 
     const handleGuideDoubleClick = id => {
         history.push(`/guide/view/${id}`);
@@ -86,6 +94,22 @@ const GroupManagementTable = () => {
     const handleAssetRowClick = (_e, data) => {
         if (groups.selected_group_asset_item !== data.tableData.id) {
             dispatch(setGroupAssetItem(data.tableData.id));
+        }
+    };
+
+    const handleDeleteUserGroup = async groupID => {
+        const request = await axios.delete('/api/user_group', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: groupID },
+        });
+
+        const { is_success, message } = request.data;
+
+        if (is_success) {
+            notification.success({
+                message,
+            });
+            dispatch(fetchGroupUserData(groups.selected_group_item));
         }
     };
 
@@ -173,6 +197,19 @@ const GroupManagementTable = () => {
                     } else {
                         return <span>{role_name || 'No Assigned Role'}</span>;
                     }
+                },
+            },
+            {
+                title: '',
+                field: 'delete',
+                render: ({ group_id }) => {
+                    return (
+                        <Cross
+                            onClick={() => {
+                                handleDeleteUserGroup(group_id);
+                            }}
+                        />
+                    );
                 },
             },
         ];
@@ -297,6 +334,9 @@ const GroupManagementTable = () => {
     return (
         <div>
             <Form.Item label={'User'}>
+                <span className={styles.AddUserBtn}>
+                    <Plus onClick={handleModalOpen} />
+                </span>
                 <MaterialTable
                     columns={getTableColumns()}
                     data={groups.selected_group_user_data}
@@ -342,6 +382,7 @@ const GroupManagementTable = () => {
                     onRowClick={handleAssetRowClick}
                 />
             </Form.Item>
+            <GroupUserAssignModal isOpen={isOpen} companyID={companyID} onClose={handleModalOpen} />
         </div>
     );
 };
