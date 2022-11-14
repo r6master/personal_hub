@@ -103,7 +103,7 @@ const SignUp = props => {
 
             if (is_success) {
                 if (!isDomainExist) {
-                    setIsOpenWarning(!isOpenWarning);
+                    setIsOpenWarning(true);
                     return;
                 }
                 await axios.post('/api/request_verification', {
@@ -282,7 +282,7 @@ const SignUp = props => {
                 isClose={true}
                 contents={renderContent}
                 onClick={() => {
-                    setIsOpenWarning(!isOpenWarning);
+                    setIsOpenWarning(false);
                     onChangePage(types.PAGE_TYPE.landingPage);
                 }}
             />
