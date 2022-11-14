@@ -3335,7 +3335,7 @@ const query = {
     );
   },
 
-  add_space_ar_camera: (space_id, user_id, type) =>
+  add_space_ar_camera: (space_id, user_id, type, option) =>
     pool.query(
       `
             WITH updated AS (
@@ -3344,17 +3344,19 @@ const query = {
                  space_id,
                  user_id,
                  type,
-                 time_last_use
+                 time_last_use,
+                 option
              )
              SELECT $1 as space_id,
                     $2 as user_id,
                     CT.id as type, 
-                    Now() as time_last_use
+                    Now() as time_last_use,
+                    $4 as option
              FROM   content_type AS CT 
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
@@ -3362,7 +3364,7 @@ const query = {
             on updated.user_id = users.id
             WHERE CT.id IN (SELECT type FROM updated)
             `,
-      [space_id, user_id, type]
+      [space_id, user_id, type, option]
     ),
   remove_space_content: (space_content_id) =>
     pool.query(

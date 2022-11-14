@@ -511,7 +511,7 @@ const Space = props => {
 
     const renderSideToolbar = () => {
         return (
-            <div className={!isMemo && isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
+            <div className={isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
                 <div className="SubScreenBox">
                     {space.contents &&
                         space.contents.map(element => (
@@ -524,7 +524,7 @@ const Space = props => {
                             />
                         ))}
                 </div>
-                <button className="Note" onClick={()=>setIsMemo(!isMemo)}>
+                <button className="Note" onClick={() => setIsMemo(true)}>
                     <EditIcon color="#3E7BFA" size={18} />
                     Note
                 </button>
@@ -634,7 +634,7 @@ const Space = props => {
                 <div className="ContentsContainer">
                     {isControl ? (
                         <div className="ContentTopOptionContainer" ref={optionContainerRef}>
-                            {!isMemo && <button
+                            <button
                                 className="FixedButtonPosition ContentsOpenButton"
                                 style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
                                 onClick={() => {
@@ -646,7 +646,7 @@ const Space = props => {
                                 <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
                                     <ChevronDownIcon color={'#12273D'} />
                                 </div>
-                            </button>}
+                            </button>
                             {isContentOption && (
                                 <div class="ContentOpenOption">
                                     <div className="Body2 OptionDisabled">Camera</div>
@@ -752,6 +752,7 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
+                                    content={content}
                                 />
                             )}
                         </div>
@@ -770,7 +771,11 @@ const Space = props => {
                     )}
                     {isMemo && (
                         <div className="MemoContainer">
-                            <Memo content={content} onNotificationOpen={handleNotificationOpen} onClose={()=>setIsMemo(!isMemo)}/>
+                            <Memo
+                                content={content}
+                                onNotificationOpen={handleNotificationOpen}
+                                onClose={() => setIsMemo(!isMemo)}
+                            />
                         </div>
                     )}
                 </div>

@@ -458,11 +458,15 @@ module.exports = (app) => {
             } = req.user;
 
             const {
-                space_id
+                space_id,
+            } = req.body;
+
+            let {
+                option,
             } = req.body;
 
             // 1. DB 데이터 저장
-            const content = await query.add_space_ar_camera(space_id, id, "camera");
+            const content = await query.add_space_ar_camera(space_id, id, "camera", option);
 
             // 2. module 이름 가져오기
             const modules = await query.get_modules();

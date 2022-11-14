@@ -460,14 +460,15 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
   }
 };
 
-exports.closeContents = async (space_id, id, user_id) => {
+exports.closeContents = async (space_id, id) => {
   io.sockets.in(space_id).emit("content_control", {
     type: "close_content",
     id: id,
   });
 };
 
-exports.closeRoom = async (space_id, user_id) => {
+exports.closeRoom = async (space_id) => {
+  delete spaces[space_id];
   io.sockets.in(space_id).emit("command", {
     type: "close_space",
   });
