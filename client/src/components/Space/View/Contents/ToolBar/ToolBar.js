@@ -121,6 +121,16 @@ const ToolBar = props => {
                 handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
             }
         }
+
+        if (
+            toolBarOption.mode === types.WAND_TOOL
+        ) {
+            setTool({
+                ...openTool,
+                isOptionTool: false,
+                tool: types.WAND_TOOL,
+            });
+        }
     }, [toolBarOption]);
 
     React.useEffect(() => {
