@@ -4,40 +4,80 @@ import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import { Snackbar } from '@material-ui/core';
 import * as types from '../types';
-import BaseFrame from '../../Common/Modal/BaseFrame';
+import ModalBaseFrame from '../../Common/Modal/BaseFrame';
+import ButtonBaseFrame from '../../Common/Button/BaseFrame';
+
+const EMAIL = 'Email';
+const FIRST_NAME = 'First Name';
+const LAST_NAME = 'Last_Name';
+const PASSWORD = 'Password';
+const PASSWORD_CONFIRM = 'Password Confirm';
+const AGREEMENT = 'Agreement';
 
 const SignUp = props => {
     const { onChangePage } = props;
-    const [password, setPassword] = React.useState('');
-    const [repeatPassword, setRepeatPassword] = React.useState('');
-    const [email, setEmail] = React.useState('');
-    const [firstName, setFirstName] = React.useState('');
-    const [lastName, setLastName] = React.useState('');
     const [agreement, setAgreement] = React.useState(false);
     const [verificationModalVisible, setVerificationModalVisible] = React.useState(null);
     const [unVerifiedEmail, setUnVerifiedEmail] = React.useState(null);
-    const [errorMsg, setErrorMsg] = React.useState(null);
-    const [firstNameError, setFirstNameError] = React.useState(null);
-    const [lastNameError, setLastNameError] = React.useState(null);
-    const [emailError, setEmailError] = React.useState(null);
-    const [passwordError, setPasswordError] = React.useState(null);
-    const [repeatPasswordError, setRepeatPasswordError] = React.useState(null);
-    const [agreementError, setAgreementError] = React.useState(null);
     const [openAlert, setOpenAlert] = React.useState(false);
     const [isOpenWarning, setIsOpenWarning] = React.useState(false);
     const [isNext, setIsNext] = React.useState(false);
 
+    const [inputValues, setInputValues] = React.useState({
+        EMAIL: '',
+        FIRST_NAME: '',
+        LAST_NAME: '',
+        PASSWORD: '',
+        PASSWORD_CONFIRM: '',
+    });
+
+    const [errorMessages, setErrorMessages] = React.useState({
+        EMAIL: '',
+        FIRST_NAME: '',
+        LAST_NAME: '',
+        PASSWORD: '',
+        PASSWORD_CONFIRM: '',
+        Agreement: '',
+    });
+
     // call stored email
     React.useEffect(() => {
         return () => {
-            setFirstName('');
-            setLastName('');
-            setEmail('');
-            setPassword('');
-            setRepeatPassword('');
             setAgreement(false);
+            setInputValues({
+                Email: '',
+                FIRST_NAME: '',
+                LAST_NAME: '',
+                PASSWORD: '',
+                PASSWORD_CONFIRM: '',
+            });
+            setErrorMessages({
+                Email: '',
+                FIRST_NAME: '',
+                LAST_NAME: '',
+                PASSWORD: '',
+                PASSWORD_CONFIRM: '',
+                Agreement: '',
+            });
         };
     }, []);
+
+    React.useEffect(() => {
+        if (inputValues[PASSWORD] && inputValues[PASSWORD].length < 6) {
+            setErrorMessages(errorMessages => {
+                return {
+                    ...errorMessages,
+                    Password: 'Password must be at least 6 characters in length',
+                };
+            });
+        }
+
+        if (inputValues[PASSWORD] !== inputValues[PASSWORD_CONFIRM]) {
+            setErrorMessages(errorMessages => {
+                return { ...errorMessages, PASSWORD_CONFIRM: 'Please match the password' };
+            });
+        }
+    }, [inputValues[PASSWORD], inputValues[PASSWORD_CONFIRM]]);
 
     const handleClose = (event, reason) => {
         if (reason === 'clickaway') {
@@ -46,39 +86,38 @@ const SignUp = props => {
         setOpenAlert(false);
     };
 
-    const handlePassword = e => {
-        setPassword(e.target.value);
-        setPasswordError('');
-        validatePassword();
+    const handleInput = (event, option) => {
+        console.log(Object.values(inputValues));
+        setInputValues({
+            ...inputValues,
+            [option]: event.target.value,
+        });
+        setErrorMessages({
+            ...errorMessages,
+            [option]: ``,
+        });
         setIsNext(true);
     };
 
-    const handleRepeatPassword = e => {
-        setRepeatPassword(e.target.value);
-        setRepeatPasswordError('');
-        confirmPassword();
-        setIsNext(true);
-    };
+    const handleErrorMessage = () => {
+        if (!agreement) {
+            setErrorMessages(errorMessages => {
+                return { ...errorMessages, Agreement: 'You must agree to our terms & conditions' };
+            });
+        }
 
-    const handleEmail = e => {
-        setEmail(e.target.value);
-        setEmailError('');
-        setIsNext(true);
-    };
-    const handleFirstName = e => {
-        setFirstName(e.target.value);
-        setFirstNameError('');
-        setIsNext(true);
-    };
-    const handleLastName = e => {
-        setLastName(e.target.value);
-        setLastNameError('');
-        setIsNext(true);
+        for (const [key, value] of Object.entries(inputValues)) {
+            if (!value) {
+                setErrorMessages(errorMessages => {
+                    return { ...errorMessages, [key]: `${key} is required` };
+                });
+            }
+        }
     };
 
     const handleCheckBox = e => {
         setAgreement(!agreement);
-        setIsNext(true);
+        setErrorMessages({ ...errorMessages, Agreement: '' });
     };
 
     const handleEmailModalClose = () => {
@@ -87,94 +126,70 @@ const SignUp = props => {
     };
 
     const handleFormSubmit = async e => {
-        if (email && password && firstName && lastName && agreement === true) {
-            const formData = {
-                email: email.toLowerCase().trim(),
-                password: password.trim(),
-                first_name: firstName.trim(),
-                last_name: lastName.trim(),
-            };
+        if (Object.values(inputValues).includes('') || !agreement) {
+            handleErrorMessage();
+            return;
+        }
+        if (errorMessages[PASSWORD] || errorMessages[PASSWORD_CONFIRM]) return;
 
-            const userDomain = email.split('@')[1];
-            const isDomainExist = types.COMPANY_DOMAIN.includes(userDomain);
+        const formData = {
+            email: inputValues[EMAIL].toLowerCase().trim(),
+            password: inputValues[PASSWORD].trim(),
+            first_name: inputValues[FIRST_NAME].trim(),
+            last_name: inputValues[LAST_NAME].trim(),
+        };
 
-            const request = await axios.post('/api/signup', formData);
-            const { is_success, message } = request.data;
+        const COMPANY_DOMAIN = JSON.parse(process.env.REACT_APP_COMPANY_DOMAIN);
+        const userDomain = inputValues[EMAIL].split('@')[1];
+        const isDomainExist = COMPANY_DOMAIN.includes(userDomain);
 
-            if (is_success) {
-                if (!isDomainExist) {
-                    setIsOpenWarning(true);
-                    return;
-                }
-                await axios.post('/api/request_verification', {
-                    email: formData.email,
-                    first_name: formData.first_name,
-                });
-                setUnVerifiedEmail(email);
-                setVerificationModalVisible(true);
-            } else {
-                setOpenAlert(true);
-                return setErrorMsg(message);
+        const request = await axios.post('/api/signup', formData);
+        const { is_success } = request.data;
+
+        if (is_success) {
+            console.log(COMPANY_DOMAIN);
+            if (!isDomainExist) {
+                setIsOpenWarning(true);
+                return;
             }
+            await axios.post('/api/request_verification', {
+                email: formData.email,
+                first_name: formData.first_name,
+            });
+            setUnVerifiedEmail(inputValues[EMAIL]);
+            setVerificationModalVisible(true);
         } else {
-            if (!firstName) {
-                setFirstNameError('First Name is required');
-            }
-            if (!lastName) {
-                setLastNameError('Last Name is required');
-            }
-            if (!email) {
-                setEmailError('Email is required');
-            }
-            if (!password) {
-                setPasswordError('Password is required');
-            }
-            if (!repeatPassword) {
-                setRepeatPasswordError('Confirm password is required');
-            }
-            if (!agreement) {
-                setAgreementError('You need to agree to our terms & conditions');
-            }
+            setOpenAlert(true);
         }
     };
 
-    const validatePassword = () => {
-        if (password && password.length < 6) {
-            return true;
-        } else if (passwordError) {
-            return true;
-        }
+    const handleWarningClose = () => {
+        setIsOpenWarning(false);
+        onChangePage(types.PAGE_TYPE.landingPage);
     };
 
-    const generatePasswordHelper = () => {
-        if (password && password.length < 6) {
-            return 'Password must be at least 6 characters in length';
-        } else if (passwordError) {
-            return passwordError;
-        }
-    };
-
-    const confirmPassword = () => {
-        if (password !== repeatPassword) {
-            return true;
-        } else if (repeatPasswordError) {
-            return true;
-        }
-    };
-
-    const generateRepeatPasswordHelper = () => {
-        if (password !== repeatPassword) {
-            return 'Please match the password';
-        } else if (repeatPasswordError) {
-            return repeatPasswordError;
-        }
-    };
-
-    const renderContent = (
-        <div className="SmallTitle" style={{ padding: '1.5rem 2rem' }}>
-            Not an authorized organization, please contact admin for verification
+    // TEMP //
+    const renderModalContent = (
+        <div
+            className="SmallTitle"
+            style={{ padding: '1rem 2rem', width: '38ch', textAlign: 'center' }}
+        >
+            Not an authorized organization. Please contact admin for verification
         </div>
     );
+    const renderModalAction = (
+        <div style={{ margin: '0 2rem 0.5rem 0', width: '80px' }}>
+            <ButtonBaseFrame
+                baseColor={'#3FA9FF'}
+                fontColor={'#fff'}
+                title="OK"
+                width={'100%'}
+                height={'40px'}
+                onClick={handleWarningClose}
+            />
+        </div>
+    );
+    // //
 
     return (
         <>
@@ -192,23 +207,19 @@ const SignUp = props => {
                         <input
                             className="InputText"
                             placeholder="First Name"
-                            value={firstName}
-                            onChange={handleFirstName}
+                            value={inputValues[FIRST_NAME]}
+                            onChange={e => handleInput(e, FIRST_NAME)}
                         ></input>
-                        <FormHelperText error={true}>
-                            {firstNameError ? firstNameError : null}
-                        </FormHelperText>
+                        <FormHelperText error={true}>{errorMessages[FIRST_NAME]}</FormHelperText>
                     </div>
                     <div className="FormHelperTextContainer">
                         <input
                             className="InputText"
                             placeholder="Last Name"
-                            value={lastName}
-                            onChange={handleLastName}
+                            value={inputValues[LAST_NAME]}
+                            onChange={e => handleInput(e, LAST_NAME)}
                         ></input>
-                        <FormHelperText error={true}>
-                            {lastNameError ? lastNameError : null}
-                        </FormHelperText>
+                        <FormHelperText error={true}>{errorMessages[LAST_NAME]}</FormHelperText>
                     </div>
                 </div>
             </div>
@@ -218,12 +229,10 @@ const SignUp = props => {
                     <input
                         className="InputText"
                         placeholder="Enter Your Email"
-                        value={email}
-                        onChange={handleEmail}
+                        value={inputValues[EMAIL]}
+                        onChange={e => handleInput(e, EMAIL)}
                     ></input>
-                    <FormHelperText error={true}>
-                        {errorMsg ? errorMsg : null || emailError ? emailError : null}
-                    </FormHelperText>
+                    <FormHelperText error={true}>{errorMessages[EMAIL]}</FormHelperText>
                 </div>
             </div>
             <div className="InputBox">
@@ -233,20 +242,20 @@ const SignUp = props => {
                         className="InputText"
                         placeholder="Create Password"
                         type="password"
-                        value={password}
-                        onChange={handlePassword}
+                        value={inputValues[PASSWORD]}
+                        onChange={e => handleInput(e, PASSWORD)}
                     ></input>
-                    <FormHelperText error={true}>{generatePasswordHelper()}</FormHelperText>
+                    <FormHelperText error={true}> {errorMessages[PASSWORD]}</FormHelperText>
                 </div>
                 <div className="FormHelperTextContainer PasswordMargin">
                     <input
                         className="InputText"
                         placeholder="Re-Type Password"
                         type="password"
-                        value={repeatPassword}
-                        onChange={handleRepeatPassword}
+                        value={inputValues[PASSWORD_CONFIRM]}
+                        onChange={e => handleInput(e, PASSWORD_CONFIRM)}
                     ></input>
-                    <FormHelperText error={true}>{generateRepeatPasswordHelper()}</FormHelperText>
+                    <FormHelperText error={true}>{errorMessages[PASSWORD_CONFIRM]}</FormHelperText>
                 </div>
             </div>
             <div className="OptionBoxPolicy">
@@ -264,9 +273,7 @@ const SignUp = props => {
                             {<a className="Policy">{`Terms & Conditions`}</a>} &nbsp; apply.
                         </label>
                     </p>
-                    <FormHelperText error={true}>
-                        {agreementError ? agreementError : null}
-                    </FormHelperText>
+                    <FormHelperText error={true}>{errorMessages[AGREEMENT]}</FormHelperText>
                 </div>
             </div>
             {
@@ -276,15 +283,11 @@ const SignUp = props => {
                     onCancel={handleEmailModalClose}
                 />
             }
-            <BaseFrame
+            <ModalBaseFrame
                 title={'Verification Required'}
                 isOpen={isOpenWarning}
-                isClose={true}
-                contents={renderContent}
-                onClick={() => {
-                    setIsOpenWarning(false);
-                    onChangePage(types.PAGE_TYPE.landingPage);
-                }}
+                contents={renderModalContent}
+                action={renderModalAction}
             />
             <Snackbar open={openAlert} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
                 <Alert severity="error" onClose={handleClose}>
