@@ -121,6 +121,16 @@ const ToolBar = props => {
                 handleColorClick({ target: { value: JSON.stringify(toolBarOption.option.color) } });
             }
         }
+
+        if (
+            toolBarOption.mode === types.WAND_TOOL
+        ) {
+            setTool({
+                ...openTool,
+                isOptionTool: false,
+                tool: types.WAND_TOOL,
+            });
+        }
     }, [toolBarOption]);
 
     React.useEffect(() => {
@@ -556,64 +566,70 @@ const ToolBar = props => {
     };
 
     const renderColorTools = () => {
+        if (
+            !openTool.isOptionTool ||
+            (toolBarOption.mode !== types.PEN_TOOL &&
+                toolBarOption.mode !== types.HIGHLIGHT_TOOL &&
+                toolBarOption.mode !== types.TEXT_TOOL)
+        )
+            return;
         return (
             <>
-                {openTool.isOptionTool &&
-                    (openTool.tool === types.PEN_TOOL ||
-                        openTool.tool === types.HIGHLIGHT_TOOL) && (
-                        <>
+                {(toolBarOption.mode === types.PEN_TOOL ||
+                    toolBarOption.mode === types.HIGHLIGHT_TOOL) && (
+                    <>
+                        <div
+                            className="PenSizeFrame"
+                            onClick={() => handleSizeClick(types.SIZE_SMALL)}
+                        >
                             <div
-                                className="PenSizeFrame"
+                                id="PenSizeSmall"
+                                style={
+                                    toolSize === types.SIZE_SMALL
+                                        ? {
+                                              opacity: 1,
+                                          }
+                                        : null
+                                }
                                 onClick={() => handleSizeClick(types.SIZE_SMALL)}
-                            >
-                                <div
-                                    id="PenSizeSmall"
-                                    style={
-                                        toolSize === types.SIZE_SMALL
-                                            ? {
-                                                  opacity: 1,
-                                              }
-                                            : null
-                                    }
-                                    onClick={() => handleSizeClick(types.SIZE_SMALL)}
-                                ></div>
-                            </div>
+                            ></div>
+                        </div>
+                        <div
+                            className="PenSizeFrame"
+                            onClick={() => handleSizeClick(types.SIZE_MIDDLE)}
+                        >
                             <div
-                                className="PenSizeFrame"
+                                id="PenSizeMiddle"
+                                style={
+                                    toolSize === types.SIZE_MIDDLE
+                                        ? {
+                                              opacity: 1,
+                                          }
+                                        : null
+                                }
                                 onClick={() => handleSizeClick(types.SIZE_MIDDLE)}
-                            >
-                                <div
-                                    id="PenSizeMiddle"
-                                    style={
-                                        toolSize === types.SIZE_MIDDLE
-                                            ? {
-                                                  opacity: 1,
-                                              }
-                                            : null
-                                    }
-                                    onClick={() => handleSizeClick(types.SIZE_MIDDLE)}
-                                ></div>
-                            </div>
+                            ></div>
+                        </div>
+                        <div
+                            className="PenSizeFrame"
+                            onClick={() => handleSizeClick(types.SIZE_BIG)}
+                        >
                             <div
-                                className="PenSizeFrame"
+                                id="PenSizeBig"
+                                style={
+                                    toolSize === types.SIZE_BIG
+                                        ? {
+                                              opacity: 1,
+                                          }
+                                        : null
+                                }
                                 onClick={() => handleSizeClick(types.SIZE_BIG)}
-                            >
-                                <div
-                                    id="PenSizeBig"
-                                    style={
-                                        toolSize === types.SIZE_BIG
-                                            ? {
-                                                  opacity: 1,
-                                              }
-                                            : null
-                                    }
-                                    onClick={() => handleSizeClick(types.SIZE_BIG)}
-                                ></div>
-                            </div>
-                            <div className="VerticalLine"></div>
-                        </>
-                    )}
-                {openTool.isOptionTool && openTool.tool === types.TEXT_TOOL && (
+                            ></div>
+                        </div>
+                        <div className="VerticalLine"></div>
+                    </>
+                )}
+                {toolBarOption.mode === types.TEXT_TOOL && (
                     <>
                         <div className="ToolBarButton">
                             <TextAlignLeftButton
@@ -692,14 +708,21 @@ const ToolBar = props => {
     };
 
     const renderOptionTools = () => {
+        if (
+            toolBarOption.mode !== types.PEN_TOOL &&
+            toolBarOption.mode !== types.HIGHLIGHT_TOOL &&
+            toolBarOption.mode !== types.TEXT_TOOL &&
+            toolBarOption.mode !== types.STAMP_TOOL
+        )
+            return;
         let xPosition = 0;
         let renderTool = null;
-        if (openTool.tool === types.PEN_TOOL) xPosition = 50;
-        if (openTool.tool === types.HIGHLIGHT_TOOL) xPosition = 100;
-        if (openTool.tool === types.TEXT_TOOL) xPosition = 150;
-        if (openTool.tool === types.STAMP_TOOL) xPosition = 80;
+        if (toolBarOption.mode === types.PEN_TOOL) xPosition = 50;
+        if (toolBarOption.mode === types.HIGHLIGHT_TOOL) xPosition = 100;
+        if (toolBarOption.mode === types.TEXT_TOOL) xPosition = 150;
+        if (toolBarOption.mode === types.STAMP_TOOL) xPosition = 80;
 
-        if (openTool.tool === types.STAMP_TOOL) {
+        if (toolBarOption.mode === types.STAMP_TOOL) {
             renderTool = renderStampTools();
         } else {
             renderTool = renderColorTools();
@@ -707,7 +730,7 @@ const ToolBar = props => {
 
         if (
             content.module_name !== 'zinnoGLASS' &&
-            openTool.tool === types.PEN_TOOL &&
+            toolBarOption.mode === types.PEN_TOOL &&
             !is2DMode &&
             isPenDraw !== undefined &&
             !isPenDraw
@@ -876,7 +899,7 @@ const ToolBar = props => {
                             <label>%</label>
                         </div>
                         <div className="ToolBarButton">
-                            <PlusCircleButton onClick={handleClickZoom('in')} color='#FFFFFF'/>
+                            <PlusCircleButton onClick={handleClickZoom('in')} color="#FFFFFF" />
                         </div>
                     </>
                 )}

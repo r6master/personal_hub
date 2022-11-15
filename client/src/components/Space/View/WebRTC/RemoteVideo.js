@@ -1,14 +1,33 @@
-import React, { useEffect, useState, useRef } from 'react';
-import '../../Style/Spaces.css';
-import { useSelector } from 'react-redux';
+import React, { useEffect, createRef, useRef } from 'react';
+import '../../Style/Space.css';
+import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
+import { updateSpaceContent } from '../../../../actions';
+
 const RemoteVideo = props => {
-    const { user } = props;
+    const dispatch = useDispatch();
+    const { user, content } = props;
     const videoStream = useRef(null);
+    const current_content = useRef(content);
     const ref = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
+
+    const handleResize = () => {
+        if(content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return
+        const ratio = getRatio(
+            current_content.current.option.width,
+            current_content.current.option.height,
+        );
+        dispatch(
+            updateSpaceContent({
+                ...current_content.current,
+                width: current_content.current.option.width * ratio,
+                height: current_content.current.option.height * ratio,
+            }),
+        );
+    };
 
     useEffect(() => {
         try {
@@ -49,11 +68,17 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
+            current_content.current = content;
+            window.addEventListener('resize', handleResize);
             updateVideoTrack();
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    }, [contents]);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [content && content.is_activate]);
 
     const updateVideoTrack = () => {
         try {
@@ -79,11 +104,47 @@ const RemoteVideo = props => {
                         let activate = content && content.activate ? content.activate : false;
                         track.enabled = activate;
                         isOpen = activate;
+                        if (activate) {
+                            setTimeout(() => {
+                                if (track.getSettings()) {
+                                    const ratio = getRatio(
+                                        content.option.width,
+                                        content.option.height,
+                                    );
+
+                                    dispatch(
+                                        updateSpaceContent({
+                                            ...content,
+                                            width: content.option.width * ratio,
+                                            height: content.option.height * ratio,
+                                        }),
+                                    );
+                                }
+                            }, 1000);
+                        }
                     }
                 });
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
+    };
+
+    const getRatio = (width, height) => {
+        let ratio = 1;
+
+        let widthRatio = ref.current.clientWidth / width;
+        if (height * ratio > ref.current.height) {
+            widthRatio = ref.current.clientHeight / height;
+        }
+        
+        let heightRatio = ref.current.clientHeight / height;
+        if (width * ratio > ref.current.clientWidth) {
+            heightRatio = ref.current.clientWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
     };
 
     const renderVideo = () => {

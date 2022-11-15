@@ -270,26 +270,34 @@ const PDFViewer = props => {
                 return;
             let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
             let pageNums = [];
-            if (page.currentPage < 4) {
-                pageNums = [1, 2, 3, 4, 5];
-            }
-            if (page.currentPage >= 4) {
-                pageNums = [
-                    page.currentPage - 2,
-                    page.currentPage - 1,
-                    page.currentPage,
-                    page.currentPage + 1,
-                    page.currentPage + 2,
-                ];
-            }
-            if (page.currentPage >= page.totalPage - 4) {
-                pageNums = [
-                    page.totalPage - 4,
-                    page.totalPage - 3,
-                    page.totalPage - 2,
-                    page.totalPage - 1,
-                    page.totalPage,
-                ];
+
+            if (page.totalPage <= 5) {
+                for (let i = 1; i <= page.totalPage; i++) {
+                    pageNums.push(i);
+                }
+            } else {
+                if (page.currentPage < 4) {
+                    pageNums = [1, 2, 3, 4, 5];
+                }
+
+                if (page.currentPage >= 4) {
+                    pageNums = [
+                        page.currentPage - 2,
+                        page.currentPage - 1,
+                        page.currentPage,
+                        page.currentPage + 1,
+                        page.currentPage + 2,
+                    ];
+                }
+                if (page.currentPage >= page.totalPage - 4) {
+                    pageNums = [
+                        page.totalPage - 4,
+                        page.totalPage - 3,
+                        page.totalPage - 2,
+                        page.totalPage - 1,
+                        page.totalPage,
+                    ];
+                }
             }
 
             let fabricNums = Object.keys(tempDiv).map((key, value) => {
@@ -470,7 +478,16 @@ const PDFViewer = props => {
         return window['pdfjs-dist/build/pdf'];
     };
 
+    const UrlExists = url => {
+        var http = new XMLHttpRequest();
+        http.open('HEAD', url, false);
+        http.send();
+        if (http.status != 404) return true;
+        else return false;
+    };
+
     const initPDF = async () => {
+        if (!UrlExists(content.url)) return;
         setIsLoading(true);
         syncLoading(true);
         const pdfjsLib = await getPdfHandler();
@@ -486,7 +503,6 @@ const PDFViewer = props => {
                         });
                         const canvas = document.createElement('canvas');
                         canvas.id = 'page-' + content.id + '-' + i + '-canvas';
-                        // pdfViewerRef.current.appendChild(canvas);
                         const canvasContext = canvas.getContext('2d');
                         canvas.height =
                             viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
@@ -499,9 +515,6 @@ const PDFViewer = props => {
                             })
                             .promise.then(res => {
                                 let url = canvas.toDataURL();
-
-                                // console.log(`render page : ${i}`);
-                                // initFabric(i, canvas, url, zoom);
 
                                 images[i] = {
                                     canvas: canvas,
