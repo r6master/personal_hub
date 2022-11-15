@@ -2040,9 +2040,6 @@ button.PenSizeFrame:nth-last-child {
     top: 0;
     cursor: grab;
     z-index: 2;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
 }
 
 .FollowButton {
