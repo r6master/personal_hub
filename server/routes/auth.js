@@ -14,7 +14,7 @@ const keys = require("../../config/keys");
 module.exports = app => {
     app.post("/api/signup", async (req, res, next) => {
         let { email, password, first_name, last_name } = req.body;
-    
+        console.log(req.body)
         first_name = apiFilter.validateFilter(first_name);
         last_name = apiFilter.validateFilter(last_name);
     

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Alert, FormHelperText } from '@mui/material';
 import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
@@ -9,7 +9,7 @@ import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 
 const EMAIL = 'Email';
 const FIRST_NAME = 'First Name';
-const LAST_NAME = 'Last_Name';
+const LAST_NAME = 'Last Name';
 const PASSWORD = 'Password';
 const PASSWORD_CONFIRM = 'Password Confirm';
 const AGREEMENT = 'Agreement';
@@ -24,19 +24,19 @@ const SignUp = props => {
     const [isNext, setIsNext] = React.useState(false);
 
     const [inputValues, setInputValues] = React.useState({
-        EMAIL: '',
-        FIRST_NAME: '',
-        LAST_NAME: '',
-        PASSWORD: '',
-        PASSWORD_CONFIRM: '',
+        Email: '',
+        'First Name': '',
+        'Last Name': '',
+        Password: '',
+        'Password Confirm': '',
     });
 
     const [errorMessages, setErrorMessages] = React.useState({
-        EMAIL: '',
-        FIRST_NAME: '',
-        LAST_NAME: '',
-        PASSWORD: '',
-        PASSWORD_CONFIRM: '',
+        Email: '',
+        'First Name': '',
+        'Last Name': '',
+        Password: '',
+        'Password Confirm': '',
         Agreement: '',
     });
 
@@ -46,17 +46,17 @@ const SignUp = props => {
             setAgreement(false);
             setInputValues({
                 Email: '',
-                FIRST_NAME: '',
-                LAST_NAME: '',
-                PASSWORD: '',
-                PASSWORD_CONFIRM: '',
+                'First Name': '',
+                'Last Name': '',
+                Password: '',
+                'Password Confirm': '',
             });
             setErrorMessages({
                 Email: '',
-                FIRST_NAME: '',
-                LAST_NAME: '',
-                PASSWORD: '',
-                PASSWORD_CONFIRM: '',
+                'First Name': '',
+                'Last Name': '',
+                Password: '',
+                'Password Confirm': '',
                 Agreement: '',
             });
         };
@@ -67,14 +67,14 @@ const SignUp = props => {
             setErrorMessages(errorMessages => {
                 return {
                     ...errorMessages,
-                    Password: 'Password must be at least 6 characters in length',
+                    [PASSWORD]: 'Password must be at least 6 characters in length',
                 };
             });
         }
 
         if (inputValues[PASSWORD] !== inputValues[PASSWORD_CONFIRM]) {
             setErrorMessages(errorMessages => {
-                return { ...errorMessages, PASSWORD_CONFIRM: 'Please match the password' };
+                return { ...errorMessages, [PASSWORD_CONFIRM]: 'Please match the password' };
             });
         }
     }, [inputValues[PASSWORD], inputValues[PASSWORD_CONFIRM]]);
@@ -87,7 +87,6 @@ const SignUp = props => {
     };
 
     const handleInput = (event, option) => {
-        console.log(Object.values(inputValues));
         setInputValues({
             ...inputValues,
             [option]: event.target.value,
@@ -102,7 +101,10 @@ const SignUp = props => {
     const handleErrorMessage = () => {
         if (!agreement) {
             setErrorMessages(errorMessages => {
-                return { ...errorMessages, Agreement: 'You must agree to our terms & conditions' };
+                return {
+                    ...errorMessages,
+                    [AGREEMENT]: 'You must agree to our terms & conditions',
+                };
             });
         }
 
@@ -117,7 +119,7 @@ const SignUp = props => {
 
     const handleCheckBox = e => {
         setAgreement(!agreement);
-        setErrorMessages({ ...errorMessages, Agreement: '' });
+        setErrorMessages({ ...errorMessages, [AGREEMENT]: '' });
     };
 
     const handleEmailModalClose = () => {
@@ -139,16 +141,13 @@ const SignUp = props => {
             last_name: inputValues[LAST_NAME].trim(),
         };
 
-        const COMPANY_DOMAIN = JSON.parse(process.env.REACT_APP_COMPANY_DOMAIN);
-        const userDomain = inputValues[EMAIL].split('@')[1];
-        const isDomainExist = COMPANY_DOMAIN.includes(userDomain);
-
         const request = await axios.post('/api/signup', formData);
         const { is_success } = request.data;
 
         if (is_success) {
-            console.log(COMPANY_DOMAIN);
-            if (!isDomainExist) {
+            setIsNext(false);
+
+            if (!checkIfDomainExist()) {
                 setIsOpenWarning(true);
                 return;
             }
@@ -163,12 +162,20 @@ const SignUp = props => {
         }
     };
 
+    // TEMP //
     const handleWarningClose = () => {
         setIsOpenWarning(false);
         onChangePage(types.PAGE_TYPE.landingPage);
     };
 
-    // TEMP //
+    const checkIfDomainExist = () => {
+        const COMPANY_DOMAIN = JSON.parse(process.env.REACT_APP_COMPANY_DOMAIN);
+        const userDomain = inputValues[EMAIL].split('@')[1];
+        const isDomainExist = COMPANY_DOMAIN.includes(userDomain);
+
+        return isDomainExist;
+    };
+
     const renderModalContent = (
         <div
             className="SmallTitle"
@@ -189,6 +196,7 @@ const SignUp = props => {
             />
         </div>
     );
+
     // //
 
     return (
