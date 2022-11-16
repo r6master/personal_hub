@@ -14,6 +14,7 @@ const {
     closeContents,
     requestOpenContents,
     exitUser,
+    addMemo
 } = require("../utils/soket_server");
 const {
     randomString,
@@ -27,6 +28,9 @@ const {
 const keys = require("../../config/keys");
 const url = require("url");
 const getExtension = require("../utils/get_extension");
+const {
+    v4: uuidv4
+} = require("uuid");
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -454,11 +458,15 @@ module.exports = (app) => {
             } = req.user;
 
             const {
-                space_id
+                space_id,
+            } = req.body;
+
+            let {
+                option,
             } = req.body;
 
             // 1. DB 데이터 저장
-            const content = await query.add_space_ar_camera(space_id, id, "camera");
+            const content = await query.add_space_ar_camera(space_id, id, "camera", option);
 
             // 2. module 이름 가져오기
             const modules = await query.get_modules();
@@ -485,6 +493,53 @@ module.exports = (app) => {
             return res.status(201).send({
                 is_success: true,
                 content: content.rows[0],
+                message: "",
+            });
+        } catch (error) {
+            logger.error(error.message);
+            return res.status(200).send({
+                is_success: false,
+                message: error.message,
+            });
+        }
+    });
+
+    app.post("/api/memo", AUTHENTICATE, async (req, res) => {
+        try {
+            // 1. 추가할 contents 정보
+            const {
+                id,
+                first_name,
+                last_name,
+                profile_url
+            } = req.user;
+
+            const {
+                space_id,
+                content_id,
+                data
+            } = req.body;
+
+            const memo_id = uuidv4();
+            const time_created = new Date().toISOString();
+
+            if (!space_id) {
+                return res.status(200).send({
+                    is_success: false,
+                    message: "space_id is required",
+                });
+            }
+
+            let content = null
+            if (content_id) {
+                content = await query.get_space_content_name(content_id);
+                content = content.rows.length > 0 ? content.rows[0].title : null;
+            }
+
+            addMemo(space_id, id, first_name, last_name, profile_url, memo_id, time_created, content_id, content, data);
+
+            return res.status(201).send({
+                is_success: true,
                 message: "",
             });
         } catch (error) {
@@ -704,14 +759,6 @@ module.exports = (app) => {
             }
 
             exitUser(space_id, id);
-
-            // 3-1. space에 사용자가 없다면 space 종료
-            if (user_count.rows[0].user_count <= 0) {
-                await query.quit_space(space_id);
-
-                //content history 종료처리
-                await query.force_end_content_history(space_id);
-            }
 
             return res.status(201).send({
                 is_success: true,

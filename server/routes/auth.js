@@ -14,7 +14,35 @@ const keys = require("../../config/keys");
 module.exports = app => {
     app.post("/api/signup", async (req, res, next) => {
         let { email, password, first_name, last_name } = req.body;
-        console.log(req.body)
+
+        if(!email){
+            return res.status(200).send({
+                is_success: false,
+                message: "email is required",
+            });
+        }
+
+        if(!password){
+            return res.status(200).send({
+                is_success: false,
+                message: "password is required",
+            });
+        }
+
+        if(!first_name){
+            return res.status(200).send({
+                is_success: false,
+                message: "first name is required",
+            });
+        }
+
+        if(!last_name){
+            return res.status(200).send({
+                is_success: false,
+                message: "last name is required",
+            });
+        }
+    
         first_name = apiFilter.validateFilter(first_name);
         last_name = apiFilter.validateFilter(last_name);
     
@@ -35,6 +63,7 @@ module.exports = app => {
                     logger.info(`New account created: ${email}`);
                     return res.status(201).send({
                         is_success: true,
+                        user_id: new_user.rows[0].id,
                         message: "New account has been created successfully",
                     });
                 })
@@ -67,6 +96,12 @@ module.exports = app => {
         try {
             //filter
             device_token = apiFilter.validateFilter(device_token);
+            if(!module_name){
+                return res.status(200).send({
+                    is_success: false,
+                    message: "module_name is required",
+                });
+            }
 
             //AUTHORIZATION STAGE
             //1. check module
@@ -130,7 +165,7 @@ module.exports = app => {
 
     app.get("/api/qr", AUTHENTICATE, async (req, res) => {
         try {
-          const qr = await query.get_qr_data(req.query.id);
+          const qr = await query.get_qr_data(req.user.id);
           const encrypted = encodeAES({
             ...qr.rows[0],
           });

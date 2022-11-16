@@ -190,7 +190,7 @@ const ARCAccessModal = props => {
                             <Menu anchorEl={anchorEl} open={openOption} onClose={handleOptionClose}>
                                 <MenuItem
                                     onClick={() => handleDelete(userID)}
-                                    style={{ width: '150px' }}
+                                    style={{ width: '9.375rem' }}
                                 >
                                     Remove access
                                 </MenuItem>

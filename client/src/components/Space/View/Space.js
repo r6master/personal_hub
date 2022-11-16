@@ -12,7 +12,7 @@ import {
     updateSpaceContent,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
-import '../Style/Spaces.css';
+import '../Style/Space.css';
 import ContentsSearchModal from './Contents/Search/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
@@ -48,6 +48,8 @@ import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
+import EditIcon from '../../Common/Icon/Edit';
+import Memo from './Memo';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -65,6 +67,7 @@ const Space = props => {
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
+    const [isMemo, setIsMemo] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
@@ -521,6 +524,10 @@ const Space = props => {
                             />
                         ))}
                 </div>
+                <button className="Note" onClick={() => setIsMemo(true)}>
+                    <EditIcon color="#3E7BFA" size={18} />
+                    Note
+                </button>
             </div>
         );
     };
@@ -745,20 +752,32 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
+                                    content={content}
                                 />
                             )}
                         </div>
                     </div>
-                    <div className="ChatContainer">
-                        <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                            <ChatButton
-                                isNew={spaceChat.isNew}
-                                onConfirmMessage={() => dispatch(confirmSpaceChat())}
-                                onClick={handleChatClick}
+                    {!isMemo && (
+                        <div className="ChatContainer">
+                            <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
+                                <ChatButton
+                                    isNew={spaceChat.isNew}
+                                    onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                    onClick={handleChatClick}
+                                />
+                            </div>
+                            {isChat && <Chat spaceTitle={space.title} />}
+                        </div>
+                    )}
+                    {isMemo && (
+                        <div className="MemoContainer">
+                            <Memo
+                                content={content}
+                                onNotificationOpen={handleNotificationOpen}
+                                onClose={() => setIsMemo(!isMemo)}
                             />
                         </div>
-                        {isChat && <Chat spaceTitle={space.title} />}
-                    </div>
+                    )}
                 </div>
                 <MembersModal
                     isOpen={isMember}

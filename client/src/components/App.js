@@ -15,6 +15,7 @@ import {
 const ARCList = React.lazy(() => import('./ARCList'));
 const ARCView = React.lazy(() => import('./ARCList/ARCView'));
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
+const CompanyInformation = React.lazy(() => import('./SettingPage/Company/CompanyInformation'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
@@ -46,6 +47,7 @@ const Contents = React.lazy(() => import('./Content'));
 const App = () => {
     const dispatch = useDispatch();
     const current_user = useSelector(state => state.current_user);
+    const company = useSelector(state => state.company.data);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
     const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
     const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
@@ -113,11 +115,25 @@ const App = () => {
                                 component={ARCView}
                                 featureID={1100}
                             />
-                            <Route
+                            <PrivateRouteWithModule
                                 exact
                                 path="/company/management"
-                                render={props => <CompanyManagement {...props} />}
+                                component={CompanyManagement}
+                                featureID={6110}
                             />
+
+                            {/* <Route
+                                exact
+                                path="/company/management/information"
+                                render={props => (
+                                    <CompanyInformation
+                                        company={company}
+                                        isSystemAdmin={current_user.data.is_system_admin}
+                                        {...props}
+                                    />
+                                )}
+                            /> */}
+
                             <Route
                                 exact
                                 path="/company/module"

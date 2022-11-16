@@ -44,6 +44,7 @@ class GroupManagement extends Component {
             isSubmitting: false,
             tooltipVisible: false,
             tooltipIndex: null,
+            companyID: null,
         };
         this.handleGroupItemAdd = this.handleGroupItemAdd.bind(this);
         this.handleSelect = this.handleSelect.bind(this);
@@ -58,7 +59,13 @@ class GroupManagement extends Component {
             this.pageMoveSelect(this.props.groups.selected_group_company_item);
         } else {
             // 시스템 어드민일시 회사 목록 요청
-            this.handleSelect({ id: company_id });
+            //     this.handleSelect({ id: this.props.companies.companies[0].id });
+        }
+    }
+
+    componentDidUpdate(prevProps) {
+        if (prevProps.companies.companies.length !== this.props.companies.companies.length) {
+            this.handleSelect({ id: this.props.companies.companies[0].id });
         }
     }
 
@@ -93,6 +100,7 @@ class GroupManagement extends Component {
         this.props.setGroupCompanyItem(element.id);
         this.setState({
             isModifying: false,
+            companyID: element.id,
         });
     }
 
@@ -211,7 +219,10 @@ class GroupManagement extends Component {
                 <div className={styles.ContentContainer}>
                     <React.Fragment>
                         <div className={styles.GroupMnagementDropdown}>
-                            <CompanyFilterDropdown onChange={this.handleSelect} />
+                            <CompanyFilterDropdown
+                                onChange={this.handleSelect}
+                                isExcludeAll={true}
+                            />
                         </div>
                         <div>
                             {(this.props.current_user.data.is_system_admin ||
@@ -245,7 +256,7 @@ class GroupManagement extends Component {
                                     <Form.Item label="Group Info">
                                         {this.props.groups.selected_group_hierarchy}
                                     </Form.Item>
-                                    <GroupManagementTable />
+                                    <GroupManagementTable companyID={this.state.companyID} />
                                 </div>
                             )}
                         </div>

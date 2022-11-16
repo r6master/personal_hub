@@ -128,6 +128,8 @@ const RemoveCamViewer = props => {
         if (pauseScreenSize.width) x = e.nativeEvent.offsetX / pauseScreenSize.width;
         if (pauseScreenSize.height) y = e.nativeEvent.offsetY / pauseScreenSize.height;
 
+        y = 1.0 - y
+
         return { x: x, y: y };
     };
 
@@ -265,6 +267,7 @@ const RemoveCamViewer = props => {
                     <div
                         className="ContentTouchScreen"
                         ref={touchRef}
+                        style={{ width: content.width, height: content.height }}
                         onMouseMove={e => isDragMove && handleMouseMove(e)}
                         onMouseUp={e => handleMouseUp(e)}
                         onMouseDown={e => handleMouseDown(e)}
