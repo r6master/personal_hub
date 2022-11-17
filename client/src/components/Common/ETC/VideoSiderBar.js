@@ -1,8 +1,88 @@
 import * as React from 'react';
-import { VideoSiderBarStyle } from '../Style/CommonComponentStyle';
+import { styled } from '@mui/material/styles';
+import Slider from '@mui/material/Slider';
+
+const VideoSiderBarStyle = styled(Slider)({
+    color: '#FFFFFF',
+    width: '100%',
+    height: 3,
+    '& .MuiSlider-track': {
+        border: 'none',
+    },
+    '& .MuiSlider-thumb': {
+        height: 8,
+        width: 8,
+        backgroundColor: '#fff',
+        '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
+            boxShadow: 'inherit',
+        },
+        '&:before': {
+            display: 'none',
+        },
+    },
+    '& .MuiSlider-valueLabel': {
+        lineHeight: 1.2,
+        fontSize: 12,
+        background: 'unset',
+        padding: 0,
+        width: 32,
+        height: 32,
+        borderRadius: '50% 50% 50% 0',
+        backgroundColor: '#52af77',
+        transformOrigin: 'bottom left',
+        transform: 'translate(50%, -100%) rotate(-45deg) scale(0)',
+        '&:before': { display: 'none' },
+        '&.MuiSlider-valueLabelOpen': {
+            transform: 'translate(50%, -100%) rotate(-45deg) scale(1)',
+        },
+        '& > *': {
+            transform: 'rotate(45deg)',
+        },
+    },
+});
+
+const ThumbNoneVideoSiderBarStyle = styled(Slider)({
+    color: '#FFFFFF',
+    width: '100%',
+    height: 3,
+    '& .MuiSlider-track': {
+        border: 'none',
+    },
+    '& .MuiSlider-thumb': {
+        display: 'none',
+        height: 8,
+        width: 8,
+        backgroundColor: '#fff',
+        '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
+            boxShadow: 'inherit',
+        },
+        '&:before': {
+            display: 'none',
+        },
+    },
+    '& .MuiSlider-valueLabel': {
+        lineHeight: 1.2,
+        fontSize: 12,
+        background: 'unset',
+        padding: 0,
+        width: 32,
+        height: 32,
+        borderRadius: '50% 50% 50% 0',
+        backgroundColor: '#52af77',
+        transformOrigin: 'bottom left',
+        transform: 'translate(50%, -100%) rotate(-45deg) scale(0)',
+        '&:before': { display: 'none' },
+        '&.MuiSlider-valueLabelOpen': {
+            transform: 'translate(50%, -100%) rotate(-45deg) scale(1)',
+        },
+        '& > *': {
+            transform: 'rotate(45deg)',
+        },
+    },
+});
 
 const VideoSiderBar = props => {
-    const { value, onPlayChange, onPlayChangeCommitted } = props;
+    const { value, onPlayChange, onPlayChangeCommitted, isThumb } = props;
 
     const handleChange = e => {
         onPlayChange(e.target.value);
@@ -14,13 +94,25 @@ const VideoSiderBar = props => {
 
     return (
         <>
-            <VideoSiderBarStyle
-                valueLabelDisplay="off"
-                aria-label="pretto slider"
-                value={value}
-                onChange={handleChange}
-                onChangeCommitted={handleChangeCommitted}
-            />
+            {isThumb ? (
+                <VideoSiderBarStyle
+                    componentsProps={{ '.MuiSlider-thumb': { display: 'none' } }}
+                    valueLabelDisplay="off"
+                    aria-label="pretto slider"
+                    value={value}
+                    onChange={handleChange}
+                    onChangeCommitted={handleChangeCommitted}
+                />
+            ) : (
+                <ThumbNoneVideoSiderBarStyle
+                    componentsProps={{ '.MuiSlider-thumb': { display: 'none' } }}
+                    valueLabelDisplay="off"
+                    aria-label="pretto slider"
+                    value={value}
+                    onChange={handleChange}
+                    onChangeCommitted={handleChangeCommitted}
+                />
+            )}
         </>
     );
 };

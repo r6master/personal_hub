@@ -30,7 +30,6 @@ import MarkUpArrowUpIcon from '../../../../Common/Icon/MarkUpArrowUp';
 import MarkUpCautionIcon from '../../../../Common/Icon/MarkUpCaution';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSpaceToolBarOption } from '../../../../../actions';
-import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -46,9 +45,6 @@ const ToolBar = props => {
         onReset,
         onPlay,
         zoom,
-        timeLine,
-        onPlayChange,
-        onPlayChangeCommitted,
         isPlay,
         is2DMode,
     } = props;
@@ -76,7 +72,7 @@ const ToolBar = props => {
     }, []);
 
     React.useEffect(() => {
-        setCurrentZoom(zoom)
+        setCurrentZoom(zoom);
     }, [zoom]);
 
     React.useEffect(() => {
@@ -256,7 +252,7 @@ const ToolBar = props => {
         if (onlyNumber < 10) {
             onlyNumber = 10;
         }
-        setCurrentZoom(onlyNumber)
+        setCurrentZoom(onlyNumber);
     };
 
     const handleKeyPress = e => {
@@ -394,14 +390,14 @@ const ToolBar = props => {
                     <MarkUpArrowUpButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_ARROW_UP}
-                        isActivate={toolBarOption.option.stamp  === types.MARK_UP_ARROW_UP}
+                        isActivate={toolBarOption.option.stamp === types.MARK_UP_ARROW_UP}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCautionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CAUTION}
-                        isActivate={toolBarOption.option.stamp  === types.MARK_UP_CAUTION}
+                        isActivate={toolBarOption.option.stamp === types.MARK_UP_CAUTION}
                     />
                 </div>
             </>
@@ -686,15 +682,15 @@ const ToolBar = props => {
                         isActivate={toolBarOption.mode === types.ERASER_TOOL}
                     />
                 </div>
-                {toolType !== types.AR_CAM_TOOL && (
+                {toolType !== types.AR_CAM_TOOL && toolType !== types.VIDEO_TOOL && (
                     <>
                         <div className="ToolBarButton">
                             <TextButton
                                 onClick={onOpenDrawToolClick}
                                 BGColor={
                                     toolBarOption.mode === types.TEXT_TOOL
-                                    ? toolBarOption.option.color.colorCode
-                                    : ColorTypes.TOOL_BAR_COLOR
+                                        ? toolBarOption.option.color.colorCode
+                                        : ColorTypes.TOOL_BAR_COLOR
                                 }
                                 iconColor={ColorTypes.PEN_COLOR_WHITE}
                                 type={types.TEXT_TOOL}
@@ -804,32 +800,10 @@ const ToolBar = props => {
                         />
                     </div>
                 )}
+                
+                {renderDrawTools()}
 
-                {toolType === types.VIDEO_TOOL && (
-                    <>
-                        <div className="VideoSliderArea">
-                            <div className="current">
-                                {new Date(timeLine.currentTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)}
-                            </div>
-                            <VideoSiderBar
-                                onPlayChange={onPlayChange}
-                                onPlayChangeCommitted={onPlayChangeCommitted}
-                                value={(timeLine.currentTime / timeLine.totalTime) * 100}
-                            />
-                            <div className="duration">
-                                {new Date(timeLine.totalTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)}
-                            </div>
-                        </div>
-                    </>
-                )}
-
-                {toolType !== types.VIDEO_TOOL && <>{renderDrawTools()}</>}
-
-                {!is2DMode && toolType !== types.VIDEO_TOOL && (
+                {!is2DMode && (
                     <>
                         <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
@@ -894,7 +868,13 @@ const ToolBar = props => {
     };
     return (
         <>
-            <div className="ToolBarContainer" ref={toolBarRef}>
+            <div
+                className="ToolBarContainer"
+                ref={toolBarRef}
+                onClick={e => {
+                    e.stopPropagation();
+                }}
+            >
                 {renderDefaultTools()}
             </div>
         </>

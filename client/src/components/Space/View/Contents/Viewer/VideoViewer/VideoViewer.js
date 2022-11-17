@@ -5,17 +5,19 @@ import * as types from '../../../../type';
 import ToolBar from '../../ToolBar/ToolBar';
 import { addControl, updateControl } from '../../../../socket';
 import { setSpaceToolBarOption } from '../../../../../../actions';
-import FastForward from '../../../../../Common/Icon/FastForward';
-import FastBackward from '../../../../../Common/Icon/FastBackward';
 import Bookmark from '../../../../../Common/Icon/Bookmark';
+import PreviousIcon from '../../../../../Common/Icon/Previous';
+import NextIcon from '../../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
+import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
+import { fabric } from 'fabric';
+import PauseIcon from '../../../../../Common/Icon/Pause';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
-    const fastForwardRef = React.useRef(null);
-    const fastBackwardRef = React.useRef(null);
+    const videoViewerRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentControl = useSelector(state => state.content_control);
     const [timeLine, setTimeLine] = React.useState({
@@ -26,6 +28,8 @@ const VideoViewer = props => {
     const [isPlay, setIsPlay] = React.useState(false);
     const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
+    const [fabricObject, setFabricObject] = React.useState(null);
+    const [isToolBar, setIsToolBar] = React.useState(false);
 
     // initialize
     React.useEffect(() => {
@@ -36,9 +40,6 @@ const VideoViewer = props => {
                 option: null,
             }),
         );
-
-        if (content.data.chapters) {
-        }
     }, [ref.current]);
 
     React.useEffect(() => {
@@ -48,6 +49,53 @@ const VideoViewer = props => {
             applyControl(contentControl.control);
         }
     }, [contentControl]);
+
+    React.useEffect(() => {
+        if (!isPlay) {
+            initFabric();
+        }
+    }, [isPlay]);
+
+    const getRatio = (width, height) => {
+        let ratio = 1;
+
+        let widthRatio = ref.current.clientWidth / width;
+        if (height * ratio > ref.current.height) {
+            widthRatio = ref.current.clientHeight / height;
+        }
+
+        let heightRatio = ref.current.clientHeight / height;
+        if (width * ratio > ref.current.clientWidth) {
+            heightRatio = ref.current.clientWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
+    const initFabric = () => {
+        if (ref.current.videoWidth === 0 || ref.current.videoHeight === 0) return;
+        const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
+
+        if (document.getElementById('video-' + content.id)) {
+            document.getElementById('video-' + content.id).remove();
+        }
+
+        let div = document.createElement('div');
+        div.className = `video-canvas video-canvas-${content.id}`;
+        div.id = 'video-' + content.id;
+        videoViewerRef.current.appendChild(div);
+        const originCanvas = document.createElement('canvas');
+        originCanvas.id = 'video-' + content.id + '-canvas';
+        div.appendChild(originCanvas);
+
+        const canvas = new fabric.Canvas(originCanvas.id, {
+            width: ref.current.videoWidth * ratio,
+            height: ref.current.videoHeight * ratio,
+        });
+        setFabricObject(canvas);
+    };
 
     const initVideo = () => {
         const observedVideoElement = ref && ref.current;
@@ -93,6 +141,10 @@ const VideoViewer = props => {
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
             });
+        }
+
+        if (!isPlay) {
+            initFabric();
         }
     };
 
@@ -157,15 +209,15 @@ const VideoViewer = props => {
 
     const applyControl = element => {
         const observedVideoElement = ref && ref.current;
-        
+
         if (element.data.state === types.PLAY_TOOL) {
             observedVideoElement.currentTime = element.data.timeline;
             observedVideoElement.play();
-            setIsPlay(true)
+            setIsPlay(true);
         } else if (element.data.state === types.PAUSE_TOOL) {
             observedVideoElement.currentTime = element.data.timeline;
             observedVideoElement.pause();
-            setIsPlay(false)
+            setIsPlay(false);
         }
     };
 
@@ -199,50 +251,40 @@ const VideoViewer = props => {
 
     const handleFastBackward = e => {
         const observedVideoElement = ref && ref.current;
-        fastBackwardRef.current.classList.remove('LeftTouchScreen');
-        setTimeout(() => {
-            fastBackwardRef.current.classList.add('LeftTouchScreen');
+        let changeTime = timeLine.currentTime - 10;
+        if (timeLine.currentTime - 10 <= 0) {
+            changeTime = 0;
+        }
 
-            let changeTime = timeLine.currentTime - 10;
-            if (timeLine.currentTime - 10 <= 0) {
-                changeTime = 0;
-            }
-
-            let control_data = {
-                content_id: content.id,
-                mode: types.TIMELINE_TOOL,
-                data: {
-                    state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
-                    timeline: changeTime,
-                },
-            };
-            updateControl(control_data);
-            observedVideoElement.currentTime = changeTime;
-        }, 100);
+        let control_data = {
+            content_id: content.id,
+            mode: types.TIMELINE_TOOL,
+            data: {
+                state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
+                timeline: changeTime,
+            },
+        };
+        updateControl(control_data);
+        observedVideoElement.currentTime = changeTime;
     };
 
     const handleFastForward = e => {
         const observedVideoElement = ref && ref.current;
-        fastForwardRef.current.classList.remove('RightTouchScreen');
-        setTimeout(() => {
-            fastForwardRef.current.classList.add('RightTouchScreen');
+        let changeTime = timeLine.currentTime + 10;
+        if (timeLine.currentTime + 10 >= timeLine.totalTime) {
+            changeTime = timeLine.totalTime;
+        }
 
-            let changeTime = timeLine.currentTime + 10;
-            if (timeLine.currentTime + 10 >= timeLine.totalTime) {
-                changeTime = timeLine.totalTime;
-            }
-
-            let control_data = {
-                content_id: content.id,
-                mode: types.TIMELINE_TOOL,
-                data: {
-                    state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
-                    timeline: changeTime,
-                },
-            };
-            updateControl(control_data);
-            observedVideoElement.currentTime = changeTime;
-        }, 100);
+        let control_data = {
+            content_id: content.id,
+            mode: types.TIMELINE_TOOL,
+            data: {
+                state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
+                timeline: changeTime,
+            },
+        };
+        updateControl(control_data);
+        observedVideoElement.currentTime = changeTime;
     };
 
     const handleEnded = () => {
@@ -280,7 +322,12 @@ const VideoViewer = props => {
 
     return (
         <>
-            <div className="VideoViewer">
+            <div
+                className="VideoViewer"
+                onClick={() => {
+                    setIsToolBar(!isToolBar);
+                }}
+            >
                 {content.data.chapters && content.data.chapters.length > 0 && (
                     <button className="TimeStampButton" onClick={handleTimeStampOpen}>
                         <Bookmark color={'#596777'} size={28} />
@@ -295,42 +342,99 @@ const VideoViewer = props => {
                         time={ref.current.currentTime}
                     />
                 )}
-                <video
-                    src={content.url}
-                    ref={ref}
-                    onTimeUpdate={addTimeUpdate}
-                    onLoadedData={initVideo}
-                    onEnded={handleEnded}
-                ></video>
-                {Object.keys(toolBarOption).length !== 0 && isControl && (
-                    <ToolBar
-                        toolType={types.VIDEO_TOOL}
-                        content={content}
-                        timeLine={timeLine}
-                        onPlay={handleVideoPlay}
+
+                <div className="Video" ref={videoViewerRef}>
+                    {isPlay && isToolBar && (
+                        <button
+                            className="PauseButton"
+                            onClick={e => {
+                                handleVideoPlay(!isPlay);
+                                e.stopPropagation();
+                            }}
+                        >
+                            <PauseIcon size={100} color="#FFFFFF" />
+                        </button>
+                    )}
+                    <video
+                        id={'VideoViewer_' + content.id}
+                        src={content.url}
+                        ref={ref}
+                        onTimeUpdate={addTimeUpdate}
+                        onLoadedData={initVideo}
+                        onEnded={handleEnded}
+                    ></video>
+                </div>
+
+                <div className="VideoSliderArea">
+                    {isToolBar && (
+                        <div className="TimeLine">
+                            <div className="current">
+                                {`${new Date(timeLine.currentTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)} `}
+                            </div>
+                            <div>/</div>
+                            <div className="duration">
+                                {`${new Date(timeLine.totalTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}`}
+                            </div>
+                        </div>
+                    )}
+                    <VideoSiderBar
+                        isThumb={isToolBar}
                         onPlayChange={handlePlayChange}
                         onPlayChangeCommitted={handlePlayChangeCommitted}
-                        isPlay={isPlay}
+                        value={(timeLine.currentTime / timeLine.totalTime) * 100}
                     />
-                )}
-                {isControl && (
-                    <>
-                        <div
-                            className="LeftTouchScreenBefore"
-                            ref={fastBackwardRef}
-                            onDoubleClick={handleFastBackward}
-                        >
-                            <FastForward width="9.875rem" height="3.75rem" />
-                        </div>
-                        <div
-                            className="RightTouchScreenBefore"
-                            ref={fastForwardRef}
-                            onDoubleClick={handleFastForward}
-                        >
-                            <FastBackward width="9.875rem" height="3.75rem" />
-                        </div>
-                    </>
-                )}
+                </div>
+
+                <div className="BottomFrame">
+                    {isToolBar && (
+                        <>
+                            {isPlay && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleFastBackward();
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <PreviousIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Previous</label>
+                                </button>
+                            )}
+                            {!isPlay ? (
+                                Object.keys(toolBarOption).length !== 0 &&
+                                isControl && (
+                                    <ToolBar
+                                        toolType={types.VIDEO_TOOL}
+                                        content={content}
+                                        timeLine={timeLine}
+                                        onPlay={handleVideoPlay}
+                                        isPlay={isPlay}
+                                    />
+                                )
+                            ) : (
+                                <label className="Body1 ChapterTitle">
+                                    Repeat for the other 4 blades
+                                </label>
+                            )}
+                            {isPlay && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleFastForward();
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <NextIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Next</label>
+                                </button>
+                            )}
+                        </>
+                    )}
+                </div>
             </div>
         </>
     );
