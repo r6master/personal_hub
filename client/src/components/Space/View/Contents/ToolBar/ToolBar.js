@@ -62,6 +62,20 @@ const ToolBar = props => {
     const toolBarRef = React.useRef();
 
     React.useEffect(() => {
+        if (toolType === types.VIDEO_TOOL) {
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_GREEN,
+                        plane_mode: types.BY_SURFACE,
+                    },
+                }),
+            );
+            return;
+        }
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -620,7 +634,7 @@ const ToolBar = props => {
             <>
                 <div className="VerticalLine"></div>
                 {isOptionTool && renderOptionTools()}
-                {!is2DMode && (
+                {!is2DMode && toolType !== types.VIDEO_TOOL && (
                     <div className="ToolBarButton">
                         <WandButton
                             onClick={onOpenDrawToolClick}
@@ -746,21 +760,35 @@ const ToolBar = props => {
                         </div>
                     </>
                 )}
-                {(toolType === types.IMAGE_TOOL || toolType === types.PDF_TOOL) && (
+                {(toolType === types.IMAGE_TOOL ||
+                    toolType === types.PDF_TOOL ||
+                    toolType === types.AR_CAM_TOOL ||
+                    toolType === types.MODEL_TOOL) && (
                     <>
                         <div className="VerticalLine"></div>
                         <div className="ToolBarButton">
                             <MinusCircleButton onClick={handleClickZoom('out')} />
                         </div>
-                        <div className="ZoomFrame">
-                            <input
-                                value={currentZoom}
-                                onKeyPress={handleKeyPress}
-                                onBlur={handleBlurZoom}
-                                onChange={handleClickZoomChange}
-                            ></input>
-                            <label>%</label>
-                        </div>
+                        {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
+                            <div className="ZoomFrame">
+                                <input
+                                    value={currentZoom}
+                                    onKeyPress={handleKeyPress}
+                                    onBlur={handleBlurZoom}
+                                    onChange={handleClickZoomChange}
+                                ></input>
+                                <label>%</label>
+                            </div>
+                        ) : (
+                            <button
+                                className="ButtonText3 FitButton"
+                                onClick={() => {
+                                    onZoom(100);
+                                }}
+                            >
+                                Fit
+                            </button>
+                        )}
                         <div className="ToolBarButton">
                             <PlusCircleButton onClick={handleClickZoom('in')} color="#FFFFFF" />
                         </div>
@@ -800,7 +828,7 @@ const ToolBar = props => {
                         />
                     </div>
                 )}
-                
+
                 {renderDrawTools()}
 
                 {!is2DMode && (

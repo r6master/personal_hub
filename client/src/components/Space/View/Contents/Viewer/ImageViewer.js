@@ -16,7 +16,6 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-    setContentControl,
 } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -1057,18 +1056,20 @@ const ImageViewer = props => {
                     }}
                     onMouseDown={mouseDownHandler}
                 ></div>
-            </div>
-            {Object.keys(toolBarOption).length !== 0 && isControl && (
-                <ToolBar
-                    toolType={types.IMAGE_TOOL}
-                    content={content}
-                    zoom={zoom}
-                    onZoom={handleZoom}
-                    onUndo={handleUndo}
-                    onRedo={handleRedo}
-                    onReset={handleReset}
-                />
+                {Object.keys(toolBarOption).length !== 0 && isControl && (
+                <div className="BottomFrame">
+                    <ToolBar
+                        toolType={types.IMAGE_TOOL}
+                        content={content}
+                        zoom={zoom}
+                        onZoom={handleZoom}
+                        onUndo={handleUndo}
+                        onRedo={handleRedo}
+                        onReset={handleReset}
+                    />
+                </div>
             )}
+            </div>
             {isLoading && <PageLoading />}
         </>
     );

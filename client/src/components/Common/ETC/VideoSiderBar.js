@@ -82,7 +82,7 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)({
 });
 
 const VideoSiderBar = props => {
-    const { value, onPlayChange, onPlayChangeCommitted, isThumb } = props;
+    const { value, onPlayChange, onPlayChangeCommitted, isThumb, isControl } = props;
 
     const handleChange = e => {
         onPlayChange(e.target.value);
@@ -94,7 +94,7 @@ const VideoSiderBar = props => {
 
     return (
         <>
-            {isThumb ? (
+            {isControl && isThumb ? (
                 <VideoSiderBarStyle
                     componentsProps={{ '.MuiSlider-thumb': { display: 'none' } }}
                     valueLabelDisplay="off"

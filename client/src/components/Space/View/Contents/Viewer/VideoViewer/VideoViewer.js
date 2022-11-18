@@ -1,17 +1,41 @@
 import * as React from 'react';
 import '../../../../Style/Space.css';
+import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../../type';
 import ToolBar from '../../ToolBar/ToolBar';
-import { addControl, updateControl } from '../../../../socket';
-import { setSpaceToolBarOption } from '../../../../../../actions';
 import Bookmark from '../../../../../Common/Icon/Bookmark';
 import PreviousIcon from '../../../../../Common/Icon/Previous';
 import NextIcon from '../../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
 import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
 import { fabric } from 'fabric';
+import { v4 as uuid_v4 } from 'uuid';
 import PauseIcon from '../../../../../Common/Icon/Pause';
+import {
+    coordinateToPath,
+    pathToCoordinate,
+    colorCodeToColor,
+    colorTypeToColor,
+} from '../../../../../../utils/convertDrawValue';
+import {
+    addMarkup,
+    updateMarkup,
+    removeMarkup,
+    clearMarkups,
+    addControl,
+    updateControl,
+} from '../../../../socket';
+import {
+    addContentMarkUps,
+    updateContentMarkUps,
+    resetContentMarkUps,
+    removeContentMarkUps,
+    setSpaceToolBarOption,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup,
+    resetSpaceContentMarkup,
+} from '../../../../../../actions';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -20,6 +44,8 @@ const VideoViewer = props => {
     const videoViewerRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const contentControl = useSelector(state => state.content_control);
+    const contentMarkup = useSelector(state => state.content_markup);
+    const contentMarkups = useSelector(state => state.content_markups);
     const [timeLine, setTimeLine] = React.useState({
         state: types.PAUSE_TOOL,
         currentTime: 0,
@@ -33,15 +59,48 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
+        initVideo();
+        initFabric();
+    }, [content.activate]);
+
+    React.useEffect(() => {
+        window.addEventListener('resize', initFabric);
+        return () => {
+            window.removeEventListener('resize', initFabric);
+        };
     }, [ref.current]);
 
+    // markup 동기화 logic
+    React.useEffect(() => {
+        if (fabricObject === null) return;
+        if (contentMarkup.content_markup.content_id !== content.id) return;
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+
+        if (
+            contentMarkup.content_markup.mode === types.PEN_TOOL ||
+            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL
+        ) {
+            addObject(fabricObject, contentMarkup.content_markup);
+            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+        }
+
+        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
+            cleanObject();
+            dispatch(resetSpaceContentMarkup(content.id));
+        }
+
+        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
+            removeObject(contentMarkup.content_markup.id);
+            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
+        }
+
+        fabricObject.on('object:added', handleAddedObject);
+        fabricObject.on('object:removed', hadleRemoveObject);
+        fabricObject.renderAll();
+    }, [contentMarkup]);
+
+    //control
     React.useEffect(() => {
         if (contentControl.control.content_id !== content.id) return;
 
@@ -49,12 +108,201 @@ const VideoViewer = props => {
             applyControl(contentControl.control);
         }
     }, [contentControl]);
-
+    
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_GREEN,
+                        plane_mode: types.BY_SURFACE,
+                    },
+                }),
+            );
+        } else {
+            if (document.getElementById('video-' + content.id)) {
+                document.getElementById('video-' + content.id).remove();
+                handleReset();
+            }
         }
     }, [isPlay]);
+    
+
+    //toolbar option이 변경되었을때 tool option 설정
+    React.useEffect(() => {
+        if (fabricObject === null || !isControl) return;
+        try {
+            eventOff();
+            fabricObject.on('object:added', handleAddedObject);
+            fabricObject.on('object:removed', hadleRemoveObject);
+
+            if (toolBarOption.mode === types.PEN_TOOL) {
+                fabricObject.isDrawingMode = true;
+                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
+                var brush = fabricObject.freeDrawingBrush;
+                brush.color = toolBarOption.option.color.colorCode;
+                brush.width = toolBarOption.option.weight * 4 + 5;
+            }
+
+            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
+                fabricObject.isDrawingMode = true;
+                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
+                var brush = fabricObject.freeDrawingBrush;
+                brush.color = toolBarOption.option.color.colorACode;
+                brush.width = toolBarOption.option.weight * 4 + 15;
+            }
+
+            if (toolBarOption.mode === types.ERASER_TOOL) {
+                fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
+                fabricObject.freeDrawingBrush.width = 5;
+                fabricObject.freeDrawingBrush.color = 'white';
+                fabricObject.isDrawingMode = true;
+                fabricObject.on('erasing:end', ({ targets, drawables }) => {
+                    targets.forEach(obj => {
+                        fabricObject.remove(obj);
+                    });
+                });
+            }
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
+    }, [toolBarOption]);
+
+    const eventOff = () => {
+        fabricObject.defaultCursor = 'default';
+        fabricObject.off('mouse:up');
+        fabricObject.off('mouse:down');
+        fabricObject.off('mouse:move');
+        fabricObject.off('erasing:end');
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        fabricObject.requestRenderAll();
+        fabricObject.isDrawingMode = false;
+        fabricObject.selection = false;
+        fabricObject.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
+            });
+        });
+    };
+
+    //object 등록 event
+    const handleAddedObject = e => {
+        e.target.set({
+            id: uuid_v4(),
+            type: toolBarOption.mode,
+            selectable: false,
+            selectionLineWidth: 3,
+            defaultCursor: 'default',
+            absolutePositioned: true,
+        });
+
+        fabricObject.renderAll();
+
+        let markup_data = eventConvertData(e);
+        addMarkup(markup_data);
+        dispatch(addContentMarkUps(markup_data));
+    };
+
+    const eventConvertData = e => {
+        let result = null;
+        if (e.target.type === types.PEN_TOOL) {
+            result = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: {
+                    weight: (e.target.strokeWidth - 5) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
+                },
+                data: {
+                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                },
+            };
+        }
+        if (e.target.type === types.HIGHLIGHT_TOOL) {
+            result = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: {
+                    weight: (e.target.strokeWidth - 15) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
+                },
+                data: {
+                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                },
+            };
+        }
+        return result;
+    };
+    /** remote object control */
+
+    const addObject = (canvas, markup) => {
+        let object = null;
+        canvas.getObjects().forEach(function (o) {
+            if (o.id === markup.id) {
+                canvas.remove(o);
+            }
+        });
+
+        if (object === null) {
+            if (markup.mode === types.PEN_TOOL) {
+                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                    id: markup.id,
+                    type: markup.mode,
+                    strokeWidth: markup.attribute.weight * 4 + 5,
+                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    fill: null,
+                    selectable: false,
+                });
+            }
+
+            if (markup.mode === types.HIGHLIGHT_TOOL) {
+                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                    id: markup.id,
+                    type: markup.mode,
+                    strokeWidth: markup.attribute.weight * 4 + 15,
+                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                    strokeLineCap: 'round',
+                    strokeLineJoin: 'round',
+                    fill: null,
+                    selectable: false,
+                });
+            }
+
+            canvas.add(object);
+        }
+
+        object.setCoords();
+
+        object.set({
+            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+        });
+
+        object.set({
+            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+        });
+
+        canvas.renderAll();
+    };
+
+    const removeObject = id => {
+        fabricObject.getObjects().forEach(function (o) {
+            if (o.id === id) {
+                fabricObject.remove(o);
+                fabricObject.renderAll();
+            }
+        });
+    };
+    /** remote object control */
 
     const getRatio = (width, height) => {
         let ratio = 1;
@@ -89,11 +337,32 @@ const VideoViewer = props => {
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'video-' + content.id + '-canvas';
         div.appendChild(originCanvas);
+        div.onclick = e => {
+            e.stopPropagation();
+        };
 
-        const canvas = new fabric.Canvas(originCanvas.id, {
-            width: ref.current.videoWidth * ratio,
-            height: ref.current.videoHeight * ratio,
-        });
+        const canvas = new fabric.Canvas(originCanvas.id);
+
+        canvas.setWidth(ref.current.videoWidth * ratio);
+        canvas.setHeight(ref.current.videoHeight * ratio);
+
+        dispatch(resetContentMarkUps());
+        if (content.markups.length !== 0) {
+            for (let i = 0; i < content.markups.length; i++) {
+                dispatch(addContentMarkUps(content.markups[i]));
+                addObject(canvas, content.markups[i]);
+            }
+        }
+
+        canvas.zoomToPoint(
+            {
+                x: 0,
+                y: 0,
+            },
+            ratio,
+        );
+        canvas.renderAll.bind(canvas);
+
         setFabricObject(canvas);
     };
 
@@ -116,6 +385,7 @@ const VideoViewer = props => {
                     ? content.controls
                           .map(element => {
                               if (typeof element === 'object') return element;
+                              return JSON.parse(element);
                           })
                           .find(element => {
                               if (element && element.mode === types.TIMELINE_TOOL) return element;
@@ -125,7 +395,7 @@ const VideoViewer = props => {
                 control_data = {
                     ...control_data,
                     data: {
-                        state: types.PAUSE_TOOL,
+                        state: control_play.data.state,
                         timeline: control_play.data.timeline,
                     },
                 };
@@ -148,16 +418,87 @@ const VideoViewer = props => {
         }
     };
 
-    const checkActiveChapter = (currentTime, chapters) => {
-        if (chapters && chapters.length > 0 && currentTime < chapters[0].timestamp)
-            return setSelectedChapter(chapters[0]);
+    /** undo, redo, clean */
+    const cleanObject = () => {
+        try {
+            fabricObject.getObjects().forEach(function (o) {
+                if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
+            });
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
+    };
 
+    const objectCompareProcess = (sourceArray, targetArray, mode) => {
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        if (
+            (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
+            sourceArray.length < targetArray.length
+        ) {
+            targetArray.filter(element => {
+                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
+                addMarkup(element);
+                addObject(fabricObject, element);
+            });
+        } else if (sourceArray.length > targetArray.length) {
+            const removeArray = sourceArray.filter(x => !targetArray.includes(x));
+            removeArray.forEach(element => {
+                removeMarkup({ ...element, mode: types.ERASER_TOOL });
+                removeObject(element.id);
+            });
+        } else if (sourceArray.length === targetArray.length) {
+            targetArray.forEach(element => {
+                updateMarkup(element);
+                addObject(fabricObject, element);
+            });
+        }
+        fabricObject.on('object:added', handleAddedObject);
+        fabricObject.on('object:removed', hadleRemoveObject);
+    };
+
+    const handleUndo = () => {
+        dispatch(ActionCreators.undo());
+        const PresentMarkups = contentMarkups.present.content_markups;
+        const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
+        objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
+        fabricObject.discardActiveObject();
+    };
+
+    const handleRedo = () => {
+        dispatch(ActionCreators.redo());
+        const PresentMarkups = contentMarkups.present.content_markups;
+        const FutureMarkups = contentMarkups.future[0].content_markups;
+        objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
+        fabricObject.discardActiveObject();
+    };
+
+    const handleReset = () => {
+        clearMarkups({
+            content_id: content.id,
+            id: null,
+            mode: types.CLEAN_TOOL,
+            attribute: null,
+            data: null,
+        });
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
+    };
+    /** End undo, redo, clean */
+
+    const checkActiveChapter = (currentTime, chapters) => {
         const activeChapter = chapters.find((chapter, index) => {
-            if (!chapter[index + 1]) return chapter[index];
-            return currentTime < chapter[index + 1]?.time;
+            let prevTime = chapters[index]?.timestamp.split(':');
+            let nextTime = chapters[index + 1]?.timestamp.split(':');
+            const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+
+            if (!nextTime) return chapter;
+            const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+
+            if (currentTime > prevSeconds && currentTime < nextSeconds) return chapter;
         });
 
-        setSelectedChapter(activeChapter);
+        if (activeChapter) setSelectedChapter(activeChapter);
     };
 
     // 동영상 시간 업데이트 함수
@@ -184,6 +525,19 @@ const VideoViewer = props => {
                 currentTime: observedVideoElement.currentTime,
             });
         }
+    };
+
+    const hadleRemoveObject = e => {
+        let markup_data = null;
+        markup_data = {
+            content_id: content.id,
+            id: e.target.id,
+            mode: types.ERASER_TOOL,
+            attribute: null,
+            data: null,
+        };
+        removeMarkup(markup_data);
+        dispatch(removeContentMarkUps(markup_data.id));
     };
 
     const handleVideoPlay = value => {
@@ -222,6 +576,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
+        if(!isControl) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
@@ -234,6 +589,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChangeCommitted = () => {
+        if(!isControl) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
@@ -329,7 +685,13 @@ const VideoViewer = props => {
                 }}
             >
                 {content.data.chapters && content.data.chapters.length > 0 && (
-                    <button className="TimeStampButton" onClick={handleTimeStampOpen}>
+                    <button
+                        className="TimeStampButton"
+                        onClick={e => {
+                            handleTimeStampOpen();
+                            e.stopPropagation();
+                        }}
+                    >
                         <Bookmark color={'#596777'} size={28} />
                     </button>
                 )}
@@ -344,7 +706,7 @@ const VideoViewer = props => {
                 )}
 
                 <div className="Video" ref={videoViewerRef}>
-                    {isPlay && isToolBar && (
+                    {isControl && isPlay && isToolBar && (
                         <button
                             className="PauseButton"
                             onClick={e => {
@@ -365,7 +727,12 @@ const VideoViewer = props => {
                     ></video>
                 </div>
 
-                <div className="VideoSliderArea">
+                <div
+                    className="VideoSliderArea"
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
+                >
                     {isToolBar && (
                         <div className="TimeLine">
                             <div className="current">
@@ -382,6 +749,7 @@ const VideoViewer = props => {
                         </div>
                     )}
                     <VideoSiderBar
+                        isControl={isControl}
                         isThumb={isToolBar}
                         onPlayChange={handlePlayChange}
                         onPlayChangeCommitted={handlePlayChangeCommitted}
@@ -392,7 +760,7 @@ const VideoViewer = props => {
                 <div className="BottomFrame">
                     {isToolBar && (
                         <>
-                            {isPlay && (
+                            {isControl && isPlay && (
                                 <button
                                     className="Button"
                                     onClick={e => {
@@ -413,14 +781,17 @@ const VideoViewer = props => {
                                         timeLine={timeLine}
                                         onPlay={handleVideoPlay}
                                         isPlay={isPlay}
+                                        onUndo={handleUndo}
+                                        onRedo={handleRedo}
+                                        onReset={handleReset}
                                     />
                                 )
                             ) : (
                                 <label className="Body1 ChapterTitle">
-                                    Repeat for the other 4 blades
+                                    {selectedChapter && selectedChapter.title}
                                 </label>
                             )}
-                            {isPlay && (
+                            {isControl && isPlay && (
                                 <button
                                     className="Button"
                                     onClick={e => {

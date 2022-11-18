@@ -78,7 +78,7 @@ const RemoteVideo = props => {
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, [content]);
+    }, [content&&content.activate]);
 
     const updateVideoTrack = () => {
         try {

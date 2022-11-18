@@ -123,7 +123,7 @@
     border-left: 0.063rem solid #E6E6E6;
 }
 
-.ContentsContainer .Memo .BottomBolder{
+.ContentsContainer .Memo .BottomBolder {
     width: 100%;
     min-height: 4px;
     background: #F2F2F2;
@@ -153,7 +153,7 @@
     cursor: pointer;
 }
 
-.ContentsContainer .Memo .Top .AddMemo label{
+.ContentsContainer .Memo .Top .AddMemo label {
     cursor: pointer;
 }
 
@@ -1291,6 +1291,22 @@
     padding: 0rem;
 }
 
+.ToolBarContainer .FitButton {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+    background: #FFFFFF;
+    border-radius: 8px;
+    border: none;
+    padding: 8px 16px;
+    width: 50px;
+    height: 30px;
+
+}
+
 .ToolBarContainer .ZoomFrame label,
 .SubTextToolBarContainer .ZoomFrame label {
     height: 14px;
@@ -1890,6 +1906,11 @@ button.PenSizeFrame:nth-last-child {
     transform: translate(-50%, -50%);
 }
 
+.ContentTouchScreen .BottomFrame{
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+}
 /*End Content Touch Screen Style*/
 
 /*PDF Viewer Style*/
@@ -1922,6 +1943,13 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     cursor: grab;
     z-index: 2;
+}
+
+.PDFViewer .BottomFrame{
+    position: fixed;
+    left: 50%;
+    bottom: 50px;
+    z-index: 100;
 }
 
 .FollowButton {
@@ -2005,6 +2033,13 @@ button.PenSizeFrame:nth-last-child {
     z-index: 2;
 }
 
+.ImageViewer .BottomFrame{
+    position: fixed;
+    left: 50%;
+    bottom: 50px;
+    z-index: 100;
+}
+
 .FollowButton {
     cursor: pointer;
     position: sticky;
@@ -2035,10 +2070,10 @@ button.PenSizeFrame:nth-last-child {
 .VideoViewer .Video {
     position: relative;
     display: flex;
-    flex:1;
+    flex: 1;
 }
 
-.VideoViewer .Video .PauseButton{
+.VideoViewer .Video .PauseButton {
     background-color: transparent;
     border: none;
     cursor: pointer;
@@ -2046,10 +2081,10 @@ button.PenSizeFrame:nth-last-child {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 10;
+    z-index: 13;
 }
 
-.VideoViewer .Video .video-canvas{
+.VideoViewer .Video .video-canvas {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -2060,6 +2095,7 @@ button.PenSizeFrame:nth-last-child {
 .VideoViewer .Video video {
     width: 100%;
     height: 100%;
+    object-fit: contain;
 }
 
 
@@ -2069,10 +2105,10 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     justify-content: flex-start;
     gap: 4px;
-    color:  rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.5);
 }
 
-.VideoViewer .VideoSliderArea .TimeLine .current{
+.VideoViewer .VideoSliderArea .TimeLine .current {
     color: #FFFFFF;
 }
 
@@ -2082,7 +2118,7 @@ button.PenSizeFrame:nth-last-child {
     top: 0;
 }
 
-.VideoViewer .BottomFrame{
+.VideoViewer .BottomFrame {
     position: relative;
     display: flex;
     width: 100%;
@@ -2092,7 +2128,7 @@ button.PenSizeFrame:nth-last-child {
     padding: 24px;
 }
 
-.VideoViewer .BottomFrame .ChapterTitle{
+.VideoViewer .BottomFrame .ChapterTitle {
     position: absolute;
     color: #FFFFFF;
     top: 50%;
@@ -2100,7 +2136,7 @@ button.PenSizeFrame:nth-last-child {
     transform: translate(-50%, -50%);
 }
 
-.VideoViewer .BottomFrame .Button{
+.VideoViewer .BottomFrame .Button {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -2112,7 +2148,7 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
-.VideoViewer .BottomFrame .Button label{
+.VideoViewer .BottomFrame .Button label {
     cursor: pointer;
 }
 
@@ -2226,14 +2262,18 @@ button.PenSizeFrame:nth-last-child {
 
 /* Video Viewer Chapter Style*/
 .ChaptersLayout {
+    position: absolute;
     display: flex;
     left: 0;
     right: 0;
     z-index: 10;
     width: 360px;
+    height: 100%;
     padding-top: 80px;
     flex-direction: column;
     flex: 1;
+    background: #FFFFFF;
+    z-index: 12;
 }
 
 .ChaptersLayout .TopBorder {
@@ -2249,11 +2289,12 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
     width: inherit;
     height: 72px;
     background: #FFFFFF;
     border-bottom: 1px solid #E7E9EC;
-    padding: 26px 16px;
+    padding: 0px 16px;
 }
 
 .ChaptersLayout .Header label {
