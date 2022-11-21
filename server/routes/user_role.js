@@ -1,4 +1,3 @@
-const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('user_role.js');
 const { AUTHENTICATE } = require('../services/authentication');
@@ -12,8 +11,6 @@ module.exports = app => {
     }
 
     try {
-      role_name = apiFilter.validateFilter(role_name);
-
       const user_role = await query.get_user_role_by_value('user_id', id);
 
       if (user_role.rowCount === 0) {

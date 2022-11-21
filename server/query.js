@@ -3486,6 +3486,9 @@ const query = {
                     $2,
                     $3
                 )
+                on conflict
+                    ON CONSTRAINT cc_content_id_mode_ukey do UPDATE
+                    set data = $3
                 returning id,
                     space_content_id,
                     mode,

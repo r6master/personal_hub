@@ -1896,7 +1896,7 @@ button.PenSizeFrame:nth-last-child {
 /*End Content Open Request Style*/
 
 /* Content Touch Screen Style*/
-.ContentTouchScreen {
+.RemoteViewer .ContentTouchScreen {
     position: absolute;
     background-color: transparent;
     transform: scaleY(-1);
@@ -1906,7 +1906,7 @@ button.PenSizeFrame:nth-last-child {
     transform: translate(-50%, -50%);
 }
 
-.ContentTouchScreen .BottomFrame{
+.RemoteViewer .BottomFrame{
     position: absolute;
     bottom: 30px;
     left: 50%;

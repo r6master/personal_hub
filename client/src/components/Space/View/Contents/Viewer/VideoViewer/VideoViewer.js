@@ -59,9 +59,19 @@ const VideoViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        initVideo();
-        initFabric();
+        if (!content.activate) {
+            const observedVideoElement = ref && ref.current;
+            observedVideoElement.pause();
+            console.log(observedVideoElement.id);
+        } else {
+            initVideo();
+            initFabric();
+        }
     }, [content.activate]);
+
+    React.useEffect(() => {
+        console.log(ref && ref.current);
+    }, [ref && ref.current]);
 
     React.useEffect(() => {
         window.addEventListener('resize', initFabric);
@@ -108,7 +118,7 @@ const VideoViewer = props => {
             applyControl(contentControl.control);
         }
     }, [contentControl]);
-    
+
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
@@ -119,7 +129,6 @@ const VideoViewer = props => {
                     option: {
                         weight: types.SIZE_MIDDLE,
                         color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
                     },
                 }),
             );
@@ -130,7 +139,6 @@ const VideoViewer = props => {
             }
         }
     }, [isPlay]);
-    
 
     //toolbar option이 변경되었을때 tool option 설정
     React.useEffect(() => {
@@ -395,7 +403,10 @@ const VideoViewer = props => {
                 control_data = {
                     ...control_data,
                     data: {
-                        state: control_play.data.state,
+                        state:
+                            control_play.data.state !== types.PAUSE_TOOL
+                                ? types.PLAY_TOOL
+                                : types.PAUSE_TOOL,
                         timeline: control_play.data.timeline,
                     },
                 };
@@ -576,7 +587,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
-        if(!isControl) return;
+        if (!isControl) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
@@ -589,7 +600,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChangeCommitted = () => {
-        if(!isControl) return;
+        if (!isControl) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
@@ -733,21 +744,23 @@ const VideoViewer = props => {
                         e.stopPropagation();
                     }}
                 >
-                    {isToolBar && (
-                        <div className="TimeLine">
+                    <div className="TimeLine">
+                        {timeLine.currentTime && (
                             <div className="current">
-                                {`${new Date(timeLine.currentTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)} `}
+                                {`${new Date(
+                                    timeLine.currentTime * 1000,
+                                ).toISOString().substring(14, 19)}`}
                             </div>
-                            <div>/</div>
+                        )}
+                        <div>/</div>
+                        {timeLine.totalTime && (
                             <div className="duration">
                                 {`${new Date(timeLine.totalTime * 1000)
                                     .toISOString()
                                     .substring(14, 19)}`}
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                     <VideoSiderBar
                         isControl={isControl}
                         isThumb={isToolBar}
@@ -758,53 +771,51 @@ const VideoViewer = props => {
                 </div>
 
                 <div className="BottomFrame">
-                    {isToolBar && (
-                        <>
-                            {isControl && isPlay && (
-                                <button
-                                    className="Button"
-                                    onClick={e => {
-                                        handleFastBackward();
-                                        e.stopPropagation();
-                                    }}
-                                >
-                                    <PreviousIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Previous</label>
-                                </button>
-                            )}
-                            {!isPlay ? (
-                                Object.keys(toolBarOption).length !== 0 &&
-                                isControl && (
-                                    <ToolBar
-                                        toolType={types.VIDEO_TOOL}
-                                        content={content}
-                                        timeLine={timeLine}
-                                        onPlay={handleVideoPlay}
-                                        isPlay={isPlay}
-                                        onUndo={handleUndo}
-                                        onRedo={handleRedo}
-                                        onReset={handleReset}
-                                    />
-                                )
-                            ) : (
-                                <label className="Body1 ChapterTitle">
-                                    {selectedChapter && selectedChapter.title}
-                                </label>
-                            )}
-                            {isControl && isPlay && (
-                                <button
-                                    className="Button"
-                                    onClick={e => {
-                                        handleFastForward();
-                                        e.stopPropagation();
-                                    }}
-                                >
-                                    <NextIcon size={32} color="#FFFFFF" />
-                                    <label className="ButtonText3">Next</label>
-                                </button>
-                            )}
-                        </>
-                    )}
+                    <>
+                        {isToolBar && isControl && isPlay && (
+                            <button
+                                className="Button"
+                                onClick={e => {
+                                    handleFastBackward();
+                                    e.stopPropagation();
+                                }}
+                            >
+                                <PreviousIcon size={32} color="#FFFFFF" />
+                                <label className="ButtonText3">Previous</label>
+                            </button>
+                        )}
+                        {!isPlay
+                            ? Object.keys(toolBarOption).length !== 0 &&
+                              isControl && (
+                                  <ToolBar
+                                      toolType={types.VIDEO_TOOL}
+                                      content={content}
+                                      timeLine={timeLine}
+                                      onPlay={handleVideoPlay}
+                                      isPlay={isPlay}
+                                      onUndo={handleUndo}
+                                      onRedo={handleRedo}
+                                      onReset={handleReset}
+                                  />
+                              )
+                            : isToolBar && (
+                                  <label className="Body1 ChapterTitle">
+                                      {selectedChapter && selectedChapter.title}
+                                  </label>
+                              )}
+                        {isToolBar && isControl && isPlay && (
+                            <button
+                                className="Button"
+                                onClick={e => {
+                                    handleFastForward();
+                                    e.stopPropagation();
+                                }}
+                            >
+                                <NextIcon size={32} color="#FFFFFF" />
+                                <label className="ButtonText3">Next</label>
+                            </button>
+                        )}
+                    </>
                 </div>
             </div>
         </>

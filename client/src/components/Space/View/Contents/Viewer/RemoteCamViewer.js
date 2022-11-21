@@ -68,7 +68,7 @@ const RemoveCamViewer = props => {
         if (contentControl.control.content_id !== content.id) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = contentControl.control.data.ratio * 100;
+            const zoom =  Math.round(contentControl.control.data.ratio * 100) / 100 * 100;
             setZoom(zoom);
         }
     }, [contentControl]);
@@ -139,6 +139,7 @@ const RemoveCamViewer = props => {
     }, [toolBarOption]);
 
     const handleZoom = zoom => {
+        let result = Math.round(zoom);
         let control_data = {
             content_id: content.id,
             mode: types.ZOOM_TOOL,
@@ -148,15 +149,15 @@ const RemoveCamViewer = props => {
         addControl(control_data);
 
         setNotification({
-            value: parseInt(zoom) + '%',
-            isOpen: true
-        })
+            value: parseInt(result) + '%',
+            isOpen: true,
+        });
 
         setTimeout(() => {
             setNotification({
-                value: parseInt(zoom) + '%',
-                isOpen: false
-            })
+                value: parseInt(result) + '%',
+                isOpen: false,
+            });
         }, 500);
     };
 
@@ -300,16 +301,17 @@ const RemoveCamViewer = props => {
     };
 
     return (
-        <>
+        <div className="RemoteViewer">
             {isControl && (
-                <div
-                    className="ContentTouchScreen"
-                    ref={touchRef}
-                    style={{ width: content.width, height: content.height }}
-                    onMouseMove={e => isDragMove && handleMouseMove(e)}
-                    onMouseUp={e => handleMouseUp(e)}
-                    onMouseDown={e => handleMouseDown(e)}
-                >
+                <>
+                    <div
+                        className="ContentTouchScreen"
+                        ref={touchRef}
+                        style={{ width: content.width, height: content.height }}
+                        onMouseMove={e => isDragMove && handleMouseMove(e)}
+                        onMouseUp={e => handleMouseUp(e)}
+                        onMouseDown={e => handleMouseDown(e)}
+                    ></div>
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.AR_CAM_TOOL}
@@ -325,10 +327,10 @@ const RemoveCamViewer = props => {
                             zoom={zoom}
                         />
                     </div>
-                </div>
+                </>
             )}
             <InfoNotification value={notification.value} isOpen={notification.isOpen} />
-        </>
+        </div>
     );
 };
 export default RemoveCamViewer;
