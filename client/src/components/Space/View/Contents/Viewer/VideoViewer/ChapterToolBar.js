@@ -9,8 +9,6 @@ const ChapterToolBar = props => {
     const { content, onClose, onChangeTime, time, isControl } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
 
-    React.useEffect(() => {}, []);
-
     const renderKeyword = (chapterID, keywords) => {
         let stringLen = 0;
         let result = [];
@@ -36,7 +34,7 @@ const ChapterToolBar = props => {
             let isActivate = false;
 
             if (i === chapters.length - 1) {
-                if (chapters.length === 1 && nowSeconds >= time) {
+                if (chapters.length === 1) {
                     isActivate = true;
                 } else {
                     let prevTime = chapters[i - 1].timestamp.split(':');
@@ -55,11 +53,16 @@ const ChapterToolBar = props => {
             }
 
             result.push(
-                <div className={isActivate ? 'ChapterFrame Now' : 'ChapterFrame'}>
+                <div
+                    className={isActivate ? 'ChapterFrame Now' : 'ChapterFrame'}
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
+                >
                     <div className="MainFrame">
                         <div
                             className="SnapShotFrame"
-                            onClick={() => {
+                            onClick={e => {
                                 if (isControl) onChangeTime(nowSeconds);
                             }}
                         >
@@ -79,7 +82,6 @@ const ChapterToolBar = props => {
                                             : 'ExpandButton ButtonOn'
                                     }
                                     onClick={event => {
-                                        event.stopPropagation();
                                         if (activeChapter === chapters[i].id) {
                                             setActiveChapter(null);
                                         } else {
@@ -116,7 +118,14 @@ const ChapterToolBar = props => {
             <div className="TopBorder"></div>
             <div className="Header">
                 <label className="Body1">Chapter Marked Video</label>
-                <CrossButton size={24} color="#596777" onClick={onClose} />
+                <CrossButton
+                    size={24}
+                    color="#596777"
+                    onClick={e => {
+                        onClose();
+                        e.stopPropagation();
+                    }}
+                />
             </div>
             <div className="ChaptersContainer">
                 {content.data.chapters && renderChapters(content.data.chapters)}

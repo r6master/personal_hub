@@ -4,21 +4,23 @@ import '../Style/Common.css';
 const InfoNotification = props => {
     const { value, isOpen } = props;
     const ref = React.useRef(null);
+    const [isShow, setIsShow] = React.useState(false);
 
     React.useEffect(() => {
-        if (isOpen && ref.current) showNotification();
-        return () => {};
+        setIsShow(isOpen);
     }, [isOpen]);
 
-    const showNotification = () => {
-        ref.current.classList.add('Show');
-        setTimeout(() => {
-            ref.current.classList.remove('Show');
-            ref.current.classList.add('Hide');
-        }, 3000);
-    };
     return (
-        <div ref={ref} className="InfoNotification">
+        <div
+            ref={ref}
+            className={
+                isShow
+                    ? 'InfoNotification Body1 Show'
+                    : value
+                    ? 'InfoNotification Body1 Hide'
+                    : 'InfoNotification Body1'
+            }
+        >
             {value}
         </div>
     );

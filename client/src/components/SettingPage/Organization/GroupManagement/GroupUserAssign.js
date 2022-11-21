@@ -6,7 +6,6 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import Notification from '../../../Common/ETC/Notification';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import SearchFrame from '../../../Common/Modal/SearchFrame';
-import { authorizeRequest } from '../../../utils/token';
 
 function GroupUserAssign(props) {
     const { isOpen, companyID, onClose } = props;
@@ -94,7 +93,7 @@ function GroupUserAssign(props) {
             email: email,
             group_id: groupID,
         };
-        const request = await axios.post('/api/user_group', formData, authorizeRequest());
+        const request = await axios.post('/api/user_group', formData, await checkTokenExpire());
         const { is_success, users, message } = request.data;
 
         if (is_success) {

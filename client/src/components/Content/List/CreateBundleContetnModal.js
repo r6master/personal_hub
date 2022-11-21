@@ -16,7 +16,7 @@ import { getBase64Async } from '../../../utils/getBase64Async';
 import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import { fetchToken } from '../../utils/token';
+import { fetchToken } from '../../../utils/auth';
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, onNotificationOpen, isEditMode, onSearchContents } = props;
