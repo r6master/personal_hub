@@ -39,6 +39,7 @@ import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import PDFViewer from './Contents/Viewer/PDFViewer';
+import PDFViewerV2 from './Contents/Viewer/PDFViewerV2';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
@@ -464,7 +465,8 @@ const Space = props => {
                 case types.PDF_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <PDFViewer
+                            {/* <PDFViewer */}
+                            <PDFViewerV2
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 isFollow={isFollow}
