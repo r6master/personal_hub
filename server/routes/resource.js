@@ -146,6 +146,13 @@ module.exports = (app) => {
         id
       } = req.user;
 
+      if(!req.query.id){
+        return res.status(200).send({
+          is_success: false,
+          message: "id is required",
+        });
+      }
+
       const liked_resource = await query.check_liked_resource(req.query.id, id);
       const is_liked = liked_resource.rowCount === 0 ? false : true;
       resource_data = await query.get_resource_data_by_id(req.query.id);
@@ -185,6 +192,13 @@ module.exports = (app) => {
       const {
         id
       } = req.query;
+
+      if(!id){
+        return res.status(200).send({
+          is_success: false,
+          message: "id is required",
+        });
+      }
 
       const resource_data = await query.get_bundle_resource_data_by_id(id);
       const sub_contents = await query.get_bundle_sub_content_by_id(id);
@@ -274,6 +288,13 @@ module.exports = (app) => {
     } = req.body;
 
     try {
+      if (!id) {
+        return res.status(200).send({
+          is_success: false,
+          message: 'id is required',
+        });
+      }
+
       // 1. get resource's original location
       const resource_data = await query.get_resource_data_by_id(id);
 
@@ -386,7 +407,9 @@ module.exports = (app) => {
       );
 
       if (is_edit_thumbnail) {
-        await storage.deleteFile(bundle_content.rows[0].thumbnail_url);
+        if (bundle_content.rows[0].thumbnail_url)
+          await storage.deleteFile(bundle_content.rows[0].thumbnail_url);
+
         let thumbnail_path = null;
         if (thumbnail) {
           const extractedThumbnailFile = storage.extractPathData(
@@ -486,7 +509,7 @@ module.exports = (app) => {
         if (!fields.id) {
           return res.status(200).send({
             is_success: false,
-            message: 'There is no id value.',
+            message: 'id is required',
           });
         }
 
@@ -494,7 +517,7 @@ module.exports = (app) => {
           await query.delete_resource(fields.id)
           return res.status(200).send({
             is_success: false,
-            message: 'There is no type value.',
+            message: 'type is required',
           });
         }
 
@@ -502,7 +525,7 @@ module.exports = (app) => {
           await query.delete_resource(fields.id)
           return res.status(200).send({
             is_success: false,
-            message: 'There is no file value.',
+            message: 'file is required',
           });
         }
 
@@ -533,7 +556,7 @@ module.exports = (app) => {
         await query.update_resource_fileupload(fields.id, extractedFile.fileName, thumbnail_name);
         fs.unlinkSync(files.file.filepath);
 
-        return res.status(200).send({
+        return res.status(201).send({
           is_success: true,
           message: "",
         });
@@ -559,6 +582,40 @@ module.exports = (app) => {
       chapters,
     } = req.body;
     try {
+      if (!title) {
+        return res.status(200).send({
+          is_success: false,
+          message: "title is required",
+        });
+      }
+
+      if (!type) {
+        return res.status(200).send({
+          is_success: false,
+          message: "type is required",
+        });
+      }
+
+      if (!updator_id) {
+        return res.status(200).send({
+          is_success: false,
+          message: "updator_id is required",
+        });
+      }
+      if (!company_id) {
+        return res.status(200).send({
+          is_success: false,
+          message: "company_id is required",
+        });
+      }
+
+      if (!privacy_level) {
+        return res.status(200).send({
+          is_success: false,
+          message: "privacy_level is required",
+        });
+      }
+
       // 1. save meta data
       //create data
       const data = {

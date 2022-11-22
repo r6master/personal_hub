@@ -45,15 +45,15 @@ const BundleViewer = props => {
                             return (
                                 <div
                                     className="Box"
-                                    onClick={() => {
-                                        setOpenDescription({
-                                            id: element.id,
-                                            isOpen:
-                                                openDescription.id === element.id
-                                                    ? !openDescription.isOpen
-                                                    : true,
-                                        });
-                                    }}
+                                    // onClick={() => {
+                                    //     setOpenDescription({
+                                    //         id: element.id,
+                                    //         isOpen:
+                                    //             openDescription.id === element.id
+                                    //                 ? !openDescription.isOpen
+                                    //                 : true,
+                                    //     });
+                                    // }}
                                 >
                                     <div className={'Item'}>
                                         <div className="Left">
@@ -96,6 +96,15 @@ const BundleViewer = props => {
                                                     ? 'DropDownOn'
                                                     : 'DropDownOff'
                                             }
+                                            onClick={() => {
+                                                setOpenDescription({
+                                                    id: element.id,
+                                                    isOpen:
+                                                        openDescription.id === element.id
+                                                            ? !openDescription.isOpen
+                                                            : true,
+                                                });
+                                            }}
                                         >
                                             <ChevronDownIcon size={16} color="#12273D" />
                                         </div>
@@ -135,7 +144,8 @@ const BundleViewer = props => {
                         <button
                             className="OpenButton ButtonText"
                             onClick={() => {
-                                handleOpenContent(values); setValues([]);
+                                handleOpenContent(values);
+                                setValues([]);
                             }}
                         >
                             Open Selected

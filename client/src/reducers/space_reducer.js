@@ -22,6 +22,7 @@ import {
     SET_SPACE_WEB_RTC_USER,
     RESET_SPACE_WEB_RTC_USERS,
     SET_WEBRTC_SOCKET_STATUS,
+    ADD_SPACE_MEMO,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -32,8 +33,9 @@ const INITIAL_STATE = {
         description: null,
         first_name: null,
         last_name: null,
-        isSpaceSocket: false,
-        isWebRTCSocket: false,
+        memos: [],
+        isSpaceSocket: undefined,
+        isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -73,9 +75,72 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 space: payload,
             };
         case CHANGE_SPACE:
+            let space = state.space ? state.space : {};
+
+            if (space === {}) {
+                space = payload;
+            } else {
+                space = {
+                    ...space,
+                    id: payload.id,
+                    title: payload.title,
+                    description: payload.description,
+                    first_name: payload.first_name,
+                    last_name: payload.last_name,
+                    contents: payload.contents,
+                    memos: payload.memos,
+                    isSpaceSocket:
+                        payload.isSpaceSocket !== undefined
+                            ? payload.isSpaceSocket
+                            : space.isSpaceSocket,
+                    isWebRTCSocket:
+                        payload.isWebRTCSocket !== undefined
+                            ? payload.isWebRTCSocket
+                            : space.isWebRTCSocket,
+                };
+                if (space.users) {
+                    let users = [];
+                    space.users = space.users.map(item => {
+                        if (item.id) {
+                            return {
+                                user_id: item.id,
+                                email: item.email,
+                                first_name: item.first_name,
+                                last_name: item.last_name,
+                                has_control: item.has_control,
+                                is_owner: item.is_owner,
+                                module_name: item.module_name,
+                                profile_url: item.profile_url,
+                                time_entry: item.time_entry,
+                            };
+                        }
+                        return item;
+                    });
+
+                    payload.users.map(element => {
+                        const duplCount = space.users.filter(
+                            item => item.user_id === element.user_id,
+                        ).length;
+                        if (duplCount === 0) {
+                            users.push(element);
+                        }
+                    });
+
+                    space = {
+                        ...space,
+                        users: [...space.users, ...users],
+                    };
+                } else {
+                    space = {
+                        ...space,
+                        users: payload.users,
+                    };
+                }
+            }
+
             return {
                 ...state,
-                space: payload,
+                space: space,
             };
 
         case SET_WEBRTC_SOCKET_STATUS:
@@ -87,12 +152,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_USER: {
             if (payload === undefined || !state.space) return;
 
-            let user = {};
-            let users = [];
-            if (state.space.users) {
-                user = state.space.users.find(element => element.user_id === payload.user_id);
-                users = state.space.users.filter(element => element.user_id !== payload.user_id);
-            }
+            let users = state.space.users ? state.space.users : [];
+            const isNew = users.findIndex(element => element.user_id === payload.user_id);
 
             if (payload.has_control) {
                 users = users.map(element => {
@@ -101,14 +162,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 });
             }
 
-            user = [
-                {
-                    ...user,
+            if (isNew === -1) {
+                users.push(payload);
+            } else {
+                users[isNew] = {
+                    ...users[isNew],
                     ...payload,
-                },
-            ];
+                };
+            }
 
-            users = [...new Set([...users, ...user])];
             return {
                 ...state,
                 space: {
@@ -117,6 +179,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
         case REMOVE_SPACE_USER: {
             let space_user =
                 state.space.users !== null
@@ -138,35 +201,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
         }
+
         case UPDATE_SPACE_CONTENT: {
-            let space_content = {};
-            if (state.space.contents) {
-                space_content = state.space.contents.find(element => element.id === payload.id);
-            }
+            if (payload === undefined || !state.space) return;
 
-            if (!space_content) {
-                space_content = {};
-            }
-
-            space_content = {
-                ...space_content,
-                ...payload,
-            };
-
-            let space_contents = state.space.contents.map(element => {
+            let space_contents = state.space.contents ? state.space.contents : [];
+            space_contents = state.space.contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
                         return element;
                     }
-                    return element;
                 }
-                return (element = space_content);
+                return element;
             });
 
             const isNew = space_contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
-                space_contents.push(space_content);
+                space_contents.push(payload);
+            } else {
+                space_contents[isNew] = {
+                    ...space_contents[isNew],
+                    ...payload,
+                };
             }
 
             return {
@@ -340,6 +397,17 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 webRTCUsers: [],
             };
+
+        case ADD_SPACE_MEMO: {
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    memos: [payload, ...state.space.memos],
+                },
+            };
+        }
+
         default:
             return state;
     }

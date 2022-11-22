@@ -14,14 +14,24 @@ import VideoIcon from '../../../Common/Icon/Video';
 import ZipIcon from '../../../Common/Icon/Zip';
 import DocumentIcon from '../../../Common/Icon/Document';
 import BundleIcon from '../../../Common/Icon/Bundle';
-import { useDispatch } from 'react-redux';
 
 const ContentSubScreen = props => {
-    const dispatch = useDispatch();
-    const { content, onClick, currentUser, handleNotificationOpen } = props;
+    const { content, onClick, handleNotificationOpen } = props;
     const space = useSelector(state => state.spaces.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
+
+    React.useEffect(() => {
+        setTitle(
+            content.type !== types.AR_CAM_TOOL
+                ? content.title
+                : `${content.first_name} ${content.last_name}`,
+        );
+    }, [title]);
+
+    React.useEffect(() => {
+        setIsActivate(false);
+    }, [content && content.activate]);
 
     React.useEffect(() => {
         setTitle(
@@ -63,7 +73,7 @@ const ContentSubScreen = props => {
             case 'zip':
                 return <ZipIcon size={20} />;
             case types.BUNDLE_TOOL:
-                return <BundleIcon size={20}/>;
+                return <BundleIcon size={20} />;
             case types.PROCEDURE_TOOL:
                 return <DocumentIcon />;
             default:

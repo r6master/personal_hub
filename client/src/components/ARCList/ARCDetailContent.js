@@ -430,7 +430,7 @@ const ARCDetailContent = props => {
                             fontColor={'#fff'}
                             title="Save"
                             width={'100%'}
-                            height={'40px'}
+                            height={'2.5rem'}
                             isDisabled={!isEditing}
                             onClick={handleSave}
                         />
@@ -440,7 +440,7 @@ const ARCDetailContent = props => {
                             fontColor={'#fff'}
                             title="Edit"
                             width={'100%'}
-                            height={'40px'}
+                            height={'2.5rem'}
                             isDisabled={
                                 buttons.find(({ feature_id }) => feature_id === 1001) ||
                                 current_user.data.id === data.creator_id
@@ -456,7 +456,7 @@ const ARCDetailContent = props => {
                         <ButtonBaseFrame
                             title="Cancel"
                             width={'100%'}
-                            height={'40px'}
+                            height={'2.5rem'}
                             onClick={handleCancelClick}
                         />
                     ) : (
@@ -465,7 +465,7 @@ const ARCDetailContent = props => {
                             fontColor={'#fff'}
                             title="Delete"
                             width={'100%'}
-                            height={'40px'}
+                            height={'2.5rem'}
                             isDisabled={
                                 buttons.find(({ feature_id }) => feature_id === 1002) ||
                                 current_user.data.id === data.creator_id

@@ -26,7 +26,7 @@ export const menuPropsStyle = {
 };
 
 export const guideGroupButtonStyle = {
-    width: '40px',
+    width: '2.5rem',
     borderRadius: '50%',
 };
 

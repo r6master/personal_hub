@@ -75,7 +75,7 @@
     right: 0;
     top: 0;
     height: 100%;
-    z-index: 3;
+    z-index: 11;
 }
 
 .ContentsContainer .ChatContainer .ChatButton {
@@ -97,6 +97,187 @@
     top: 0;
     width: 100%;
     height: 100%;
+}
+
+.ContentsContainer .MemoContainer {
+    position: absolute;
+    display: flex;
+    flex-direction: row;
+    right: 0;
+    top: 0;
+    width: 24.25rem;
+    height: 100%;
+    z-index: 41;
+    background: #FFFFFF;
+}
+
+.ContentsContainer .Memo {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: #FFFFFF;
+    border-left: 0.063rem solid #E6E6E6;
+}
+
+.ContentsContainer .Memo .BottomBolder {
+    width: 100%;
+    min-height: 4px;
+    background: #F2F2F2;
+}
+
+.ContentsContainer .Memo .Top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 3.5rem;
+    border-bottom: 0.063rem solid #E6E6E6;
+    padding: 1rem;
+}
+
+.ContentsContainer .Memo .Top .AddMemo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: transparent;
+    width: auto;
+    height: 1.5rem;
+    border: none;
+    color: #3E7BFA;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+
+.ContentsContainer .Memo .Top .AddMemo label {
+    cursor: pointer;
+}
+
+.ContentsContainer .Memo .Top .CloseMemo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: transparent;
+    width: auto;
+    height: auto;
+    border: none;
+    cursor: pointer;
+}
+
+.ContentsContainer .Memo .Content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex: 1;
+    overflow-y: auto;
+    background: #FFFFFF;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid #E6E6E6;
+    width: 100%;
+    height: 511px;
+    background: #FFFFFF;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Main {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    height: 400px;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Main .ContentName {
+    color: #7F7F7F;
+    margin-bottom: 16px;
+}
+
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Main .Data {
+    display: flex;
+    flex: 1;
+    overflow-y: auto;
+    color: #000000;
+    box-sizing: border-box;
+    border: none;
+    resize: none;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Main .Data::placeholder {
+    color: #B2B2B2;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    height: 47px;
+    padding: 0.5rem 1rem;
+    gap: 1rem;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Footer .Cancel {
+    cursor: pointer;
+    width: 64px;
+    height: 31px;
+    color: #7F7F7F;
+    border: none;
+    background-color: transparent;
+}
+
+.ContentsContainer .Memo .Content .CreateMemoContainer .Footer .Save {
+    cursor: pointer;
+    width: 64px;
+    height: 31px;
+    color: #FFFFFF;
+    border: none;
+    background: #3E7BFA;
+    border-radius: 8px;
+}
+
+.ContentsContainer .Memo .Content .MemoCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    padding: 1rem;
+    border-bottom: 1px solid #E6E6E6;
+    background: #FFFFFF;
+}
+
+.ContentsContainer .Memo .Content .MemoCard .ContentName {
+    color: #7F7F7F;
+    margin-bottom: 1rem;
+}
+
+.ContentsContainer .Memo .Content .MemoCard .UserName {
+    color: #000000;
+    margin-bottom: 2px;
+}
+
+.ContentsContainer .Memo .Content .MemoCard .TimeCreated {
+    color: #7F7F7F;
+    margin-bottom: 0.5rem;
+}
+
+.ContentsContainer .Memo .Content .MemoCard .Data {
+    color: #000000;
+    white-space: pre-wrap;
 }
 
 .ContentsContainer .Contents .ContentOn {
@@ -285,12 +466,33 @@
 }
 
 .SubScreenBox {
-    display: block;
+    display: flex;
     overflow: auto;
-    width: 100%;
-    height: 100%;
+    flex: 1;
+    flex-direction: column;
     scrollbar-width: none;
     -ms-overflow-style: none;
+}
+
+.SideToolbarContainerOn .Note {
+    display: flex;
+    width: 100%;
+    height: 3.125rem;
+    cursor: pointer;
+    background: #FFFFFF;
+    border-top: 0.063rem solid #E6E6E6;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 0.938rem;
+    color: #3E7BFA;
+    gap: 0.5rem;
 }
 
 /* invisible scrollbar */
@@ -1001,7 +1203,6 @@
     position: absolute;
     width: 100%;
     height: 100%;
-    object-fit: fill;
     top: 0;
     left: 0;
     z-index: 1;
@@ -1022,10 +1223,10 @@
     width: auto;
     height: 3rem;
     background: #12273D;
-    border-radius: 0.5rem 0.5rem 0rem 0rem;
+    border-radius: 0.5rem;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
-    bottom: 0;
+    transform: translate(-50%, -50%);
     z-index: 10;
 }
 
@@ -1052,43 +1253,6 @@
     height: 2rem;
     margin-left: 0.5rem;
     margin-right: 0.5rem;
-}
-
-.ToolBarContainer .VideoSliderArea {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    padding: 8px 12px;
-    gap: 10px;
-    width: 318px;
-    height: 30px;
-    background: rgba(196, 196, 196, 0.3);
-    border-radius: 4px;
-    margin-right: 0.5rem;
-}
-
-.ToolBarContainer .VideoSliderArea .current {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 10px;
-    line-height: 14px;
-    text-align: center;
-    letter-spacing: 0.2px;
-    color: #FFFFFF;
-}
-
-.ToolBarContainer .VideoSliderArea .duration {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 10px;
-    line-height: 14px;
-    text-align: center;
-    letter-spacing: 0.2px;
-    color: #FFFFFF;
-    opacity: 0.5;
 }
 
 .ToolBarContainer .VerticalLine,
@@ -1125,6 +1289,22 @@
     background-color: transparent;
     border: none;
     padding: 0rem;
+}
+
+.ToolBarContainer .FitButton {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+    background: #FFFFFF;
+    border-radius: 8px;
+    border: none;
+    padding: 8px 16px;
+    width: 50px;
+    height: 30px;
+
 }
 
 .ToolBarContainer .ZoomFrame label,
@@ -1716,15 +1896,21 @@ button.PenSizeFrame:nth-last-child {
 /*End Content Open Request Style*/
 
 /* Content Touch Screen Style*/
-.ContentTouchScreen {
+.RemoteViewer .ContentTouchScreen {
     position: absolute;
-    width: 100%;
-    height: 100%;
     background-color: transparent;
     transform: scaleY(-1);
     z-index: 3;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
+.RemoteViewer .BottomFrame{
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+}
 /*End Content Touch Screen Style*/
 
 /*PDF Viewer Style*/
@@ -1757,6 +1943,13 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     cursor: grab;
     z-index: 2;
+}
+
+.PDFViewer .BottomFrame{
+    position: fixed;
+    left: 50%;
+    bottom: 50px;
+    z-index: 100;
 }
 
 .FollowButton {
@@ -1840,6 +2033,13 @@ button.PenSizeFrame:nth-last-child {
     z-index: 2;
 }
 
+.ImageViewer .BottomFrame{
+    position: fixed;
+    left: 50%;
+    bottom: 50px;
+    z-index: 100;
+}
+
 .FollowButton {
     cursor: pointer;
     position: sticky;
@@ -1861,37 +2061,95 @@ button.PenSizeFrame:nth-last-child {
 .VideoViewer {
     position: relative;
     display: flex;
+    flex-direction: column;
     width: 100%;
     height: 100%;
+    background: #000000;
 }
 
-.VideoViewer video {
+.VideoViewer .Video {
+    position: relative;
+    display: flex;
+    flex: 1;
+}
+
+.VideoViewer .Video .PauseButton {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 13;
+}
+
+.VideoViewer .Video .video-canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+.VideoViewer .Video video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+.VideoViewer .VideoSliderArea .TimeLine {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.VideoViewer .VideoSliderArea .TimeLine .current {
+    color: #FFFFFF;
+}
+
+.VideoViewer .video-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.VideoViewer .BottomFrame {
     position: relative;
     display: flex;
     width: 100%;
-    height: 100%;
+    height: 70px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 24px;
 }
 
-.LeftTouchScreenBefore {
+.VideoViewer .BottomFrame .ChapterTitle {
     position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30%;
-    height: 100%;
-    left: 0;
-    opacity: 0;
+    color: #FFFFFF;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
-.RightTouchScreenBefore {
-    position: absolute;
+.VideoViewer .BottomFrame .Button {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    width: 30%;
-    height: 100%;
-    right: 0;
-    opacity: 0;
+    gap: 8px;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    color: #FFFFFF;
+}
+
+.VideoViewer .BottomFrame .Button label {
+    cursor: pointer;
 }
 
 .LeftTouchScreen {
@@ -2004,14 +2262,18 @@ button.PenSizeFrame:nth-last-child {
 
 /* Video Viewer Chapter Style*/
 .ChaptersLayout {
+    position: absolute;
     display: flex;
     left: 0;
     right: 0;
     z-index: 10;
     width: 360px;
+    height: 100%;
     padding-top: 80px;
     flex-direction: column;
     flex: 1;
+    background: #FFFFFF;
+    z-index: 12;
 }
 
 .ChaptersLayout .TopBorder {
@@ -2027,11 +2289,12 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
     width: inherit;
     height: 72px;
     background: #FFFFFF;
     border-bottom: 1px solid #E7E9EC;
-    padding: 26px 16px;
+    padding: 0px 16px;
 }
 
 .ChaptersLayout .Header label {
@@ -2074,7 +2337,7 @@ button.PenSizeFrame:nth-last-child {
     padding: 2px 6px;
 }
 
-.ChapterFrame .MainFrame .Now{
+.ChapterFrame .MainFrame .Now {
     color: #FFFFFF;
     background: #3E7BFA;
 }
@@ -2106,7 +2369,7 @@ button.PenSizeFrame:nth-last-child {
     margin-left: 8px;
 }
 
-.ChapterFrame .MainFrame .BasicInformation .TopContent{
+.ChapterFrame .MainFrame .BasicInformation .TopContent {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -2450,9 +2713,7 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     width: 100%;
     flex-direction: row;
-    cursor: pointer;
     justify-content: space-between;
-    cursor: pointer;
 }
 
 .BundleViewer .Viewer .BoxContainer .Box .Item .Left {
@@ -2465,6 +2726,7 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOn {
     display: flex;
     align-items: center;
+    cursor: pointer;
     transition: all ease 0.5s;
     transform: rotate(-180deg);
 }
@@ -2472,6 +2734,7 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .Viewer .BoxContainer .Box .Item .DropDownOff {
     display: flex;
     align-items: center;
+    cursor: pointer;
     transition: all ease 0.5s;
 }
 

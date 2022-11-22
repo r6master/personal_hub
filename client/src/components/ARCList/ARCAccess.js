@@ -23,17 +23,6 @@ const ARCAccess = props => {
         setIsVisible(!isVisible);
     };
 
-    // const renderTitle = () => {
-    //     return (
-    //         <span className="ContentAccessModalTitle">
-    //             <div>
-    //                 <UserPlus color={'white'} />
-    //             </div>
-    //             Additional Accesss
-    //         </span>
-    //     );
-    // };
-
     return (
         <>
             <div className="ContentAccess">
@@ -43,10 +32,10 @@ const ARCAccess = props => {
                     {isModifying && (
                         <ButtonBaseFrame
                             title="Manage Access"
-                            width={'150px'}
+                            width={'9.375rem'}
                             baseColor={'#1890FF'}
                             fontColor={'white'}
-                            height={'35px'}
+                            height={'2.188rem'}
                             onClick={handleModalVisibility}
                             isDisabled={!isModifying}
                         />
@@ -64,8 +53,8 @@ const ARCAccess = props => {
                                 <Avatar
                                     alt="total users"
                                     sx={{
-                                        width: '32px',
-                                        height: '32px',
+                                        width: '2rem',
+                                        height: '2rem',
                                     }}
                                 >
                                     {`+${accessList.length}`}
