@@ -16,9 +16,6 @@ const {
     exitUser,
     addMemo
 } = require("../utils/soket_server");
-const {
-    randomString,
-} = require("../utils/random_string");
 const notification = require("../utils/notification");
 const storage = require("../utils/storage");
 const {

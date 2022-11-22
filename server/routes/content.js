@@ -12,7 +12,6 @@ const config = require("../../config/keys");
 const fs = require('fs');
 const formidable = require("formidable");
 const {
-  checkStdWordCount,
   getChapter
 } = require('../utils/create_chapter_method');
 

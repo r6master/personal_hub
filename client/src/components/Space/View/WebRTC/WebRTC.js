@@ -1,4 +1,4 @@
-import React from 'react';
+import * as React from 'react';
 import '../../Style/Spaces.css';
 import LocalVideo from './LocalVideo';
 import RemoteVideo from './RemoteVideo';

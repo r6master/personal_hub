@@ -1,7 +1,5 @@
 const axios = require('axios');
-const passport = require('passport');
 const query = require('../query');
-// const create_file = require('../utils/create_file');
 const get_daily_report_data = require('../utils/get_daily_report_data');
 const get_daily_progress_data = require('../utils/get_daily_progress_data');
 const logger = require('../utils/logger')('report.js');

@@ -6,7 +6,7 @@ import { updateSpaceContent } from '../../../../actions';
 
 const RemoteVideo = props => {
     const dispatch = useDispatch();
-    const { user, content } = props;
+    const { user, content, contentFrameWidth, contentFrameHeight } = props;
     const videoStream = useRef(null);
     const current_content = useRef(content);
     const ref = useRef(null);
@@ -16,9 +16,14 @@ const RemoteVideo = props => {
 
     const handleResize = () => {
         if (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return;
+
         const ratio = getRatio(
             current_content.current.option.width,
             current_content.current.option.height,
+            document.getElementById('video_' + user.user_id) &&
+                document.getElementById('video_' + user.user_id).clientWidth,
+            document.getElementById('video_' + user.user_id) &&
+                document.getElementById('video_' + user.user_id).clientHeight,
         );
         dispatch(
             updateSpaceContent({
@@ -78,7 +83,7 @@ const RemoteVideo = props => {
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, [content&&content.activate]);
+    }, [content && content.activate]);
 
     const updateVideoTrack = () => {
         try {
@@ -106,7 +111,12 @@ const RemoteVideo = props => {
                         isOpen = activate;
                         if (activate) {
                             if (track.getSettings()) {
-                                const ratio = getRatio(content.option.width, content.option.height);
+                                const ratio = getRatio(
+                                    content.option.width,
+                                    content.option.height,
+                                    ref.current.clientWidth,
+                                    ref.current.clientHeight,
+                                );
 
                                 dispatch(
                                     updateSpaceContent({
@@ -124,17 +134,17 @@ const RemoteVideo = props => {
         }
     };
 
-    const getRatio = (width, height) => {
+    const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
 
-        let widthRatio = ref.current.clientWidth / width;
-        if (height * ratio > ref.current.height) {
-            widthRatio = ref.current.clientHeight / height;
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
         }
 
-        let heightRatio = ref.current.clientHeight / height;
-        if (width * ratio > ref.current.clientWidth) {
-            heightRatio = ref.current.clientWidth / width;
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
         }
 
         ratio = widthRatio < heightRatio ? widthRatio : heightRatio;

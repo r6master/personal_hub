@@ -1,5 +1,4 @@
 const axios = require('axios');
-const passport = require('passport');
 const query = require('../query');
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('ai_reports.js');

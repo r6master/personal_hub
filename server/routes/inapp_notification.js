@@ -1,4 +1,3 @@
-const passport = require("passport");
 const { AUTHENTICATE } = require("../services/authentication");
 const firebase = require("../utils/firebase_transporter");
 const apiFilter = require("../utils/api_filter");

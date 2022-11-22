@@ -1,20 +1,14 @@
-const express = require("express");
-const {
-  createServer
-} = require("http");
-const {
-  Server
-} = require("socket.io");
+const express = require('express');
+const { createServer } = require('http');
+const { Server } = require('socket.io');
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
-const query = require("../query");
-const storage = require("../utils/storage");
-const logger = require("./logger")("socket_server.js");
-const getExtension = require("../utils/get_extension");
-const {
-  v4: uuidv4
-} = require("uuid");
+const query = require('../query');
+const storage = require('../utils/storage');
+const logger = require('./logger')('socket_server.js');
+const getExtension = require('../utils/get_extension');
+const { v4: uuidv4 } = require('uuid');
 
 let spaces = {};
 /*
@@ -29,22 +23,19 @@ spaces = {
     }
 }
 */
-const userGarbageCollector = require("../utils/user_garbage_collector")();
+const userGarbageCollector = require('../utils/user_garbage_collector')();
 
 io.attach(httpServer, {
-  path: "/socket.io",
+  path: '/socket.io',
   pingInterval: 10000,
-  pingTimeout: 10000,
+  pingTimeout: 1000 * 60 * 60,
   cookie: false,
 });
 
 // space 참가
-io.on("connection", (socket) => {
-  socket.on("space_join", async (data) => {
-    const {
-      space_id,
-      user_id
-    } = data;
+io.on('connection', (socket) => {
+  socket.on('space_join', async (data) => {
+    const { space_id, user_id } = data;
 
     try {
       await query.update_user_space_join_time(space_id, user_id);
@@ -71,7 +62,7 @@ io.on("connection", (socket) => {
       await Promise.all(
         contents.rows.map(async (element) => {
           switch (element.type) {
-            case "bundle":
+            case 'bundle':
               const content = await query.get_bundle_content(
                 element.resource_id
               );
@@ -96,21 +87,24 @@ io.on("connection", (socket) => {
               );
 
               element.data = {
-                "sub-resources": resources,
+                'sub-resources': resources,
               };
               break;
 
-            case "video":
+            case 'video':
               let chapters = [];
               const chapter = await query.get_video_chapter_list(
                 element.resource_id
               );
               for (let i = 0; i < chapter.rows.length; i++) {
-                const keywords = await query.get_video_chapter_keywords(chapter.rows[i].id);
+                const keywords = await query.get_video_chapter_keywords(
+                  chapter.rows[i].id
+                );
                 if (chapter.rows[i].thumbnail_url !== null) {
-                  chapter.rows[i].thumbnail_url = await storage.convertResourceAddress(
-                    chapter.rows[i].thumbnail_url
-                  );
+                  chapter.rows[i].thumbnail_url =
+                    await storage.convertResourceAddress(
+                      chapter.rows[i].thumbnail_url
+                    );
                 }
                 chapters.push({
                   id: chapter.rows[i].id,
@@ -118,10 +112,10 @@ io.on("connection", (socket) => {
                   title: chapter.rows[i].title,
                   description: chapter.rows[i].description,
                   info: {
-                    keywords: keywords.rows.map(row => row.keyword),
-                    thumbnail_url: chapter.rows[i].thumbnail_url
-                  }
-                })
+                    keywords: keywords.rows.map((row) => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url,
+                  },
+                });
               }
 
               element.data = {
@@ -167,27 +161,30 @@ io.on("connection", (socket) => {
       // 2. room join
       socket.join(space.rows[0].id);
 
-      let memos = spaces[space_id] && spaces[space_id]["memos"] ? spaces[space_id]["memos"] : []
-      memos = memos.sort(function(a,b){
+      let memos =
+        spaces[space_id] && spaces[space_id]['memos']
+          ? spaces[space_id]['memos']
+          : [];
+      memos = memos.sort(function (a, b) {
         // Turn your strings into dates, and then subtract them
         // to get a value that is either negative, positive, or zero.
         return new Date(b.time_created) - new Date(a.time_created);
       });
 
       // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
-      io.in(socket.id).emit("command", {
-        type: "join_sync_data",
+      io.in(socket.id).emit('command', {
+        type: 'join_sync_data',
         space: {
           ...space.rows[0],
           users: users.rows.filter((element) => element.user_id !== user_id),
           contents: contents.rows,
-          memos: memos
+          memos: memos,
         },
       });
 
       // 4. space 접속한 유저 데이터 동기화(접속자 정보만)
-      io.sockets.in(space.rows[0].id).emit("command", {
-        type: "join",
+      io.sockets.in(space.rows[0].id).emit('command', {
+        type: 'join',
         user: current_user,
       });
 
@@ -200,8 +197,8 @@ io.on("connection", (socket) => {
           (element) => element.id == last_use_content.id
         );
 
-        io.in(socket.id).emit("content_control", {
-          type: "activate_content",
+        io.in(socket.id).emit('content_control', {
+          type: 'activate_content',
           id: contents.rows[idx].id,
           controls: contents.rows[idx].controls,
           markups: contents.rows[idx].markups,
@@ -215,49 +212,39 @@ io.on("connection", (socket) => {
       );
 
       //chat 이벤트 생성
-      socket.on("message", async (event) => {
-        const {
-          user_id,
-          message
-        } = event;
+      socket.on('message', async (event) => {
+        const { user_id, message } = event;
 
-        io.sockets.in(space.rows[0].id).emit("message", {
+        io.sockets.in(space.rows[0].id).emit('message', {
           user_id: user_id,
           message: message,
         });
       });
 
       //1:1 chat 이벤트 생성
-      socket.on("private_message", async (event) => {
-        const {
-          space_id,
-          user_id,
-          message
-        } = event;
+      socket.on('private_message', async (event) => {
+        const { space_id, user_id, message } = event;
 
-        io.in(findUser(space_id, user_id).socketID).emit("private_message", {
+        io.in(findUser(space_id, user_id).socketID).emit('private_message', {
           user_id: user_id,
           message: message,
         });
       });
 
       //contents control 이벤트 생성
-      socket.on("content_control", async (event) => {
-        const {
-          type,
-          control_data
-        } = event;
+      socket.on('content_control', async (event) => {
+        const { type, control_data } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
         switch (type) {
-          case "add_control":
+          case 'add_control':
             control = await query.insert_content_cotrol(
               control_data.content_id,
               control_data.mode,
               control_data.data
             );
-            io.sockets.in(space.rows[0].id).emit("content_control", {
+            io.sockets.in(space.rows[0].id).emit('content_control', {
               type: type,
               control_data: {
                 content_id: control.rows[0].space_content_id,
@@ -267,7 +254,7 @@ io.on("connection", (socket) => {
             });
             break;
 
-          case "update_control":
+          case 'update_control':
             control = await query.update_content_cotrol(
               control_data.content_id,
               control_data.mode,
@@ -275,12 +262,12 @@ io.on("connection", (socket) => {
             );
 
             if (
-              control_data.mode === "timeline" &&
-              control_data.mode.state === "playing"
+              control_data.mode === 'timeline' &&
+              control_data.mode.state === 'playing'
             )
               return;
 
-            io.sockets.in(space.rows[0].id).emit("content_control", {
+            io.sockets.in(space.rows[0].id).emit('content_control', {
               type: type,
               control_data: {
                 content_id: control.rows[0].space_content_id,
@@ -293,16 +280,13 @@ io.on("connection", (socket) => {
       });
 
       //contents markup 이벤트 생성
-      socket.on("content_markup", async (event) => {
-        const {
-          type,
-          markup_data
-        } = event;
+      socket.on('content_markup', async (event) => {
+        const { type, markup_data } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
         switch (type) {
-          case "add_markup":
+          case 'add_markup':
             markup = await query.upsert_content_markup(
               markup_data.id,
               markup_data.content_id,
@@ -312,7 +296,7 @@ io.on("connection", (socket) => {
             );
             break;
 
-          case "update_markup":
+          case 'update_markup':
             markup = await query.upsert_content_markup(
               markup_data.id,
               markup_data.content_id,
@@ -322,23 +306,23 @@ io.on("connection", (socket) => {
             );
             break;
 
-          case "remove_markup":
+          case 'remove_markup':
             markup = await query.remove_content_markup(markup_data.id);
             break;
 
-          case "clean_markup":
+          case 'clean_markup':
             markup = await query.delete_content_markups(markup_data.content_id);
             break;
         }
 
-        io.sockets.in(space.rows[0].id).emit("content_markup", {
+        io.sockets.in(space.rows[0].id).emit('content_markup', {
           type: type,
           markup_data: markup_data,
         });
       });
 
-      socket.on("disconnect", async (event, reason) => {
-        console.log("disconnect user:" + user_id);
+      socket.on('disconnect', async (event, reason) => {
+        console.log('disconnect user:' + user_id);
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
@@ -349,20 +333,20 @@ io.on("connection", (socket) => {
 
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
-    spaces[spaceID] = {memos:[]};
+    spaces[spaceID] = { memos: [] };
   }
 
   if (!spaces[spaceID][userID]) {
     let user = {};
-    user["socketID"] = socketID;
-    user["hasControl"] = hasControl;
+    user['socketID'] = socketID;
+    user['hasControl'] = hasControl;
 
     spaces[spaceID][userID] = user;
 
     logger.info(`user (${userID}) joined space : ${spaceID}`);
   } else {
     let user = spaces[spaceID][userID];
-    user["socketID"] = socketID;
+    user['socketID'] = socketID;
     spaces[spaceID][userID] = user;
     logger.info(`user (${userID}) socket reconnect space : ${spaceID}`);
   }
@@ -388,8 +372,8 @@ const updateUserControl = (spaceID, userID, hasControl) => {
 
 exports.exitUser = async (spaceID, userID) => {
   try {
-    io.sockets.in(spaceID).emit("command", {
-      type: "exit",
+    io.sockets.in(spaceID).emit('command', {
+      type: 'exit',
       id: userID,
     });
 
@@ -411,8 +395,8 @@ exports.exitUser = async (spaceID, userID) => {
 };
 
 exports.openContent = async (space_id, space_content, user_id) => {
-  io.sockets.in(space_id).emit("content_control", {
-    type: "open_content",
+  io.sockets.in(space_id).emit('content_control', {
+    type: 'open_content',
     content: {
       ...space_content,
       user_id: user_id,
@@ -420,16 +404,12 @@ exports.openContent = async (space_id, space_content, user_id) => {
   });
 };
 
-exports.requestOpenContents = async (
-  space_id,
-  resource_id,
-  target_user_id
-) => {
+exports.requestOpenContents = async (space_id, resource_id, target_user_id) => {
   const user = findUser(space_id, target_user_id);
 
   if (user) {
-    io.in(user.socketID).emit("content_control", {
-      type: "request_open_content",
+    io.in(user.socketID).emit('content_control', {
+      type: 'request_open_content',
       resource_id: resource_id,
     });
   }
@@ -440,8 +420,8 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
     const user = findUser(space_id, user_id);
 
     if (user.hasControl === true) {
-      io.sockets.in(space_id).emit("content_control", {
-        type: "activate_content",
+      io.sockets.in(space_id).emit('content_control', {
+        type: 'activate_content',
         id: id,
         controls: controls,
         markups: markups,
@@ -449,8 +429,8 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
       return;
     }
 
-    io.in(user.socketID).emit("content_control", {
-      type: "activate_content",
+    io.in(user.socketID).emit('content_control', {
+      type: 'activate_content',
       id: id,
       controls: controls,
       markups: markups,
@@ -461,16 +441,16 @@ exports.activateContents = async (space_id, user_id, id, controls, markups) => {
 };
 
 exports.closeContents = async (space_id, id) => {
-  io.sockets.in(space_id).emit("content_control", {
-    type: "close_content",
+  io.sockets.in(space_id).emit('content_control', {
+    type: 'close_content',
     id: id,
   });
 };
 
 exports.closeRoom = async (space_id) => {
   delete spaces[space_id];
-  io.sockets.in(space_id).emit("command", {
-    type: "close_space",
+  io.sockets.in(space_id).emit('command', {
+    type: 'close_space',
   });
   io.socketsLeave(space_id);
 };
@@ -479,8 +459,8 @@ exports.banUser = async (space_id, user_id) => {
   try {
     const user = findUser(space_id, user_id);
 
-    io.sockets.in(space_id).emit("command", {
-      type: "space_ban_user",
+    io.sockets.in(space_id).emit('command', {
+      type: 'space_ban_user',
       user_id: user_id,
     });
     io.in(user.socketID).socketsLeave(space_id);
@@ -494,8 +474,8 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
     updateUserControl(space_id, giver.user_id, false);
     updateUserControl(space_id, receiver.user_id, true);
 
-    io.sockets.in(space_id).emit("content_master", {
-      type: "take_control",
+    io.sockets.in(space_id).emit('content_master', {
+      type: 'take_control',
       target: receiver,
     });
   } catch (error) {
@@ -503,28 +483,39 @@ exports.takeControlUser = async (space_id, giver, receiver) => {
   }
 };
 
-exports.addMemo = async (space_id, user_id, first_name, last_name, profile_url, memo_id, time_created, content_id, content_name, data) => {
+exports.addMemo = async (
+  space_id,
+  user_id,
+  first_name,
+  last_name,
+  profile_url,
+  memo_id,
+  time_created,
+  content_id,
+  content_name,
+  data
+) => {
   try {
     const memo_data = {
-      "space_id": space_id, // space id , cannot be null
-      "memo_id": memo_id, // memo id generated , cannot be null
-      "user_id": user_id, // user registering this memo , if not me, this memo is not modifiable by me. , cannot be null
-      "first_name":first_name,
-      "last_name":last_name,
-      "profile_url":profile_url,
-      "data": data, // memo data, can be null
-      "content_id": content_id, // related content , can be null
-      "content_name":content_name,
-      "time_created": time_created, // memo timestamp , cannot be null
-      "closed": false // always false because closed memo will not be transfered
-    }
+      space_id: space_id, // space id , cannot be null
+      memo_id: memo_id, // memo id generated , cannot be null
+      user_id: user_id, // user registering this memo , if not me, this memo is not modifiable by me. , cannot be null
+      first_name: first_name,
+      last_name: last_name,
+      profile_url: profile_url,
+      data: data, // memo data, can be null
+      content_id: content_id, // related content , can be null
+      content_name: content_name,
+      time_created: time_created, // memo timestamp , cannot be null
+      closed: false, // always false because closed memo will not be transfered
+    };
 
-    io.sockets.in(space_id).emit("memo", {
-      type: "add_memo",
-      memo_data: memo_data
+    io.sockets.in(space_id).emit('memo', {
+      type: 'add_memo',
+      memo_data: memo_data,
     });
 
-    spaces[space_id]["memos"] = [...spaces[space_id]["memos"], memo_data];
+    spaces[space_id]['memos'] = [...spaces[space_id]['memos'], memo_data];
   } catch (error) {
     logger.error(error.message);
   }

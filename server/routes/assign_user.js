@@ -1,13 +1,9 @@
-const passport = require('passport');
 const query = require('../query');
 const apiFilter = require("../utils/api_filter");
-const logger = require('../utils/logger')('user.js');
+const logger = require('../utils/logger')('assign_user.js');
 const {
   AUTHENTICATE
 } = require('../services/authentication');
-const {
-  randomColor
-} = require("../utils/random_string");
 const storage = require("../utils/storage");
 
 module.exports = app => {
