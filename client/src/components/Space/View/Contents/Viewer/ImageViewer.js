@@ -33,8 +33,8 @@ const ImageViewer = props => {
     const contentMarkups = useSelector(state => state.content_markups);
     const contentControl = useSelector(state => state.content_control);
     const imageRef = React.useRef();
-    const canvasRef = React.useRef();
     const scrollRef = React.useRef();
+    const originImage = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const [zoom, setZoom] = React.useState(100);
     const [stdRatio, setStdRatio] = React.useState(1);
@@ -48,9 +48,6 @@ const ImageViewer = props => {
 
     // initialize
     React.useEffect(() => {
-        if (!canvasRef) return;
-        setIsLoading(true);
-        initFabric();
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -58,11 +55,17 @@ const ImageViewer = props => {
                 option: null,
             }),
         );
+        setIsLoading(true);
+        setFabricObject(null);
+        initFabric();
         setIsLoading(false);
         return () => {
+            if (document.getElementById('image-' + content.id)) {
+                document.getElementById('image-' + content.id).remove();
+            }
             historyMarkups();
         };
-    }, []);
+    }, [content.activate]);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -301,7 +304,19 @@ const ImageViewer = props => {
 
     // fabric canvas render
     const initFabric = () => {
-        const canvas = new fabric.Canvas(canvasRef.current.id);
+        if (document.getElementById('image-' + content.id)) {
+            document.getElementById('image-' + content.id).remove();
+        }
+
+        let div = document.createElement('div');
+        div.className = `image-canvas image-canvas-${content.id}`;
+        div.id = 'image-' + content.id;
+        imageRef.current.appendChild(div);
+        const originCanvas = document.createElement('canvas');
+        originCanvas.id = 'image-' + content.id + '-canvas';
+        div.appendChild(originCanvas);
+
+        const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
         fabric.Image.fromURL(
@@ -313,6 +328,25 @@ const ImageViewer = props => {
                 image.set('selectable', false);
                 image.set('evented', false);
                 image.set('erasable', false);
+
+                let saveRatio;
+                let savePan;
+                if (content.controls && content.controls.length > 0) {
+                    for (let i = 0; i < content.controls.length; i++) {
+                        const control =
+                            typeof content.controls[i] === 'string'
+                                ? JSON.parse(content.controls[i])
+                                : content.controls[i];
+
+                        if (control.mode === types.ZOOM_TOOL) {
+                            saveRatio = control.data.ratio;
+                        }
+
+                        if (control.mode === types.PAN_TOOL) {
+                            savePan = control.data.point_ratio;
+                        }
+                    }
+                }
 
                 let ratio = 1;
                 if (image.width > width || image.height > height) {
@@ -330,11 +364,13 @@ const ImageViewer = props => {
                     }
                 }
 
-                window.originImageWidth = image.width;
-                window.originImageHeight = image.height;
+                originImage.current = {
+                    width: image.width,
+                    height: image.height,
+                };
 
-                canvas.setWidth(image.width * ratio);
-                canvas.setHeight(image.height * ratio);
+                canvas.setWidth((image.width + 10) * ratio);
+                canvas.setHeight((image.height + 10) * ratio);
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -346,8 +382,25 @@ const ImageViewer = props => {
                 }
                 setStdRatio(ratio);
                 setZoom(ratio * 100);
-                changeZoom(canvas, ratio * 100);
+                if (saveRatio) {
+                    changeZoom(canvas, saveRatio * ratio * 100);
+                } else {
+                    changeZoom(canvas, ratio * 100);
+                }
                 canvas.renderAll();
+
+                if (savePan) {
+                    const rtCenterW =
+                        imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+                    const rtCenterH =
+                        imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+
+                    imageRef.current.scrollTop =
+                        (savePan.y - rtCenterH) * imageRef.current.scrollHeight;
+                    imageRef.current.scrollLeft =
+                        (savePan.x - rtCenterW) * imageRef.current.scrollWidth;
+                }
+
                 dispatch(ActionCreators.clearHistory());
             },
             { crossOrigin: 'anonymous' },
@@ -896,8 +949,8 @@ const ImageViewer = props => {
 
     const changeZoom = (canvas, zoom) => {
         setZoom(zoom);
-        canvas.setWidth(window.originImageWidth * zoom * 0.01);
-        canvas.setHeight(window.originImageHeight * zoom * 0.01);
+        canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
+        canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
 
         canvas.zoomToPoint(
             {
@@ -966,30 +1019,57 @@ const ImageViewer = props => {
 
     return (
         <>
-            <div className="ImageViewer" ref={imageRef}>
+            <div
+                className="ImageViewer"
+                ref={imageRef}
+                style={{
+                    'align-items':
+                        imageRef &&
+                        imageRef.current &&
+                        scrollRef &&
+                        scrollRef.current &&
+                        imageRef.current.clientHeight < scrollRef.current.clientHeight
+                            ? 'flex-start'
+                            : 'center',
+                    'justify-content':
+                        imageRef &&
+                        imageRef.current &&
+                        scrollRef &&
+                        scrollRef.current &&
+                        imageRef.current.clientWidth < scrollRef.current.clientWidth
+                            ? 'flex-start'
+                            : 'center',
+                }}
+            >
                 <div
                     className="ScrollFrame"
+                    id={'ScrollFrame_' + content.id}
                     ref={scrollRef}
                     style={{
-                        width: canvasRef && canvasRef.current && canvasRef.current.clientWidth,
-                        height: canvasRef && canvasRef.current && canvasRef.current.clientHeight,
+                        width:
+                            document.getElementById('image-' + content.id) &&
+                            document.getElementById('image-' + content.id).clientWidth,
+                        height:
+                            document.getElementById('image-' + content.id) &&
+                            document.getElementById('image-' + content.id).clientHeight,
                         zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
                     }}
                     onMouseDown={mouseDownHandler}
                 ></div>
-                <canvas id={`Image_${content.id}`} ref={canvasRef}></canvas>
-            </div>
-            {Object.keys(toolBarOption).length !== 0 && isControl && (
-                <ToolBar
-                    toolType={types.IMAGE_TOOL}
-                    content={content}
-                    zoom={zoom}
-                    onZoom={handleZoom}
-                    onUndo={handleUndo}
-                    onRedo={handleRedo}
-                    onReset={handleReset}
-                />
+                {Object.keys(toolBarOption).length !== 0 && isControl && (
+                <div className="BottomFrame">
+                    <ToolBar
+                        toolType={types.IMAGE_TOOL}
+                        content={content}
+                        zoom={zoom}
+                        onZoom={handleZoom}
+                        onUndo={handleUndo}
+                        onRedo={handleRedo}
+                        onReset={handleReset}
+                    />
+                </div>
             )}
+            </div>
             {isLoading && <PageLoading />}
         </>
     );

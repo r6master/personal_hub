@@ -9,7 +9,8 @@ import {
     updateSpaceContent,
     removeSpaceContent,
     setContentMarkUp,
-    setContentControl
+    setContentControl,
+    addSpaceMemo
 } from '../../actions';
 import {
     store
@@ -17,7 +18,7 @@ import {
 
 let socket = null;
 
-export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
+export const subscribeHubSocket = (dispatch, closeSpace) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -69,6 +70,17 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
         dispatch(addSpaceChat(data));
     });
 
+    socket.on('memo', data => {
+        switch (data.type) {
+            case 'add_memo':
+                const memo = data.memo_data;
+                dispatch(addSpaceMemo(memo))
+                break;
+            default:
+                break;
+        }
+    });
+
     socket.on('private_message', data => {
         console.log(data);
     });
@@ -79,7 +91,6 @@ export const subscribeHubSocket = (dispatch, closeSpace, spaceID, userID) => {
                 if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
                 break;
         }
-        console.log(data);
     });
 
     socket.on('content_control', async data => {

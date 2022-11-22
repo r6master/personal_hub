@@ -6,6 +6,8 @@ import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { setContentMarkUp, setSpaceToolBarOption } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
+import { addControl } from '../../../socket';
+import InfoNotification from '../../../../Common/ETC/InfoNotification';
 
 const RemoveCamViewer = props => {
     const { content, isControl, is2DMode } = props;
@@ -14,6 +16,11 @@ const RemoveCamViewer = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
     const [isDragMove, setIsDragMove] = React.useState(false);
+    const [zoom, setZoom] = React.useState(100);
+    const [notification, setNotification] = React.useState({
+        values: '',
+        isOpen: false,
+    });
     const [isPenDrawMode, setIsPenDrawMode] = React.useState(false);
     const [tempPoints, setTempPoints] = React.useState(null);
     const [pauseScreenSize, setPauseScreenSize] = React.useState({
@@ -55,6 +62,16 @@ const RemoveCamViewer = props => {
             }),
         );
     }, [is2DMode]);
+
+    // control 동기화 logic
+    React.useEffect(() => {
+        if (contentControl.control.content_id !== content.id) return;
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom =  Math.round(contentControl.control.data.ratio * 100) / 100 * 100;
+            setZoom(zoom);
+        }
+    }, [contentControl]);
 
     React.useEffect(() => {
         return () => {
@@ -121,12 +138,37 @@ const RemoveCamViewer = props => {
         }
     }, [toolBarOption]);
 
+    const handleZoom = zoom => {
+        let result = Math.round(zoom);
+        let control_data = {
+            content_id: content.id,
+            mode: types.ZOOM_TOOL,
+            data: { ratio: zoom * 0.01 },
+        };
+
+        addControl(control_data);
+
+        setNotification({
+            value: parseInt(result) + '%',
+            isOpen: true,
+        });
+
+        setTimeout(() => {
+            setNotification({
+                value: parseInt(result) + '%',
+                isOpen: false,
+            });
+        }, 500);
+    };
+
     const getCoordinates = e => {
         let x = e.nativeEvent.offsetX / touchRef.current.offsetWidth;
         let y = e.nativeEvent.offsetY / touchRef.current.offsetHeight;
 
         if (pauseScreenSize.width) x = e.nativeEvent.offsetX / pauseScreenSize.width;
         if (pauseScreenSize.height) y = e.nativeEvent.offsetY / pauseScreenSize.height;
+
+        y = 1.0 - y;
 
         return { x: x, y: y };
     };
@@ -259,30 +301,36 @@ const RemoveCamViewer = props => {
     };
 
     return (
-        <>
+        <div className="RemoteViewer">
             {isControl && (
                 <>
                     <div
                         className="ContentTouchScreen"
                         ref={touchRef}
+                        style={{ width: content.width, height: content.height }}
                         onMouseMove={e => isDragMove && handleMouseMove(e)}
                         onMouseUp={e => handleMouseUp(e)}
                         onMouseDown={e => handleMouseDown(e)}
                     ></div>
-                    <ToolBar
-                        toolType={types.AR_CAM_TOOL}
-                        isPenDraw={isPenDrawMode}
-                        onPlay={handlePlay}
-                        content={content}
-                        onUndo={handleUndo}
-                        onRedo={handleRedo}
-                        onReset={handleClean}
-                        isPlay={isPlay}
-                        is2DMode={is2DMode}
-                    />
+                    <div className="BottomFrame">
+                        <ToolBar
+                            toolType={types.AR_CAM_TOOL}
+                            isPenDraw={isPenDrawMode}
+                            onPlay={handlePlay}
+                            content={content}
+                            onUndo={handleUndo}
+                            onRedo={handleRedo}
+                            onReset={handleClean}
+                            onZoom={handleZoom}
+                            isPlay={isPlay}
+                            is2DMode={is2DMode}
+                            zoom={zoom}
+                        />
+                    </div>
                 </>
             )}
-        </>
+            <InfoNotification value={notification.value} isOpen={notification.isOpen} />
+        </div>
     );
 };
 export default RemoveCamViewer;

@@ -16,7 +16,7 @@ import { getBase64Async } from '../../../utils/getBase64Async';
 import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import { fetchToken } from '../../utils/token';
+import { fetchToken } from '../../../utils/auth';
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, onNotificationOpen, isEditMode, onSearchContents } = props;
@@ -59,24 +59,6 @@ const CreateBundleContentModal = props => {
             dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
-
-    React.useEffect(() => {
-        if (isEditMode) {
-            setValues({
-                ...values,
-                is_edit_sub_content: true,
-            });
-        }
-    }, [values.sub_resource]);
-
-    React.useEffect(() => {
-        if (isEditMode) {
-            setValues({
-                ...values,
-                is_edit_thumbnail: true,
-            });
-        }
-    }, [values.thumbnail]);
 
     React.useEffect(() => {
         let tempObject = [];
@@ -167,6 +149,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: [...contentList, value],
+            is_edit_sub_content: true,
         });
         setIsAddContentMode(false);
     };
@@ -176,6 +159,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             thumbnail: await getBase64Async(event.target.files[0]),
+            is_edit_thumbnail: true,
         });
     };
 
@@ -184,6 +168,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             thumbnail: null,
+            is_edit_thumbnail: true,
         });
     };
 
@@ -213,6 +198,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: contents,
+            is_edit_sub_content: true,
         });
         setEditContent(null);
     };
@@ -222,6 +208,7 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             sub_resource: contents,
+            is_edit_sub_content: true,
         });
     };
 

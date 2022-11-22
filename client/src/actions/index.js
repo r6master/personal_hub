@@ -1860,6 +1860,11 @@ export const addSpaceChat = chat => ({
     payload: chat,
 });
 
+export const addSpaceMemo = memo => ({
+    type: types.ADD_SPACE_MEMO,
+    payload: memo,
+});
+
 export const confirmSpaceChat = () => ({
     type: types.CONFIRM_SPACE_CHAT,
 });

@@ -130,6 +130,13 @@
   width: 150px;
   height: 30px;
 }
+
+.AddUserBtn{
+  position: absolute;
+    z-index: 100;
+    right: 0;
+}
+
 .GroupContainer {
   width: 100%;
   display: flex;

@@ -21,6 +21,10 @@ const ContentListItem = props => {
         );
     }, [title]);
 
+    React.useEffect(() => {
+        setIsActivate(false);
+    }, [content && content.activate]);
+
     const handleActivateContent = async () => {
         if (content.activate) {
             setIsActivate(!isActivate);

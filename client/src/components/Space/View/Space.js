@@ -9,10 +9,10 @@ import {
     setWebRTCOption,
     resetWebRTCOption,
     resetSpaceUsers,
-    updateSpaceContent
+    updateSpaceContent,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
-import '../Style/Spaces.css';
+import '../Style/Space.css';
 import ContentsSearchModal from './Contents/Search/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
@@ -48,6 +48,8 @@ import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
+import EditIcon from '../../Common/Icon/Edit';
+import Memo from './Memo';
 
 const Space = props => {
     const dispatch = useDispatch();
@@ -65,6 +67,7 @@ const Space = props => {
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
+    const [isMemo, setIsMemo] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
@@ -81,22 +84,23 @@ const Space = props => {
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
 
-    const handleDisconnect = e => {
+    const handleDisconnect = (e, space_id) => {
         e.preventDefault();
         console.log('unexpected space exit detected');
-        handleExitSpace();
+        handleExitSpace(space_id);
     };
 
     React.useEffect(() => {
+        if (!space.id) return;
         console.log('add unexpected space exit event handling');
 
-        window.addEventListener('beforeunload', handleDisconnect);
-        window.addEventListener('unload', handleDisconnect);
+        window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
+        window.addEventListener('unload', e => handleDisconnect(e, space.id));
         return () => {
-            window.removeEventListener('beforeunload', handleDisconnect);
-            window.removeEventListener('unload', handleDisconnect);
+            window.removeEventListener('beforeunload', e => handleDisconnect(e, space.id));
+            window.removeEventListener('unload', e => handleDisconnect(e, space.id));
         };
-    }, []);
+    }, [space.id]);
 
     React.useEffect(() => {
         try {
@@ -125,7 +129,7 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
-            if (space.isSpaceSocket && !space.isSpaceSocket) {
+            if (space.isSpaceSocket === false) {
                 console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 subscribeHubSocket(dispatch, closeSpace, space.id);
                 joinHubSocket(space.id, currentUser.data.id);
@@ -162,13 +166,18 @@ const Space = props => {
     }, [space.contents]);
 
     React.useEffect(() => {
-        if (space.users && space.users.find(element => element.user_id === currentUser.data.id)) {
-            setIsControl(
-                space.users.find(element => element.user_id === currentUser.data.id).has_control,
-            );
+        let has_control = false;
+        if (
+            space.users &&
+            space.users.find(element => element.user_id === currentUser.data.id) &&
+            space.users.find(element => element.user_id === currentUser.data.id).has_control
+        ) {
+            has_control = space.users.find(
+                element => element.user_id === currentUser.data.id,
+            ).has_control;
         }
-        if(space.users)
-        console.log('====users===='+space.users.length)
+
+        setIsControl(has_control);
     }, [space.users]);
 
     const syncLoading = value => {
@@ -248,7 +257,7 @@ const Space = props => {
             let cUser = space.users.find(element => element.user_id === currentUser.data.id);
             let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
 
-            if(cUser && cUser.user_id){
+            if (cUser && cUser.user_id) {
                 result.push(
                     <div key={cUser.user_id} className="Avatar">
                         <UserAvatar user={cUser} />
@@ -303,7 +312,7 @@ const Space = props => {
             }
             return result;
         } catch (e) {
-            console.log(e.message)
+            console.log(e.message);
         }
     };
 
@@ -389,10 +398,10 @@ const Space = props => {
         );
     };
 
-    const handleExitSpace = async () => {
+    const handleExitSpace = async space_id => {
         await axios.put(
-            `/api/space_exit?space_id=${space.id}`,
-            { space_id: space.id },
+            `/api/space_exit?space_id=${space_id}`,
+            { space_id: space_id },
             await checkTokenExpire(),
         );
 
@@ -515,6 +524,10 @@ const Space = props => {
                             />
                         ))}
                 </div>
+                <button className="Note" onClick={() => setIsMemo(true)}>
+                    <EditIcon color="#3E7BFA" size={18} />
+                    Note
+                </button>
             </div>
         );
     };
@@ -739,22 +752,32 @@ const Space = props => {
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
+                                    content={content}
                                 />
                             )}
                         </div>
                     </div>
-                    <div className="ChatContainer">
-                        <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                            <ChatButton
-                                isNew={spaceChat.isNew}
-                                onConfirmMessage={() => dispatch(confirmSpaceChat())}
-                                onClick={handleChatClick}
+                    {!isMemo && (
+                        <div className="ChatContainer">
+                            <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
+                                <ChatButton
+                                    isNew={spaceChat.isNew}
+                                    onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                    onClick={handleChatClick}
+                                />
+                            </div>
+                            {isChat && <Chat spaceTitle={space.title} />}
+                        </div>
+                    )}
+                    {isMemo && (
+                        <div className="MemoContainer">
+                            <Memo
+                                content={content}
+                                onNotificationOpen={handleNotificationOpen}
+                                onClose={() => setIsMemo(!isMemo)}
                             />
                         </div>
-                        {isChat && (
-                            <Chat participantsCount={space.users ? space.users.length : 0} />
-                        )}
-                    </div>
+                    )}
                 </div>
                 <MembersModal
                     isOpen={isMember}
@@ -796,7 +819,7 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={handleExitSpace}
+                    onClick={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -809,7 +832,7 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={EndSpace}
-                    onClick2={handleExitSpace}
+                    onClick2={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}
