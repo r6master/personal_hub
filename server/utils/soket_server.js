@@ -1,14 +1,17 @@
 const express = require('express');
-const { createServer } = require('http');
-const { Server } = require('socket.io');
+const {
+  createServer
+} = require('http');
+const {
+  Server
+} = require('socket.io');
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
 const query = require('../query');
 const storage = require('../utils/storage');
 const logger = require('./logger')('socket_server.js');
-const getExtension = require('../utils/get_extension');
-const { v4: uuidv4 } = require('uuid');
+const getExtension = require("../utils/get_extension");
 
 let spaces = {};
 /*
@@ -35,7 +38,10 @@ io.attach(httpServer, {
 // space 참가
 io.on('connection', (socket) => {
   socket.on('space_join', async (data) => {
-    const { space_id, user_id } = data;
+    const {
+      space_id,
+      user_id
+    } = data;
 
     try {
       await query.update_user_space_join_time(space_id, user_id);
@@ -162,9 +168,9 @@ io.on('connection', (socket) => {
       socket.join(space.rows[0].id);
 
       let memos =
-        spaces[space_id] && spaces[space_id]['memos']
-          ? spaces[space_id]['memos']
-          : [];
+        spaces[space_id] && spaces[space_id]['memos'] ?
+        spaces[space_id]['memos'] :
+        [];
       memos = memos.sort(function (a, b) {
         // Turn your strings into dates, and then subtract them
         // to get a value that is either negative, positive, or zero.
@@ -213,7 +219,10 @@ io.on('connection', (socket) => {
 
       //chat 이벤트 생성
       socket.on('message', async (event) => {
-        const { user_id, message } = event;
+        const {
+          user_id,
+          message
+        } = event;
 
         io.sockets.in(space.rows[0].id).emit('message', {
           user_id: user_id,
@@ -223,7 +232,11 @@ io.on('connection', (socket) => {
 
       //1:1 chat 이벤트 생성
       socket.on('private_message', async (event) => {
-        const { space_id, user_id, message } = event;
+        const {
+          space_id,
+          user_id,
+          message
+        } = event;
 
         io.in(findUser(space_id, user_id).socketID).emit('private_message', {
           user_id: user_id,
@@ -233,7 +246,10 @@ io.on('connection', (socket) => {
 
       //contents control 이벤트 생성
       socket.on('content_control', async (event) => {
-        const { type, control_data } = event;
+        const {
+          type,
+          control_data
+        } = event;
 
         await query.update_last_use_content(control_data.content_id);
         let control = null;
@@ -281,7 +297,10 @@ io.on('connection', (socket) => {
 
       //contents markup 이벤트 생성
       socket.on('content_markup', async (event) => {
-        const { type, markup_data } = event;
+        const {
+          type,
+          markup_data
+        } = event;
 
         await query.update_last_use_content(markup_data.content_id);
         let markup = null;
@@ -321,6 +340,21 @@ io.on('connection', (socket) => {
         });
       });
 
+      //test ping
+      socket.on('test_ping', async (event) => {
+        const {
+          id,
+          data,
+          timestamp
+        } = event;
+        console.log('ping user:' + user_id);
+        io.in(socket.id).emit('test_ping', {
+          id: id,
+          timestamp: timestamp,
+          data: data
+        });
+      });
+
       socket.on('disconnect', async (event, reason) => {
         console.log('disconnect user:' + user_id);
         await query.update_space_user_time_disconnect(space_id, user_id);
@@ -333,7 +367,9 @@ io.on('connection', (socket) => {
 
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
-    spaces[spaceID] = { memos: [] };
+    spaces[spaceID] = {
+      memos: []
+    };
   }
 
   if (!spaces[spaceID][userID]) {

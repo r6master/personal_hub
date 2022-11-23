@@ -20,7 +20,7 @@ import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
 import AddUsersButton from '../../Common/Button/AddUsers';
 import ChatButton from '../../Common/Button/Chat';
-import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket, testPingSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
@@ -32,6 +32,7 @@ import {
     leaveWebRtcSokcet,
     testDisconnectWebrtc,
     testReconnectWebrtc,
+    sendDataDataChannel
 } from '../webrtcSocket';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import BundleViewer from './Contents/Viewer/BundleViewer';
@@ -50,8 +51,10 @@ import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
+import { v4 as uuid_v4 } from 'uuid';
 
 const Space = props => {
+    let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
@@ -91,6 +94,8 @@ const Space = props => {
     };
 
     React.useEffect(() => {
+        restAPIPingResult = [];
+
         if (!space.id) return;
         console.log('add unexpected space exit event handling');
 
@@ -425,6 +430,38 @@ const Space = props => {
         testReconnectWebrtc(spaceID);
     };
 
+    const testRestApi = async data => {
+        const request = await axios.post(
+            `/api/test_ping`,
+            {
+                id: uuid_v4(),
+                timestamp: new Date().toUTCString(),
+                data: JSON.stringify(data),
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+
+        if (is_success) {
+            let resPingTime = new Date();
+            let reqPingTime = new Date(result.timestamp);
+            let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+
+            restAPIPingResult.push({
+                id: result.id,
+                interval: diffTime,
+            });
+
+            if (restAPIPingResult.length >= 5) {
+                let totalTime = 0;
+                for (let i = 0; i < restAPIPingResult.length; i++) {
+                    totalTime += restAPIPingResult[i].interval;
+                }
+                console.log('rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms');
+            }
+        }
+    };
+
     const EndSpace = async () => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
@@ -588,6 +625,32 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={() => testPingSocket(currentUser)}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="Socket Ping"
+                                        fontSize="10px"
+                                    />
+                                )}
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={() => testRestApi(currentUser)}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="RestAPI Ping"
+                                        fontSize="10px"
+                                    />
+                                )}
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
                                         onClick={testDisconnect}

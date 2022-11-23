@@ -1,6 +1,11 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
-import { setContentMarkUp, setContentControl, setWebRTCUser, setIsWebrtcStatus } from '../../actions';
+import {
+    setContentMarkUp,
+    setContentControl,
+    setWebRTCUser,
+    setIsWebrtcStatus,
+} from '../../actions';
 
 const MAX_RECONNECT = 3;
 
@@ -341,7 +346,7 @@ function createOffer(spaceID, target, other, peerConnections) {
     console.log('creating offer...');
 
     if (target !== other) {
-        if(!peerConnections[other]) return;
+        if (!peerConnections[other]) return;
         peerConnections[other]
             .createOffer(offerOptions)
             .then(sessionDescription => {
@@ -405,12 +410,44 @@ export function sendDataDataChannel(data, user_id) {
     }
 }
 
-function onChannelMessageReceive(event, id) {
+let restAPIPingResult = [];
+function onChannelMessageReceive(event, targetUser) {
     try {
         if (event.data) {
             const data = JSON.parse(event.data);
             if (data.mode === types.PLAY_TOOL) {
                 globalDispatch(setContentControl(data));
+            } else if (data.mode === types.TEST_PING) {
+                sendDataDataChannel(
+                    JSON.stringify({
+                        ...data,
+                        mode: types.TEST_ACK,
+                    }),
+                    targetUser,
+                );
+            } else if (data.mode === types.TEST_ACK) {
+                let resPingTime = new Date();
+                let reqPingTime = new Date(data.timestamp);
+                let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+
+                restAPIPingResult.push({
+                    id: data.id,
+                    interval: diffTime,
+                });
+
+                if (restAPIPingResult.length >= 5) {
+                    let totalTime = 0;
+                    for (let i = 0; i < restAPIPingResult.length; i++) {
+                        totalTime += restAPIPingResult[i].interval;
+                    }
+                    console.log(
+                        'user: ' +
+                            targetUser +
+                            ' datachannel ping time: ' +
+                            totalTime / restAPIPingResult.length +
+                            'ms',
+                    );
+                }
             } else {
                 globalDispatch(setContentMarkUp(data));
             }
@@ -433,7 +470,6 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
     ) {
         try {
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
-
             registerDataChannelCallback(currentUser, targetUser, dataChannels);
         } catch (e) {
             console.log('(ERROR)' + e.message);

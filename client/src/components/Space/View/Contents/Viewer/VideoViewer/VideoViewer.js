@@ -60,18 +60,15 @@ const VideoViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!content.activate) {
+            if (document.getElementById('video-' + content.id)) {
+                document.getElementById('video-' + content.id).remove();
+            }
             const observedVideoElement = ref && ref.current;
             observedVideoElement.pause();
-            console.log(observedVideoElement.id);
         } else {
             initVideo();
-            initFabric();
         }
     }, [content.activate]);
-
-    React.useEffect(() => {
-        console.log(ref && ref.current);
-    }, [ref && ref.current]);
 
     React.useEffect(() => {
         window.addEventListener('resize', initFabric);
@@ -122,16 +119,6 @@ const VideoViewer = props => {
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                }),
-            );
         } else {
             if (document.getElementById('video-' + content.id)) {
                 document.getElementById('video-' + content.id).remove();
@@ -372,6 +359,17 @@ const VideoViewer = props => {
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
+
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: types.PEN_TOOL,
+                option: {
+                    weight: types.SIZE_MIDDLE,
+                    color: types.MARK_UP_COLOR_GREEN,
+                },
+            }),
+        );
     };
 
     const initVideo = () => {
@@ -424,7 +422,7 @@ const VideoViewer = props => {
             });
         }
 
-        if (!isPlay) {
+        if (!isPlay && isControl) {
             initFabric();
         }
     };

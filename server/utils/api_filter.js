@@ -194,6 +194,15 @@ function convertArrayForDBParam(originalArray, type) {
   return result;
 }
 
+function IsJsonString(str) {
+  try {
+    var json = JSON.parse(str);
+    return (typeof json === 'object');
+  } catch (e) {
+    return false;
+  }
+}
+
 module.exports = {
   validateFilter,
   validateDefaultValueFilter,
@@ -205,4 +214,5 @@ module.exports = {
   validateSortOrder,
   validateJSON,
   convertArrayForDBParam,
+  IsJsonString
 };

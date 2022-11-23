@@ -1,6 +1,4 @@
-import {
-    io
-} from 'socket.io-client';
+import { io } from 'socket.io-client';
 import {
     changeSpace,
     removeSpaceUser,
@@ -10,21 +8,22 @@ import {
     removeSpaceContent,
     setContentMarkUp,
     setContentControl,
-    addSpaceMemo
+    addSpaceMemo,
 } from '../../actions';
-import {
-    store
-} from '../../index';
+import { store } from '../../index';
+import { v4 as uuid_v4 } from 'uuid';
 
 let socket = null;
+let pingResult = [];
 
 export const subscribeHubSocket = (dispatch, closeSpace) => {
+    pingResult = [];
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
 
     socket.on('connect', () => {
-        console.log('zinnoHUB socket connected')
+        console.log('zinnoHUB socket connected');
     });
 
     socket.on('command', async data => {
@@ -43,7 +42,12 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
                         return element;
                     }),
                 );
-                dispatch(changeSpace({...data.space, isSpaceSocket: true}));
+                dispatch(
+                    changeSpace({
+                        ...data.space,
+                        isSpaceSocket: true,
+                    }),
+                );
                 break;
 
             case 'join':
@@ -74,7 +78,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
         switch (data.type) {
             case 'add_memo':
                 const memo = data.memo_data;
-                dispatch(addSpaceMemo(memo))
+                dispatch(addSpaceMemo(memo));
                 break;
             default:
                 break;
@@ -100,7 +104,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
                     updateSpaceContent({
                         ...data.content,
                         activate: true,
-                        is_follow: true
+                        is_follow: true,
                     }),
                 );
                 break;
@@ -147,12 +151,35 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
         dispatch(setContentMarkUp(data.markup_data));
     });
 
+    socket.on('test_ping', data => {
+        let resPingTime = new Date();
+        let reqPingTime = new Date(data.timestamp);
+        let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+
+        pingResult.push({
+            id: data.id,
+            interval: diffTime,
+        });
+
+        if (pingResult.length >= 5) {
+            let totalTime = 0;
+            for (let i = 0; i < pingResult.length; i++) {
+                totalTime += pingResult[i].interval;
+            }
+            console.log('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+        }
+    });
 
     socket.on('disconnect', () => {
         console.log('zinnoHUB socket disconnected');
-        
+
         if (store.getState().spaces.space) {
-            dispatch(changeSpace({...store.getState().spaces.space, isSpaceSocket: false}));
+            dispatch(
+                changeSpace({
+                    ...store.getState().spaces.space,
+                    isSpaceSocket: false,
+                }),
+            );
         }
     });
 
@@ -214,6 +241,14 @@ export const updateControl = control_data => {
     socket.emit('content_control', {
         type: 'update_control',
         control_data,
+    });
+};
+
+export const testPingSocket = data => {
+    socket.emit('test_ping', {
+        id: uuid_v4(),
+        data: data,
+        timestamp: new Date().toUTCString(),
     });
 };
 

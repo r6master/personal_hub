@@ -2620,6 +2620,11 @@ button.PenSizeFrame:nth-last-child {
     margin-left: 5px;
 }
 
+.AttendeesModalFrame .UserList .LeftFrame {
+    display: flex;
+    gap: 8px;
+}
+
 .AttendeesModalFrame .UserList .ReconnectButton {
     cursor: pointer;
     padding: 8px 16px;

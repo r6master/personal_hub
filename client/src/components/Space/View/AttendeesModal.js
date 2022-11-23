@@ -7,7 +7,8 @@ import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
-import { reconnectWebrtc } from '../webrtcSocket';
+import { reconnectWebrtc, sendDataDataChannel } from '../webrtcSocket';
+import * as types from '../type';
 
 const AttendeesModal = props => {
     const { isOpen, space, onClose } = props;
@@ -48,6 +49,15 @@ const AttendeesModal = props => {
                 }),
             );
         }
+    };
+
+    const testDatachannelPing = (data, user_id) => {
+        let result = {
+            mode: types.TEST_PING,
+            timestamp: new Date().toUTCString(),
+            data: data,
+        };
+        sendDataDataChannel(JSON.stringify(result), user_id);
     };
 
     const handleChange = event => {
@@ -119,16 +129,30 @@ const AttendeesModal = props => {
                             {webRtcStatus && webRtcStatus.isConnecting ? 'Connecting' : status}
                         </label>
                     </div>
-                    <button
-                        className="DropdownButtonText ReconnectButton"
-                        onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
-                    >
-                        {webRtcStatus && webRtcStatus.isConnecting ? (
-                            <InfiniteProgress size={20} />
-                        ) : (
-                            'Reconnect'
-                        )}
-                    </button>
+                    <div className="LeftFrame">
+                        <button
+                            className="DropdownButtonText ReconnectButton"
+                            onClick={() =>
+                                testDatachannelPing(currentUser.data, ncUser[i].user_id)
+                            }
+                        >
+                            {webRtcStatus && webRtcStatus.isConnecting ? (
+                                <InfiniteProgress size={20} />
+                            ) : (
+                                'Ping'
+                            )}
+                        </button>
+                        <button
+                            className="DropdownButtonText ReconnectButton"
+                            onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
+                        >
+                            {webRtcStatus && webRtcStatus.isConnecting ? (
+                                <InfiniteProgress size={20} />
+                            ) : (
+                                'Reconnect'
+                            )}
+                        </button>
+                    </div>
                 </div>,
             );
         }
