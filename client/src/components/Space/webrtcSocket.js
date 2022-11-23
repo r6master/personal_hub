@@ -16,6 +16,7 @@ let globalDispatch = null;
 let remoteSteams = [];
 let connectionStatus = {};
 let selfID = null;
+let pingData = {};
 
 const iceServers = {
     iceServers: [
@@ -410,7 +411,6 @@ export function sendDataDataChannel(data, user_id) {
     }
 }
 
-let restAPIPingResult = [];
 function onChannelMessageReceive(event, targetUser) {
     try {
         if (event.data) {
@@ -430,21 +430,22 @@ function onChannelMessageReceive(event, targetUser) {
                 let reqPingTime = new Date(data.timestamp);
                 let diffTime = resPingTime.getTime() - reqPingTime.getTime();
 
-                restAPIPingResult.push({
+                if(!pingData[targetUser]) pingData[targetUser] = [];
+                pingData[targetUser].push({
                     id: data.id,
                     interval: diffTime,
-                });
+                })
 
-                if (restAPIPingResult.length >= 5) {
+                if (pingData[targetUser].length >= 5) {
                     let totalTime = 0;
-                    for (let i = 0; i < restAPIPingResult.length; i++) {
-                        totalTime += restAPIPingResult[i].interval;
+                    for (let i = 0; i < pingData[targetUser].length; i++) {
+                        totalTime += pingData[targetUser][i].interval;
                     }
                     console.log(
                         'user: ' +
                             targetUser +
                             ' datachannel ping time: ' +
-                            totalTime / restAPIPingResult.length +
+                            totalTime / pingData[targetUser].length +
                             'ms',
                     );
                 }

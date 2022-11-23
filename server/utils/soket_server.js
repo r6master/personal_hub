@@ -414,8 +414,8 @@ exports.exitUser = async (spaceID, userID) => {
     });
 
     if (spaces[spaceID] && spaces[spaceID][userID]) {
-      delete spaces[spaceID][userID];
       io.in(spaces[spaceID][userID].socket_id).socketsLeave(spaceID);
+      delete spaces[spaceID][userID];
     }
 
     logger.info(`user (${userID}) exited space : ${spaceID}`);

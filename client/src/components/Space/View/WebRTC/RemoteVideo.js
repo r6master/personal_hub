@@ -15,7 +15,8 @@ const RemoteVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     const handleResize = () => {
-        if (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return;
+        if (!content || (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL))
+            return;
 
         const ratio = getRatio(
             current_content.current.option.width,
