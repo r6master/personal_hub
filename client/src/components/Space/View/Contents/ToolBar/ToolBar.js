@@ -122,9 +122,7 @@ const ToolBar = props => {
             }
         }
 
-        if (
-            toolBarOption.mode === types.WAND_TOOL
-        ) {
+        if (toolBarOption.mode === types.WAND_TOOL) {
             setTool({
                 ...openTool,
                 isOptionTool: false,
@@ -415,6 +413,7 @@ const ToolBar = props => {
             zoom: result,
         });
         onZoom(result);
+        console.log({ result });
     };
 
     const handleClickPlay = value => {

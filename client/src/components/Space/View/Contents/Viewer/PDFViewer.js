@@ -299,11 +299,12 @@ const PDFViewer = props => {
                     ];
                 }
             }
-
+            console.log(tempDiv);
             let fabricNums = Object.keys(tempDiv).map((key, value) => {
                 let page = Number(
                     tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
                 );
+
                 return page;
             });
 
@@ -331,6 +332,7 @@ const PDFViewer = props => {
 
             await Promise.all(
                 addPage.map(key => {
+                    console.log(key, originImages);
                     initFabric(key, originImages[key].canvas, originImages[key].url, zoom);
                 }),
             );
@@ -540,6 +542,7 @@ const PDFViewer = props => {
     // fabric canvas render
     const initFabric = (index, object, url, currentZoom) => {
         try {
+            console.log(object);
             let result = fabricObjects;
             //var background = object.toDataURL('image/png');
             var canvas = new fabric.Canvas(object.id, {

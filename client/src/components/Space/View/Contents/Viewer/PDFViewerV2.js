@@ -50,9 +50,10 @@ const PDFViewerV2 = props => {
         totalPage: 0,
         currentPage: 1,
     });
-    const [pdf, setPdf] = React.useState(null);
+    const [pdfPages, setPdfPages] = React.useState([]);
     const [zoom, setZoom] = React.useState(null);
     const [stdRatio, setStdRatio] = React.useState(1);
+
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
@@ -63,9 +64,13 @@ const PDFViewerV2 = props => {
         object: null,
     });
 
+    const pdfContainerRef = React.useRef();
     const [numPages, setNumPages] = React.useState(null);
     const [pageNumber, setPageNumber] = React.useState(1);
+    const [pdfWidth, setPdfWidth] = React.useState(null);
+    const [pdfHeight, setPdfHeight] = React.useState(null);
 
+    const [addPage, setAddPage] = React.useState([]);
     // initialize
     React.useEffect(() => {
         if (!pdfViewerRef) return;
@@ -78,7 +83,7 @@ const PDFViewerV2 = props => {
             }),
         );
         window.zoom = 100;
-
+        // console.log(document.getElementsByClassName('pdf-canvas-' + content.id)[0].id);
         return () => {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -267,84 +272,94 @@ const PDFViewerV2 = props => {
     //     }
     // }, [originImages]);
 
-    //page rendering logic
-    // React.useEffect(async () => {
-    //     try {
-    //         if (
-    //             pdfViewerRef.current &&
-    //             (page.totalPage === 0 || Object.keys(originImages).length !== page.totalPage)
-    //         )
-    //             return;
-    //         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
-    //         let pageNums = [];
+    // page rendering logic
+    React.useEffect(async () => {
+        // console.log(pdfContainerRef.current.children);
 
-    //         if (page.totalPage <= 5) {
-    //             for (let i = 1; i <= page.totalPage; i++) {
-    //                 pageNums.push(i);
-    //             }
-    //         } else {
-    //             if (page.currentPage < 4) {
-    //                 pageNums = [1, 2, 3, 4, 5];
-    //             }
+        try {
+            if (pdfViewerRef.current && page.totalPage === 0) return;
+            console.log('281', page.totalPage);
+            // if (pdfViewerRef.current) return;
+            let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+            let pageNums = [];
 
-    //             if (page.currentPage >= 4) {
-    //                 pageNums = [
-    //                     page.currentPage - 2,
-    //                     page.currentPage - 1,
-    //                     page.currentPage,
-    //                     page.currentPage + 1,
-    //                     page.currentPage + 2,
-    //                 ];
-    //             }
-    //             if (page.currentPage >= page.totalPage - 4) {
-    //                 pageNums = [
-    //                     page.totalPage - 4,
-    //                     page.totalPage - 3,
-    //                     page.totalPage - 2,
-    //                     page.totalPage - 1,
-    //                     page.totalPage,
-    //                 ];
-    //             }
-    //         }
+            if (page.totalPage <= 5) {
+                for (let i = 1; i <= page.totalPage; i++) {
+                    pageNums.push(i);
+                }
+            } else {
+                if (page.currentPage < 4) {
+                    pageNums = [1, 2, 3, 4, 5];
+                }
 
-    //         let fabricNums = Object.keys(tempDiv).map((key, value) => {
-    //             let page = Number(
-    //                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
-    //             );
-    //             return page;
-    //         });
+                if (page.currentPage >= 4) {
+                    pageNums = [
+                        page.currentPage - 2,
+                        page.currentPage - 1,
+                        page.currentPage,
+                        page.currentPage + 1,
+                        page.currentPage + 2,
+                    ];
+                }
+                if (page.currentPage >= page.totalPage - 4) {
+                    pageNums = [
+                        page.totalPage - 4,
+                        page.totalPage - 3,
+                        page.totalPage - 2,
+                        page.totalPage - 1,
+                        page.totalPage,
+                    ];
+                }
+            }
 
-    //         let addPage = pageNums.filter(x => !fabricNums.includes(x));
+            setAddPage(pageNums);
 
-    //         let removePage = fabricNums.filter(x => !pageNums.includes(x));
+            let fabricNums = Object.keys(tempDiv).map((key, value) => {
+                let page = Number(
+                    tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+                );
+                return page;
+            });
 
-    //         removePage.map(key => {
-    //             delete fabricObjects[key];
-    //             if (document.getElementById('page-' + content.id + '-' + key))
-    //                 document.getElementById('page-' + content.id + '-' + key).remove();
-    //         });
+            let addPage = pageNums.filter(x => !fabricNums.includes(x));
 
-    //         await Promise.all(
-    //             addPage.map(key => {
-    //                 if (document.getElementById('page-' + content.id + '-' + key)) return;
-    //                 let div = document.createElement('div');
-    //                 div.className = `pdf-canvas pdf-canvas-${content.id}`;
-    //                 div.id = 'page-' + content.id + '-' + key;
-    //                 div.style.transform = `translateY(${(key - 1) * originImages[key].height}px)`;
-    //                 pdfViewerRef.current.appendChild(div);
-    //                 div.appendChild(originImages[key].canvas);
-    //             }),
-    //         );
+            let removePage = fabricNums.filter(x => !pageNums.includes(x));
 
-    //         // await Promise.all(
-    //         //     addPage.map(key => {
-    //         //         initFabric(key, originImages[key].canvas, originImages[key].url, zoom);
-    //         //     }),
-    //         // );
-    //     } catch (e) {
-    //         console.log('[ERROR] ' + e.message);
-    //     }
-    // }, [page, originImages]);
+            removePage.map(key => {
+                delete fabricObjects[key];
+                if (document.querySelector('.page-' + content.id + '-' + key))
+                    document.querySelector('.page-' + content.id + '-' + key).remove();
+            });
+
+            // await Promise.all(
+            //     addPage.map(key => {
+            //         // if (document.querySelector('.page-' + content.id + '-' + key)) return;
+            //         let contentContainer = document.querySelector(
+            //             '.page-' + content.id + '-' + key,
+            //         );
+
+            //         // let div = document.createElement('div');
+            //         // div.className = `pdf-canvas pdf-canvas-${content.id}`;
+            //         // div.id = 'page-' + content.id + '-' + key;
+            //         contentContainer.style.transform = `translateY(${
+            //             (key - 1) * pdfCanvases[key].height
+            //         }px)`;
+            //         // pdfViewerRef.current.appendChild(div);
+            //         contentContainer.appendChild(pdfCanvases[key]);
+            //     }),
+            // );
+
+            // console.log(addPage);
+
+            await Promise.all(
+                addPage.map(key => {
+                    initFabric(key, zoom);
+                }),
+            );
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        }
+    }, [page, pdfPages]);
 
     //toolbar option이 변경되거나 pdf page가 변경되었을때 tool option 설정
     React.useEffect(async () => {
@@ -494,122 +509,149 @@ const PDFViewerV2 = props => {
     };
 
     const onDocumentLoadSuccess = pdf => {
-        console.log(pdf);
-        setNumPages(pdf.numPages);
+        setPage({ ...page, totalPage: pdf.numPages });
     };
+
     const onPageLoadSuccess = page => {
-        console.log(page);
         const textLayers = document.querySelectorAll('.react-pdf__Page__textContent');
+        const pdfLayers = document.querySelectorAll(`.pdf-canvas-${content.id}`);
+        // const pdfLayers = document.querySelectorAll(`.pdf-canvas-${content.id} `);
+
         textLayers.forEach(layer => {
             const { style } = layer;
             style.top = '0';
             style.left = '0';
             style.transform = '';
         });
+
+        if (pdfHeight !== page.height) {
+            setPdfHeight(page.height);
+        }
+        if (pdfWidth !== page.width) {
+            setPdfWidth(page.width);
+        }
+
+        setPdfPages([...pdfLayers]);
     };
 
-    const initPDF = () => {
-        if (!UrlExists(content.url)) return;
-        // setIsLoading(true);
-        // syncLoading(true);
-        // const pdfjsLib = await getPdfHandler();
-        // const loadingTask = pdfjsLib.getDocument(content.url);
-        let images = {};
-        return (
-            <Document file={content.url} onLoadSuccess={onDocumentLoadSuccess}>
-                {Array.from(new Array(numPages), (el, index) => (
-                    <Page
-                        key={`page_${index + 1}`}
-                        pageNumber={index + 1}
-                        onLoadSuccess={onPageLoadSuccess}
-                    />
-                ))}
-            </Document>
-        );
-    };
+    // const initPDF = () => {
+    //     if (!UrlExists(content.url)) return;
+    //     // setIsLoading(true);
+    //     // syncLoading(true);
+    //     // const pdfjsLib = await getPdfHandler();
+    //     // const loadingTask = pdfjsLib.getDocument(content.url);
+
+    //     // const renderedPdfPages = addPage.map(pageNumber => (
+    //     //     <Page
+    //     //         key={`page_${pageNumber}`}
+    //     //         pageNumber={pageNumber}
+    //     //         className={`pdf-canvas pdf-canvas-${content.id} page-${content.id}-${pageNumber}`}
+    //     //         onLoadSuccess={onPageLoadSuccess}
+    //     //         renderAnnotationLayer={false}
+    //     //     >
+    //     //         <canvas id={`page-${content.id}-${pageNumber}-canvas`}></canvas>
+    //     //     </Page>
+    //     // ));
+
+    //     // setPdfPages(renderedPdfPages);
+
+    //     // return (
+    //     //     <Document
+    //     //         file={content.url}
+    //     //         onLoadSuccess={onDocumentLoadSuccess}
+    //     //         inputRef={pdfContainerRef}
+    //     //     >
+
+    //     //         {/* {Array.from(new Array(numPages), (el, index) => ( */}
+    //     //         {addPage.map(pageNumber => (
+    //     //             <Page
+    //     //                 key={`page_${pageNumber}`}
+    //     //                 pageNumber={pageNumber}
+    //     //                 className={`pdf-canvas pdf-canvas-${content.id} page-${content.id}-${pageNumber}`}
+    //     //                 onLoadSuccess={onPageLoadSuccess}
+    //     //             >
+    //     //                 {/* <canvas id={`page-${content.id}-${index + 1}-canvas`}></canvas> */}
+    //     //             </Page>
+    //     //         ))}
+    //     //     </Document>
+    //     // );
+    // };
 
     // fabric canvas render
-    const initFabric = (index, object, url, currentZoom) => {
+    const initFabric = (index, currentZoom) => {
         try {
+            if (
+                document.querySelector(`#page-${content.id}-${index}-canvas`) &&
+                document.querySelector(`#page-${content.id}-${index}-canvas`).parentNode
+                    .className === 'canvas-container'
+            )
+                return;
             let result = fabricObjects;
-            //var background = object.toDataURL('image/png');
-            var canvas = new fabric.Canvas(object.id, {
-                width: width,
+
+            var canvas = new fabric.Canvas(`page-${content.id}-${index}-canvas`, {
+                width: pdfWidth,
             });
 
-            fabric.Image.fromURL(
-                url,
-                function (img) {
-                    canvas.off('object:added');
+            canvas.off('object:added');
 
-                    let image = img;
-                    image.set('selectable', false);
-                    image.set('evented', false);
-                    image.set('erasable', false);
+            let ratio = 1;
+            // if (!currentZoom) {
+            //     ratio = width / pdfWidth;
+            //     setStdRatio(ratio);
+            //     setZoom(ratio * 100);
+            //     window.zoom = ratio * 100;
+            // } else {
+            //     ratio = currentZoom * 0.01;
+            // }
 
-                    let ratio = 1;
-                    if (!currentZoom) {
-                        ratio = width / image.width;
-                        setStdRatio(ratio);
-                        setZoom(ratio * 100);
-                        window.zoom = ratio * 100;
-                    } else {
-                        ratio = currentZoom * 0.01;
-                    }
+            canvas.setWidth(pdfWidth * ratio);
+            canvas.setHeight(pdfHeight * ratio);
 
-                    canvas.add(image);
-                    canvas.setWidth(image.width * ratio);
-                    canvas.setHeight(image.height * ratio);
-
-                    canvas.zoomToPoint(
-                        {
-                            x: 0,
-                            y: 0,
-                        },
-                        ratio,
-                    );
-
-                    if (document.getElementById('page-' + content.id + '-' + index) !== null) {
-                        document.getElementById('page-' + content.id + '-' + index).style.width =
-                            image.width * ratio;
-                        document.getElementById('page-' + content.id + '-' + index).style.height =
-                            image.height * ratio + 'px';
-                        document.getElementById(
-                            'page-' + content.id + '-' + index,
-                        ).style.transform = `translateY(${
-                            (index - 1) * image.height * ratio + index * 10
-                        }px)`;
-                    }
-
-                    canvas.off('object:added');
-                    let markups = content.markups.filter(element =>
-                        typeof element === 'string'
-                            ? JSON.parse(element).data.page === index
-                            : element.data.page === index,
-                    );
-
-                    markups.map(element => {
-                        let markup = typeof element === 'string' ? JSON.parse(element) : element;
-                        let markup_data = {
-                            content_id: content.id,
-                            id: markup.id,
-                            mode: markup.mode,
-                            attribute: markup.attribute,
-                            data: markup.data,
-                        };
-                        addObject(canvas, markup_data);
-                    });
-
-                    canvas.renderAll();
-                    result[index] = canvas;
-                    setFabricObjects({ ...result });
+            canvas.zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
                 },
-                { crossOrigin: 'anonymous' },
+                ratio,
             );
+
+            // if (document.querySelector('.page-' + content.id + '-' + index) !== null) {
+            //     document.querySelector('.page-' + content.id + '-' + index).style.width =
+            //         pdfWidth * ratio;
+            //     document.querySelector('.page-' + content.id + '-' + index).style.height =
+            //         pdfHeight * ratio + 'px';
+            //     document.querySelector(
+            //         '.page-' + content.id + '-' + index,
+            //     ).style.transform = `translateY(${(index - 1) * pdfHeight * ratio + index * 10}px)`;
+            // }
+
+            canvas.off('object:added');
+            let markups = content.markups.filter(element =>
+                typeof element === 'string'
+                    ? JSON.parse(element).data.page === index
+                    : element.data.page === index,
+            );
+
+            markups.map(element => {
+                let markup = typeof element === 'string' ? JSON.parse(element) : element;
+                let markup_data = {
+                    content_id: content.id,
+                    id: markup.id,
+                    mode: markup.mode,
+                    attribute: markup.attribute,
+                    data: markup.data,
+                };
+                addObject(canvas, markup_data);
+            });
+
+            canvas.renderAll();
+            result[index] = canvas;
+            setFabricObjects({ ...result });
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
-    }; /**End pdf render logic */
+    };
+    /**End pdf render logic */
 
     //object 등록 event
     const handleAddedObject = e => {
@@ -912,8 +954,6 @@ const PDFViewerV2 = props => {
         let page = event.e.target.offsetParent.offsetParent.id
             .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
-
-        console.log(page);
 
         drawLaser(event.absolutePointer.x, event.absolutePointer.y, page, {
             x: 0,
@@ -1251,13 +1291,15 @@ const PDFViewerV2 = props => {
             mode: types.ZOOM_TOOL,
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
+        console.log(pdfViewerRef.current);
+        pdfContainerRef.current.style.zoom = `${zoom / 100} `;
 
-        addControl(control_data);
-        // sendPanData();
+        // addControl(control_data);
+        // // sendPanData();
 
-        if (!isFollow) {
-            changeZoom(zoom);
-        }
+        // if (!isFollow) {
+        //     changeZoom(zoom);
+        // }
     };
 
     const changeZoom = async result => {
@@ -1302,6 +1344,7 @@ const PDFViewerV2 = props => {
                     pdfViewerRef.current.scrollTop + (height - currentHeight) / 2 + 20 * pageNum;
             }
             window.zoom = result;
+
             setZoom(result);
         });
 
@@ -1399,75 +1442,89 @@ const PDFViewerV2 = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
-    const handleScrollPage = e => {
-        try {
-            if (!isScroll) {
-                setIsScroll(true);
-                return;
-            }
+    // const handleScrollPage = e => {
+    //     try {
+    //         if (!isScroll) {
+    //             setIsScroll(true);
+    //             return;
+    //         }
 
-            const scrollY = pdfViewerRef.current.scrollTop;
+    //         const scrollY = pdfViewerRef.current.scrollTop;
 
-            const currentPagePosition =
-                (page.currentPage - 1) *
-                    originImages[page.currentPage].height *
-                    (window.zoom * 0.01) +
-                10;
-            const nextPagePosition =
-                page.currentPage + 1 >= page.totalPage
-                    ? page.currentPage *
-                          originImages[page.totalPage].height *
-                          (window.zoom * 0.01) +
-                      10
-                    : page.currentPage *
-                          originImages[page.currentPage + 1].height *
-                          (window.zoom * 0.01) +
-                      10;
-            // 이전의 스크롤 위치 비교
-            if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
-                let tempPage = page.currentPage;
-                if (scrollY >= nextPagePosition) {
-                    tempPage =
-                        page.currentPage > page.totalPage ? page.totalPage : page.currentPage + 1;
-                } else {
-                    tempPage = page.currentPage <= 1 ? 1 : page.currentPage - 1;
-                }
-                setPage({
-                    ...page,
-                    currentPage: tempPage,
-                });
-                if (isControl) sendSyncPageControl(tempPage);
-            }
-        } catch (ex) {
-            console.log('[ERROR] ' + ex.message);
-        }
-    };
+    //         const currentPagePosition =
+    //             (page.currentPage - 1) *
+    //                 originImages[page.currentPage].height *
+    //                 (window.zoom * 0.01) +
+    //             10;
+    //         const nextPagePosition =
+    //             page.currentPage + 1 >= page.totalPage
+    //                 ? page.currentPage *
+    //                       originImages[page.totalPage].height *
+    //                       (window.zoom * 0.01) +
+    //                   10
+    //                 : page.currentPage *
+    //                       originImages[page.currentPage + 1].height *
+    //                       (window.zoom * 0.01) +
+    //                   10;
+    //         // 이전의 스크롤 위치 비교
+    //         if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
+    //             let tempPage = page.currentPage;
+    //             if (scrollY >= nextPagePosition) {
+    //                 tempPage =
+    //                     page.currentPage > page.totalPage ? page.totalPage : page.currentPage + 1;
+    //             } else {
+    //                 tempPage = page.currentPage <= 1 ? 1 : page.currentPage - 1;
+    //             }
+    //             setPage({
+    //                 ...page,
+    //                 currentPage: tempPage,
+    //             });
+    //             if (isControl) sendSyncPageControl(tempPage);
+    //         }
+    //     } catch (ex) {
+    //         console.log('[ERROR] ' + ex.message);
+    //     }
+    // };
 
     return (
         <>
-            <div className="PDFViewer" ref={pdfViewerRef} onScroll={handleScrollPage}>
-                <div
-                    className="ScrollFrame"
-                    ref={scrollRef}
-                    style={{
-                        width: scrollInfo.width,
-                        height: scrollInfo.height,
-                        zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
-                    }}
-                    onMouseDown={mouseDownHandler}
-                ></div>
-                {/* <canvas id="pdf-layer"></canvas> */}
-                {content.url && initPDF()}
-                {/* {content.url ? (
-                    <Document file={content.url} onLoadSuccess={onDocumentLoadSuccess}>
-                        {Array.from(new Array(numPages), (el, index) => (
-                            <Page key={`page_${index + 1}`} pageNumber={index + 1} />
-                        ))}
-                    </Document>
-                ) : (
-                    <h1>sssss</h1>
-                )} */}
-                {/* <canvas id="fabric-layer"></canvas> */}
+            {/* <div className="PDFViewer" ref={pdfViewerRef} onScroll={handleScrollPage}> */}
+            <div className="PDFViewer" ref={pdfViewerRef}>
+                <div ref={pdfContainerRef}>
+                    <div
+                        className="ScrollFrame"
+                        ref={scrollRef}
+                        style={{
+                            width: scrollInfo.width,
+                            height: scrollInfo.height,
+                            zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
+                        }}
+                        onMouseDown={mouseDownHandler}
+                    ></div>
+
+                    {
+                        <Document
+                            loading={<PageLoading />}
+                            file={content.url}
+                            onLoadSuccess={onDocumentLoadSuccess}
+                            // inputRef={pdfContainerRef}
+                        >
+                            {/* {pdfPages} */}
+                            {/* {initPDF()} */}
+                            {addPage.map(pageNumber => (
+                                <Page
+                                    key={`page_${pageNumber}`}
+                                    pageNumber={pageNumber}
+                                    className={`pdf-canvas pdf-canvas-${content.id} page-${content.id}-${pageNumber}`}
+                                    onLoadSuccess={onPageLoadSuccess}
+                                    renderAnnotationLayer={false}
+                                >
+                                    <canvas id={`page-${content.id}-${pageNumber}-canvas`}></canvas>
+                                </Page>
+                            ))}
+                        </Document>
+                    }
+                </div>
             </div>
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar
