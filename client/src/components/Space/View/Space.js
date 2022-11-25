@@ -32,7 +32,7 @@ import {
     leaveWebRtcSokcet,
     testDisconnectWebrtc,
     testReconnectWebrtc,
-    sendDataDataChannel
+    sendDataDataChannel,
 } from '../webrtcSocket';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import BundleViewer from './Contents/Viewer/BundleViewer';
@@ -52,6 +52,7 @@ import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
+import { devLogger } from '../../../utils/logger';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -89,15 +90,17 @@ const Space = props => {
 
     const handleDisconnect = (e, space_id) => {
         e.preventDefault();
-        console.log('unexpected space exit detected');
+        devLogger('unexpected space exit detected');
         handleExitSpace(space_id);
     };
+
+    const [sampleData, setSampleData] = React.useState(null);
 
     React.useEffect(() => {
         restAPIPingResult = [];
 
         if (!space.id) return;
-        console.log('add unexpected space exit event handling');
+        devLogger('add unexpected space exit event handling');
 
         window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
         window.addEventListener('unload', e => handleDisconnect(e, space.id));
@@ -109,6 +112,12 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
+            let a = '';
+            for (let i = 0; i < 10000; i++) {
+                a += 'a';
+            }
+            setSampleData(a);
+
             joinSpace(currentUser.data.id);
 
             if (
@@ -127,7 +136,7 @@ const Space = props => {
                 dispatch(resetSpaceChat());
             };
         } catch (e) {
-            console.log(e.message);
+            devLogger(e.message);
             history.push(`/space/lobby`);
         }
     }, []);
@@ -135,8 +144,8 @@ const Space = props => {
     React.useEffect(() => {
         try {
             if (space && space.id && space.isSpaceSocket === false) {
-                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-                subscribeHubSocket(dispatch, closeSpace, space.id);
+                devLogger('detect zinnoHUB socket disconnect, trying to reconnect...');
+                subscribeHubSocket(dispatch, closeSpace, null, sampleData);
                 joinHubSocket(space.id, currentUser.data.id);
             }
         } catch (e) {}
@@ -220,13 +229,13 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeHubSocket(dispatch, closeSpace, spaceId);
+                subscribeHubSocket(dispatch, closeSpace, spaceId, sampleData);
                 joinHubSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
             }
         } catch (e) {
-            console.log(e.message);
+            devLogger(e.message);
             history.push(`/space/lobby`);
         }
     };
@@ -317,7 +326,7 @@ const Space = props => {
             }
             return result;
         } catch (e) {
-            console.log(e.message);
+            devLogger(e.message);
         }
     };
 
@@ -431,33 +440,36 @@ const Space = props => {
     };
 
     const testRestApi = async data => {
-        const request = await axios.post(
-            `/api/test_ping`,
-            {
-                id: uuid_v4(),
-                timestamp: new Date().toUTCString(),
-                data: JSON.stringify(data),
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
+        restAPIPingResult = [];
+        for (let i = 0; i < 5; i++) {
+            const request = await axios.post(
+                `/api/test_ping`,
+                {
+                    id: uuid_v4(),
+                    timestamp: new Date().getTime(),
+                    data: JSON.stringify(data),
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, result } = request.data;
 
-        if (is_success) {
-            let resPingTime = new Date();
-            let reqPingTime = new Date(result.timestamp);
-            let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+            if (is_success) {
+                let resPingTime = new Date();
+                let reqPingTime = new Date(result.timestamp);
+                let diffTime = resPingTime.getTime() - reqPingTime.getTime();
 
-            restAPIPingResult.push({
-                id: result.id,
-                interval: diffTime,
-            });
+                restAPIPingResult.push({
+                    id: result.id,
+                    interval: diffTime,
+                });
 
-            if (restAPIPingResult.length >= 5) {
-                let totalTime = 0;
-                for (let i = 0; i < restAPIPingResult.length; i++) {
-                    totalTime += restAPIPingResult[i].interval;
+                if (restAPIPingResult.length >= 5) {
+                    let totalTime = 0;
+                    for (let i = 0; i < restAPIPingResult.length; i++) {
+                        totalTime += restAPIPingResult[i].interval;
+                    }
+                    devLogger('rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms');
                 }
-                console.log('rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms');
             }
         }
     };
@@ -627,7 +639,7 @@ const Space = props => {
                             <div className="ExitContainer">
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
-                                        onClick={() => testPingSocket(currentUser)}
+                                        onClick={() => testPingSocket(sampleData)}
                                         icon={null}
                                         isOutlined={false}
                                         isLoading={false}
@@ -640,7 +652,7 @@ const Space = props => {
                                 )}
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
-                                        onClick={() => testRestApi(currentUser)}
+                                        onClick={() => testRestApi(sampleData)}
                                         icon={null}
                                         isOutlined={false}
                                         isLoading={false}
@@ -861,6 +873,7 @@ const Space = props => {
                     isOpen={isAttendeesModal}
                     space={space}
                     onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                    sampleData={sampleData}
                 />
             </div>
             <Notification

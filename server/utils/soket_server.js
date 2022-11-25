@@ -347,7 +347,7 @@ io.on('connection', (socket) => {
           data,
           timestamp
         } = event;
-        console.log('ping user:' + user_id);
+        logger.info('ping user:' + user_id);
         io.in(socket.id).emit('test_ping', {
           id: id,
           timestamp: timestamp,
@@ -356,7 +356,7 @@ io.on('connection', (socket) => {
       });
 
       socket.on('disconnect', async (event, reason) => {
-        console.log('disconnect user:' + user_id);
+        logger.info('disconnect user:' + user_id);
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {

@@ -26,6 +26,7 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
+import {devLogger} from '../../../../../utils/logger'
 
 const PDFViewer = props => {
     const { content, isControl, width, syncLoading, isFollow } = props;
@@ -46,7 +47,6 @@ const PDFViewer = props => {
         totalPage: 0,
         currentPage: 1,
     });
-    const [pdf, setPdf] = React.useState(null);
     const [zoom, setZoom] = React.useState(null);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObjects, setFabricObjects] = React.useState({});
@@ -62,23 +62,29 @@ const PDFViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!pdfViewerRef) return;
-        initPDF();
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
-        window.zoom = 100;
-
-        return () => {
+        if (content.activate) {
+            initPDF();
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
+            window.zoom = 100;
+        } else {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
             dispatch(ActionCreators.clearHistory());
             delete window.laser;
             delete window.lastPoint;
-        };
+            delete window.page;
+            delete window.zoom;
+
+            Object.keys(originImages).map(key => {
+                window.URL.revokeObjectURL(originImages[key].url);
+            });
+        }
     }, [content.activate]);
 
     React.useEffect(() => {
@@ -109,7 +115,7 @@ const PDFViewer = props => {
         if (!isFollow && !isControl) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            console.log(contentControl.control.data);
+            devLogger(contentControl.control.data);
             const zoom = contentControl.control.data.ratio * stdRatio * 100;
             changeZoom(zoom);
         }
@@ -117,7 +123,7 @@ const PDFViewer = props => {
         if (isControl) return;
 
         if (contentControl.control.mode === types.PAGED_PAN_TOOL) {
-            console.log(contentControl.control.data);
+            devLogger(contentControl.control.data);
             let currentPage = contentControl.control.data.page;
             handleControlPage(currentPage);
 
@@ -249,7 +255,7 @@ const PDFViewer = props => {
             if (contentMarkup.content_markup.data.page)
                 handleControlPage(contentMarkup.content_markup.data.page);
         } catch (ex) {
-            console.log(ex);
+            devLogger(ex);
         }
     }, [contentMarkup]);
 
@@ -335,7 +341,7 @@ const PDFViewer = props => {
                 }),
             );
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [page, originImages]);
 
@@ -422,7 +428,7 @@ const PDFViewer = props => {
                 }
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [toolBarOption, fabricObjects]);
 
@@ -449,7 +455,7 @@ const PDFViewer = props => {
                 }
             }
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [toolBarOption]);
 
@@ -487,7 +493,12 @@ const PDFViewer = props => {
     };
 
     const initPDF = async () => {
-        if (!UrlExists(content.url)) return;
+        if (
+            (Object.keys(originImages).length !== 0 &&
+                Object.keys(originImages).length === page.totalPage) ||
+            !UrlExists(content.url)
+        )
+            return;
         setIsLoading(true);
         syncLoading(true);
         const pdfjsLib = await getPdfHandler();
@@ -527,10 +538,11 @@ const PDFViewer = props => {
                                     setIsLoading(false);
                                     syncLoading(false);
                                     setPage({ ...page, totalPage: pdf.numPages });
+                                    loadingTask.destroy();
                                 }
                             });
                     } catch (e) {
-                        console.log(e);
+                        devLogger(e);
                     }
                 });
             }
@@ -616,7 +628,7 @@ const PDFViewer = props => {
                 { crossOrigin: 'anonymous' },
             );
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }; /**End pdf render logic */
 
@@ -680,7 +692,7 @@ const PDFViewer = props => {
 
             if (isControl) sendSyncPageControl(parseInt(value));
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     };
 
@@ -891,6 +903,7 @@ const PDFViewer = props => {
     };
 
     const handleLaserStart = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         isDrag = true;
         let page = event.e.target.offsetParent.offsetParent.id
             .replace('page-' + content.id + '-')
@@ -917,12 +930,11 @@ const PDFViewer = props => {
     };
 
     const handleLaser = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!isDrag) return;
         let page = event.e.target.offsetParent.offsetParent.id
             .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
-
-        console.log(page);
 
         drawLaser(event.absolutePointer.x, event.absolutePointer.y, page, {
             x: 0,
@@ -948,6 +960,7 @@ const PDFViewer = props => {
     };
 
     const handleLaserEnd = event => {
+        if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         isDrag = false;
         drawLaserEnd();
 
@@ -1186,7 +1199,7 @@ const PDFViewer = props => {
                 });
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     };
 
@@ -1273,7 +1286,6 @@ const PDFViewer = props => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         scrollRef.current.style.width =
             originImages[page.currentPage].width * (result * 0.01) + 'px';
-        const currentScrollHeight = pdfViewerRef.current.scrollHeight;
 
         let scrollHeight = 0;
         Object.keys(tempDiv).map((key, value) => {
@@ -1308,7 +1320,7 @@ const PDFViewer = props => {
                 pdfViewerRef.current.scrollLeft =
                     pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
                 pdfViewerRef.current.scrollTop =
-                    pdfViewerRef.current.scrollTop + (height - currentHeight) / 2 + 20 * pageNum;
+                    pdfViewerRef.current.scrollTop + (height - currentHeight) / 2;
             }
             window.zoom = result;
             setZoom(result);
@@ -1448,7 +1460,7 @@ const PDFViewer = props => {
                 if (isControl) sendSyncPageControl(tempPage);
             }
         } catch (ex) {
-            console.log('[ERROR] ' + ex.message);
+            devLogger('[ERROR] ' + ex.message);
         }
     };
 

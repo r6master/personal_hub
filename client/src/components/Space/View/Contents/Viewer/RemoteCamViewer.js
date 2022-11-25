@@ -79,7 +79,6 @@ const RemoveCamViewer = props => {
                 width: null,
                 height: null,
             });
-            delete window.isDrawPen;
         };
     }, []);
 

@@ -1,5 +1,6 @@
 import * as types from '../components/Space/type';
-export const coordinateToPath = (coordinate) => {
+
+export const coordinateToPath = coordinate => {
     let result = [];
 
     let data = [];
@@ -30,25 +31,19 @@ export const coordinateToPath = (coordinate) => {
     return result;
 };
 
-export const pathToCoordinate = (path) => {
-    try {
-        let result = [];
-        let data = path
-            .flat()
-            .filter(element => element !== 'M' && element !== 'Q' && element !== 'L');
+export const pathToCoordinate = path => {
+    let result = [];
+    let data = path.flat().filter(element => element !== 'M' && element !== 'Q' && element !== 'L');
 
-        for (let i = 0; i < data.length; i++) {
-            if (i % 2 === 0) {
-                result.push(data[i]);
-            }
-            if (i % 2 === 1) {
-                result.push(data[i]);
-            }
+    for (let i = 0; i < data.length; i++) {
+        if (i % 2 === 0) {
+            result.push(data[i]);
         }
-        return result;
-    } catch (e) {
-        console.log('[ERROR] ' + e.message);
+        if (i % 2 === 1) {
+            result.push(data[i]);
+        }
     }
+    return result;
 };
 
 export const colorCodeToColor = colorCode => {

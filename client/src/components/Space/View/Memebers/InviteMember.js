@@ -1,5 +1,6 @@
 import * as React from 'react';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
+import { devLogger } from '../../../../utils/logger';
 
 const InviteMember = props => {
     const { user, onClick } = props;
@@ -15,7 +16,7 @@ const InviteMember = props => {
 
             return tempAvatar;
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     };
 

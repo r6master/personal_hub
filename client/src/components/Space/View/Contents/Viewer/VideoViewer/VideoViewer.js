@@ -28,7 +28,6 @@ import {
 } from '../../../../socket';
 import {
     addContentMarkUps,
-    updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBarOption,
@@ -36,6 +35,7 @@ import {
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
 } from '../../../../../../actions';
+import { devLogger } from '../../../../../../utils/logger';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -163,7 +163,7 @@ const VideoViewer = props => {
                 });
             }
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [toolBarOption]);
 
@@ -434,7 +434,7 @@ const VideoViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     };
 
@@ -745,9 +745,9 @@ const VideoViewer = props => {
                     <div className="TimeLine">
                         {timeLine.currentTime && (
                             <div className="current">
-                                {`${new Date(
-                                    timeLine.currentTime * 1000,
-                                ).toISOString().substring(14, 19)}`}
+                                {`${new Date(timeLine.currentTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}`}
                             </div>
                         )}
                         <div>/</div>

@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
 import { useDispatch, useSelector } from 'react-redux';
+import { devLogger } from '../../../../utils/logger';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -45,7 +46,7 @@ const LocalVideo = props => {
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
         } catch (e) {
-            console.log(e.message);
+            devLogger(e.message);
         }
 
         return () => {};

@@ -219,6 +219,8 @@ const AddResourceModal = props => {
     const handleChangeFile = prop => async event => {
         const sourceFile = event.target.files[0];
 
+        const data = await getBase64Async(event.target.files[0])
+
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
             setPdfThumbnail(pdfUrl);

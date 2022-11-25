@@ -7,11 +7,10 @@ import InfoCircleIcon from '../../Common/Icon/InfoCircle';
 import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
-import { reconnectWebrtc, sendDataDataChannel } from '../webrtcSocket';
-import * as types from '../type';
+import { reconnectWebrtc, testDatachannelPing } from '../webrtcSocket';
 
 const AttendeesModal = props => {
-    const { isOpen, space, onClose } = props;
+    const { isOpen, space, onClose, sampleData } = props;
     const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
@@ -49,15 +48,6 @@ const AttendeesModal = props => {
                 }),
             );
         }
-    };
-
-    const testDatachannelPing = (data, user_id) => {
-        let result = {
-            mode: types.TEST_PING,
-            timestamp: new Date().toUTCString(),
-            data: data,
-        };
-        sendDataDataChannel(JSON.stringify(result), user_id);
     };
 
     const handleChange = event => {
@@ -132,9 +122,7 @@ const AttendeesModal = props => {
                     <div className="LeftFrame">
                         <button
                             className="DropdownButtonText ReconnectButton"
-                            onClick={() =>
-                                testDatachannelPing(currentUser.data, ncUser[i].user_id)
-                            }
+                            onClick={() => testDatachannelPing(sampleData, ncUser[i].user_id)}
                         >
                             {webRtcStatus && webRtcStatus.isConnecting ? (
                                 <InfiniteProgress size={20} />

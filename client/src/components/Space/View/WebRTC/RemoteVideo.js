@@ -3,6 +3,7 @@ import '../../Style/Space.css';
 import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
 import { updateSpaceContent } from '../../../../actions';
+import { devLogger } from '../../../../utils/logger';
 
 const RemoteVideo = props => {
     const dispatch = useDispatch();
@@ -45,7 +46,7 @@ const RemoteVideo = props => {
                 }
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [webRTCOption.isSound]);
 
@@ -68,7 +69,7 @@ const RemoteVideo = props => {
                 }
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     }, [webRTCUsers]);
 
@@ -78,7 +79,7 @@ const RemoteVideo = props => {
             window.addEventListener('resize', handleResize);
             updateVideoTrack();
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
 
         return () => {
@@ -131,7 +132,7 @@ const RemoteVideo = props => {
                     }
                 });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            devLogger('[ERROR] ' + e.message);
         }
     };
 

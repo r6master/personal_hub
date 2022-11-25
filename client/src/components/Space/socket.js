@@ -12,24 +12,25 @@ import {
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
+import { devLogger } from '../../utils/logger';
 
 let socket = null;
 let pingResult = [];
+let tryPingTestCount = 0;
 
-export const subscribeHubSocket = (dispatch, closeSpace) => {
-    pingResult = [];
+export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
 
     socket.on('connect', () => {
-        console.log('zinnoHUB socket connected');
+        devLogger('zinnoHUB socket connected');
     });
 
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                console.log('received joining sync data');
+                devLogger('received joining sync data');
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
@@ -86,7 +87,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
     });
 
     socket.on('private_message', data => {
-        console.log(data);
+        devLogger(data);
     });
 
     socket.on('content_master', data => {
@@ -155,23 +156,26 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
         let resPingTime = new Date();
         let reqPingTime = new Date(data.timestamp);
         let diffTime = resPingTime.getTime() - reqPingTime.getTime();
-
         pingResult.push({
             id: data.id,
             interval: diffTime,
         });
 
-        if (pingResult.length >= 5) {
+        if (tryPingTestCount === 5) {
             let totalTime = 0;
             for (let i = 0; i < pingResult.length; i++) {
                 totalTime += pingResult[i].interval;
             }
-            console.log('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+            devLogger('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+            tryPingTestCount = 0;
+            pingResult = [];
+        } else {
+            testPingSocket(sampleData);
         }
     });
 
     socket.on('disconnect', () => {
-        console.log('zinnoHUB socket disconnected');
+        devLogger('zinnoHUB socket disconnected');
 
         if (store.getState().spaces.space) {
             dispatch(
@@ -184,7 +188,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
     });
 
     socket.on('error', error => {
-        console.log(`에러 발생: ${error}`);
+        devLogger(`에러 발생: ${error}`);
     });
 };
 
@@ -245,10 +249,11 @@ export const updateControl = control_data => {
 };
 
 export const testPingSocket = data => {
+    tryPingTestCount++;
     socket.emit('test_ping', {
         id: uuid_v4(),
         data: data,
-        timestamp: new Date().toUTCString(),
+        timestamp: new Date().getTime(),
     });
 };
 

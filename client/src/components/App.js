@@ -245,7 +245,6 @@ const App = () => {
                                 render={props => {
                                     // 접속된 사용자가 있을시 / path 로 강제이동
                                     if (current_user.data) {
-                                        console.log(current_user.data);
                                         return <Redirect to="/" />;
                                     } else {
                                         return <Start status={types.PAGE_TYPE.signIn} />;

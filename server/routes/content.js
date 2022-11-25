@@ -305,7 +305,6 @@ module.exports = (app) => {
   );
 
   app.post("/api/chapter_auto_capturing", AUTHENTICATE, async (req, res) => {
-    console.log("/api/chapter_auto_capturing")
     const form = formidable({
       multiples: true,
       maxFileSize: 1024 * 1024 * 1024 * 1024
@@ -340,20 +339,19 @@ module.exports = (app) => {
 
         const targetMP4File = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`;
         const to_audio_file = `${config.path_resource}/${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.uuid}.mp3`;
-        console.log("fluent-ffmpeg")
         const ffmpeg = require('fluent-ffmpeg');
         ffmpeg(targetMP4File)
           .output(to_audio_file)
           .outputFPS(44100)
           .outputOption('-ac', 1)
           .on('start', function (commandLine) {
-            console.log('start : ' + commandLine);
+            logger.info('start : ' + commandLine);
           })
           .on('progress', function (progress) {
-            console.log('In Progress !!' + Date());
+            logger.info('In Progress !!' + Date());
           })
           .on('end', async function () {
-            console.log("downlaod resolved");
+            logger.info("downlaod resolved");
 
             extractedAudioFile = storage.extractPathData(
               'audio',
