@@ -299,7 +299,7 @@ const PDFViewer = props => {
                     ];
                 }
             }
-            console.log(tempDiv);
+
             let fabricNums = Object.keys(tempDiv).map((key, value) => {
                 let page = Number(
                     tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
@@ -332,7 +332,6 @@ const PDFViewer = props => {
 
             await Promise.all(
                 addPage.map(key => {
-                    console.log(key, originImages);
                     initFabric(key, originImages[key].canvas, originImages[key].url, zoom);
                 }),
             );
@@ -542,7 +541,6 @@ const PDFViewer = props => {
     // fabric canvas render
     const initFabric = (index, object, url, currentZoom) => {
         try {
-            console.log(object);
             let result = fabricObjects;
             //var background = object.toDataURL('image/png');
             var canvas = new fabric.Canvas(object.id, {
@@ -924,8 +922,6 @@ const PDFViewer = props => {
         let page = event.e.target.offsetParent.offsetParent.id
             .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
-
-        console.log(page);
 
         drawLaser(event.absolutePointer.x, event.absolutePointer.y, page, {
             x: 0,
@@ -1419,7 +1415,7 @@ const PDFViewer = props => {
             }
 
             const scrollY = pdfViewerRef.current.scrollTop;
-
+            console.log({ originImages });
             const currentPagePosition =
                 (page.currentPage - 1) *
                     originImages[page.currentPage].height *

@@ -993,6 +993,10 @@ border-radius: 2px;
   position: absolute !important;;
   top: 0;
 }
+
+.pdf-container{
+  transform-origin: center 0;
+}
 /* End pdf */
 
 @media(max-height: 550px) {

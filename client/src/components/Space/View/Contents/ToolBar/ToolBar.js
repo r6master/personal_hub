@@ -399,6 +399,7 @@ const ToolBar = props => {
 
     const handleClickZoom = prop => () => {
         let result = openTool.zoom;
+
         if (prop === 'in') {
             result += 10;
         } else if (prop === 'out') {
@@ -413,7 +414,6 @@ const ToolBar = props => {
             zoom: result,
         });
         onZoom(result);
-        console.log({ result });
     };
 
     const handleClickPlay = value => {
