@@ -26,7 +26,7 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
-import 'react-pdf/dist/esm/Page/TextLayer.css';
+// import 'react-pdf/dist/esm/Page/TextLayer.css';
 import { Document, Page, pdfjs } from 'react-pdf';
 // pdfjs.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;

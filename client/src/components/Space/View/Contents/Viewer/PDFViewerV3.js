@@ -27,6 +27,8 @@ import {
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
 import { Document, Page, pdfjs } from 'react-pdf';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+
 // import 'pdfjs-dist/web/pdf_viewer.css';
 // import TextLayerBuilder from 'pdfjs-dist/types/web/text_layer_builder';
 // import { TextLayerBuilder } from 'pdfjs-dist/types/web/text_layer_builder';
@@ -50,7 +52,7 @@ const PDFViewerV3 = props => {
         currentPage: 1,
     });
     const [pdf, setPdf] = React.useState(null);
-    const [zoom, setZoom] = React.useState(null);
+    const [zoom, setZoom] = React.useState(100);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
@@ -280,7 +282,7 @@ const PDFViewerV3 = props => {
     React.useEffect(async () => {
         if (Object.keys(originImages).length === page.totalPage && page.totalPage !== 0) {
             setPage({ ...page, currentPage: 1 });
-            setZoom(null);
+            // setZoom(null);
         }
     }, [originImages]);
 
@@ -540,14 +542,14 @@ const PDFViewerV3 = props => {
             // image.set('erasable', false);
 
             let ratio = 1;
-            if (!currentZoom) {
-                ratio = width / PDFInfo.width;
-                setStdRatio(ratio);
-                setZoom(ratio * 100);
-                window.zoom = ratio * 100;
-            } else {
-                ratio = currentZoom * 0.01;
-            }
+            // if (!currentZoom) {
+            //     ratio = width / PDFInfo.width;
+            //     setStdRatio(ratio);
+            //     setZoom(ratio * 100);
+            //     window.zoom = ratio * 100;
+            // } else {
+            //     ratio = currentZoom * 0.01;
+            // }
 
             // canvas.add(image);
             canvas.setWidth(PDFInfo.width * ratio);
@@ -898,7 +900,7 @@ const PDFViewerV3 = props => {
 
     const handleLaser = event => {
         if (!isDrag) return;
-        let page = event.e.target.offsetParent.offsetParent.id
+        let page = event.e.target.offsetParent.offsetParent?.id
             .replace('page-' + content.id + '-')
             .replace(/[^0-9]/g, '');
 
