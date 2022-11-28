@@ -96,8 +96,8 @@ const PDFViewerV2 = props => {
     }, [content.activate]);
 
     React.useEffect(() => {
-        window.page = page.currentPage;
-    }, [page.currentPage]);
+        console.log(originImages);
+    }, [originImages]);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -507,9 +507,50 @@ const PDFViewerV2 = props => {
         else return false;
     };
 
-    const onDocumentLoadSuccess = pdf => {
+    const onDocumentLoadSuccess = async pdf => {
         setPage({ ...page, totalPage: pdf.numPages });
-        console.log(pdfContainerRef);
+
+        let images = {};
+        for (let i = 1; i <= pdf.numPages; i++) {
+            pdf.getPage(i).then(element => {
+                try {
+                    const scale = '1';
+                    const viewport = element.getViewport({
+                        scale: scale,
+                    });
+                    const canvas = document.createElement('canvas');
+                    canvas.id = 'page-' + content.id + '-' + i + '-canvas';
+                    const canvasContext = canvas.getContext('2d');
+                    canvas.height =
+                        viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
+                    canvas.width =
+                        viewport.width || viewport.viewBox[2]; /* viewport.width is also NaN */
+                    element
+                        .render({
+                            canvasContext,
+                            viewport,
+                        })
+                        .promise.then(res => {
+                            let url = canvas.toDataURL();
+
+                            images[i] = {
+                                canvas: canvas,
+                                url: url,
+                                width: element.view[2],
+                                height: element.view[3],
+                            };
+                            if (Object.keys(images).length === pdf.numPages) {
+                                setOriginImages({ ...images });
+                                setIsLoading(false);
+                                syncLoading(false);
+                                setPage({ ...page, totalPage: pdf.numPages });
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            });
+        }
     };
 
     const onPageLoadSuccess = page => {
@@ -1298,10 +1339,10 @@ const PDFViewerV2 = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
         console.log(zoom);
-        // pdfContainerRef.current.style.transform = `scale(${zoom / 100}) `;
+        pdfContainerRef.current.style.transform = `scale(${zoom / 100}) `;
         setPdfScale(zoom / 100);
-        // addControl(control_data);
-        // // sendPanData();
+        addControl(control_data);
+        sendPanData();
 
         // if (!isFollow) {
         //     changeZoom(zoom);
@@ -1310,8 +1351,7 @@ const PDFViewerV2 = props => {
 
     const changeZoom = async result => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
-        scrollRef.current.style.width =
-            originImages[page.currentPage].width * (result * 0.01) + 'px';
+        scrollRef.current.style.width = pdfWidth * (result * 0.01) + 'px';
         const currentScrollHeight = pdfViewerRef.current.scrollHeight;
 
         let scrollHeight = 0;
@@ -1320,14 +1360,14 @@ const PDFViewerV2 = props => {
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
             );
 
-            const width = originImages[pageNum].width * (result * 0.01);
-            const height = originImages[pageNum].height * (result * 0.01);
+            const width = pdfWidth * (result * 0.01);
+            const height = pdfHeight * (result * 0.01);
             scrollHeight += height;
 
             tempDiv[value].style.width = width + 'px';
             tempDiv[value].style.height = height + 'px';
             tempDiv[value].style.transform = `translateY(${
-                (pageNum - 1) * originImages[pageNum].height * (result * 0.01) + pageNum * 10
+                (pageNum - 1) * pdfHeight * (result * 0.01) + pageNum * 10
             }px)`;
 
             if (pdfViewerRef.current.clientWidth < width) {
@@ -1341,8 +1381,8 @@ const PDFViewerV2 = props => {
             }
 
             if (page.currentPage === pageNum) {
-                const currentWidth = originImages[pageNum].width * (zoom * 0.01);
-                const currentHeight = originImages[pageNum].height * (zoom * 0.01);
+                const currentWidth = pdfWidth * (zoom * 0.01);
+                const currentHeight = pdfHeight * (zoom * 0.01);
 
                 pdfViewerRef.current.scrollLeft =
                     pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
@@ -1355,15 +1395,15 @@ const PDFViewerV2 = props => {
         });
 
         scrollRef.current.style.height =
-            (page.totalPage - 1) * originImages[page.totalPage].height * (zoom * 0.01) +
-            originImages[page.totalPage].height * (zoom * 0.01) +
+            (page.totalPage - 1) * pdfHeight * (zoom * 0.01) +
+            pdfHeight * (zoom * 0.01) +
             page.totalPage * 10 +
             'px';
 
         Object.keys(fabricObjects).map((key, value) => {
             let page = Number(key);
-            fabricObjects[page].setWidth(originImages[page].width * (zoom * 0.01));
-            fabricObjects[page].setHeight(originImages[page].height * (zoom * 0.01));
+            fabricObjects[page].setWidth(pdfWidth * (zoom * 0.01));
+            fabricObjects[page].setHeight(pdfHeight * (zoom * 0.01));
             fabricObjects[page].zoomToPoint(
                 {
                     x: 0,
@@ -1410,11 +1450,11 @@ const PDFViewerV2 = props => {
 
         let page = window.page;
 
-        const pageHeight = (page - 1) * originImages[page].height * zoom * 0.01 + page * 10;
+        const pageHeight = (page - 1) * pdfHeight * zoom * 0.01 + page * 10;
 
         const screenHeight = pdfViewerRef.current.clientHeight / 2;
 
-        const imageHeight = originImages[page].height * zoom * 0.01;
+        const imageHeight = pdfHeight * zoom * 0.01;
 
         let pointRatioY =
             (pdfViewerRef.current.scrollTop - pageHeight + screenHeight) / imageHeight;
