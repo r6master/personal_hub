@@ -4,7 +4,7 @@ import '../Style/Space.css';
 import PlusSlimIcon from '../../Common/Icon/PlusSlim';
 import CrossIcon from '../../Common/Icon/Cross';
 import UserAvatar from '../../Common/ETC/UserAvatar';
-import { getLocalTime } from '../../utils/getLocalTime';
+import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
 

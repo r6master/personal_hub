@@ -15,7 +15,7 @@ const RemoteVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     const handleResize = () => {
-        if(content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return
+        if (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) return;
         const ratio = getRatio(
             current_content.current.option.width,
             current_content.current.option.height,
@@ -78,7 +78,7 @@ const RemoteVideo = props => {
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, [content && content.is_activate]);
+    }, [content&&content.activate]);
 
     const updateVideoTrack = () => {
         try {
@@ -105,22 +105,17 @@ const RemoteVideo = props => {
                         track.enabled = activate;
                         isOpen = activate;
                         if (activate) {
-                            setTimeout(() => {
-                                if (track.getSettings()) {
-                                    const ratio = getRatio(
-                                        content.option.width,
-                                        content.option.height,
-                                    );
+                            if (track.getSettings()) {
+                                const ratio = getRatio(content.option.width, content.option.height);
 
-                                    dispatch(
-                                        updateSpaceContent({
-                                            ...content,
-                                            width: content.option.width * ratio,
-                                            height: content.option.height * ratio,
-                                        }),
-                                    );
-                                }
-                            }, 1000);
+                                dispatch(
+                                    updateSpaceContent({
+                                        ...content,
+                                        width: content.option.width * ratio,
+                                        height: content.option.height * ratio,
+                                    }),
+                                );
+                            }
                         }
                     }
                 });
@@ -136,7 +131,7 @@ const RemoteVideo = props => {
         if (height * ratio > ref.current.height) {
             widthRatio = ref.current.clientHeight / height;
         }
-        
+
         let heightRatio = ref.current.clientHeight / height;
         if (width * ratio > ref.current.clientWidth) {
             heightRatio = ref.current.clientWidth / width;

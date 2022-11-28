@@ -1464,22 +1464,24 @@ const PDFViewer = props => {
                     }}
                     onMouseDown={mouseDownHandler}
                 ></div>
+                {Object.keys(toolBarOption).length !== 0 && isControl && (
+                    <div className="BottomFrame">
+                        <ToolBar
+                            toolType={types.PDF_TOOL}
+                            content={content}
+                            zoom={zoom}
+                            totalPage={page.totalPage}
+                            currentPage={page.currentPage}
+                            onPage={handleControlPage}
+                            onZoom={handleZoom}
+                            onUndo={handleUndo}
+                            onRedo={handleRedo}
+                            onReset={handleReset}
+                            orginWidth={width}
+                        />
+                    </div>
+                )}
             </div>
-            {Object.keys(toolBarOption).length !== 0 && isControl && (
-                <ToolBar
-                    toolType={types.PDF_TOOL}
-                    content={content}
-                    zoom={zoom}
-                    totalPage={page.totalPage}
-                    currentPage={page.currentPage}
-                    onPage={handleControlPage}
-                    onZoom={handleZoom}
-                    onUndo={handleUndo}
-                    onRedo={handleRedo}
-                    onReset={handleReset}
-                    orginWidth={width}
-                />
-            )}
             {isLoading && <PageLoading />}
         </>
     );
