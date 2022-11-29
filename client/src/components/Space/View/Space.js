@@ -53,6 +53,9 @@ import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { devLogger } from '../../../utils/logger';
+import {
+    updateControl,
+} from '../socket';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -66,7 +69,7 @@ const Space = props => {
     const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
-    const [is2DMode, setIs2DMode] = React.useState(false);
+    const [is2DMode, setIs2DMode] = React.useState(null);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
@@ -176,7 +179,7 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-        setIs2DMode(false);
+        setIs2DMode(null);
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -784,14 +787,40 @@ const Space = props => {
                             (is2DMode ? (
                                 <button
                                     className="ButtonText ModeDone2DButton"
-                                    onClick={() => setIs2DMode(!is2DMode)}
+                                    onClick={() => {
+                                        if (is2DMode !== null && isControl) {
+                                            let control_data = {
+                                                content_id: content.id,
+                                                mode: types.PLAY_TOOL,
+                                                data: {
+                                                    isPlay: true,
+                                                },
+                                            };
+
+                                            updateControl(control_data);
+                                        }
+                                        setIs2DMode(false);
+                                    }}
                                 >
                                     Done
                                 </button>
                             ) : (
                                 <button
                                     className="Mode2DButton"
-                                    onClick={() => setIs2DMode(!is2DMode)}
+                                    onClick={() => {
+                                        if (is2DMode !== null && isControl) {
+                                            let control_data = {
+                                                content_id: content.id,
+                                                mode: types.PLAY_TOOL,
+                                                data: {
+                                                    isPlay: false,
+                                                },
+                                            };
+
+                                            updateControl(control_data);
+                                        }
+                                        setIs2DMode(true);
+                                    }}
                                 >
                                     <NoteIcon size={32} color="#FFFFFF" />
                                 </button>
@@ -807,12 +836,14 @@ const Space = props => {
                             {content &&
                                 content.activate &&
                                 (content.type === types.AR_CAM_TOOL ||
-                                    content.type === types.MODEL_TOOL) &&
-                                isControl && (
+                                    content.type === types.MODEL_TOOL) && (
                                     <RemoveCamViewer
                                         content={content}
                                         isControl={isControl}
                                         is2DMode={is2DMode}
+                                        on2DMode={isValue => {
+                                            setIs2DMode(isValue);
+                                        }}
                                     />
                                 )}
                             {space.id && (

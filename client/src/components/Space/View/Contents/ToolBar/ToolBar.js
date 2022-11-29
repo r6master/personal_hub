@@ -632,16 +632,18 @@ const ToolBar = props => {
     const renderDrawTools = () => {
         return (
             <>
-                <div className="VerticalLine"></div>
                 {isOptionTool && renderOptionTools()}
                 {!is2DMode && toolType !== types.VIDEO_TOOL && (
-                    <div className="ToolBarButton">
-                        <WandButton
-                            onClick={onOpenDrawToolClick}
-                            type={types.WAND_TOOL}
-                            isActivate={toolBarOption.mode === types.WAND_TOOL}
-                        />
-                    </div>
+                    <>
+                        <div className="VerticalLine"></div>
+                        <div className="ToolBarButton">
+                            <WandButton
+                                onClick={onOpenDrawToolClick}
+                                type={types.WAND_TOOL}
+                                isActivate={toolBarOption.mode === types.WAND_TOOL}
+                            />
+                        </div>
+                    </>
                 )}
                 <div className="ToolBarButton">
                     <PenButton
@@ -762,8 +764,8 @@ const ToolBar = props => {
                 )}
                 {(toolType === types.IMAGE_TOOL ||
                     toolType === types.PDF_TOOL ||
-                    toolType === types.AR_CAM_TOOL ||
-                    toolType === types.MODEL_TOOL) && (
+                    (!is2DMode &&
+                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL))) && (
                     <>
                         <div className="VerticalLine"></div>
                         <div className="ToolBarButton">

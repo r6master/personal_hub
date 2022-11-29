@@ -169,8 +169,7 @@ io.on('connection', (socket) => {
 
       let memos =
         spaces[space_id] && spaces[space_id]['memos'] ?
-        spaces[space_id]['memos'] :
-        [];
+        spaces[space_id]['memos'] : [];
       memos = memos.sort(function (a, b) {
         // Turn your strings into dates, and then subtract them
         // to get a value that is either negative, positive, or zero.
@@ -271,7 +270,7 @@ io.on('connection', (socket) => {
             break;
 
           case 'update_control':
-            control = await query.update_content_cotrol(
+            control = await query.insert_content_cotrol(
               control_data.content_id,
               control_data.mode,
               control_data.data
@@ -330,6 +329,10 @@ io.on('connection', (socket) => {
             break;
 
           case 'clean_markup':
+            markup = await query.delete_content_markups(markup_data.content_id);
+            break;
+
+          case 'clean_2d_markup':
             markup = await query.delete_content_markups(markup_data.content_id);
             break;
         }

@@ -4,17 +4,41 @@ import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import * as types from '../../../type';
 import ToolBar from '../ToolBar/ToolBar';
-import { setContentMarkUp, setSpaceToolBarOption } from '../../../../../actions';
 import { ActionCreators } from 'redux-undo';
-import { addControl } from '../../../socket';
 import InfoNotification from '../../../../Common/ETC/InfoNotification';
+import { fabric } from 'fabric';
+import { v4 as uuid_v4 } from 'uuid';
+import {
+    addContentMarkUps,
+    resetContentMarkUps,
+    removeContentMarkUps,
+    setSpaceToolBarOption,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup,
+    resetSpaceContentMarkup,
+    setContentMarkUp,
+} from '../../../../../actions';
+import {
+    colorCodeToColor,
+    colorTypeToColor,
+    pathToCoordinateRatio,
+    coordinateToPathRatio,
+} from '../../../../../utils/convertDrawValue';
+import {
+    addMarkup,
+    removeMarkup,
+    clear2DMarkups,
+    addControl,
+} from '../../../socket';
+import { devLogger } from '../../../../../utils/logger';
 
 const RemoveCamViewer = props => {
-    const { content, isControl, is2DMode } = props;
+    const { content, isControl, is2DMode, on2DMode } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
+    const contentMarkup = useSelector(state => state.content_markup);
     const [isDragMove, setIsDragMove] = React.useState(false);
     const [zoom, setZoom] = React.useState(100);
     const [notification, setNotification] = React.useState({
@@ -29,26 +53,118 @@ const RemoveCamViewer = props => {
     });
     const [isPlay, setIsPlay] = React.useState(false);
     const dispatch = useDispatch();
+    const [fabricObject, setFabricObject] = React.useState(null);
 
     React.useEffect(() => {
+        if (content.module_name === 'zinnoGLASS') return;
+        init2DMode();
+        return () => {
+            setPauseScreenSize({
+                width: null,
+                height: null,
+            });
+        };
+    }, []);
+
+     // markup 동기화 logic
+     React.useEffect(() => {
+        if (fabricObject === null) return;
+        if (contentMarkup.content_markup.content_id !== content.id) return;
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+
+        if (
+            contentMarkup.content_markup.mode === types.PEN_TOOL ||
+            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL
+        ) {
+            addObject(fabricObject, contentMarkup.content_markup);
+            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
+        }
+
+        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
+            cleanObject();
+            dispatch(resetSpaceContentMarkup(content.id));
+        }
+
+        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
+            removeObject(contentMarkup.content_markup.id);
+            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
+        }
+
+        fabricObject.on('object:added', handleAddedObject);
+        fabricObject.on('object:removed', hadleRemoveObject);
+        fabricObject.renderAll();
+    }, [contentMarkup]);
+
+    // control 동기화 logic
+    React.useEffect(() => {
+        if (content.module_name === 'zinnoGLASS'){
+            if (contentControl.control.mode === types.PLAY_TOOL) {
+                setIsPlay(contentControl.control.data.isPlay);
+            }
+            return;
+        }
+        
+        if (contentControl.control.content_id !== content.id) return;
+
         if (contentControl.control.mode === types.PLAY_TOOL) {
-            setIsPlay(contentControl.control.data.isPlay);
+            on2DMode(!contentControl.control.data.isPlay);
+        }
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            setZoom(zoom);
+            changeZoom(fabricObject, zoom);
         }
     }, [contentControl]);
 
     React.useEffect(() => {
+        if (content.module_name === 'zinnoGLASS' || !content.width) return;
+        initFabric();
+    }, [content]);
+
+    React.useEffect(() => {
+        if (fabricObject === null) return;
+        if (isControl) {
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_GREEN,
+                        plane_mode: types.BY_SURFACE,
+                    },
+                }),
+            );
+        } else {
+            eventOff();
+            fabricObject.discardActiveObject();
+        }
+    }, [fabricObject, isControl]);
+
+    React.useEffect(() => {
         if (content.module_name === 'zinnoGLASS') return;
 
-        sendDataDataChannel(
-            JSON.stringify({
-                content_id: content.id,
-                mode: types.PLAY_TOOL,
-                data: {
-                    isPlay: !is2DMode,
-                },
-            }),
-            content.user_id,
-        );
+        if (is2DMode) {
+            initFabric();
+        } else {
+            if (document.getElementById('remote-cam-' + content.id)) {
+                document.getElementById('remote-cam-' + content.id).remove();
+
+                if (is2DMode === false) handleReset();
+            }
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    mode: types.PLAY_TOOL,
+                    data: {
+                        isPlay: !is2DMode,
+                    },
+                }),
+                content.user_id,
+            );
+        }
 
         dispatch(
             setSpaceToolBarOption({
@@ -63,25 +179,6 @@ const RemoveCamViewer = props => {
         );
     }, [is2DMode]);
 
-    // control 동기화 logic
-    React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id) return;
-
-        if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom =  Math.round(contentControl.control.data.ratio * 100) / 100 * 100;
-            setZoom(zoom);
-        }
-    }, [contentControl]);
-
-    React.useEffect(() => {
-        return () => {
-            setPauseScreenSize({
-                width: null,
-                height: null,
-            });
-        };
-    }, []);
-
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {}) return;
@@ -92,50 +189,270 @@ const RemoveCamViewer = props => {
     }, [webRTCOption]);
 
     React.useEffect(() => {
-        if (toolBarOption === {}) return;
+        if (toolBarOption === {} || !isControl) return;
+        if (content.module_name !== 'zinnoGLASS' && is2DMode) {
+            if (fabricObject === null || !isControl) return;
+            eventOff();
+            fabricObject.on('object:added', handleAddedObject);
+            fabricObject.on('object:removed', hadleRemoveObject);
 
-        if (toolBarOption.mode === types.TEXT_TOOL) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    mode: toolBarOption.mode,
-                    attribute: {
-                        align: toolBarOption.option.align,
-                        color: toolBarOption.option.color.type,
-                    },
-                    data: {
-                        text: toolBarOption.option.text,
-                    },
-                }),
-                content.user_id,
-            );
-        } else if (
-            toolBarOption.mode === types.PEN_TOOL ||
-            toolBarOption.mode === types.HIGHLIGHT_TOOL
-        ) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    id: null,
-                    mode: toolBarOption.mode,
-                    attribute: { ...toolBarOption.option, color: toolBarOption.option.color.type },
-                    data: null,
-                }),
-                content.user_id,
-            );
+            if (toolBarOption.mode === types.PEN_TOOL) {
+                fabricObject.isDrawingMode = true;
+                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
+                var brush = fabricObject.freeDrawingBrush;
+                brush.color = toolBarOption.option.color.colorCode;
+                brush.width = toolBarOption.option.weight * 4 + 5;
+            }
+
+            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
+                fabricObject.isDrawingMode = true;
+                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
+                var brush = fabricObject.freeDrawingBrush;
+                brush.color = toolBarOption.option.color.colorACode;
+                brush.width = toolBarOption.option.weight * 4 + 15;
+            }
+
+            if (toolBarOption.mode === types.ERASER_TOOL) {
+                fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
+                fabricObject.freeDrawingBrush.width = 5;
+                fabricObject.freeDrawingBrush.color = 'white';
+                fabricObject.isDrawingMode = true;
+                fabricObject.on('erasing:end', ({ targets, drawables }) => {
+                    targets.forEach(obj => {
+                        fabricObject.remove(obj);
+                    });
+                });
+            }
         } else {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    id: null,
-                    mode: toolBarOption.mode,
-                    attribute: toolBarOption.option,
-                    data: null,
-                }),
-                content.user_id,
-            );
+            if (toolBarOption.mode === types.TEXT_TOOL) {
+                sendDataDataChannel(
+                    JSON.stringify({
+                        content_id: content.id,
+                        mode: toolBarOption.mode,
+                        attribute: {
+                            align: toolBarOption.option.align,
+                            color: toolBarOption.option.color.type,
+                        },
+                        data: {
+                            text: toolBarOption.option.text,
+                        },
+                    }),
+                    content.user_id,
+                );
+            } else if (
+                toolBarOption.mode === types.PEN_TOOL ||
+                toolBarOption.mode === types.HIGHLIGHT_TOOL
+            ) {
+                sendDataDataChannel(
+                    JSON.stringify({
+                        content_id: content.id,
+                        id: null,
+                        mode: toolBarOption.mode,
+                        attribute: {
+                            ...toolBarOption.option,
+                            color: toolBarOption.option.color.type,
+                        },
+                        data: null,
+                    }),
+                    content.user_id,
+                );
+            } else {
+                sendDataDataChannel(
+                    JSON.stringify({
+                        content_id: content.id,
+                        id: null,
+                        mode: toolBarOption.mode,
+                        attribute: toolBarOption.option,
+                        data: null,
+                    }),
+                    content.user_id,
+                );
+            }
         }
     }, [toolBarOption]);
+
+    //control
+    React.useEffect(() => {
+        if (contentControl.control.content_id !== content.id) return;
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = contentControl.control.data.ratio * 100;
+            changeZoom(fabricObject, zoom);
+        }
+    }, [contentControl]);
+
+    const init2DMode = () => {
+        if (content.controls) {
+            let control_play =
+                content.controls !== null
+                    ? content.controls
+                          .map(element => {
+                              if (typeof element === 'object') return element;
+                              return JSON.parse(element);
+                          })
+                          .find(element => {
+                              if (element && element.mode === types.PLAY_TOOL) return element;
+                          })
+                    : [];
+            if (control_play) {
+                on2DMode(control_play.data.isPlay);
+            }
+        }
+    };
+
+    const handleReset = () => {
+        eventOff();
+        clear2DMarkups({
+            content_id: content.id,
+            id: null,
+            mode: types.CLEAN_TOOL,
+            attribute: null,
+            data: null,
+        });
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
+    };
+
+    const cleanObject = () => {
+        try {
+            fabricObject.getObjects().forEach(function (o) {
+                fabricObject.remove(o);
+            });
+        } catch (e) {
+            devLogger('[ERROR] ' + e.message);
+        }
+    };
+
+    const initFabric = () => {
+        if (!content.width || !content.height) return;
+
+        if (document.getElementById('remote-cam-' + content.id)) {
+            document.getElementById('remote-cam-' + content.id).remove();
+        }
+
+        let div = document.createElement('div');
+        div.className = `remote-cam-canvas remote-cam-canvas-${content.id}`;
+        div.id = 'remote-cam-' + content.id;
+        touchRef.current.appendChild(div);
+        const originCanvas = document.createElement('canvas');
+        originCanvas.id = 'remote-cam-' + content.id + '-canvas';
+        div.appendChild(originCanvas);
+        div.onclick = e => {
+            e.stopPropagation();
+        };
+
+        const canvas = new fabric.Canvas(originCanvas.id, {
+            width: content.width,
+            height: content.height,
+        });
+
+        dispatch(resetContentMarkUps());
+        if (content.markups && content.markups.length !== 0) {
+            for (let i = 0; i < content.markups.length; i++) {
+                dispatch(addContentMarkUps(content.markups[i]));
+                addObject(canvas, content.markups[i]);
+            }
+        }
+
+        canvas.zoomToPoint(
+            {
+                x: 0,
+                y: 0,
+            },
+            1,
+        );
+        canvas.renderAll.bind(canvas);
+
+        setFabricObject(canvas);
+
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: types.PEN_TOOL,
+                option: {
+                    weight: types.SIZE_MIDDLE,
+                    color: types.MARK_UP_COLOR_GREEN,
+                },
+            }),
+        );
+    };
+
+    const eventOff = () => {
+        fabricObject.defaultCursor = 'default';
+        fabricObject.off('mouse:up');
+        fabricObject.off('mouse:down');
+        fabricObject.off('mouse:move');
+        fabricObject.off('erasing:end');
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        fabricObject.requestRenderAll();
+        fabricObject.isDrawingMode = false;
+        fabricObject.selection = false;
+        fabricObject.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
+            });
+        });
+    };
+
+    const addObject = (canvas, markup) => {
+        if (!content.width || !content.height) return;
+        let object = null;
+        canvas.getObjects().forEach(function (o) {
+            if (o.id === markup.id) {
+                canvas.remove(o);
+            }
+        });
+
+        if (object === null) {
+            if (markup.mode === types.PEN_TOOL) {
+                object = new fabric.Path(
+                    coordinateToPathRatio(markup.data.points, content.width, content.height),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 5,
+                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
+            }
+
+            if (markup.mode === types.HIGHLIGHT_TOOL) {
+                object = new fabric.Path(
+                    coordinateToPathRatio(markup.data.points, content.width, content.height),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 15,
+                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
+            }
+
+            canvas.add(object);
+        }
+
+        object.setCoords();
+
+        object.set({
+            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+        });
+
+        object.set({
+            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+        });
+
+        canvas.renderAll();
+    };
 
     const handleZoom = zoom => {
         let result = Math.round(zoom);
@@ -146,18 +463,36 @@ const RemoveCamViewer = props => {
         };
 
         addControl(control_data);
+        changeZoom(fabricObject, result);
+    };
 
+    const changeZoom = (canvas, zoom) => {
+        if (!canvas) return;
         setNotification({
-            value: parseInt(result) + '%',
+            value: parseInt(zoom) + '%',
             isOpen: true,
         });
 
         setTimeout(() => {
             setNotification({
-                value: parseInt(result) + '%',
+                value: parseInt(zoom) + '%',
                 isOpen: false,
             });
         }, 500);
+
+        setZoom(zoom);
+
+        canvas.setWidth(content.width * zoom * 0.01);
+        canvas.setHeight(content.height * zoom * 0.01);
+
+        canvas.zoomToPoint(
+            {
+                x: 0,
+                y: 0,
+            },
+            zoom * 0.01,
+        );
+        canvas.renderAll.bind(canvas);
     };
 
     const getCoordinates = e => {
@@ -299,18 +634,98 @@ const RemoveCamViewer = props => {
         );
     };
 
+    const removeObject = id => {
+        fabricObject.getObjects().forEach(function (o) {
+            if (o.id === id) {
+                fabricObject.remove(o);
+                fabricObject.renderAll();
+            }
+        });
+    };
+
+    //object 등록 event
+    const handleAddedObject = e => {
+        e.target.set({
+            id: uuid_v4(),
+            type: toolBarOption.mode,
+            selectable: false,
+            selectionLineWidth: 3,
+            defaultCursor: 'default',
+            absolutePositioned: true,
+        });
+
+        fabricObject.renderAll();
+
+        let markup_data = eventConvertData(e);
+        addMarkup(markup_data);
+        dispatch(addContentMarkUps(markup_data));
+    };
+
+    const eventConvertData = e => {
+        let result = null;
+        if (e.target.type === types.PEN_TOOL) {
+            result = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: {
+                    weight: (e.target.strokeWidth - 5) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
+                },
+                data: {
+                    points: pathToCoordinateRatio(e.target.path, content.width, content.height),
+                },
+            };
+        }
+        if (e.target.type === types.HIGHLIGHT_TOOL) {
+            result = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: {
+                    weight: (e.target.strokeWidth - 15) / 4,
+                    color: colorCodeToColor(e.target.stroke).type,
+                },
+                data: {
+                    points: pathToCoordinateRatio(e.target.path, content.width, content.height),
+                },
+            };
+        }
+        return result;
+    };
+
+    const hadleRemoveObject = e => {
+        let markup_data = null;
+        markup_data = {
+            content_id: content.id,
+            id: e.target.id,
+            mode: types.ERASER_TOOL,
+            attribute: null,
+            data: null,
+        };
+        removeMarkup(markup_data);
+        dispatch(removeContentMarkUps(markup_data.id));
+    };
+
     return (
         <div className="RemoteViewer">
+            <div
+                className="ContentTouchScreen"
+                ref={touchRef}
+                style={{ width: content.width, height: content.height }}
+                onMouseMove={e => {
+                    if (isControl && !is2DMode) isDragMove && handleMouseMove(e);
+                }}
+                onMouseUp={e => {
+                    if (isControl && !is2DMode) handleMouseUp(e);
+                }}
+                onMouseDown={e => {
+                    if (isControl && !is2DMode) handleMouseDown(e);
+                }}
+            ></div>
+
             {isControl && (
                 <>
-                    <div
-                        className="ContentTouchScreen"
-                        ref={touchRef}
-                        style={{ width: content.width, height: content.height }}
-                        onMouseMove={e => isDragMove && handleMouseMove(e)}
-                        onMouseUp={e => handleMouseUp(e)}
-                        onMouseDown={e => handleMouseDown(e)}
-                    ></div>
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.AR_CAM_TOOL}

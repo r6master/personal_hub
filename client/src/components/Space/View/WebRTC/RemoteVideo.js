@@ -7,7 +7,7 @@ import { devLogger } from '../../../../utils/logger';
 
 const RemoteVideo = props => {
     const dispatch = useDispatch();
-    const { user, content, contentFrameWidth, contentFrameHeight } = props;
+    const { user, content } = props;
     const videoStream = useRef(null);
     const current_content = useRef(content);
     const ref = useRef(null);

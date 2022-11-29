@@ -254,7 +254,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
 
-            let markups = content.markups.filter(element => element.id !== payload.id);
+            let markups = content.markups ? content.markups.filter(element => element.id !== payload.id) : [];
             content = {
                 ...content,
                 markups: [...markups, payload],

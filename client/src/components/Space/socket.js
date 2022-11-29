@@ -234,6 +234,13 @@ export const clearMarkups = markup_data => {
     });
 };
 
+export const clear2DMarkups = markup_data => {
+    socket.emit('content_markup', {
+        type: 'clean_2d_markup',
+        markup_data,
+    });
+};
+
 export const addControl = control_data => {
     socket.emit('content_control', {
         type: 'add_control',
