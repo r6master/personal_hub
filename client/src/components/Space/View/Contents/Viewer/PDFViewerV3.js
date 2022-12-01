@@ -29,9 +29,6 @@ import PageLoading from '../../../../Common/ETC/PageLoading';
 import { Document, Page, pdfjs } from 'react-pdf';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
-// import 'pdfjs-dist/web/pdf_viewer.css';
-// import TextLayerBuilder from 'pdfjs-dist/types/web/text_layer_builder';
-// import { TextLayerBuilder } from 'pdfjs-dist/types/web/text_layer_builder';
 const PDFViewerV3 = props => {
     const { content, isControl, width, syncLoading, isFollow } = props;
     const dispatch = useDispatch();
@@ -52,8 +49,8 @@ const PDFViewerV3 = props => {
         currentPage: 1,
     });
     const [pdf, setPdf] = React.useState(null);
-    const [zoom, setZoom] = React.useState(100);
-    const [stdRatio, setStdRatio] = React.useState(1);
+    const [zoom, setZoom] = React.useState(null);
+    const [stdRatio, setStdRatio] = React.useState(null);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
@@ -65,51 +62,43 @@ const PDFViewerV3 = props => {
     });
 
     const pdfContainerRef = React.useRef();
-    const [renderedPages, setRenderedPages] = React.useState([]);
-    const [renderedPDF, setRenderedPDF] = React.useState(null);
+    // const [renderedPages, setRenderedPages] = React.useState([]);
+    // const [renderedPDF, setRenderedPDF] = React.useState(null);
+    // const [loadingTimer, setLoadingTimer] = React.useState(new)
     // initialize
     React.useEffect(() => {
         if (!pdfViewerRef) return;
-        // initPDF();
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
-        window.zoom = 100;
-
-        return () => {
+        if (content.activate) {
+            dispatch(
+                setSpaceToolBarOption({
+                    type: 'mode',
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
+            window.zoom = 100;
+        } else {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
             dispatch(ActionCreators.clearHistory());
             delete window.laser;
             delete window.lastPoint;
-        };
+            delete window.page;
+            delete window.zoom;
+
+            // Object.keys(originImages).map(key => {
+            //     window.URL.revokeObjectURL(originImages[key].url);
+            // });
+        }
     }, [content.activate]);
 
     React.useEffect(() => {
         window.page = page.currentPage;
     }, [page.currentPage]);
-
     React.useEffect(() => {
-        console.log(stdRatio);
-        // const PDFCanvasContainers = document.getElementsByClassName(`pdf-canvas-${content.id}`);
-        // const PDFCanvases = document.getElementsByClassName(`page-${content.id}`);
-        // console.log(stdRatio);
-        // if (stdRatio !== 0 && PDFCanvases.length !== 0) {
-        //     Array.from(PDFCanvasContainers).forEach(canvasContainer => {
-        //         canvasContainer.style.width = `${canvasContainer.offsetWidth * stdRatio}px`;
-        //         canvasContainer.style.height = `${canvasContainer.offsetHeight * stdRatio}px`;
-        //     });
-        //     // Array.from(PDFCanvases).forEach(PDFCanvas => {
-        //     //     console.log(PDFCanvas.witdh, stdRatio);
-        //     //     PDFCanvas.width = PDFCanvas?.witdh * stdRatio;
-        //     //     PDFCanvas.height = PDFCanvas?.height * stdRatio;
-        //     // });
-        // }
-    }, [stdRatio]);
+        console.time('PDF Loading');
+        console.time('Page Loading');
+    }, []);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -325,7 +314,7 @@ const PDFViewerV3 = props => {
                     ];
                 }
             }
-            setRenderedPages(pageNums);
+            // setRenderedPages(pageNums);
 
             let fabricNums = Object.keys(tempDiv).map((key, value) => {
                 let page = Number(
@@ -349,18 +338,20 @@ const PDFViewerV3 = props => {
                 addPage.map(key => {
                     if (document.getElementById('page-' + content.id + '-' + key)) return;
                     let div = document.createElement('div');
-                    // let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.id}`;
                     div.id = 'page-' + content.id + '-' + key;
                     div.style.transform = `translateY(${(key - 1) * originImages[key].height}px)`;
 
-                    div.appendChild(originImages[key].canvas);
-                    div.appendChild(originImages[key].textLayer);
-
                     pdfContainerRef.current.appendChild(div);
+                    div.appendChild(originImages[key].canvas);
+                    // div.appendChild(originImages[key].textLayer);
+
                     const canvas = document.createElement('canvas');
                     canvas.id = `page-${content.id}-${key}-fabric-canvas`;
                     div.appendChild(canvas);
+                    // if (key === 5) {
+                    //     console.timeEnd('Page Loading');
+                    // }
                     initFabric(key, canvas, originImages[key], zoom);
                 }),
             );
@@ -541,16 +532,17 @@ const PDFViewerV3 = props => {
             // image.set('evented', false);
             // image.set('erasable', false);
 
+            // let ratio = window.devicePixelRatio || 1;
             let ratio = 1;
-            // if (!currentZoom) {
-            //     ratio = width / PDFInfo.width;
-            //     setStdRatio(ratio);
-            //     setZoom(ratio * 100);
-            //     window.zoom = ratio * 100;
-            // } else {
-            //     ratio = currentZoom * 0.01;
-            // }
-
+            if (!currentZoom) {
+                ratio = width / PDFInfo.width;
+                setStdRatio(ratio);
+                setZoom(ratio * 100);
+                window.zoom = ratio * 100;
+            } else {
+                ratio = currentZoom * 0.01;
+            }
+            console.log(width, PDFInfo.width);
             // canvas.add(image);
             canvas.setWidth(PDFInfo.width * ratio);
             canvas.setHeight(PDFInfo.height * ratio);
@@ -597,6 +589,9 @@ const PDFViewerV3 = props => {
             canvas.renderAll();
             result[index] = canvas;
             setFabricObjects({ ...result });
+            if (index === 5) {
+                console.timeEnd('Page Loading');
+            }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
@@ -1240,10 +1235,10 @@ const PDFViewerV3 = props => {
             mode: types.ZOOM_TOOL,
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
-        console.log(zoom / 100, stdRatio);
-        pdfContainerRef.current.style.transform = `scale(${zoom / 100}) `;
+        // console.log(zoom / 100, stdRatio);
+        // pdfContainerRef.current.style.transform = `scale(${zoom / 100}) `;
 
-        // addControl(control_data);
+        addControl(control_data);
         sendPanData();
 
         if (!isFollow) {
@@ -1253,20 +1248,24 @@ const PDFViewerV3 = props => {
 
     const changeZoom = async result => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+        // let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         scrollRef.current.style.width =
             originImages[page.currentPage].width * (result * 0.01) + 'px';
         const currentScrollHeight = pdfViewerRef.current.scrollHeight;
-
+        // console.log(tempDiv);
         let scrollHeight = 0;
         Object.keys(tempDiv).map((key, value) => {
+            const pdfCanvasElement = tempDiv[value].children[0];
             let pageNum = Number(
                 tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
             );
-
+            console.log(pdfCanvasElement);
             const width = originImages[pageNum].width * (result * 0.01);
             const height = originImages[pageNum].height * (result * 0.01);
             scrollHeight += height;
 
+            pdfCanvasElement.style.width = width + 'px';
+            pdfCanvasElement.style.height = height + 'px';
             tempDiv[value].style.width = width + 'px';
             tempDiv[value].style.height = height + 'px';
             tempDiv[value].style.transform = `translateY(${
@@ -1301,11 +1300,13 @@ const PDFViewerV3 = props => {
             originImages[page.totalPage].height * (zoom * 0.01) +
             page.totalPage * 10 +
             'px';
-
+        console.log(fabricObjects);
         Object.keys(fabricObjects).map((key, value) => {
             let page = Number(key);
-            fabricObjects[page].setWidth(originImages[page].width * (zoom * 0.01));
-            fabricObjects[page].setHeight(originImages[page].height * (zoom * 0.01));
+            // console.log(originImages[page].width * (result * 0.01), '///', width);
+            // console.log(originImages[page].width * (zoom * 0.01), '///', width);
+            fabricObjects[page].setWidth(originImages[page].width * (result * 0.01));
+            fabricObjects[page].setHeight(originImages[page].height * (result * 0.01));
             fabricObjects[page].zoomToPoint(
                 {
                     x: 0,
@@ -1398,7 +1399,7 @@ const PDFViewerV3 = props => {
             }
 
             const scrollY = pdfViewerRef.current.scrollTop;
-            console.log({ originImages });
+
             const currentPagePosition =
                 (page.currentPage - 1) *
                     originImages[page.currentPage].height *
@@ -1439,11 +1440,13 @@ const PDFViewerV3 = props => {
 
         let images = {};
 
-        const pdfjsLib = await getPdfHandler();
         for (let i = 1; i <= pdf.numPages; i++) {
             pdf.getPage(i).then(async pdfPage => {
                 try {
-                    const scale = '1';
+                    const scale = width / pdfPage.view[2];
+                    // console.log(zoom);
+                    // const scale = window.devicePixelRatio || 1;
+
                     const viewport = pdfPage.getViewport({
                         scale: scale,
                     });
@@ -1451,24 +1454,26 @@ const PDFViewerV3 = props => {
                     canvas.id = 'page-' + content.id + '-' + i + '-canvas';
                     canvas.className = 'page-' + content.id;
                     const canvasContext = canvas.getContext('2d');
+
                     canvas.height =
                         viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                     canvas.width =
                         viewport.width || viewport.viewBox[2]; /* viewport.width is also NaN */
+                    // canvas.style.height = `${viewport.viewBox[3]}px`;
+                    // canvas.style.width = `${viewport.viewBox[2]}px`;
 
-                    let textLayer = document.createElement('div');
-
-                    textLayer.id = `textlayer-${content.id}-${i}`;
-                    textLayer.className = 'textLayer';
-                    textLayer.style.zIndex = 0;
-                    pdfPage.getTextContent().then(textContent => {
-                        pdfjsLib.renderTextLayer({
-                            textContent: textContent,
-                            container: textLayer,
-                            viewport: viewport,
-                            textDivs: [],
-                        });
-                    });
+                    // let textLayer = document.createElement('div');
+                    // textLayer.id = `textlayer-${content.id}-${i}`;
+                    // textLayer.className = 'textLayer';
+                    // textLayer.style.zIndex = 0;
+                    // pdfPage.getTextContent().then(textContent => {
+                    //     pdfjsLib.renderTextLayer({
+                    //         textContent: textContent,
+                    //         container: textLayer,
+                    //         viewport: viewport,
+                    //         textDivs: [],
+                    //     });
+                    // });
 
                     pdfPage
                         .render({
@@ -1476,12 +1481,12 @@ const PDFViewerV3 = props => {
                             viewport,
                         })
                         .promise.then(res => {
-                            let url = canvas.toDataURL();
+                            // let url = canvas.toDataURL();
 
                             images[i] = {
                                 canvas: canvas,
-                                textLayer: textLayer,
-                                url: url,
+                                // textLayer: textLayer,
+                                // url: url,
                                 width: pdfPage.view[2],
                                 height: pdfPage.view[3],
                             };
@@ -1490,9 +1495,13 @@ const PDFViewerV3 = props => {
                                 setIsLoading(false);
                                 syncLoading(false);
                                 setPage({ ...page, totalPage: pdf.numPages });
+                                pdf.destroy();
                             }
                         });
-                    // document.getElementById('page_num').textContent = i;
+                    // pdfContainerRef.current.appendChild(canvas);
+                    if (i === pdf.numPages) {
+                        console.timeEnd('PDF Loading');
+                    }
                 } catch (e) {
                     console.log(e);
                 }
@@ -1513,13 +1522,15 @@ const PDFViewerV3 = props => {
                     }}
                     onMouseDown={mouseDownHandler}
                 ></div>
-                <Document
-                    className={'pdf-container'}
-                    loading={<PageLoading />}
-                    file={content.url}
-                    onLoadSuccess={onDocumentLoadSuccess}
-                    inputRef={pdfContainerRef}
-                ></Document>
+                {content.activate ? (
+                    <Document
+                        className={'pdf-container'}
+                        loading={<PageLoading />}
+                        file={content.url}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        inputRef={pdfContainerRef}
+                    ></Document>
+                ) : null}
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
                     <div className="BottomFrame">
                         <ToolBar

@@ -26,7 +26,7 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
-// import 'react-pdf/dist/esm/Page/TextLayer.css';
+import 'react-pdf/dist/esm/Page/TextLayer.css';
 import { Document, Page, pdfjs } from 'react-pdf';
 // pdfjs.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
@@ -96,8 +96,8 @@ const PDFViewerV2 = props => {
     }, [content.activate]);
 
     React.useEffect(() => {
-        console.log(originImages);
-    }, [originImages]);
+        console.time('Page Loading');
+    }, []);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -557,7 +557,7 @@ const PDFViewerV2 = props => {
         const textLayers = document.querySelectorAll('.react-pdf__Page__textContent');
         const pdfLayers = document.querySelectorAll(`.pdf-canvas-${content.id}`);
         // const pdfLayers = document.querySelectorAll(`.pdf-canvas-${content.id} `);
-        console.log(page);
+        var viewport = page.getViewport({ scale: 1.0 });
         textLayers.forEach(layer => {
             const { style } = layer;
             style.top = '0';
@@ -571,6 +571,24 @@ const PDFViewerV2 = props => {
         if (pdfWidth !== page.width) {
             setPdfWidth(page.width);
         }
+
+        // Get div#the-svg
+        const container = document.getElementById('the-svg');
+
+        // Set dimensions
+        container.style.width = viewport.width + 'px';
+        container.style.height = viewport.height + 'px';
+        page.getOperatorList()
+            .then(opList => {
+                const svgGfx = new pdfjs.SVGGraphics(page.commonObjs, page.objs);
+                console.log(viewport);
+                return svgGfx.getSVG(opList, viewport);
+            })
+            .then(svg => {
+                // console.log(svg);
+                // container.appendChild(svg);
+            });
+        // console.log(page);
 
         setPdfPages([...pdfLayers]);
     };
@@ -656,15 +674,15 @@ const PDFViewerV2 = props => {
                 ratio,
             );
 
-            // if (document.querySelector('.page-' + content.id + '-' + index) !== null) {
-            //     document.querySelector('.page-' + content.id + '-' + index).style.width =
-            //         pdfWidth * ratio;
-            //     document.querySelector('.page-' + content.id + '-' + index).style.height =
-            //         pdfHeight * ratio + 'px';
-            //     document.querySelector(
-            //         '.page-' + content.id + '-' + index,
-            //     ).style.transform = `translateY(${(index - 1) * pdfHeight * ratio + index * 10}px)`;
-            // }
+            if (document.querySelector('.page-' + content.id + '-' + index) !== null) {
+                document.querySelector('.page-' + content.id + '-' + index).style.width =
+                    pdfWidth * ratio;
+                document.querySelector('.page-' + content.id + '-' + index).style.height =
+                    pdfHeight * ratio + 'px';
+                document.querySelector(
+                    '.page-' + content.id + '-' + index,
+                ).style.transform = `translateY(${(index - 1) * pdfHeight * ratio + index * 10}px)`;
+            }
 
             canvas.off('object:added');
             let markups = content.markups.filter(element =>
@@ -688,6 +706,9 @@ const PDFViewerV2 = props => {
             canvas.renderAll();
             result[index] = canvas;
             setFabricObjects({ ...result });
+            if (index === 5) {
+                console.timeEnd('Page Loading');
+            }
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         }
@@ -1550,12 +1571,11 @@ const PDFViewerV2 = props => {
                         onLoadSuccess={onDocumentLoadSuccess}
                         inputRef={pdfContainerRef}
                     >
-                        {/* {pdfPages} */}
-                        {/* {initPDF()} */}
                         {addPage.map(pageNumber => (
                             <Page
                                 key={`page_${pageNumber}`}
                                 pageNumber={pageNumber}
+                                // renderMode={'svg'}
                                 className={`pdf-canvas pdf-canvas-${content.id} page-${content.id}-${pageNumber}`}
                                 onLoadSuccess={onPageLoadSuccess}
                                 renderAnnotationLayer={false}
@@ -1567,6 +1587,7 @@ const PDFViewerV2 = props => {
                     </Document>
                 }
                 {/* </div> */}
+                <div id="the-svg"></div>
             </div>
             {Object.keys(toolBarOption).length !== 0 && isControl && (
                 <ToolBar

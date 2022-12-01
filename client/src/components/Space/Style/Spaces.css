@@ -989,7 +989,8 @@ border-radius: 2px;
 }
 
 /* pdf */
-.pdf-canvas .canvas-container{
+/* .pdf-canvas .canvas-container{ */
+.pdf-container .canvas-container{
   position: absolute !important;;
   top: 0;
 }

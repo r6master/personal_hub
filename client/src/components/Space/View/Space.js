@@ -466,8 +466,8 @@ const Space = props => {
                 case types.PDF_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            {/* <PDFViewer */}
                             {/* <PDFViewerV2 */}
+                            {/* <PDFViewer */}
                             <PDFViewerV3
                                 content={space.contents[i]}
                                 isControl={isControl}
