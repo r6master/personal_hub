@@ -85,7 +85,11 @@ const RemoteVideo = props => {
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, [content && content.activate]);
+    }, [
+        content && content.activate,
+        ref && ref.current && ref.current.clientWidth,
+        ref && ref.current && ref.clientHeight,
+    ]);
 
     const updateVideoTrack = () => {
         try {
@@ -112,22 +116,20 @@ const RemoteVideo = props => {
                         track.enabled = activate;
                         isOpen = activate;
                         if (activate) {
-                            if (track.getSettings()) {
-                                const ratio = getRatio(
-                                    content.option.width,
-                                    content.option.height,
-                                    ref.current.clientWidth,
-                                    ref.current.clientHeight,
-                                );
+                            const ratio = getRatio(
+                                content.option.width,
+                                content.option.height,
+                                ref.current.clientWidth,
+                                ref.current.clientHeight,
+                            );
 
-                                dispatch(
-                                    updateSpaceContent({
-                                        ...content,
-                                        width: content.option.width * ratio,
-                                        height: content.option.height * ratio,
-                                    }),
-                                );
-                            }
+                            dispatch(
+                                updateSpaceContent({
+                                    ...content,
+                                    width: content.option.width * ratio,
+                                    height: content.option.height * ratio,
+                                }),
+                            );
                         }
                     }
                 });

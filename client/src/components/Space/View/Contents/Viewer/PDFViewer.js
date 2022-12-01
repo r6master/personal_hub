@@ -26,7 +26,7 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
-import {devLogger} from '../../../../../utils/logger'
+import { devLogger } from '../../../../../utils/logger';
 
 const PDFViewer = props => {
     const { content, isControl, width, syncLoading, isFollow } = props;
@@ -1319,8 +1319,24 @@ const PDFViewer = props => {
 
                 pdfViewerRef.current.scrollLeft =
                     pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
+
+                const prePagePosition =
+                    (pageNum - 1) * originImages[pageNum].height * (zoom * 0.01) + 10;
+
+                const nextPagePosition =
+                    (pageNum - 1) * originImages[pageNum].height * (result * 0.01) + 10;
+
+                const Rh1 = pdfViewerRef.current.clientHeight / 2;
+                const Rh2 = pdfViewerRef.current.scrollTop - prePagePosition;
+
+                const R1 = Rh1 + Rh2;
+
+                const Rate1 = R1 / currentHeight;
+
+                const R2 = height * Rate1;
+
                 pdfViewerRef.current.scrollTop =
-                    pdfViewerRef.current.scrollTop + (height - currentHeight) / 2;
+                    nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
             }
             window.zoom = result;
             setZoom(result);

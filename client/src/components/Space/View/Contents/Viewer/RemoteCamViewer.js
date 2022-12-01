@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendDataDataChannel } from '../../../webrtcSocket';
 import * as types from '../../../type';
@@ -24,23 +24,19 @@ import {
     pathToCoordinateRatio,
     coordinateToPathRatio,
 } from '../../../../../utils/convertDrawValue';
-import {
-    addMarkup,
-    removeMarkup,
-    clear2DMarkups,
-    addControl,
-} from '../../../socket';
+import { addMarkup, removeMarkup, clear2DMarkups, updateControl } from '../../../socket';
 import { devLogger } from '../../../../../utils/logger';
+import NoteIcon from '../../../../Common/Icon/Note';
 
 const RemoveCamViewer = props => {
-    const { content, isControl, is2DMode, on2DMode } = props;
+    const { content, isControl } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
     const contentMarkup = useSelector(state => state.content_markup);
     const [isDragMove, setIsDragMove] = React.useState(false);
-    const [zoom, setZoom] = React.useState(100);
+    const [is2DMode, setIs2DMode] = React.useState(null);
     const [notification, setNotification] = React.useState({
         values: '',
         isOpen: false,
@@ -55,19 +51,8 @@ const RemoveCamViewer = props => {
     const dispatch = useDispatch();
     const [fabricObject, setFabricObject] = React.useState(null);
 
+    // markup 동기화 logic
     React.useEffect(() => {
-        if (content.module_name === 'zinnoGLASS') return;
-        init2DMode();
-        return () => {
-            setPauseScreenSize({
-                width: null,
-                height: null,
-            });
-        };
-    }, []);
-
-     // markup 동기화 logic
-     React.useEffect(() => {
         if (fabricObject === null) return;
         if (contentMarkup.content_markup.content_id !== content.id) return;
         fabricObject.off('object:added');
@@ -98,45 +83,43 @@ const RemoveCamViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (content.module_name === 'zinnoGLASS'){
+        if (contentControl.control.content_id !== content.id) return;
+
+        if (content.module_name === 'zinnoGLASS') {
             if (contentControl.control.mode === types.PLAY_TOOL) {
                 setIsPlay(contentControl.control.data.isPlay);
             }
             return;
         }
-        
-        if (contentControl.control.content_id !== content.id) return;
 
         if (contentControl.control.mode === types.PLAY_TOOL) {
-            on2DMode(!contentControl.control.data.isPlay);
-        }
-
-        if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
-            setZoom(zoom);
-            changeZoom(fabricObject, zoom);
+            setIs2DMode(!contentControl.control.data.isPlay);
         }
     }, [contentControl]);
 
     React.useEffect(() => {
-        if (content.module_name === 'zinnoGLASS' || !content.width) return;
-        initFabric();
-    }, [content]);
+        if (content.module_name === 'zinnoGLASS' || !content.width || !content.height) return;
+        if (content.activate) {
+            init2DMode();
+        }
+    }, [content && content.activate, content && content.width, content && content.height]);
 
     React.useEffect(() => {
         if (fabricObject === null) return;
         if (isControl) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
+            if (is2DMode) {
+                dispatch(
+                    setSpaceToolBarOption({
+                        type: 'mode',
+                        mode: types.PEN_TOOL,
+                        option: {
+                            weight: types.SIZE_MIDDLE,
+                            color: types.MARK_UP_COLOR_GREEN,
+                            plane_mode: types.BY_SURFACE,
+                        },
+                    }),
+                );
+            }
         } else {
             eventOff();
             fabricObject.discardActiveObject();
@@ -271,16 +254,6 @@ const RemoveCamViewer = props => {
         }
     }, [toolBarOption]);
 
-    //control
-    React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id) return;
-
-        if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = contentControl.control.data.ratio * 100;
-            changeZoom(fabricObject, zoom);
-        }
-    }, [contentControl]);
-
     const init2DMode = () => {
         if (content.controls) {
             let control_play =
@@ -295,7 +268,9 @@ const RemoveCamViewer = props => {
                           })
                     : [];
             if (control_play) {
-                on2DMode(control_play.data.isPlay);
+                setIs2DMode(() => {
+                    return !control_play.data.isPlay;
+                });
             }
         }
     };
@@ -318,6 +293,7 @@ const RemoveCamViewer = props => {
             fabricObject.getObjects().forEach(function (o) {
                 fabricObject.remove(o);
             });
+            fabricObject.renderAll();
         } catch (e) {
             devLogger('[ERROR] ' + e.message);
         }
@@ -452,47 +428,6 @@ const RemoveCamViewer = props => {
         });
 
         canvas.renderAll();
-    };
-
-    const handleZoom = zoom => {
-        let result = Math.round(zoom);
-        let control_data = {
-            content_id: content.id,
-            mode: types.ZOOM_TOOL,
-            data: { ratio: zoom * 0.01 },
-        };
-
-        addControl(control_data);
-        changeZoom(fabricObject, result);
-    };
-
-    const changeZoom = (canvas, zoom) => {
-        if (!canvas) return;
-        setNotification({
-            value: parseInt(zoom) + '%',
-            isOpen: true,
-        });
-
-        setTimeout(() => {
-            setNotification({
-                value: parseInt(zoom) + '%',
-                isOpen: false,
-            });
-        }, 500);
-
-        setZoom(zoom);
-
-        canvas.setWidth(content.width * zoom * 0.01);
-        canvas.setHeight(content.height * zoom * 0.01);
-
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            zoom * 0.01,
-        );
-        canvas.renderAll.bind(canvas);
     };
 
     const getCoordinates = e => {
@@ -709,6 +644,48 @@ const RemoveCamViewer = props => {
 
     return (
         <div className="RemoteViewer">
+            {isControl &&
+                (content.module_name !== 'zinnoGLASS' && is2DMode ? (
+                    <button
+                        className="ButtonText ModeDone2DButton"
+                        onClick={() => {
+                            if (isControl) {
+                                let control_data = {
+                                    content_id: content.id,
+                                    mode: types.PLAY_TOOL,
+                                    data: {
+                                        isPlay: true,
+                                    },
+                                };
+
+                                updateControl(control_data);
+                            }
+                            setIs2DMode(false);
+                        }}
+                    >
+                        Done
+                    </button>
+                ) : (
+                    <button
+                        className="Mode2DButton"
+                        onClick={() => {
+                            if (isControl) {
+                                let control_data = {
+                                    content_id: content.id,
+                                    mode: types.PLAY_TOOL,
+                                    data: {
+                                        isPlay: false,
+                                    },
+                                };
+
+                                updateControl(control_data);
+                            }
+                            setIs2DMode(true);
+                        }}
+                    >
+                        <NoteIcon size={32} color="#FFFFFF" />
+                    </button>
+                ))}
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
@@ -735,10 +712,8 @@ const RemoveCamViewer = props => {
                             onUndo={handleUndo}
                             onRedo={handleRedo}
                             onReset={handleClean}
-                            onZoom={handleZoom}
                             isPlay={isPlay}
                             is2DMode={is2DMode}
-                            zoom={zoom}
                         />
                     </div>
                 </>

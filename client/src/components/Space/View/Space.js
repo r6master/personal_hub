@@ -32,7 +32,6 @@ import {
     leaveWebRtcSokcet,
     testDisconnectWebrtc,
     testReconnectWebrtc,
-    sendDataDataChannel,
 } from '../webrtcSocket';
 import ImageViewer from './Contents/Viewer/ImageViewer';
 import BundleViewer from './Contents/Viewer/BundleViewer';
@@ -45,7 +44,6 @@ import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
-import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
@@ -53,9 +51,6 @@ import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { devLogger } from '../../../utils/logger';
-import {
-    updateControl,
-} from '../socket';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -66,10 +61,8 @@ const Space = props => {
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
-    const [is2DMode, setIs2DMode] = React.useState(null);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
@@ -179,7 +172,6 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-        setIs2DMode(null);
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -555,6 +547,22 @@ const Space = props => {
                         </div>,
                     );
                     break;
+
+                case types.AR_CAM_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
+                        </div>,
+                    );
+                    break;
+
+                case types.MODEL_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
+                        </div>,
+                    );
+                    break;
             }
         }
 
@@ -613,7 +621,7 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {space && webRTCUserList && renderAvatar(space, webRTCUsers)}
+                            {space && renderAvatar(space, webRTCUsers)}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -777,54 +785,6 @@ const Space = props => {
                                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                 </button>
                             )}
-
-                        {content &&
-                            content.activate &&
-                            content.module_name !== 'zinnoGLASS' &&
-                            isControl &&
-                            (content.type === types.AR_CAM_TOOL ||
-                                content.type === types.MODEL_TOOL) &&
-                            (is2DMode ? (
-                                <button
-                                    className="ButtonText ModeDone2DButton"
-                                    onClick={() => {
-                                        if (is2DMode !== null && isControl) {
-                                            let control_data = {
-                                                content_id: content.id,
-                                                mode: types.PLAY_TOOL,
-                                                data: {
-                                                    isPlay: true,
-                                                },
-                                            };
-
-                                            updateControl(control_data);
-                                        }
-                                        setIs2DMode(false);
-                                    }}
-                                >
-                                    Done
-                                </button>
-                            ) : (
-                                <button
-                                    className="Mode2DButton"
-                                    onClick={() => {
-                                        if (is2DMode !== null && isControl) {
-                                            let control_data = {
-                                                content_id: content.id,
-                                                mode: types.PLAY_TOOL,
-                                                data: {
-                                                    isPlay: false,
-                                                },
-                                            };
-
-                                            updateControl(control_data);
-                                        }
-                                        setIs2DMode(true);
-                                    }}
-                                >
-                                    <NoteIcon size={32} color="#FFFFFF" />
-                                </button>
-                            ))}
                         <div
                             className="Contents"
                             style={{
@@ -833,19 +793,6 @@ const Space = props => {
                             }}
                         >
                             {renderContents()}
-                            {content &&
-                                content.activate &&
-                                (content.type === types.AR_CAM_TOOL ||
-                                    content.type === types.MODEL_TOOL) && (
-                                    <RemoveCamViewer
-                                        content={content}
-                                        isControl={isControl}
-                                        is2DMode={is2DMode}
-                                        on2DMode={isValue => {
-                                            setIs2DMode(isValue);
-                                        }}
-                                    />
-                                )}
                             {space.id && (
                                 <WebRTC
                                     handleNotificationOpen={handleNotificationOpen}
