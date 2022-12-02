@@ -25,7 +25,6 @@ import {
     coordinateToPathRatio,
 } from '../../../../../utils/convertDrawValue';
 import { addMarkup, removeMarkup, clear2DMarkups, updateControl } from '../../../socket';
-import { devLogger } from '../../../../../utils/logger';
 import NoteIcon from '../../../../Common/Icon/Note';
 
 const RemoveCamViewer = props => {
@@ -295,7 +294,9 @@ const RemoveCamViewer = props => {
             });
             fabricObject.renderAll();
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 

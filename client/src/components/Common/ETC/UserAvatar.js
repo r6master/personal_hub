@@ -2,7 +2,6 @@ import { Avatar, Tooltip } from '@mui/material';
 import * as React from 'react';
 import { randomColor } from '../../../utils/randomString';
 import EffectBadge from './EffectBadge';
-import { devLogger } from '../../../utils/logger';
 
 const UserAvatar = props => {
     const { user, size, color } = props;
@@ -63,7 +62,9 @@ const UserAvatar = props => {
 
             return tempAvatar;
         } catch (e) {
-            devLogger(e.message)
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(e.message);
+            }
         }
     };
 

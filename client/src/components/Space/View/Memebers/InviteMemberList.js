@@ -6,7 +6,6 @@ import CrossCircleButton from '../../../Common/Button/CrossCircle';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import InviteMember from './InviteMember';
 import AddInviteUser from './AddInviteUser';
-import { devLogger } from '../../../../utils/logger';
 
 const InviteMemberList = props => {
     const { isOpen, companyID, address, onClose, onOpenNotification, space_id } = props;
@@ -46,7 +45,9 @@ const InviteMemberList = props => {
                 }
             }
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -83,7 +84,9 @@ const InviteMemberList = props => {
             }
             setIsSaving(false);
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 

@@ -2,7 +2,6 @@ import * as React from 'react';
 import '../Style/Common.css';
 import * as ColorTypes from '../Style/ColorType';
 import ChevronDownIcon from '../Icon/ChevronDown';
-import { devLogger } from '../../../utils/logger';
 
 const BaseFrame = props => {
     const {
@@ -40,7 +39,9 @@ const BaseFrame = props => {
                     setIsOption(false);
                 }
             } catch (ex) {
-                devLogger('[ERROR]' + ex.message);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('[ERROR]' + ex.message);
+                }
             }
         });
         return () => {};

@@ -25,7 +25,6 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
-import {devLogger} from '../../../../../utils/logger'
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -226,7 +225,9 @@ const ImageViewer = props => {
                 });
             }
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption]);
 
@@ -247,7 +248,9 @@ const ImageViewer = props => {
                 }
             }
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption.option]);
 
@@ -870,7 +873,9 @@ const ImageViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 

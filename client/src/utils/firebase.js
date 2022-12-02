@@ -2,14 +2,15 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, onMessage, getToken } from 'firebase/messaging';
 import { getFirebaseConfig } from './firebase-config';
-import { devLogger } from './logger';
 
 // Initialize the Firebase app in the service worker by passing in
 // your app's Firebase config object.
 // https://firebase.google.com/docs/web/setup#config-object
 const firebaseApp = initializeApp(getFirebaseConfig());
 
-devLogger('firebase initialzed');
+if (process.env.REACT_APP_START_TYPE === 'development'){
+    console.log('firebase initialzed');
+}
 
 // Retrieve an instance of Firebase Messaging so that it can handle background
 // messages.
@@ -24,5 +25,7 @@ export const getDeviceToken = async () => {
 };
 
 onMessage(messaging, payload => {
-    devLogger('Message received. ', payload);
+    if (process.env.REACT_APP_START_TYPE === 'development'){
+        console.log('Message received. ', payload);
+    }
 });

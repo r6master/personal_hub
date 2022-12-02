@@ -26,7 +26,6 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import PageLoading from '../../../../Common/ETC/PageLoading';
-import { devLogger } from '../../../../../utils/logger';
 
 const PDFViewer = props => {
     const { content, isControl, width, syncLoading, isFollow } = props;
@@ -115,7 +114,6 @@ const PDFViewer = props => {
         if (!isFollow && !isControl) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            devLogger(contentControl.control.data);
             const zoom = contentControl.control.data.ratio * stdRatio * 100;
             changeZoom(zoom);
         }
@@ -123,7 +121,6 @@ const PDFViewer = props => {
         if (isControl) return;
 
         if (contentControl.control.mode === types.PAGED_PAN_TOOL) {
-            devLogger(contentControl.control.data);
             let currentPage = contentControl.control.data.page;
             handleControlPage(currentPage);
 
@@ -255,7 +252,9 @@ const PDFViewer = props => {
             if (contentMarkup.content_markup.data.page)
                 handleControlPage(contentMarkup.content_markup.data.page);
         } catch (ex) {
-            devLogger(ex);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(ex.message);
+            }
         }
     }, [contentMarkup]);
 
@@ -341,7 +340,9 @@ const PDFViewer = props => {
                 }),
             );
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [page, originImages]);
 
@@ -428,7 +429,9 @@ const PDFViewer = props => {
                 }
             });
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption, fabricObjects]);
 
@@ -455,7 +458,9 @@ const PDFViewer = props => {
                 }
             }
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption]);
 
@@ -542,7 +547,9 @@ const PDFViewer = props => {
                                 }
                             });
                     } catch (e) {
-                        devLogger(e);
+                        if (process.env.REACT_APP_START_TYPE === 'development') {
+                            console.log('[ERROR] ' + e.message);
+                        }
                     }
                 });
             }
@@ -628,7 +635,9 @@ const PDFViewer = props => {
                 { crossOrigin: 'anonymous' },
             );
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }; /**End pdf render logic */
 
@@ -692,7 +701,9 @@ const PDFViewer = props => {
 
             if (isControl) sendSyncPageControl(parseInt(value));
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -1199,7 +1210,9 @@ const PDFViewer = props => {
                 });
             });
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -1476,7 +1489,9 @@ const PDFViewer = props => {
                 if (isControl) sendSyncPageControl(tempPage);
             }
         } catch (ex) {
-            devLogger('[ERROR] ' + ex.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 

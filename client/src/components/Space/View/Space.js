@@ -50,7 +50,6 @@ import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
-import { devLogger } from '../../../utils/logger';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -86,7 +85,9 @@ const Space = props => {
 
     const handleDisconnect = (e, space_id) => {
         e.preventDefault();
-        devLogger('unexpected space exit detected');
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('unexpected space exit detected');
+        }
         handleExitSpace(space_id);
     };
 
@@ -96,7 +97,9 @@ const Space = props => {
         restAPIPingResult = [];
 
         if (!space.id) return;
-        devLogger('add unexpected space exit event handling');
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('add unexpected space exit event handling');
+        }
 
         window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
         window.addEventListener('unload', e => handleDisconnect(e, space.id));
@@ -132,7 +135,9 @@ const Space = props => {
                 dispatch(resetSpaceChat());
             };
         } catch (e) {
-            devLogger(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
             history.push(`/space/lobby`);
         }
     }, []);
@@ -140,7 +145,9 @@ const Space = props => {
     React.useEffect(() => {
         try {
             if (space && space.id && space.isSpaceSocket === false) {
-                devLogger('detect zinnoHUB socket disconnect, trying to reconnect...');
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                }
                 subscribeHubSocket(dispatch, closeSpace, null, sampleData);
                 joinHubSocket(space.id, currentUser.data.id);
             }
@@ -230,7 +237,9 @@ const Space = props => {
                 history.push(`/space/lobby`);
             }
         } catch (e) {
-            devLogger(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
             history.push(`/space/lobby`);
         }
     };
@@ -321,7 +330,9 @@ const Space = props => {
             }
             return result;
         } catch (e) {
-            devLogger(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -463,7 +474,11 @@ const Space = props => {
                     for (let i = 0; i < restAPIPingResult.length; i++) {
                         totalTime += restAPIPingResult[i].interval;
                     }
-                    devLogger('rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms');
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(
+                            'rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms',
+                        );
+                    }
                 }
             }
         }

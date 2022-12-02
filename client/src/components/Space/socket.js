@@ -12,7 +12,6 @@ import {
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
-import { devLogger } from '../../utils/logger';
 
 let socket = null;
 let pingResult = [];
@@ -24,13 +23,18 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('connect', () => {
-        devLogger('zinnoHUB socket connected');
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log('zinnoHUB socket connected');
+        }
     });
 
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                devLogger('received joining sync data');
+                if (process.env.REACT_APP_START_TYPE === 'development'){
+                    console.log('received joining sync data');
+                }
+
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
@@ -87,7 +91,9 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('private_message', data => {
-        devLogger(data);
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(data);
+        }
     });
 
     socket.on('content_master', data => {
@@ -166,7 +172,9 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
             for (let i = 0; i < pingResult.length; i++) {
                 totalTime += pingResult[i].interval;
             }
-            devLogger('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+            }
             tryPingTestCount = 0;
             pingResult = [];
         } else {
@@ -175,7 +183,9 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('disconnect', () => {
-        devLogger('zinnoHUB socket disconnected');
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log('zinnoHUB socket disconnected');
+        }
 
         if (store.getState().spaces.space) {
             dispatch(
@@ -188,7 +198,9 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('error', error => {
-        devLogger(`에러 발생: ${error}`);
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(`에러 발생: ${error}`);
+        }
     });
 };
 

@@ -11,7 +11,6 @@ import Axios from 'axios';
 import BaseFrame from '../../Common/Modal/BaseFrame';
 import ResetPasswordForm from '../../ResetPasswordForm/ResetPasswordForm';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
-import { devLogger } from '../../../utils/logger';
 
 function SignInForm(props) {
     const [isVerificationModalVisible, setIsVerificationModalVisible] = useState(false);
@@ -85,7 +84,9 @@ function SignInForm(props) {
                 setToken(token);
                 setRefreshToken(refresh_token);
                 setMenu(feature_list);
-                devLogger('token saved from signin.js');
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('token saved from signin.js');
+                }
                 if (rememberEmail === true) {
                     localStorage.setItem('REMEMBER_ME', email);
                 } else {
@@ -105,10 +106,14 @@ function SignInForm(props) {
                 }
                 if (message.includes('Email')) {
                     setEmailError(message);
-                    devLogger(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 } else {
                     setPasswordError(message);
-                    devLogger(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 }
             }
         } else {

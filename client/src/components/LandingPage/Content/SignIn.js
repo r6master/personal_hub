@@ -8,7 +8,6 @@ import BaseFrame from '../../Common/Modal/BaseFrame';
 import { setToken, setRefreshToken, setMenu } from '../../../utils/auth';
 import TermsOfService from './TermsOfService/TermsOfService';
 import * as types from '../types';
-import { devLogger } from '../../../utils/logger';
 
 const SignIn = props => {
     const { onChangePage } = props;
@@ -97,7 +96,11 @@ const SignIn = props => {
                 setToken(token);
                 setRefreshToken(refresh_token);
                 setMenu(feature_list);
-                devLogger('token saved from signin.js');
+
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('token saved from signin.js');
+                }
+
                 if (rememberEmail === true) {
                     localStorage.setItem('REMEMBER_ME', email);
                 } else {
@@ -117,10 +120,14 @@ const SignIn = props => {
                 }
                 if (message.includes('Email')) {
                     setEmailError(message);
-                    devLogger(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 } else {
                     setPasswordError(message);
-                    devLogger(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 }
             }
         } else {

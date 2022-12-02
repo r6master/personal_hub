@@ -7,7 +7,6 @@ import {
     setIsWebrtcStatus,
 } from '../../actions';
 import { v4 as uuid_v4 } from 'uuid';
-import {devLogger} from '../../utils/logger'
 
 const MAX_RECONNECT = 3;
 
@@ -43,7 +42,9 @@ const iceServers = {
 export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
     connect = io.connect(``, { path: '/socket.io/webrtc' });
     connect.on('connect', () => {
-        devLogger('webrtc socket connected');
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log('webrtc socket connected');
+        }
         globalDispatch(setIsWebrtcStatus(true));
         globalDispatch(
             setWebRTCUser({
@@ -64,7 +65,9 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     connect.on('relay_candidate', function (event) {
         // checking turn
         if (event.candidate.indexOf('typ relay') > -1) {
-            devLogger(`using turn : ${event.other}`);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log(`using turn : ${event.other}`);
+            }
             updateConnectionStatus(event.other);
         }
 
@@ -87,14 +90,18 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
             let other = event.other;
             let sdp = { sdp: event.sdp, type: event.type };
 
-            devLogger(`received an offer from ${other}`);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log(`received an offer from ${other}`);
+            }
 
             //create user connection status
             createUserConnectionStatus(other);
 
             // set remote desc
             peerConnections[other].setRemoteDescription(new RTCSessionDescription(sdp));
-            devLogger(`set remote description with user : ${other}`);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log(`set remote description with user : ${other}`);
+            }
 
             // join data channel
             if (!peerConnections[other].ondatachannel) {
@@ -108,7 +115,9 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
             // answer : cross from and to
             await createAnswer(space_id, other, target, peerConnections);
         } catch (e) {
-            devLogger('(ERROR)' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('(ERROR)' + e.message);
+            }
         }
     });
 
@@ -117,7 +126,9 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         let other = event.other;
         let sdp = { sdp: event.sdp, type: event.type };
 
-        devLogger(`received an answer from user : ${other}`);
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(`received an answer from user : ${other}`);
+        }
 
         // set remote desc
         peerConnections[other].setRemoteDescription(new RTCSessionDescription(sdp));
@@ -128,21 +139,29 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
 
         disconnectWebrtc(data.userID);
 
-        devLogger(`user left space : ${userID}`);
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(`user left space : ${userID}`);
+        }
     });
 
     connect.on('disconnect', () => {
-        devLogger('webRTC socket disconnected');
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log('webRTC socket disconnected');
+        }
         globalDispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {
-        devLogger(event);
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(event);
+        }
     });
 };
 
 export const joinWebRTC = (spaceID, userID, availableCAM) => {
-    devLogger('joining space');
+    if (process.env.REACT_APP_START_TYPE === 'development'){
+        console.log('joining space');
+    }
     connect.emit('join', { spaceID: spaceID, userID: userID, availableCAM });
 };
 
@@ -152,17 +171,25 @@ export const unsubscribeWebRtcSocket = currentUser => {
 
 export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream, users) => {
     connect.on('request_pc', data => {
-        devLogger(data, 'requesting peer connection');
+        if (process.env.REACT_APP_START_TYPE === 'development'){
+            console.log(data, 'requesting peer connection');
+        }
+
         let other = data.other;
         globalDispatch = dispatch;
 
         const onicecandidate = event => {
             if (event.candidate) {
-                devLogger(`received my ice candidate`);
+                if (process.env.REACT_APP_START_TYPE === 'development'){
+                    console.log(`received my ice candidate`);
+                }
 
                 // checking turn
                 if (event.candidate.candidate.indexOf('typ relay') > -1) {
-                    devLogger(`using turn : ${currentUser}`);
+                    if (process.env.REACT_APP_START_TYPE === 'development'){
+                        console.log(`using turn : ${currentUser}`);
+                    }
+
                     updateConnectionStatus(currentUser, true);
                 }
 
@@ -179,7 +206,9 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            devLogger(`remote stream received from :${targetID}`);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log(`remote stream received from :${targetID}`);
+            }
             let remoteStream = remoteSteams.find(element => element.user_id === targetID);
 
             if (!remoteStream) {
@@ -241,7 +270,9 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (error) {
-                devLogger('Error:', error.message);
+                if (process.env.REACT_APP_START_TYPE === 'development'){
+                    console.log('Error:', error.message);
+                }
             }
         };
 
@@ -250,7 +281,9 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 };
 
 export const leaveWebRtcSokcet = (spaceID, userID) => {
-    devLogger('leaving space');
+    if (process.env.REACT_APP_START_TYPE === 'development'){
+        console.log('leaving space');
+    }
 
     connect.emit('leave', spaceID, userID);
 
@@ -314,11 +347,13 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
             }),
         );
 
-        devLogger(
-            `user(${userID}) connection status updated : ${JSON.stringify(
-                connectionStatus[userID],
-            )}`,
-        );
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(
+                `user(${userID}) connection status updated : ${JSON.stringify(
+                    connectionStatus[userID],
+                )}`,
+            );
+        }
     }
 };
 
@@ -326,7 +361,9 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
  * CUSTOM FUNCTION
  *********************************************/
 function createCandidate(event, peerConnections) {
-    devLogger(`received other user's ice candidate`);
+    if (process.env.REACT_APP_START_TYPE === 'development') {
+        console.log(`received other user's ice candidate`);
+    }
     try {
         let other = event.other;
 
@@ -337,7 +374,9 @@ function createCandidate(event, peerConnections) {
 
         peerConnections[other].addIceCandidate(iceCandidate);
     } catch (e) {
-        devLogger('(ERROR)' + e.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + e.message);
+        }
     }
 }
 
@@ -347,14 +386,18 @@ function createOffer(spaceID, target, other, peerConnections) {
         offerToReceiveVideo: 1,
     };
 
-    devLogger('creating offer...');
+    if (process.env.REACT_APP_START_TYPE === 'development') {
+        console.log('creating offer...');
+    }
 
     if (target !== other) {
         if (!peerConnections[other]) return;
         peerConnections[other]
             .createOffer(offerOptions)
             .then(sessionDescription => {
-                devLogger('set local description', 'create offer', sessionDescription);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('set local description', 'create offer', sessionDescription);
+                }
                 peerConnections[other].setLocalDescription(sessionDescription);
 
                 connect.emit('offer', {
@@ -366,20 +409,26 @@ function createOffer(spaceID, target, other, peerConnections) {
                 });
             })
             .catch(e => {
-                devLogger(`(ERROR)Offer, Failed to create session description: ${e.message}`);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(`(ERROR)Offer, Failed to create session description: ${e.message}`);
+                }
             });
     }
 }
 
 function createAnswer(spaceID, other, target, peerConnections) {
     try {
-        devLogger('create answer...');
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('create answer...');
+        }
 
         peerConnections[other]
             .createAnswer()
             .then(sessionDescription => {
                 peerConnections[other].setLocalDescription(sessionDescription);
-                devLogger(`answer sent to user : ${other}`);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(`answer sent to user : ${other}`);
+                }
                 connect.emit('answer', {
                     type: 'answer',
                     sdp: sessionDescription.sdp,
@@ -389,10 +438,14 @@ function createAnswer(spaceID, other, target, peerConnections) {
                 });
             })
             .catch(error => {
-                devLogger(error.message);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log(error.message);
+                }
             });
     } catch (e) {
-        devLogger(`(ERROR)Answer, Failed to create session description: ${e.toString()}`);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(`(ERROR)Answer, Failed to create session description: ${e.toString()}`);
+        }
     }
 }
 
@@ -410,7 +463,9 @@ export function sendDataDataChannel(data, user_id) {
             }
         }
     } catch (e) {
-        devLogger('(ERROR)' + e.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + e.message);
+        }
     }
 }
 
@@ -433,41 +488,44 @@ function onChannelMessageReceive(event, targetUser) {
                 let reqPingTime = data.timestamp;
                 let diffTime = resPingTime.getTime() - reqPingTime;
 
-                if(!pingData[targetUser]) pingData[targetUser] = [];
+                if (!pingData[targetUser]) pingData[targetUser] = [];
                 pingData[targetUser].push({
                     id: data.id,
                     interval: diffTime,
-                })
+                });
 
                 if (pingData[targetUser].length === 5) {
                     let totalTime = 0;
                     for (let i = 0; i < pingData[targetUser].length; i++) {
                         totalTime += pingData[targetUser][i].interval;
                     }
-                    devLogger(
-                        'user: ' +
-                            targetUser +
-                            ' datachannel ping time: ' +
-                            totalTime / pingData[targetUser].length +
-                            'ms',
-                    );
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(
+                            'user: ' +
+                                targetUser +
+                                ' datachannel ping time: ' +
+                                totalTime / pingData[targetUser].length +
+                                'ms',
+                        );
+                    }
                     pingData[targetUser] = [];
-                }
-                else{
-                    testDatachannelPing(data, targetUser)
+                } else {
+                    testDatachannelPing(data, targetUser);
                 }
             } else {
                 globalDispatch(setContentMarkUp(data));
             }
         }
     } catch (e) {
-        devLogger('(ERROR)' + e.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + e.message);
+        }
     }
 }
 
 export const testDatachannelPing = (data, user_id) => {
     sampleData = data;
-    let time = new Date().getTime()
+    let time = new Date().getTime();
     let result = {
         id: uuid_v4(),
         mode: types.TEST_PING,
@@ -492,13 +550,17 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
             registerDataChannelCallback(currentUser, targetUser, dataChannels);
         } catch (e) {
-            devLogger('(ERROR)' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('(ERROR)' + e.message);
+            }
         }
     }
 }
 
 function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
-    devLogger(`registering data channel`);
+    if (process.env.REACT_APP_START_TYPE === 'development') {
+        console.log(`registering data channel`);
+    }
 
     // add event handlers
     dataChannels[targetUser].onopen = event =>
@@ -511,7 +573,9 @@ function registerDataChannelCallback(currentUser, targetUser, dataChannels) {
 function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
     if (dataChannels[targetUser]) {
         const readyState = dataChannels[targetUser].readyState;
-        devLogger(`Data channel state : ${readyState} with ${targetUser}`);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(`Data channel state : ${readyState} with ${targetUser}`);
+        }
 
         updateConnectionStatus(targetUser);
     }
@@ -523,14 +587,18 @@ function onICEConnectionStateChange(spaceID, targetUser) {
     */
     const readyState = peerConnections[targetUser].iceConnectionState;
 
-    devLogger(`peer connection status : ${readyState} (with ${targetUser})`);
+    if (process.env.REACT_APP_START_TYPE === 'development') {
+        console.log(`peer connection status : ${readyState} (with ${targetUser})`);
+    }
     if (readyState === 'connected') {
         connectionStatus[targetUser].connectConut = MAX_RECONNECT;
     } else if (
         readyState === 'failed' &&
         connectionStatus[targetUser].connectConut < MAX_RECONNECT
     ) {
-        devLogger(`reconnect peer connection with ${targetUser})`);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(`reconnect peer connection with ${targetUser})`);
+        }
 
         connectionStatus[targetUser].connectConut += 1;
 
@@ -558,7 +626,9 @@ export const reconnectWebrtc = (globalDispatch, spaceID, targetUser) => {
 export const disconnectWebrtc = userID => {
     try {
         if (userID) {
-            devLogger(`clearing ${userID}'s webrtc`);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(`clearing ${userID}'s webrtc`);
+            }
 
             //closing channel
             dataChannels[userID].close();
@@ -571,7 +641,9 @@ export const disconnectWebrtc = userID => {
             delete peerConnections[userID];
             delete connectionStatus[userID];
         } else {
-            devLogger(`clearing all webrtc`);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(`clearing all webrtc`);
+            }
 
             for (const userID in peerConnections) {
                 peerConnections[userID].close();
@@ -587,25 +659,31 @@ export const disconnectWebrtc = userID => {
             connectionStatus = {};
         }
     } catch (e) {
-        devLogger('(ERROR)' + e.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + e.message);
+        }
     }
 };
 
 export const testDisconnectWebrtc = () => {
     try {
         for (const userID in dataChannels) {
-            devLogger(`disconnecting data channel with user ${userID}`);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(`disconnecting data channel with user ${userID}`);
+            }
             dataChannels[userID].close();
-            // delete dataChannels[userID];
         }
 
         for (const userID in peerConnections) {
-            devLogger(`disconnecting peer connection with user ${userID}`);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(`disconnecting peer connection with user ${userID}`);
+            }
             peerConnections[userID].close();
-            // delete peerConnections[userID];
         }
     } catch (error) {
-        devLogger('(ERROR)' + error.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + error.message);
+        }
     }
 };
 
@@ -621,9 +699,13 @@ export const testReconnectWebrtc = spaceID => {
             }
         }
 
-        devLogger(`reconnecting peer connection with user ${targetList.toString()}`);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(`reconnecting peer connection with user ${targetList.toString()}`);
+        }
         connect.emit('check_ready', { spaceID, targetList });
     } catch (error) {
-        devLogger('(ERROR)' + error.message);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + error.message);
+        }
     }
 };

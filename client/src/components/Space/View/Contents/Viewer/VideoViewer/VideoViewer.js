@@ -35,7 +35,6 @@ import {
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
 } from '../../../../../../actions';
-import { devLogger } from '../../../../../../utils/logger';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -163,7 +162,9 @@ const VideoViewer = props => {
                 });
             }
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption]);
 
@@ -434,7 +435,9 @@ const VideoViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            devLogger('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
