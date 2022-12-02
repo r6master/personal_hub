@@ -1,7 +1,8 @@
+/* eslint-disable */
 import * as React from 'react';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import SelectBaseFrame from './BaseFrame';
+import SelectBaseFrame from '../../Common/SelectBox/BaseFrame';
 import { setPlans, resetPlans } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 

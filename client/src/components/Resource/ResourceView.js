@@ -1,3 +1,4 @@
+/* eslint-disable */
 import axios from 'axios';
 import { checkTokenExpire } from '../../utils/auth';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -11,7 +12,6 @@ import {
     resetRelatedArc,
 } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
-import Loader from '../Common/ETC/Loader';
 import styles from './Style/Resource.module.css';
 import CommentList from './CommentList';
 import RelatedARC from './RelatedARC';
@@ -28,7 +28,6 @@ const ResourceView = () => {
     const privacy_level = useSelector(state => state.privacy_level);
     const history = useHistory();
     const handleMenuChange = ({ key }) => setMenu(key);
-    const [pdf, setPdf] = useState(null);
     const [numPages, setNumPages] = useState(null);
 
     const resourceAccessibility = useCallback(
@@ -58,9 +57,9 @@ const ResourceView = () => {
 
     const resourcePdf = useCallback(async () => {
         const request = await axios.get(`/api/resource_pdf?id=${id}`, await checkTokenExpire());
-        const { is_success, pdf } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
-            setPdf(pdf);
+    
         } else {
             notification.error({
                 message: 'Unexpected error',

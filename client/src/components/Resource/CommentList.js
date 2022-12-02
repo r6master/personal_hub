@@ -24,10 +24,8 @@ const CommentList = () => {
     const [mentionedUser, setMentionedUser] = useState({ name: null, id: null });
     const [selectedCommentId, setSelectedCommentId] = useState(null);
     const [selectedParentId, setSelectedParentId] = useState(null);
-    const [isPosting, setIsPosting] = useState(false);
     const [isEditingMode, setIsEditingMode] = useState(false);
     const [isModifying, setIsModifying] = useState(false);
-    const [isReplying, setIsReplying] = useState(false);
     const [showLoadMore, setShowLoadMore] = useState(true);
 
     const dispatch = useDispatch();
@@ -37,7 +35,6 @@ const CommentList = () => {
     const resource_comments = useSelector(state => state.resource_comments);
 
     const handlePost = async () => {
-        selectedParentId ? setIsReplying(true) : setIsPosting(true);
         const formData = {
             resource_id: resource.id,
             parent_id: selectedParentId,
@@ -56,7 +53,6 @@ const CommentList = () => {
             });
         }
         setSelectedParentId(null);
-        selectedParentId ? setIsReplying(false) : setIsPosting(false);
         selectedParentId ? setReply('') : setNewComment('');
     };
 

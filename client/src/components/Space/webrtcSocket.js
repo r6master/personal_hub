@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as types from './type';
 import { io } from 'socket.io-client';
 import {
@@ -248,7 +249,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     peerConnections[targetUser].close();
                     delete peerConnections[targetUser];
                 }
-                if (currentUser != targetUser && !peerConnections[targetUser]) {
+                if (currentUser !== targetUser && !peerConnections[targetUser]) {
                     // create peer connection
                     peerConnections[targetUser] = new RTCPeerConnection(iceServers);
                 }
@@ -304,11 +305,11 @@ const createUserConnectionStatus = userID => {
 };
 
 const updateConnectionStatus = (userID, isUsingTurn) => {
-    if (userID != null) {
+    if (userID !== null) {
         createUserConnectionStatus(userID);
 
         //check turn
-        if (isUsingTurn != null) {
+        if (isUsingTurn !== null) {
             connectionStatus[userID].isUsingTurn = isUsingTurn;
         }
 
@@ -544,7 +545,7 @@ function createDataChannel(targetUser, currentUser, peerConnections, dataChannel
 
     if (
         currentUser !== targetUser &&
-        (!dataChannels[targetUser] || dataChannels[targetUser].readyState == 'closed')
+        (!dataChannels[targetUser] || dataChannels[targetUser].readyState === 'closed')
     ) {
         try {
             dataChannels[targetUser] = peerConnections[targetUser].createDataChannel('data');
@@ -691,7 +692,7 @@ export const testReconnectWebrtc = spaceID => {
     try {
         let targetList = [];
         for (const userID in connectionStatus) {
-            if (userID != selfID) {
+            if (userID !== selfID) {
                 delete dataChannels[userID];
                 delete peerConnections[userID];
 

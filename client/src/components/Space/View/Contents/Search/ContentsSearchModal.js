@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from '../../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
@@ -65,7 +66,7 @@ const ContentsSearchModal = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
 
         if (is_success) {
             onNotificationOpen('open content', 'success');

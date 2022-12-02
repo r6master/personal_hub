@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { IconButton } from '@mui/material';
 import { BGIconImageButtonStyle } from '../Style/CommonComponentStyle';
-import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 
 const Search = props => {
@@ -24,7 +23,6 @@ const Search = props => {
             component="span"
         >
             {<SearchIcon />}
-            {/* {isSearchMode ? <CloseIcon /> : <SearchIcon />} */}
         </IconButton>
     );
 };

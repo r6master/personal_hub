@@ -918,7 +918,7 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
         `/api/inapp_notis?is_display_read=${is_display_read}`,
         await checkTokenExpire(),
     );
-    const { is_success, result, message } = request.data;
+    const { is_success, result } = request.data;
     if (is_success) {
         dispatch({
             type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
@@ -1875,7 +1875,7 @@ export const resetSpaceChat = () => ({
 
 export const fetchPrivacyLevelData = () => async dispatch => {
     const request = await axios.get(`/api/privacy_level`, await checkTokenExpire());
-    const { is_success, privacy_level, message } = request.data;
+    const { is_success, privacy_level } = request.data;
     if (is_success) {
         dispatch({
             type: types.FETCH_PRIVACY_LEVEL_DATA_SUCCESS,

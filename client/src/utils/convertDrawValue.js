@@ -142,6 +142,8 @@ export const colorCodeToColor = colorCode => {
         case types.MARK_UP_COLOR_RED.colorACode:
             color = types.MARK_UP_COLOR_RED;
             break;
+        default:
+            break;
     }
     return color;
 };
@@ -171,6 +173,8 @@ export const colorTypeToColor = colorType => {
 
         case types.MARK_UP_COLOR_RED.type:
             color = types.MARK_UP_COLOR_RED;
+            break;
+        default:
             break;
     }
     return color;

@@ -1,8 +1,8 @@
+/* eslint-disable */
 import * as React from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
-import CameraButton from '../../Common/Button/Camera';
 import TrashButton from '../../Common/Button/Trash';
-import PlanSelectBox from '../../Common/SelectBox/Plan';
+import PlanSelectBox from './Plan';
 import SearchBox from '../../Common/ETC/SearchBox';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import '../Style/Company.css';
@@ -17,12 +17,9 @@ import ArrowLeft from '../../Common/Button/ArrowLeft';
 import LogoEditorModal from './LogoEditorModal';
 import { IconButton } from '@mui/material';
 import Camera from '../../Common/Icon/Camera';
-import { useSelector } from 'react-redux';
 
 const CompanyInformation = props => {
     const { company, onFetchCompany, onNotificationOpen, isSystemAdmin } = props;
-    const currentLogo = useSelector(state => state.companies.company.logo_url);
-
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const history = useHistory();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
@@ -200,7 +197,7 @@ const CompanyInformation = props => {
             await checkTokenExpire(),
         );
 
-        const { is_success, message } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             onNotificationOpen({
                 open: true,

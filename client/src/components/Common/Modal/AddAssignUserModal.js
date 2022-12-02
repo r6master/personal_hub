@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import SearchFrameModal from './SearchFrame';
 import '../Style/Common.css';

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
@@ -181,7 +182,7 @@ const RemoveCamViewer = props => {
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
@@ -189,7 +190,7 @@ const RemoveCamViewer = props => {
             if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }

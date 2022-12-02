@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useEffect } from 'react';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
@@ -15,11 +16,6 @@ const LobbyCard = props => {
     const { space, onRefresh, onClick, isInvited } = props;
     const dispatch = useDispatch();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
-
-    useEffect(() => {
-        // returned function will be called on component unmount
-        return () => {};
-    }, []);
 
     const handleClick = () => {
         onClick();

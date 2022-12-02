@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Spaces.css';
 import { fabric } from 'fabric';
@@ -184,7 +185,7 @@ const ImageViewer = props => {
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
@@ -192,7 +193,7 @@ const ImageViewer = props => {
             if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }
@@ -489,7 +490,7 @@ const ImageViewer = props => {
     function renderScaleIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/Scale.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
@@ -500,7 +501,7 @@ const ImageViewer = props => {
     function renderDeleteIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/DeleteRound.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));

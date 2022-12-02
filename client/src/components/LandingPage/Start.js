@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import './Style/Start.css';
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';

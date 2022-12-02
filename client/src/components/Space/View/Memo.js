@@ -1,5 +1,6 @@
+/* eslint-disable */
 import * as React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import '../Style/Space.css';
 import PlusSlimIcon from '../../Common/Icon/PlusSlim';
 import CrossIcon from '../../Common/Icon/Cross';
@@ -15,7 +16,6 @@ const Memo = props => {
         content_id: null,
         data: '',
     };
-    const dispatch = useDispatch();
     const space = useSelector(state => state.spaces.space);
     const memos = useSelector(state => state.spaces.space.memos);
     const [values, setValues] = React.useState(initValues);
@@ -31,7 +31,7 @@ const Memo = props => {
 
     const handleCreateMemo = async() =>{
         const request = await axios.post('/api/memo', values, await checkTokenExpire());
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             setIsCreateMode(!isCreateMode)
             onNotificationOpen('Memo has been added successfully', 'success');

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,7 +9,7 @@ import { Stack } from '@mui/material';
 import Table from '../Common/Table/Table';
 import SearchBox from '../Common/ETC/SearchBox';
 import BaseFrame from '../Common/SelectBox/BaseFrame';
-import { fetchGuideData, fetchGuideList, resetGuideData, resetGuideList } from '../../actions';
+import { fetchGuideData, fetchGuideList, resetGuideData } from '../../actions';
 import * as types from './type';
 import DetailCardContainer from '../Common/Card/DetailCardContainer';
 import GuideDetailContent from './GuideDetailContent';

@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../Style/Common.css';
 import * as ColorTypes from '../Style/ColorType';

@@ -1,8 +1,6 @@
+/* eslint-disable */
 import React, { useEffect, useState } from 'react';
-import DetailSearch from '../Button/DetailSearch';
-import ExitCircle from '../Button/ExitCircle';
 import Search from '../Button/Search';
-import CrossCircle from '../Icon/CrossCircle';
 import FilledCrossCircle from '../Icon/FilledCrossCircle';
 import '../Style/Common.css';
 
@@ -16,19 +14,15 @@ const SearchBox = props => {
         onSearchList,
         keyword,
         onChangeKeyword,
-        isDetailSearchOption,
         isDetailSearchWindow,
         detailSearchComponent,
-        onDetailSearchCancel,
         dropBoxTopPosition,
         onResetKeyword,
     } = props;
 
-    const [isDetailSearch, setIsDetailSearch] = useState(false);
     const [isTyping, setIsTyping] = useState(false);
 
     useEffect(() => {
-        setIsDetailSearch(isDetailSearchOption);
         return () => {
             if (onChangeKeyword) onChangeKeyword('');
         };

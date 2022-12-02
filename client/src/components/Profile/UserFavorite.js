@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import './Style/Profile.css';
 import { useDispatch, useSelector } from 'react-redux';

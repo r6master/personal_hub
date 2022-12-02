@@ -23,7 +23,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('connect', () => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket connected');
         }
     });
@@ -31,7 +31,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                if (process.env.REACT_APP_START_TYPE === 'development'){
+                if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('received joining sync data');
                 }
 
@@ -91,7 +91,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('private_message', data => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(data);
         }
     });
@@ -100,6 +100,8 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
         switch (data.type) {
             case 'take_control':
                 if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
+                break;
+            default:
                 break;
         }
     });
@@ -151,6 +153,8 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
             case 'update_control':
                 dispatch(setContentControl(data.control_data));
                 break;
+            default:
+                break;
         }
     });
 
@@ -172,7 +176,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
             for (let i = 0; i < pingResult.length; i++) {
                 totalTime += pingResult[i].interval;
             }
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('space socket ping time: ' + totalTime / pingResult.length + 'ms');
             }
             tryPingTestCount = 0;
@@ -183,7 +187,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('disconnect', () => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
         }
 
@@ -198,7 +202,7 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 
     socket.on('error', error => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(`에러 발생: ${error}`);
         }
     });

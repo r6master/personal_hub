@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import LobbyCard from './LobbyCard';
@@ -48,8 +49,8 @@ const Spaces = props => {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
-    const [isLoading, setIsLoading] = useState(false);
     const [isDetail, setIsDetail] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -73,7 +74,9 @@ const Spaces = props => {
         );
         return request.data;
     };
-
+    const handlePageLoad = () => {
+        setIsLoading(prev => !prev);
+    };
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
         dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
@@ -136,10 +139,6 @@ const Spaces = props => {
         dispatch(resetSpaceList());
         handleSearchSpaceList(searchParam, result);
         setPageParam(result);
-    };
-
-    const handlePageLoad = () => {
-        setIsLoading(prev => !prev);
     };
 
     const renderCard = () => {
@@ -241,7 +240,6 @@ const Spaces = props => {
                             onDetailSearchCancel={handleDetailSearchCancel}
                             onResetKeyword={handleResetKeyword}
                         />
-                        {/* <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} /> */}
                     </div>
                 </div>
 

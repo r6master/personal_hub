@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React from 'react';
 import { Tooltip } from '@mui/material';
 import '../../../Style/Spaces.css';
@@ -35,7 +36,7 @@ const ContentListItem = props => {
             { space_id: space.id, id: content.id },
             await checkTokenExpire(),
         );
-        const { is_success, message, result } = request.data;
+        const { is_success, message } = request.data;
 
         if (!is_success) {
             handleNotificationOpen(message, 'error');

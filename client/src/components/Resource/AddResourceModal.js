@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from '../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
@@ -135,22 +136,22 @@ const AddResourceModal = props => {
         return new Promise((resolve, reject) => {
             if (file.type.match('video')) {
                 importFileandPreview(file).then(urlOfFIle => {
-                    var video = document.createElement('video');
+                    let video = document.createElement('video');
                     video.addEventListener('loadeddata', function () {
                         video.currentTime = videoTimeInSeconds;
                         video.play();
-                        var SETTIMEOUT_NAME = setTimeout(() => {
+                        const SETTIMEOUT_NAME = setTimeout(() => {
                             video.pause();
                             snapImage();
                             clearTimeout(SETTIMEOUT_NAME);
                         }, 1000);
                     });
-                    var snapImage = function () {
-                        var canvas = document.createElement('canvas');
+                    const snapImage = function () {
+                        let canvas = document.createElement('canvas');
                         canvas.width = video.videoWidth;
                         canvas.height = video.videoHeight;
                         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-                        var image = canvas.toDataURL();
+                        let image = canvas.toDataURL();
                         URL.revokeObjectURL(urlOfFIle);
                         resolve(image);
                     };
@@ -290,8 +291,8 @@ const AddResourceModal = props => {
                         });
                     }
 
-                    var a = chapters[i].timestamp.split(':');
-                    var seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
+                    let a = chapters[i].timestamp.split(':');
+                    let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
 
                     await getVideoThumbnail(values.blob, seconds).then(data => {
                         chapters[i].thumbnail_file = data;

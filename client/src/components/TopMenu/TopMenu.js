@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import './Styles/TopMenu.css';
 import * as commonTypes from '../type';

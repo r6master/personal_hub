@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Spaces.css';
 import { fabric } from 'fabric';
@@ -386,7 +387,7 @@ const PDFViewer = props => {
                 if (toolBarOption.mode === types.PEN_TOOL) {
                     fabricObjects[i].isDrawingMode = true;
                     fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
-                    var brush = fabricObjects[i].freeDrawingBrush;
+                    let brush = fabricObjects[i].freeDrawingBrush;
                     brush.color = toolBarOption.option.color.colorCode;
                     brush.width = toolBarOption.option.weight * 4 + 5;
                 }
@@ -394,7 +395,7 @@ const PDFViewer = props => {
                 if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
                     fabricObjects[i].isDrawingMode = true;
                     fabricObjects[i].freeDrawingBrush = new fabric.PencilBrush(fabricObjects[i]);
-                    var brush = fabricObjects[i].freeDrawingBrush;
+                    let brush = fabricObjects[i].freeDrawingBrush;
                     brush.color = toolBarOption.option.color.colorACode;
                     brush.width = toolBarOption.option.weight * 4 + 15;
                 }
@@ -490,7 +491,7 @@ const PDFViewer = props => {
     };
 
     const UrlExists = url => {
-        var http = new XMLHttpRequest();
+        let http = new XMLHttpRequest();
         http.open('HEAD', url, false);
         http.send();
         if (http.status != 404) return true;
@@ -560,8 +561,7 @@ const PDFViewer = props => {
     const initFabric = (index, object, url, currentZoom) => {
         try {
             let result = fabricObjects;
-            //var background = object.toDataURL('image/png');
-            var canvas = new fabric.Canvas(object.id, {
+            let canvas = new fabric.Canvas(object.id, {
                 width: width,
             });
 
@@ -788,7 +788,7 @@ const PDFViewer = props => {
     function renderScaleIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/Scale.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
@@ -799,7 +799,7 @@ const PDFViewer = props => {
     function renderDeleteIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/DeleteRound.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));

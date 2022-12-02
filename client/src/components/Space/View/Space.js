@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
@@ -68,9 +69,7 @@ const Space = props => {
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
     const [content, setContent] = React.useState(null);
-    const [isLoading, setIsLoading] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
-    const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
@@ -160,15 +159,6 @@ const Space = props => {
         let contents = space.contents;
         setIsContents(false);
 
-        setIsOpenMyCam(false);
-        const myContent = contents.find(
-            element => element.type === 'camera' && element.user_id === currentUser.data.id,
-        );
-
-        if (myContent) {
-            setIsOpenMyCam(true);
-        }
-
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
@@ -195,10 +185,6 @@ const Space = props => {
 
         setIsControl(has_control);
     }, [space.users]);
-
-    const syncLoading = value => {
-        setIsLoading(value);
-    };
 
     const closeSpace = () => {
         setIsEndSpace(true);
@@ -378,26 +364,6 @@ const Space = props => {
         }
     };
 
-    const handleArCAMClick = async () => {
-        const request = await axios.post(
-            '/api/space_ar_camera_open',
-            { space_id: space.id },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-
-        if (!is_success) {
-            handleNotificationOpen(message, 'error');
-        }
-
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isArCAM: true,
-            }),
-        );
-    };
-
     const handleArCAMCloseClick = async content_id => {
         const request = await axios.put(
             '/api/space_content_remove',
@@ -527,7 +493,6 @@ const Space = props => {
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 isFollow={isFollow}
-                                syncLoading={syncLoading}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
                             />

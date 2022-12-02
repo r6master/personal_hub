@@ -1,3 +1,4 @@
+/* eslint-disable */
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
 import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
@@ -7,15 +8,12 @@ const LocalVideo = props => {
     const dispatch = useDispatch();
     const { spaceID, currentUser, handleNotificationOpen } = props;
     const [isArCAM, setIsArCAM] = useState(false);
-    const [isDragMove, setIsDragMove] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
     const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const touchRef = useRef(null);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const [mediaStream, setMediaStream] = React.useState(null);
     useEffect(async () => {
         try {
@@ -49,7 +47,6 @@ const LocalVideo = props => {
                 console.log(e.message);
             }
         }
-
         return () => {};
     }, []);
 
@@ -76,7 +73,7 @@ const LocalVideo = props => {
         if (videoStream.current.srcObject === null) return;
 
         videoStream.current.srcObject.getTracks().forEach(track => {
-            if (track.kind == 'audio') {
+            if (track.kind === 'audio') {
                 track.enabled = webRTCOption.isMic;
             }
         });
@@ -108,7 +105,7 @@ const LocalVideo = props => {
         }
         setIsArCAM(content.activate);
         videoStream.current.srcObject.getTracks().forEach(track => {
-            if (track.kind == 'video') {
+            if (track.kind === 'video') {
                 track.enabled = content.activate;
             }
         });

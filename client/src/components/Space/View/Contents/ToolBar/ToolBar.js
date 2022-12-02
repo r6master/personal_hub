@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Spaces.css';
 import * as ColorTypes from '../../../../Common/Style/ColorType';

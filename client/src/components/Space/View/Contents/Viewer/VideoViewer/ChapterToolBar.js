@@ -1,6 +1,6 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../../../Style/Space.css';
-import { useDispatch, useSelector } from 'react-redux';
 import CrossButton from '../../../../../Common/Button/Cross';
 import { formatTimeHIS } from '../../../../../../utils/formatTime';
 import ChevronDown from '../../../../../Common/Icon/ChevronDown';

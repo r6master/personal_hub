@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../../Style/Spaces.css';
 import LocalVideo from './LocalVideo';

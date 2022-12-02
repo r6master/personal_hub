@@ -1,9 +1,9 @@
 export const convertHexToRGB = hexType => {
     /* 맨 앞의 "#" 기호를 삭제하기. */
-    var hex = hexType.trim().replace('#', '');
+    let hex = hexType.trim().replace('#', '');
 
     /* rgb로 각각 분리해서 배열에 담기. */
-    var rgb = 3 === hex.length ? hex.match(/[a-f\d]/gi) : hex.match(/[a-f\d]{2}/gi);
+    let rgb = 3 === hex.length ? hex.match(/[a-f\d]/gi) : hex.match(/[a-f\d]{2}/gi);
 
     rgb.forEach(function (str, x, arr) {
         /* rgb 각각의 헥사값이 한자리일 경우, 두자리로 변경하기. */
@@ -21,7 +21,7 @@ export const convertRGBToHex = rgbType => {
      ** 컬러값과 쉼표만 남기고 삭제하기.
      ** 쉼표(,)를 기준으로 분리해서, 배열에 담기.
      */
-    var rgb = rgbType.replace(/[^%,.\d]/g, '').split(',');
+    let rgb = rgbType.replace(/[^%,.\d]/g, '').split(',');
 
     rgb.forEach(function (str, x, arr) {
         /* 컬러값이 "%"일 경우, 변환하기. */
@@ -38,7 +38,7 @@ export const convertRGBToHex = rgbType => {
 };
 
 export const convertHexToRGBA = (hex, opacity) => {
-    var c;
+    let c;
     if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)) {
         c = hex.substring(1).split('');
         if (c.length === 3) {

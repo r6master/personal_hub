@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import '../Style/User.css';
 import CompanyFilterDropdown from '../../Common/SelectBox/CompanyFilterDropdown';

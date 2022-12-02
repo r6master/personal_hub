@@ -1,3 +1,4 @@
+/* eslint-disable */
 import {
     ADD_SPACES,
     RESET_SPACES,

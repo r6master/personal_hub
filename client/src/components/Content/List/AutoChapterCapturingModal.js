@@ -1,3 +1,4 @@
+/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
 import CircleLoader from '../../Common/ETC/CircleLoader';
@@ -29,7 +30,7 @@ const AutoChapterCapturingModal = props => {
             formData,
             await checkTokenExpire(),
         );
-        const { is_success, result, message } = request.data;
+        const { is_success, message } = request.data;
         setIsResultStatus({
             is_success: is_success,
             message: message,

@@ -1,18 +1,18 @@
+/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import CameraButton from '../../Common/Button/Camera';
 import TrashButton from '../../Common/Button/Trash';
-import PlanSelectBox from '../../Common/SelectBox/Plan';
+import PlanSelectBox from './Plan';
 import '../Style/Company.css';
 import { getBase64Async } from '../../../utils/getBase64Async';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 
 const AddCompanyModal = props => {
     const { isOpen, onClose, onAddCompany } = props;
-    const dispatch = useDispatch();
     const plans = useSelector(state => state.plans.plans);
     const [thumbnailUrl, setThumbnailUrl] = React.useState('/icon/image.png');
     const [values, setValues] = React.useState({
