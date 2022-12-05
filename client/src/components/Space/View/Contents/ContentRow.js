@@ -1,9 +1,9 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
-import { getLocalTime } from '../../../../../utils/getLocalTime';
+import '../../Style/Space.css';
+import { getLocalTime } from '../../../../utils/getLocalTime';
 import { Tooltip } from '@mui/material';
-import ContentIcon from '../../../../Common/ETC/ContentIcon';
-import numberFormatter from '../../../../../utils/numberFormatter';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
+import numberFormatter from '../../../../utils/numberFormatter';
 
 const ContentRow = props => {
     const { content, onClick, selectContent, onDoubleClick } = props;

@@ -1,24 +1,24 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../../Style/Space.css';
+import '../../../Style/Space.css';
 import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../../type';
+import * as types from '../../../type';
 import ToolBar from '../../ToolBar/ToolBar';
-import Bookmark from '../../../../../Common/Icon/Bookmark';
-import PreviousIcon from '../../../../../Common/Icon/Previous';
-import NextIcon from '../../../../../Common/Icon/Next';
+import Bookmark from '../../../../Common/Icon/Bookmark';
+import PreviousIcon from '../../../../Common/Icon/Previous';
+import NextIcon from '../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
-import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
+import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
-import PauseIcon from '../../../../../Common/Icon/Pause';
+import PauseIcon from '../../../../Common/Icon/Pause';
 import {
     coordinateToPath,
     pathToCoordinate,
     colorCodeToColor,
     colorTypeToColor,
-} from '../../../../../../utils/convertDrawValue';
+} from '../../../../../utils/convertDrawValue';
 import {
     addMarkup,
     updateMarkup,
@@ -26,7 +26,7 @@ import {
     clearMarkups,
     addControl,
     updateControl,
-} from '../../../../socket';
+} from '../../../socket';
 import {
     addContentMarkUps,
     resetContentMarkUps,
@@ -35,7 +35,7 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-} from '../../../../../../actions';
+} from '../../../../../actions';
 
 const VideoViewer = props => {
     const { content, isControl } = props;

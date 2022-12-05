@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
@@ -14,7 +13,7 @@ import {
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
-import ContentsSearchModal from './Contents/Search/ContentsSearchModal';
+import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import SoundButton from '../../Common/Button/Sound';
@@ -26,7 +25,7 @@ import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
-import ContentListItem from './Contents/Search/ContentListItem';
+import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import {
     unsubscribeWebRtcSocket,
@@ -34,14 +33,14 @@ import {
     testDisconnectWebrtc,
     testReconnectWebrtc,
 } from '../webrtcSocket';
-import ImageViewer from './Contents/Viewer/ImageViewer';
-import BundleViewer from './Contents/Viewer/BundleViewer';
+import ImageViewer from './Viewer/ImageViewer';
+import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
-import PDFViewer from './Contents/Viewer/PDFViewer';
-import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
-import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
+import PDFViewer from './Viewer/PDFViewer';
+import RemoveCamViewer from './Viewer/RemoteCamViewer';
+import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
@@ -190,7 +189,7 @@ const Space = props => {
         setIsEndSpace(true);
     };
 
-    const handleEndSpace = () => {
+    const handleRedirectLobby = () => {
         history.push(`/space/lobby`);
     };
 
@@ -450,7 +449,7 @@ const Space = props => {
         }
     };
 
-    const EndSpace = async () => {
+    const handleEndSpace = async () => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
@@ -494,7 +493,6 @@ const Space = props => {
                                 isControl={isControl}
                                 isFollow={isFollow}
                                 width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
                             />
                         </div>,
                     );
@@ -506,8 +504,6 @@ const Space = props => {
                             <VideoViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
                             />
                         </div>,
                     );
@@ -519,8 +515,6 @@ const Space = props => {
                             <BundleViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
                                 onNotificationOpen={handleNotificationOpen}
                                 spaceID={space.id}
                             />
@@ -844,7 +838,7 @@ const Space = props => {
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
-                onClick={handleEndSpace}
+                onClick={handleRedirectLobby}
             />
             {!isControl && (
                 <MessageBox
@@ -865,7 +859,7 @@ const Space = props => {
                     buttonText2="Leave"
                     isOpen={isExit}
                     buttonCount={3}
-                    onClick1={EndSpace}
+                    onClick1={handleEndSpace}
                     onClick2={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />

@@ -1,15 +1,15 @@
 /* eslint-disable */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import BaseSelectBox from '../../../../Common/SelectBox/BaseFrameV2';
-import SearchIcon from '../../../../Common/Icon/Search';
-import TableViewOptionButton from '../../../../Common/Button/TableViewOption';
-import useFetch from '../../../../../utils/CustomHooks/useFetch';
-import SearchClearButton from '../../../../Common/Button/SearchClear';
+import BaseSelectBox from '../../../Common/SelectBox/BaseFrameV2';
+import SearchIcon from '../../../Common/Icon/Search';
+import TableViewOptionButton from '../../../Common/Button/TableViewOption';
+import useFetch from '../../../../utils/CustomHooks/useFetch';
+import SearchClearButton from '../../../Common/Button/SearchClear';
 import axios from 'axios';
 import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
-import { checkTokenExpire } from '../../../../../utils/auth';
-import * as types from '../../../../type';
+import { checkTokenExpire } from '../../../../utils/auth';
+import * as types from '../../../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {

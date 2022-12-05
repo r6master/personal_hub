@@ -1,12 +1,12 @@
 /* eslint-disable */
 import React from 'react';
 import { Tooltip } from '@mui/material';
-import '../../../Style/Spaces.css';
+import '../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import * as types from '../../../type';
-import ContentIcon from '../../../../Common/ETC/ContentIcon';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;

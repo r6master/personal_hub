@@ -1,13 +1,13 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../type';
+import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
-import { sendDataDataChannel } from '../../../webrtcSocket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
+import { sendDataDataChannel } from '../../webrtcSocket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -17,15 +17,15 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-} from '../../../../../actions';
+} from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
     coordinateToPath,
     pathToCoordinate,
     colorCodeToColor,
     colorTypeToColor,
-} from '../../../../../utils/convertDrawValue';
-import PageLoading from '../../../../Common/ETC/PageLoading';
+} from '../../../../utils/convertDrawValue';
+import PageLoading from '../../../Common/ETC/PageLoading';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;

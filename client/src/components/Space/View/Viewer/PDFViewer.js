@@ -1,13 +1,13 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../Style/Space.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../type';
+import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
-import { sendDataDataChannel } from '../../../webrtcSocket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
+import { sendDataDataChannel } from '../../webrtcSocket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -18,18 +18,18 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-} from '../../../../../actions';
+} from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
     coordinateToPath,
     pathToCoordinate,
     colorCodeToColor,
     colorTypeToColor,
-} from '../../../../../utils/convertDrawValue';
-import PageLoading from '../../../../Common/ETC/PageLoading';
+} from '../../../../utils/convertDrawValue';
+import PageLoading from '../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, syncLoading, isFollow } = props;
+    const { content, isControl, width, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -506,7 +506,6 @@ const PDFViewer = props => {
         )
             return;
         setIsLoading(true);
-        syncLoading(true);
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.url);
         let images = {};
@@ -542,7 +541,6 @@ const PDFViewer = props => {
                                 if (Object.keys(images).length === pdf.numPages) {
                                     setOriginImages({ ...images });
                                     setIsLoading(false);
-                                    syncLoading(false);
                                     setPage({ ...page, totalPage: pdf.numPages });
                                     loadingTask.destroy();
                                 }

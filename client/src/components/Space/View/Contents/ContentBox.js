@@ -1,9 +1,9 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../Style/Spaces.css';
-import { getLocalTime } from '../../../../../utils/getLocalTime';
-import numberFormatter from '../../../../../utils/numberFormatter';
-import ContentIcon from '../../../../Common/ETC/ContentIcon';
+import '../../Style/Space.css';
+import { getLocalTime } from '../../../../utils/getLocalTime';
+import numberFormatter from '../../../../utils/numberFormatter';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;

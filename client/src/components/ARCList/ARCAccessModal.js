@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Menu, MenuItem } from '@mui/material';

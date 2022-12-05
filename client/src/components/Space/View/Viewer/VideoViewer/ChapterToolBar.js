@@ -1,9 +1,9 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../../Style/Space.css';
-import CrossButton from '../../../../../Common/Button/Cross';
-import { formatTimeHIS } from '../../../../../../utils/formatTime';
-import ChevronDown from '../../../../../Common/Icon/ChevronDown';
+import '../../../Style/Space.css';
+import CrossButton from '../../../../Common/Button/Cross';
+import { formatTimeHIS } from '../../../../../utils/formatTime';
+import ChevronDown from '../../../../Common/Icon/ChevronDown';
 
 const ChapterToolBar = props => {
     const { content, onClose, onChangeTime, time, isControl } = props;

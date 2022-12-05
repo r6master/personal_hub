@@ -1,8 +1,8 @@
 /* eslint-disable */
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../Style/Space.css';
 import { useSelector } from 'react-redux';
-import UserAvatar from '../../../../Common/ETC/UserAvatar';
+import UserAvatar from '../../../Common/ETC/UserAvatar';
 
 const ContentOpenRequest = props => {
     const { onDoubleClick, onClick, selectUser } = props;
