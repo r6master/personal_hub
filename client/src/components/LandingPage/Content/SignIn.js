@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import { FormHelperText } from '@mui/material';
 import '../Style/SubContentFrame.css';

@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from '../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';

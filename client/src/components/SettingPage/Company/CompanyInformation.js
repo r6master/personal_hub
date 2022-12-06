@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 import TrashButton from '../../Common/Button/Trash';

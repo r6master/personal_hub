@@ -1,11 +1,10 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Tool from './Tool';
 
 const ToolBar = props => {
-    const dispatch = useDispatch();
     const {
         toolType,
         content,

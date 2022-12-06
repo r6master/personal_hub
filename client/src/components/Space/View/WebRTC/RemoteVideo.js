@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React, { useEffect, useRef } from 'react';
 import '../../Style/Space.css';
 import { useSelector, useDispatch } from 'react-redux';
@@ -16,7 +15,7 @@ const RemoteVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
     const handleResize = () => {
-        if (!content || (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL))
+        if (!content || (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) || content.user_id !== user.user_id)
             return;
 
         const ratio = getRatio(

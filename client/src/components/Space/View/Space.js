@@ -501,10 +501,7 @@ const Space = props => {
                 case types.VIDEO_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <VideoViewer
-                                content={space.contents[i]}
-                                isControl={isControl}
-                            />
+                            <VideoViewer content={space.contents[i]} isControl={isControl} />
                         </div>,
                     );
                     break;
@@ -525,7 +522,12 @@ const Space = props => {
                 case types.AR_CAM_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
+                            <RemoveCamViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
                         </div>,
                     );
                     break;
@@ -533,7 +535,12 @@ const Space = props => {
                 case types.MODEL_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <RemoveCamViewer content={space.contents[i]} isControl={isControl} />
+                            <RemoveCamViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
                         </div>,
                     );
                     break;

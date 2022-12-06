@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
 import CircleLoader from '../../Common/ETC/CircleLoader';

@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../Style/Contents.css';
 import { getLocalTime } from '../../../utils/getLocalTime';

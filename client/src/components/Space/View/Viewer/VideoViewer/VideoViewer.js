@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Space.css';
 import { ActionCreators } from 'redux-undo';
@@ -344,6 +343,8 @@ const VideoViewer = props => {
         canvas.setHeight(ref.current.videoHeight * ratio);
 
         dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
+
         if (content.markups.length !== 0) {
             for (let i = 0; i < content.markups.length; i++) {
                 dispatch(addContentMarkUps(content.markups[i]));

@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../../Style/Spaces.css';
 import { fabric } from 'fabric';

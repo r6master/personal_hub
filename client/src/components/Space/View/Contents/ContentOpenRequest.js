@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useSelector } from 'react-redux';

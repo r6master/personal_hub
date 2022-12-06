@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as types from './type';
 import { io } from 'socket.io-client';
 import {

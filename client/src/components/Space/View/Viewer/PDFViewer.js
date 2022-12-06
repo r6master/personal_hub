@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../../Style/Space.css';
 import { fabric } from 'fabric';
@@ -491,11 +490,16 @@ const PDFViewer = props => {
     };
 
     const UrlExists = url => {
-        let http = new XMLHttpRequest();
-        http.open('HEAD', url, false);
-        http.send();
-        if (http.status != 404) return true;
-        else return false;
+        try {
+            let http = new XMLHttpRequest();
+            http.open('HEAD', url, false);
+            http.send();
+            if (http.status != 404) return true;
+            else return false;
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+            return false;
+        }
     };
 
     const initPDF = async () => {

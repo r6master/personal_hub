@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React from 'react';
 import { Avatar, Empty, Icon, Form, Select, notification } from 'antd';
 import {

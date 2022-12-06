@@ -1,4 +1,3 @@
-/* eslint-disable */
 import axios from 'axios';
 import { checkTokenExpire } from '../../utils/auth';
 import React, { useState, useEffect, useCallback } from 'react';

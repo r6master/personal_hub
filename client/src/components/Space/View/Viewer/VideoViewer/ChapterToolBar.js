@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import '../../../Style/Space.css';
 import CrossButton from '../../../../Common/Button/Cross';

@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React, { useEffect, useState } from 'react';
 import Search from '../Button/Search';
 import FilledCrossCircle from '../Icon/FilledCrossCircle';

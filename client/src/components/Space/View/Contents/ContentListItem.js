@@ -1,5 +1,4 @@
-/* eslint-disable */
-import React from 'react';
+import * as React from 'react';
 import { Tooltip } from '@mui/material';
 import '../../Style/Spaces.css';
 import { useSelector } from 'react-redux';

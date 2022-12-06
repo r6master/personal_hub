@@ -1,4 +1,3 @@
-/* eslint-disable */
 import * as React from 'react';
 import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';

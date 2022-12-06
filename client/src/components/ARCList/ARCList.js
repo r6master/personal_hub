@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React, { useState, useEffect } from 'react';
 import styles from './ARCList.module.css';
 import { Stack, Button } from '@mui/material';

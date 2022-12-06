@@ -1,4 +1,3 @@
-/* eslint-disable */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import BaseSelectBox from '../../../Common/SelectBox/BaseFrameV2';
 import SearchIcon from '../../../Common/Icon/Search';

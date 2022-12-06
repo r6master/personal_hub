@@ -17,6 +17,7 @@ import {
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
     setContentMarkUp,
+    updateSpaceContentControl,
 } from '../../../../actions';
 import {
     colorCodeToColor,
@@ -28,7 +29,7 @@ import { addMarkup, removeMarkup, clear2DMarkups, updateControl, addControl } fr
 import NoteIcon from '../../../Common/Icon/Note';
 
 const RemoveCamViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, width, height } = props;
     const touchRef = React.useRef(null);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -93,12 +94,14 @@ const RemoveCamViewer = props => {
         }
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom =  Math.round(contentControl.control.data.ratio * 100) / 100 * 100;
+            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
+            dispatch(updateSpaceContentControl(contentControl.control));
         }
 
         if (contentControl.control.mode === types.PLAY_TOOL) {
             setIs2DPlay(contentControl.control.data.isPlay);
+            dispatch(updateSpaceContentControl(contentControl.control));
         }
     }, [contentControl]);
 
@@ -109,7 +112,12 @@ const RemoveCamViewer = props => {
         } else {
             setIs2DPlay(() => true);
         }
-    }, [content && content.activate, content && content.width, content && content.height]);
+    }, [
+        content && content.activate,
+        content && content.width,
+        content && content.height,
+        isControl,
+    ]);
 
     React.useEffect(() => {
         if (fabricObject === null) return;
@@ -155,16 +163,6 @@ const RemoveCamViewer = props => {
 
                 if (!is2DPlay === false) handleReset();
             }
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    mode: types.PLAY_TOOL,
-                    data: {
-                        isPlay: is2DPlay,
-                    },
-                }),
-                content.user_id,
-            );
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -280,11 +278,14 @@ const RemoveCamViewer = props => {
                               if (element && element.mode === types.PLAY_TOOL) return element;
                           })
                     : [];
-            if (control_play) {
-                setIs2DPlay(() => {
-                    return control_play.data.isPlay;
-                });
-            }
+
+            setIs2DPlay(() => {
+                return control_play && control_play.data ? control_play.data.isPlay : true;
+            });
+        } else {
+            setIs2DPlay(() => {
+                return true;
+            });
         }
     };
 
@@ -314,8 +315,33 @@ const RemoveCamViewer = props => {
         }
     };
 
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
     const initFabric = () => {
-        if (!content.width || !content.height) return;
+        let panelWidth = content.width;
+        let panelHeight = content.height;
+
+        if (!panelWidth || !panelHeight) {
+            let ratio = getRatio(content.option.width, content.option.height, width, height);
+            panelWidth = content.option.width * ratio;
+            panelHeight = content.option.height * ratio;
+        }
 
         if (document.getElementById('remote-cam-' + content.id)) {
             document.getElementById('remote-cam-' + content.id).remove();
@@ -333,11 +359,10 @@ const RemoveCamViewer = props => {
         };
 
         const canvas = new fabric.Canvas(originCanvas.id, {
-            width: content.width,
-            height: content.height,
+            width: panelWidth,
+            height: panelHeight,
         });
 
-        dispatch(resetContentMarkUps());
         if (content.markups && content.markups.length !== 0) {
             for (let i = 0; i < content.markups.length; i++) {
                 dispatch(addContentMarkUps(content.markups[i]));
@@ -683,47 +708,49 @@ const RemoveCamViewer = props => {
     return (
         <div className="RemoteViewer">
             {isControl &&
-                (content.module_name !== 'zinnoGLASS' && !is2DPlay ? (
-                    <button
-                        className="ButtonText ModeDone2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: true,
-                                    },
-                                };
+                (content.module_name !== 'zinnoGLASS' && !is2DPlay
+                    ? content.module_name !== 'zinnoGLASS' && (
+                          <button
+                              className="ButtonText ModeDone2DButton"
+                              onClick={() => {
+                                  if (isControl) {
+                                      let control_data = {
+                                          content_id: content.id,
+                                          mode: types.PLAY_TOOL,
+                                          data: {
+                                              isPlay: true,
+                                          },
+                                      };
 
-                                updateControl(control_data);
-                            }
-                            setIs2DPlay(true);
-                        }}
-                    >
-                        Done
-                    </button>
-                ) : (
-                    <button
-                        className="Mode2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: false,
-                                    },
-                                };
+                                      updateControl(control_data);
+                                  }
+                                  setIs2DPlay(true);
+                              }}
+                          >
+                              Done
+                          </button>
+                      )
+                    : content.module_name !== 'zinnoGLASS' && (
+                          <button
+                              className="Mode2DButton"
+                              onClick={() => {
+                                  if (isControl) {
+                                      let control_data = {
+                                          content_id: content.id,
+                                          mode: types.PLAY_TOOL,
+                                          data: {
+                                              isPlay: false,
+                                          },
+                                      };
 
-                                updateControl(control_data);
-                            }
-                            setIs2DPlay(false);
-                        }}
-                    >
-                        <NoteIcon size={32} color="#FFFFFF" />
-                    </button>
-                ))}
+                                      updateControl(control_data);
+                                  }
+                                  setIs2DPlay(false);
+                              }}
+                          >
+                              <NoteIcon size={32} color="#FFFFFF" />
+                          </button>
+                      ))}
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
