@@ -14,27 +14,6 @@ const RemoteVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
 
-    const handleResize = () => {
-        if (!content || (content.type !== types.MODEL_TOOL && content.type !== types.AR_CAM_TOOL) || content.user_id !== user.user_id)
-            return;
-
-        const ratio = getRatio(
-            current_content.current.option.width,
-            current_content.current.option.height,
-            document.getElementById('video_' + user.user_id) &&
-                document.getElementById('video_' + user.user_id).clientWidth,
-            document.getElementById('video_' + user.user_id) &&
-                document.getElementById('video_' + user.user_id).clientHeight,
-        );
-        dispatch(
-            updateSpaceContent({
-                ...current_content.current,
-                width: current_content.current.option.width * ratio,
-                height: current_content.current.option.height * ratio,
-            }),
-        );
-    };
-
     useEffect(() => {
         try {
             if (videoStream.current.srcObject === null) return;
@@ -79,17 +58,12 @@ const RemoteVideo = props => {
     useEffect(() => {
         try {
             current_content.current = content;
-            window.addEventListener('resize', handleResize);
             updateVideoTrack();
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-        };
     }, [
         content && content.activate,
         ref && ref.current && ref.current.clientWidth,
@@ -120,22 +94,6 @@ const RemoteVideo = props => {
                         let activate = content && content.activate ? content.activate : false;
                         track.enabled = activate;
                         isOpen = activate;
-                        if (activate) {
-                            const ratio = getRatio(
-                                content.option.width,
-                                content.option.height,
-                                ref.current.clientWidth,
-                                ref.current.clientHeight,
-                            );
-
-                            dispatch(
-                                updateSpaceContent({
-                                    ...content,
-                                    width: content.option.width * ratio,
-                                    height: content.option.height * ratio,
-                                }),
-                            );
-                        }
                     }
                 });
         } catch (e) {
@@ -143,24 +101,6 @@ const RemoteVideo = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    };
-
-    const getRatio = (width, height, viewWidth, viewHeight) => {
-        let ratio = 1;
-
-        let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
-        }
-
-        let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
-
-        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
-
-        return ratio;
     };
 
     const renderVideo = () => {

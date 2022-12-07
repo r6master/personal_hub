@@ -18,6 +18,7 @@ import {
     resetSpaceContentMarkup,
     setContentMarkUp,
     updateSpaceContentControl,
+    updateSpaceContent,
 } from '../../../../actions';
 import {
     colorCodeToColor,
@@ -27,10 +28,12 @@ import {
 } from '../../../../utils/convertDrawValue';
 import { addMarkup, removeMarkup, clear2DMarkups, updateControl, addControl } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
+import { he } from 'date-fns/locale';
 
 const RemoveCamViewer = props => {
     const { content, isControl, width, height } = props;
     const touchRef = React.useRef(null);
+    const contents = useSelector(state => state.spaces.space.contents);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
@@ -51,6 +54,50 @@ const RemoveCamViewer = props => {
     const [is2DPlay, setIs2DPlay] = React.useState(null);
     const dispatch = useDispatch();
     const [fabricObject, setFabricObject] = React.useState(null);
+    const [screen, setScreen] = React.useState({
+        width: 0,
+        height: 0,
+    });
+
+    const handleResize = () => {
+        setScreen({
+            width:
+                document.getElementById('video_' + content.user_id) &&
+                document.getElementById('video_' + content.user_id).clientWidth,
+            height:
+                document.getElementById('video_' + content.user_id) &&
+                document.getElementById('video_' + content.user_id).clientHeight,
+        });
+    };
+
+    React.useEffect(() => {
+        const ratio = getRatio(
+            content.option.width,
+            content.option.height,
+            screen.width,
+            screen.height,
+        );
+
+        dispatch(
+            updateSpaceContent({
+                ...content,
+                width: content.option.width * ratio,
+                height: content.option.height * ratio,
+            }),
+        );
+    }, [screen]);
+
+    React.useEffect(() => {
+        const ratio = getRatio(content.option.width, content.option.height, width, height);
+
+        dispatch(
+            updateSpaceContent({
+                ...content,
+                width: content.option.width * ratio,
+                height: content.option.height * ratio,
+            }),
+        );
+    }, [width, height]);
 
     // markup 동기화 logic
     React.useEffect(() => {
@@ -109,15 +156,25 @@ const RemoveCamViewer = props => {
         if (content.module_name === 'zinnoGLASS' || !content.width || !content.height) return;
         if (content.activate) {
             init2DMode();
+            window.addEventListener('resize', handleResize);
         } else {
             setIs2DPlay(() => true);
+            window.removeEventListener('resize', handleResize);
         }
     }, [
         content && content.activate,
         content && content.width,
         content && content.height,
         isControl,
+        width,
+        height,
     ]);
+
+    React.useEffect(() => {
+        if (!is2DPlay) {
+            initFabric();
+        }
+    }, [content.width, content.height]);
 
     React.useEffect(() => {
         if (fabricObject === null) return;
@@ -163,6 +220,7 @@ const RemoveCamViewer = props => {
 
                 if (!is2DPlay === false) handleReset();
             }
+
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -265,6 +323,24 @@ const RemoveCamViewer = props => {
         }
     }, [toolBarOption]);
 
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
     const init2DMode = () => {
         if (content.controls) {
             let control_play =
@@ -291,13 +367,6 @@ const RemoveCamViewer = props => {
 
     const handleReset = () => {
         eventOff();
-        clear2DMarkups({
-            content_id: content.id,
-            id: null,
-            mode: types.CLEAN_TOOL,
-            attribute: null,
-            data: null,
-        });
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
     };
@@ -315,33 +384,8 @@ const RemoveCamViewer = props => {
         }
     };
 
-    const getRatio = (width, height, viewWidth, viewHeight) => {
-        let ratio = 1;
-
-        let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
-        }
-
-        let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
-
-        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
-
-        return ratio;
-    };
-
     const initFabric = () => {
-        let panelWidth = content.width;
-        let panelHeight = content.height;
-
-        if (!panelWidth || !panelHeight) {
-            let ratio = getRatio(content.option.width, content.option.height, width, height);
-            panelWidth = content.option.width * ratio;
-            panelHeight = content.option.height * ratio;
-        }
+        if (!content.width || !content.height) return;
 
         if (document.getElementById('remote-cam-' + content.id)) {
             document.getElementById('remote-cam-' + content.id).remove();
@@ -359,14 +403,15 @@ const RemoveCamViewer = props => {
         };
 
         const canvas = new fabric.Canvas(originCanvas.id, {
-            width: panelWidth,
-            height: panelHeight,
+            width: content.width,
+            height: content.height,
         });
 
-        if (content.markups && content.markups.length !== 0) {
-            for (let i = 0; i < content.markups.length; i++) {
-                dispatch(addContentMarkUps(content.markups[i]));
-                addObject(canvas, content.markups[i]);
+        let markups = contents.find(element => element.id === content.id).markups;
+        if (markups && markups.length !== 0) {
+            for (let i = 0; i < markups.length; i++) {
+                dispatch(addContentMarkUps(markups[i]));
+                addObject(canvas, markups[i]);
             }
         }
 
@@ -723,6 +768,14 @@ const RemoveCamViewer = props => {
                                       };
 
                                       updateControl(control_data);
+                                      
+                                      clear2DMarkups({
+                                          content_id: content.id,
+                                          id: null,
+                                          mode: types.CLEAN_TOOL,
+                                          attribute: null,
+                                          data: null,
+                                      });
                                   }
                                   setIs2DPlay(true);
                               }}

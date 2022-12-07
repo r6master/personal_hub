@@ -12,7 +12,7 @@ const Memo = props => {
     const { content, onNotificationOpen, onClose } = props;
     const initValues = {
         space_id: null,
-        content_id: null,
+        content: null,
         data: '',
     };
     const space = useSelector(state => state.spaces.space);
@@ -23,24 +23,32 @@ const Memo = props => {
     React.useEffect(() => {
         setValues({
             space_id: space.id,
-            content_id: content ? content.id : null,
+            content: content,
             data: '',
         });
     }, [isCreateMode]);
 
-    const handleCreateMemo = async() =>{
-        const request = await axios.post('/api/memo', values, await checkTokenExpire());
+    const handleCreateMemo = async () => {
+        const request = await axios.post(
+            '/api/memo',
+            {
+                space_id: values.space_id,
+                content_id: values.content && values.content.id,
+                data: values.data,
+            },
+            await checkTokenExpire(),
+        );
         const { is_success } = request.data;
         if (is_success) {
-            setIsCreateMode(!isCreateMode)
+            setIsCreateMode(!isCreateMode);
             onNotificationOpen('Memo has been added successfully', 'success');
         } else {
             onNotificationOpen('Error while creating memo', 'error');
         }
-    }
+    };
 
     const renderMemoCard = () => {
-        if(!memos) return;
+        if (!memos) return;
 
         let result = [];
         for (let i = 0; i < memos.length; i++) {
@@ -74,7 +82,9 @@ const Memo = props => {
         return (
             <div className="CreateMemoContainer">
                 <div className="Main">
-                    <label className="Caption1 ContentName">{content && content.title}</label>
+                    <label className="Caption1 ContentName">
+                        {values.content && values.content.title}
+                    </label>
                     <textarea
                         className="InputText Data"
                         value={values.data}
@@ -88,8 +98,15 @@ const Memo = props => {
                     ></textarea>
                 </div>
                 <div className="Footer">
-                    <button className="ButtonText4 Cancel" onClick={()=>setIsCreateMode(!isCreateMode)}>Cancel</button>
-                    <button className="ButtonText3 Save" onClick={handleCreateMemo}>Save</button>
+                    <button
+                        className="ButtonText4 Cancel"
+                        onClick={() => setIsCreateMode(!isCreateMode)}
+                    >
+                        Cancel
+                    </button>
+                    <button className="ButtonText3 Save" onClick={handleCreateMemo}>
+                        Save
+                    </button>
                 </div>
             </div>
         );
@@ -99,7 +116,7 @@ const Memo = props => {
         <div className="Memo">
             {!isCreateMode && (
                 <div className="Top">
-                    <button className="AddMemo" onClick={()=>setIsCreateMode(!isCreateMode)}>
+                    <button className="AddMemo" onClick={() => setIsCreateMode(!isCreateMode)}>
                         <PlusSlimIcon color="#3E7BFA" size={24} />
                         <label className="ButtonText3">Add note</label>
                     </button>
