@@ -1,8 +1,7 @@
 // Discourse community 로그인 창
-
 import React, { Component } from 'react';
 import axios from 'axios';
-import { Button, Form, Icon, Input, Typography, message } from 'antd';
+import { Button, Form, Icon, Input, Typography } from 'antd';
 import EmailVerificationModal from '../Modals/EmailVerificationModal';
 import styles from './DiscourseSSO.module.css';
 

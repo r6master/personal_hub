@@ -96,7 +96,11 @@ const SignIn = props => {
                 setToken(token);
                 setRefreshToken(refresh_token);
                 setMenu(feature_list);
-                console.log('token saved from signin.js');
+
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('token saved from signin.js');
+                }
+
                 if (rememberEmail === true) {
                     localStorage.setItem('REMEMBER_ME', email);
                 } else {
@@ -116,10 +120,14 @@ const SignIn = props => {
                 }
                 if (message.includes('Email')) {
                     setEmailError(message);
-                    console.log(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 } else {
                     setPasswordError(message);
-                    console.log(message);
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(message);
+                    }
                 }
             }
         } else {

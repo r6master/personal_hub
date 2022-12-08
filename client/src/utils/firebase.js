@@ -8,7 +8,9 @@ import { getFirebaseConfig } from './firebase-config';
 // https://firebase.google.com/docs/web/setup#config-object
 const firebaseApp = initializeApp(getFirebaseConfig());
 
-console.log('firebase initialzed');
+if (process.env.REACT_APP_START_TYPE === 'development'){
+    console.log('firebase initialzed');
+}
 
 // Retrieve an instance of Firebase Messaging so that it can handle background
 // messages.
@@ -20,10 +22,10 @@ export const getDeviceToken = async () => {
         vapidKey:
             'BE8I_aKnwWcU7gRJwUL56NcONPMDgOY2_z7ZgiCLQR4jEjaspcf6vvSZAesXZ1adaiVHbh8yJnyf6kj1VNmIfsc',
     });
-    // console.log(token);
 };
 
 onMessage(messaging, payload => {
-    console.log('Message received. ', payload);
-    // ...
+    if (process.env.REACT_APP_START_TYPE === 'development'){
+        console.log('Message received. ', payload);
+    }
 });

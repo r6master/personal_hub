@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IconButton, Input } from '@mui/material';
+import { IconButton } from '@mui/material';
 import CameraIcon from '../Icon/Camera';
 
 const Camera = props => {
