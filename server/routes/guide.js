@@ -1,4 +1,3 @@
-const passport = require("passport");
 const apiFilter = require("../utils/api_filter");
 const unzipper = require("unzipper");
 const { zip } = require("zip-a-folder");
@@ -17,7 +16,6 @@ const { AUTHENTICATE } = require('../services/authentication');
 const create_attach = require("../utils/create_attach");
 const create_thumbnail = require("../utils/create_thumbnail");
 const logger = require("../utils/logger")("guide.js");
-const { v4: uuidv4 } = require("uuid");
 
 module.exports = (app) => {
   app.get("/api/guide_accessiblity", AUTHENTICATE, async (req, res) => {

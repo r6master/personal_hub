@@ -15,7 +15,6 @@ import {
 const ARCList = React.lazy(() => import('./ARCList'));
 const ARCView = React.lazy(() => import('./ARCList/ARCView'));
 const CompanyManagement = React.lazy(() => import('./SettingPage/Company/CompanyManagement'));
-const CompanyInformation = React.lazy(() => import('./SettingPage/Company/CompanyInformation'));
 const CompanyModule = React.lazy(() => import('./SettingPage/Company/CompanyModule'));
 const CompanyPermission = React.lazy(() => import('./SettingPage/Organization/CompanyPermission'));
 const CompanyRole = React.lazy(() => import('./SettingPage/Organization/CompanyRole'));
@@ -47,7 +46,6 @@ const Contents = React.lazy(() => import('./Content'));
 const App = () => {
     const dispatch = useDispatch();
     const current_user = useSelector(state => state.current_user);
-    const company = useSelector(state => state.company.data);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
     const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
     const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
@@ -245,7 +243,6 @@ const App = () => {
                                 render={props => {
                                     // 접속된 사용자가 있을시 / path 로 강제이동
                                     if (current_user.data) {
-                                        console.log(current_user.data);
                                         return <Redirect to="/" />;
                                     } else {
                                         return <Start status={types.PAGE_TYPE.signIn} />;

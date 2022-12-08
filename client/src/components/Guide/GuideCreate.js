@@ -199,7 +199,7 @@ class GuideCreate extends Component {
         if (this.props.guide.data.privacy_level === this.props.privacy_level.group) {
             if (this.props.guide_group.data.length > 0) {
                 const request = await axios.post('/api/guide', formData, await checkTokenExpire());
-                const { is_success, guide, message } = request.data;
+                const { is_success, guide } = request.data;
                 if (is_success) {
                     const request2 = await axios.post(
                         '/api/guide_group_info',

@@ -1,4 +1,3 @@
-const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('role_permission.js');
 const { AUTHENTICATE } = require('../services/authentication');

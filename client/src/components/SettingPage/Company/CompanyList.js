@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../Style/Company.css';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import SearchBox from '../../Common/ETC/SearchBox';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import axios from 'axios';

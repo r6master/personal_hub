@@ -3,12 +3,9 @@ const query = require("../query");
 const { checkModuleAccessibility, getAccessibleFeature } = require('../services/authorization');
 const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');
 const apiFilter = require("../utils/api_filter");
-const {
-    randomColor
-} = require("../utils/random_string");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
-const { encodeAES, decodeAES } = require("../utils/crypto_rsa.js");
+const { encodeAES } = require("../utils/crypto_rsa.js");
 const keys = require("../../config/keys");
 
 module.exports = app => {
@@ -151,7 +148,6 @@ module.exports = app => {
                 token,
                 refresh_token: refreshToken,
                 feature_list: featureList,
-                profile_color: randomColor(req.user.first_name + req.user.last_name),
                 message: "",
             });
         } catch (error) {
@@ -265,7 +261,6 @@ module.exports = app => {
                 token,
                 refresh_token: refreshToken,
                 feature_list: featureList,
-                profile_color: randomColor(req.user.first_name + req.user.last_name),
                 iat: new Date().getTime(),
                 message: "",
             });

@@ -3995,11 +3995,17 @@ const query = {
   get_space_content_name: (content_id) => {
     return pool.query(
       `
-        select r.title
-        from space_contents as sc
-        inner join resource as r
-        on sc.resource_id = r.id
-        where sc.id = $1
+      SELECT r.title
+      FROM   space_contents AS sc
+             INNER JOIN resource AS r
+                     ON sc.resource_id = r.id
+      WHERE  sc.id = $1
+      UNION
+      SELECT bc.title
+      FROM   space_contents AS sc
+             INNER JOIN bundle_content AS bc
+                     ON sc.resource_id = bc.id
+      WHERE  sc.id = $1 
       `,
       [content_id]
     );

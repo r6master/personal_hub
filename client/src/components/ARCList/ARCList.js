@@ -143,8 +143,6 @@ const ARCList = () => {
 
         setData({
             data: request.guides,
-            // page: parseInt(request.page),
-            // limit: parseInt(request.limit),
             totalCount: parseInt(request.total_count),
         });
     };

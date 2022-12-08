@@ -1,4 +1,3 @@
-const passport = require('passport');
 const query = require('../query');
 const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('assign_guide.js');

@@ -37,7 +37,6 @@ const ProductManagement = () => {
     const dispatch = useDispatch();
     const products = useSelector(state => state.products);
     const companies = useSelector(state => state.companies.companies);
-    const company_group = useSelector(state => state.company_group);
     const current_user = useSelector(state => state.current_user);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
