@@ -831,7 +831,7 @@ const RemoveCamViewer = props => {
                 }}
             ></div>
 
-            {isControl && (
+            {isControl && ( // 1208
                 <>
                     <div className="BottomFrame">
                         <ToolBar
