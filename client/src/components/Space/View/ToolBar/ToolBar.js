@@ -37,17 +37,6 @@ const ToolBar = props => {
 
     const renderRemoteCam = () => {
         let result = [];
-        if (content.module_name === 'zinnoGLASS') {
-            result.push(
-                <Tool
-                    type={types.PLAY_TOOL}
-                    onPlay={onPlay}
-                    isPlay={isPlay}
-                    moduleName={content.module_name}
-                />,
-            );
-        }
-
         if (
             content.module_name === 'zinnoGLASS' ||
             (content.module_name !== 'zinnoGLASS' && !is2DMode)
@@ -82,8 +71,8 @@ const ToolBar = props => {
             (content.module_name !== 'zinnoGLASS' && !is2DMode)
         ) {
             result.push(<div className="VerticalLine"></div>);
-            result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} />);
-            result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} />);
+            result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} is2DMode={is2DMode}/>);
+            result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} is2DMode={is2DMode}/>);
             result.push(<div className="VerticalLine"></div>);
             result.push(
                 <Tool
@@ -91,6 +80,7 @@ const ToolBar = props => {
                     type={types.CLEAN_TOOL}
                     onReset={onReset}
                     markupLength={content && content.markups && content.markups.length}
+                    is2DMode={is2DMode}
                 />,
             );
         }

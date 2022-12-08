@@ -25,10 +25,10 @@ import {
     colorTypeToColor,
     pathToCoordinateRatio,
     coordinateToPathRatio,
+    coordinateToPath,
 } from '../../../../utils/convertDrawValue';
-import { addMarkup, removeMarkup, clear2DMarkups, updateControl, addControl } from '../../socket';
+import { addMarkup, removeMarkup, clear2DMarkups, updateControl, addControl, updateMarkup } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
-import { he } from 'date-fns/locale';
 
 const RemoveCamViewer = props => {
     const { content, isControl, width, height } = props;
@@ -38,6 +38,7 @@ const RemoveCamViewer = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const contentControl = useSelector(state => state.content_control);
     const contentMarkup = useSelector(state => state.content_markup);
+    const contentMarkups = useSelector(state => state.content_markups);
     const [isDragMove, setIsDragMove] = React.useState(false);
     const [zoom, setZoom] = React.useState(100);
     const [notification, setNotification] = React.useState({
@@ -46,18 +47,14 @@ const RemoveCamViewer = props => {
     });
     const [isPenDrawMode, setIsPenDrawMode] = React.useState(false);
     const [tempPoints, setTempPoints] = React.useState(null);
-    const [pauseScreenSize, setPauseScreenSize] = React.useState({
-        width: null,
-        height: null,
-    });
-    const [isPlay, setIsPlay] = React.useState(false);
-    const [is2DPlay, setIs2DPlay] = React.useState(null);
+    const [isPlay, setIsPlay] = React.useState(null);
     const dispatch = useDispatch();
     const [fabricObject, setFabricObject] = React.useState(null);
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
     });
+    let isDrag = false;
 
     const handleResize = () => {
         setScreen({
@@ -106,9 +103,36 @@ const RemoveCamViewer = props => {
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
 
+        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
+            switch (contentMarkup.content_markup.data.event) {
+                case 'StartMove':
+                    drawLaserStart(
+                        contentMarkup.content_markup.data.point.x * content.width,
+                        contentMarkup.content_markup.data.point.y * content.height,
+                    );
+                    break;
+
+                case 'Moving':
+                    drawLaser(
+                        contentMarkup.content_markup.data.point.x * content.width,
+                        contentMarkup.content_markup.data.point.y * content.height,
+                    );
+                    break;
+
+                case 'MoveDone':
+                    drawLaserEnd(
+                        contentMarkup.content_markup.data.point.x * content.width,
+                        contentMarkup.content_markup.data.point.y * content.height,
+                    );
+                    break;
+            }
+            return;
+        }
+
         if (
             contentMarkup.content_markup.mode === types.PEN_TOOL ||
-            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL
+            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
+            contentMarkup.content_markup.mode === types.STAMP_TOOL
         ) {
             addObject(fabricObject, contentMarkup.content_markup);
             dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
@@ -133,13 +157,6 @@ const RemoveCamViewer = props => {
     React.useEffect(() => {
         if (contentControl.control.content_id !== content.id) return;
 
-        if (content.module_name === 'zinnoGLASS') {
-            if (contentControl.control.mode === types.PLAY_TOOL) {
-                setIsPlay(contentControl.control.data.isPlay);
-            }
-            return;
-        }
-
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
@@ -147,18 +164,18 @@ const RemoveCamViewer = props => {
         }
 
         if (contentControl.control.mode === types.PLAY_TOOL) {
-            setIs2DPlay(contentControl.control.data.isPlay);
+            setIsPlay(contentControl.control.data.isPlay);
             dispatch(updateSpaceContentControl(contentControl.control));
         }
     }, [contentControl]);
 
     React.useEffect(() => {
-        if (content.module_name === 'zinnoGLASS' || !content.width || !content.height) return;
+        if (!content.width || !content.height) return;
         if (content.activate) {
             init2DMode();
             window.addEventListener('resize', handleResize);
         } else {
-            setIs2DPlay(() => true);
+            setIsPlay(() => true);
             window.removeEventListener('resize', handleResize);
         }
     }, [
@@ -171,7 +188,7 @@ const RemoveCamViewer = props => {
     ]);
 
     React.useEffect(() => {
-        if (!is2DPlay) {
+        if (!isPlay) {
             initFabric();
         }
     }, [content.width, content.height]);
@@ -179,7 +196,7 @@ const RemoveCamViewer = props => {
     React.useEffect(() => {
         if (fabricObject === null) return;
         if (isControl) {
-            if (!is2DPlay) {
+            if (!isPlay) {
                 dispatch(
                     setSpaceToolBarOption({
                         type: 'mode',
@@ -199,9 +216,7 @@ const RemoveCamViewer = props => {
     }, [fabricObject, isControl]);
 
     React.useEffect(() => {
-        if (content.module_name === 'zinnoGLASS') return;
-
-        if (!is2DPlay) {
+        if (!isPlay) {
             initFabric();
             dispatch(
                 setSpaceToolBarOption({
@@ -218,7 +233,7 @@ const RemoveCamViewer = props => {
             if (document.getElementById('remote-cam-' + content.id)) {
                 document.getElementById('remote-cam-' + content.id).remove();
 
-                if (!is2DPlay === false) handleReset();
+                if (!isPlay === false) handleReset();
             }
 
             dispatch(
@@ -229,11 +244,11 @@ const RemoveCamViewer = props => {
                 }),
             );
         }
-    }, [is2DPlay]);
+    }, [isPlay]);
 
     //화면 load시 tool 세팅
     React.useEffect(() => {
-        if (toolBarOption === {}) return;
+        if (toolBarOption === {} || !isPlay) return;
         sendDataDataChannel(
             JSON.stringify({ ...toolBarOption, content_id: content.id }),
             content.user_id,
@@ -242,11 +257,29 @@ const RemoveCamViewer = props => {
 
     React.useEffect(() => {
         if (toolBarOption === {} || !isControl) return;
-        if (content.module_name !== 'zinnoGLASS' && !is2DPlay) {
+        if (!isPlay) {
             if (fabricObject === null || !isControl) return;
             eventOff();
-            fabricObject.on('object:added', handleAddedObject);
-            fabricObject.on('object:removed', hadleRemoveObject);
+            if (toolBarOption.mode === types.WAND_TOOL) {
+                let data = {
+                    content_id: content.id,
+                    id: null,
+                    mode: types.WAND_TOOL,
+                    attribute: null,
+                    data: null,
+                };
+                sendDataDataChannel(JSON.stringify(data), null);
+
+                //laser fade out 기능 개발중
+                fabricObject.defaultCursor = 'crosshair';
+                fabricObject.selection = false;
+                fabricObject.on('mouse:up', handleLaserEnd);
+                fabricObject.on('mouse:down', handleLaserStart);
+                fabricObject.on('mouse:move', handleLaser);
+            } else {
+                fabricObject.on('object:added', handleAddedObject);
+                fabricObject.on('object:removed', hadleRemoveObject);
+            }
 
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
@@ -274,6 +307,10 @@ const RemoveCamViewer = props => {
                         fabricObject.remove(obj);
                     });
                 });
+            }
+
+            if (toolBarOption.mode === types.STAMP_TOOL) {
+                fabricObject.on('mouse:up', handleAddStamp);
             }
         } else {
             if (toolBarOption.mode === types.TEXT_TOOL) {
@@ -355,11 +392,11 @@ const RemoveCamViewer = props => {
                           })
                     : [];
 
-            setIs2DPlay(() => {
+            setIsPlay(() => {
                 return control_play && control_play.data ? control_play.data.isPlay : true;
             });
         } else {
-            setIs2DPlay(() => {
+            setIsPlay(() => {
                 return true;
             });
         }
@@ -413,6 +450,7 @@ const RemoveCamViewer = props => {
                 dispatch(addContentMarkUps(markups[i]));
                 addObject(canvas, markups[i]);
             }
+            dispatch(ActionCreators.clearHistory());
         }
 
         canvas.zoomToPoint(
@@ -457,10 +495,11 @@ const RemoveCamViewer = props => {
         });
     };
 
-    const addObject = (canvas, markup) => {
+    const addObject = async (canvas, markup) => {
         if (!content.width || !content.height) return;
         let object = null;
         canvas.getObjects().forEach(function (o) {
+            if (o === null) return;
             if (o.id === markup.id) {
                 canvas.remove(o);
             }
@@ -481,6 +520,7 @@ const RemoveCamViewer = props => {
                         selectable: false,
                     },
                 );
+                canvas.add(object);
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
@@ -497,21 +537,25 @@ const RemoveCamViewer = props => {
                         selectable: false,
                     },
                 );
+                canvas.add(object);
             }
 
-            canvas.add(object);
+            if (markup.mode === types.STAMP_TOOL) {
+                fabric.Image.fromURL(getIconPath(markup.attribute.stamp), function (oImg) {
+                    canvas.off('object:added');
+                    canvas.off('object:removed');
+                    oImg.set('id', markup.id);
+                    oImg.set('type', markup.mode);
+                    oImg.set('defaultCursor', 'default');
+                    oImg.set('left', markup.data.point[0] * content.width);
+                    oImg.set('top', markup.data.point[1] * content.height);
+                    canvas.add(oImg);
+                    canvas.renderAll();
+                    canvas.on('object:added', handleAddedObject);
+                    canvas.on('object:removed', hadleRemoveObject);
+                });
+            }
         }
-
-        object.setCoords();
-
-        object.set({
-            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        object.set({
-            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
         canvas.renderAll();
     };
 
@@ -541,9 +585,6 @@ const RemoveCamViewer = props => {
     const getCoordinates = e => {
         let x = e.nativeEvent.offsetX / touchRef.current.offsetWidth;
         let y = e.nativeEvent.offsetY / touchRef.current.offsetHeight;
-
-        if (pauseScreenSize.width) x = e.nativeEvent.offsetX / pauseScreenSize.width;
-        if (pauseScreenSize.height) y = e.nativeEvent.offsetY / pauseScreenSize.height;
 
         y = 1.0 - y;
 
@@ -603,78 +644,71 @@ const RemoveCamViewer = props => {
         convertArCamEvent(e);
     };
 
-    const handlePlay = isPlay => {
-        setIsPlay(isPlay);
+    const handleUndo = () => {
+        dispatch(ActionCreators.undo());
         if (isPlay) {
             sendDataDataChannel(
                 JSON.stringify({
                     content_id: content.id,
-                    mode: types.PLAY_TOOL,
-                    data: { isPlay: isPlay },
+                    id: null,
+                    mode: types.UNDO_TOOL,
+                    attribute: null,
+                    data: null,
                 }),
                 content.user_id,
             );
-            setPauseScreenSize({
-                ...pauseScreenSize,
-                width: null,
-                height: null,
-            });
         } else {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    mode: types.PLAY_TOOL,
-                    data: { isPlay: isPlay },
-                }),
-                content.user_id,
-            );
-            setPauseScreenSize({
-                ...pauseScreenSize,
-                width: touchRef.current.offsetWidth,
-                height: touchRef.current.offsetHeight,
-            });
+            const PresentMarkups = contentMarkups.present.content_markups;
+            const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
+            objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
+            fabricObject.discardActiveObject();
         }
-    };
-
-    const handleUndo = () => {
-        dispatch(ActionCreators.undo());
-        sendDataDataChannel(
-            JSON.stringify({
-                content_id: content.id,
-                id: null,
-                mode: types.UNDO_TOOL,
-                attribute: null,
-                data: null,
-            }),
-            content.user_id,
-        );
     };
 
     const handleRedo = () => {
         dispatch(ActionCreators.redo());
-        sendDataDataChannel(
-            JSON.stringify({
-                content_id: content.id,
-                id: null,
-                mode: types.REDO_TOOL,
-                attribute: null,
-                data: null,
-            }),
-            content.user_id,
-        );
+        if (isPlay) {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    id: null,
+                    mode: types.REDO_TOOL,
+                    attribute: null,
+                    data: null,
+                }),
+                content.user_id,
+            );
+        } else {
+            const PresentMarkups = contentMarkups.present.content_markups;
+            const FutureMarkups = contentMarkups.future[0].content_markups;
+            objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
+            fabricObject.discardActiveObject();
+        }
     };
 
     const handleClean = () => {
-        sendDataDataChannel(
-            JSON.stringify({
+        if (isPlay) {
+            sendDataDataChannel(
+                JSON.stringify({
+                    content_id: content.id,
+                    id: null,
+                    mode: types.CLEAN_TOOL,
+                    attribute: null,
+                    data: null,
+                }),
+                content.user_id,
+            );
+        } else {
+            clear2DMarkups({
                 content_id: content.id,
                 id: null,
                 mode: types.CLEAN_TOOL,
                 attribute: null,
                 data: null,
-            }),
-            content.user_id,
-        );
+            });
+            dispatch(resetContentMarkUps());
+            dispatch(ActionCreators.clearHistory());
+        }
     };
 
     const removeObject = id => {
@@ -734,6 +768,19 @@ const RemoveCamViewer = props => {
                 },
             };
         }
+        if (e.target.type === types.STAMP_TOOL) {
+            result = {
+                content_id: content.id,
+                id: e.target.id,
+                mode: toolBarOption.mode,
+                attribute: {
+                    stamp: toolBarOption.option.stamp,
+                },
+                data: {
+                    point: [e.target.left / content.width, e.target.top / content.height],
+                },
+            };
+        }
         return result;
     };
 
@@ -750,106 +797,304 @@ const RemoveCamViewer = props => {
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
+    const drawLaserStart = (x, y) => {
+        window.lastPoint = [];
+        window.laser = [];
+        window.laser.push(x);
+        window.laser.push(y);
+    };
+
+    const drawLaser = (x, y) => {
+        window.laser.push(x);
+        window.laser.push(y);
+        setTimeout(() => {
+            let arrPoint = [];
+            window.lastPoint.forEach(element => {
+                arrPoint.push(element);
+            });
+            window.laser.forEach(element => {
+                arrPoint.push(element);
+            });
+
+            let path = null;
+            path = new fabric.Path(coordinateToPath(arrPoint), {
+                id: uuid_v4,
+                type: types.WAND_TOOL,
+                strokeWidth: 5,
+                stroke: 'red',
+                strokeLineCap: 'round',
+                strokeLineJoin: 'round',
+                fill: null,
+            });
+            fabricObject.add(path);
+            path.animate('opacity', '0', {
+                duration: types.LASER_ANIMATION_DURATION,
+                onChange: fabricObject.renderAll.bind(fabricObject),
+                onComplete: function () {
+                    fabricObject.remove(path);
+                },
+            });
+            fabricObject.renderAll();
+            window.lastPoint = [x, y];
+            window.laser = [];
+        }, types.LASER_DRAW_DURATION);
+    };
+
+    const drawLaserEnd = () => {
+        window.lastPoint = [];
+        window.laser = [];
+    };
+
+    const handleLaserStart = event => {
+        isDrag = true;
+        drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
+
+        let eventType = types.POINTING.find(element => element.type === 'mousedown');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x / content.width,
+                    y: event.absolutePointer.y / content.height,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data), null);
+    };
+
+    const handleLaser = event => {
+        if (!isDrag) return;
+        drawLaser(event.absolutePointer.x, event.absolutePointer.y);
+
+        let eventType = types.POINTING.find(element => element.type === 'mousemove');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x / content.width,
+                    y: event.absolutePointer.y / content.height,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data), null);
+    };
+
+    const handleLaserEnd = event => {
+        isDrag = false;
+        drawLaserEnd();
+
+        let eventType = types.POINTING.find(element => element.type === 'mouseup');
+        let data = {
+            content_id: content.id,
+            id: null,
+            mode: types.POINTING_TOOL,
+            attribute: null,
+            data: {
+                event: eventType.value,
+                point: {
+                    x: event.absolutePointer.x / content.width,
+                    y: event.absolutePointer.y / content.height,
+                },
+            },
+        };
+        sendDataDataChannel(JSON.stringify(data), null);
+    };
+
+    const getIconPath = type => {
+        let icon = '';
+        switch (type) {
+            case types.MARK_UP_ARROW_DOWN:
+                icon = '/icon/mark_up_arrow_down.svg';
+                break;
+
+            case types.MARK_UP_ARROW_UP:
+                icon = '/icon/mark_up_arrow_up.svg';
+                break;
+
+            case types.MARK_UP_CAUTION:
+                icon = '/icon/mark_up_caution.svg';
+                break;
+
+            default:
+                break;
+        }
+        return icon;
+    };
+
+    const getIconPosition = (type, x, y, width, height) => {
+        let result = {
+            x: x,
+            y: y,
+        };
+        switch (type) {
+            case types.MARK_UP_ARROW_DOWN:
+                result = {
+                    x: x - width / 2,
+                    y: y - height,
+                };
+                break;
+
+            case types.MARK_UP_ARROW_UP:
+                result = {
+                    x: x - width / 2,
+                    y: y,
+                };
+                break;
+
+            case types.MARK_UP_CAUTION:
+                result = {
+                    x: x - width / 2,
+                    y: y - height / 2,
+                };
+                break;
+
+            default:
+                break;
+        }
+        return result;
+    };
+
+    const handleAddStamp = event => {
+        fabric.Image.fromURL(getIconPath(toolBarOption.option.stamp), function (oImg) {
+            const position = getIconPosition(
+                toolBarOption.option.stamp,
+                event.absolutePointer.x,
+                event.absolutePointer.y,
+                oImg.getWidth(),
+                oImg.getScaledHeight(),
+            );
+            oImg.set('id', uuid_v4());
+            oImg.set('type', toolBarOption.mode);
+            oImg.set('defaultCursor', 'default');
+            oImg.set('left', position.x);
+            oImg.set('top', position.y);
+            fabricObject.add(oImg);
+            fabricObject.renderAll();
+        });
+    };
+
+    const objectCompareProcess = (sourceArray, targetArray, mode) => {
+        fabricObject.off('object:added');
+        fabricObject.off('object:removed');
+        if (
+            (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
+            sourceArray.length < targetArray.length
+        ) {
+            targetArray.filter(element => {
+                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
+                addMarkup(element);
+                addObject(fabricObject, element);
+            });
+        } else if (sourceArray.length > targetArray.length) {
+            const removeArray = sourceArray.filter(x => !targetArray.includes(x));
+            removeArray.forEach(element => {
+                removeMarkup({ ...element, mode: types.ERASER_TOOL });
+                removeObject(element.id);
+            });
+        } else if (sourceArray.length === targetArray.length) {
+            targetArray.forEach(element => {
+                updateMarkup(element);
+                addObject(fabricObject, element);
+            });
+        }
+        fabricObject.on('object:added', handleAddedObject);
+        fabricObject.on('object:removed', hadleRemoveObject);
+    };
+
     return (
         <div className="RemoteViewer">
             {isControl &&
-                (content.module_name !== 'zinnoGLASS' && !is2DPlay
-                    ? content.module_name !== 'zinnoGLASS' && (
-                          <button
-                              className="ButtonText ModeDone2DButton"
-                              onClick={() => {
-                                  if (isControl) {
-                                      let control_data = {
-                                          content_id: content.id,
-                                          mode: types.PLAY_TOOL,
-                                          data: {
-                                              isPlay: true,
-                                          },
-                                      };
+                (!isPlay ? (
+                    <button
+                        className="ButtonText ModeDone2DButton"
+                        onClick={() => {
+                            if (isControl) {
+                                let control_data = {
+                                    content_id: content.id,
+                                    mode: types.PLAY_TOOL,
+                                    data: {
+                                        isPlay: true,
+                                    },
+                                };
 
-                                      updateControl(control_data);
-                                      
-                                      clear2DMarkups({
-                                          content_id: content.id,
-                                          id: null,
-                                          mode: types.CLEAN_TOOL,
-                                          attribute: null,
-                                          data: null,
-                                      });
-                                  }
-                                  setIs2DPlay(true);
-                              }}
-                          >
-                              Done
-                          </button>
-                      )
-                    : content.module_name !== 'zinnoGLASS' && (
-                          <button
-                              className="Mode2DButton"
-                              onClick={() => {
-                                  if (isControl) {
-                                      let control_data = {
-                                          content_id: content.id,
-                                          mode: types.PLAY_TOOL,
-                                          data: {
-                                              isPlay: false,
-                                          },
-                                      };
+                                updateControl(control_data);
 
-                                      updateControl(control_data);
-                                  }
-                                  setIs2DPlay(false);
-                              }}
-                          >
-                              <NoteIcon size={32} color="#FFFFFF" />
-                          </button>
-                      ))}
+                                clear2DMarkups({
+                                    content_id: content.id,
+                                    id: null,
+                                    mode: types.CLEAN_TOOL,
+                                    attribute: null,
+                                    data: null,
+                                });
+                            }
+                            setIsPlay(true);
+                        }}
+                    >
+                        Done
+                    </button>
+                ) : (
+                    <button
+                        className="Mode2DButton"
+                        onClick={() => {
+                            if (isControl) {
+                                let control_data = {
+                                    content_id: content.id,
+                                    mode: types.PLAY_TOOL,
+                                    data: {
+                                        isPlay: false,
+                                    },
+                                };
+
+                                updateControl(control_data);
+                            }
+                            setIsPlay(false);
+                        }}
+                    >
+                        <NoteIcon size={32} color="#FFFFFF" />
+                    </button>
+                ))}
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
                 style={{ width: content.width, height: content.height }}
                 onMouseMove={e => {
-                    if (
-                        (content.module_name === 'zinnoGLASS' && !isPlay) ||
-                        (isControl && is2DPlay)
-                    )
-                        isDragMove && handleMouseMove(e);
+                    if (isControl && isPlay) isDragMove && handleMouseMove(e);
                 }}
                 onMouseUp={e => {
-                    if (
-                        (content.module_name === 'zinnoGLASS' && !isPlay) ||
-                        (isControl && is2DPlay)
-                    )
-                        handleMouseUp(e);
+                    if (isControl && isPlay) handleMouseUp(e);
                 }}
                 onMouseDown={e => {
-                    if (
-                        (content.module_name === 'zinnoGLASS' && !isPlay) ||
-                        (isControl && is2DPlay)
-                    )
-                        handleMouseDown(e);
+                    if (isControl && isPlay) handleMouseDown(e);
                 }}
             ></div>
 
-            {isControl && (
-                <>
-                    <div className="BottomFrame">
-                        <ToolBar
-                            toolType={types.AR_CAM_TOOL}
-                            isPenDraw={isPenDrawMode}
-                            onPlay={handlePlay}
-                            content={content}
-                            onUndo={handleUndo}
-                            onRedo={handleRedo}
-                            onReset={handleClean}
-                            isPlay={isPlay}
-                            is2DMode={!is2DPlay}
-                            onZoom={handleZoom}
-                            zoom={zoom}
-                        />
-                    </div>
-                </>
-            )}
+            {isControl &&
+                ((content.module_name === 'zinnoGLASS' && !isPlay) ||
+                    content.module_name !== 'zinnoGLASS') && (
+                    <>
+                        <div className="BottomFrame">
+                            <ToolBar
+                                toolType={types.AR_CAM_TOOL}
+                                isPenDraw={isPenDrawMode}
+                                content={content}
+                                onUndo={handleUndo}
+                                onRedo={handleRedo}
+                                onReset={handleClean}
+                                is2DMode={!isPlay}
+                                onZoom={handleZoom}
+                                zoom={zoom}
+                            />
+                        </div>
+                    </>
+                )}
             <InfoNotification value={notification.value} isOpen={notification.isOpen} />
         </div>
     );
