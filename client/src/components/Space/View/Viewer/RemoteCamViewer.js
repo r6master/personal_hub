@@ -546,6 +546,7 @@ const RemoveCamViewer = props => {
                     canvas.off('object:removed');
                     oImg.set('id', markup.id);
                     oImg.set('type', markup.mode);
+                    oImg.set('selectable', false);
                     oImg.set('defaultCursor', 'default');
                     oImg.set('left', markup.data.point[0] * content.width);
                     oImg.set('top', markup.data.point[1] * content.height);
@@ -974,6 +975,7 @@ const RemoveCamViewer = props => {
             oImg.set('id', uuid_v4());
             oImg.set('type', toolBarOption.mode);
             oImg.set('defaultCursor', 'default');
+            oImg.set('selectable', false);
             oImg.set('left', position.x);
             oImg.set('top', position.y);
             fabricObject.add(oImg);
