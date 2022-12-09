@@ -1,10 +1,10 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../Style/Space.css';
 import * as types from '../../../type';
-import ChevronDownIcon from '../../../../Common/Icon/ChevronDown';
+import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import axios from 'axios';
-import { checkTokenExpire } from '../../../../../utils/auth';
-import ContentIcon from '../../../../Common/ETC/ContentIcon';
+import { checkTokenExpire } from '../../../../utils/auth';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const BundleViewer = props => {
     const { content, onNotificationOpen, spaceID, isControl } = props;

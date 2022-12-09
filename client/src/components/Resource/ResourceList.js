@@ -33,14 +33,6 @@ const ResourceList = props => {
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isGroupPath, setIsGroupPath] = React.useState(false);
-    const [groupPath, setGroupPath] = React.useState('');
-    const [searchParam, setSearchParam] = React.useState({
-        type: 'model',
-        keyword: null,
-        sort_key: 'title',
-        sort_order: 'DESC',
-    });
 
     // Table related states
     const [selectedRow, setSelectedRow] = useState('');
@@ -84,13 +76,11 @@ const ResourceList = props => {
     const handleGroupModalOpen = () => {
         onSetIsAddModalStatus()
         setIsGroupModalVisible(true);
-        setIsGroupPath(false);
     };
 
     const handleGroupModalCancel = () => {
         onSetIsAddModalStatus()
         setIsGroupModalVisible(false);
-        setIsGroupPath(true);
     };
 
     const handleGroupChange = () => {};
@@ -105,7 +95,6 @@ const ResourceList = props => {
             );
 
             path = `${request.data.path} \n ${path}`;
-            setGroupPath(path);
         });
     };
 
@@ -194,7 +183,6 @@ const ResourceList = props => {
 
             request = await axios.post('/api/uploadfile', formData, await checkTokenExpire());
             const upload_is_success = request.data.is_success;
-            const error_message = request.data.message;
 
             if (!upload_is_success) {
                 setNotification({

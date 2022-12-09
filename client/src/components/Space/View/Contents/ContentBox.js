@@ -1,37 +1,11 @@
 import * as React from 'react';
-import '../../Style/Spaces.css';
-import NoContent from '../../../Common/Icon/NoContent';
-import ImageIcon from '../../../Common/Icon/Image';
-import Model3DIcon from '../../../Common/Icon/Model3D';
-import PdfIcon from '../../../Common/Icon/Pdf';
+import '../../Style/Space.css';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import * as types from '../../type';
-import VideoIcon from '../../../Common/Icon/Video';
-import DocumentIcon from '../../../Common/Icon/Document';
-import BundleIcon from '../../../Common/Icon/Bundle';
 import numberFormatter from '../../../../utils/numberFormatter';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
-
-    const renderContentIcon = content => {
-        switch (content.type) {
-            case types.MODEL_TOOL:
-                return <Model3DIcon size={32} />;
-            case types.PDF_TOOL:
-                return <PdfIcon size={32} />;
-            case types.IMAGE_TOOL:
-                return <ImageIcon size={32} />;
-            case types.VIDEO_TOOL:
-                return <VideoIcon size={32} />;
-            case types.PROCEDURE_TOOL:
-                return <DocumentIcon size={32} />;
-            case types.BUNDLE_TOOL:
-                return <BundleIcon size={38} />;
-            default:
-                return <NoContent size={60} />;
-        }
-    };
 
     return (
         <>
@@ -48,7 +22,7 @@ const ContentBox = props => {
                         {content.thumbnail_url ? (
                             <img src={content.thumbnail_url} />
                         ) : (
-                            <div>{renderContentIcon(content)}</div>
+                            <ContentIcon type={content.type} size={32} />
                         )}
                     </div>
                     <label

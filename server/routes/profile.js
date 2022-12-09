@@ -1,9 +1,6 @@
-const passport = require('passport');
-const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const { AUTHENTICATE } = require('../services/authentication');
 const query = require('../query');
-// const create_file = require('../utils/create_file');
 const storage = require('../utils/storage');
 const logger = require('../utils/logger')('profile.js');
 const apiFilter = require('../utils/api_filter');

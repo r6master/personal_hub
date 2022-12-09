@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import { Button, Form, notification, Row, Col } from 'antd';
+import { Button, Form, notification } from 'antd';
 import {
     fetchGroupData,
     setGroupItem,
@@ -54,12 +54,8 @@ class GroupManagement extends Component {
     }
 
     async componentDidMount() {
-        const { company_id, is_system_admin } = this.props.current_user.data;
         if (this.props.groups.selected_group_company_item !== null) {
             this.pageMoveSelect(this.props.groups.selected_group_company_item);
-        } else {
-            // 시스템 어드민일시 회사 목록 요청
-            //     this.handleSelect({ id: this.props.companies.companies[0].id });
         }
     }
 
@@ -209,8 +205,6 @@ class GroupManagement extends Component {
     }
 
     renderContent() {
-        const { isFetchingGroupData } = this.state;
-
         const selectKey = [];
         selectKey.push(this.props.groups.selected_group_item);
 

@@ -1,6 +1,5 @@
 import React from 'react';
 import '../Style/Common.css';
-import NoContent from '../Icon/NoContent';
 import ImageIcon from '../Icon/Image';
 import Model3DIcon from '../Icon/Model3D';
 import PdfIcon from '../Icon/Pdf';

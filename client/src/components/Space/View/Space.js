@@ -13,19 +13,19 @@ import {
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
-import ContentsSearchModal from './Contents/Search/ContentsSearchModal';
+import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
 import AddUsersButton from '../../Common/Button/AddUsers';
 import ChatButton from '../../Common/Button/Chat';
-import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket, testPingSocket } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
-import ContentListItem from './Contents/Search/ContentListItem';
+import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
 import {
     unsubscribeWebRtcSocket,
@@ -33,8 +33,8 @@ import {
     testDisconnectWebrtc,
     testReconnectWebrtc,
 } from '../webrtcSocket';
-import ImageViewer from './Contents/Viewer/ImageViewer';
-import BundleViewer from './Contents/Viewer/BundleViewer';
+import ImageViewer from './Viewer/ImageViewer';
+import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
@@ -43,17 +43,21 @@ import PDFViewerV2 from './Contents/Viewer/PDFViewerV2';
 import PDFViewerV3 from './Contents/Viewer/PDFViewerV3';
 import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
 import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
+import PDFViewer from './Viewer/PDFViewer';
+import RemoveCamViewer from './Viewer/RemoteCamViewer';
+import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
-import NoteIcon from '../../Common/Icon/Note';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
+import { v4 as uuid_v4 } from 'uuid';
 
 const Space = props => {
+    let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
@@ -61,19 +65,15 @@ const Space = props => {
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const [webRTCUserList, setWebRTCUserList] = React.useState([]);
     const [isExit, setIsExit] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
-    const [is2DMode, setIs2DMode] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
     const [content, setContent] = React.useState(null);
-    const [isLoading, setIsLoading] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
-    const [isOpenMyCam, setIsOpenMyCam] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
@@ -88,13 +88,21 @@ const Space = props => {
 
     const handleDisconnect = (e, space_id) => {
         e.preventDefault();
-        console.log('unexpected space exit detected');
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('unexpected space exit detected');
+        }
         handleExitSpace(space_id);
     };
 
+    const [sampleData, setSampleData] = React.useState(null);
+
     React.useEffect(() => {
+        restAPIPingResult = [];
+
         if (!space.id) return;
-        console.log('add unexpected space exit event handling');
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('add unexpected space exit event handling');
+        }
 
         window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
         window.addEventListener('unload', e => handleDisconnect(e, space.id));
@@ -106,6 +114,12 @@ const Space = props => {
 
     React.useEffect(() => {
         try {
+            let a = '';
+            for (let i = 0; i < 10000; i++) {
+                a += 'a';
+            }
+            setSampleData(a);
+
             joinSpace(currentUser.data.id);
 
             if (
@@ -124,16 +138,20 @@ const Space = props => {
                 dispatch(resetSpaceChat());
             };
         } catch (e) {
-            console.log(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
             history.push(`/space/lobby`);
         }
     }, []);
 
     React.useEffect(() => {
         try {
-            if (space.isSpaceSocket === false) {
-                console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-                subscribeHubSocket(dispatch, closeSpace, space.id);
+            if (space && space.id && space.isSpaceSocket === false) {
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                }
+                subscribeHubSocket(dispatch, closeSpace, null, sampleData);
                 joinHubSocket(space.id, currentUser.data.id);
             }
         } catch (e) {}
@@ -145,15 +163,6 @@ const Space = props => {
         let contents = space.contents;
         setIsContents(false);
 
-        setIsOpenMyCam(false);
-        const myContent = contents.find(
-            element => element.type === 'camera' && element.user_id === currentUser.data.id,
-        );
-
-        if (myContent) {
-            setIsOpenMyCam(true);
-        }
-
         for (let i = 0; i < contents.length; i++) {
             if (contents[i].activate === true) {
                 setIsContents(contents[i].activate);
@@ -164,7 +173,6 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-        setIs2DMode(false);
     }, [space.contents]);
 
     React.useEffect(() => {
@@ -182,15 +190,11 @@ const Space = props => {
         setIsControl(has_control);
     }, [space.users]);
 
-    const syncLoading = value => {
-        setIsLoading(value);
-    };
-
     const closeSpace = () => {
         setIsEndSpace(true);
     };
 
-    const handleEndSpace = () => {
+    const handleRedirectLobby = () => {
         history.push(`/space/lobby`);
     };
 
@@ -217,13 +221,15 @@ const Space = props => {
             const { is_success, space_id } = request.data;
 
             if (is_success) {
-                subscribeHubSocket(dispatch, closeSpace, spaceId);
+                subscribeHubSocket(dispatch, closeSpace, spaceId, sampleData);
                 joinHubSocket(space_id, user_id);
             } else {
                 history.push(`/space/lobby`);
             }
         } catch (e) {
-            console.log(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
             history.push(`/space/lobby`);
         }
     };
@@ -314,7 +320,9 @@ const Space = props => {
             }
             return result;
         } catch (e) {
-            console.log(e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -358,26 +366,6 @@ const Space = props => {
         } else {
             setIsMember(true);
         }
-    };
-
-    const handleArCAMClick = async () => {
-        const request = await axios.post(
-            '/api/space_ar_camera_open',
-            { space_id: space.id },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-
-        if (!is_success) {
-            handleNotificationOpen(message, 'error');
-        }
-
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isArCAM: true,
-            }),
-        );
     };
 
     const handleArCAMCloseClick = async content_id => {
@@ -427,7 +415,46 @@ const Space = props => {
         testReconnectWebrtc(spaceID);
     };
 
-    const EndSpace = async () => {
+    const testRestApi = async data => {
+        restAPIPingResult = [];
+        for (let i = 0; i < 5; i++) {
+            const request = await axios.post(
+                `/api/test_ping`,
+                {
+                    id: uuid_v4(),
+                    timestamp: new Date().getTime(),
+                    data: JSON.stringify(data),
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, result } = request.data;
+
+            if (is_success) {
+                let resPingTime = new Date();
+                let reqPingTime = new Date(result.timestamp);
+                let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+
+                restAPIPingResult.push({
+                    id: result.id,
+                    interval: diffTime,
+                });
+
+                if (restAPIPingResult.length >= 5) {
+                    let totalTime = 0;
+                    for (let i = 0; i < restAPIPingResult.length; i++) {
+                        totalTime += restAPIPingResult[i].interval;
+                    }
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
+                        console.log(
+                            'rest api ping time: ' + totalTime / restAPIPingResult.length + 'ms',
+                        );
+                    }
+                }
+            }
+        }
+    };
+
+    const handleEndSpace = async () => {
         const request = await axios.put(
             `/api/space_quit?space_id=${space.id}`,
             { space_id: space.id },
@@ -472,9 +499,7 @@ const Space = props => {
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 isFollow={isFollow}
-                                syncLoading={syncLoading}
                                 width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
                             />
                         </div>,
                     );
@@ -483,12 +508,7 @@ const Space = props => {
                 case types.VIDEO_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <VideoViewer
-                                content={space.contents[i]}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                            />
+                            <VideoViewer content={space.contents[i]} isControl={isControl} />
                         </div>,
                     );
                     break;
@@ -499,10 +519,34 @@ const Space = props => {
                             <BundleViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
                                 onNotificationOpen={handleNotificationOpen}
                                 spaceID={space.id}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.AR_CAM_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <RemoveCamViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
+                            />
+                        </div>,
+                    );
+                    break;
+
+                case types.MODEL_TOOL:
+                    result.push(
+                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                            <RemoveCamViewer
+                                content={space.contents[i]}
+                                isControl={isControl}
+                                width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
                             />
                         </div>,
                     );
@@ -565,7 +609,7 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {space && webRTCUserList && renderAvatar(space, webRTCUsers)}
+                            {space && renderAvatar(space, webRTCUsers)}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -592,6 +636,32 @@ const Space = props => {
                                 />
                             </div>
                             <div className="ExitContainer">
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={() => testPingSocket(sampleData)}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="Socket Ping"
+                                        fontSize="10px"
+                                    />
+                                )}
+                                {process.env.REACT_APP_START_TYPE === 'development' && (
+                                    <BaseFrameButton
+                                        onClick={() => testRestApi(sampleData)}
+                                        icon={null}
+                                        isOutlined={false}
+                                        isLoading={false}
+                                        width="3.688rem"
+                                        height="1.875rem"
+                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
+                                        title="RestAPI Ping"
+                                        fontSize="10px"
+                                    />
+                                )}
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
                                         onClick={testDisconnect}
@@ -703,28 +773,6 @@ const Space = props => {
                                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                 </button>
                             )}
-
-                        {content &&
-                            content.activate &&
-                            content.module_name !== 'zinnoGLASS' &&
-                            isControl &&
-                            (content.type === types.AR_CAM_TOOL ||
-                                content.type === types.MODEL_TOOL) &&
-                            (is2DMode ? (
-                                <button
-                                    className="ButtonText ModeDone2DButton"
-                                    onClick={() => setIs2DMode(!is2DMode)}
-                                >
-                                    Done
-                                </button>
-                            ) : (
-                                <button
-                                    className="Mode2DButton"
-                                    onClick={() => setIs2DMode(!is2DMode)}
-                                >
-                                    <NoteIcon size={32} color="#FFFFFF" />
-                                </button>
-                            ))}
                         <div
                             className="Contents"
                             style={{
@@ -733,17 +781,6 @@ const Space = props => {
                             }}
                         >
                             {renderContents()}
-                            {content &&
-                                content.activate &&
-                                (content.type === types.AR_CAM_TOOL ||
-                                    content.type === types.MODEL_TOOL) &&
-                                isControl && (
-                                    <RemoveCamViewer
-                                        content={content}
-                                        isControl={isControl}
-                                        is2DMode={is2DMode}
-                                    />
-                                )}
                             {space.id && (
                                 <WebRTC
                                     handleNotificationOpen={handleNotificationOpen}
@@ -802,6 +839,7 @@ const Space = props => {
                     isOpen={isAttendeesModal}
                     space={space}
                     onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                    sampleData={sampleData}
                 />
             </div>
             <Notification
@@ -814,7 +852,7 @@ const Space = props => {
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
-                onClick={handleEndSpace}
+                onClick={handleRedirectLobby}
             />
             {!isControl && (
                 <MessageBox
@@ -835,7 +873,7 @@ const Space = props => {
                     buttonText2="Leave"
                     isOpen={isExit}
                     buttonCount={3}
-                    onClick1={EndSpace}
+                    onClick1={handleEndSpace}
                     onClick2={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />

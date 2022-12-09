@@ -39,7 +39,9 @@ const BaseFrame = props => {
                     setIsOption(false);
                 }
             } catch (ex) {
-                console.log('[ERROR]' + ex.message);
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('[ERROR]' + ex.message);
+                }
             }
         });
         return () => {};

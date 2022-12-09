@@ -51,7 +51,7 @@ export const resetContents = () => ({
 
 export const setContentsPage = page => ({
     type: types.SET_CONTENTS_PAGE,
-    payload: page
+    payload: page,
 });
 
 export const resetContentsPage = () => ({
@@ -918,7 +918,7 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
         `/api/inapp_notis?is_display_read=${is_display_read}`,
         await checkTokenExpire(),
     );
-    const { is_success, result, message } = request.data;
+    const { is_success, result } = request.data;
     if (is_success) {
         dispatch({
             type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
@@ -1846,9 +1846,24 @@ export const resetSpaceContentMarkup = content_id => ({
     payload: content_id,
 });
 
-export const setIsWebrtcStatus = (isWebRTCSocket) => ({
+export const updateSpaceContentControl = control => ({
+    type: types.UPDATE_SPACE_CONTENT_CONTROL,
+    payload: control,
+});
+
+export const removeSpaceContentControl = control => ({
+    type: types.REMOVE_SPACE_CONTENT_CONTROL,
+    payload: control,
+});
+
+export const resetSpaceContentControl = content_id => ({
+    type: types.RESET_SPACE_CONTENT_CONTROL,
+    payload: content_id,
+});
+
+export const setIsWebrtcStatus = isWebRTCSocket => ({
     type: types.SET_WEBRTC_SOCKET_STATUS,
-    payload: isWebRTCSocket
+    payload: isWebRTCSocket,
 });
 
 export const resetSpace = () => ({
@@ -1875,7 +1890,7 @@ export const resetSpaceChat = () => ({
 
 export const fetchPrivacyLevelData = () => async dispatch => {
     const request = await axios.get(`/api/privacy_level`, await checkTokenExpire());
-    const { is_success, privacy_level, message } = request.data;
+    const { is_success, privacy_level } = request.data;
     if (is_success) {
         dispatch({
             type: types.FETCH_PRIVACY_LEVEL_DATA_SUCCESS,

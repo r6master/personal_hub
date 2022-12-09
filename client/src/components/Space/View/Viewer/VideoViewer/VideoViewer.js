@@ -1,23 +1,23 @@
 import * as React from 'react';
-import '../../../../Style/Space.css';
+import '../../../Style/Space.css';
 import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../../type';
+import * as types from '../../../type';
 import ToolBar from '../../ToolBar/ToolBar';
-import Bookmark from '../../../../../Common/Icon/Bookmark';
-import PreviousIcon from '../../../../../Common/Icon/Previous';
-import NextIcon from '../../../../../Common/Icon/Next';
+import Bookmark from '../../../../Common/Icon/Bookmark';
+import PreviousIcon from '../../../../Common/Icon/Previous';
+import NextIcon from '../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
-import VideoSiderBar from '../../../../../Common/ETC/VideoSiderBar';
+import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
-import PauseIcon from '../../../../../Common/Icon/Pause';
+import PauseIcon from '../../../../Common/Icon/Pause';
 import {
     coordinateToPath,
     pathToCoordinate,
     colorCodeToColor,
     colorTypeToColor,
-} from '../../../../../../utils/convertDrawValue';
+} from '../../../../../utils/convertDrawValue';
 import {
     addMarkup,
     updateMarkup,
@@ -25,17 +25,16 @@ import {
     clearMarkups,
     addControl,
     updateControl,
-} from '../../../../socket';
+} from '../../../socket';
 import {
     addContentMarkUps,
-    updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBarOption,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-} from '../../../../../../actions';
+} from '../../../../../actions';
 
 const VideoViewer = props => {
     const { content, isControl } = props;
@@ -60,18 +59,15 @@ const VideoViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!content.activate) {
+            if (document.getElementById('video-' + content.id)) {
+                document.getElementById('video-' + content.id).remove();
+            }
             const observedVideoElement = ref && ref.current;
             observedVideoElement.pause();
-            console.log(observedVideoElement.id);
         } else {
             initVideo();
-            initFabric();
         }
     }, [content.activate]);
-
-    React.useEffect(() => {
-        console.log(ref && ref.current);
-    }, [ref && ref.current]);
 
     React.useEffect(() => {
         window.addEventListener('resize', initFabric);
@@ -122,16 +118,6 @@ const VideoViewer = props => {
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                }),
-            );
         } else {
             if (document.getElementById('video-' + content.id)) {
                 document.getElementById('video-' + content.id).remove();
@@ -151,7 +137,7 @@ const VideoViewer = props => {
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
@@ -159,7 +145,7 @@ const VideoViewer = props => {
             if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }
@@ -176,7 +162,9 @@ const VideoViewer = props => {
                 });
             }
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption]);
 
@@ -355,6 +343,8 @@ const VideoViewer = props => {
         canvas.setHeight(ref.current.videoHeight * ratio);
 
         dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
+
         if (content.markups.length !== 0) {
             for (let i = 0; i < content.markups.length; i++) {
                 dispatch(addContentMarkUps(content.markups[i]));
@@ -372,6 +362,17 @@ const VideoViewer = props => {
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
+
+        dispatch(
+            setSpaceToolBarOption({
+                type: 'mode',
+                mode: types.PEN_TOOL,
+                option: {
+                    weight: types.SIZE_MIDDLE,
+                    color: types.MARK_UP_COLOR_GREEN,
+                },
+            }),
+        );
     };
 
     const initVideo = () => {
@@ -424,7 +425,7 @@ const VideoViewer = props => {
             });
         }
 
-        if (!isPlay) {
+        if (!isPlay && isControl) {
             initFabric();
         }
     };
@@ -436,7 +437,9 @@ const VideoViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 
@@ -747,9 +750,9 @@ const VideoViewer = props => {
                     <div className="TimeLine">
                         {timeLine.currentTime && (
                             <div className="current">
-                                {`${new Date(
-                                    timeLine.currentTime * 1000,
-                                ).toISOString().substring(14, 19)}`}
+                                {`${new Date(timeLine.currentTime * 1000)
+                                    .toISOString()
+                                    .substring(14, 19)}`}
                             </div>
                         )}
                         <div>/</div>

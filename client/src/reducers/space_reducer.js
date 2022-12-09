@@ -23,6 +23,9 @@ import {
     RESET_SPACE_WEB_RTC_USERS,
     SET_WEBRTC_SOCKET_STATUS,
     ADD_SPACE_MEMO,
+    UPDATE_SPACE_CONTENT_CONTROL,
+    REMOVE_SPACE_CONTENT_CONTROL,
+    RESET_SPACE_CONTENT_CONTROL,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -254,7 +257,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
 
-            let markups = content.markups.filter(element => element.id !== payload.id);
+            let markups = content.markups
+                ? content.markups.filter(element => element.id !== payload.id)
+                : [];
             content = {
                 ...content,
                 markups: [...markups, payload],
@@ -295,6 +300,65 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             content = {
                 ...content,
                 markups: [],
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: contents,
+                },
+            };
+        }
+
+        case UPDATE_SPACE_CONTENT_CONTROL: {
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
+
+            let controls = content.controls
+                ? content.controls.filter(element => element.mode !== payload.mode)
+                : [];
+            content = {
+                ...content,
+                controls: [...controls, payload],
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: contents,
+                },
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT_CONTROL: {
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
+            let controls = content.controls.filter(element => element.id !== payload.id);
+            content = {
+                ...content,
+                controls: controls,
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                space: {
+                    ...state.space,
+                    contents: contents,
+                },
+            };
+        }
+
+        case RESET_SPACE_CONTENT_CONTROL: {
+            let contents = state.space.contents;
+            const idx = contents.findIndex(element => element.id === payload);
+            let content = contents[idx];
+            content = {
+                ...content,
+                controls: [],
             };
             contents[idx] = content;
             return {

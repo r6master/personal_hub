@@ -36,7 +36,7 @@ const GroupManagementDetailCard = props => {
                 };
 
                 const request = await axios.put('/api/group', formData, await checkTokenExpire());
-                const { is_success, message } = request.data;
+                const { is_success } = request.data;
                 if (is_success) {
                     dispatch(fetchGroupDetailData(id));
                     dispatch(fetchGroupData(groups.selected_group_company_item));

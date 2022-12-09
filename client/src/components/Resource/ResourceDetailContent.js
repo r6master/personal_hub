@@ -54,12 +54,10 @@ const ResourceDetailContent = props => {
         privacy_level: data?.privacy_level,
     });
     const [thumbnailUrl, setThumbnailUrl] = useState(null);
-    const [thumbnail, setThumbnail] = useState(null);
     const [isModifying, setIsModifying] = useState(false);
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [isEditing, setIsEditing] = useState(true);
     const [isGroupModalVisible, setIsGroupModalVisible] = useState(false);
-    const [isGroupChanged, setIsGroupChanged] = useState(false);
     const [isGroupPath, setIsGroupPath] = useState(false);
     const [groupPath, setGroupPath] = useState('');
     const [modalMessage, setModelMessage] = React.useState({
@@ -130,14 +128,11 @@ const ResourceDetailContent = props => {
 
     const handleChangeThumbnail = async event => {
         setThumbnailUrl(URL.createObjectURL(event.target.files[0]));
-        setThumbnail(await getBase64Async(event.target.files[0]));
-        setIsGroupChanged(true);
         setIsEditing(true);
     };
 
     const handleThumbnailDelete = event => {
         setThumbnailUrl('/icon/image.png');
-        setThumbnail(null);
         setIsEditing(true);
     };
 

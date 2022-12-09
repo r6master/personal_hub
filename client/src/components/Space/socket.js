@@ -1,6 +1,4 @@
-import {
-    io
-} from 'socket.io-client';
+import { io } from 'socket.io-client';
 import {
     changeSpace,
     removeSpaceUser,
@@ -10,27 +8,33 @@ import {
     removeSpaceContent,
     setContentMarkUp,
     setContentControl,
-    addSpaceMemo
+    addSpaceMemo,
 } from '../../actions';
-import {
-    store
-} from '../../index';
+import { store } from '../../index';
+import { v4 as uuid_v4 } from 'uuid';
 
 let socket = null;
+let pingResult = [];
+let tryPingTestCount = 0;
 
-export const subscribeHubSocket = (dispatch, closeSpace) => {
+export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
 
     socket.on('connect', () => {
-        console.log('zinnoHUB socket connected')
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('zinnoHUB socket connected');
+        }
     });
 
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                console.log('received joining sync data');
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('received joining sync data');
+                }
+
                 const contents = data.space.contents;
                 await Promise.all(
                     contents.map(async element => {
@@ -43,7 +47,12 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
                         return element;
                     }),
                 );
-                dispatch(changeSpace({...data.space, isSpaceSocket: true}));
+                dispatch(
+                    changeSpace({
+                        ...data.space,
+                        isSpaceSocket: true,
+                    }),
+                );
                 break;
 
             case 'join':
@@ -74,7 +83,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
         switch (data.type) {
             case 'add_memo':
                 const memo = data.memo_data;
-                dispatch(addSpaceMemo(memo))
+                dispatch(addSpaceMemo(memo));
                 break;
             default:
                 break;
@@ -82,13 +91,17 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
     });
 
     socket.on('private_message', data => {
-        console.log(data);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(data);
+        }
     });
 
     socket.on('content_master', data => {
         switch (data.type) {
             case 'take_control':
                 if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
+                break;
+            default:
                 break;
         }
     });
@@ -100,7 +113,7 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
                     updateSpaceContent({
                         ...data.content,
                         activate: true,
-                        is_follow: true
+                        is_follow: true,
                     }),
                 );
                 break;
@@ -140,6 +153,8 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
             case 'update_control':
                 dispatch(setContentControl(data.control_data));
                 break;
+            default:
+                break;
         }
     });
 
@@ -147,17 +162,49 @@ export const subscribeHubSocket = (dispatch, closeSpace) => {
         dispatch(setContentMarkUp(data.markup_data));
     });
 
+    socket.on('test_ping', data => {
+        let resPingTime = new Date();
+        let reqPingTime = new Date(data.timestamp);
+        let diffTime = resPingTime.getTime() - reqPingTime.getTime();
+        pingResult.push({
+            id: data.id,
+            interval: diffTime,
+        });
+
+        if (tryPingTestCount === 5) {
+            let totalTime = 0;
+            for (let i = 0; i < pingResult.length; i++) {
+                totalTime += pingResult[i].interval;
+            }
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('space socket ping time: ' + totalTime / pingResult.length + 'ms');
+            }
+            tryPingTestCount = 0;
+            pingResult = [];
+        } else {
+            testPingSocket(sampleData);
+        }
+    });
 
     socket.on('disconnect', () => {
-        console.log('zinnoHUB socket disconnected');
-        
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('zinnoHUB socket disconnected');
+        }
+
         if (store.getState().spaces.space) {
-            dispatch(changeSpace({...store.getState().spaces.space, isSpaceSocket: false}));
+            dispatch(
+                changeSpace({
+                    ...store.getState().spaces.space,
+                    isSpaceSocket: false,
+                }),
+            );
         }
     });
 
     socket.on('error', error => {
-        console.log(`에러 발생: ${error}`);
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log(`에러 발생: ${error}`);
+        }
     });
 };
 
@@ -203,6 +250,13 @@ export const clearMarkups = markup_data => {
     });
 };
 
+export const clear2DMarkups = markup_data => {
+    socket.emit('content_markup', {
+        type: 'clean_2d_markup',
+        markup_data,
+    });
+};
+
 export const addControl = control_data => {
     socket.emit('content_control', {
         type: 'add_control',
@@ -214,6 +268,15 @@ export const updateControl = control_data => {
     socket.emit('content_control', {
         type: 'update_control',
         control_data,
+    });
+};
+
+export const testPingSocket = data => {
+    tryPingTestCount++;
+    socket.emit('test_ping', {
+        id: uuid_v4(),
+        data: data,
+        timestamp: new Date().getTime(),
     });
 };
 

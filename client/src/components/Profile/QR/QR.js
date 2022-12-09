@@ -31,7 +31,7 @@ const QR = props => {
 
     const handleClickSave = () =>{
         html2canvas(ref.current).then(canvas=>{
-            var link = document.createElement("a");
+            let link = document.createElement("a");
             link.download = 'qr.png';
             link.href=canvas.toDataURL();
             document.body.appendChild(link);
