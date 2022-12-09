@@ -64,12 +64,15 @@ module.exports = app => {
                 for (const module of company_modules_to_insert) {
                     await query.create_company_module(company_id, module.id);
                     const features = await query.get_features_by_module_id(module.id);
-                    for (const feature of features.rows) {
-                        await query.create_role_permission(
-                            company_id,
-                            feature.id,
-                            company_admin.id
-                        );
+
+                    if(company_admin){
+                        for (const feature of features.rows) {
+                            await query.create_role_permission(
+                                company_id,
+                                feature.id,
+                                company_admin.id
+                            );
+                        }
                     }
                 }
             }
