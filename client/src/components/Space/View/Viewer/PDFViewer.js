@@ -1362,8 +1362,6 @@ const PDFViewer = props => {
                 const R2 = height * Rate1;
 
                 pdfViewerRef.current.scrollTop =
-                    // pdfViewerRef.current.scrollTop + (height - currentHeight) / 2;
-                    // pdfViewerRef.current.scrollTop + (height - currentHeight) / 2 + 20 * pageNum;
                     nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
             }
             window.zoom = result;

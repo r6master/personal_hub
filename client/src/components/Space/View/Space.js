@@ -38,11 +38,7 @@ import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
-import PDFViewer from './Contents/Viewer/PDFViewer';
-import PDFViewerV2 from './Contents/Viewer/PDFViewerV2';
-import PDFViewerV3 from './Contents/Viewer/PDFViewerV3';
-import RemoveCamViewer from './Contents/Viewer/RemoteCamViewer';
-import VideoViewer from './Contents/Viewer/VideoViewer/VideoViewer';
+import PDFViewerV4 from './Viewer/PDFViewerV4';
 import PDFViewer from './Viewer/PDFViewer';
 import RemoveCamViewer from './Viewer/RemoteCamViewer';
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
@@ -493,9 +489,8 @@ const Space = props => {
                 case types.PDF_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            {/* <PDFViewerV2 */}
                             {/* <PDFViewer */}
-                            <PDFViewerV3
+                            <PDFViewerV4
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 isFollow={isFollow}
