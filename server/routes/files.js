@@ -1,6 +1,3 @@
-const passport = require('passport');
-const fs = require('fs');
-const mv = require('mv');
 const multer = require('multer');
 const query = require('../query');
 const storage = require("../utils/storage");

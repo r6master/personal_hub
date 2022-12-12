@@ -1,12 +1,12 @@
 import * as React from 'react';
-import '../../../Style/Spaces.css';
+import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../type';
+import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../../socket';
-import { sendDataDataChannel } from '../../../webrtcSocket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
+import { sendDataDataChannel } from '../../webrtcSocket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -16,15 +16,15 @@ import {
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
-} from '../../../../../actions';
+} from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
     coordinateToPath,
     pathToCoordinate,
     colorCodeToColor,
     colorTypeToColor,
-} from '../../../../../utils/convertDrawValue';
-import PageLoading from '../../../../Common/ETC/PageLoading';
+} from '../../../../utils/convertDrawValue';
+import PageLoading from '../../../Common/ETC/PageLoading';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -184,7 +184,7 @@ const ImageViewer = props => {
             if (toolBarOption.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorCode;
                 brush.width = toolBarOption.option.weight * 4 + 5;
             }
@@ -192,7 +192,7 @@ const ImageViewer = props => {
             if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                var brush = fabricObject.freeDrawingBrush;
+                let brush = fabricObject.freeDrawingBrush;
                 brush.color = toolBarOption.option.color.colorACode;
                 brush.width = toolBarOption.option.weight * 4 + 15;
             }
@@ -225,7 +225,9 @@ const ImageViewer = props => {
                 });
             }
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption]);
 
@@ -246,7 +248,9 @@ const ImageViewer = props => {
                 }
             }
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     }, [toolBarOption.option]);
 
@@ -485,7 +489,7 @@ const ImageViewer = props => {
     function renderScaleIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/Scale.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
@@ -496,7 +500,7 @@ const ImageViewer = props => {
     function renderDeleteIcon(ctx, left, top, styleOverride, fabricObject) {
         let img = document.createElement('img');
         img.src = '/icon/DeleteRound.png';
-        var size = this.cornerSize;
+        let size = this.cornerSize;
         ctx.save();
         ctx.translate(left, top);
         ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
@@ -869,7 +873,9 @@ const ImageViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development'){
+                console.log('[ERROR] ' + e.message);
+            }
         }
     };
 

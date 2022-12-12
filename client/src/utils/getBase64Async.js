@@ -8,7 +8,9 @@ export const getBase64Async = (file, onProgress) =>
                 resolve(e.target.result);
             };
             reader.onerror = err => {
-                console.log(err);
+                if (process.env.REACT_APP_START_TYPE === 'development'){
+                    console.log(err);
+                }
             };
             if (onProgress) {
                 reader.onprogress = onProgress;

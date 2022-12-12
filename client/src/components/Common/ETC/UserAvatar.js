@@ -62,7 +62,9 @@ const UserAvatar = props => {
 
             return tempAvatar;
         } catch (e) {
-            console.log('[ERROR] ' + e.message);
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log(e.message);
+            }
         }
     };
 

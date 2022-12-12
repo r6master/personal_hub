@@ -32,6 +32,8 @@ export const PAUSE_TOOL = 'pause';
 export const PLAYING_TOOL = 'playing';
 export const BY_SURFACE = 'by_surface';
 export const BY_CAMERA = 'by_camera';
+export const TEST_PING = 'test_ping';
+export const TEST_ACK = 'test_ack';
 
 export const SIZE_SMALL = 0;
 export const SIZE_MIDDLE = 1;

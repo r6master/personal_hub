@@ -15,11 +15,6 @@ const InfoModal = props => {
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        message: null,
-        type: null,
-    });
 
     React.useEffect(() => {
         if (space.id) {

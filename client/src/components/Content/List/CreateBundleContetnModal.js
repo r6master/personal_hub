@@ -121,7 +121,7 @@ const CreateBundleContentModal = props => {
                 { id: resource.id, ...values },
                 await checkTokenExpire(),
             );
-            const { is_success, result } = request.data;
+            const { is_success } = request.data;
             if (is_success) {
                 initParam();
                 onClose();
@@ -133,7 +133,7 @@ const CreateBundleContentModal = props => {
             return;
         }
         const request = await axios.post('/api/bundle_resource', values, await checkTokenExpire());
-        const { is_success, result } = request.data;
+        const { is_success } = request.data;
         if (is_success) {
             initParam();
             onClose();

@@ -1,10 +1,10 @@
 import * as React from 'react';
-import '../../Style/Spaces.css';
+import '../../Style/Space.css';
 import { useSelector } from 'react-redux';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 
 const ContentOpenRequest = props => {
-    const { content, onDoubleClick, onClick, selectUser } = props;
+    const { onDoubleClick, onClick, selectUser } = props;
     const space = useSelector(state => state.spaces.space);
 
     React.useEffect(() => {

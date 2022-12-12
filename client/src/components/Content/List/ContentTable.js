@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import { setContentsPage, resetContents } from '../../../actions';
+import { setContentsPage } from '../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import { Table, TableHead, TableCell, TableRow, TableBody, TableContainer } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -8,7 +8,6 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
-import { LobbyTableStyle } from '../Style/ContentStyle';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import Pagination from '../../Common/ETC/Pagination';
 
@@ -64,7 +63,7 @@ const columnList = [
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, onRowDoubleClick, onRefresh } = props;
+    const { onRowClick, onRowDoubleClick } = props;
     const contents = useSelector(state => state.contents.contents);
     const page = useSelector(state => state.contents.page);
 

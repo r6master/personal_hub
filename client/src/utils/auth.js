@@ -30,21 +30,21 @@ export const extractMenuStructure = () => {
         buttons = null;
 
     if (Array.isArray(menus)) {
-        level_1_menus = menus.filter(d => d.type == 'MENU_L1');
-        level_2_menus = menus.filter(d => d.type == 'MENU_L2');
-        level_3_menus = menus.filter(d => d.type == 'MENU_L3');
-        buttons = menus.filter(d => d.type == 'BUTTON');
+        level_1_menus = menus.filter(d => d.type === 'MENU_L1');
+        level_2_menus = menus.filter(d => d.type === 'MENU_L2');
+        level_3_menus = menus.filter(d => d.type === 'MENU_L3');
+        buttons = menus.filter(d => d.type === 'BUTTON');
     }
 
     return { level_1_menus, level_2_menus, level_3_menus, buttons };
 };
 
 export const extractMenuByNames = (targetMenu, featureNames) => {
-    return featureNames.flatMap(feature => targetMenu.filter(menu => menu.feature_name == feature));
+    return featureNames.flatMap(feature => targetMenu.filter(menu => menu.feature_name === feature));
 };
 
 export const extractMenuByID = (targetMenu, parentID) => {
-    return targetMenu.filter(menu => menu.parent_id == parentID);
+    return targetMenu.filter(menu => menu.parent_id === parentID);
 };
 
 // 로컬스토리지에 저장되어있는 token을 출력함

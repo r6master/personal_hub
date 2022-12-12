@@ -1,5 +1,4 @@
 const bcrypt = require('bcryptjs');
-const passport = require('passport');
 const query = require('../query');
 const logger = require('../utils/logger')('update_password.js');
 const { AUTHENTICATE } = require('../services/authentication');
