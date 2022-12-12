@@ -43,7 +43,6 @@ io.on('connection', (socket) => {
       space_id,
       user_id
     } = data;
-    socket.user_id = user_id;
 
     try {
       await query.update_user_space_join_time(space_id, user_id);
@@ -167,6 +166,9 @@ io.on('connection', (socket) => {
       if (current_user === null) return;
 
       if (space.rows.length > 0) {
+        socket.user_id = user_id;
+        socket.module_name = current_user.module_name;
+
         // 2. room join
         socket.join(space.rows[0].id);
       } else {
@@ -180,8 +182,7 @@ io.on('connection', (socket) => {
 
       let memos =
         spaces[space_id] && spaces[space_id]['memos'] ?
-        spaces[space_id]['memos'] :
-        [];
+        spaces[space_id]['memos'] : [];
       memos = memos.sort(function (a, b) {
         // Turn your strings into dates, and then subtract them
         // to get a value that is either negative, positive, or zero.
@@ -588,17 +589,11 @@ io.on('connection', (socket) => {
               option
             );
 
-            // 2. module 이름 가져오기
-            const modules = await query.get_modules();
-            const module = modules.rows.find(
-              (element) => element.id === module_id
-            ).name;
-
-            // 3. 화면 동기화
+            // 2. 화면 동기화
             openContent(
               space_id, {
                 ...content.rows[0],
-                module_name: module,
+                module_name: socket.module_name,
               },
               socket.user_id
             );
