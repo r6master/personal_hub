@@ -67,7 +67,7 @@ const Memo = props => {
                         />
                         <label className="Caption1 UserName">{`${memos[i].first_name} ${memos[i].last_name}`}</label>
                         <label className="Caption2 TimeCreated">
-                            {getLocalTime(memos[i].time_created).fullDate}
+                            {getLocalTime(memos[i].time_created).fullDateTime}
                         </label>
                         <div className="InputText Data">{memos[i].data}</div>
                     </div>
