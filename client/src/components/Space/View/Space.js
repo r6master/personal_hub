@@ -10,6 +10,7 @@ import {
     resetWebRTCOption,
     resetSpaceUsers,
     updateSpaceContent,
+    resetSpaceRequests,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
@@ -20,7 +21,7 @@ import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
 import AddUsersButton from '../../Common/Button/AddUsers';
 import ChatButton from '../../Common/Button/Chat';
-import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket, testPingSocket } from '../socket';
+import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket, testPingSocket, takeControl } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
@@ -56,6 +57,7 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
+    const requests = useSelector(state => state.spaces.requestObjects);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);
@@ -131,6 +133,7 @@ const Space = props => {
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
+                dispatch(resetSpaceRequests());
             };
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -208,19 +211,14 @@ const Space = props => {
     const joinSpace = async user_id => {
         try {
             const spaceId = props.space_id;
-            const request = await axios.put(
-                '/api/space_join',
-                { space_id: spaceId, address: space.address },
-                await checkTokenExpire(),
+            subscribeHubSocket(
+                dispatch,
+                closeSpace,
+                sampleData,
+                handleNotificationOpen,
+                handleJoinCheck,
             );
-            const { is_success, space_id } = request.data;
-
-            if (is_success) {
-                subscribeHubSocket(dispatch, closeSpace, spaceId, sampleData);
-                joinHubSocket(space_id, user_id);
-            } else {
-                history.push(`/space/lobby`);
-            }
+            joinHubSocket(spaceId, user_id);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -229,17 +227,14 @@ const Space = props => {
         }
     };
 
-    const handleTakeControlClick = async () => {
-        const request = await axios.put(
-            '/api/space_take_control',
-            { space_id: space.id },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-
-        if (!is_success) {
-            handleNotificationOpen(message, 'error');
+    const handleJoinCheck = isSuccess => {
+        if (!isSuccess) {
+            history.push(`/space/lobby`);
         }
+    };
+
+    const handleTakeControlClick = async () => {
+        takeControl(space.id)
     };
 
     const handleContentOpen = () => {

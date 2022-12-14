@@ -44,8 +44,17 @@ io.on('connection', (socket) => {
       user_id
     } = data;
 
+    const module_id = await query.get_space_user_module_id(user_id);
+
     try {
-      await query.update_user_space_join_time(space_id, user_id);
+      await query.insert_user_space(
+        space_id,
+        user_id,
+        false,
+        false,
+        true,
+        module_id.rows[0].id
+    );
 
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
@@ -380,9 +389,8 @@ io.on('connection', (socket) => {
           transaction_id,
           space_id,
           id,
-          content_id,
+          resource_id,
           option,
-          module_id,
         } = data;
 
         let result = {};
@@ -465,21 +473,21 @@ io.on('connection', (socket) => {
             option = apiFilter.validateJSON(option);
 
             const resource = await query.get_resource_data_by_id(
-              content_id
+              resource_id
             );
             let space_content = null;
             if (resource.rows.length === 0) {
               space_content = await query.add_space_bundle_content(
                 space_id,
                 socket.user_id,
-                content_id,
+                resource_id,
                 option
               );
             } else {
               space_content = await query.add_space_content(
                 space_id,
                 socket.user_id,
-                content_id,
+                resource_id,
                 option
               );
             }
@@ -502,7 +510,7 @@ io.on('connection', (socket) => {
                   case 'bundle':
                     let resources = [];
                     const resource_list = await query.get_sub_resource_list(
-                      content_id
+                      resource_id
                     );
                     await Promise.all(
                       resource_list.rows.map(async (element) => {

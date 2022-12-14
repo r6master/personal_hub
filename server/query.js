@@ -4010,6 +4010,18 @@ const query = {
       [content_id]
     );
   },
+  get_space_user_module_id: (user_id) =>
+    pool.query(
+      `
+      SELECT 
+      UL.feature_id as id
+      FROM user_log AS UL
+      WHERE UL.user_id = $1
+      order by time_access desc
+      limit 1
+      `,
+      [user_id]
+    ),
 };
 
 module.exports = query;

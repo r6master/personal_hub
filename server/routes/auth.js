@@ -1,4 +1,3 @@
-// const passport = require("passport");
 const query = require("../query");
 const { checkModuleAccessibility, getAccessibleFeature } = require('../services/authorization');
 const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');

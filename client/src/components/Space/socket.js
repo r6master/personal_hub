@@ -9,15 +9,26 @@ import {
     setContentMarkUp,
     setContentControl,
     addSpaceMemo,
+    addSpaceRequest,
+    removeSpaceRequest,
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
+import { randomString } from '../../utils/randomString';
 
 let socket = null;
 let pingResult = [];
 let tryPingTestCount = 0;
+let onJoinCheck = null;
 
-export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
+export const subscribeHubSocket = (
+    dispatch,
+    closeSpace,
+    sampleData,
+    onNotificationOpen,
+    onJoinCheck,
+) => {
+    onJoinCheck = onJoinCheck;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -31,28 +42,28 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('received joining sync data');
+                if (data.is_success) {
+                    const contents = data.space.contents;
+                    await Promise.all(
+                        contents.map(async element => {
+                            element.is_follow = true;
+                            element.markups = await Promise.all(
+                                element.markups.map(item => {
+                                    return JSON.parse(item);
+                                }),
+                            );
+                            return element;
+                        }),
+                    );
+                    dispatch(
+                        changeSpace({
+                            ...data.space,
+                            isSpaceSocket: true,
+                        }),
+                    );
+                } else {
+                    onJoinCheck(data.is_success);
                 }
-
-                const contents = data.space.contents;
-                await Promise.all(
-                    contents.map(async element => {
-                        element.is_follow = true;
-                        element.markups = await Promise.all(
-                            element.markups.map(item => {
-                                return JSON.parse(item);
-                            }),
-                        );
-                        return element;
-                    }),
-                );
-                dispatch(
-                    changeSpace({
-                        ...data.space,
-                        isSpaceSocket: true,
-                    }),
-                );
                 break;
 
             case 'join':
@@ -186,6 +197,15 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
         }
     });
 
+    socket.on('response', data => {
+        if (data.is_success) {
+            onNotificationOpen(data.message, 'success');
+        } else {
+            onNotificationOpen(data.message, 'error');
+        }
+        dispatch(removeSpaceRequest(data.transaction_id));
+    });
+
     socket.on('disconnect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
@@ -219,6 +239,45 @@ export const joinHubSocket = (space_id, user_id) => {
     socket.emit('space_join', {
         space_id: space_id,
         user_id: user_id,
+    });
+    setTimeout(() => {
+        if (!store.getState().spaces.space) onJoinCheck(false);
+    }, 1000 * 60 * 3);
+};
+
+export const takeControl = space_id => {
+    socket.emit('request', {
+        type: 'space_control_take',
+        transaction_id: randomString(),
+        space_id: space_id,
+    });
+};
+
+export const openContent = (space_id, resource_id) => {
+    socket.emit('request', {
+        type: 'content_open',
+        transaction_id: randomString(),
+        space_id: space_id,
+        resource_id: resource_id,
+        option: {},
+    });
+};
+
+export const openARCam = space_id => {
+    socket.emit('request', {
+        type: 'ar_cam_open',
+        transaction_id: randomString(),
+        space_id: space_id,
+        option: {},
+    });
+};
+
+export const activateContent = (space_id, content_id) => {
+    socket.emit('request', {
+        type: 'space_content_activate',
+        transaction_id: randomString(),
+        space_id: space_id,
+        id: content_id
     });
 };
 
