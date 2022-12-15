@@ -6,6 +6,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import * as types from '../../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
+import { activateContent } from '../socket';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;
@@ -29,17 +30,7 @@ const ContentListItem = props => {
         if (content.activate) {
             setIsActivate(!isActivate);
         }
-
-        const request = await axios.put(
-            '/api/space_content_activate',
-            { space_id: space.id, id: content.id },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-
-        if (!is_success) {
-            handleNotificationOpen(message, 'error');
-        }
+        activateContent(space.id, content.id);
     };
 
     return (

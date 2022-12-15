@@ -5,6 +5,7 @@ import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
+import { openContent } from '../socket';
 
 const BundleViewer = props => {
     const { content, onNotificationOpen, spaceID, isControl } = props;
@@ -13,21 +14,7 @@ const BundleViewer = props => {
 
     const handleOpenContent = contents => {
         contents.map(async element => {
-            const request = await axios.post(
-                `/api/space_content_open`,
-                {
-                    space_id: spaceID,
-                    resource_id: element,
-                },
-                await checkTokenExpire(),
-            );
-            const { is_success } = request.data;
-
-            if (is_success) {
-                onNotificationOpen('open content', 'success');
-            } else {
-                onNotificationOpen('error open content', 'error');
-            }
+            openContent(spaceID,element)
         });
     };
 

@@ -463,7 +463,7 @@ io.on('connection', (socket) => {
                 markups: arrStrMarkups,
                 controls: arrStrControls,
               },
-              message: '',
+              message: 'Activate content',
             };
           }
 
@@ -583,7 +583,7 @@ io.on('connection', (socket) => {
             result = {
               transaction_id: transaction_id,
               is_success: true,
-              message: null,
+              message: 'Content open success',
             };
           }
           break;
@@ -617,7 +617,7 @@ io.on('connection', (socket) => {
             result = {
               transaction_id: transaction_id,
               is_success: true,
-              message: null,
+              message: `Cam open success`,
             };
           }
           break;

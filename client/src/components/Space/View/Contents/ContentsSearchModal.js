@@ -8,6 +8,7 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 import { useDispatch } from 'react-redux';
 import * as types from '../../../type';
+import { openContent } from '../socket';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
@@ -57,23 +58,8 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        const request = await axios.post(
-            `/api/space_content_open`,
-            {
-                space_id: spaceID,
-                resource_id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-
-        if (is_success) {
-            onNotificationOpen('open content', 'success');
-            onClose();
-        } else {
-            onNotificationOpen('error open content', 'error');
-        }
-        return is_success;
+        openContent(spaceID, resource_id);
+        onClose();
     };
 
     const handleRequestOpenContent = async user => {

@@ -9,7 +9,6 @@ import {
     setContentMarkUp,
     setContentControl,
     addSpaceMemo,
-    addSpaceRequest,
     removeSpaceRequest,
 } from '../../actions';
 import { store } from '../../index';
