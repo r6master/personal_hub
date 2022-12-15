@@ -51,7 +51,7 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
+    const [isChapterOpen, setIsChapterOpen] = React.useState(true);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
