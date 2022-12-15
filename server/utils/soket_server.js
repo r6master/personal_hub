@@ -50,9 +50,9 @@ io.on('connection', (socket) => {
       await query.insert_user_space(
         space_id,
         user_id,
-        false,
-        false,
         true,
+        false,
+        false,
         module_id.rows[0].id
     );
 
@@ -643,7 +643,7 @@ io.on('connection', (socket) => {
       logger.error(`Error socket: ${error.message}`);
       io.in(socket.id).emit('command', {
         type: 'join_sync_data',
-        is_success: true,
+        is_success: false,
         space_id: space_id,
         messsage: error.message,
       });

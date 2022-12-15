@@ -6,7 +6,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import * as types from '../../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { activateContent } from '../socket';
+import { activateContent } from '../../socket';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;

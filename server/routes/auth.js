@@ -234,7 +234,7 @@ module.exports = app => {
             //2. Save log info to db
             await query.create_user_log({
                 user_id: id,
-                module_id: moduleID,
+                feature_id: moduleID,
                 ip_address,
                 mac_address,
             });

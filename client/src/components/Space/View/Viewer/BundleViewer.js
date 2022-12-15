@@ -5,7 +5,7 @@ import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { openContent } from '../socket';
+import { openContent } from '../../socket';
 
 const BundleViewer = props => {
     const { content, onNotificationOpen, spaceID, isControl } = props;

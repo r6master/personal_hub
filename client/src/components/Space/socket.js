@@ -239,9 +239,6 @@ export const joinHubSocket = (space_id, user_id) => {
         space_id: space_id,
         user_id: user_id,
     });
-    setTimeout(() => {
-        if (!store.getState().spaces.space) onJoinCheck(false);
-    }, 1000 * 60 * 3);
 };
 
 export const takeControl = space_id => {

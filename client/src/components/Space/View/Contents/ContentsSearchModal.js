@@ -8,7 +8,7 @@ import { checkTokenExpire } from '../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 import { useDispatch } from 'react-redux';
 import * as types from '../../../type';
-import { openContent } from '../socket';
+import { openContent } from '../../socket';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
