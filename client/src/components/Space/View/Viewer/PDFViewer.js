@@ -248,9 +248,6 @@ const PDFViewer = props => {
                 fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
                 fabricObjects[contentMarkup.content_markup.data.page].renderAll();
             }
-
-            if (contentMarkup.content_markup.data.page)
-                handleControlPage(contentMarkup.content_markup.data.page);
         } catch (ex) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(ex.message);
