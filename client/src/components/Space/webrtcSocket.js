@@ -40,7 +40,7 @@ const iceServers = {
 };
 
 export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
-    connect = io.connect(``, { path: '/socket.io/webrtc' });
+    connect = io.connect(`https://test.webrtc.zinnospace.com`);
     connect.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development'){
             console.log('webrtc socket connected');

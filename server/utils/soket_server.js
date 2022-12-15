@@ -892,6 +892,6 @@ exports.addMemo = async (
   }
 };
 
-httpServer.listen(4000, () => {
-  logger.info(`Socket server listening on port: 4000`);
+httpServer.listen(4001, () => {
+  logger.info(`Socket server listening on port: 4001`);
 });
