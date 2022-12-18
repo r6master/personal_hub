@@ -18,7 +18,7 @@ import { randomString } from '../../utils/randomString';
 let socket = null;
 let pingResult = [];
 let tryPingTestCount = 0;
-let onJoinCheck = null;
+let handleJoinCheck = null;
 
 export const subscribeHubSocket = (
     dispatch,
@@ -27,7 +27,7 @@ export const subscribeHubSocket = (
     onNotificationOpen,
     onJoinCheck,
 ) => {
-    onJoinCheck = onJoinCheck;
+    handleJoinCheck = onJoinCheck;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -61,7 +61,7 @@ export const subscribeHubSocket = (
                         }),
                     );
                 } else {
-                    onJoinCheck(data.is_success);
+                    handleJoinCheck(data.is_success);
                 }
                 break;
 
