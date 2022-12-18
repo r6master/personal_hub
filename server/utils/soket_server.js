@@ -11,7 +11,8 @@ const io = new Server();
 const query = require('../query');
 const storage = require('../utils/storage');
 const logger = require('./logger')('socket_server.js');
-const getExtension = require("../utils/get_extension");
+const getExtension = require('../utils/get_extension');
+const apiFilter = require('../utils/api_filter');
 
 let spaces = {};
 /*
@@ -43,8 +44,17 @@ io.on('connection', (socket) => {
       user_id
     } = data;
 
+    const module_id = await query.get_space_user_module_id(user_id);
+
     try {
-      await query.update_user_space_join_time(space_id, user_id);
+      await query.insert_user_space(
+        space_id,
+        user_id,
+        true,
+        false,
+        false,
+        module_id.rows[0].id
+    );
 
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
@@ -164,8 +174,20 @@ io.on('connection', (socket) => {
 
       if (current_user === null) return;
 
-      // 2. room join
-      socket.join(space.rows[0].id);
+      if (space.rows.length > 0) {
+        socket.user_id = user_id;
+        socket.module_name = current_user.module_name;
+
+        // 2. room join
+        socket.join(space.rows[0].id);
+      } else {
+        io.in(socket.id).emit('command', {
+          type: 'join_sync_data',
+          is_success: false,
+          space_id: space_id,
+        });
+        return;
+      }
 
       let memos =
         spaces[space_id] && spaces[space_id]['memos'] ?
@@ -179,6 +201,9 @@ io.on('connection', (socket) => {
       // 3. 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       io.in(socket.id).emit('command', {
         type: 'join_sync_data',
+        is_success: true,
+        space_id: space_id,
+        messsage: '',
         space: {
           ...space.rows[0],
           users: users.rows.filter((element) => element.user_id !== user_id),
@@ -354,16 +379,274 @@ io.on('connection', (socket) => {
         io.in(socket.id).emit('test_ping', {
           id: id,
           timestamp: timestamp,
-          data: data
+          data: data,
         });
+      });
+
+      socket.on('request', async (data) => {
+        let {
+          type,
+          transaction_id,
+          space_id,
+          id,
+          resource_id,
+          option,
+        } = data;
+
+        let result = {};
+        try {
+          switch (type) {
+            case 'space_control_take': {
+              //1. space user DB update
+              let giver = await query.get_has_control_user_by_space_id(
+                space_id
+              );
+
+              if (giver.rows.length > 0)
+                giver = await query.update_space_user_by_has_control_user_id(
+                  false,
+                  giver.rows[0].user_id
+                );
+
+              const receiver =
+                await query.update_space_user_by_has_control_user_id(
+                  true,
+                  socket.user_id
+                );
+
+              // 2. space 주소가져오기
+              takeControlUser(space_id, giver.rows[0], receiver.rows[0]);
+
+              //3. response data
+              result = {
+                transaction_id: transaction_id,
+                is_success: true,
+                message: null,
+              };
+            }
+            break;
+          case 'space_content_activate': {
+            const space_contents_control =
+              await query.get_space_content_controls(id);
+            const space_content_markups =
+              await query.get_space_content_markups(id);
+
+            const arrStrControls = space_contents_control.rows.map(
+              (element) => {
+                return JSON.stringify(element);
+              }
+            );
+
+            const arrStrMarkups = space_content_markups.rows.map(
+              (element) => {
+                return JSON.stringify(element);
+              }
+            );
+
+            //2. 화면 동기화
+            activateContents(
+              space_id,
+              socket.user_id,
+              id,
+              arrStrControls,
+              arrStrMarkups
+            );
+
+            //3. 마지막 사용시간 저장
+            await query.update_last_use_content(id);
+
+            //4. response data
+            result = {
+              is_success: true,
+              result: {
+                id: id,
+                markups: arrStrMarkups,
+                controls: arrStrControls,
+              },
+              message: 'Activate content',
+            };
+          }
+
+          break;
+
+          case 'content_open': {
+            option = apiFilter.validateJSON(option);
+
+            const resource = await query.get_resource_data_by_id(
+              resource_id
+            );
+            let space_content = null;
+            if (resource.rows.length === 0) {
+              space_content = await query.add_space_bundle_content(
+                space_id,
+                socket.user_id,
+                resource_id,
+                option
+              );
+            } else {
+              space_content = await query.add_space_content(
+                space_id,
+                socket.user_id,
+                resource_id,
+                option
+              );
+            }
+
+            const space_content_markups =
+              await query.get_space_content_markups(
+                space_content.rows[0].id
+              );
+
+            await Promise.all(
+              space_content.rows.map(async (element) => {
+                if (element.url) {
+                  element.extension = getExtension(element.url);
+                  element.url = await storage.convertResourceAddress(
+                    element.url
+                  );
+                }
+
+                switch (element.type) {
+                  case 'bundle':
+                    let resources = [];
+                    const resource_list = await query.get_sub_resource_list(
+                      resource_id
+                    );
+                    await Promise.all(
+                      resource_list.rows.map(async (element) => {
+                        resources.push({
+                          id: element.id,
+                          name: element.name,
+                          type: element.type,
+                          description: element.description,
+                          info: {
+                            size: element.size,
+                          },
+                        });
+                      })
+                    );
+
+                    element.data = {
+                      'sub-resources': resources,
+                    };
+                    break;
+
+                  case 'video':
+                    let chapters = [];
+                    const chapter = await query.get_video_chapter_list(
+                      element.resource_id
+                    );
+                    for (let i = 0; i < chapter.rows.length; i++) {
+                      const keywords =
+                        await query.get_video_chapter_keywords(
+                          chapter.rows[i].id
+                        );
+                      if (chapter.rows[i].thumbnail_url !== null) {
+                        chapter.rows[i].thumbnail_url =
+                          await storage.convertResourceAddress(
+                            chapter.rows[i].thumbnail_url
+                          );
+                      }
+                      chapters.push({
+                        id: chapter.rows[i].id,
+                        timestamp: chapter.rows[i].time,
+                        title: chapter.rows[i].title,
+                        description: chapter.rows[i].description,
+                        info: {
+                          keywords: keywords.rows.map((row) => row.keyword),
+                          thumbnail_url: chapter.rows[i].thumbnail_url,
+                        },
+                      });
+                    }
+
+                    element.data = {
+                      chapters: chapters,
+                    };
+                    break;
+                }
+
+                element.markups = space_content_markups.rows;
+              })
+            );
+
+            // 3. 화면 동기화
+            openContent(space_id, space_content.rows[0], socket.user_id);
+
+            // 4. contents open history 저장
+            await query.upsert_content_history(
+              space_content.rows[0].id,
+              new Date().toUTCString(),
+              null
+            );
+
+            //3. response data
+            result = {
+              transaction_id: transaction_id,
+              is_success: true,
+              message: 'Content open success',
+            };
+          }
+          break;
+
+          case 'ar_cam_open': {
+            // 1. DB 데이터 저장
+            const content = await query.add_space_ar_camera(
+              space_id,
+              socket.user_id,
+              'camera',
+              option
+            );
+
+            // 2. 화면 동기화
+            openContent(
+              space_id, {
+                ...content.rows[0],
+                module_name: socket.module_name,
+              },
+              socket.user_id
+            );
+
+            // 4. ar camera open history 저장
+            await query.upsert_content_history(
+              content.rows[0].id,
+              new Date().toUTCString(),
+              null
+            );
+
+            //5. response data
+            result = {
+              transaction_id: transaction_id,
+              is_success: true,
+              message: `Cam open success`,
+            };
+          }
+          break;
+          }
+        } catch (error) {
+          logger.error(`Error socket: ${error.message}`);
+          result = {
+            transaction_id: transaction_id,
+            is_success: false,
+            message: `[${type} Error]: ${error.message}`,
+          };
+        } finally {
+          io.in(socket.id).emit('response', result);
+        }
       });
 
       socket.on('disconnect', async (event, reason) => {
         logger.info('disconnect user:' + user_id);
+        socket.user_id = null;
         await query.update_space_user_time_disconnect(space_id, user_id);
       });
     } catch (error) {
       logger.error(`Error socket: ${error.message}`);
+      io.in(socket.id).emit('command', {
+        type: 'join_sync_data',
+        is_success: false,
+        space_id: space_id,
+        messsage: error.message,
+      });
     }
   });
 });
@@ -371,7 +654,7 @@ io.on('connection', (socket) => {
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
     spaces[spaceID] = {
-      memos: []
+      memos: [],
     };
   }
 
@@ -406,6 +689,55 @@ const updateUserControl = (spaceID, userID, hasControl) => {
   } catch (error) {
     logger.error(error.message);
     return null;
+  }
+};
+
+const takeControlUser = async (space_id, giver, receiver) => {
+  try {
+    updateUserControl(space_id, giver.user_id, false);
+    updateUserControl(space_id, receiver.user_id, true);
+
+    io.sockets.in(space_id).emit('content_master', {
+      type: 'take_control',
+      target: receiver,
+    });
+  } catch (error) {
+    logger.error(error.message);
+  }
+};
+
+const openContent = async (space_id, space_content, user_id) => {
+  io.sockets.in(space_id).emit('content_control', {
+    type: 'open_content',
+    content: {
+      ...space_content,
+      user_id: user_id,
+    },
+  });
+};
+
+const activateContents = async (space_id, user_id, id, controls, markups) => {
+  try {
+    const user = findUser(space_id, user_id);
+
+    if (user.hasControl === true) {
+      io.sockets.in(space_id).emit('content_control', {
+        type: 'activate_content',
+        id: id,
+        controls: controls,
+        markups: markups,
+      });
+      return;
+    }
+
+    io.in(user.socketID).emit('content_control', {
+      type: 'activate_content',
+      id: id,
+      controls: controls,
+      markups: markups,
+    });
+  } catch (error) {
+    logger.error(error.message);
   }
 };
 
@@ -560,6 +892,6 @@ exports.addMemo = async (
   }
 };
 
-httpServer.listen(4000, () => {
-  logger.info(`Socket server listening on port: 4000`);
+httpServer.listen(4001, () => {
+  logger.info(`Socket server listening on port: 4001`);
 });

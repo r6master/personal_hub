@@ -25,7 +25,7 @@ const AddCompanyModal = props => {
 
     React.useEffect(() => {
         if (!plans || plans.length <= 0) return;
-        setValues({ ...values, plan_id: plans[0].id });
+        setValues({ ...values, plan_id: plans[0] ? plans[0].id : null });
     }, [plans]);
 
     React.useEffect(() => {

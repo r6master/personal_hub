@@ -18,20 +18,20 @@ module.exports = app => {
                 '/contents/**',
             ],
             {
-                target: 'http://localhost:5000',
+                target: 'http://localhost:5001',
             },
         ),
     );
     app.use(
         createProxyMiddleware('/socket.io/space', {
-            target: 'ws://localhost:4000',
+            target: 'ws://localhost:4001',
             changeOrigin: true,
             ws: true,
         }),
     );
     app.use(
         createProxyMiddleware('/socket.io/webrtc', {
-            target: 'ws://localhost:5500',
+            target: 'ws://test.webrtc.zinnospace.com',
             changeOrigin: true,
             ws: true,
         }),
