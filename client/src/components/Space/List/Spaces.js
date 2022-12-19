@@ -60,7 +60,6 @@ const Spaces = props => {
         dispatch(fetchPrivacyLevelData());
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
-            // dispatch(resetSpaceList());
             handleChangePage(0);
             setKeyword('');
         };
@@ -81,12 +80,18 @@ const Spaces = props => {
         let spacesData = await fetchList(paramSearch, paramPage);
         const { is_success, result, message } = spacesData;
         if (is_success) {
+            const totalPage =  Math.ceil(result.total_count / parseInt(result.limit));
+            const currentPage = parseInt(result.page);
+
+            if(currentPage > totalPage - 1) handleChangePage(totalPage - 1);
+
             setPageParam({
                 limit: parseInt(result.limit),
                 totalCount: result.total_count,
-                totalPage: Math.ceil(result.total_count / parseInt(result.limit)),
-                currentPage: parseInt(result.page),
+                totalPage: totalPage,
+                currentPage: currentPage,
             });
+            setSearchParam(paramSearch)
             dispatch(addSpaceListData(result.spaces));
             return true;
         }
@@ -113,7 +118,7 @@ const Spaces = props => {
         };
 
         setSearchParam(searchOption);
-        handleSearchSpaceList(searchOption, pageParam);
+        handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
     const handleRefresh = async () => {
@@ -151,7 +156,7 @@ const Spaces = props => {
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
                     onClick={handleOpenClickSpace}
-                    onRefresh={() => handleChangePage(0)}
+                    onRefresh={handleRefresh}
                 />,
             );
         }
@@ -249,7 +254,7 @@ const Spaces = props => {
                                 onRowClick={handleRowClick}
                                 selectedRow={selectedRow}
                                 onOpenSpace={handleOpenClickSpace}
-                                onRefresh={() => handleChangePage(0)}
+                                onRefresh={handleRefresh}
                             />
                             {pageParam.totalPage > 0 && (
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />

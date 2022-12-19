@@ -18,13 +18,13 @@ module.exports = app => {
                 '/contents/**',
             ],
             {
-                target: 'http://localhost:5001',
+                target: 'http://localhost:5000',
             },
         ),
     );
     app.use(
         createProxyMiddleware('/socket.io/space', {
-            target: 'ws://localhost:4001',
+            target: 'ws://localhost:4000',
             changeOrigin: true,
             ws: true,
         }),

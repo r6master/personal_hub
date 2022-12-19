@@ -3148,7 +3148,7 @@ const query = {
   get_space_by_space_id: (space_id) => {
     return pool.query(
       `SELECT s.id, s.title, s.description, u.first_name, u.last_name
-      FROM (select id, title, description from space where id=$1) as s
+      FROM (select id, title, description from space where id=$1 and time_finish is null) as s
       INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
       ON s.id = su.space_id
       INNER JOIN users as u

@@ -44,6 +44,8 @@ io.on('connection', (socket) => {
       user_id
     } = data;
 
+    console.log('socket space join')
+
     const module_id = await query.get_space_user_module_id(user_id);
 
     try {
@@ -892,6 +894,6 @@ exports.addMemo = async (
   }
 };
 
-httpServer.listen(4001, () => {
-  logger.info(`Socket server listening on port: 4001`);
+httpServer.listen(4000, () => {
+  logger.info(`Socket server listening on port: 4000`);
 });

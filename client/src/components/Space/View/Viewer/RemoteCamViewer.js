@@ -68,6 +68,7 @@ const RemoveCamViewer = props => {
     };
 
     React.useEffect(() => {
+        if (content.activate === false) return;
         const ratio = getRatio(
             content.option.width,
             content.option.height,
@@ -85,6 +86,8 @@ const RemoveCamViewer = props => {
     }, [screen]);
 
     React.useEffect(() => {
+        if (content.activate === false) return;
+
         const ratio = getRatio(content.option.width, content.option.height, width, height);
 
         dispatch(
