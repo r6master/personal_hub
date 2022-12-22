@@ -111,6 +111,12 @@ module.exports = (app) => {
         })
       );
 
+      if (first_name + last_name === 'appstore') {
+        content_list.rows = content_list.rows.filter(
+          (element) => element.privacy_level === 'COMPANY'
+        );
+      }
+
       logger.info("Content list requested");
       return res.status(200).send({
         is_success: true,

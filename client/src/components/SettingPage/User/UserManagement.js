@@ -82,14 +82,15 @@ const UserManagement = () => {
             fetchUsers(searchParam, pageParam);
             setSearchAssignableParam({ ...searchAssignableParam, company_id: null });
         } else {
-            if (companies.length === 0) return;
-            fetchUsers({ ...searchParam, company_id: currentUser.company_id }, pageParam);
+            const searchOption = { ...searchParam, company_id: currentUser.company_id };
+            fetchUsers(searchOption, pageParam);
+            setSearchParam(searchOption);
             setSearchAssignableParam({
                 ...searchAssignableParam,
                 company_id: currentUser.company_id,
             });
         }
-    }, [companies]);
+    }, []);
 
     React.useEffect(async () => {
         if (companies.length === 0) return;
@@ -98,23 +99,23 @@ const UserManagement = () => {
     }, [companies]);
 
     const initParam = () => {
-        let paramSearch = {
+        const searchOption = {
             ...searchParam,
             user_id: null,
             keyword: null,
             sort_key: 'first_name',
             sort_order: 'DESC',
         };
-        let paramPage = {
+        const pageOption = {
             ...pageParam,
             totalCount: 0,
             currentPage: 0,
             totalPage: 0,
         };
-        setSearchParam(paramSearch);
-        setPageParam(paramPage);
+        setSearchParam(searchOption);
+        setPageParam(pageOption);
 
-        return { paramSearch, paramPage };
+        return { searchOption, pageOption };
     };
 
     const handleNotificationClose = () => {
@@ -131,11 +132,9 @@ const UserManagement = () => {
 
     const handleCompanySelect = element => {
         dispatch(resetUsers());
-        let searchOption = { ...initParam().paramSearch, company_id: element.id };
+        let searchOption = { ...initParam().searchOption, company_id: element.id };
         setCompany(element);
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
-
-        // setPageParam({ ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
         setKeyword('');
     };
@@ -145,15 +144,13 @@ const UserManagement = () => {
             prop === 'status'
                 ? { ...searchParam, status: { type: element } }
                 : { ...searchParam, [prop]: element };
-        // fetchUsers(searchOption, pageParam);
         fetchUsers(searchOption, { ...pageParam, currentPage: 0 });
         setSearchParam(searchOption);
-        // setKeyword('');
     };
 
-    const fetchUsers = async (paramSearch, paramPage) => {
+    const fetchUsers = async (searchOption, pageOption) => {
         const request = await axios.get(
-            `/api/company_user?company_id=${paramSearch.company_id}&status=${paramSearch.status.type}&keyword=${paramSearch.keyword}&sort_key=${paramSearch.sort_key}&sort_order=${paramSearch.sort_order}&page=${paramPage.currentPage}&limit=${paramPage.limit}`,
+            `/api/company_user?company_id=${searchOption.company_id}&status=${searchOption.status.type}&keyword=${searchOption.keyword}&sort_key=${searchOption.sort_key}&sort_order=${searchOption.sort_order}&page=${pageOption.currentPage}&limit=${pageOption.limit}`,
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
@@ -195,8 +192,8 @@ const UserManagement = () => {
         let searchOption = searchParam;
         let searchPageOption = pageParam;
         if (value === '') {
-            searchOption = initParam().paramSearch;
-            searchPageOption = initParam().paramPage;
+            searchOption = initParam().searchOption;
+            searchPageOption = initParam().pageOption;
         }
         setKeyword(value);
         searchOption = {
@@ -215,13 +212,13 @@ const UserManagement = () => {
     };
 
     const onChangeSort = (event, property) => {
-        let paramSearch = {
+        let searchOption = {
             ...searchParam,
             sort_key: property,
             sort_order: searchParam.sort_order === types.ASC ? types.DESC : types.ASC,
         };
-        fetchUsers(paramSearch, pageParam);
-        setSearchParam(paramSearch);
+        fetchUsers(searchOption, pageParam);
+        setSearchParam(searchOption);
     };
 
     const renderMoreOption = user => {
@@ -393,7 +390,7 @@ const UserManagement = () => {
     };
 
     const renderTableHeader = props => {
-        const { columns, paramSearch } = props;
+        const { columns, searchOption } = props;
 
         const createSortHandler = property => event => {
             onChangeSort(event, property);
@@ -411,22 +408,24 @@ const UserManagement = () => {
                             width: column.width,
                         }}
                         sortDirection={
-                            paramSearch.sort_key === column.id ? paramSearch.sort_order : false
+                            searchOption.sort_key === column.id ? searchOption.sort_order : false
                         }
                     >
                         <TableSortLabel
-                            active={paramSearch.sort_key === column.id}
+                            active={searchOption.sort_key === column.id}
                             direction={
-                                paramSearch.sort_key === column.id
-                                    ? paramSearch.sort_order
+                                searchOption.sort_key === column.id
+                                    ? searchOption.sort_order
                                     : types.ASC
                             }
                             onClick={createSortHandler(column.id)}
                         >
                             {column.label}
-                            {paramSearch.sort_key === column.id ? (
+                            {searchOption.sort_key === column.id ? (
                                 <Box component="span" sx={visuallyHidden}>
-                                    {paramSearch.sort_order === types.DESC ? types.DESC : types.ASC}
+                                    {searchOption.sort_order === types.DESC
+                                        ? types.DESC
+                                        : types.ASC}
                                 </Box>
                             ) : null}
                         </TableSortLabel>
@@ -503,7 +502,7 @@ const UserManagement = () => {
                             <TableRow>
                                 {renderTableHeader({
                                     columns: types.COLUMNS,
-                                    paramSearch: searchParam,
+                                    searchOption: searchParam,
                                 })}
                             </TableRow>
                         </TableHead>

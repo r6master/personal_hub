@@ -1979,12 +1979,19 @@ button.PenSizeFrame:nth-last-child {
     touch-action: pinch-zoom;
 }
 
+.PDFViewer .canvas-container {
+    position: absolute !important;
+    top: 0;
+}
+
 .pdf-canvas {
     position: absolute;
     top: 0px;
     display: block;
     flex-direction: column;
 }
+
+
 
 .PDFViewer .ScrollFrame {
     display: flex;
