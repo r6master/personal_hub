@@ -19,8 +19,8 @@ import {
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
-    coordinateToPath,
-    pathToCoordinate,
+    coordinateToPathRatio,
+    pathToCoordinateRatio,
     colorCodeToColor,
     colorTypeToColor,
 } from '../../../../utils/convertDrawValue';
@@ -548,7 +548,7 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(e.target.path,originImage.current.width,originImage.current.height),
                 },
             };
         }
@@ -562,7 +562,7 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(e.target.path,originImage.current.width,originImage.current.height),
                 },
             };
         }
@@ -590,7 +590,7 @@ const ImageViewer = props => {
             });
 
             let path = null;
-            path = new fabric.Path(coordinateToPath(arrPoint), {
+            path = new fabric.Path(coordinateToPathRatio(arrPoint,originImage.current.width,originImage.current.height), {
                 id: uuid_v4,
                 type: types.WAND_TOOL,
                 strokeWidth: 5,
@@ -745,8 +745,8 @@ const ImageViewer = props => {
                         align: target.textAlign,
                     },
                     data: {
-                        x: target.left,
-                        y: target.top,
+                        x: target.left/originImage.current.width,
+                        y: target.top/originImage.current.height,
                         text: target.text.split('\n'),
                         pt: target.fontSize * target.scaleX,
                     },
@@ -772,7 +772,7 @@ const ImageViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: 5,
@@ -792,7 +792,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 5,
@@ -805,7 +805,7 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
+                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
                     id: markup.id,
                     type: markup.mode,
                     strokeWidth: markup.attribute.weight * 4 + 15,
@@ -822,8 +822,8 @@ const ImageViewer = props => {
                     id: markup.id,
                     type: markup.mode,
                     fill: colorTypeToColor(markup.attribute.color).colorCode,
-                    top: markup.data.y,
-                    left: markup.data.x,
+                    top: markup.data.y * originImage.current.height,
+                    left: markup.data.x * originImage.current.width,
                     borderColor: '#ffffff',
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,

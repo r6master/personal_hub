@@ -13,8 +13,8 @@ import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PauseIcon from '../../../../Common/Icon/Pause';
 import {
-    coordinateToPath,
-    pathToCoordinate,
+    coordinateToPathRatio,
+    pathToCoordinateRatio,
     colorCodeToColor,
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
@@ -51,10 +51,26 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(true);
+    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
+    const resizeContentInfo = React.useRef(content);
+    const [screen, setScreen] = React.useState({
+        width: 0,
+        height: 0,
+    });
+
+    const handleResize = () => {
+        setScreen({
+            width:
+                document.getElementById('video-' + content.id) &&
+                document.getElementById('video-' + content.id).clientWidth,
+            height:
+                document.getElementById('video-' + content.id) &&
+                document.getElementById('video-' + content.id).clientHeight,
+        });
+    };
 
     // initialize
     React.useEffect(() => {
@@ -70,11 +86,15 @@ const VideoViewer = props => {
     }, [content.activate]);
 
     React.useEffect(() => {
-        window.addEventListener('resize', initFabric);
+        window.addEventListener('resize', handleResize);
         return () => {
-            window.removeEventListener('resize', initFabric);
+            window.removeEventListener('resize', handleResize);
         };
     }, [ref.current]);
+
+    React.useEffect(() => {
+        initFabric();
+    }, [screen]);
 
     // markup 동기화 logic
     React.useEffect(() => {
@@ -162,7 +182,7 @@ const VideoViewer = props => {
                 });
             }
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -217,7 +237,11 @@ const VideoViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        fabricObject.getWidth(),
+                        fabricObject.getHeight(),
+                    ),
                 },
             };
         }
@@ -231,7 +255,11 @@ const VideoViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        fabricObject.getWidth(),
+                        fabricObject.getHeight(),
+                    ),
                 },
             };
         }
@@ -249,29 +277,43 @@ const VideoViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 5,
-                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        canvas.getWidth(),
+                        canvas.getHeight(),
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 5,
+                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 15,
-                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        canvas.getWidth(),
+                        canvas.getHeight(),
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 15,
+                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             canvas.add(object);
@@ -352,13 +394,6 @@ const VideoViewer = props => {
             }
         }
 
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            ratio,
-        );
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
@@ -437,7 +472,7 @@ const VideoViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }

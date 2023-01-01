@@ -195,8 +195,6 @@ io.on('connection', (socket) => {
         spaces[space_id] && spaces[space_id]['memos'] ?
         spaces[space_id]['memos'] : [];
       memos = memos.sort(function (a, b) {
-        // Turn your strings into dates, and then subtract them
-        // to get a value that is either negative, positive, or zero.
         return new Date(b.time_created) - new Date(a.time_created);
       });
 
