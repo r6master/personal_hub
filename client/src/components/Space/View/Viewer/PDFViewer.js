@@ -89,6 +89,10 @@ const PDFViewer = props => {
     React.useEffect(() => {
         window.page = page.currentPage;
     }, [page.currentPage]);
+    React.useEffect(() => {
+        console.time('PDF Loading');
+        console.time('Fabric Load');
+    }, []);
 
     // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
     React.useEffect(() => {
@@ -309,6 +313,7 @@ const PDFViewer = props => {
                 let page = Number(
                     tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
                 );
+
                 return page;
             });
 
@@ -549,6 +554,9 @@ const PDFViewer = props => {
                                     loadingTask.destroy();
                                 }
                             });
+                        if (i === pdf.numPages) {
+                            console.timeEnd('PDF Loading');
+                        }
                     } catch (e) {
                         if (process.env.REACT_APP_START_TYPE === 'development') {
                             console.log('[ERROR] ' + e.message);
@@ -573,6 +581,7 @@ const PDFViewer = props => {
                     canvas.off('object:added');
 
                     let image = img;
+                    // image.set({ scaleX: 2, scaleY: 2 });
                     image.set('selectable', false);
                     image.set('evented', false);
                     image.set('erasable', false);
@@ -636,6 +645,8 @@ const PDFViewer = props => {
                 },
                 { crossOrigin: 'anonymous' },
             );
+
+            console.timeEnd('Fabric Load');
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -1459,7 +1470,6 @@ const PDFViewer = props => {
             }
 
             const scrollY = pdfViewerRef.current.scrollTop;
-
             const currentPagePosition =
                 (page.currentPage - 1) *
                     originImages[page.currentPage].height *

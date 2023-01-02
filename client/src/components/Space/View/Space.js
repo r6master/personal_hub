@@ -38,7 +38,7 @@ import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
-import PDFViewer from './Viewer/PDFViewer';
+import PDFViewer from './Viewer/PDFViewerV4';
 import RemoveCamViewer from './Viewer/RemoteCamViewer';
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';

@@ -744,9 +744,6 @@ module.exports = (app) => {
             // 2. 나가기 시간 DB 데이터 저장
             const user = await query.exit_user_space(space_id, id);
 
-            // 3. space에 사용자가 있는지 확인
-            const user_count = await query.get_space_remain_user_count(space_id);
-
             const content = await query.update_last_use_content_camera(space_id, id);
 
             if (content.rows.length > 0) {

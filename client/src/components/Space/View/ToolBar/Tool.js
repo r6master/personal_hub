@@ -717,17 +717,16 @@ const ToolBar = props => {
             <UndoButton
                 color={
                     contentMarkups.past.length > 0 ||
-                    toolType === types.AR_CAM_TOOL ||
-                    toolType === types.MODEL_TOOL
+                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    moduleName !== 'zinnoGLASS'
-                        ? contentMarkups.past.length <= 0 &&
-                          toolType !== types.AR_CAM_TOOL &&
-                          toolType !== types.MODEL_TOOL
-                        : false
+                    contentMarkups.past.length <= 0 &&
+                    !(
+                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
+                        !is2DMode
+                    )
                 }
                 onClick={handleClickUndo}
             />
@@ -739,17 +738,16 @@ const ToolBar = props => {
             <RedoButton
                 color={
                     contentMarkups.future.length > 0 ||
-                    toolType === types.AR_CAM_TOOL ||
-                    toolType === types.MODEL_TOOL
+                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    moduleName !== 'zinnoGLASS'
-                        ? contentMarkups.future.length <= 0 &&
-                          toolType !== types.AR_CAM_TOOL &&
-                          toolType !== types.MODEL_TOOL
-                        : false
+                    contentMarkups.future.length <= 0 &&
+                    !(
+                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
+                        !is2DMode
+                    )
                 }
                 onClick={handleClickRedo}
             />
@@ -761,17 +759,16 @@ const ToolBar = props => {
             <AllRemoveButton
                 color={
                     markupLength !== 0 ||
-                    toolType === types.AR_CAM_TOOL ||
-                    toolType === types.MODEL_TOOL
+                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    moduleName !== 'zinnoGLASS'
-                        ? markupLength === 0 &&
-                          toolType !== types.AR_CAM_TOOL &&
-                          toolType !== types.MODEL_TOOL
-                        : false
+                    markupLength === 0 &&
+                    !(
+                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
+                        !is2DMode
+                    )
                 }
                 onClick={handleClickClean}
             />
@@ -783,8 +780,8 @@ const ToolBar = props => {
             <PlayButton
                 onClick={handleClickPlay}
                 isPlay={isPlay}
-                backgroundColor={moduleName === 'zinnoGLASS' ? '#FFFFFF' : '#12273D'}
-                iconColor={moduleName === 'zinnoGLASS' ? '#12273D' : '#FFFFFF'}
+                backgroundColor="#12273D"
+                iconColor="#FFFFFF"
             />
         </div>
     );
