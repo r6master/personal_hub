@@ -882,6 +882,7 @@ const ImageViewer = props => {
     const objectCompareProcess = (sourceArray, targetArray, mode) => {
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
+        fabricObject.discardActiveObject();
         if (
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
@@ -903,8 +904,6 @@ const ImageViewer = props => {
                 addObject(fabricObject, element);
             });
         }
-        fabricObject.on('object:added', handleAddedObject);
-        fabricObject.on('object:removed', hadleRemoveObject);
     };
 
     const handleUndo = () => {

@@ -589,9 +589,6 @@ const RemoveCamViewer = props => {
     const getCoordinates = e => {
         let x = e.nativeEvent.offsetX / touchRef.current.offsetWidth;
         let y = e.nativeEvent.offsetY / touchRef.current.offsetHeight;
-
-        y = 1.0 - y;
-
         return { x: x, y: y };
     };
 

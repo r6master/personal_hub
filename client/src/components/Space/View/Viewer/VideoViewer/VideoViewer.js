@@ -346,7 +346,7 @@ const VideoViewer = props => {
         let ratio = 1;
 
         let widthRatio = ref.current.clientWidth / width;
-        if (height * ratio > ref.current.height) {
+        if (height * ratio > ref.current.clientHeight) {
             widthRatio = ref.current.clientHeight / height;
         }
 
