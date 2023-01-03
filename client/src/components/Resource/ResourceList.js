@@ -21,6 +21,7 @@ import AssignGroupModal from '../Modals/AssignGroupModal';
 import './Style/Resource.css';
 import styles from './Style/Resource.module.css';
 import CreateBundleContentModal from '../Content/List/CreateBundleContetnModal';
+import UploadProgressBar from './UploadProgressBar';
 
 const ResourceList = props => {
     const { isAddModal, onSetIsAddModalStatus, onSearchContents } = props;
@@ -33,7 +34,8 @@ const ResourceList = props => {
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
-
+    const [progress, setProgress] = useState(0);
+    const [isUploading, setIsUploading] = useState(false);
     // Table related states
     const [selectedRow, setSelectedRow] = useState('');
 
@@ -43,6 +45,9 @@ const ResourceList = props => {
         type: null,
     });
 
+    React.useEffect(() => {
+        console.log(progress);
+    }, [progress]);
 
     React.useEffect(() => {
         return () => {
@@ -74,12 +79,12 @@ const ResourceList = props => {
 
     // GROUP Asssignment related functions //
     const handleGroupModalOpen = () => {
-        onSetIsAddModalStatus()
+        onSetIsAddModalStatus();
         setIsGroupModalVisible(true);
     };
 
     const handleGroupModalCancel = () => {
-        onSetIsAddModalStatus()
+        onSetIsAddModalStatus();
         setIsGroupModalVisible(false);
     };
 
@@ -121,19 +126,19 @@ const ResourceList = props => {
         if (type === 'bundle') {
             const { headers } = await checkTokenExpire();
             const request = await axios.get('/api/bundle_resource', {
-                params:{
-                    id: id
+                params: {
+                    id: id,
                 },
-                headers
+                headers,
             });
 
-            const {is_success, result} = request.data;
+            const { is_success, result } = request.data;
 
-            if(is_success){
-                dispatch(setResource(result))
+            if (is_success) {
+                dispatch(setResource(result));
             }
 
-            setIsCreateBundleModal(!isCreateBundleModal)
+            setIsCreateBundleModal(!isCreateBundleModal);
         } else {
             history.push(`/resource/view/id=${id}&type=${type}`);
         }
@@ -142,6 +147,7 @@ const ResourceList = props => {
     const handleAddResource = async values => {
         try {
             let request;
+            let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
                     open: true,
@@ -151,6 +157,12 @@ const ResourceList = props => {
                 return;
             }
 
+            if (axiosConfig) {
+                axiosConfig.onUploadProgress = progressEvent => {
+                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                };
+            }
+            setIsUploading(true);
             request = await axios.post(
                 '/api/resource',
                 {
@@ -181,7 +193,7 @@ const ResourceList = props => {
             formData.append('id', result);
             formData.append('type', values.type);
 
-            request = await axios.post('/api/uploadfile', formData, await checkTokenExpire());
+            request = await axios.post('/api/uploadfile', formData, axiosConfig);
             const upload_is_success = request.data.is_success;
 
             if (!upload_is_success) {
@@ -190,10 +202,10 @@ const ResourceList = props => {
                     message: 'Resource could not be added',
                     type: 'error',
                 });
+                setIsUploading(false);
                 return;
-            }
-            else{
-                onSearchContents()
+            } else {
+                onSearchContents();
             }
 
             if (values.privacy_level === groupPrivacyLevel) {
@@ -214,12 +226,15 @@ const ResourceList = props => {
                 message: 'Resource has been added',
                 type: 'success',
             });
+            setIsUploading(false);
+            setProgress(0);
         } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,
                 type: 'error',
             });
+            setIsUploading(false);
         }
     };
 
@@ -269,6 +284,7 @@ const ResourceList = props => {
                 onClose={handleNotificationClose}
             />
             {isLoading && <PageLoading />}
+            {isUploading && <UploadProgressBar progress={progress} />}
         </>
     );
 };
