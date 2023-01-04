@@ -89,4 +89,4 @@ export const POINTING = [
 ];
 
 export const LASER_ANIMATION_DURATION = 200;
-export const LASER_DRAW_DURATION = 0;
+export const LASER_DRAW_DURATION = 100;

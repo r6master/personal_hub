@@ -5,8 +5,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
-import { sendDataDataChannel } from '../../webrtcSocket';
+import {
+    addMarkup,
+    updateMarkup,
+    removeMarkup,
+    clearMarkups,
+    addControl,
+    sendVolatileMarkup,
+} from '../../socket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -157,15 +163,6 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.WAND_TOOL) {
-                let data = {
-                    content_id: content.id,
-                    id: null,
-                    mode: types.WAND_TOOL,
-                    attribute: null,
-                    data: null,
-                };
-                sendDataDataChannel(JSON.stringify(data), null);
-
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
                 fabricObject.selection = false;
@@ -225,7 +222,7 @@ const ImageViewer = props => {
                 });
             }
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -248,7 +245,7 @@ const ImageViewer = props => {
                 }
             }
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -548,7 +545,11 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinateRatio(e.target.path,originImage.current.width,originImage.current.height),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
                 },
             };
         }
@@ -562,7 +563,11 @@ const ImageViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinateRatio(e.target.path,originImage.current.width,originImage.current.height),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
                 },
             };
         }
@@ -580,17 +585,18 @@ const ImageViewer = props => {
     const drawLaser = (x, y) => {
         window.laser.push(x);
         window.laser.push(y);
-        setTimeout(() => {
-            let arrPoint = [];
-            window.lastPoint.forEach(element => {
-                arrPoint.push(element);
-            });
-            window.laser.forEach(element => {
-                arrPoint.push(element);
-            });
+        let arrPoint = [];
+        window.lastPoint.forEach(element => {
+            arrPoint.push(element);
+        });
+        window.laser.forEach(element => {
+            arrPoint.push(element);
+        });
 
-            let path = null;
-            path = new fabric.Path(coordinateToPathRatio(arrPoint,originImage.current.width,originImage.current.height), {
+        let path = null;
+        path = new fabric.Path(
+            coordinateToPathRatio(arrPoint, originImage.current.width, originImage.current.height),
+            {
                 id: uuid_v4,
                 type: types.WAND_TOOL,
                 strokeWidth: 5,
@@ -598,19 +604,19 @@ const ImageViewer = props => {
                 strokeLineCap: 'round',
                 strokeLineJoin: 'round',
                 fill: null,
-            });
-            fabricObject.add(path);
-            path.animate('opacity', '0', {
-                duration: types.LASER_ANIMATION_DURATION,
-                onChange: fabricObject.renderAll.bind(fabricObject),
-                onComplete: function () {
-                    fabricObject.remove(path);
-                },
-            });
-            fabricObject.renderAll();
-            window.lastPoint = [x, y];
-            window.laser = [];
-        }, types.LASER_DRAW_DURATION);
+            },
+        );
+        fabricObject.add(path);
+        path.animate('opacity', '0', {
+            duration: types.LASER_ANIMATION_DURATION,
+            onChange: fabricObject.renderAll.bind(fabricObject),
+            onComplete: function () {
+                fabricObject.remove(path);
+            },
+        });
+        fabricObject.renderAll();
+        window.lastPoint = [x, y];
+        window.laser = [];
     };
 
     const drawLaserEnd = () => {
@@ -620,10 +626,8 @@ const ImageViewer = props => {
 
     const handleLaserStart = event => {
         isDrag = true;
-        drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
-
         let eventType = types.POINTING.find(element => element.type === 'mousedown');
-        let data = {
+        const data = {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
@@ -631,20 +635,18 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x,
-                    y: event.absolutePointer.y,
+                    x: event.absolutePointer.x / originImage.current.width,
+                    y: event.absolutePointer.y / originImage.current.height,
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
 
     const handleLaser = event => {
         if (!isDrag) return;
-        drawLaser(event.absolutePointer.x, event.absolutePointer.y);
-
         let eventType = types.POINTING.find(element => element.type === 'mousemove');
-        let data = {
+        const data = {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
@@ -652,20 +654,18 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x,
-                    y: event.absolutePointer.y,
+                    x: event.absolutePointer.x / originImage.current.width,
+                    y: event.absolutePointer.y / originImage.current.height,
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
 
     const handleLaserEnd = event => {
         isDrag = false;
-        drawLaserEnd();
-
         let eventType = types.POINTING.find(element => element.type === 'mouseup');
-        let data = {
+        const data = {
             content_id: content.id,
             id: null,
             mode: types.POINTING_TOOL,
@@ -673,12 +673,12 @@ const ImageViewer = props => {
             data: {
                 event: eventType.value,
                 point: {
-                    x: event.absolutePointer.x,
-                    y: event.absolutePointer.y,
+                    x: event.absolutePointer.x / originImage.current.width,
+                    y: event.absolutePointer.y / originImage.current.height,
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -745,8 +745,8 @@ const ImageViewer = props => {
                         align: target.textAlign,
                     },
                     data: {
-                        x: target.left/originImage.current.width,
-                        y: target.top/originImage.current.height,
+                        x: target.left / originImage.current.width,
+                        y: target.top / originImage.current.height,
                         text: target.text.split('\n'),
                         pt: target.fontSize * target.scaleX,
                     },
@@ -772,16 +772,23 @@ const ImageViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: 5,
-                    stroke: 'red',
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: 5,
+                        stroke: 'red',
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
                 object.animate('opacity', '0', {
                     duration: 1000,
                     onChange: canvas.renderAll.bind(canvas),
@@ -792,29 +799,43 @@ const ImageViewer = props => {
             }
 
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 5,
-                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 5,
+                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPathRatio(markup.data.points,originImage.current.width,originImage.current.height), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 15,
-                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        originImage.current.width,
+                        originImage.current.height,
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 15,
+                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             if (markup.mode === types.TEXT_TOOL) {
@@ -873,7 +894,7 @@ const ImageViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -921,7 +942,6 @@ const ImageViewer = props => {
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
         initTextSubToolOption();
-        fabricObject.discardActiveObject();
     };
 
     const handleReset = () => {
@@ -1062,18 +1082,18 @@ const ImageViewer = props => {
                     onMouseDown={mouseDownHandler}
                 ></div>
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
-                <div className="BottomFrame">
-                    <ToolBar
-                        toolType={types.IMAGE_TOOL}
-                        content={content}
-                        zoom={zoom}
-                        onZoom={handleZoom}
-                        onUndo={handleUndo}
-                        onRedo={handleRedo}
-                        onReset={handleReset}
-                    />
-                </div>
-            )}
+                    <div className="BottomFrame">
+                        <ToolBar
+                            toolType={types.IMAGE_TOOL}
+                            content={content}
+                            zoom={zoom}
+                            onZoom={handleZoom}
+                            onUndo={handleUndo}
+                            onRedo={handleRedo}
+                            onReset={handleReset}
+                        />
+                    </div>
+                )}
             </div>
             {isLoading && <PageLoading />}
         </>

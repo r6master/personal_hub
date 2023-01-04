@@ -1,7 +1,6 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
-import { sendDataDataChannel } from '../../webrtcSocket';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { ActionCreators } from 'redux-undo';
@@ -27,7 +26,16 @@ import {
     coordinateToPathRatio,
     coordinateToPath,
 } from '../../../../utils/convertDrawValue';
-import { addMarkup, removeMarkup, clear2DMarkups, updateControl, addControl, updateMarkup } from '../../socket';
+import {
+    addMarkup,
+    removeMarkup,
+    clear2DMarkups,
+    updateControl,
+    addControl,
+    updateMarkup,
+    sendVolatileMarkup,
+    send3dMarkup
+} from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
 
 const RemoveCamViewer = props => {
@@ -40,6 +48,7 @@ const RemoveCamViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const [isDragMove, setIsDragMove] = React.useState(false);
+    const currentUser = useSelector(state => state.current_user);
     const [zoom, setZoom] = React.useState(100);
     const [notification, setNotification] = React.useState({
         values: '',
@@ -252,10 +261,10 @@ const RemoveCamViewer = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {} || !isPlay) return;
-        sendDataDataChannel(
-            JSON.stringify({ ...toolBarOption, content_id: content.id }),
-            content.user_id,
-        );
+        send3dMarkup(content.user_id, currentUser.data.id, {
+            ...toolBarOption,
+            content_id: content.id,
+        });
     }, [webRTCOption]);
 
     React.useEffect(() => {
@@ -264,15 +273,6 @@ const RemoveCamViewer = props => {
             if (fabricObject === null || !isControl) return;
             eventOff();
             if (toolBarOption.mode === types.WAND_TOOL) {
-                let data = {
-                    content_id: content.id,
-                    id: null,
-                    mode: types.WAND_TOOL,
-                    attribute: null,
-                    data: null,
-                };
-                sendDataDataChannel(JSON.stringify(data), null);
-
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
                 fabricObject.selection = false;
@@ -317,48 +317,42 @@ const RemoveCamViewer = props => {
             }
         } else {
             if (toolBarOption.mode === types.TEXT_TOOL) {
-                sendDataDataChannel(
-                    JSON.stringify({
-                        content_id: content.id,
-                        mode: toolBarOption.mode,
-                        attribute: {
-                            align: toolBarOption.option.align,
-                            color: toolBarOption.option.color.type,
-                        },
-                        data: {
-                            text: toolBarOption.option.text,
-                        },
-                    }),
-                    content.user_id,
-                );
+                const data = {
+                    content_id: content.id,
+                    mode: toolBarOption.mode,
+                    attribute: {
+                        align: toolBarOption.option.align,
+                        color: toolBarOption.option.color.type,
+                    },
+                    data: {
+                        text: toolBarOption.option.text,
+                    },
+                };
+                send3dMarkup(content.user_id, currentUser.data.id, data);
             } else if (
                 toolBarOption.mode === types.PEN_TOOL ||
                 toolBarOption.mode === types.HIGHLIGHT_TOOL
             ) {
-                sendDataDataChannel(
-                    JSON.stringify({
-                        content_id: content.id,
-                        id: null,
-                        mode: toolBarOption.mode,
-                        attribute: {
-                            ...toolBarOption.option,
-                            color: toolBarOption.option.color.type,
-                        },
-                        data: null,
-                    }),
-                    content.user_id,
-                );
+                const data = {
+                    content_id: content.id,
+                    id: null,
+                    mode: toolBarOption.mode,
+                    attribute: {
+                        ...toolBarOption.option,
+                        color: toolBarOption.option.color.type,
+                    },
+                    data: null,
+                };
+                send3dMarkup(content.user_id, currentUser.data.id, data);
             } else {
-                sendDataDataChannel(
-                    JSON.stringify({
-                        content_id: content.id,
-                        id: null,
-                        mode: toolBarOption.mode,
-                        attribute: toolBarOption.option,
-                        data: null,
-                    }),
-                    content.user_id,
-                );
+                const data = {
+                    content_id: content.id,
+                    id: null,
+                    mode: toolBarOption.mode,
+                    attribute: toolBarOption.option,
+                    data: null,
+                };
+                send3dMarkup(content.user_id, currentUser.data.id, data);
             }
         }
     }, [toolBarOption]);
@@ -604,7 +598,7 @@ const RemoveCamViewer = props => {
                 point: getCoordinates(e),
             },
         };
-        sendDataDataChannel(JSON.stringify(data), content.user_id);
+        send3dMarkup(content.user_id, currentUser.data.id, data);
         if (
             e.type !== 'mousedown' &&
             e.type !== 'mousemove' &&
@@ -648,16 +642,14 @@ const RemoveCamViewer = props => {
     const handleUndo = () => {
         dispatch(ActionCreators.undo());
         if (isPlay) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    id: null,
-                    mode: types.UNDO_TOOL,
-                    attribute: null,
-                    data: null,
-                }),
-                content.user_id,
-            );
+            const data = {
+                content_id: content.id,
+                id: null,
+                mode: types.UNDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+            send3dMarkup(content.user_id, currentUser.data.id, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
@@ -669,16 +661,14 @@ const RemoveCamViewer = props => {
     const handleRedo = () => {
         dispatch(ActionCreators.redo());
         if (isPlay) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    id: null,
-                    mode: types.REDO_TOOL,
-                    attribute: null,
-                    data: null,
-                }),
-                content.user_id,
-            );
+            const data = {
+                content_id: content.id,
+                id: null,
+                mode: types.REDO_TOOL,
+                attribute: null,
+                data: null,
+            };
+            send3dMarkup(content.user_id, currentUser.data.id, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const FutureMarkups = contentMarkups.future[0].content_markups;
@@ -689,16 +679,14 @@ const RemoveCamViewer = props => {
 
     const handleClean = () => {
         if (isPlay) {
-            sendDataDataChannel(
-                JSON.stringify({
-                    content_id: content.id,
-                    id: null,
-                    mode: types.CLEAN_TOOL,
-                    attribute: null,
-                    data: null,
-                }),
-                content.user_id,
-            );
+            const data = {
+                content_id: content.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            };
+            send3dMarkup(content.user_id, currentUser.data.id, data);
         } else {
             clear2DMarkups({
                 content_id: content.id,
@@ -808,37 +796,35 @@ const RemoveCamViewer = props => {
     const drawLaser = (x, y) => {
         window.laser.push(x);
         window.laser.push(y);
-        setTimeout(() => {
-            let arrPoint = [];
-            window.lastPoint.forEach(element => {
-                arrPoint.push(element);
-            });
-            window.laser.forEach(element => {
-                arrPoint.push(element);
-            });
+        let arrPoint = [];
+        window.lastPoint.forEach(element => {
+            arrPoint.push(element);
+        });
+        window.laser.forEach(element => {
+            arrPoint.push(element);
+        });
 
-            let path = null;
-            path = new fabric.Path(coordinateToPath(arrPoint), {
-                id: uuid_v4,
-                type: types.WAND_TOOL,
-                strokeWidth: 5,
-                stroke: 'red',
-                strokeLineCap: 'round',
-                strokeLineJoin: 'round',
-                fill: null,
-            });
-            fabricObject.add(path);
-            path.animate('opacity', '0', {
-                duration: types.LASER_ANIMATION_DURATION,
-                onChange: fabricObject.renderAll.bind(fabricObject),
-                onComplete: function () {
-                    fabricObject.remove(path);
-                },
-            });
-            fabricObject.renderAll();
-            window.lastPoint = [x, y];
-            window.laser = [];
-        }, types.LASER_DRAW_DURATION);
+        let path = null;
+        path = new fabric.Path(coordinateToPath(arrPoint), {
+            id: uuid_v4,
+            type: types.WAND_TOOL,
+            strokeWidth: 5,
+            stroke: 'red',
+            strokeLineCap: 'round',
+            strokeLineJoin: 'round',
+            fill: null,
+        });
+        fabricObject.add(path);
+        path.animate('opacity', '0', {
+            duration: types.LASER_ANIMATION_DURATION,
+            onChange: fabricObject.renderAll.bind(fabricObject),
+            onComplete: function () {
+                fabricObject.remove(path);
+            },
+        });
+        fabricObject.renderAll();
+        window.lastPoint = [x, y];
+        window.laser = [];
     };
 
     const drawLaserEnd = () => {
@@ -848,7 +834,6 @@ const RemoveCamViewer = props => {
 
     const handleLaserStart = event => {
         isDrag = true;
-        drawLaserStart(event.absolutePointer.x, event.absolutePointer.y);
 
         let eventType = types.POINTING.find(element => element.type === 'mousedown');
         let data = {
@@ -864,12 +849,11 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
 
     const handleLaser = event => {
         if (!isDrag) return;
-        drawLaser(event.absolutePointer.x, event.absolutePointer.y);
 
         let eventType = types.POINTING.find(element => element.type === 'mousemove');
         let data = {
@@ -885,12 +869,11 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
 
     const handleLaserEnd = event => {
         isDrag = false;
-        drawLaserEnd();
 
         let eventType = types.POINTING.find(element => element.type === 'mouseup');
         let data = {
@@ -906,7 +889,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        sendDataDataChannel(JSON.stringify(data), null);
+        sendVolatileMarkup(data);
     };
 
     const getIconPath = type => {

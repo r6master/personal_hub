@@ -56,7 +56,7 @@ io.on('connection', (socket) => {
         false,
         false,
         module_id.rows[0].id
-    );
+      );
 
       // 1. address에 해당하는 최신 접속정보 호출
       const space = await query.get_space_by_space_id(space_id);
@@ -323,13 +323,15 @@ io.on('connection', (socket) => {
       socket.on('content_markup', async (event) => {
         const {
           type,
-          markup_data
+          markup_data,
+          target_id
         } = event;
 
-        await query.update_last_use_content(markup_data.content_id);
+        if(markup_data) await query.update_last_use_content(markup_data.content_id);
+ 
         let markup = null;
         switch (type) {
-          case 'add_markup':
+          case 'add_markup': 
             markup = await query.upsert_content_markup(
               markup_data.id,
               markup_data.content_id,
@@ -362,10 +364,13 @@ io.on('connection', (socket) => {
             break;
         }
 
-        io.sockets.in(space.rows[0].id).emit('content_markup', {
-          type: type,
-          markup_data: markup_data,
-        });
+        if(target_id){
+          const user = findUser(space_id, target_id);
+          io.in(user.socketID).emit('content_markup', event);
+        }
+        else{
+          io.sockets.in(space.rows[0].id).emit('content_markup', event);
+        }
       });
 
       //test ping

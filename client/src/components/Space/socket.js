@@ -326,6 +326,22 @@ export const updateControl = control_data => {
     });
 };
 
+export const sendVolatileMarkup = markup_data => {
+    socket.emit('content_markup', {
+        type: 'volatile_markup',
+        markup_data,
+    });
+};
+
+export const send3dMarkup = (target_id, sender_id, markup_data) => {
+    socket.emit('content_markup', {
+        type: '3d_markup',
+        target_id: target_id,
+        sender_id: sender_id,
+        markup_data,
+    });
+};
+
 export const testPingSocket = data => {
     tryPingTestCount++;
     socket.emit('test_ping', {
