@@ -38,6 +38,10 @@ export const subscribeHubSocket = (
         }
     });
 
+    socket.on('zinno_event', async(data) => {
+        
+    });
+
     socket.on('command', async data => {
         switch (data.type) {
             case 'join_sync_data':

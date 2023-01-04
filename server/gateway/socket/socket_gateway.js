@@ -228,7 +228,7 @@ io.on('connection', (socket) => {
 
     case commonTypes.CAM_OPEN: {
       const results = await spaceContentProcessor.spaceCamOpen(socket.space_id, socket.user_id, socket.module_name, transaction.data);
-      if (results[commonTypes.USER_CAM_OPEN].is_success) {
+      if (results[commonTypes.CAM_OPENED].is_success) {
         emitSocket({
           socket_id: socket.id,
           space_id: socket.space_id,
@@ -236,8 +236,8 @@ io.on('connection', (socket) => {
           result: {
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.USER_CAM_OPEN,
-            data: results[commonTypes.USER_CAM_OPEN],
+            event: commonTypes.CAM_OPENED,
+            data: results[commonTypes.CAM_OPENED],
           },
         });
 
@@ -248,9 +248,9 @@ io.on('connection', (socket) => {
           result: {
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.CAM_OPENED,
+            event: commonTypes.USER_CAM_OPEN,
             data: {
-              ...results[commonTypes.CAM_OPENED]
+              ...results[commonTypes.USER_CAM_OPEN]
             },
           },
         });
@@ -261,8 +261,8 @@ io.on('connection', (socket) => {
           result: {
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.USER_CAM_OPEN,
-            data: results[commonTypes.USER_CAM_OPEN]
+            event: commonTypes.CAM_OPENED,
+            data: results[commonTypes.CAM_OPENED]
           },
         });
       }

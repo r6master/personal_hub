@@ -140,11 +140,11 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
         );
 
         const result = {
-            [commonTypes.CAM_OPENED]: {
+            [commonTypes.USER_CAM_OPEN]: {
                 ...content.rows[0],
                 module_name,
             },
-            [commonTypes.USER_CAM_OPEN]: {
+            [commonTypes.CAM_OPENED]: {
                 is_success: true,
                 message: `Cam open success`,
             },
@@ -160,7 +160,7 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
         return result;
     } catch (e) {
         return {
-            [commonTypes.USER_CAM_OPEN]: {
+            [commonTypes.CAM_OPENED]: {
                 is_success: false,
                 messsage: e.message,
             },
