@@ -34,17 +34,11 @@ const emitSocket = ({
   result
 }) => {
   if (responseType === commonTypes.RESPONSE) {
-    io.in(socket_id).emit('zinno_event', {
-      ...result,
-      type: responseType,
-    });
+    io.in(socket_id).emit('zinno_event', result);
   }
 
   if (responseType === commonTypes.NOTIFY) {
-    io.sockets.in(space_id).emit('zinno_event', {
-      ...result,
-      type: responseType,
-    });
+    io.sockets.in(space_id).emit('zinno_event', result);
   }
 };
 
@@ -98,42 +92,40 @@ io.attach(httpServer, {
 
 // space 참가
 io.on('connection', (socket) => {
-  socket.on('zinno_event', async (transaction) => {
-    switch (transaction.event) {
-      case commonTypes.SPACE_JOIN: {
-        const {
-          space_id,
-          user_id
-        } = transaction.data;
-        const results = await spaceProcessor.spaceJoin(space_id, transaction.data);
-        if (results[commonTypes.SPACE_JOINED].is_success) {
-          socket.space_id = space_id;
-          socket.user_id = user_id;
-          socket.module_name =
-            results[commonTypes.USER_SPACE_JOIN].user.module_name;
-          // room join
-          socket.join(space_id);
-          joinUser(
+  socket.on('zinno_event', async (transactions) => {
+    let responses = [];
+    await Promise.all(transactions.map(async transaction => {
+      switch (transaction.event) {
+        case commonTypes.SPACE_JOIN: {
+          const {
             space_id,
-            user_id,
-            socket.id,
-            results[commonTypes.USER_SPACE_JOIN].user.has_control ?
-            results[commonTypes.USER_SPACE_JOIN].user.has_control :
-            false
-          );
+            user_id
+          } = transaction.data;
+          const results = await spaceProcessor.spaceJoin(space_id, transaction.data);
+          if (results[commonTypes.SPACE_JOINED].is_success) {
+            socket.space_id = space_id;
+            socket.user_id = user_id;
+            socket.module_name =
+              results[commonTypes.USER_SPACE_JOIN].user.module_name;
+            // room join
+            socket.join(space_id);
+            joinUser(
+              space_id,
+              user_id,
+              socket.id,
+              results[commonTypes.USER_SPACE_JOIN].user.has_control ?
+              results[commonTypes.USER_SPACE_JOIN].user.has_control :
+              false
+            );
 
-          let memos =
-            spaces[space_id] && spaces[space_id]['memos'] ?
-            spaces[space_id]['memos'] : [];
-          memos = memos.sort(function (a, b) {
-            return new Date(b.time_created) - new Date(a.time_created);
-          });
+            let memos =
+              spaces[space_id] && spaces[space_id]['memos'] ?
+              spaces[space_id]['memos'] : [];
+            memos = memos.sort(function (a, b) {
+              return new Date(b.time_created) - new Date(a.time_created);
+            });
 
-          emitSocket({
-            socket_id: socket.id,
-            space_id: socket.space_id,
-            responseType: commonTypes.RESPONSE,
-            result: {
+            responses.push({
               ...transaction,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.SPACE_JOINED,
@@ -141,223 +133,357 @@ io.on('connection', (socket) => {
                 ...results[commonTypes.SPACE_JOINED],
                 memos,
               },
-            },
-          });
+            })
+            // emitSocket({
+            //   socket_id: socket.id,
+            //   space_id: socket.space_id,
+            //   responseType: commonTypes.RESPONSE,
+            //   result: {
+            //     ...transaction,
+            //     sender_id: commonTypes.SERVER_ID,
+            //     event: commonTypes.SPACE_JOINED,
+            //     data: {
+            //       ...results[commonTypes.SPACE_JOINED],
+            //       memos,
+            //     },
+            //   },
+            // });
 
-          emitSocket({
-            socket_id: socket.id,
-            space_id: socket.space_id,
-            responseType: commonTypes.NOTIFY,
-            result: {
+            responses.push({
               ...transaction,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.USER_SPACE_JOIN,
               data: results[commonTypes.USER_SPACE_JOIN],
-            },
-          });
+            })
 
-          if (results[commonTypes.USER_CONTENT_ACTIVATE])
-            emitSocket({
-              socket_id: socket.id,
-              space_id: socket.space_id,
-              responseType: commonTypes.NOTIFY,
-              result: {
+            // emitSocket({
+            //   socket_id: socket.id,
+            //   space_id: socket.space_id,
+            //   responseType: commonTypes.NOTIFY,
+            //   result: {
+            //     ...transaction,
+            //     sender_id: commonTypes.SERVER_ID,
+            //     event: commonTypes.USER_SPACE_JOIN,
+            //     data: results[commonTypes.USER_SPACE_JOIN],
+            //   },
+            // });
+
+            if (results[commonTypes.USER_CONTENT_ACTIVATE])
+              responses.push({
                 ...transaction,
                 sender_id: commonTypes.SERVER_ID,
                 event: commonTypes.USER_CONTENT_ACTIVATE,
                 data: results[commonTypes.USER_CONTENT_ACTIVATE],
-              },
-            });
-        } else {
-          emitSocket({
-            socket_id: socket.id,
-            responseType: commonTypes.RESPONSE,
-            result: {
+              })
+            // emitSocket({
+            //   socket_id: socket.id,
+            //   space_id: socket.space_id,
+            //   responseType: commonTypes.NOTIFY,
+            //   result: {
+            //     ...transaction,
+            //     sender_id: commonTypes.SERVER_ID,
+            //     event: commonTypes.USER_CONTENT_ACTIVATE,
+            //     data: results[commonTypes.USER_CONTENT_ACTIVATE],
+            //   },
+            // });
+          } else {
+            responses.push({
               ...transaction,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.SPACE_JOINED,
               data: results[commonTypes.SPACE_JOINED]
-            },
-          });
-        }
-      }
-      break;
+            })
 
-    case commonTypes.CONTENT_OPEN: {
-      const results = await spaceContentProcessor.spaceContentOpen(socket.space_id, socket.user_id, transaction.data);
-      if (results[commonTypes.USER_CONTENT_OPEN].is_success) {
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+            // emitSocket({
+            //   socket_id: socket.id,
+            //   responseType: commonTypes.RESPONSE,
+            //   result: {
+            //     ...transaction,
+            //     sender_id: commonTypes.SERVER_ID,
+            //     event: commonTypes.SPACE_JOINED,
+            //     data: results[commonTypes.SPACE_JOINED]
+            //   },
+            // });
+          }
+        }
+        break;
+
+      case commonTypes.CONTENT_OPEN: {
+        const results = await spaceContentProcessor.spaceContentOpen(socket.space_id, socket.user_id, transaction.data);
+        if (results[commonTypes.USER_CONTENT_OPEN].is_success) {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_OPEN,
             data: results[commonTypes.USER_CONTENT_OPEN],
-          },
-        });
+          })
 
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.NOTIFY,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.USER_CONTENT_OPEN,
+          //     data: results[commonTypes.USER_CONTENT_OPEN],
+          //   },
+          // });
+
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_OPENED,
             data: {
               ...results[commonTypes.CONTENT_OPENED]
             },
-          },
-        });
-      } else {
-        emitSocket({
-          socket_id: socket.id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          })
+
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.NOTIFY,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CONTENT_OPENED,
+          //     data: {
+          //       ...results[commonTypes.CONTENT_OPENED]
+          //     },
+          //   },
+          // });
+        } else {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_OPEN,
             data: results[commonTypes.USER_CONTENT_OPEN]
-          },
-        });
-      }
-    }
-    break;
+          })
 
-    case commonTypes.CAM_OPEN: {
-      const results = await spaceContentProcessor.spaceCamOpen(socket.space_id, socket.user_id, socket.module_name, transaction.data);
-      if (results[commonTypes.CAM_OPENED].is_success) {
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.USER_CONTENT_OPEN,
+          //     data: results[commonTypes.USER_CONTENT_OPEN]
+          //   },
+          // });
+        }
+      }
+      break;
+
+      case commonTypes.CAM_OPEN: {
+        const results = await spaceContentProcessor.spaceCamOpen(socket.space_id, socket.user_id, socket.module_name, transaction.data);
+        if (results[commonTypes.CAM_OPENED].is_success) {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED],
-          },
-        });
+          })
 
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.NOTIFY,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CAM_OPENED,
+          //     data: results[commonTypes.CAM_OPENED],
+          //   },
+          // });
+
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CAM_OPEN,
             data: {
               ...results[commonTypes.USER_CAM_OPEN]
             },
-          },
-        });
-      } else {
-        emitSocket({
-          socket_id: socket.id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          })
+
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.NOTIFY,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.USER_CAM_OPEN,
+          //     data: {
+          //       ...results[commonTypes.USER_CAM_OPEN]
+          //     },
+          //   },
+          // });
+        } else {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED]
-          },
-        });
-      }
-    }
-    break;
+          })
 
-    case commonTypes.CONTENT_ACTIVATE: {
-      const results = await spaceContentProcessor.spaceContentActivate(transaction.data);
-      if (results[commonTypes.CONTENT_ACTIVATED].is_success) {
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CAM_OPENED,
+          //     data: results[commonTypes.CAM_OPENED]
+          //   },
+          // });
+        }
+      }
+      break;
+
+      case commonTypes.CONTENT_ACTIVATE: {
+        const results = await spaceContentProcessor.spaceContentActivate(transaction.data);
+        if (results[commonTypes.CONTENT_ACTIVATED].is_success) {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED],
-          },
-        });
+          })
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CONTENT_ACTIVATED,
+          //     data: results[commonTypes.CONTENT_ACTIVATED],
+          //   },
+          // });
 
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.NOTIFY,
-          result: {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_ACTIVATE,
             data: {
               ...results[commonTypes.USER_CONTENT_ACTIVATE]
             },
-          },
-        });
-      } else {
-        emitSocket({
-          socket_id: socket.id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          })
+
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.NOTIFY,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.USER_CONTENT_ACTIVATE,
+          //     data: {
+          //       ...results[commonTypes.USER_CONTENT_ACTIVATE]
+          //     },
+          //   },
+          // });
+        } else {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED]
-          },
-        });
-      }
-    }
-    break;
+          })
 
-    case commonTypes.CONTROL_TAKE: {
-      const results = await spaceProcessor.spaceTakeControl(socket.space_id, socket.user_id);
-      if (results[commonTypes.CONTROL_TAKEN].is_success) {
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CONTENT_ACTIVATED,
+          //     data: results[commonTypes.CONTENT_ACTIVATED]
+          //   },
+          // });
+        }
+      }
+      break;
+
+      case commonTypes.CONTROL_TAKE: {
+        const results = await spaceProcessor.spaceTakeControl(socket.space_id, socket.user_id);
+        if (results[commonTypes.CONTROL_TAKEN].is_success) {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTROL_TAKEN,
             data: results[commonTypes.CONTROL_TAKEN],
-          },
-        });
+          })
 
-        emitSocket({
-          socket_id: socket.id,
-          space_id: socket.space_id,
-          responseType: commonTypes.NOTIFY,
-          result: {
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CONTROL_TAKEN,
+          //     data: results[commonTypes.CONTROL_TAKEN],
+          //   },
+          // });
+
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTROL_TAKE,
             data: {
               ...results[commonTypes.USER_CONTROL_TAKE]
             },
-          },
-        });
-      } else {
-        emitSocket({
-          socket_id: socket.id,
-          responseType: commonTypes.RESPONSE,
-          result: {
+          })
+
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   space_id: socket.space_id,
+          //   responseType: commonTypes.NOTIFY,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.USER_CONTROL_TAKE,
+          //     data: {
+          //       ...results[commonTypes.USER_CONTROL_TAKE]
+          //     },
+          //   },
+          // });
+        } else {
+          responses.push({
             ...transaction,
             sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.CONTROL_TAKEN,
-            data: results[commonTypes.CONTROL_TAKEN]
-          },
-        });
+            event: commonTypes.USER_CONTROL_TAKE,
+            data: {
+              ...transaction,
+              sender_id: commonTypes.SERVER_ID,
+              event: commonTypes.CONTROL_TAKEN,
+              data: results[commonTypes.CONTROL_TAKEN]
+            },
+          })
+          // emitSocket({
+          //   socket_id: socket.id,
+          //   responseType: commonTypes.RESPONSE,
+          //   result: {
+          //     ...transaction,
+          //     sender_id: commonTypes.SERVER_ID,
+          //     event: commonTypes.CONTROL_TAKEN,
+          //     data: results[commonTypes.CONTROL_TAKEN]
+          //   },
+          // });
+        }
       }
-    }
-    break;
-
-    default:
       break;
-    }
+
+      default:
+        break;
+      }
+    }));
+    emitSocket({
+      socket_id: socket.id,
+      responseType: commonTypes.RESPONSE,
+      result: responses,
+    });
   });
 });
 
