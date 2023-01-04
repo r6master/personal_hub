@@ -94,6 +94,7 @@ io.attach(httpServer, {
 io.on('connection', (socket) => {
   socket.on('zinno_event', async (transactions) => {
     let responses = [];
+    let notifies = [];
     await Promise.all(transactions.map(async transaction => {
       switch (transaction.event) {
         case commonTypes.SPACE_JOIN: {
@@ -127,6 +128,7 @@ io.on('connection', (socket) => {
 
             responses.push({
               ...transaction,
+              type: commonTypes.RESPONSE,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.SPACE_JOINED,
               data: {
@@ -149,8 +151,9 @@ io.on('connection', (socket) => {
             //   },
             // });
 
-            responses.push({
+            notifies.push({
               ...transaction,
+              type: commonTypes.NOTIFY,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.USER_SPACE_JOIN,
               data: results[commonTypes.USER_SPACE_JOIN],
@@ -169,8 +172,9 @@ io.on('connection', (socket) => {
             // });
 
             if (results[commonTypes.USER_CONTENT_ACTIVATE])
-              responses.push({
+              notifies.push({
                 ...transaction,
+                type: commonTypes.NOTIFY,
                 sender_id: commonTypes.SERVER_ID,
                 event: commonTypes.USER_CONTENT_ACTIVATE,
                 data: results[commonTypes.USER_CONTENT_ACTIVATE],
@@ -189,6 +193,7 @@ io.on('connection', (socket) => {
           } else {
             responses.push({
               ...transaction,
+              type:commonTypes.RESPONSE,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.SPACE_JOINED,
               data: results[commonTypes.SPACE_JOINED]
@@ -211,8 +216,9 @@ io.on('connection', (socket) => {
       case commonTypes.CONTENT_OPEN: {
         const results = await spaceContentProcessor.spaceContentOpen(socket.space_id, socket.user_id, transaction.data);
         if (results[commonTypes.USER_CONTENT_OPEN].is_success) {
-          responses.push({
+          notifies.push({
             ...transaction,
+            type:commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_OPEN,
             data: results[commonTypes.USER_CONTENT_OPEN],
@@ -232,6 +238,7 @@ io.on('connection', (socket) => {
 
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_OPENED,
             data: {
@@ -255,9 +262,10 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.USER_CONTENT_OPEN,
-            data: results[commonTypes.USER_CONTENT_OPEN]
+            event: commonTypes.CAM_OPENED,
+            data: results[commonTypes.CONTENT_OPENED]
           })
 
           // emitSocket({
@@ -279,6 +287,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CAM_OPENED].is_success) {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED],
@@ -296,8 +305,9 @@ io.on('connection', (socket) => {
           //   },
           // });
 
-          responses.push({
+          notifies.push({
             ...transaction,
+            type:types.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CAM_OPEN,
             data: {
@@ -321,6 +331,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED]
@@ -345,6 +356,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CONTENT_ACTIVATED].is_success) {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED],
@@ -361,8 +373,9 @@ io.on('connection', (socket) => {
           //   },
           // });
 
-          responses.push({
+          notifies.push({
             ...transaction,
+            type:commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_ACTIVATE,
             data: {
@@ -386,6 +399,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED]
@@ -410,6 +424,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CONTROL_TAKEN].is_success) {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTROL_TAKEN,
             data: results[commonTypes.CONTROL_TAKEN],
@@ -427,8 +442,9 @@ io.on('connection', (socket) => {
           //   },
           // });
 
-          responses.push({
+          notifies.push({
             ...transaction,
+            type:commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTROL_TAKE,
             data: {
@@ -452,6 +468,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
+            type:commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTROL_TAKE,
             data: {
@@ -483,6 +500,11 @@ io.on('connection', (socket) => {
       socket_id: socket.id,
       responseType: commonTypes.RESPONSE,
       result: responses,
+    });
+    emitSocket({
+      space_id: socket.space_id,
+      responseType: commonTypes.NOTIFY,
+      result: notifies,
     });
   });
 });
