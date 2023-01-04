@@ -21,10 +21,11 @@ import AssignGroupModal from '../Modals/AssignGroupModal';
 import './Style/Resource.css';
 import styles from './Style/Resource.module.css';
 import CreateBundleContentModal from '../Content/List/CreateBundleContetnModal';
-import UploadProgressBar from './UploadProgressBar';
 
 const ResourceList = props => {
     const { isAddModal, onSetIsAddModalStatus, onSearchContents } = props;
+
+    const abortControllerRef = React.useRef();
     const dispatch = useDispatch();
     const history = useHistory();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -35,6 +36,7 @@ const ResourceList = props => {
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [progress, setProgress] = useState(0);
+    const [estimatedTime, setEstimatedTime] = useState(0);
     const [isUploading, setIsUploading] = useState(false);
     // Table related states
     const [selectedRow, setSelectedRow] = useState('');
@@ -46,12 +48,9 @@ const ResourceList = props => {
     });
 
     React.useEffect(() => {
-        console.log(progress);
-    }, [progress]);
-
-    React.useEffect(() => {
         return () => {
             dispatch(resetResource());
+            abortControllerRef.current.cancel();
         };
     }, []);
 
@@ -156,13 +155,9 @@ const ResourceList = props => {
                 });
                 return;
             }
-
-            if (axiosConfig) {
-                axiosConfig.onUploadProgress = progressEvent => {
-                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
-                };
-            }
+            // axiosConfig.signal = abortControllerRef.current.signal;
             setIsUploading(true);
+
             request = await axios.post(
                 '/api/resource',
                 {
@@ -177,6 +172,7 @@ const ResourceList = props => {
                 },
                 await checkTokenExpire(),
             );
+
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -193,7 +189,24 @@ const ResourceList = props => {
             formData.append('id', result);
             formData.append('type', values.type);
 
+            if (axiosConfig) {
+                let timestamp = null;
+                abortControllerRef.current = axios.CancelToken.source();
+
+                axiosConfig.cancelToken = abortControllerRef.current.token;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    setEstimatedTime(
+                        ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
+                    );
+                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                };
+            }
+
             request = await axios.post('/api/uploadfile', formData, axiosConfig);
+
             const upload_is_success = request.data.is_success;
 
             if (!upload_is_success) {
@@ -207,7 +220,7 @@ const ResourceList = props => {
             } else {
                 onSearchContents();
             }
-
+            setIsUploading(false);
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
                     '/api/resource_group_info',
@@ -226,8 +239,9 @@ const ResourceList = props => {
                 message: 'Resource has been added',
                 type: 'success',
             });
-            setIsUploading(false);
+
             setProgress(0);
+            onSetIsAddModalStatus();
         } catch (e) {
             setNotification({
                 open: true,
@@ -236,6 +250,13 @@ const ResourceList = props => {
             });
             setIsUploading(false);
         }
+    };
+
+    const onCancelUpload = () => {
+        abortControllerRef.current.cancel('Request canceld by the user');
+        setIsUploading(false);
+        setProgress(0);
+        setEstimatedTime(0);
     };
 
     return (
@@ -258,6 +279,10 @@ const ResourceList = props => {
                 onAddResource={handleAddResource}
                 onClose={onSetIsAddModalStatus}
                 onGroupModalOpen={handleGroupModalOpen}
+                estimatedTime={estimatedTime}
+                uploadProgress={progress}
+                isUploading={isUploading}
+                onCancelUpload={onCancelUpload}
             />
             <AssignGroupModal
                 visible={isGroupModalVisible}
@@ -284,7 +309,6 @@ const ResourceList = props => {
                 onClose={handleNotificationClose}
             />
             {isLoading && <PageLoading />}
-            {isUploading && <UploadProgressBar progress={progress} />}
         </>
     );
 };

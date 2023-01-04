@@ -17,6 +17,7 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import moment from 'moment';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../Common/SelectBox/BaseFrameV2';
+import { useState } from 'react';
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
@@ -36,7 +37,16 @@ function LinearProgressWithLabel(props) {
 }
 
 const AddResourceModal = props => {
-    const { isOpen, onClose, onGroupModalOpen, onAddResource } = props;
+    const {
+        isOpen,
+        onClose,
+        onGroupModalOpen,
+        onAddResource,
+        uploadProgress,
+        estimatedTime,
+        isUploading,
+        onCancelUpload,
+    } = props;
     const dispatch = useDispatch();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -47,6 +57,7 @@ const AddResourceModal = props => {
     const [cotentType, setContentType] = React.useState(null);
     const [privacyLevelItem, setPrivacyLevelItem] = React.useState([]);
     const [informationProgress, setInformationProgress] = React.useState(0);
+    const [ableToUpload, setAbleToUpload] = useState(true);
     const [isAutoChapterCapture, setIsAutoChapterCapture] = React.useState(false);
     const [values, setValues] = React.useState({
         company_id: '',
@@ -70,6 +81,12 @@ const AddResourceModal = props => {
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
 
     React.useEffect(() => {
+        if (isUploading) {
+            resetModal();
+        }
+    }, [isUploading]);
+
+    React.useEffect(() => {
         setValues({
             ...values,
             description: '',
@@ -82,6 +99,14 @@ const AddResourceModal = props => {
             chapter: null,
         });
     }, [values.type]);
+
+    React.useEffect(() => {
+        if (values.type && values.size) {
+            setAbleToUpload(false);
+        } else {
+            setAbleToUpload(true);
+        }
+    }, [values.type, values.size]);
 
     React.useEffect(() => {
         let tempObject = {};
@@ -175,18 +200,15 @@ const AddResourceModal = props => {
         const thumbnailBlob = await thumbnailUrl.blob();
 
         onAddResource({ ...values, thumbnail_file: thumbnailBlob });
-
-        handleClose();
     };
 
     const handleSave = () => {
         if (resourceType === 'pdf') return addPdf();
 
         onAddResource(values);
-        handleClose();
     };
 
-    const handleClose = () => {
+    const resetModal = () => {
         setValues({
             company_id: '',
             description: '',
@@ -205,6 +227,10 @@ const AddResourceModal = props => {
         setThumbnailUrl('/icon/image.png');
         setPdfThumbnail('');
         dispatch(resetPrivacyLevel);
+    };
+
+    const handleClose = () => {
+        resetModal();
         onClose();
     };
 
@@ -219,7 +245,7 @@ const AddResourceModal = props => {
     const handleChangeFile = prop => async event => {
         const sourceFile = event.target.files[0];
 
-        const data = await getBase64Async(event.target.files[0])
+        const data = await getBase64Async(event.target.files[0]);
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
@@ -526,16 +552,18 @@ const AddResourceModal = props => {
                 title="Cancel"
                 isOutlined={true}
                 isLoading={false}
-                onClick={handleClose}
+                // onClick={handleClose}
+                onClick={onClose}
                 baseColor="#8F90A6"
                 width="6.125rem"
                 height="2rem"
                 fontSize="1rem"
             />
             <ButtonBaseFrame
-                title="Add"
+                title="Upload"
                 isOutlined={true}
                 isLoading={false}
+                isDisabled={ableToUpload}
                 onClick={handleSave}
                 baseColor="#3E7BFA"
                 width="6.125rem"
@@ -545,13 +573,57 @@ const AddResourceModal = props => {
         </div>
     );
 
+    const formatEstimatedTime = time => {
+        const HOUR_IN_SEC = 3600;
+        if (time === 0) return 'calculating...';
+        if (parseInt(time / 60) === 0) return `${time} sec left...`;
+        if (parseInt(time / HOUR_IN_SEC) === 0) return `${parseInt(time / 60)} min left...`;
+
+        return `${parseInt(time / HOUR_IN_SEC)} hr ${parseInt(
+            (time % HOUR_IN_SEC) / 60,
+        )} min left...`;
+    };
+    const handleCancelUpload = () => {
+        onCancelUpload();
+        onClose();
+    };
+
+    const renderUploadAction = (
+        <div className="AddResourceActionContainer">
+            <div style={{ width: '31%' }}>
+                {uploadProgress === 100 ? 'Finishing upload' : formatEstimatedTime(estimatedTime)}
+            </div>
+            <div
+                style={{
+                    width: '30%',
+                    marginRight: '5.5rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                }}
+            >
+                <LinearProgress
+                    sx={{ height: '.7rem', borderRadius: '.5rem', width: '100%' }}
+                    variant="determinate"
+                    value={uploadProgress}
+                />
+                <span>{`  ${uploadProgress}%`}</span>
+            </div>
+            <div
+                onClick={handleCancelUpload}
+                style={{ color: '#1890ff', fontWeight: 'bold', cursor: 'pointer' }}
+            >
+                Cancel
+            </div>
+        </div>
+    );
+
     return (
         <>
             <BaseFrameModal
                 icon={null}
-                title="Add Resource"
+                title="Upload Resource"
                 contents={renderContent}
-                action={renderAction}
+                action={isUploading ? renderUploadAction : renderAction}
                 isOpen={isOpen}
                 width="26.625rem"
                 height="auto"
