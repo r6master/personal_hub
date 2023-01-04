@@ -193,7 +193,7 @@ io.on('connection', (socket) => {
           } else {
             responses.push({
               ...transaction,
-              type:commonTypes.RESPONSE,
+              type: commonTypes.RESPONSE,
               sender_id: commonTypes.SERVER_ID,
               event: commonTypes.SPACE_JOINED,
               data: results[commonTypes.SPACE_JOINED]
@@ -218,7 +218,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.USER_CONTENT_OPEN].is_success) {
           notifies.push({
             ...transaction,
-            type:commonTypes.NOTIFY,
+            type: commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_OPEN,
             data: results[commonTypes.USER_CONTENT_OPEN],
@@ -238,7 +238,7 @@ io.on('connection', (socket) => {
 
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_OPENED,
             data: {
@@ -262,7 +262,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CONTENT_OPENED]
@@ -287,7 +287,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CAM_OPENED].is_success) {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED],
@@ -307,12 +307,10 @@ io.on('connection', (socket) => {
 
           notifies.push({
             ...transaction,
-            type:types.NOTIFY,
+            type: commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CAM_OPEN,
-            data: {
-              ...results[commonTypes.USER_CAM_OPEN]
-            },
+            data: results[commonTypes.USER_CAM_OPEN],
           })
 
           // emitSocket({
@@ -331,7 +329,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED]
@@ -356,7 +354,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CONTENT_ACTIVATED].is_success) {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED],
@@ -375,7 +373,7 @@ io.on('connection', (socket) => {
 
           notifies.push({
             ...transaction,
-            type:commonTypes.NOTIFY,
+            type: commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTENT_ACTIVATE,
             data: {
@@ -399,7 +397,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED]
@@ -424,7 +422,7 @@ io.on('connection', (socket) => {
         if (results[commonTypes.CONTROL_TAKEN].is_success) {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.CONTROL_TAKEN,
             data: results[commonTypes.CONTROL_TAKEN],
@@ -444,7 +442,7 @@ io.on('connection', (socket) => {
 
           notifies.push({
             ...transaction,
-            type:commonTypes.NOTIFY,
+            type: commonTypes.NOTIFY,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTROL_TAKE,
             data: {
@@ -468,7 +466,7 @@ io.on('connection', (socket) => {
         } else {
           responses.push({
             ...transaction,
-            type:commonTypes.RESPONSE,
+            type: commonTypes.RESPONSE,
             sender_id: commonTypes.SERVER_ID,
             event: commonTypes.USER_CONTROL_TAKE,
             data: {
