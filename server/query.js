@@ -3356,7 +3356,7 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option, updated.user_id as user_id
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type

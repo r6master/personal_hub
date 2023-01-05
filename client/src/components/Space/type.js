@@ -90,3 +90,28 @@ export const POINTING = [
 
 export const LASER_ANIMATION_DURATION = 200;
 export const LASER_DRAW_DURATION = 100;
+
+//socket 요청 타입
+export const REQUEST = 'REQUEST';
+export const RESPONSE = 'RESPONSE';
+export const NOTIFY = 'NOTIFY';
+
+export const SPACE_JOIN = 'space_join';
+export const SPACE_JOINED = 'space_joined';
+export const USER_SPACE_JOIN = 'user_space_join';
+
+export const CONTENT_OPEN ='content_open';
+export const CONTENT_OPENED ='content_opened';
+export const USER_CONTENT_OPEN ='user_content_open';
+
+export const CAM_OPEN ='cam_open';
+export const CAM_OPENED ='cam_opened';
+export const USER_CAM_OPEN ='user_cam_open';
+
+export const CONTENT_ACTIVATE ='content_activate';
+export const CONTENT_ACTIVATED ='content_activated';
+export const USER_CONTENT_ACTIVATE ='user_content_activate';
+
+export const CONTROL_TAKE ='control_take';
+export const CONTROL_TAKEN ='control_taken';
+export const USER_CONTROL_TAKE ='user_control_take';

@@ -604,6 +604,7 @@ const PDFViewer = props => {
                         ).style.transform = `translateY(${
                             (index - 1) * image.height * ratio + index * 10
                         }px)`;
+                        document.getElementById('page-' + content.id + '-' + index).style.left = '0px';
                     }
 
                     canvas.off('object:added');

@@ -6,7 +6,7 @@ import '../../Style/Space.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
 import { openContent } from '../../socket';
 
@@ -16,6 +16,7 @@ const ContentsSearchModal = props => {
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState(null);
     const [selectContent, setSelectContent] = React.useState(null);
+    const currentUserID= useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -58,7 +59,7 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        openContent(spaceID, resource_id);
+        openContent(spaceID, resource_id, currentUserID);
         onClose();
     };
 

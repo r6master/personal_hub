@@ -234,7 +234,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        takeControl(space.id)
+        takeControl(space.id, currentUser.data.id)
     };
 
     const handleContentOpen = () => {

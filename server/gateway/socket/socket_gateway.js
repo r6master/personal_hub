@@ -136,20 +136,6 @@ io.on('connection', (socket) => {
                 memos,
               },
             })
-            // emitSocket({
-            //   socket_id: socket.id,
-            //   space_id: socket.space_id,
-            //   responseType: commonTypes.RESPONSE,
-            //   result: {
-            //     ...transaction,
-            //     sender_id: commonTypes.SERVER_ID,
-            //     event: commonTypes.SPACE_JOINED,
-            //     data: {
-            //       ...results[commonTypes.SPACE_JOINED],
-            //       memos,
-            //     },
-            //   },
-            // });
 
             notifies.push({
               ...transaction,
@@ -159,18 +145,6 @@ io.on('connection', (socket) => {
               data: results[commonTypes.USER_SPACE_JOIN],
             })
 
-            // emitSocket({
-            //   socket_id: socket.id,
-            //   space_id: socket.space_id,
-            //   responseType: commonTypes.NOTIFY,
-            //   result: {
-            //     ...transaction,
-            //     sender_id: commonTypes.SERVER_ID,
-            //     event: commonTypes.USER_SPACE_JOIN,
-            //     data: results[commonTypes.USER_SPACE_JOIN],
-            //   },
-            // });
-
             if (results[commonTypes.USER_CONTENT_ACTIVATE])
               notifies.push({
                 ...transaction,
@@ -179,17 +153,7 @@ io.on('connection', (socket) => {
                 event: commonTypes.USER_CONTENT_ACTIVATE,
                 data: results[commonTypes.USER_CONTENT_ACTIVATE],
               })
-            // emitSocket({
-            //   socket_id: socket.id,
-            //   space_id: socket.space_id,
-            //   responseType: commonTypes.NOTIFY,
-            //   result: {
-            //     ...transaction,
-            //     sender_id: commonTypes.SERVER_ID,
-            //     event: commonTypes.USER_CONTENT_ACTIVATE,
-            //     data: results[commonTypes.USER_CONTENT_ACTIVATE],
-            //   },
-            // });
+
           } else {
             responses.push({
               ...transaction,
@@ -199,23 +163,13 @@ io.on('connection', (socket) => {
               data: results[commonTypes.SPACE_JOINED]
             })
 
-            // emitSocket({
-            //   socket_id: socket.id,
-            //   responseType: commonTypes.RESPONSE,
-            //   result: {
-            //     ...transaction,
-            //     sender_id: commonTypes.SERVER_ID,
-            //     event: commonTypes.SPACE_JOINED,
-            //     data: results[commonTypes.SPACE_JOINED]
-            //   },
-            // });
           }
         }
         break;
 
       case commonTypes.CONTENT_OPEN: {
         const results = await spaceContentProcessor.spaceContentOpen(socket.space_id, socket.user_id, transaction.data);
-        if (results[commonTypes.USER_CONTENT_OPEN].is_success) {
+        if (results[commonTypes.CONTENT_OPENED].is_success) {
           notifies.push({
             ...transaction,
             type: commonTypes.NOTIFY,
@@ -223,18 +177,6 @@ io.on('connection', (socket) => {
             event: commonTypes.USER_CONTENT_OPEN,
             data: results[commonTypes.USER_CONTENT_OPEN],
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.USER_CONTENT_OPEN,
-          //     data: results[commonTypes.USER_CONTENT_OPEN],
-          //   },
-          // });
 
           responses.push({
             ...transaction,
@@ -245,20 +187,6 @@ io.on('connection', (socket) => {
               ...results[commonTypes.CONTENT_OPENED]
             },
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.NOTIFY,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CONTENT_OPENED,
-          //     data: {
-          //       ...results[commonTypes.CONTENT_OPENED]
-          //     },
-          //   },
-          // });
         } else {
           responses.push({
             ...transaction,
@@ -267,17 +195,6 @@ io.on('connection', (socket) => {
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CONTENT_OPENED]
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.USER_CONTENT_OPEN,
-          //     data: results[commonTypes.USER_CONTENT_OPEN]
-          //   },
-          // });
         }
       }
       break;
@@ -293,18 +210,6 @@ io.on('connection', (socket) => {
             data: results[commonTypes.CAM_OPENED],
           })
 
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CAM_OPENED,
-          //     data: results[commonTypes.CAM_OPENED],
-          //   },
-          // });
-
           notifies.push({
             ...transaction,
             type: commonTypes.NOTIFY,
@@ -313,19 +218,6 @@ io.on('connection', (socket) => {
             data: results[commonTypes.USER_CAM_OPEN],
           })
 
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.NOTIFY,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.USER_CAM_OPEN,
-          //     data: {
-          //       ...results[commonTypes.USER_CAM_OPEN]
-          //     },
-          //   },
-          // });
         } else {
           responses.push({
             ...transaction,
@@ -334,17 +226,6 @@ io.on('connection', (socket) => {
             event: commonTypes.CAM_OPENED,
             data: results[commonTypes.CAM_OPENED]
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CAM_OPENED,
-          //     data: results[commonTypes.CAM_OPENED]
-          //   },
-          // });
         }
       }
       break;
@@ -359,17 +240,6 @@ io.on('connection', (socket) => {
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED],
           })
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CONTENT_ACTIVATED,
-          //     data: results[commonTypes.CONTENT_ACTIVATED],
-          //   },
-          // });
 
           notifies.push({
             ...transaction,
@@ -381,19 +251,6 @@ io.on('connection', (socket) => {
             },
           })
 
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.NOTIFY,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.USER_CONTENT_ACTIVATE,
-          //     data: {
-          //       ...results[commonTypes.USER_CONTENT_ACTIVATE]
-          //     },
-          //   },
-          // });
         } else {
           responses.push({
             ...transaction,
@@ -402,17 +259,6 @@ io.on('connection', (socket) => {
             event: commonTypes.CONTENT_ACTIVATED,
             data: results[commonTypes.CONTENT_ACTIVATED]
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CONTENT_ACTIVATED,
-          //     data: results[commonTypes.CONTENT_ACTIVATED]
-          //   },
-          // });
         }
       }
       break;
@@ -428,18 +274,6 @@ io.on('connection', (socket) => {
             data: results[commonTypes.CONTROL_TAKEN],
           })
 
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CONTROL_TAKEN,
-          //     data: results[commonTypes.CONTROL_TAKEN],
-          //   },
-          // });
-
           notifies.push({
             ...transaction,
             type: commonTypes.NOTIFY,
@@ -449,20 +283,6 @@ io.on('connection', (socket) => {
               ...results[commonTypes.USER_CONTROL_TAKE]
             },
           })
-
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   space_id: socket.space_id,
-          //   responseType: commonTypes.NOTIFY,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.USER_CONTROL_TAKE,
-          //     data: {
-          //       ...results[commonTypes.USER_CONTROL_TAKE]
-          //     },
-          //   },
-          // });
         } else {
           responses.push({
             ...transaction,
@@ -476,16 +296,6 @@ io.on('connection', (socket) => {
               data: results[commonTypes.CONTROL_TAKEN]
             },
           })
-          // emitSocket({
-          //   socket_id: socket.id,
-          //   responseType: commonTypes.RESPONSE,
-          //   result: {
-          //     ...transaction,
-          //     sender_id: commonTypes.SERVER_ID,
-          //     event: commonTypes.CONTROL_TAKEN,
-          //     data: results[commonTypes.CONTROL_TAKEN]
-          //   },
-          // });
         }
       }
       break;
@@ -494,16 +304,20 @@ io.on('connection', (socket) => {
         break;
       }
     }));
-    emitSocket({
-      socket_id: socket.id,
-      responseType: commonTypes.RESPONSE,
-      result: responses,
-    });
-    emitSocket({
-      space_id: socket.space_id,
-      responseType: commonTypes.NOTIFY,
-      result: notifies,
-    });
+
+    if (responses.length > 0)
+      emitSocket({
+        socket_id: socket.id,
+        responseType: commonTypes.RESPONSE,
+        result: responses,
+      });
+
+    if (notifies.length > 0)
+      emitSocket({
+        space_id: socket.space_id,
+        responseType: commonTypes.NOTIFY,
+        result: notifies,
+      });
   });
 });
 

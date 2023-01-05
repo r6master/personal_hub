@@ -13,6 +13,7 @@ const ContentListItem = props => {
     const space = useSelector(state => state.spaces.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
+    const currentUserID= useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
@@ -30,7 +31,7 @@ const ContentListItem = props => {
         if (content.activate) {
             setIsActivate(!isActivate);
         }
-        activateContent(space.id, content.id);
+        activateContent(space.id, content.id, currentUserID);
     };
 
     return (
