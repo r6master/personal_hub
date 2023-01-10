@@ -57,7 +57,6 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
-    const requests = useSelector(state => state.spaces.requestObjects);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const currentUser = useSelector(state => state.current_user);

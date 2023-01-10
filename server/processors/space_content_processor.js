@@ -102,7 +102,10 @@ const spaceContentOpen = async (space_id, user_id, data) => {
         const result = {
             [commonTypes.USER_CONTENT_OPEN]: {
                 type: "open_content",
-                content: {...space_content.rows[0], user_id}
+                content: {
+                    ...space_content.rows[0],
+                    user_id
+                }
             },
             [commonTypes.CONTENT_OPENED]: {
                 is_success: true,
@@ -213,8 +216,38 @@ const spaceContentActivate = async (data) => {
     }
 };
 
+const spaceContentAddMarkup = async (data) => {
+    await query.upsert_content_markup(
+        data.id,
+        data.content_id,
+        data.mode,
+        data.attribute,
+        data.data
+    );
+}
+
+const spaceContentRemove = async (data) => {
+    await query.remove_content_markup(data.id);
+}
+
+const spaceContentRemoveAllMarkup = async (data) => {
+    await query.delete_content_markups(data.content_id);
+}
+
+const spaceContentAddControl = async (data) => {
+    await query.insert_content_cotrol(
+        data.content_id,
+        data.mode,
+        data.data
+    );
+}
+
 module.exports = {
     spaceContentOpen,
     spaceCamOpen,
     spaceContentActivate,
+    spaceContentAddMarkup,
+    spaceContentAddControl,
+    spaceContentRemove,
+    spaceContentRemoveAllMarkup
 };

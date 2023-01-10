@@ -5,14 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import {
-    addMarkup,
-    updateMarkup,
-    removeMarkup,
-    clearMarkups,
-    addControl,
-    sendVolatileMarkup,
-} from '../../socket';
+import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -38,6 +31,7 @@ const ImageViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const contentControl = useSelector(state => state.content_control);
+    const currentUser = useSelector(state => state.current_user);
     const imageRef = React.useRef();
     const scrollRef = React.useRef();
     const originImage = React.useRef();
@@ -163,6 +157,15 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.WAND_TOOL) {
+                const data = {
+                    content_id: content.id,
+                    id: null,
+                    mode: toolBarOption.mode,
+                    attribute: toolBarOption.option,
+                    data: null,
+                };
+                addMarkup(currentUser.data.id, types.MARKUP_LASER, data);
+
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
                 fabricObject.selection = false;
@@ -426,7 +429,7 @@ const ImageViewer = props => {
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(markup_data);
+        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -442,13 +445,13 @@ const ImageViewer = props => {
                 align: target.textAlign,
             },
             data: {
-                x: target.left,
-                y: target.top,
+                x: target.left / originImage.current.width,
+                y: target.top / originImage.current.height,
                 text: target.text.split('\n'),
                 pt: target.fontSize * target.scaleX,
             },
         };
-        updateMarkup({ ...markup_data, mode: target.type });
+        updateMarkup(currentUser.data.id, types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -529,7 +532,7 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(markup_data);
+        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
@@ -640,7 +643,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendVolatileMarkup(data);
+        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
     };
 
     const handleLaser = event => {
@@ -659,7 +662,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendVolatileMarkup(data);
+        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
     };
 
     const handleLaserEnd = event => {
@@ -678,7 +681,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        sendVolatileMarkup(data);
+        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -751,7 +754,7 @@ const ImageViewer = props => {
                         pt: target.fontSize * target.scaleX,
                     },
                 };
-                addMarkup(markup_data);
+                addMarkup(currentUser.data.id, types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
                 fabricObject.remove(target);
@@ -900,7 +903,7 @@ const ImageViewer = props => {
         }
     };
 
-    const objectCompareProcess = (sourceArray, targetArray, mode) => {
+    const objectCompareProcess = (sourceArray, targetArray) => {
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
         fabricObject.discardActiveObject();
@@ -910,18 +913,25 @@ const ImageViewer = props => {
         ) {
             targetArray.filter(element => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
-                addMarkup(element);
+                let event = types.MARKUP_LINE;
+                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+                addMarkup(currentUser.data.id, event, element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup({ ...element, mode: types.ERASER_TOOL });
+                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, {
+                    ...element,
+                    mode: types.ERASER_TOOL,
+                });
                 removeObject(element.id);
             });
         } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
-                updateMarkup(element);
+                let event = types.MARKUP_LINE;
+                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
+                updateMarkup(currentUser.data.id, event, element);
                 addObject(fabricObject, element);
             });
         }
@@ -945,7 +955,7 @@ const ImageViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups({
+        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -965,7 +975,7 @@ const ImageViewer = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
 
-        addControl(control_data);
+        addControl(currentUser.data.id, types.ZOOM, control_data);
 
         if (!isFollow) {
             changeZoom(fabricObject, zoom);
@@ -1032,7 +1042,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addControl(control_data);
+        addControl(currentUser.data.id, types.PAN, control_data);
     };
 
     const mouseUpHandler = function () {

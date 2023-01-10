@@ -218,6 +218,7 @@ const spaceTakeControl = async (space_id, user_id) => {
                 is_success: true,
                 message: null,
             },
+            giver:giver
         };
 
         return result

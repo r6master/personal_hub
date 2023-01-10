@@ -95,6 +95,25 @@ export const LASER_DRAW_DURATION = 100;
 export const REQUEST = 'REQUEST';
 export const RESPONSE = 'RESPONSE';
 export const NOTIFY = 'NOTIFY';
+export const DELIVER = 'DELIVER';
+export const BROADCAST = 'BROADCAST';
+
+export const MARKUP_LINE = 'markup_line';
+export const MARKUP_TEXT = 'markup_text';
+export const MARKUP_LASER = 'markup_laser';
+export const MARKUP_REMOVE = 'markup_remove';
+export const MARKUP_REMOVE_ALL = 'markup_remove_all';
+export const MARKUP_STAMP = 'markup_stamp';
+export const D3_MARKUP_LINE = '3d_markup_line';
+export const D3_MARKUP_STAMP = '3d_markup_stamp';
+export const MARKUP_3D_REMOVE_ALL = 'markup_3d_remove_all';
+export const MARKUP_3D_REMOVE = 'markup_3d_remove'
+
+export const ZOOM = 'zoom';
+export const PAN = 'pan';
+export const PLAY = 'play';
+export const ACK_PLAY = 'ack_play';
+
 
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
