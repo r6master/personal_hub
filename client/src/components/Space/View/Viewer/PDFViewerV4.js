@@ -244,7 +244,7 @@ const PDFViewer = props => {
                 );
                 fabricObjects[contentMarkup.content_markup.data.page].on(
                     'object:removed',
-                    hadleRemoveObject,
+                    handleRemoveObject,
                 );
                 fabricObjects[contentMarkup.content_markup.data.page].discardActiveObject();
                 fabricObjects[contentMarkup.content_markup.data.page].renderAll();
@@ -365,7 +365,7 @@ const PDFViewer = props => {
                     fabricObjects[i].on('mouse:move', handleLaser);
                 } else {
                     fabricObjects[i].on('object:added', handleAddedObject);
-                    fabricObjects[i].on('object:removed', hadleRemoveObject);
+                    fabricObjects[i].on('object:removed', handleRemoveObject);
                 }
 
                 if (toolBarOption.mode === types.HAND_TOOL) {
@@ -659,7 +659,7 @@ const PDFViewer = props => {
         dispatch(addContentMarkUps(markup_data));
     };
 
-    const hadleRemoveObject = e => {
+    const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
             content_id: content.id,
@@ -804,7 +804,7 @@ const PDFViewer = props => {
         fabricObjects[page.currentPage].off('object:modified');
         const target = transform.target;
         target.off('mouseup');
-        hadleRemoveObject({ target: target });
+        handleRemoveObject({ target: target });
     }
 
     const initTextSubToolOption = () => {
