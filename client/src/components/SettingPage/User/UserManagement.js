@@ -541,6 +541,7 @@ const UserManagement = () => {
                                         </TableCell>
                                         <TableCell align="left">{row.company_name}</TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
+                                        <TableCell align='left'></TableCell>
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
