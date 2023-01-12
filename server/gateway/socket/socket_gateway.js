@@ -666,6 +666,6 @@ io.on('connection', (socket) => {
   });
 });
 
-httpServer.listen(4001, () => {
-  logger.info(`Socket gateway listening on port: 4001`);
+httpServer.listen(4000, () => {
+  logger.info(`Socket gateway listening on port: 4000`);
 });
