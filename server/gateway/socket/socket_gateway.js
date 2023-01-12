@@ -275,7 +275,8 @@ io.on('connection', (socket) => {
           if (transaction.event === commonTypes.SPACE_CLOSE) {
             const results = await spaceProcessor.spaceClose(
               transaction.data.space_id,
-              socket.user_id
+              socket.user_id,
+              true
             );
 
             if (results[commonTypes.SPACE_CLOSED].is_success) {

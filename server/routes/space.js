@@ -306,7 +306,7 @@ module.exports = (app) => {
                 space_id
             } = req.body;
 
-            const results = await spaceProcessor.spaceClose(space_id, id);
+            const results = await spaceProcessor.spaceClose(space_id, id, false);
   
               if (results[commonTypes.SPACE_CLOSED].is_success) {
                 logger.info(`space closed: ${space_id}`);

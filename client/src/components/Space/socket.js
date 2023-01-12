@@ -196,6 +196,10 @@ export const subscribeHubSocket = (
                 if (transaction.event === types.CHAT) {
                     dispatch(addSpaceChat(transaction.data));
                 }
+
+                if (transaction.event === types.ACK_CONTENT_REQUEST) {
+                    onNotificationOpen('Open request has been sent', 'success');
+                }
             }),
         );
     });
