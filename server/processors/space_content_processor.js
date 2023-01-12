@@ -42,7 +42,9 @@ const spaceContentOpen = async (space_id, user_id, data) => {
                 switch (element.type) {
                     case 'bundle':
                         let resources = [];
-                        const resource_list = await query.get_sub_resource_list(resource_id);
+                        const resource_list = await query.get_sub_resource_list(
+                            resource_id
+                        );
                         await Promise.all(
                             resource_list.rows.map(async (element) => {
                                 resources.push({
@@ -101,11 +103,11 @@ const spaceContentOpen = async (space_id, user_id, data) => {
 
         const result = {
             [commonTypes.USER_CONTENT_OPEN]: {
-                type: "open_content",
+                type: 'open_content',
                 content: {
                     ...space_content.rows[0],
-                    user_id
-                }
+                    user_id,
+                },
             },
             [commonTypes.CONTENT_OPENED]: {
                 is_success: true,
@@ -147,12 +149,11 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
 
         const result = {
             [commonTypes.USER_CAM_OPEN]: {
-                type: "open_content",
+                type: 'open_content',
                 content: {
                     ...content.rows[0],
                     module_name,
-                }
-
+                },
             },
             [commonTypes.CAM_OPENED]: {
                 is_success: true,
@@ -183,14 +184,12 @@ const spaceContentActivate = async (data) => {
         id
     } = data;
     try {
-        const space_contents_control =
-            await query.get_space_content_controls(id);
-        const space_content_markups =
-            await query.get_space_content_markups(id);
+        const space_contents_control = await query.get_space_content_controls(id);
+        const space_content_markups = await query.get_space_content_markups(id);
 
         const result = {
             [commonTypes.USER_CONTENT_ACTIVATE]: {
-                type: "content_activate",
+                type: 'content_activate',
                 id: id,
                 markups: space_content_markups.rows,
                 controls: space_contents_control.rows,
@@ -208,9 +207,9 @@ const spaceContentActivate = async (data) => {
         return result;
     } catch (e) {
         return {
-            [commonTypes.USER_CONTENT_ACTIVATE]: {
+            [commonTypes.CONTENT_ACTIVATED]: {
                 is_success: false,
-                messsage: e.message,
+                message: e.message,
             },
         };
     }
@@ -224,23 +223,53 @@ const spaceContentAddMarkup = async (data) => {
         data.attribute,
         data.data
     );
-}
+};
 
 const spaceContentRemove = async (data) => {
     await query.remove_content_markup(data.id);
-}
+};
 
 const spaceContentRemoveAllMarkup = async (data) => {
     await query.delete_content_markups(data.content_id);
-}
+};
 
 const spaceContentAddControl = async (data) => {
-    await query.insert_content_cotrol(
-        data.content_id,
-        data.mode,
-        data.data
-    );
-}
+    await query.insert_content_cotrol(data.content_id, data.mode, data.data);
+};
+
+const spaceContentClose = async (user_id, data) => {
+    try {
+        //1. contents 제거 시간 저장
+        const content = await query.upsert_content_history(
+            data.content_id,
+            null,
+            new Date().toUTCString()
+        );
+
+        //2. 마지막 사용시간 저장
+        await query.update_last_use_content(content.rows[0].id);
+
+        const result = {
+            [commonTypes.USER_CONTENT_CLOSE]: {
+                type: 'close_content',
+                content_id: content.rows[0].id,
+                id: user_id
+            },
+            [commonTypes.CONTENT_CLOSED]: {
+                is_success: true,
+                message: 'Close content',
+            },
+        };
+        return result;
+    } catch (e) {
+        return {
+            [commonTypes.CONTENT_CLOSED]: {
+                is_success: false,
+                message: e.message,
+            },
+        };
+    }
+};
 
 module.exports = {
     spaceContentOpen,
@@ -249,5 +278,6 @@ module.exports = {
     spaceContentAddMarkup,
     spaceContentAddControl,
     spaceContentRemove,
-    spaceContentRemoveAllMarkup
+    spaceContentRemoveAllMarkup,
+    spaceContentClose,
 };

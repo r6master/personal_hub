@@ -83,6 +83,7 @@ function LobbyTable(props) {
     const dispatch = useDispatch();
     const dropBoxRef = useRef();
     const spaces = useSelector(state => state.spaces.spaces);
+    const currentUser = useSelector(state => state.current_user);
 
     const [isMoreOptions, setIsMoreOptions] = useState(false);
 
@@ -168,6 +169,27 @@ function LobbyTable(props) {
         );
     };
 
+    const renderMoreOption = (space) => {
+        let result = [];
+        result.push(
+            <div className="DropBoxItem Body2" onClick={() => handleDetailsClick(space)}>
+                details
+            </div>,
+        );
+
+        if (
+            currentUser.data.is_system_admin ||
+            currentUser.data.is_company_admin ||
+            space.creator_id === currentUser.data.id
+        )
+            result.push(
+                <div className="DropBoxItem Body2" onClick={() => handleDeleteSpace(space)}>
+                    delete
+                </div>,
+            );
+        return result;
+    };
+
     const renderTableCell = space => {
         return (
             <>
@@ -223,18 +245,7 @@ function LobbyTable(props) {
                             }}
                         >
                             <div className="DropBox" ref={dropBoxRef}>
-                                <div
-                                    className="DropBoxItem Body2"
-                                    onClick={() => handleDetailsClick(space)}
-                                >
-                                    details
-                                </div>
-                                <div
-                                    className="DropBoxItem Body2"
-                                    onClick={() => handleDeleteSpace(space)}
-                                >
-                                    delete
-                                </div>
+                                {renderMoreOption(space)}
                             </div>
                         </div>
                     </div>

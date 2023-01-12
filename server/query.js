@@ -3156,13 +3156,20 @@ const query = {
       [space_id]
     );
   },
-  get_space_password: (space_id) => {
+  get_space_info_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT id
-        FROM space
-        WHERE
-          id = $1          
-      `,
+      `SELECT id,
+              title,
+              time_created,
+              time_finish,
+              description,
+              company_id,
+              privacy_level,
+              su.user_id as creator_id
+        from space as s
+        inner join (select space_id, user_id from space_users where space_id=$1 and is_owner = true) as su
+        on s.id = su.space_id
+        where id = $1`,
       [space_id]
     );
   },

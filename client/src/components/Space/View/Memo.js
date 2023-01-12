@@ -5,8 +5,9 @@ import PlusSlimIcon from '../../Common/Icon/PlusSlim';
 import CrossIcon from '../../Common/Icon/Cross';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { checkTokenExpire } from '../../../utils/auth';
-import axios from 'axios';
+import {
+    addMemo
+} from '../socket';
 
 const Memo = props => {
     const { content, onNotificationOpen, onClose } = props;
@@ -19,6 +20,7 @@ const Memo = props => {
     const memos = useSelector(state => state.spaces.space.memos);
     const [values, setValues] = React.useState(initValues);
     const [isCreateMode, setIsCreateMode] = React.useState(false);
+    const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
         setValues({
@@ -29,22 +31,8 @@ const Memo = props => {
     }, [isCreateMode]);
 
     const handleCreateMemo = async () => {
-        const request = await axios.post(
-            '/api/memo',
-            {
-                space_id: values.space_id,
-                content_id: values.content && values.content.id,
-                data: values.data,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        if (is_success) {
-            setIsCreateMode(!isCreateMode);
-            onNotificationOpen('Memo has been added successfully', 'success');
-        } else {
-            onNotificationOpen('Error while creating memo', 'error');
-        }
+        addMemo(values.space_id, currentUser.data.id, values.content && values.content.id, values.data);
+        setIsCreateMode(!isCreateMode);
     };
 
     const renderMemoCard = () => {

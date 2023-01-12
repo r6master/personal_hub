@@ -97,6 +97,7 @@ export const RESPONSE = 'RESPONSE';
 export const NOTIFY = 'NOTIFY';
 export const DELIVER = 'DELIVER';
 export const BROADCAST = 'BROADCAST';
+export const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
 
 export const MARKUP_LINE = 'markup_line';
 export const MARKUP_TEXT = 'markup_text';
@@ -134,3 +135,24 @@ export const USER_CONTENT_ACTIVATE ='user_content_activate';
 export const CONTROL_TAKE ='control_take';
 export const CONTROL_TAKEN ='control_taken';
 export const USER_CONTROL_TAKE ='user_control_take';
+
+export const CONTENT_CLOSE = 'content_close';
+export const CONTENT_CLOSED = 'content_closed';
+export const USER_CONTENT_CLOSE = 'user_content_close';
+
+export const SPACE_EXIT = 'space_exit';
+export const SPACE_EXITTED = 'space_exitted';
+export const USER_SPACE_EXIT = 'user_space_exit';
+export const SPACE_CLOSE = 'space_close';
+export const SPACE_CLOSED = 'space_closed';
+export const USER_SPACE_CLOSE = 'user_space_close';
+
+export const USER_INVITE = 'user_invite';
+export const USER_INVITED = 'user_invited';
+
+export const MEMO_ADD='memo_add';
+export const MEMO_ADDED='memo_added';
+export const USER_MEMO_ADD='user_memo_add'
+
+export const CHAT='chat';
+export const CONTENT_REQUEST='content_request';

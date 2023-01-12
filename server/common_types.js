@@ -3,11 +3,20 @@
  const NOTIFY = 'NOTIFY';
  const DELIVER = 'DELIVER';
  const BROADCAST = 'BROADCAST';
+ const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
  const SERVER_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 
  const SPACE_JOIN = 'space_join';
  const SPACE_JOINED = 'space_joined';
  const USER_SPACE_JOIN = 'user_space_join';
+
+ const SPACE_EXIT = 'space_exit';
+ const SPACE_EXITTED = 'space_exitted';
+ const USER_SPACE_EXIT = 'user_space_exit';
+
+ const SPACE_CLOSE = 'space_close';
+ const SPACE_CLOSED = 'space_closed';
+ const USER_SPACE_CLOSE = 'user_space_close';
 
  const CONTENT_OPEN = 'content_open';
  const CONTENT_OPENED = 'content_opened';
@@ -16,6 +25,10 @@
  const CAM_OPEN = 'cam_open';
  const CAM_OPENED = 'cam_opened';
  const USER_CAM_OPEN = 'user_cam_open';
+
+ const CONTENT_CLOSE = 'content_close';
+ const CONTENT_CLOSED = 'content_closed';
+ const USER_CONTENT_CLOSE = 'user_content_close';
 
  const CONTENT_ACTIVATE = 'content_activate';
  const CONTENT_ACTIVATED = 'content_activated';
@@ -37,6 +50,13 @@
  const PLAY = 'play';
  const MARKUP_TIMELINE = 'markup_timeline';
  const MARKUP_PLAY = 'markup_play';
+
+ const USER_INVITE = 'user_invite';
+ const USER_INVITED = 'user_invited';
+
+ const MEMO_ADD='memo_add';
+ const MEMO_ADDED='memo_added';
+ const USER_MEMO_ADD='user_memo_add'
 
 
  module.exports = {
@@ -71,5 +91,20 @@
      MARKUP_REMOVE,
      MARKUP_TIMELINE,
      MARKUP_PLAY,
-     BROADCAST
+     BROADCAST,
+     CONTENT_CLOSE,
+     CONTENT_CLOSED,
+     USER_CONTENT_CLOSE,
+     SPACE_EXIT,
+     SPACE_EXITTED,
+     USER_SPACE_EXIT,
+     SPACE_CLOSE,
+     SPACE_CLOSED,
+     USER_SPACE_CLOSE,
+     USER_INVITE,
+     USER_INVITED,
+     MEMO_ADD,
+     MEMO_ADDED,
+     USER_MEMO_ADD,
+     BROADCAST_SIMPLE
  };

@@ -21,7 +21,16 @@ import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
 import AddUsersButton from '../../Common/Button/AddUsers';
 import ChatButton from '../../Common/Button/Chat';
-import { subscribeHubSocket, unsubscribeHubSocket, joinHubSocket, testPingSocket, takeControl} from '../socket';
+import {
+    subscribeHubSocket,
+    unsubscribeHubSocket,
+    joinHubSocket,
+    testPingSocket,
+    takeControl,
+    closeContent,
+    exitSpace,
+    closeSpace
+} from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
@@ -82,12 +91,12 @@ const Space = props => {
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
 
-    const handleDisconnect = (e, space_id) => {
+    const handleDisconnect = (e, space_id, user_id) => {
         e.preventDefault();
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('unexpected space exit detected');
         }
-        handleExitSpace(space_id);
+        handleExitSpace(space_id, user_id);
     };
 
     const [sampleData, setSampleData] = React.useState(null);
@@ -100,11 +109,17 @@ const Space = props => {
             console.log('add unexpected space exit event handling');
         }
 
-        window.addEventListener('beforeunload', e => handleDisconnect(e, space.id));
-        window.addEventListener('unload', e => handleDisconnect(e, space.id));
+        window.addEventListener('beforeunload', e =>
+            handleDisconnect(e, space.id, currentUser.data.id),
+        );
+        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
         return () => {
-            window.removeEventListener('beforeunload', e => handleDisconnect(e, space.id));
-            window.removeEventListener('unload', e => handleDisconnect(e, space.id));
+            window.removeEventListener('beforeunload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+            window.removeEventListener('unload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
         };
     }, [space.id]);
 
@@ -148,7 +163,14 @@ const Space = props => {
                 if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 }
-                subscribeHubSocket(dispatch, closeSpace, null, sampleData);
+                subscribeHubSocket(
+                    dispatch,
+                    handleOpenCloseSpaceMessage,
+                    sampleData,
+                    handleNotificationOpen,
+                    handleJoinCheck,
+                    handleClearSpace
+                );
                 joinHubSocket(space.id, currentUser.data.id);
             }
         } catch (e) {}
@@ -187,12 +209,8 @@ const Space = props => {
         setIsControl(has_control);
     }, [space.users]);
 
-    const closeSpace = () => {
+    const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
-    };
-
-    const handleRedirectLobby = () => {
-        history.push(`/space/lobby`);
     };
 
     const handleNotificationClose = () => {
@@ -212,10 +230,11 @@ const Space = props => {
             const spaceId = props.space_id;
             subscribeHubSocket(
                 dispatch,
-                closeSpace,
+                handleOpenCloseSpaceMessage,
                 sampleData,
                 handleNotificationOpen,
                 handleJoinCheck,
+                handleClearSpace
             );
             joinHubSocket(spaceId, user_id);
         } catch (e) {
@@ -233,7 +252,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        takeControl(space.id, currentUser.data.id)
+        takeControl(space.id, currentUser.data.id);
     };
 
     const handleContentOpen = () => {
@@ -357,40 +376,21 @@ const Space = props => {
         }
     };
 
-    const handleArCAMCloseClick = async content_id => {
-        const request = await axios.put(
-            '/api/space_content_remove',
-            { space_id: space.id, id: content_id },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-
-        if (!is_success) {
-            handleNotificationOpen(message, 'error');
-        }
-
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isArCAM: false,
-            }),
-        );
+    const handleContentCloseClick = async content_id => {
+        closeContent(currentUser.data.id, space.id, content_id);
     };
 
-    const handleExitSpace = async space_id => {
-        await axios.put(
-            `/api/space_exit?space_id=${space_id}`,
-            { space_id: space_id },
-            await checkTokenExpire(),
-        );
+    const handleExitSpace = (space_id, user_id) => {
+        exitSpace(user_id, space_id);
+    };
 
+    const handleClearSpace = () =>{
         dispatch(resetSpaceUsers());
-
         unsubscribeHubSocket();
         leaveWebRtcSokcet(space.id, currentUser.data.id);
         unsubscribeWebRtcSocket(currentUser.data.id);
         history.push(`/space/lobby`);
-    };
+    }
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
@@ -444,20 +444,7 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        const request = await axios.put(
-            `/api/space_quit?space_id=${space.id}`,
-            { space_id: space.id },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        if (is_success) {
-            dispatch(resetSpaceUsers());
-
-            unsubscribeHubSocket();
-            leaveWebRtcSokcet(space.id, currentUser.data.id);
-            unsubscribeWebRtcSocket(currentUser.data.id);
-            history.push(`/space/lobby`);
-        }
+        closeSpace(space.id, currentUser.data.id);
     };
 
     const renderContents = () => {
@@ -554,7 +541,7 @@ const Space = props => {
                                 key={element.id}
                                 content={element}
                                 currentUser={currentUser.data.id}
-                                onClick={handleArCAMCloseClick}
+                                onClick={handleContentCloseClick}
                                 handleNotificationOpen={handleNotificationOpen}
                             />
                         ))}
@@ -839,7 +826,7 @@ const Space = props => {
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
-                onClick={handleRedirectLobby}
+                onClick={()=>{history.push(`/space/lobby`);}}
             />
             {!isControl && (
                 <MessageBox
@@ -848,7 +835,7 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={() => handleExitSpace(space.id)}
+                    onClick={() => handleExitSpace(space.id, currentUser.data.id)}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -861,7 +848,7 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={handleEndSpace}
-                    onClick2={() => handleExitSpace(space.id)}
+                    onClick2={() => handleExitSpace(space.id, currentUser.data.id)}
                     onCancel={toggleExitModal}
                 />
             )}

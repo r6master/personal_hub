@@ -6,7 +6,6 @@ const apiFilter = require("../utils/api_filter");
 const logger = require("../utils/logger")("space.js");
 const {
     editRoom,
-    closeRoom,
     banUser,
     takeControlUser,
     openContent,
@@ -25,9 +24,14 @@ const {
 const keys = require("../../config/keys");
 const url = require("url");
 const getExtension = require("../utils/get_extension");
+const spaceProcessor = require('../processors/space_processor');
+const {
+    exportEmitSocket
+} = require('../gateway/socket/socket_gateway')
 const {
     v4: uuidv4
 } = require("uuid");
+const commonTypes = require('../common_types');
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -293,24 +297,43 @@ module.exports = (app) => {
 
     app.put("/api/space_quit", AUTHENTICATE, async (req, res) => {
         try {
+            const {
+                id
+            } = req.user;
+
             //space 정보
             let {
                 space_id
             } = req.body;
 
-            //1. space content 종료
-            await query.force_end_content_history(space_id);
+            const results = await spaceProcessor.spaceClose(space_id, id);
+  
+              if (results[commonTypes.SPACE_CLOSED].is_success) {
+                logger.info(`space closed: ${space_id}`);
+                exportEmitSocket({
+                    space_id: space_id,
+                    responseType: commonTypes.NOTIFY,
+                    result: [{
+                        transaction_id:'',
+                        type: commonTypes.NOTIFY,
+                        option:{},
+                        sender_id: commonTypes.SERVER_ID,
+                        event: commonTypes.USER_SPACE_CLOSE,
+                        data: results[commonTypes.USER_SPACE_CLOSE],
+                      }],
+                  });
 
-            //2. space 제거
-            closeRoom(space_id, req.user.id);
-
-            //2. space 종료
-            await query.quit_space(space_id);
-
-            return res.status(201).send({
-                is_success: true,
-                message: "Space successfully deleted",
-            });
+                return res.status(201).send({
+                    is_success: true,
+                    message: "Space successfully deleted",
+                });
+  
+              } else {
+                return res.status(200).send({
+                    is_success: false,
+                    message: 'You do not have permission to delete.',
+                });
+              }
         } catch (error) {
             logger.error(error.message);
             return res.status(200).send({
@@ -924,12 +947,6 @@ module.exports = (app) => {
 
             space_id = apiFilter.validateFilter(id);
             user_id = apiFilter.validateFilter(user_id);
-
-            // 1. space password 확인
-            const passwordResult = await query.get_space_password(space_id);
-
-            // 3. 유저 입장정보 저장
-            const spaceId = passwordResult.rows[0].id;
 
             const module_id_result = await query.get_module_id(module_name);
 

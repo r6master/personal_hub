@@ -23,10 +23,11 @@ let handleJoinCheck = null;
 
 export const subscribeHubSocket = (
     dispatch,
-    closeSpace,
+    handleOpenCloseSpaceMessage,
     sampleData,
     onNotificationOpen,
     onJoinCheck,
+    onClearSpace,
 ) => {
     handleJoinCheck = onJoinCheck;
     socket = io.connect(``, {
@@ -65,6 +66,14 @@ export const subscribeHubSocket = (
                 if (transaction.event === types.USER_SPACE_JOIN) {
                     if (transaction.data.user !== undefined)
                         dispatch(updateSpaceUser(transaction.data.user));
+                }
+
+                if (transaction.event === types.CONTENT_OPENED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
                 }
 
                 if (transaction.event === types.USER_CONTENT_OPEN) {
@@ -119,133 +128,76 @@ export const subscribeHubSocket = (
                     transaction.event === types.ZOOM ||
                     transaction.event === types.PAN ||
                     transaction.event === types.TIMELINE_TOOL ||
-                    transaction.event === types.ACK_PLAY || 
+                    transaction.event === types.ACK_PLAY ||
                     transaction.event === types.PLAY_TOOL
                 ) {
                     dispatch(setContentControl(transaction.data.control_data));
                 }
+
+                if (transaction.event === types.CONTENT_CLOSED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_CONTENT_CLOSE) {
+                    dispatch(removeSpaceContent(transaction.data.content_id));
+                }
+
+                if (transaction.event === types.SPACE_EXITTED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                        onClearSpace();
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_SPACE_EXIT) {
+                    dispatch(removeSpaceUser(transaction.data.id));
+                }
+
+                if (transaction.event === types.SPACE_CLOSED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                        onClearSpace();
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_SPACE_CLOSE) {
+                    handleOpenCloseSpaceMessage();
+                }
+
+                if (transaction.event === types.USER_INVITED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_MEMO_ADD) {
+                    const memo = transaction.data.memo_data;
+                    dispatch(addSpaceMemo(memo));
+                }
+
+                if (transaction.event === types.MEMO_ADDED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.CHAT) {
+                    dispatch(addSpaceChat(transaction.data));
+                }
             }),
         );
-    });
-
-    socket.on('command', async data => {
-        switch (data.type) {
-            case 'join_sync_data':
-                if (data.is_success) {
-                    const contents = data.space.contents;
-                    await Promise.all(
-                        contents.map(async element => {
-                            element.is_follow = true;
-                            element.markups = await Promise.all(
-                                element.markups.map(item => {
-                                    return JSON.parse(item);
-                                }),
-                            );
-                            return element;
-                        }),
-                    );
-                    dispatch(
-                        changeSpace({
-                            ...data.space,
-                            isSpaceSocket: true,
-                        }),
-                    );
-                } else {
-                    handleJoinCheck(data.is_success);
-                }
-                break;
-
-            case 'join':
-                if (data.user !== undefined) dispatch(updateSpaceUser(data.user));
-                break;
-
-            case 'close_space':
-                closeSpace();
-                break;
-
-            case 'space_ban_user':
-                closeSpace();
-                break;
-
-            case 'exit':
-                dispatch(removeSpaceUser(data.id));
-                break;
-            default:
-                break;
-        }
-    });
-
-    socket.on('message', data => {
-        dispatch(addSpaceChat(data));
-    });
-
-    socket.on('memo', data => {
-        switch (data.type) {
-            case 'add_memo':
-                const memo = data.memo_data;
-                dispatch(addSpaceMemo(memo));
-                break;
-            default:
-                break;
-        }
-    });
-
-    socket.on('private_message', data => {
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log(data);
-        }
-    });
-
-    socket.on('content_control', async data => {
-        switch (data.type) {
-            case 'open_content': {
-                dispatch(
-                    updateSpaceContent({
-                        ...data.content,
-                        activate: true,
-                        is_follow: true,
-                    }),
-                );
-                break;
-            }
-
-            case 'activate_content': {
-                const content = data;
-                content.markups = await Promise.all(
-                    content.markups.map(element => {
-                        return JSON.parse(element);
-                    }),
-                );
-                content.controls = await Promise.all(
-                    content.controls.map(element => {
-                        return JSON.parse(element);
-                    }),
-                );
-
-                dispatch(
-                    updateSpaceContent({
-                        id: content.id,
-                        controls: content.controls,
-                        markups: content.markups,
-                        activate: true,
-                    }),
-                );
-                break;
-            }
-            case 'close_content':
-                dispatch(removeSpaceContent(data.id));
-                break;
-
-            case 'add_control':
-                dispatch(setContentControl(data.control_data));
-                break;
-
-            case 'update_control':
-                dispatch(setContentControl(data.control_data));
-                break;
-            default:
-                break;
-        }
     });
 
     socket.on('test_ping', data => {
@@ -272,15 +224,6 @@ export const subscribeHubSocket = (
         }
     });
 
-    socket.on('response', data => {
-        if (data.is_success) {
-            onNotificationOpen(data.message, 'success');
-        } else {
-            onNotificationOpen(data.message, 'error');
-        }
-        dispatch(removeSpaceRequest(data.transaction_id));
-    });
-
     socket.on('disconnect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket disconnected');
@@ -303,11 +246,39 @@ export const subscribeHubSocket = (
     });
 };
 
+export const closeContent = (user_id, space_id, content_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.CONTENT_CLOSE,
+            data: {
+                transaction_id: '',
+                type: 'space_content_remove',
+                space_id: space_id,
+                content_id: content_id,
+                id: user_id,
+            },
+        },
+    ]);
+};
+
 export const chatSocket = (message, user_id) => {
-    socket.emit('message', {
-        message: message,
-        user_id: user_id,
-    });
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST_SIMPLE,
+            option: {},
+            sender_id: user_id,
+            event: types.CHAT,
+            data: {
+                user_id,
+                message
+            },
+        },
+    ]);
 };
 
 export const joinHubSocket = (space_id, user_id) => {
@@ -528,6 +499,94 @@ export const sendDeliverControl = (sender_id, target_id, event, type, control_da
                 type: type,
                 target_id: target_id,
                 control_data,
+            },
+        },
+    ]);
+};
+
+export const exitSpace = (user_id, space_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.SPACE_EXIT,
+            data: {
+                type: 'space_exit',
+                space_id: space_id,
+                id: user_id,
+            },
+        },
+    ]);
+};
+
+export const closeSpace = (space_id, user_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.SPACE_CLOSE,
+            data: {
+                type: 'space_close',
+                space_id: space_id,
+            },
+        },
+    ]);
+};
+
+export const userInvite = (space_id, user_id, users) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.USER_INVITE,
+            data: {
+                type: 'space_invite_user',
+                id: user_id,
+                users,
+                space_id: space_id,
+            },
+        },
+    ]);
+};
+
+export const addMemo = (space_id, user_id, content_id, data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.MEMO_ADD,
+            data: {
+                type: 'add_memo',
+                space_id: space_id,
+                content_id,
+                data,
+            },
+        },
+    ]);
+};
+
+export const requestContent = (space_id, user_id, target_id, resource_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.DELIVER,
+            option: { target_id: target_id },
+            sender_id: user_id,
+            event: types.CONTENT_REQUEST,
+            data: {
+                type: 'space_request_content',
+                space_id,
+                id: user_id,
+                resource_id,
+                target_user_id: user_id,
             },
         },
     ]);
