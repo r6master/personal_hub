@@ -24,6 +24,8 @@ import CreateBundleContentModal from '../Content/List/CreateBundleContetnModal';
 
 const ResourceList = props => {
     const { isAddModal, onSetIsAddModalStatus, onSearchContents } = props;
+
+    const abortControllerRef = React.useRef();
     const dispatch = useDispatch();
     const history = useHistory();
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -33,7 +35,9 @@ const ResourceList = props => {
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isGroupModalVisible, setIsGroupModalVisible] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
-
+    const [progress, setProgress] = useState(0);
+    const [estimatedTime, setEstimatedTime] = useState(0);
+    const [isUploading, setIsUploading] = useState(false);
     // Table related states
     const [selectedRow, setSelectedRow] = useState('');
 
@@ -43,10 +47,10 @@ const ResourceList = props => {
         type: null,
     });
 
-
     React.useEffect(() => {
         return () => {
             dispatch(resetResource());
+            abortControllerRef.current.cancel();
         };
     }, []);
 
@@ -74,12 +78,12 @@ const ResourceList = props => {
 
     // GROUP Asssignment related functions //
     const handleGroupModalOpen = () => {
-        onSetIsAddModalStatus()
+        onSetIsAddModalStatus();
         setIsGroupModalVisible(true);
     };
 
     const handleGroupModalCancel = () => {
-        onSetIsAddModalStatus()
+        onSetIsAddModalStatus();
         setIsGroupModalVisible(false);
     };
 
@@ -121,19 +125,19 @@ const ResourceList = props => {
         if (type === 'bundle') {
             const { headers } = await checkTokenExpire();
             const request = await axios.get('/api/bundle_resource', {
-                params:{
-                    id: id
+                params: {
+                    id: id,
                 },
-                headers
+                headers,
             });
 
-            const {is_success, result} = request.data;
+            const { is_success, result } = request.data;
 
-            if(is_success){
-                dispatch(setResource(result))
+            if (is_success) {
+                dispatch(setResource(result));
             }
 
-            setIsCreateBundleModal(!isCreateBundleModal)
+            setIsCreateBundleModal(!isCreateBundleModal);
         } else {
             history.push(`/resource/view/id=${id}&type=${type}`);
         }
@@ -142,6 +146,7 @@ const ResourceList = props => {
     const handleAddResource = async values => {
         try {
             let request;
+            let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
                     open: true,
@@ -150,6 +155,8 @@ const ResourceList = props => {
                 });
                 return;
             }
+            // axiosConfig.signal = abortControllerRef.current.signal;
+            setIsUploading(true);
 
             request = await axios.post(
                 '/api/resource',
@@ -165,6 +172,7 @@ const ResourceList = props => {
                 },
                 await checkTokenExpire(),
             );
+
             const { is_success, result } = request.data;
             if (!is_success) {
                 setNotification({
@@ -181,7 +189,24 @@ const ResourceList = props => {
             formData.append('id', result);
             formData.append('type', values.type);
 
-            request = await axios.post('/api/uploadfile', formData, await checkTokenExpire());
+            if (axiosConfig) {
+                let timestamp = null;
+                abortControllerRef.current = axios.CancelToken.source();
+
+                axiosConfig.cancelToken = abortControllerRef.current.token;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    setEstimatedTime(
+                        ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
+                    );
+                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                };
+            }
+
+            request = await axios.post('/api/uploadfile', formData, axiosConfig);
+
             const upload_is_success = request.data.is_success;
 
             if (!upload_is_success) {
@@ -190,12 +215,12 @@ const ResourceList = props => {
                     message: 'Resource could not be added',
                     type: 'error',
                 });
+                setIsUploading(false);
                 return;
+            } else {
+                onSearchContents();
             }
-            else{
-                onSearchContents()
-            }
-
+            setIsUploading(false);
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
                     '/api/resource_group_info',
@@ -214,13 +239,24 @@ const ResourceList = props => {
                 message: 'Resource has been added',
                 type: 'success',
             });
+
+            setProgress(0);
+            onSetIsAddModalStatus();
         } catch (e) {
             setNotification({
                 open: true,
                 message: e.message,
                 type: 'error',
             });
+            setIsUploading(false);
         }
+    };
+
+    const onCancelUpload = () => {
+        abortControllerRef.current.cancel('Request canceld by the user');
+        setIsUploading(false);
+        setProgress(0);
+        setEstimatedTime(0);
     };
 
     return (
@@ -243,6 +279,10 @@ const ResourceList = props => {
                 onAddResource={handleAddResource}
                 onClose={onSetIsAddModalStatus}
                 onGroupModalOpen={handleGroupModalOpen}
+                estimatedTime={estimatedTime}
+                uploadProgress={progress}
+                isUploading={isUploading}
+                onCancelUpload={onCancelUpload}
             />
             <AssignGroupModal
                 visible={isGroupModalVisible}
