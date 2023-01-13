@@ -9,22 +9,22 @@ const UserRoleModal = props => {
 
     const handleRoleType = (e) => {
         if (e.target.checked) {
-            setCurrentRole([...currentRole, e.target.value])
+            setCurrentRole([...currentRole, e.target.value]);
         } else {
-            setCurrentRole(currentRole.filter((r) => r !== e.target.value))
+            setCurrentRole(currentRole.filter((r) => r !== e.target.value));
         }
     };
 
     React.useEffect(async () => {
         // companyId 로 role 목록 가져오기 (현재는 임시 데이터)
-        const companyRoles = Array.from({length:10}, (v, i) => {return {id: i, name: `em${i}`}})
+        const companyRoles = Array.from({length:10}, (v, i) => {return {id: i, name: `em${i}`}});
         setRoles(companyRoles);
     }, [companyId]);
 
     // 초기 해당 유저 현재 role 세팅 (현재는 임시 데이터)
     React.useEffect(async () => {
         // setCurrentRole(user.role)
-        setCurrentRole(['em1'])
+        setCurrentRole(['em1']);
     },[user])
 
     const handleConfirmClick = () => {
@@ -41,21 +41,22 @@ const UserRoleModal = props => {
             <div className="UserRole">
                 <div>Role</div>
                 {roles &&
-                <FormGroup className="UserRoleLabel">
-                    {roles.map(role => (
-                        <FormControlLabel
-                        key={role.id}
-                        control={
-                            <Checkbox
-                            value={role.name}
-                            onChange={handleRoleType}
-                            checked={currentRole.includes(role.name) ? true : false}
+                    <FormGroup className="UserRoleLabel">
+                        {roles.map(role => (
+                            <FormControlLabel
+                                key={role.id}
+                                control={
+                                    <Checkbox
+                                    value={role.name}
+                                    onChange={handleRoleType}
+                                    checked={currentRole.includes(role.name) ? true : false}
+                                    />
+                                }
+                                label={role.name}
                             />
+                            ))
                         }
-                        label={role.name}
-                        />
-                        ))}
-                </FormGroup>
+                    </FormGroup>
                 }
             </div>
         </div>
@@ -64,8 +65,8 @@ const UserRoleModal = props => {
     const renderActions = (
         <div className='UserRoleModalConfirm'>
             <Button
-            variant='text'
-            onClick={handleConfirmClick}
+                variant='text'
+                onClick={handleConfirmClick}
             >
                 Confirm
             </Button>
@@ -75,18 +76,16 @@ const UserRoleModal = props => {
 
 
     return (
-        <>
-            <BaseFrame
-                title="User Role"
-                contents={renderContents}
-                isOpen={isOpen}
-                isClose={true}
-                onClick={onClose}
-                width="36.25rem"
-                action={renderActions}
-                isDisabled={true}
-            />
-        </>
+        <BaseFrame
+            title="User Role"
+            contents={renderContents}
+            isOpen={isOpen}
+            isClose={true}
+            onClick={onClose}
+            width="36.25rem"
+            action={renderActions}
+            isDisabled={true}
+        />
     )
 }
 

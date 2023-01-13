@@ -293,8 +293,7 @@ const UserManagement = () => {
                 >
                     Delete User
                 </a>
-                <a key="UserRole" id="UserRole"
-                onClick={handleUserRoleModal}>
+                <a key="UserRole" id="UserRole" onClick={handleUserRoleModal}>
                     User Role
                 </a>
             </>
@@ -607,10 +606,10 @@ const UserManagement = () => {
                 )}
                 {user && (
                     <UserRoleModal
-                    isOpen={isRoleModalOpen}
-                    onClose={handleCloseRoleModal}
-                    user={user}
-                    companyId={searchParam.company_id}
+                        isOpen={isRoleModalOpen}
+                        onClose={handleCloseRoleModal}
+                        user={user}
+                        companyId={searchParam.company_id}
                     />
                 )}
                 <Notification
