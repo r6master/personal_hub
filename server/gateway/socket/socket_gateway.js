@@ -275,7 +275,8 @@ io.on('connection', (socket) => {
           if (transaction.event === commonTypes.SPACE_CLOSE) {
             const results = await spaceProcessor.spaceClose(
               transaction.data.space_id,
-              socket.user_id
+              socket.user_id,
+              true
             );
 
             if (results[commonTypes.SPACE_CLOSED].is_success) {
@@ -665,6 +666,6 @@ io.on('connection', (socket) => {
   });
 });
 
-httpServer.listen(4001, () => {
-  logger.info(`Socket gateway listening on port: 4001`);
+httpServer.listen(4000, () => {
+  logger.info(`Socket gateway listening on port: 4000`);
 });

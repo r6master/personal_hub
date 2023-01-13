@@ -29,7 +29,7 @@ import {
     takeControl,
     closeContent,
     exitSpace,
-    closeSpace
+    closeSpace,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -104,7 +104,6 @@ const Space = props => {
     React.useEffect(() => {
         restAPIPingResult = [];
 
-        if (!space.id) return;
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
@@ -130,7 +129,6 @@ const Space = props => {
                 a += 'a';
             }
             setSampleData(a);
-
             joinSpace(currentUser.data.id);
 
             if (
@@ -169,7 +167,7 @@ const Space = props => {
                     sampleData,
                     handleNotificationOpen,
                     handleJoinCheck,
-                    handleClearSpace
+                    handleClearSpace,
                 );
                 joinHubSocket(space.id, currentUser.data.id);
             }
@@ -234,7 +232,7 @@ const Space = props => {
                 sampleData,
                 handleNotificationOpen,
                 handleJoinCheck,
-                handleClearSpace
+                handleClearSpace,
             );
             joinHubSocket(spaceId, user_id);
         } catch (e) {
@@ -384,13 +382,13 @@ const Space = props => {
         exitSpace(user_id, space_id);
     };
 
-    const handleClearSpace = () =>{
+    const handleClearSpace = () => {
         dispatch(resetSpaceUsers());
         unsubscribeHubSocket();
         leaveWebRtcSokcet(space.id, currentUser.data.id);
         unsubscribeWebRtcSocket(currentUser.data.id);
         history.push(`/space/lobby`);
-    }
+    };
 
     const toggleExitModal = () => {
         setIsExit(!isExit);
@@ -826,7 +824,9 @@ const Space = props => {
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
-                onClick={()=>{history.push(`/space/lobby`);}}
+                onClick={() => {
+                    history.push(`/space/lobby`);
+                }}
             />
             {!isControl && (
                 <MessageBox
