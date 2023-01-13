@@ -30,7 +30,7 @@ export const COLUMNS = [
         align: 'left',
     },
     {
-        id: 'user_role',
+        id: 'role_name',
         label: 'Role',
         maxWidth: 150,
         minWidth: 150,
