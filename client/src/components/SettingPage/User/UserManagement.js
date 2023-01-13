@@ -23,6 +23,7 @@ import Pagination from '../../Common/ETC/Pagination';
 import MoreOption from '../../Common/Button/MoreOption';
 import QuestionButton from '../../Common/Button/Question';
 import MessageModal from '../../Common/Modal/Message';
+import UserRoleModal from './UserRoleModal';
 import Notification from '../../Common/ETC/Notification';
 import AccessLogModal from './AccessLogModal';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -48,6 +49,7 @@ const UserManagement = () => {
         targetObject: null,
     });
     const [isMoreOption, setIsMoreOption] = React.useState(false);
+    const [isRoleModalOpen, setIsRoleModalOpen] = React.useState(false);
     const [isAccessLogOpen, setIsAccessLogOpen] = React.useState(false);
     const [isAddAssignUser, setIsAddAssignUser] = React.useState(false);
     const [user, setUser] = React.useState(null);
@@ -240,6 +242,10 @@ const UserManagement = () => {
             });
         };
 
+        const handleUserRoleModal = () => {
+            setIsRoleModalOpen(true);
+        }
+
         const handleSuspendedUserModal = () => {
             if (user.is_banned) {
                 setModelMessage({
@@ -286,6 +292,10 @@ const UserManagement = () => {
                     onClick={handleRemoveUserModal}
                 >
                     Delete User
+                </a>
+                <a key="UserRole" id="UserRole"
+                onClick={handleUserRoleModal}>
+                    User Role
                 </a>
             </>
         );
@@ -334,6 +344,10 @@ const UserManagement = () => {
     const handleCloseMessageModal = async () => {
         setModelMessage({ ...MessageModal, isOpen: false });
     };
+
+    const handleCloseRoleModal = () => {
+        setIsRoleModalOpen(false);
+    }
 
     const handleMoreOptionOpenClick = value => {
         setIsMoreOption(value);
@@ -589,6 +603,14 @@ const UserManagement = () => {
                         okIcon={modalMessage.okIcon}
                         okButtonName={modalMessage.okButtonName}
                         okButtonColor={modalMessage.okButtonColor}
+                    />
+                )}
+                {user && (
+                    <UserRoleModal
+                    isOpen={isRoleModalOpen}
+                    onClose={handleCloseRoleModal}
+                    user={user}
+                    companyId={searchParam.company_id}
                     />
                 )}
                 <Notification
