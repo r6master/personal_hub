@@ -6,13 +6,11 @@ const morgan = require('morgan');
 
 // env secret key management
 const dotenv = require('dotenv');
-const PORT = process.env.PORT || 5000; // Production 배포시 포트를 3000으로 변경하시오.
-
+const PORT = process.env.PORT || 5000;
 const app = express();
 const path = require('path');
 const keys = require('./config/keys');
 const logger = require('./server/utils/logger')();
-
 const bodyParser = require("body-parser");
 
 //get environment from .env
@@ -92,6 +90,7 @@ require('./server/routes/space')(app);
 require('./server/routes/inapp_notification')(app);
 require('./server/routes/plan')(app);
 require('./server/routes/test')(app);
+require("./server/gateway/socket/socket_gateway");
 
 app.use((err, _req, res, _next) => {
     // If error code was not provided, default to status code 500
@@ -116,4 +115,3 @@ app.listen(PORT, () => {
   logger.info(`Storeage mode is set to : ${keys.storage_type}`);
   logger.info(`Server listening on port: ${PORT}`);
 });
-

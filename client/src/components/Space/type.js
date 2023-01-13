@@ -89,4 +89,71 @@ export const POINTING = [
 ];
 
 export const LASER_ANIMATION_DURATION = 200;
-export const LASER_DRAW_DURATION = 0;
+export const LASER_DRAW_DURATION = 100;
+
+//socket 요청 타입
+export const REQUEST = 'REQUEST';
+export const RESPONSE = 'RESPONSE';
+export const NOTIFY = 'NOTIFY';
+export const DELIVER = 'DELIVER';
+export const BROADCAST = 'BROADCAST';
+export const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
+
+export const MARKUP_LINE = 'markup_line';
+export const MARKUP_TEXT = 'markup_text';
+export const MARKUP_LASER = 'markup_laser';
+export const MARKUP_REMOVE = 'markup_remove';
+export const MARKUP_REMOVE_ALL = 'markup_remove_all';
+export const MARKUP_STAMP = 'markup_stamp';
+export const D3_MARKUP_LINE = '3d_markup_line';
+export const D3_MARKUP_STAMP = '3d_markup_stamp';
+export const MARKUP_3D_REMOVE_ALL = 'markup_3d_remove_all';
+export const MARKUP_3D_REMOVE = 'markup_3d_remove'
+
+export const ZOOM = 'zoom';
+export const PAN = 'pan';
+export const PLAY = 'play';
+export const ACK_PLAY = 'ack_play';
+
+
+export const SPACE_JOIN = 'space_join';
+export const SPACE_JOINED = 'space_joined';
+export const USER_SPACE_JOIN = 'user_space_join';
+
+export const CONTENT_OPEN ='content_open';
+export const CONTENT_OPENED ='content_opened';
+export const USER_CONTENT_OPEN ='user_content_open';
+
+export const CAM_OPEN ='cam_open';
+export const CAM_OPENED ='cam_opened';
+export const USER_CAM_OPEN ='user_cam_open';
+
+export const CONTENT_ACTIVATE ='content_activate';
+export const CONTENT_ACTIVATED ='content_activated';
+export const USER_CONTENT_ACTIVATE ='user_content_activate';
+
+export const CONTROL_TAKE ='control_take';
+export const CONTROL_TAKEN ='control_taken';
+export const USER_CONTROL_TAKE ='user_control_take';
+
+export const CONTENT_CLOSE = 'content_close';
+export const CONTENT_CLOSED = 'content_closed';
+export const USER_CONTENT_CLOSE = 'user_content_close';
+
+export const SPACE_EXIT = 'space_exit';
+export const SPACE_EXITTED = 'space_exitted';
+export const USER_SPACE_EXIT = 'user_space_exit';
+export const SPACE_CLOSE = 'space_close';
+export const SPACE_CLOSED = 'space_closed';
+export const USER_SPACE_CLOSE = 'user_space_close';
+
+export const USER_INVITE = 'user_invite';
+export const USER_INVITED = 'user_invited';
+
+export const MEMO_ADD='memo_add';
+export const MEMO_ADDED='memo_added';
+export const USER_MEMO_ADD='user_memo_add'
+
+export const CHAT='chat';
+export const CONTENT_REQUEST='content_request';
+export const ACK_CONTENT_REQUEST='ack_content_request';

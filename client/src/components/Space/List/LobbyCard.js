@@ -1,7 +1,7 @@
 import * as React from 'react';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
@@ -15,6 +15,7 @@ const LobbyCard = props => {
     const { space, onRefresh, onClick, isInvited } = props;
     const dispatch = useDispatch();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
+    const currentUser = useSelector(state => state.current_user);
 
     const handleClick = () => {
         onClick();
@@ -88,19 +89,27 @@ const LobbyCard = props => {
     };
 
     const renderMoreOption = () => {
-        return (
-            <>
-                <a
-                    key="Detail"
-                    data-value="Detail"
-                    id="Detail"
-                    style={{
-                        color: '#3E7BFA',
-                    }}
-                    onClick={handleOpenSpaceInfo}
-                >
-                    Detail
-                </a>
+        let result = [];
+        result.push(
+            <a
+                key="Detail"
+                data-value="Detail"
+                id="Detail"
+                style={{
+                    color: '#3E7BFA',
+                }}
+                onClick={handleOpenSpaceInfo}
+            >
+                Detail
+            </a>,
+        );
+
+        if (
+            currentUser.data.is_system_admin ||
+            currentUser.data.is_company_admin ||
+            space.creator_id === currentUser.data.id
+        )
+            result.push(
                 <a
                     key="Delete"
                     data-value="Delete"
@@ -111,9 +120,9 @@ const LobbyCard = props => {
                     onClick={handleDeleteSpace}
                 >
                     Delete
-                </a>
-            </>
-        );
+                </a>,
+            );
+        return result;
     };
 
     const handleFilterOpenClick = () => {

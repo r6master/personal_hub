@@ -1,6 +1,6 @@
 export const randomString = () => {
     const chars = 'abcdefghiklmnopqrstuvwxyz';
-    const stringLength = 8;
+    const stringLength = 6;
     let randomstring = '';
     for (let i = 0; i < stringLength; i++) {
         const rnum = Math.floor(Math.random() * chars.length);

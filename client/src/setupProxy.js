@@ -24,14 +24,14 @@ module.exports = app => {
     );
     app.use(
         createProxyMiddleware('/socket.io/space', {
-            target: 'ws://localhost:4000',
+            target: 'ws://localhost:4001',
             changeOrigin: true,
             ws: true,
         }),
     );
     app.use(
         createProxyMiddleware('/socket.io/webrtc', {
-            target: 'ws://localhost:5500',
+            target: 'ws://test.webrtc.zinnospace.com',
             changeOrigin: true,
             ws: true,
         }),

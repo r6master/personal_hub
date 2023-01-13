@@ -9,12 +9,17 @@ import ScanIcon from '../../Common/Icon/Scan';
 import QRModal from './QRModal';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { useDispatch } from 'react-redux';
+import {
+    resetSpaceUsers,
+} from '../../../actions';
 
 const InfoModal = props => {
     const { isOpen, onClose, space, onLoad } = props;
     const history = useHistory();
     const [qr, setQr] = React.useState(null);
     const [isQr, setIsQr] = React.useState(false);
+    const dispatch = useDispatch();
 
     React.useEffect(() => {
         if (space.id) {
@@ -79,6 +84,7 @@ const InfoModal = props => {
     };
 
     const handleClick = () => {
+        dispatch(resetSpaceUsers());
         onLoad();
         history.push({
             pathname: `/space/view`,

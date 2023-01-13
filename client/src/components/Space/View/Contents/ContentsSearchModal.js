@@ -3,11 +3,10 @@ import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
 import ContentOpenRequest from './ContentOpenRequest';
 import '../../Style/Space.css';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
+import { openContent, requestContent } from '../../socket';
 
 const ContentsSearchModal = props => {
     const { isOpen, onClose, onNotificationOpen, spaceID } = props;
@@ -15,6 +14,7 @@ const ContentsSearchModal = props => {
     const [isContentUser, setIsContentUser] = React.useState(false);
     const [selectedUser, setSelectedUser] = React.useState(null);
     const [selectContent, setSelectContent] = React.useState(null);
+    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         dispatch(fetchPrivacyLevelData());
@@ -57,46 +57,14 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        const request = await axios.post(
-            `/api/space_content_open`,
-            {
-                space_id: spaceID,
-                resource_id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-
-        if (is_success) {
-            onNotificationOpen('open content', 'success');
-            onClose();
-        } else {
-            onNotificationOpen('error open content', 'error');
-        }
-        return is_success;
+        openContent(spaceID, resource_id, currentUserID);
+        onClose();
     };
 
     const handleRequestOpenContent = async user => {
-        const request = await axios.put(
-            `/api/space_request_content`,
-            {
-                space_id: spaceID,
-                target_user_id: user.user_id,
-                resource_id: selectContent.id,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-
-        if (is_success) {
-            onNotificationOpen('Open request has been sent', 'success');
-            setIsContentUser(false);
-            onClose();
-        } else {
-            setIsContentUser(false);
-            onNotificationOpen('error request open content', 'error');
-        }
-        return is_success;
+        requestContent(spaceID, currentUserID, user.user_id, selectContent.id);
+        setIsContentUser(false);
+        onClose();
     };
 
     //END 3D content open 요청
@@ -157,7 +125,7 @@ const ContentsSearchModal = props => {
                                     selectContent === null ||
                                     selectContent.type === types.MODEL_TOOL
                                 }
-                                onClick={()=>handleOpenContent(selectContent.id)}
+                                onClick={() => handleOpenContent(selectContent.id)}
                             >
                                 Open
                             </button>

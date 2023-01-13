@@ -107,7 +107,7 @@ module.exports = app => {
       const company_roles = await query.get_company_roles_by_company_id(
         company_id
       );
-      const default_role = company_roles.rows.find(element=>element.is_default=true)
+      const default_role = company_roles.rows.find(element=>element.is_default===true)
       await query.create_user_role(user_id, default_role.id);
 
       return res.status(200).send({

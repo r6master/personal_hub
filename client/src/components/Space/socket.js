@@ -9,15 +9,27 @@ import {
     setContentMarkUp,
     setContentControl,
     addSpaceMemo,
+    removeSpaceRequest,
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
+import { randomString } from '../../utils/randomString';
+import * as types from './type';
 
 let socket = null;
 let pingResult = [];
 let tryPingTestCount = 0;
+let handleJoinCheck = null;
 
-export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
+export const subscribeHubSocket = (
+    dispatch,
+    handleOpenCloseSpaceMessage,
+    sampleData,
+    onNotificationOpen,
+    onJoinCheck,
+    onClearSpace,
+) => {
+    handleJoinCheck = onJoinCheck;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -28,138 +40,168 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
         }
     });
 
-    socket.on('command', async data => {
-        switch (data.type) {
-            case 'join_sync_data':
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('received joining sync data');
-                }
-
-                const contents = data.space.contents;
-                await Promise.all(
-                    contents.map(async element => {
-                        element.is_follow = true;
-                        element.markups = await Promise.all(
-                            element.markups.map(item => {
-                                return JSON.parse(item);
+    socket.on('zinno_event', async transactions => {
+        await Promise.all(
+            transactions.map(async transaction => {
+                if (transaction.event === types.SPACE_JOINED) {
+                    if (transaction.data.is_success) {
+                        const contents = transaction.data.space.contents;
+                        await Promise.all(
+                            contents.map(async element => {
+                                element.is_follow = true;
+                                return element;
                             }),
                         );
-                        return element;
-                    }),
-                );
-                dispatch(
-                    changeSpace({
-                        ...data.space,
-                        isSpaceSocket: true,
-                    }),
-                );
-                break;
+                        dispatch(
+                            changeSpace({
+                                ...transaction.data.space,
+                                isSpaceSocket: true,
+                            }),
+                        );
+                    } else {
+                        handleJoinCheck(transaction.data.is_success);
+                    }
+                }
 
-            case 'join':
-                if (data.user !== undefined) dispatch(updateSpaceUser(data.user));
-                break;
+                if (transaction.event === types.USER_SPACE_JOIN) {
+                    if (transaction.data.user !== undefined)
+                        dispatch(updateSpaceUser(transaction.data.user));
+                }
 
-            case 'close_space':
-                closeSpace();
-                break;
+                if (transaction.event === types.CONTENT_OPENED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
 
-            case 'space_ban_user':
-                closeSpace();
-                break;
+                if (transaction.event === types.USER_CONTENT_OPEN) {
+                    dispatch(
+                        updateSpaceContent({
+                            ...transaction.data.content,
+                            activate: true,
+                            is_follow: true,
+                        }),
+                    );
+                }
 
-            case 'exit':
-                dispatch(removeSpaceUser(data.id));
-                break;
-            default:
-                break;
-        }
-    });
+                if (transaction.event === types.USER_CAM_OPEN) {
+                    dispatch(
+                        updateSpaceContent({
+                            ...transaction.data.content,
+                            activate: true,
+                            is_follow: true,
+                        }),
+                    );
+                }
 
-    socket.on('message', data => {
-        dispatch(addSpaceChat(data));
-    });
+                if (transaction.event === types.USER_CONTENT_ACTIVATE) {
+                    const content = transaction.data;
+                    dispatch(
+                        updateSpaceContent({
+                            id: content.id,
+                            controls: content.controls,
+                            markups: content.markups,
+                            activate: true,
+                        }),
+                    );
+                }
 
-    socket.on('memo', data => {
-        switch (data.type) {
-            case 'add_memo':
-                const memo = data.memo_data;
-                dispatch(addSpaceMemo(memo));
-                break;
-            default:
-                break;
-        }
-    });
+                if (transaction.event === types.USER_CONTROL_TAKE) {
+                    if (transaction.data.target !== undefined)
+                        dispatch(updateSpaceUser(transaction.data.target));
+                }
 
-    socket.on('private_message', data => {
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log(data);
-        }
-    });
+                if (
+                    transaction.event === types.MARKUP_LINE ||
+                    transaction.event === types.MARKUP_TEXT ||
+                    transaction.event === types.MARKUP_LASER ||
+                    transaction.event === types.POINTING_TOOL ||
+                    transaction.event === types.MARKUP_REMOVE ||
+                    transaction.event === types.MARKUP_REMOVE_ALL
+                ) {
+                    dispatch(setContentMarkUp(transaction.data.markup_data));
+                }
 
-    socket.on('content_master', data => {
-        switch (data.type) {
-            case 'take_control':
-                if (data.target !== undefined) dispatch(updateSpaceUser(data.target));
-                break;
-            default:
-                break;
-        }
-    });
+                if (
+                    transaction.event === types.ZOOM ||
+                    transaction.event === types.PAN ||
+                    transaction.event === types.TIMELINE_TOOL ||
+                    transaction.event === types.ACK_PLAY ||
+                    transaction.event === types.PLAY_TOOL
+                ) {
+                    dispatch(setContentControl(transaction.data.control_data));
+                }
 
-    socket.on('content_control', async data => {
-        switch (data.type) {
-            case 'open_content': {
-                dispatch(
-                    updateSpaceContent({
-                        ...data.content,
-                        activate: true,
-                        is_follow: true,
-                    }),
-                );
-                break;
-            }
+                if (transaction.event === types.CONTENT_CLOSED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
 
-            case 'activate_content': {
-                const content = data;
-                content.markups = await Promise.all(
-                    content.markups.map(element => {
-                        return JSON.parse(element);
-                    }),
-                );
-                content.controls = await Promise.all(
-                    content.controls.map(element => {
-                        return JSON.parse(element);
-                    }),
-                );
+                if (transaction.event === types.USER_CONTENT_CLOSE) {
+                    dispatch(removeSpaceContent(transaction.data.content_id));
+                }
 
-                dispatch(
-                    updateSpaceContent({
-                        id: content.id,
-                        controls: content.controls,
-                        markups: content.markups,
-                        activate: true,
-                    }),
-                );
-                break;
-            }
-            case 'close_content':
-                dispatch(removeSpaceContent(data.id));
-                break;
+                if (transaction.event === types.SPACE_EXITTED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                        onClearSpace();
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
 
-            case 'add_control':
-                dispatch(setContentControl(data.control_data));
-                break;
+                if (transaction.event === types.USER_SPACE_EXIT) {
+                    dispatch(removeSpaceUser(transaction.data.id));
+                }
 
-            case 'update_control':
-                dispatch(setContentControl(data.control_data));
-                break;
-            default:
-                break;
-        }
-    });
+                if (transaction.event === types.SPACE_CLOSED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                        onClearSpace();
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
 
-    socket.on('content_markup', data => {
-        dispatch(setContentMarkUp(data.markup_data));
+                if (transaction.event === types.USER_SPACE_CLOSE) {
+                    handleOpenCloseSpaceMessage();
+                }
+
+                if (transaction.event === types.USER_INVITED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_MEMO_ADD) {
+                    const memo = transaction.data.memo_data;
+                    dispatch(addSpaceMemo(memo));
+                }
+
+                if (transaction.event === types.MEMO_ADDED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.CHAT) {
+                    dispatch(addSpaceChat(transaction.data));
+                }
+
+                if (transaction.event === types.ACK_CONTENT_REQUEST) {
+                    onNotificationOpen('Open request has been sent', 'success');
+                }
+            }),
+        );
     });
 
     socket.on('test_ping', data => {
@@ -208,67 +250,350 @@ export const subscribeHubSocket = (dispatch, closeSpace, sampleData) => {
     });
 };
 
+export const closeContent = (user_id, space_id, content_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.CONTENT_CLOSE,
+            data: {
+                transaction_id: '',
+                type: 'space_content_remove',
+                space_id: space_id,
+                content_id: content_id,
+                id: user_id,
+            },
+        },
+    ]);
+};
+
 export const chatSocket = (message, user_id) => {
-    socket.emit('message', {
-        message: message,
-        user_id: user_id,
-    });
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST_SIMPLE,
+            option: {},
+            sender_id: user_id,
+            event: types.CHAT,
+            data: {
+                user_id,
+                message
+            },
+        },
+    ]);
 };
 
 export const joinHubSocket = (space_id, user_id) => {
-    socket.emit('space_join', {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.SPACE_JOIN,
+            data: {
+                space_id: space_id,
+                user_id: user_id,
+            },
+        },
+    ]);
+};
+
+export const takeControl = (space_id, sender_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.CONTROL_TAKE,
+            data: {
+                type: 'space_control_take',
+                space_id: space_id,
+            },
+        },
+    ]);
+};
+
+export const openContent = (space_id, resource_id, sender_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.CONTENT_OPEN,
+            data: {
+                type: 'content_open',
+                space_id: space_id,
+                resource_id: resource_id,
+                option: {},
+            },
+        },
+    ]);
+};
+
+export const openARCam = space_id => {
+    socket.emit('request', {
+        type: 'ar_cam_open',
+        transaction_id: randomString(),
         space_id: space_id,
-        user_id: user_id,
+        option: {},
     });
 };
 
-export const addMarkup = markup_data => {
-    socket.emit('content_markup', {
-        type: 'add_markup',
-        markup_data,
-    });
+export const activateContent = (space_id, content_id, sender_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: 'content_activate',
+            data: {
+                type: 'space_content_activate',
+                space_id: space_id,
+                id: content_id,
+            },
+        },
+    ]);
 };
 
-export const updateMarkup = markup_data => {
-    socket.emit('content_markup', {
-        type: 'update_markup',
-        markup_data,
-    });
+export const addMarkup = (sender_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'add_markup',
+                markup_data,
+            },
+        },
+    ]);
 };
 
-export const removeMarkup = markup_data => {
-    socket.emit('content_markup', {
-        type: 'remove_markup',
-        markup_data,
-    });
+export const updateMarkup = (sender_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'update_markup',
+                markup_data,
+            },
+        },
+    ]);
 };
 
-export const clearMarkups = markup_data => {
-    socket.emit('content_markup', {
-        type: 'clean_markup',
-        markup_data,
-    });
+export const removeMarkup = (sender_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'remove_markup',
+                markup_data,
+            },
+        },
+    ]);
 };
 
-export const clear2DMarkups = markup_data => {
-    socket.emit('content_markup', {
-        type: 'clean_2d_markup',
-        markup_data,
-    });
+export const clearMarkups = (sender_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'clean_markup',
+                markup_data,
+            },
+        },
+    ]);
 };
 
-export const addControl = control_data => {
-    socket.emit('content_control', {
-        type: 'add_control',
-        control_data,
-    });
+export const addControl = (sender_id, event, control_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'add_control',
+                control_data,
+            },
+        },
+    ]);
 };
 
-export const updateControl = control_data => {
-    socket.emit('content_control', {
-        type: 'update_control',
-        control_data,
-    });
+export const updateControl = (sender_id, event, control_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'update_control',
+                control_data,
+            },
+        },
+    ]);
+};
+
+export const clear2DMarkups = (sender_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: 'clean_2d_markup',
+                markup_data,
+            },
+        },
+    ]);
+};
+
+export const send3dMarkup = (sender_id, target_id, event, markup_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.DELIVER,
+            option: { target_id: target_id },
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: '3d_markup',
+                target_id: target_id,
+                sender_id: sender_id,
+                markup_data,
+            },
+        },
+    ]);
+};
+
+export const sendDeliverControl = (sender_id, target_id, event, type, control_data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.DELIVER,
+            option: { target_id: target_id },
+            sender_id: sender_id,
+            event: event,
+            data: {
+                type: type,
+                target_id: target_id,
+                control_data,
+            },
+        },
+    ]);
+};
+
+export const exitSpace = (user_id, space_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.SPACE_EXIT,
+            data: {
+                type: 'space_exit',
+                space_id: space_id,
+                id: user_id,
+            },
+        },
+    ]);
+};
+
+export const closeSpace = (space_id, user_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.SPACE_CLOSE,
+            data: {
+                type: 'space_close',
+                space_id: space_id,
+            },
+        },
+    ]);
+};
+
+export const userInvite = (space_id, user_id, users) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.USER_INVITE,
+            data: {
+                type: 'space_invite_user',
+                id: user_id,
+                users,
+                space_id: space_id,
+            },
+        },
+    ]);
+};
+
+export const addMemo = (space_id, user_id, content_id, data) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: user_id,
+            event: types.MEMO_ADD,
+            data: {
+                type: 'add_memo',
+                space_id: space_id,
+                content_id,
+                data,
+            },
+        },
+    ]);
+};
+
+export const requestContent = (space_id, user_id, target_id, resource_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.DELIVER,
+            option: { target_id: target_id },
+            sender_id: user_id,
+            event: types.CONTENT_REQUEST,
+            data: {
+                type: 'space_request_content',
+                space_id,
+                id: user_id,
+                resource_id,
+                target_user_id: user_id,
+            },
+        },
+    ]);
 };
 
 export const testPingSocket = data => {

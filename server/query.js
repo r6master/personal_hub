@@ -3148,7 +3148,7 @@ const query = {
   get_space_by_space_id: (space_id) => {
     return pool.query(
       `SELECT s.id, s.title, s.description, u.first_name, u.last_name
-      FROM (select id, title, description from space where id=$1) as s
+      FROM (select id, title, description from space where id=$1 and time_finish is null) as s
       INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
       ON s.id = su.space_id
       INNER JOIN users as u
@@ -3156,13 +3156,20 @@ const query = {
       [space_id]
     );
   },
-  get_space_password: (space_id) => {
+  get_space_info_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT id
-        FROM space
-        WHERE
-          id = $1          
-      `,
+      `SELECT id,
+              title,
+              time_created,
+              time_finish,
+              description,
+              company_id,
+              privacy_level,
+              su.user_id as creator_id
+        from space as s
+        inner join (select space_id, user_id from space_users where space_id=$1 and is_owner = true) as su
+        on s.id = su.space_id
+        where id = $1`,
       [space_id]
     );
   },
@@ -3356,7 +3363,7 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option, updated.user_id as user_id
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
@@ -4010,6 +4017,18 @@ const query = {
       [content_id]
     );
   },
+  get_space_user_module_id: (user_id) =>
+    pool.query(
+      `
+      SELECT 
+      UL.feature_id as id
+      FROM user_log AS UL
+      WHERE UL.user_id = $1
+      order by time_access desc
+      limit 1
+      `,
+      [user_id]
+    ),
 };
 
 module.exports = query;

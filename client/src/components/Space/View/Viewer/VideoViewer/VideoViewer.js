@@ -13,8 +13,8 @@ import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PauseIcon from '../../../../Common/Icon/Pause';
 import {
-    coordinateToPath,
-    pathToCoordinate,
+    coordinateToPathRatio,
+    pathToCoordinateRatio,
     colorCodeToColor,
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
@@ -45,6 +45,7 @@ const VideoViewer = props => {
     const contentControl = useSelector(state => state.content_control);
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
+    const currentUser = useSelector(state => state.current_user);
     const [timeLine, setTimeLine] = React.useState({
         state: types.PAUSE_TOOL,
         currentTime: 0,
@@ -55,6 +56,22 @@ const VideoViewer = props => {
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
+    const resizeContentInfo = React.useRef(content);
+    const [screen, setScreen] = React.useState({
+        width: 0,
+        height: 0,
+    });
+
+    const handleResize = () => {
+        setScreen({
+            width:
+                document.getElementById('video-' + content.id) &&
+                document.getElementById('video-' + content.id).clientWidth,
+            height:
+                document.getElementById('video-' + content.id) &&
+                document.getElementById('video-' + content.id).clientHeight,
+        });
+    };
 
     // initialize
     React.useEffect(() => {
@@ -70,11 +87,15 @@ const VideoViewer = props => {
     }, [content.activate]);
 
     React.useEffect(() => {
-        window.addEventListener('resize', initFabric);
+        window.addEventListener('resize', handleResize);
         return () => {
-            window.removeEventListener('resize', initFabric);
+            window.removeEventListener('resize', handleResize);
         };
     }, [ref.current]);
+
+    React.useEffect(() => {
+        initFabric();
+    }, [screen]);
 
     // markup 동기화 logic
     React.useEffect(() => {
@@ -162,7 +183,7 @@ const VideoViewer = props => {
                 });
             }
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -201,7 +222,7 @@ const VideoViewer = props => {
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(markup_data);
+        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -217,7 +238,11 @@ const VideoViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        fabricObject.getWidth(),
+                        fabricObject.getHeight(),
+                    ),
                 },
             };
         }
@@ -231,7 +256,11 @@ const VideoViewer = props => {
                     color: colorCodeToColor(e.target.stroke).type,
                 },
                 data: {
-                    points: pathToCoordinate(e.target.path, { x: 1, y: 1 }),
+                    points: pathToCoordinateRatio(
+                        e.target.path,
+                        fabricObject.getWidth(),
+                        fabricObject.getHeight(),
+                    ),
                 },
             };
         }
@@ -249,29 +278,43 @@ const VideoViewer = props => {
 
         if (object === null) {
             if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 5,
-                    stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        canvas.getWidth(),
+                        canvas.getHeight(),
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 5,
+                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(coordinateToPath(markup.data.points), {
-                    id: markup.id,
-                    type: markup.mode,
-                    strokeWidth: markup.attribute.weight * 4 + 15,
-                    stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                    selectable: false,
-                });
+                object = new fabric.Path(
+                    coordinateToPathRatio(
+                        markup.data.points,
+                        canvas.getWidth(),
+                        canvas.getHeight(),
+                    ),
+                    {
+                        id: markup.id,
+                        type: markup.mode,
+                        strokeWidth: markup.attribute.weight * 4 + 15,
+                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                        selectable: false,
+                    },
+                );
             }
 
             canvas.add(object);
@@ -304,7 +347,7 @@ const VideoViewer = props => {
         let ratio = 1;
 
         let widthRatio = ref.current.clientWidth / width;
-        if (height * ratio > ref.current.height) {
+        if (height * ratio > ref.current.clientHeight) {
             widthRatio = ref.current.clientHeight / height;
         }
 
@@ -352,13 +395,6 @@ const VideoViewer = props => {
             }
         }
 
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            ratio,
-        );
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
@@ -411,10 +447,10 @@ const VideoViewer = props => {
                         timeline: control_play.data.timeline,
                     },
                 };
-                updateControl(control_data);
+                updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
             }
         } else {
-            addControl(control_data);
+            addControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
         }
 
         if (observedVideoElement) {
@@ -425,7 +461,7 @@ const VideoViewer = props => {
             });
         }
 
-        if (!isPlay && isControl) {
+        if (!isPlay) {
             initFabric();
         }
     };
@@ -437,7 +473,7 @@ const VideoViewer = props => {
                 if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
             });
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
@@ -452,18 +488,20 @@ const VideoViewer = props => {
         ) {
             targetArray.filter(element => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
-                addMarkup(element);
+                let event = types.MARKUP_LINE;
+                addMarkup(currentUser.data.id, event, element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup({ ...element, mode: types.ERASER_TOOL });
+                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE,{ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id);
             });
         } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
-                updateMarkup(element);
+                let event = types.MARKUP_LINE;
+                updateMarkup(currentUser.data.id, event, element);
                 addObject(fabricObject, element);
             });
         }
@@ -488,7 +526,7 @@ const VideoViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups({
+        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -531,7 +569,7 @@ const VideoViewer = props => {
                     mode: types.TIMELINE_TOOL,
                     data: { state: types.PLAYING_TOOL, timeline: observedVideoElement.currentTime },
                 };
-                updateControl(control_data);
+                updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
             }
 
             setTimeLine({
@@ -550,7 +588,7 @@ const VideoViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(markup_data);
+        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE,markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
@@ -572,7 +610,7 @@ const VideoViewer = props => {
             mode: types.TIMELINE_TOOL,
             data: { state: state, timeline: timeLine.currentTime },
         };
-        updateControl(control_data);
+        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
     };
 
     const applyControl = element => {
@@ -615,7 +653,7 @@ const VideoViewer = props => {
                 },
             };
 
-            updateControl(control_data);
+            updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
         }
     };
 
@@ -634,7 +672,7 @@ const VideoViewer = props => {
                 timeline: changeTime,
             },
         };
-        updateControl(control_data);
+        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
         observedVideoElement.currentTime = changeTime;
     };
 
@@ -653,7 +691,7 @@ const VideoViewer = props => {
                 timeline: changeTime,
             },
         };
-        updateControl(control_data);
+        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
         observedVideoElement.currentTime = changeTime;
     };
 
@@ -686,7 +724,7 @@ const VideoViewer = props => {
                 },
             };
 
-            updateControl(control_data);
+            updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
         }
     };
 
