@@ -24,7 +24,7 @@ module.exports = app => {
     );
     app.use(
         createProxyMiddleware('/socket.io/space', {
-            target: 'ws://localhost:4001',
+            target: 'ws://localhost:4000',
             changeOrigin: true,
             ws: true,
         }),

@@ -2884,7 +2884,7 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
         FROM
         (
           SELECT 
@@ -2893,7 +2893,8 @@ const query = {
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
-            C.name AS company_name
+            C.name AS company_name,
+            R.name AS role_name
           FROM users AS US
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
@@ -2901,6 +2902,10 @@ const query = {
               ON FT.id = UL.feature_id
           LEFT OUTER JOIN company AS C
               ON US.company_id = C.id
+          LEFT OUTER JOIN user_role as UR
+              ON US.id = UR.user_id
+          INNER JOIN role as R
+              ON UR.role_id = R.id
           WHERE 1=1
             ${company_id ? `AND US.company_id = '${company_id}'` : ""}
             ${
