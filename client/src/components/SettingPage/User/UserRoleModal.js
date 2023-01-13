@@ -1,36 +1,62 @@
 import * as React from 'react';
+import { useDispatch } from 'react-redux';
+import axios from 'axios';
 import { Button, FormControlLabel, FormGroup, Checkbox} from '@mui/material';
 import BaseFrame from '../../Common/Modal/BaseFrameV2';
+import { checkTokenExpire } from '../../../utils/auth';
+import { updateUser } from '../../../actions';
+import * as types from '../../../actions/types';
 
 const UserRoleModal = props => {
-    const {isOpen, onClose, user, companyId} = props;
+    const {isOpen, onClose, user, companyId, onConfirm} = props;
+    const dispatch = useDispatch();
     const [roles, setRoles] = React.useState([]);
-    const [currentRole, setCurrentRole] = React.useState([]);
+    const [currentRole, setCurrentRole] = React.useState('');
+
+    React.useEffect(async () => {
+        const request = await axios.get(
+            `/api/company_roles?company_id=${companyId}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, message, company_roles } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.FETCH_COMPANY_ROLES_SUCCESS,
+                payload: company_roles,
+            });
+        } else {
+            dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: message });
+        }
+        setRoles(company_roles);
+    }, [companyId]);
+
+    React.useEffect(async () => {
+        setCurrentRole(user.role_name);
+    },[user]);
+
 
     const handleRoleType = (e) => {
         if (e.target.checked) {
-            setCurrentRole([...currentRole, e.target.value]);
-        } else {
-            setCurrentRole(currentRole.filter((r) => r !== e.target.value));
+            setCurrentRole(e.target.value);
         }
     };
 
-    React.useEffect(async () => {
-        // companyId 로 role 목록 가져오기 (현재는 임시 데이터)
-        const companyRoles = Array.from({length:10}, (v, i) => {return {id: i, name: `em${i}`}});
-        setRoles(companyRoles);
-    }, [companyId]);
-
-    // 초기 해당 유저 현재 role 세팅 (현재는 임시 데이터)
-    React.useEffect(async () => {
-        // setCurrentRole(user.role)
-        setCurrentRole(['em1']);
-    },[user])
-
-    const handleConfirmClick = () => {
-        // update user role 로직
+    const handleConfirmClick = async () => {
+        const role = roles.filter((role) => role.name === currentRole)[0];
+        const request = await axios.put(
+            '/api/user_role',
+            { id: user.id, role_id: role.id, role_name: currentRole},
+            await checkTokenExpire(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            dispatch(updateUser({...user, role_name : currentRole}));
+            onConfirm( `Successfully changed ${user.first_name} ${user.last_name}'s role`, 'success');
+        } else {
+            onConfirm('User role could not be changed', 'error');
+        }
         onClose();
-    }
+    };
 
     const renderContents = (
         <div className="UserRoleModal">
@@ -47,9 +73,10 @@ const UserRoleModal = props => {
                                 key={role.id}
                                 control={
                                     <Checkbox
-                                    value={role.name}
-                                    onChange={handleRoleType}
-                                    checked={currentRole.includes(role.name) ? true : false}
+                                        key={role.id}
+                                        value={role.name}
+                                        onChange={handleRoleType}
+                                        checked={currentRole === role.name ? true : false}
                                     />
                                 }
                                 label={role.name}
@@ -70,9 +97,8 @@ const UserRoleModal = props => {
             >
                 Confirm
             </Button>
-        </div>
-            
-    )
+        </div>      
+    );
 
 
     return (
@@ -86,7 +112,7 @@ const UserRoleModal = props => {
             action={renderActions}
             isDisabled={true}
         />
-    )
-}
+    );
+};
 
 export default UserRoleModal;

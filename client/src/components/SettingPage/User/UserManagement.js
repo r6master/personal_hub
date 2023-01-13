@@ -554,7 +554,7 @@ const UserManagement = () => {
                                         </TableCell>
                                         <TableCell align="left">{row.company_name}</TableCell>
                                         <TableCell align="left">{row.status}</TableCell>
-                                        <TableCell align='left'></TableCell>
+                                        <TableCell align='left'>{row.role_name}</TableCell>
                                         <TableCell align="left">
                                             <div className="MoreOption">
                                                 <MoreOption
@@ -608,6 +608,7 @@ const UserManagement = () => {
                     <UserRoleModal
                         isOpen={isRoleModalOpen}
                         onClose={handleCloseRoleModal}
+                        onConfirm={handleNotificationOpen}
                         user={user}
                         companyId={searchParam.company_id}
                     />
