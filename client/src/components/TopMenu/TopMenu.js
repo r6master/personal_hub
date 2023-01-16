@@ -13,6 +13,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
+import IconProfile from '../Common/Icon/IconProfile';
 
 const TopMenu = props => {
     const history = useHistory();
@@ -49,7 +50,7 @@ const TopMenu = props => {
         if (company.id && company.logo_url) {
             return <img src={companyLogo} alt="company logo" />;
         } else {
-            return <ZinnoSpaceLobby width={'150px'} />;
+            return <ZinnoSpaceLobby />;
         }
     };
 
@@ -101,8 +102,8 @@ const TopMenu = props => {
                                     key={element.name}
                                     className={
                                         activateMenu === element.type
-                                            ? 'Headline Menu Active'
-                                            : 'Headline Menu'
+                                            ? 'ButtonText3 Menu Active'
+                                            : 'ButtonText3 Menu'
                                     }
                                     onClick={() => handleMenuClick(element.type, element.url)}
                                 >
@@ -117,6 +118,7 @@ const TopMenu = props => {
                                 return (
                                     <React.Fragment key={feature_id}>
                                         <div
+                                            className="NotificationIcon"
                                             onClick={e => {
                                                 handleClick(e, feature_name);
                                             }}
@@ -139,21 +141,25 @@ const TopMenu = props => {
                                 return (
                                     <React.Fragment key={feature_id}>
                                         <div
+                                            className="ProfileIcon ButtonText3"
                                             onClick={e => {
                                                 handleClick(e, feature_name);
                                                 handleMenuSelect('Personal', feature_id);
                                             }}
                                         >
                                             {current_user.id && (
-                                                <UserAvatar
-                                                    user={{
-                                                        first_name: current_user.first_name,
-                                                        last_name: current_user.last_name,
-                                                        profile_url: current_user.profile_url,
-                                                    }}
-                                                    size={36}
-                                                />
+                                                <div>
+                                                    <UserAvatar
+                                                        user={{
+                                                            first_name: current_user.first_name,
+                                                            last_name: current_user.last_name,
+                                                            profile_url: current_user.profile_url,
+                                                        }}
+                                                        size={32}
+                                                    />
+                                                </div>
                                             )}
+                                            <span>{`${current_user.first_name} ${current_user.last_name}`}</span>
                                         </div>
 
                                         <Menu
@@ -167,29 +173,29 @@ const TopMenu = props => {
                                     </React.Fragment>
                                 );
                             }
-                            if (feature_name === 'Setting') {
-                                return (
-                                    <React.Fragment key={feature_id}>
-                                        <Tooltip title="Setting">
-                                            <div
-                                                onClick={e => {
-                                                    handleClick(e, feature_name);
-                                                    handleMenuSelect('Setting', feature_id);
-                                                }}
-                                            >
-                                                <Setting size={'30'} />
-                                            </div>
-                                        </Tooltip>
-                                        <Menu
-                                            anchorEl={anchorEl}
-                                            open={openMenu.isSettingMenu}
-                                            onClose={handleClose}
-                                        >
-                                            <SubMenu level1FeatureId={feature_id} />
-                                        </Menu>
-                                    </React.Fragment>
-                                );
-                            }
+                            // if (feature_name === 'Setting') {
+                            //     return (
+                            //         <React.Fragment key={feature_id}>
+                            //             <Tooltip title="Setting">
+                            //                 <div
+                            //                     onClick={e => {
+                            //                         handleClick(e, feature_name);
+                            //                         handleMenuSelect('Setting', feature_id);
+                            //                     }}
+                            //                 >
+                            //                     <Setting size={'30'} />
+                            //                 </div>
+                            //             </Tooltip>
+                            //             <Menu
+                            //                 anchorEl={anchorEl}
+                            //                 open={openMenu.isSettingMenu}
+                            //                 onClose={handleClose}
+                            //             >
+                            //                 <SubMenu level1FeatureId={feature_id} />
+                            //             </Menu>
+                            //         </React.Fragment>
+                            //     );
+                            // }
                         })}
                     </div>
                 </div>

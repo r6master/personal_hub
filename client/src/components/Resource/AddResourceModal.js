@@ -87,6 +87,10 @@ const AddResourceModal = props => {
     }, [isUploading]);
 
     React.useEffect(() => {
+        console.log(values);
+    }, [values]);
+
+    React.useEffect(() => {
         setValues({
             ...values,
             description: '',
