@@ -279,7 +279,7 @@ export const chatSocket = (message, user_id) => {
             event: types.CHAT,
             data: {
                 user_id,
-                message
+                message,
             },
         },
     ]);
@@ -335,13 +335,21 @@ export const openContent = (space_id, resource_id, sender_id) => {
     ]);
 };
 
-export const openARCam = space_id => {
-    socket.emit('request', {
-        type: 'ar_cam_open',
-        transaction_id: randomString(),
-        space_id: space_id,
-        option: {},
-    });
+export const openScreenShare = (space_id, sender_id, option) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.SCREEN_SHARE,
+            data: {
+                type: types.SCREEN_SHARE,
+                space_id: space_id,
+                option,
+            },
+        },
+    ]);
 };
 
 export const activateContent = (space_id, content_id, sender_id) => {

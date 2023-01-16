@@ -30,6 +30,7 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
+    openScreenShare,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -77,6 +78,7 @@ const Space = props => {
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
+    const [isScreenShare, setIsScreenShare] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -247,6 +249,10 @@ const Space = props => {
         if (!isSuccess) {
             history.push(`/space/lobby`);
         }
+    };
+
+    const handleScreenShare = () => {
+        setIsScreenShare(!isScreenShare);
     };
 
     const handleTakeControlClick = async () => {
@@ -693,20 +699,25 @@ const Space = props => {
                                     <ChevronDownIcon color={'#12273D'} />
                                 </div>
                             </button>
-                            {isContentOption && (
-                                <div class="ContentOpenOption">
-                                    <div className="Body2 OptionDisabled">Camera</div>
-                                    <div
-                                        className="Body2 Option"
-                                        onClick={() => {
-                                            setIsContentOption(!isContentOption);
-                                            handleContentOpen();
-                                        }}
-                                    >
-                                        Content
-                                    </div>
+                            <div class="ContentOpenOption">
+                                <div
+                                    className={
+                                        isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
+                                    }
+                                    onClick={handleScreenShare}
+                                >
+                                    Screen Share
                                 </div>
-                            )}
+                                <div
+                                    className="Body2 Option"
+                                    onClick={() => {
+                                        setIsContentOption(!isContentOption);
+                                        handleContentOpen();
+                                    }}
+                                >
+                                    Content
+                                </div>
+                            </div>
                         </div>
                     ) : (
                         <div className="ContentTopOptionContainer">
@@ -766,6 +777,8 @@ const Space = props => {
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
                                     content={content}
+                                    onScreenShare={handleScreenShare}
+                                    isScreenShare={isScreenShare}
                                 />
                             )}
                         </div>

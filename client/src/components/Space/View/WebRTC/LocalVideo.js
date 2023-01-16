@@ -12,7 +12,6 @@ const LocalVideo = props => {
     const users = useSelector(state => state.spaces.space.users);
     const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const touchRef = useRef(null);
     const [mediaStream, setMediaStream] = React.useState(null);
     useEffect(async () => {
         try {
@@ -42,7 +41,7 @@ const LocalVideo = props => {
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
             updateVideoTrack();
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
             }
         }
@@ -136,10 +135,49 @@ const LocalVideo = props => {
         }
     };
 
+    const openScreen = async () => {
+        try {
+            return await navigator.mediaDevices.getDisplayMedia({ video: true });
+        } catch (e) {
+            console.log('(ERROR)' + e.message);
+        }
+    };
+
+    const shareScreen = async () => {
+        const video = videoStream && videoStream.current;
+        let stream;
+
+        if (isScreenshare) {
+            const cameras = await getConnectedDevices('videoinput');
+            stream = await openCamera(cameras[0].deviceId);
+        } else {
+            stream = await openScreen();
+        }
+
+        if (stream && video) {
+            isScreenshare = !isScreenshare;
+
+            let videoTrack = stream.getVideoTracks()[1];
+
+            let pcs = Object.keys(props.peerConnections.current);
+            //request to update peer's video track
+            pcs.forEach(id => {
+                let pc = props.peerConnections.current[id];
+                var sender = pc.getSenders().find(function (s) {
+                    return s.track.kind === videoTrack.kind;
+                });
+                console.log('found sender:', sender);
+                sender.replaceTrack(videoTrack);
+            });
+
+            //update my video track
+            video.srcObject = stream;
+        }
+    };
+
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
             <video playsInline autoPlay muted ref={videoStream}></video>
-            <div ref={touchRef} id="touchFrame"></div>
         </div>
     );
 };

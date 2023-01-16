@@ -157,3 +157,7 @@ export const USER_MEMO_ADD='user_memo_add'
 export const CHAT='chat';
 export const CONTENT_REQUEST='content_request';
 export const ACK_CONTENT_REQUEST='ack_content_request';
+
+export const SCREEN_SHARE = 'screen_share';
+export const SCREEN_SHARED = 'screen_shared';
+export const USER_SCREEN_SHARE = 'user_screen_share';
