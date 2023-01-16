@@ -1,57 +1,48 @@
 import * as React from 'react';
 import { useDispatch } from 'react-redux';
 import axios from 'axios';
-import { Button, FormControlLabel, FormGroup, Checkbox} from '@mui/material';
+import { Button, FormControlLabel, FormGroup, Checkbox } from '@mui/material';
 import BaseFrame from '../../Common/Modal/BaseFrameV2';
 import { checkTokenExpire } from '../../../utils/auth';
 import { updateUser } from '../../../actions';
-import * as types from '../../../actions/types';
 
 const UserRoleModal = props => {
-    const {isOpen, onClose, user, companyId, onConfirm} = props;
+    const { isOpen, onClose, user, companyId, onConfirm } = props;
     const dispatch = useDispatch();
     const [roles, setRoles] = React.useState([]);
-    const [currentRole, setCurrentRole] = React.useState('');
+    const [currentRole, setCurrentRole] = React.useState({ id: null, name: null });
 
     React.useEffect(async () => {
         const request = await axios.get(
             `/api/company_roles?company_id=${companyId}`,
             await checkTokenExpire(),
         );
-        const { is_success, message, company_roles } = request.data;
+        const { is_success, company_roles } = request.data;
         if (is_success) {
-            dispatch({
-                type: types.FETCH_COMPANY_ROLES_SUCCESS,
-                payload: company_roles,
-            });
-        } else {
-            dispatch({ type: types.FETCH_COMPANY_ROLES_FAIL, payload: message });
+            const role = company_roles.find(element => element.name === user.role_name)
+            setCurrentRole(role);
+            setRoles(company_roles);
         }
-        setRoles(company_roles);
-    }, [companyId]);
 
-    React.useEffect(async () => {
-        setCurrentRole(user.role_name);
-    },[user]);
+    }, [user]);
 
 
     const handleRoleType = (e) => {
         if (e.target.checked) {
-            setCurrentRole(e.target.value);
+            setCurrentRole(JSON.parse(e.target.value));
         }
     };
 
     const handleConfirmClick = async () => {
-        const role = roles.filter((role) => role.name === currentRole)[0];
         const request = await axios.put(
             '/api/user_role',
-            { id: user.id, role_id: role.id, role_name: currentRole},
+            { id: user.id, role_id: currentRole.id, role_name: currentRole.name },
             await checkTokenExpire(),
         );
         const { is_success } = request.data;
         if (is_success) {
-            dispatch(updateUser({...user, role_name : currentRole}));
-            onConfirm( `Successfully changed ${user.first_name} ${user.last_name}'s role`, 'success');
+            dispatch(updateUser({ ...user, role_name: currentRole.name }));
+            onConfirm(`Successfully changed ${user.first_name} ${user.last_name}'s role`, 'success');
         } else {
             onConfirm('User role could not be changed', 'error');
         }
@@ -73,15 +64,16 @@ const UserRoleModal = props => {
                                 key={role.id}
                                 control={
                                     <Checkbox
-                                        key={role.id}
-                                        value={role.name}
+                                        id={role.id}
+                                        name={role.name}
+                                        value={JSON.stringify(role)}
                                         onChange={handleRoleType}
-                                        checked={currentRole === role.name ? true : false}
+                                        checked={currentRole.id === role.id ? true : false}
                                     />
                                 }
                                 label={role.name}
                             />
-                            ))
+                        ))
                         }
                     </FormGroup>
                 }
@@ -97,7 +89,7 @@ const UserRoleModal = props => {
             >
                 Confirm
             </Button>
-        </div>      
+        </div>
     );
 
 
