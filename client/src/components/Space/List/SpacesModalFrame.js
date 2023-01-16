@@ -24,12 +24,14 @@ const BaseFrame = props => {
 
     const confirmButtonStyle = {
         textTransform: 'none',
-        fontFamily: 'Noto Sans',
-        fontSize: '17px',
-        fontWeight: '510',
-        lineHeight: '20px',
-        letterSpacing: '0em',
         textAlign: 'left',
+        fontFamily: 'Noto Sans',
+        fontStyle: 'normal',
+        fontWeight: '600',
+        fontSize: '1.063rem',
+        lineHeight: '1.447rem',
+        letterSpacing: '-0.026rem',
+        color: '#3E7BFA',
     };
 
     React.useEffect(() => {
@@ -52,12 +54,12 @@ const BaseFrame = props => {
                     <div className="SpacesModalHeader">
                         {isClose && (
                             <div className="SpacesModalClose">
-                                <CrossButton onClick={onClick} size="12" />
+                                <CrossButton onClick={onClick} size="12" color="#596777" />
                             </div>
                         )}
                         <div className="SpacesModalTitle">
                             {icon}
-                            <label className="Headline">{title}</label>
+                            <label className="ButtonText1">{title}</label>
                         </div>
                         <div className="SpacesModalConfirmButton">
                             <Button

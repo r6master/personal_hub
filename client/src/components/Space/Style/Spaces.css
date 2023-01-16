@@ -414,10 +414,10 @@
 
 .CreateModal .InputLayout {
   width: 100%;
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
-  padding-bottom: 1rem;
+  padding-top: 2rem;
+  padding-left: 2.813rem;
+  padding-right: 2.813rem;
+  padding-bottom: 1.5rem;
 }
 
 .CreateRightLayout {
@@ -436,19 +436,17 @@
 }
 
 .CreateName input {
-  height: 2.7rem;
-  margin-top: 0.125rem;
-  padding: 0.5rem;
+  height: 2.688rem;
+  padding: 0.688rem 0.438rem;
   border: 1px solid #E7E9EC;
   box-sizing: border-box;
   border-radius: .25rem;
-  color: #28293D;
+  color: #4C4C4C;
 }
 
 .CreateDescription {
   display: flex;
   flex-direction: column;
-  margin-top: 0.375rem;
 }
 
 .CreateDescription textarea {
@@ -456,6 +454,7 @@
   resize: none;
 
   margin-top: 0.125rem;
+  margin-bottom: 0.5rem;
   padding: 0.5rem;
 
   background: #FFFFFF;
@@ -472,9 +471,9 @@
 }
 
 .CreateModal .RadioLayout {
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
+  padding-top: 2rem;
+  padding-left: 2.813rem;
+  padding-right: 2.813rem;
   padding-bottom: 1rem;
   border-top: 1px solid #E7E9EC;
   width: 100%;
@@ -533,11 +532,13 @@
 
 .CustomRadio {
   position: absolute;
-  right: 0;
+  top: 2px;
+  right: 0px;
   height: 16px;
   width: 16px;
-  background-color: #eee;
+  background-color: #FFFFFF;
   border-radius: 50%;
+  border: 1.5px solid #3E7BFA;
 }
 
 .PrivacyOption:hover input~.CustomRadio {
@@ -545,7 +546,7 @@
 }
 
 .PrivacyOption input:checked~.CustomRadio {
-  background-color: #2196F3;
+  background-color: #3E7BFA;
 }
 
 .CustomRadio:after {
@@ -559,12 +560,12 @@
 }
 
 .PrivacyOption .CustomRadio:after {
-  top: 4px;
-  left: 4px;
+  left: 2.5px;
+  top: 2.5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: white;
+  background: #FFFFFF;
 }
 
 /*END Create Space Modal*/
@@ -589,10 +590,10 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  height: 82px;
+  height: 62px;
   padding-top: 32px;
-  padding-left: 45px;
-  padding-right: 45px;
+  padding-left: 46px;
+  padding-right: 46px;
 }
 
 .SpacesModalTitle {
