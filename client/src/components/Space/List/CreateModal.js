@@ -160,7 +160,7 @@ const CreateModal = props => {
             <div className="CreateModal">
                 <div className="InputLayout">
                     <div className="CreateName Body2">
-                        <label className="Label">Name</label>
+                        <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
                             value={values.title}
@@ -189,7 +189,7 @@ const CreateModal = props => {
                 isClose={true}
                 onClick={handleClose}
                 onConfirm={handleCrateSpace}
-                width="43.125rem"
+                width="42.438rem"
                 action={null}
                 isDisabled={values.title ? false : true}
             />

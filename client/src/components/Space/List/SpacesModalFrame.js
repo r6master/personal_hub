@@ -45,7 +45,7 @@ const BaseFrame = props => {
     return (
         <Modal open={isOpen} onClose={handleClose}>
             <div
-                style={{ width: width, height: height ? height : 'auto' }}
+                style={{ width: width, height: height ? height : 'auto', borderRadius : '21px' }}
                 className="SpacesModalFrame"
             >
                 {isModalHeader && (
