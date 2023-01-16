@@ -1,11 +1,17 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
+import {
+    joinWebRTC,
+    peerConnectionSocket,
+    subscribeWebRtcSocket,
+} from '../../webrtcSocket';
+import { openScreenShare } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
+import * as types from '../../type';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
-    const { spaceID, currentUser, handleNotificationOpen } = props;
+    const { spaceID, currentUser, onNotificationOpen, onScreenShare, isScreenShare } = props;
     const [isArCAM, setIsArCAM] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
@@ -19,7 +25,7 @@ const LocalVideo = props => {
             let availableCAM = false;
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                handleNotificationOpen('Cam을 찾을 수 없습니다.', 'error');
+                onNotificationOpen('Cam not found.', 'error');
             } else {
                 // 카메라와 마이크 리스트
                 navigator.mediaDevices
@@ -28,7 +34,7 @@ const LocalVideo = props => {
                         devices.forEach(function (device) {});
                     })
                     .catch(function (err) {
-                        handleNotificationOpen(err.name + ': ' + err.message, 'error');
+                        onNotificationOpen(err.name + ': ' + err.message, 'error');
                     });
 
                 localStream = await getLocalStream();
@@ -39,7 +45,11 @@ const LocalVideo = props => {
             subscribeWebRtcSocket(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
-            updateVideoTrack();
+            videoStream.current.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    track.enabled = false;
+                }
+            });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
@@ -57,6 +67,12 @@ const LocalVideo = props => {
             }
         };
     }, [mediaStream]);
+
+    React.useEffect(() => {
+        if (isScreenShare) {
+            shareScreen(isScreenShare);
+        }
+    }, [isScreenShare]);
 
     React.useEffect(() => {
         try {
@@ -82,7 +98,7 @@ const LocalVideo = props => {
         updateVideoTrack();
     }, [contents]);
 
-    const updateVideoTrack = () => {
+    const updateVideoTrack = async() => {
         let content = null;
         if (contents) {
             let myContents = contents.filter(element => element.user_id === currentUser);
@@ -95,18 +111,18 @@ const LocalVideo = props => {
         }
         if (
             !content ||
-            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da')
+            (content.type !== types.SCREEN_SHARE_TOOL &&
+                content.type !== types.MODEL_TOOL &&
+                content.type !== types.AR_CAM_TOOL)
         ) {
             content = {
                 activate: false,
             };
         }
         setIsArCAM(content.activate);
-        videoStream.current.srcObject.getTracks().forEach(track => {
-            if (track.kind === 'video') {
-                track.enabled = content.activate;
-            }
-        });
+        if (content.activate) {
+            onScreenShare(true);
+        }
     };
 
     const openCamera = async (cameraId, minWidth, minHeight, maxFrame) => {
@@ -143,35 +159,46 @@ const LocalVideo = props => {
         }
     };
 
-    const shareScreen = async () => {
+    const shareScreen = async isOpenScreen => {
         const video = videoStream && videoStream.current;
         let stream;
 
-        if (isScreenshare) {
-            const cameras = await getConnectedDevices('videoinput');
-            stream = await openCamera(cameras[0].deviceId);
-        } else {
+        if (isOpenScreen) {
             stream = await openScreen();
         }
 
         if (stream && video) {
-            isScreenshare = !isScreenshare;
+            let videoTrack = stream.getVideoTracks()[0];
 
-            let videoTrack = stream.getVideoTracks()[1];
-
-            let pcs = Object.keys(props.peerConnections.current);
-            //request to update peer's video track
-            pcs.forEach(id => {
-                let pc = props.peerConnections.current[id];
-                var sender = pc.getSenders().find(function (s) {
-                    return s.track.kind === videoTrack.kind;
-                });
-                console.log('found sender:', sender);
-                sender.replaceTrack(videoTrack);
+            await videoStream.current.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    videoStream.current.srcObject.removeTrack(track);
+                }
             });
+
+            videoStream.current.srcObject.addTrack(videoTrack);
 
             //update my video track
             video.srcObject = stream;
+
+            openScreenShare(spaceID, currentUser, {
+                width: stream
+                    .getTracks()
+                    .find(track => track.kind === 'video')
+                    .getSettings().width,
+                height: stream
+                    .getTracks()
+                    .find(track => track.kind === 'video')
+                    .getSettings().height,
+            });
+        } else {
+            onScreenShare(false);
+            await video.current.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    video.current.srcObject.removeTrack(track);
+                }
+            });
+            onNotificationOpen('screen share fail', 'error');
         }
     };
 

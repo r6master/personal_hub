@@ -3615,7 +3615,7 @@ const query = {
                 FROM space_contents as sc
                 inner join content_type as ct
                 on sc.type = ct.id
-                where (ct."name"='camera' or ct."name"='model') and user_id = $2 and space_id = $1)
+                where (ct."name"='camera' or ct."name"='model' or ct."name"='screen_share') and user_id = $2 and space_id = $1)
                 RETURNING *
             `,
       [space_id, user_id]

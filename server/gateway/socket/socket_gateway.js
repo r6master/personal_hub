@@ -405,7 +405,7 @@ io.on('connection', (socket) => {
               socket.module_name,
               transaction.data
             );
-            if (results[commonTypes.CAM_OPENED].is_success) {
+            if (results[commonTypes.SCREEN_SHARED].is_success) {
               responses.push({
                 target_id: socket.id,
                 data: {

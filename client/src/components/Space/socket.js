@@ -90,8 +90,24 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceContent({
                             ...transaction.data.content,
-                            activate: true,
-                            is_follow: true,
+                            activate: true
+                        }),
+                    );
+                }
+
+                if (transaction.event === types.SCREEN_SHARED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_SCREEN_SHARE) {
+                    dispatch(
+                        updateSpaceContent({
+                            ...transaction.data.content,
+                            activate: true
                         }),
                     );
                 }

@@ -251,8 +251,8 @@ const Space = props => {
         }
     };
 
-    const handleScreenShare = () => {
-        setIsScreenShare(!isScreenShare);
+    const handleScreenShare = isOpen => {
+        setIsScreenShare(isOpen);
     };
 
     const handleTakeControlClick = async () => {
@@ -699,25 +699,27 @@ const Space = props => {
                                     <ChevronDownIcon color={'#12273D'} />
                                 </div>
                             </button>
-                            <div class="ContentOpenOption">
-                                <div
-                                    className={
-                                        isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
-                                    }
-                                    onClick={handleScreenShare}
-                                >
-                                    Screen Share
+                            {isContentOption && (
+                                <div class="ContentOpenOption">
+                                    <div
+                                        className={
+                                            isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
+                                        }
+                                        onClick={() => handleScreenShare(true)}
+                                    >
+                                        Screen Share
+                                    </div>
+                                    <div
+                                        className="Body2 Option"
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleContentOpen();
+                                        }}
+                                    >
+                                        Content
+                                    </div>
                                 </div>
-                                <div
-                                    className="Body2 Option"
-                                    onClick={() => {
-                                        setIsContentOption(!isContentOption);
-                                        handleContentOpen();
-                                    }}
-                                >
-                                    Content
-                                </div>
-                            </div>
+                            )}
                         </div>
                     ) : (
                         <div className="ContentTopOptionContainer">
@@ -766,12 +768,13 @@ const Space = props => {
                             {renderContents()}
                             {space.id && (
                                 <WebRTC
-                                    handleNotificationOpen={handleNotificationOpen}
+                                    onNotificationOpen={handleNotificationOpen}
                                     isContents={
                                         content &&
                                         content.activate &&
                                         (content.type === types.MODEL_TOOL ||
-                                            content.type === types.AR_CAM_TOOL)
+                                            content.type === types.AR_CAM_TOOL||
+                                            content.type === types.SCREEN_SHARE_TOOL)
                                     }
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
