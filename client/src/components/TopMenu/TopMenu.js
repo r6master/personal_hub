@@ -8,12 +8,28 @@ import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
 import { extractMenuByNames } from '../../utils/auth';
 import SubMenu from './SubMenu';
+// import NotificationList from './NotificationList_old';
 import NotificationList from './NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
-import IconProfile from '../Common/Icon/IconProfile';
+
+const notificationMenuStyling = {
+    '& .MuiMenu-paper': {
+        boxShadow: '0px 4px 80px rgba(0, 0, 0, 0.13)',
+        transform: 'translateX(10%) translateY(4%) !important',
+        position: 'absolute',
+        borderRadius: '16px',
+    },
+};
+
+const profileMenuStyling = {
+    display: 'flex',
+    flexDirection: 'column',
+    border: '1px solid #E6E6E6',
+    borderRadius: '21px',
+};
 
 const TopMenu = props => {
     const history = useHistory();
@@ -102,8 +118,8 @@ const TopMenu = props => {
                                     key={element.name}
                                     className={
                                         activateMenu === element.type
-                                            ? 'ButtonText3 Menu Active'
-                                            : 'ButtonText3 Menu'
+                                            ? 'ButtonText1 Menu Active'
+                                            : 'ButtonText1 Menu'
                                     }
                                     onClick={() => handleMenuClick(element.type, element.url)}
                                 >
@@ -126,7 +142,18 @@ const TopMenu = props => {
                                             <NotificationIcon />
                                         </div>
                                         <Menu
-                                            className="TopMenuContainer"
+                                            anchorOrigin={{
+                                                vertical: 'bottom',
+                                                horizontal: 'left',
+                                            }}
+                                            transformOrigin={{
+                                                vertical: 'top',
+                                                horizontal: 'right',
+                                            }}
+                                            sx={notificationMenuStyling}
+                                            MenuListProps={{
+                                                disablePadding: true,
+                                            }}
                                             anchorEl={anchorEl}
                                             open={openMenu.isNotificationMenu}
                                             onClose={handleClose}
@@ -166,7 +193,7 @@ const TopMenu = props => {
                                             anchorEl={anchorEl}
                                             open={openMenu.isMyMenu}
                                             onClose={handleClose}
-                                            sx={{ display: 'flex', flexDirection: 'column' }}
+                                            sx={profileMenuStyling}
                                         >
                                             <SubMenu level1FeatureId={feature_id} />
                                         </Menu>
