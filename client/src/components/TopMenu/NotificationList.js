@@ -54,7 +54,7 @@ const NotificationList = props => {
                         </div>
                         <div>
                             <span className="ButtonText3">{`${first_name} ${last_name} `}</span>
-                            <span className="ButtonText4">invite you to</span>
+                            <span className="ButtonText4">invites you to</span>
                             <span className="ButtonText3">{` zinospace_talk`}</span>
                         </div>
                     </div>

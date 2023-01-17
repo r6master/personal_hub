@@ -200,29 +200,29 @@ const TopMenu = props => {
                                     </React.Fragment>
                                 );
                             }
-                            // if (feature_name === 'Setting') {
-                            //     return (
-                            //         <React.Fragment key={feature_id}>
-                            //             <Tooltip title="Setting">
-                            //                 <div
-                            //                     onClick={e => {
-                            //                         handleClick(e, feature_name);
-                            //                         handleMenuSelect('Setting', feature_id);
-                            //                     }}
-                            //                 >
-                            //                     <Setting size={'30'} />
-                            //                 </div>
-                            //             </Tooltip>
-                            //             <Menu
-                            //                 anchorEl={anchorEl}
-                            //                 open={openMenu.isSettingMenu}
-                            //                 onClose={handleClose}
-                            //             >
-                            //                 <SubMenu level1FeatureId={feature_id} />
-                            //             </Menu>
-                            //         </React.Fragment>
-                            //     );
-                            // }
+                            if (feature_name === 'Setting') {
+                                return (
+                                    <React.Fragment key={feature_id}>
+                                        <Tooltip title="Setting">
+                                            <div
+                                                onClick={e => {
+                                                    handleClick(e, feature_name);
+                                                    handleMenuSelect('Setting', feature_id);
+                                                }}
+                                            >
+                                                <Setting size={'30'} />
+                                            </div>
+                                        </Tooltip>
+                                        <Menu
+                                            anchorEl={anchorEl}
+                                            open={openMenu.isSettingMenu}
+                                            onClose={handleClose}
+                                        >
+                                            <SubMenu level1FeatureId={feature_id} />
+                                        </Menu>
+                                    </React.Fragment>
+                                );
+                            }
                         })}
                     </div>
                 </div>
