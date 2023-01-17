@@ -453,8 +453,6 @@
   height: 2.7rem;
   resize: none;
 
-  margin-top: 0.125rem;
-  margin-bottom: 0.5rem;
   padding: 0.5rem;
 
   background: #FFFFFF;
@@ -498,7 +496,7 @@
   display: block;
   position: relative;
   padding-left: 35px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
   cursor: pointer;
   font-size: 22px;
   -webkit-user-select: none;
@@ -604,6 +602,13 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  margin-top:4px;
+  margin-bottom: 3px;
+}
+
+.SpacesModalConfirmButton {
+  margin-top: 4px;
+  margin-bottom: 3px;
 }
 
 .SpacesModalClose {
