@@ -50,7 +50,9 @@ const ResourceList = props => {
     React.useEffect(() => {
         return () => {
             dispatch(resetResource());
-            abortControllerRef.current.cancel();
+            if (abortControllerRef.current) {
+                abortControllerRef.current.cancel();
+            }
         };
     }, []);
 
@@ -156,7 +158,6 @@ const ResourceList = props => {
                 return;
             }
             // axiosConfig.signal = abortControllerRef.current.signal;
-            setIsUploading(true);
 
             request = await axios.post(
                 '/api/resource',
@@ -182,6 +183,7 @@ const ResourceList = props => {
                 });
                 return;
             }
+            setIsUploading(true);
 
             let formData = new FormData();
             formData.append('file', values.blob);
