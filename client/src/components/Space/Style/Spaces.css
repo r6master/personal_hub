@@ -409,7 +409,6 @@
 
 .CreateModal .Label {
   margin-bottom: .5rem;
-  color: #555770;
 }
 
 .CreateModal .InputLayout {
@@ -442,6 +441,7 @@
   box-sizing: border-box;
   border-radius: .25rem;
   color: #4C4C4C;
+  outline-color: #3E7BFA;
 }
 
 .CreateDescription {
@@ -631,7 +631,6 @@
 .SpacesModalTitle label {
   display: flex;
   align-items: center;
-  color: #535353;
   flex: none;
   order: 1;
   flex-grow: 0;

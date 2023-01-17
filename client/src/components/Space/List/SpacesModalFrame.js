@@ -32,6 +32,9 @@ const BaseFrame = props => {
         lineHeight: '1.447rem',
         letterSpacing: '-0.026rem',
         color: '#3E7BFA',
+        "&.Mui-disabled": {
+            color: "B2B2B2"
+        }
     };
 
     const modalBackDropStyle = {
