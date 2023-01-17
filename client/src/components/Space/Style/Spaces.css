@@ -485,7 +485,8 @@
 }
 
 .PrivacyDescription {
-  color: #B8BEC5;
+  color: #B2B2B2;
+  height: 1rem;
 }
 
 .PriavcyBox {
@@ -523,6 +524,8 @@
 }
 
 .PrivacyLabel {
+  color: #4C4C4C;
+  height: 1.25rem;
   margin-bottom: 1px;
 }
 
