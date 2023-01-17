@@ -34,6 +34,11 @@ const BaseFrame = props => {
         color: '#3E7BFA',
     };
 
+    const modalBackDropStyle = {
+        background: '#000000',
+        opacity: '0.1'
+    };
+
     React.useEffect(() => {
         if (isHeader !== undefined) {
             setIsModalHeader(isHeader);
@@ -45,9 +50,9 @@ const BaseFrame = props => {
     }, [isHeader]);
 
     return (
-        <Modal open={isOpen} onClose={handleClose}>
+        <Modal open={isOpen} onClose={handleClose} BackdropProps={{style: modalBackDropStyle}}>
             <div
-                style={{ width: width, height: height ? height : 'auto', borderRadius : '21px' }}
+                style={{ width: width, height: height ? height : 'auto' }}
                 className="SpacesModalFrame"
             >
                 {isModalHeader && (
