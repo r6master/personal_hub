@@ -33,7 +33,7 @@ const BaseFrame = props => {
         letterSpacing: '-0.026rem',
         color: '#3E7BFA',
         "&.Mui-disabled": {
-            color: "B2B2B2"
+            color: "#B2B2B2"
         }
     };
 
