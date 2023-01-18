@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import '../../Style/Space.css';
 import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
-import { updateSpaceContent } from '../../../../actions';
 
 const RemoteVideo = props => {
     const dispatch = useDispatch();
@@ -79,7 +78,9 @@ const RemoteVideo = props => {
                     element =>
                         element.user_id === user.user_id &&
                         ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                            (element.type === types.AR_CAM_TOOL && element.activate === true)),
+                            (element.type === types.AR_CAM_TOOL && element.activate === true) ||
+                            (element.type === types.SCREEN_SHARE_TOOL &&
+                                element.activate === true)),
                 );
 
                 if (remoteContents && remoteContents.length !== 0) {
@@ -110,7 +111,8 @@ const RemoteVideo = props => {
             element =>
                 element.user_id === user.user_id &&
                 ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                    (element.type === types.AR_CAM_TOOL && element.activate === true)),
+                    (element.type === types.AR_CAM_TOOL && element.activate === true) ||
+                    (element.type === types.SCREEN_SHARE_TOOL && element.activate === true)),
         );
         if (content && content.activate) return 'Video';
         else return 'VideoNone';
