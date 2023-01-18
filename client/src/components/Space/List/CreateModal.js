@@ -138,12 +138,11 @@ const CreateModal = props => {
                                             <input
                                                 type="radio"
                                                 id={privacy.level}
-                                                className="PrivacyRadio"
                                                 value={privacy.level}
                                                 checked={values.privacy_level === privacy.id}
-                                                onClick={e => handleSettingChange(e, privacy.id)}
+                                                onChange={e => handleSettingChange(e, privacy.id)}
                                             />
-                                            <span className="CustomRadio"></span>
+                                            <span className="PrivacyRadio"></span>
                                         </label>
                                     </div>
                                 </div>

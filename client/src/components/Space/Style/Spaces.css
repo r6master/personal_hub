@@ -530,7 +530,7 @@
   text-transform: capitalize;
 }
 
-.CustomRadio {
+.PrivacyRadio {
   position: absolute;
   top: 2px;
   right: 0px;
@@ -541,25 +541,25 @@
   border: 1.5px solid #3E7BFA;
 }
 
-.PrivacyOption:hover input~.CustomRadio {
+.PrivacyOption:hover input~.PrivacyRadio {
   background-color: #ccc;
 }
 
-.PrivacyOption input:checked~.CustomRadio {
+.PrivacyOption input:checked~.PrivacyRadio {
   background-color: #3E7BFA;
 }
 
-.CustomRadio:after {
+.PrivacyRadio:after {
   content: "";
   position: absolute;
   display: none;
 }
 
-.PrivacyOption input:checked~.CustomRadio:after {
+.PrivacyOption input:checked~.PrivacyRadio:after {
   display: block;
 }
 
-.PrivacyOption .CustomRadio:after {
+.PrivacyOption .PrivacyRadio:after {
   left: 2.5px;
   top: 2.5px;
   width: 8px;
