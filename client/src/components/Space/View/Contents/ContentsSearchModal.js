@@ -57,7 +57,7 @@ const ContentsSearchModal = props => {
     };
 
     const handleOpenContent = async resource_id => {
-        openContent(spaceID, resource_id, currentUserID);
+        openContent(spaceID, resource_id);
         onClose();
     };
 

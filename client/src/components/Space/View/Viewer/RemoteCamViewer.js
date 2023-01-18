@@ -748,7 +748,7 @@ const RemoveCamViewer = props => {
         let markup_data = eventConvertData(e);
         let event = types.MARKUP_LINE;
         if (toolBarOption.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-        addMarkup(currentUser.data.id, event, markup_data);
+        addMarkup(event, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -874,7 +874,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.MARKUP_LASER, data);
+        addMarkup(types.MARKUP_LASER, data);
     };
 
     const handleLaser = event => {
@@ -894,7 +894,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.MARKUP_LASER, data);
+        addMarkup(types.MARKUP_LASER, data);
     };
 
     const handleLaserEnd = event => {
@@ -914,7 +914,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.MARKUP_LASER, data);
+        addMarkup(types.MARKUP_LASER, data);
     };
 
     const getIconPath = type => {
@@ -1002,7 +1002,7 @@ const RemoveCamViewer = props => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-                addMarkup(currentUser.data.id, event, element);
+                addMarkup(event, element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
@@ -1018,7 +1018,7 @@ const RemoveCamViewer = props => {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-                updateMarkup(currentUser.data.id, event, element);
+                updateMarkup(event, element);
                 addObject(fabricObject, element);
             });
         }

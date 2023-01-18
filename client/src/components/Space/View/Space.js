@@ -168,8 +168,9 @@ const Space = props => {
                     handleNotificationOpen,
                     handleJoinCheck,
                     handleClearSpace,
+                    currentUser.data.id
                 );
-                joinHubSocket(space.id, currentUser.data.id);
+                joinHubSocket(space.id);
             }
         } catch (e) {}
     }, [space.isSpaceSocket]);
@@ -233,8 +234,9 @@ const Space = props => {
                 handleNotificationOpen,
                 handleJoinCheck,
                 handleClearSpace,
+                currentUser.data.id
             );
-            joinHubSocket(spaceId, user_id);
+            joinHubSocket(spaceId);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -250,7 +252,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        takeControl(space.id, currentUser.data.id);
+        takeControl(space.id);
     };
 
     const handleContentOpen = () => {
@@ -375,7 +377,7 @@ const Space = props => {
     };
 
     const handleContentCloseClick = async content_id => {
-        closeContent(currentUser.data.id, space.id, content_id);
+        closeContent(space.id, content_id);
     };
 
     const handleExitSpace = (space_id, user_id) => {

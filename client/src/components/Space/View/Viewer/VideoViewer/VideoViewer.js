@@ -222,7 +222,7 @@ const VideoViewer = props => {
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
+        addMarkup(types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -489,7 +489,7 @@ const VideoViewer = props => {
             targetArray.filter(element => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 let event = types.MARKUP_LINE;
-                addMarkup(currentUser.data.id, event, element);
+                addMarkup(event, element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
@@ -501,7 +501,7 @@ const VideoViewer = props => {
         } else if (sourceArray.length === targetArray.length) {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
-                updateMarkup(currentUser.data.id, event, element);
+                updateMarkup(event, element);
                 addObject(fabricObject, element);
             });
         }

@@ -22,7 +22,7 @@ const Chat = props => {
     };
 
     const handleSendMessage = event => {
-        chatSocket(chatText, current_user.data.id);
+        chatSocket(chatText);
         setChatText('');
     };
 
@@ -30,7 +30,7 @@ const Chat = props => {
         if (chatText === '' || chatText === null) return;
 
         if (e.key === 'Enter') {
-            chatSocket(chatText, current_user.data.id);
+            chatSocket(chatText);
             setChatText('');
         }
     };

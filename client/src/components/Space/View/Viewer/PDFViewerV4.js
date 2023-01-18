@@ -655,7 +655,7 @@ const PDFViewer = props => {
         fabricObjects[page].renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
+        addMarkup(types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -668,7 +668,7 @@ const PDFViewer = props => {
             attribute: null,
             data: { page: page.currentPage },
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
     };
 
     //page move event
@@ -743,7 +743,7 @@ const PDFViewer = props => {
             },
         };
 
-        updateMarkup(currentUser.data.id, types.MARKUP_TEXT, { ...markup_data, mode: target.type });
+        updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -943,7 +943,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaser = event => {
@@ -970,7 +970,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaserEnd = event => {
@@ -998,7 +998,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -1081,7 +1081,7 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                addMarkup(currentUser.data.id, types.MARKUP_TEXT, markup_data);
+                addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
                 fabricObjects[page].remove(target);
@@ -1256,7 +1256,7 @@ const PDFViewer = props => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
 
-                addMarkup(currentUser.data.id, event, element);
+                addMarkup(event, element);
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element, element.data.page);
             });
@@ -1273,7 +1273,7 @@ const PDFViewer = props => {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(currentUser.data.id, event, element);
+                updateMarkup(event, element);
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             });
         }

@@ -164,7 +164,7 @@ const ImageViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                addMarkup(currentUser.data.id, types.MARKUP_LASER, data);
+                addMarkup(types.MARKUP_LASER, data);
 
                 //laser fade out 기능 개발중
                 fabricObject.defaultCursor = 'crosshair';
@@ -429,7 +429,7 @@ const ImageViewer = props => {
         fabricObject.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
+        addMarkup(types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -451,7 +451,7 @@ const ImageViewer = props => {
                 pt: target.fontSize * target.scaleX,
             },
         };
-        updateMarkup(currentUser.data.id, types.MARKUP_TEXT, { ...markup_data, mode: target.type });
+        updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -532,7 +532,7 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
@@ -643,7 +643,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaser = event => {
@@ -662,7 +662,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaserEnd = event => {
@@ -681,7 +681,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -754,7 +754,7 @@ const ImageViewer = props => {
                         pt: target.fontSize * target.scaleX,
                     },
                 };
-                addMarkup(currentUser.data.id, types.MARKUP_TEXT, markup_data);
+                addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
                 fabricObject.remove(target);
@@ -915,13 +915,13 @@ const ImageViewer = props => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                addMarkup(currentUser.data.id, event, element);
+                addMarkup(event, element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, {
+                removeMarkup(types.MARKUP_REMOVE, {
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -931,7 +931,7 @@ const ImageViewer = props => {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(currentUser.data.id, event, element);
+                updateMarkup(event, element);
                 addObject(fabricObject, element);
             });
         }
