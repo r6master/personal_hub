@@ -1,14 +1,16 @@
 import * as React from 'react';
+import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
+    const history = useHistory();
     const [values, setValues] = React.useState({
         title: '',
         description: null,
@@ -85,10 +87,15 @@ const CreateModal = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, message } = request.data;
+        const { is_success, message, result } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            dispatch(resetSpaceUsers());
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${result}`,
+            });
         } else {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
