@@ -48,7 +48,7 @@ module.exports = (app) => {
       if (!is_avatar_changed && !blob) {
         new_profile_url = profile_url;
       }
-
+      console.log(req.body)
       await query.update_user_info(
         id,
         first_name,
