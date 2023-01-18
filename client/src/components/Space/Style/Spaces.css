@@ -409,15 +409,14 @@
 
 .CreateModal .Label {
   margin-bottom: .5rem;
-  color: #555770;
 }
 
 .CreateModal .InputLayout {
   width: 100%;
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
-  padding-bottom: 1rem;
+  padding-top: 2rem;
+  padding-left: 2.813rem;
+  padding-right: 2.813rem;
+  padding-bottom: 1.5rem;
 }
 
 .CreateRightLayout {
@@ -436,26 +435,24 @@
 }
 
 .CreateName input {
-  height: 2.7rem;
-  margin-top: 0.125rem;
-  padding: 0.5rem;
+  height: 2.688rem;
+  padding: 0.688rem 0.438rem;
   border: 1px solid #E7E9EC;
   box-sizing: border-box;
   border-radius: .25rem;
-  color: #28293D;
+  color: #4C4C4C;
+  outline-color: #3E7BFA;
 }
 
 .CreateDescription {
   display: flex;
   flex-direction: column;
-  margin-top: 0.375rem;
 }
 
 .CreateDescription textarea {
   height: 2.7rem;
   resize: none;
 
-  margin-top: 0.125rem;
   padding: 0.5rem;
 
   background: #FFFFFF;
@@ -472,24 +469,24 @@
 }
 
 .CreateModal .RadioLayout {
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
-  padding-bottom: 1rem;
+  padding-top: 2rem;
+  padding-left: 2.813rem;
+  padding-right: 2.813rem;
   border-top: 1px solid #E7E9EC;
   width: 100%;
 }
 
-.PrivacyLevelSetingLabel {
+.PrivacyLevelSettingLabel {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
 .PrivacyDescription {
-  color: #B8BEC5;
+  color: #B2B2B2;
+  height: 1rem;
 }
 
-.PriavcyBox {
+.PrivacyBox {
   display: flex;
   margin-bottom: 1rem;
   justify-content: space-between;
@@ -499,7 +496,7 @@
   display: block;
   position: relative;
   padding-left: 35px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
   cursor: pointer;
   font-size: 22px;
   -webkit-user-select: none;
@@ -524,6 +521,8 @@
 }
 
 .PrivacyLabel {
+  color: #4C4C4C;
+  height: 1.25rem;
   margin-bottom: 1px;
 }
 
@@ -531,40 +530,42 @@
   text-transform: capitalize;
 }
 
-.CustomRadio {
+.PrivacyRadio {
   position: absolute;
-  right: 0;
+  top: 2px;
+  right: 0px;
   height: 16px;
   width: 16px;
-  background-color: #eee;
+  background-color: #FFFFFF;
   border-radius: 50%;
+  border: 1.5px solid #3E7BFA;
 }
 
-.PrivacyOption:hover input~.CustomRadio {
+.PrivacyOption:hover input~.PrivacyRadio {
   background-color: #ccc;
 }
 
-.PrivacyOption input:checked~.CustomRadio {
-  background-color: #2196F3;
+.PrivacyOption input:checked~.PrivacyRadio {
+  background-color: #3E7BFA;
 }
 
-.CustomRadio:after {
+.PrivacyRadio:after {
   content: "";
   position: absolute;
   display: none;
 }
 
-.PrivacyOption input:checked~.CustomRadio:after {
+.PrivacyOption input:checked~.PrivacyRadio:after {
   display: block;
 }
 
-.PrivacyOption .CustomRadio:after {
-  top: 4px;
-  left: 4px;
+.PrivacyOption .PrivacyRadio:after {
+  left: 2.5px;
+  top: 2.5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: white;
+  background: #FFFFFF;
 }
 
 /*END Create Space Modal*/
@@ -573,13 +574,16 @@
 .SpacesModalFrame {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding-top: 2rem;
+  padding-bottom: 1rem;
   background: #FFFFFF;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
-  border-radius: 4px;
+  border-radius: 1.313rem;
   z-index: 35000;
 }
 
@@ -589,16 +593,26 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  height: 82px;
-  padding-top: 32px;
-  padding-left: 45px;
-  padding-right: 45px;
+  height: 30px;
+  padding-left: 46px;
+  padding-right: 46px;
 }
 
 .SpacesModalTitle {
   display: flex;
   flex-direction: row;
   align-items: center;
+  margin-top:4px;
+  margin-bottom: 3px;
+}
+
+.SpacesModalConfirmButton {
+  margin-top: 4px;
+  margin-bottom: 3px;
+}
+
+.SpacesModalClose {
+  margin: 3px 0px;
 }
 
 .SpacesModalContent {
@@ -622,7 +636,6 @@
 .SpacesModalTitle label {
   display: flex;
   align-items: center;
-  color: #535353;
   flex: none;
   order: 1;
   flex-grow: 0;

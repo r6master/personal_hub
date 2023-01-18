@@ -24,12 +24,22 @@ const BaseFrame = props => {
 
     const confirmButtonStyle = {
         textTransform: 'none',
-        fontFamily: 'Noto Sans',
-        fontSize: '17px',
-        fontWeight: '510',
-        lineHeight: '20px',
-        letterSpacing: '0em',
         textAlign: 'left',
+        fontFamily: 'Noto Sans',
+        fontStyle: 'normal',
+        fontWeight: '600',
+        fontSize: '1.063rem',
+        lineHeight: '1.447rem',
+        letterSpacing: '-0.026rem',
+        color: '#3E7BFA',
+        "&.Mui-disabled": {
+            color: "#B2B2B2"
+        }
+    };
+
+    const modalBackDropStyle = {
+        background: '#000000',
+        opacity: '0.1'
     };
 
     React.useEffect(() => {
@@ -43,7 +53,7 @@ const BaseFrame = props => {
     }, [isHeader]);
 
     return (
-        <Modal open={isOpen} onClose={handleClose}>
+        <Modal open={isOpen} onClose={handleClose} BackdropProps={{style: modalBackDropStyle}}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
                 className="SpacesModalFrame"
@@ -52,12 +62,12 @@ const BaseFrame = props => {
                     <div className="SpacesModalHeader">
                         {isClose && (
                             <div className="SpacesModalClose">
-                                <CrossButton onClick={onClick} size="12" />
+                                <CrossButton onClick={onClick} size="12" color="#596777" />
                             </div>
                         )}
                         <div className="SpacesModalTitle">
                             {icon}
-                            <label className="Headline">{title}</label>
+                            <label className="ButtonText1">{title}</label>
                         </div>
                         <div className="SpacesModalConfirmButton">
                             <Button

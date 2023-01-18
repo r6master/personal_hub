@@ -1,14 +1,16 @@
 import * as React from 'react';
+import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const dispatch = useDispatch();
+    const history = useHistory();
     const [values, setValues] = React.useState({
         title: '',
         description: null,
@@ -39,7 +41,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
+            title: ''
         });
     }, [isOpen]);
 
@@ -77,15 +79,6 @@ const CreateModal = props => {
             return;
         }
 
-        if (values.time_start === '') {
-            setNotification({
-                open: true,
-                message: 'There is no start time',
-                type: 'error',
-            });
-            return;
-        }
-
         const request = await axios.post(
             '/api/space',
             {
@@ -94,10 +87,15 @@ const CreateModal = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, message } = request.data;
+        const { is_success, message, result } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            dispatch(resetSpaceUsers());
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${result}`,
+            });
         } else {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
@@ -120,12 +118,12 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel">Space Settings</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             return (
                                 <div className="PrivacySettings" key={privacy.level}>
-                                    <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
+                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                         <div className="PrivacyInfo">
                                             <label className="PrivacyLabel Body1">
                                                 {privacy.level.toLowerCase()}
@@ -138,12 +136,11 @@ const CreateModal = props => {
                                             <input
                                                 type="radio"
                                                 id={privacy.level}
-                                                className="PrivacyRadio"
                                                 value={privacy.level}
                                                 checked={values.privacy_level === privacy.id}
-                                                onClick={e => handleSettingChange(e, privacy.id)}
+                                                onChange={e => handleSettingChange(e, privacy.id)}
                                             />
-                                            <span className="CustomRadio"></span>
+                                            <span className="PrivacyRadio"></span>
                                         </label>
                                     </div>
                                 </div>
@@ -160,7 +157,7 @@ const CreateModal = props => {
             <div className="CreateModal">
                 <div className="InputLayout">
                     <div className="CreateName Body2">
-                        <label className="Label">Name</label>
+                        <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
                             value={values.title}
@@ -189,7 +186,7 @@ const CreateModal = props => {
                 isClose={true}
                 onClick={handleClose}
                 onConfirm={handleCrateSpace}
-                width="43.125rem"
+                width="42.438rem"
                 action={null}
                 isDisabled={values.title ? false : true}
             />
