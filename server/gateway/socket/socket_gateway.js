@@ -398,6 +398,46 @@ io.on('connection', (socket) => {
             }
           }
 
+          if (transaction.event === commonTypes.SCREEN_SHARE) {
+            const results = await spaceContentProcessor.spaceScreenShare(
+              socket.space_id,
+              socket.user_id,
+              socket.module_name,
+              transaction.data
+            );
+            if (results[commonTypes.SCREEN_SHARED].is_success) {
+              responses.push({
+                target_id: socket.id,
+                data: {
+                  ...transaction,
+                  type: commonTypes.RESPONSE,
+                  sender_id: commonTypes.SERVER_ID,
+                  event: commonTypes.SCREEN_SHARED,
+                  data: results[commonTypes.SCREEN_SHARED],
+                },
+              });
+
+              notifies.push({
+                ...transaction,
+                type: commonTypes.NOTIFY,
+                sender_id: commonTypes.SERVER_ID,
+                event: commonTypes.USER_SCREEN_SHARE,
+                data: results[commonTypes.USER_SCREEN_SHARE],
+              });
+            } else {
+              responses.push({
+                target_id: socket.id,
+                data: {
+                  ...transaction,
+                  type: commonTypes.RESPONSE,
+                  sender_id: commonTypes.SERVER_ID,
+                  event: commonTypes.SCREEN_SHARED,
+                  data: results[commonTypes.SCREEN_SHARED],
+                },
+              });
+            }
+          }
+
           if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
             const results = await spaceContentProcessor.spaceContentActivate(
               transaction.data
@@ -414,7 +454,8 @@ io.on('connection', (socket) => {
                 },
               });
 
-              notifies.push({
+              const user = findUser(transaction.data.space_id, transaction.sender_id);
+              const data = {
                 ...transaction,
                 type: commonTypes.NOTIFY,
                 sender_id: commonTypes.SERVER_ID,
@@ -422,7 +463,16 @@ io.on('connection', (socket) => {
                 data: {
                   ...results[commonTypes.USER_CONTENT_ACTIVATE],
                 },
-              });
+              }
+              
+              if (user.hasControl === true){
+                notifies.push(data);
+              }
+              else{
+                responses.push(data);
+              }
+
+              
             } else {
               responses.push({
                 target_id: socket.id,

@@ -7,7 +7,7 @@ import VideoIcon from '../Icon/Video';
 import DocumentIcon from '../Icon/Document';
 import BundleIcon from '../Icon/Bundle';
 import CameraRedIcon from '../Icon/CameraRed';
-import * as types from '../../../components/type';
+import * as types from '../../Space/type';
 
 const ContentIcon = ({ type, size }) => {
     switch (type) {
@@ -24,6 +24,8 @@ const ContentIcon = ({ type, size }) => {
         case types.BUNDLE_TOOL:
             return <BundleIcon size={size} />;
         case types.AR_CAM_TOOL:
+            return <CameraRedIcon size={size} />;
+        case types.SCREEN_SHARE_TOOL:
             return <CameraRedIcon size={size} />;
         default:
             return <div style={{ width: '36px', height: '36px' }}></div>;

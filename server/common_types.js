@@ -26,6 +26,10 @@
  const CAM_OPENED = 'cam_opened';
  const USER_CAM_OPEN = 'user_cam_open';
 
+ const SCREEN_SHARE = 'screen_share';
+ const SCREEN_SHARED = 'screen_shared';
+ const USER_SCREEN_SHARE = 'user_screen_share';
+
  const CONTENT_CLOSE = 'content_close';
  const CONTENT_CLOSED = 'content_closed';
  const USER_CONTENT_CLOSE = 'user_content_close';
@@ -106,5 +110,8 @@
      MEMO_ADD,
      MEMO_ADDED,
      USER_MEMO_ADD,
-     BROADCAST_SIMPLE
+     BROADCAST_SIMPLE,
+     SCREEN_SHARE,
+     SCREEN_SHARED,
+     USER_SCREEN_SHARE
  };

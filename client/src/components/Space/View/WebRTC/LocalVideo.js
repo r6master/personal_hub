@@ -1,18 +1,19 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket } from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket, changeTrack } from '../../webrtcSocket';
+import { openScreenShare } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
+import * as types from '../../type';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
-    const { spaceID, currentUser, handleNotificationOpen } = props;
+    const { spaceID, currentUser, onNotificationOpen, onScreenShare, isScreenShare } = props;
     const [isArCAM, setIsArCAM] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
     const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const touchRef = useRef(null);
     const [mediaStream, setMediaStream] = React.useState(null);
     useEffect(async () => {
         try {
@@ -20,7 +21,7 @@ const LocalVideo = props => {
             let availableCAM = false;
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                handleNotificationOpen('Cam을 찾을 수 없습니다.', 'error');
+                onNotificationOpen('Cam not found.', 'error');
             } else {
                 // 카메라와 마이크 리스트
                 navigator.mediaDevices
@@ -29,7 +30,7 @@ const LocalVideo = props => {
                         devices.forEach(function (device) {});
                     })
                     .catch(function (err) {
-                        handleNotificationOpen(err.name + ': ' + err.message, 'error');
+                        onNotificationOpen(err.name + ': ' + err.message, 'error');
                     });
 
                 localStream = await getLocalStream();
@@ -40,9 +41,13 @@ const LocalVideo = props => {
             subscribeWebRtcSocket(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser, availableCAM);
             peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
-            updateVideoTrack();
+            videoStream.current.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    track.enabled = false;
+                }
+            });
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
             }
         }
@@ -58,6 +63,19 @@ const LocalVideo = props => {
             }
         };
     }, [mediaStream]);
+
+    React.useEffect(async () => {
+        if (isScreenShare) {
+            const track = await shareScreen(isScreenShare);
+            const content = contents.find(element => element.user_id === currentUser);
+            if (!content && track) {
+                openScreenShare(spaceID, currentUser, {
+                    width: track.getSettings().width,
+                    height: track.getSettings().height,
+                });
+            }
+        }
+    }, [isScreenShare]);
 
     React.useEffect(() => {
         try {
@@ -83,7 +101,7 @@ const LocalVideo = props => {
         updateVideoTrack();
     }, [contents]);
 
-    const updateVideoTrack = () => {
+    const updateVideoTrack = async () => {
         let content = null;
         if (contents) {
             let myContents = contents.filter(element => element.user_id === currentUser);
@@ -96,18 +114,30 @@ const LocalVideo = props => {
         }
         if (
             !content ||
-            (content.type !== 'camera' && content.type !== 'model' && content.type !== '3da')
+            (content.type !== types.SCREEN_SHARE_TOOL &&
+                content.type !== types.MODEL_TOOL &&
+                content.type !== types.AR_CAM_TOOL)
         ) {
             content = {
                 activate: false,
             };
         }
         setIsArCAM(content.activate);
-        videoStream.current.srcObject.getTracks().forEach(track => {
-            if (track.kind === 'video') {
-                track.enabled = content.activate;
+        if (content.activate) {
+            onScreenShare(true);
+        }
+        else{
+            onScreenShare(false);
+            const video = videoStream && videoStream.current;
+            if(video){
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.stop();
+                        video.srcObject.removeTrack(track);
+                    }
+                });
             }
-        });
+        }
     };
 
     const openCamera = async (cameraId, minWidth, minHeight, maxFrame) => {
@@ -136,10 +166,48 @@ const LocalVideo = props => {
         }
     };
 
+    const openScreen = async () => {
+        try {
+            return await navigator.mediaDevices.getDisplayMedia({ video: true });
+        } catch (e) {
+            console.log('(ERROR)' + e.message);
+        }
+    };
+
+    const shareScreen = async isOpenScreen => {
+        const video = videoStream && videoStream.current;
+        let stream;
+
+        if (isOpenScreen) {
+            stream = await openScreen();
+        }
+
+        if (stream && video) {
+            let videoTrack = stream.getVideoTracks()[0];
+
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    video.srcObject.removeTrack(track);
+                }
+            });
+
+            video.srcObject.addTrack(videoTrack);
+            changeTrack(videoTrack)
+            return videoTrack;
+        } else {
+            onScreenShare(false);
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    video.srcObject.removeTrack(track);
+                }
+            });
+            onNotificationOpen('screen share fail', 'error');
+        }
+    };
+
     return (
         <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
             <video playsInline autoPlay muted ref={videoStream}></video>
-            <div ref={touchRef} id="touchFrame"></div>
         </div>
     );
 };

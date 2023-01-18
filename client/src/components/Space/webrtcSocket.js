@@ -42,7 +42,7 @@ const iceServers = {
 export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
     connect = io.connect(`https://test.webrtc.zinnospace.com`);
     connect.on('connect', () => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webrtc socket connected');
         }
         globalDispatch(setIsWebrtcStatus(true));
@@ -65,7 +65,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     connect.on('relay_candidate', function (event) {
         // checking turn
         if (event.candidate.indexOf('typ relay') > -1) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(`using turn : ${event.other}`);
             }
             updateConnectionStatus(event.other);
@@ -90,7 +90,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
             let other = event.other;
             let sdp = { sdp: event.sdp, type: event.type };
 
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(`received an offer from ${other}`);
             }
 
@@ -99,7 +99,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
 
             // set remote desc
             peerConnections[other].setRemoteDescription(new RTCSessionDescription(sdp));
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(`set remote description with user : ${other}`);
             }
 
@@ -115,7 +115,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
             // answer : cross from and to
             await createAnswer(space_id, other, target, peerConnections);
         } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('(ERROR)' + e.message);
             }
         }
@@ -126,7 +126,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         let other = event.other;
         let sdp = { sdp: event.sdp, type: event.type };
 
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(`received an answer from user : ${other}`);
         }
 
@@ -139,27 +139,27 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
 
         disconnectWebrtc(data.userID);
 
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(`user left space : ${userID}`);
         }
     });
 
     connect.on('disconnect', () => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webRTC socket disconnected');
         }
         globalDispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(event);
         }
     });
 };
 
 export const joinWebRTC = (spaceID, userID, availableCAM) => {
-    if (process.env.REACT_APP_START_TYPE === 'development'){
+    if (process.env.REACT_APP_START_TYPE === 'development') {
         console.log('joining space');
     }
     connect.emit('join', { spaceID: spaceID, userID: userID, availableCAM });
@@ -171,7 +171,7 @@ export const unsubscribeWebRtcSocket = currentUser => {
 
 export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream, users) => {
     connect.on('request_pc', data => {
-        if (process.env.REACT_APP_START_TYPE === 'development'){
+        if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(data, 'requesting peer connection');
         }
 
@@ -180,13 +180,13 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 
         const onicecandidate = event => {
             if (event.candidate) {
-                if (process.env.REACT_APP_START_TYPE === 'development'){
+                if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log(`received my ice candidate`);
                 }
 
                 // checking turn
                 if (event.candidate.candidate.indexOf('typ relay') > -1) {
-                    if (process.env.REACT_APP_START_TYPE === 'development'){
+                    if (process.env.REACT_APP_START_TYPE === 'development') {
                         console.log(`using turn : ${currentUser}`);
                     }
 
@@ -206,7 +206,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         };
 
         const onRemoteStreamReceived = (event, targetID, dispatch) => {
-            if (process.env.REACT_APP_START_TYPE === 'development'){
+            if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(`remote stream received from :${targetID}`);
             }
             let remoteStream = remoteSteams.find(element => element.user_id === targetID);
@@ -270,7 +270,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
                     peerConnections[targetUser].addTrack(track, localStream);
                 });
             } catch (error) {
-                if (process.env.REACT_APP_START_TYPE === 'development'){
+                if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('Error:', error.message);
                 }
             }
@@ -281,7 +281,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 };
 
 export const leaveWebRtcSokcet = (spaceID, userID) => {
-    if (process.env.REACT_APP_START_TYPE === 'development'){
+    if (process.env.REACT_APP_START_TYPE === 'development') {
         console.log('leaving space');
     }
 
@@ -680,6 +680,25 @@ export const testDisconnectWebrtc = () => {
             }
             peerConnections[userID].close();
         }
+    } catch (error) {
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + error.message);
+        }
+    }
+};
+
+export const changeTrack = (videoTrack) => {
+    try {
+        let pcs = Object.keys(peerConnections);
+        //request to update peer's video track
+        pcs.forEach(id => {
+            let pc = peerConnections[id];
+            var sender = pc.getSenders().find(function (s) {
+                return s.track.kind === videoTrack.kind;
+            });
+            console.log('found sender:', sender);
+            sender.replaceTrack(videoTrack);
+        });
     } catch (error) {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('(ERROR)' + error.message);
