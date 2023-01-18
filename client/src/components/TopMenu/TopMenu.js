@@ -61,14 +61,6 @@ const TopMenu = props => {
         } else setActivateMenu(null);
     }, [location.pathname]);
 
-    const renderLogo = () => {
-        if (company.id && company.logo_url) {
-            return <img src={companyLogo} alt="company logo" />;
-        } else {
-            return <ZinnoSpaceLobby />;
-        }
-    };
-
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
         history.push(url);
@@ -93,6 +85,14 @@ const TopMenu = props => {
 
     const handleMenuSelect = (module, id) => {
         selectModule(module, id);
+    };
+
+    const renderLogo = () => {
+        if (company.id && company.logo_url) {
+            return <img src={companyLogo} alt="company logo" />;
+        } else {
+            return <ZinnoSpaceLobby />;
+        }
     };
 
     const renderNotificationMenu = (feature_id, feature_name) => {
@@ -200,13 +200,13 @@ const TopMenu = props => {
                     </div>
                     <div className="RightContent">
                         {userToolMenus.map(({ feature_id, feature_name }) => {
-                            console.log(feature_id, feature_name);
-                            if (feature_name === 'Notification') {
-                                return renderNotificationMenu(feature_id, feature_name);
-                            }
-
-                            if (feature_name === 'My') {
-                                return renderMyMenu(feature_id, feature_name);
+                            switch (feature_name) {
+                                case 'Notification':
+                                    return renderNotificationMenu(feature_id, feature_name);
+                                case 'My':
+                                    return renderMyMenu(feature_id, feature_name);
+                                default:
+                                    return null;
                             }
 
                             // if (feature_name === 'Setting') {
