@@ -68,6 +68,7 @@
     background-color: transparent;
     border: none;
     padding: unset;
+    color: black;
 }
 
 .TopMenu .LeftContent .Active {
