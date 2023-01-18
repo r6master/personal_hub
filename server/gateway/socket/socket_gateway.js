@@ -454,7 +454,8 @@ io.on('connection', (socket) => {
                 },
               });
 
-              notifies.push({
+              const user = findUser(transaction.data.space_id, transaction.sender_id);
+              const data = {
                 ...transaction,
                 type: commonTypes.NOTIFY,
                 sender_id: commonTypes.SERVER_ID,
@@ -462,7 +463,16 @@ io.on('connection', (socket) => {
                 data: {
                   ...results[commonTypes.USER_CONTENT_ACTIVATE],
                 },
-              });
+              }
+              
+              if (user.hasControl === true){
+                notifies.push(data);
+              }
+              else{
+                responses.push(data);
+              }
+
+              
             } else {
               responses.push({
                 target_id: socket.id,

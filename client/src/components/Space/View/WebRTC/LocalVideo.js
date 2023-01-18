@@ -1,10 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
-import {
-    joinWebRTC,
-    peerConnectionSocket,
-    subscribeWebRtcSocket,
-} from '../../webrtcSocket';
+import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket, changeTrack } from '../../webrtcSocket';
 import { openScreenShare } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
@@ -68,9 +64,16 @@ const LocalVideo = props => {
         };
     }, [mediaStream]);
 
-    React.useEffect(() => {
+    React.useEffect(async () => {
         if (isScreenShare) {
-            shareScreen(isScreenShare);
+            const track = await shareScreen(isScreenShare);
+            const content = contents.find(element => element.user_id === currentUser);
+            if (!content && track) {
+                openScreenShare(spaceID, currentUser, {
+                    width: track.getSettings().width,
+                    height: track.getSettings().height,
+                });
+            }
         }
     }, [isScreenShare]);
 
@@ -98,7 +101,7 @@ const LocalVideo = props => {
         updateVideoTrack();
     }, [contents]);
 
-    const updateVideoTrack = async() => {
+    const updateVideoTrack = async () => {
         let content = null;
         if (contents) {
             let myContents = contents.filter(element => element.user_id === currentUser);
@@ -122,6 +125,18 @@ const LocalVideo = props => {
         setIsArCAM(content.activate);
         if (content.activate) {
             onScreenShare(true);
+        }
+        else{
+            onScreenShare(false);
+            const video = videoStream && videoStream.current;
+            if(video){
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.stop();
+                        video.srcObject.removeTrack(track);
+                    }
+                });
+            }
         }
     };
 
@@ -170,32 +185,20 @@ const LocalVideo = props => {
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
 
-            await videoStream.current.srcObject.getTracks().forEach(track => {
+            await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
-                    videoStream.current.srcObject.removeTrack(track);
+                    video.srcObject.removeTrack(track);
                 }
             });
 
-            videoStream.current.srcObject.addTrack(videoTrack);
-
-            //update my video track
-            video.srcObject = stream;
-
-            openScreenShare(spaceID, currentUser, {
-                width: stream
-                    .getTracks()
-                    .find(track => track.kind === 'video')
-                    .getSettings().width,
-                height: stream
-                    .getTracks()
-                    .find(track => track.kind === 'video')
-                    .getSettings().height,
-            });
+            video.srcObject.addTrack(videoTrack);
+            changeTrack(videoTrack)
+            return videoTrack;
         } else {
             onScreenShare(false);
-            await video.current.srcObject.getTracks().forEach(track => {
+            await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
-                    video.current.srcObject.removeTrack(track);
+                    video.srcObject.removeTrack(track);
                 }
             });
             onNotificationOpen('screen share fail', 'error');

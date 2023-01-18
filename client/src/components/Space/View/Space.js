@@ -705,7 +705,10 @@ const Space = props => {
                                         className={
                                             isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
                                         }
-                                        onClick={() => handleScreenShare(true)}
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleScreenShare(true);
+                                        }}
                                     >
                                         Screen Share
                                     </div>
@@ -773,7 +776,7 @@ const Space = props => {
                                         content &&
                                         content.activate &&
                                         (content.type === types.MODEL_TOOL ||
-                                            content.type === types.AR_CAM_TOOL||
+                                            content.type === types.AR_CAM_TOOL ||
                                             content.type === types.SCREEN_SHARE_TOOL)
                                     }
                                     webRTCOption={webRTCOption}
