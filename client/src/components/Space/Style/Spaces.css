@@ -476,7 +476,7 @@
   width: 100%;
 }
 
-.PrivacyLevelSetingLabel {
+.PrivacyLevelSettingLabel {
   display: flex;
   margin-bottom: 1.5rem;
 }
@@ -486,7 +486,7 @@
   height: 1rem;
 }
 
-.PriavcyBox {
+.PrivacyBox {
   display: flex;
   margin-bottom: 1rem;
   justify-content: space-between;

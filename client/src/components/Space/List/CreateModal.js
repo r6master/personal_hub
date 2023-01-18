@@ -120,12 +120,12 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel">Space Settings</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             return (
                                 <div className="PrivacySettings" key={privacy.level}>
-                                    <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
+                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                         <div className="PrivacyInfo">
                                             <label className="PrivacyLabel Body1">
                                                 {privacy.level.toLowerCase()}
