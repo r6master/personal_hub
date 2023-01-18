@@ -77,15 +77,6 @@ const CreateModal = props => {
             return;
         }
 
-        if (values.time_start === '') {
-            setNotification({
-                open: true,
-                message: 'There is no start time',
-                type: 'error',
-            });
-            return;
-        }
-
         const request = await axios.post(
             '/api/space',
             {
