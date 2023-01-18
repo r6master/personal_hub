@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
@@ -7,7 +8,6 @@ import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
-import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import PlusIcon from '../../Common/Icon/Plus';
@@ -217,20 +217,17 @@ const Spaces = props => {
                 <div className="SpacesHeader">
                     <div className="TitleLayout">
                         <label className="Title1 Title">Space</label>
-                        <div className="TitleLayoutBtns">
-                            <button onClick={handleRefresh} className="RefreshButton">
-                                <Refresh color={isRefreshing ? '#3E7BFA' : null} />
-                            </button>
+                        <div>
 
-                            <ButtonBaseFrames
-                                title="New Space"
-                                width="140px"
-                                height="48px"
-                                baseColor="#3E7BFA"
-                                fontColor="white"
-                                icon={<ThickPlus color="#fff" size="16" />}
-                                onClick={handleOpenCreateSpaceClick}
-                            />
+                        <Button 
+                            variant="contained"
+                            startIcon={<ThickPlus color="#fff" size="16" />} 
+                            className="SpacesCreateBtn"
+                            onClick={handleOpenCreateSpaceClick}>
+                                <span className="ButtonText1 CreateText">
+                                    New Space
+                                </span>
+                        </Button>
                         </div>
                     </div>
                     <div className="SpacesHeaderBottom">

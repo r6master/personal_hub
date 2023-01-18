@@ -65,16 +65,32 @@
   color: #12273D;
 }
 
-.TitleLayoutBtns {
-  display: flex;
-  gap: 1rem;
-}
-
 .SpacesHeaderBottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin: 1rem 0;
+}
+
+.SpacesCreateBtn {
+  width: 9.438rem;
+  height: 48px;
+  background-color: #3E7BFA;
+  color: white;
+  border-radius: 21px;
+  padding: 16px;
+  box-shadow: none;
+  text-transform: none;
+}
+
+.SpacesCreateBtn .CreateText {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.SpacesCreateBtn .css-1d6wzja-MuiButton-startIcon {
+  margin-right: 12px;
+  margin-left: -4px;
 }
 
 .RefreshButton {
