@@ -35,6 +35,8 @@
 
 /*Spaces*/
 .SpacesMainLayout {
+  display: flex;
+  justify-content: center;
   width: 100%;
   height: 100%;
   background-color: white;
@@ -45,11 +47,10 @@
   width: 100%;
   flex-direction: column;
   height: 85vh;
-  max-width: 1750px;
   margin: 0 auto;
-  padding-top: 0.875rem;
-  padding-left: 7.875rem;
-  padding-right: 7.875rem;
+  padding-top: 2rem;
+  padding-left: 5rem;
+  padding-right: 5.5rem;
 }
 
 .SpacesLayout .TitleLayout {

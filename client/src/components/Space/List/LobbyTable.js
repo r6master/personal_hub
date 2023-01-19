@@ -24,6 +24,7 @@ const columnEllipsis = {
     whiteSpace: 'nowrap',
     textOverflow: 'ellipsis',
     maxWidth: '50px',
+    padding: '1.469rem 1.5rem',
 };
 
 const columnList = [
@@ -156,7 +157,9 @@ function LobbyTable(props) {
                                     minWidth: column.minWidth,
                                     maxWidth: column.maxWidth,
                                     width: column.width,
-                                    padding: '1rem 2rem',
+                                    paddingLeft: '1.5rem',
+                                    paddingTop: '1.125rem',
+                                    paddingBottom: '0.625rem',
                                     color: '#A0ABC0',
                                 }}
                             >
