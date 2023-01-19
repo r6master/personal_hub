@@ -50,10 +50,11 @@ const SearchBox = props => {
         <div className="SearchContainer">
             <div className="SearchBox">
                 <div className="SearchButton">
-                    <Search
+                    <img src="/icon/searchIcon.svg" width="16" height="16" />
+                    {/* <Search
                         isSearchMode={keyword && keyword.length > 0}
                         onClick={handleSearchClick}
-                    />
+                    /> */}
                 </div>
                 <input
                     className="SearchInput InputText"ß
