@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import Refresh from '../../Common/Icon/Refresh';
+// import Refresh from '../../Common/Icon/Refresh';
 import Dropdown from '../../Common/Icon/Dropdown';
 import Plus from '../../Common/Icon/Plus';
 import ResourceList from '../../Resource/ResourceList';
@@ -27,7 +27,7 @@ const initParam = {
 
 const Contents = props => {
     const dispatch = useDispatch();
-    const [isRefreshing, setIsRefreshing] = React.useState(false);
+    // const [isRefreshing, setIsRefreshing] = React.useState(false);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
@@ -113,10 +113,10 @@ const Contents = props => {
         setKeyword('');
     };
 
-    const handleRefresh = () => {
-        setIsRefreshing(true);
-        setIsRefreshing(false);
-    };
+    // const handleRefresh = () => {
+    //     setIsRefreshing(true);
+    //     setIsRefreshing(false);
+    // };
 
     const handleNotificationOpen = (message, type) => {
         setNotification({
@@ -135,12 +135,17 @@ const Contents = props => {
             <div className="TitleBar">
                 <label className="Title1 Title">Content</label>
                 <div className="ButtonContainer">
-                    <button onClick={handleRefresh} className="RefreshButton">
+                    {/* <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
-                    </button>
+                    </button> */}
                     <div className="UploadFrame">
                         <div className="ButtonContainer">
-                            <button className="Headline Upload" onClick={()=>{setIsAddModal(!isAddModal)}}>
+                            <button
+                                className="Headline Upload"
+                                onClick={() => {
+                                    setIsAddModal(!isAddModal);
+                                }}
+                            >
                                 <Plus size={24} color="#F3F4F5" />
                                 Upload
                             </button>
@@ -160,7 +165,15 @@ const Contents = props => {
 
                         {isUploadOption && (
                             <div className="DropDownOption">
-                                <div className="Body2 Item" onClick={()=>{setIsAddModal(!isAddModal)}}>File Upload</div>
+                                <div
+                                    className="Body2 Item"
+                                    onClick={() => {
+                                        setIsUploadOption(!isUploadOption);
+                                        setIsAddModal(!isAddModal);
+                                    }}
+                                >
+                                    File Upload
+                                </div>
                                 <div
                                     className="Body2 Item"
                                     onClick={() => {

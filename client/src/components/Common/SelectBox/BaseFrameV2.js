@@ -4,7 +4,7 @@ import ChevronDownIcon from '../Icon/ChevronDown';
 import SearchClearButton from '../Button/SearchClear';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value } = props;
+    const { title, item, onChange, borderRadius, color, value, style } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -12,6 +12,7 @@ const BaseFrame = props => {
     const ref = React.useRef(null);
 
     React.useEffect(() => {
+        console.log({ item });
         return () => {
             setSelectionItem({});
         };
@@ -42,14 +43,14 @@ const BaseFrame = props => {
         <section className="SelectBoxBaseFrame">
             <button
                 className={changeButtonCSS()}
-                style={borderRadius ? { 'border-radius': borderRadius + 'px' } : null}
+                style={borderRadius ? { 'border-radius': borderRadius + 'px', ...style } : style}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
                 }}
                 ref={ref}
             >
-                <label style={color ? { color: color } : null}>
+                <label className="ButtonText4" style={color ? { color: color } : null}>
                     {selectionItem.name ? selectionItem.name : title}
                 </label>
                 {!selectionItem.name ? (

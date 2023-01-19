@@ -267,14 +267,14 @@ const ResourceList = props => {
                 onRowClick={handleResourceItemClick}
                 onRowDoubleClick={handleDoubleClick}
             />
-            <div className={styles.DetailCardHeight}>
+            {/* <div className={styles.DetailCardHeight}>
                 <DetailCardContainer title={'Detail'} isContent={resource.id ? true : false}>
                     <ResourceDetailContent
                         onResourceItemClick={handleResourceItemClick}
                         onNotificationOpen={handleNotificationOpen}
                     />
                 </DetailCardContainer>
-            </div>
+            </div> */}
             <AddResourceModalTemp
                 isOpen={isAddModal}
                 onLoad={handlePageLoad}
