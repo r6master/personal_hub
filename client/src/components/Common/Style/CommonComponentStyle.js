@@ -84,7 +84,7 @@ export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
         background: BGColor,
         color: iconColor,
-        padding: '8px',
+        padding: '4px',
     };
 };
 

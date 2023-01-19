@@ -232,9 +232,9 @@ const Spaces = props => {
                     </div>
                     <div className="SpacesHeaderBottom">
                         <SearchBox
-                            width="17rem"
-                            height="2.5rem"
-                            searchType="Search"
+                            width="16.25rem"
+                            height="2rem"
+                            searchType="Space code or Name"
                             onKeyPress={handleSearch}
                             keyword={keyword}
                             onChangeKeyword={handleChangeKeyword}

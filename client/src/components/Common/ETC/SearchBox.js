@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import Search from '../Button/Search';
-import FilledCrossCircle from '../Icon/FilledCrossCircle';
 import '../Style/Common.css';
 
 const SearchBox = props => {
@@ -18,8 +17,6 @@ const SearchBox = props => {
         dropBoxTopPosition,
         onResetKeyword,
     } = props;
-
-    const [isTyping, setIsTyping] = useState(false);
 
     useEffect(() => {
         return () => {
@@ -51,7 +48,7 @@ const SearchBox = props => {
 
     return (
         <div className="SearchContainer">
-            <div className={keyword.length > 0 || isTyping ? 'SearchBox' : 'SearchBox InActiveInput'}>
+            <div className="SearchBox">
                 <div className="SearchButton">
                     <Search
                         isSearchMode={keyword && keyword.length > 0}
@@ -59,16 +56,8 @@ const SearchBox = props => {
                     />
                 </div>
                 <input
-                    className={
-                        keyword.length > 0 || isTyping ? 'SearchInput' : 'SearchInput InActiveInput'
-                    }
+                    className="SearchInput InputText"ß
                     placeholder={`${searchType}`}
-                    onFocus={() => {
-                        setIsTyping(true);
-                    }}
-                    onBlur={() => {
-                        setIsTyping(false);
-                    }}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
@@ -77,16 +66,6 @@ const SearchBox = props => {
                         height: height,
                     }}
                 />
-
-                {
-                    <>
-                        <div onClick={onResetKeyword} className="ResetKeywordButton">
-                            <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
-                                <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B8BEC5" />
-                            </span>
-                        </div>
-                    </>
-                }
 
                 {/* 상세 검색기능이 필요없으면 삭제  */}
                 {/* {isDetailSearch && (

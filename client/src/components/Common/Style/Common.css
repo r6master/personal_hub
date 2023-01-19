@@ -413,9 +413,10 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  border: 1px solid #E7E9EC;
+  border: 2px solid #e6e6e6;
   border-radius: 8px;
-
+  gap: 16px;
+  padding: 8px 16px 8px 16px;
 }
 
 .SearchContainer .DropBox {
@@ -434,10 +435,10 @@
 .SearchBox input {
   display: flex;
   flex: 1;
-  padding: 0.5rem;
   height: auto;
   border: none;
   border-radius: .5rem;
+  padding: 0px;
   /* background: #F8F8F8; */
 }
 
@@ -449,7 +450,6 @@
   line-height: 19px;
   display: flex;
   align-items: center;
-  text-transform: capitalize;
 }
 
 
