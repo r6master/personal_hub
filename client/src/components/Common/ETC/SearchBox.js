@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Search from '../Button/Search';
+import FilledCrossCircle from '../Icon/FilledCrossCircle';
 import '../Style/Common.css';
 
 const SearchBox = props => {
@@ -18,11 +18,18 @@ const SearchBox = props => {
         onResetKeyword,
     } = props;
 
+    const [isTyping, setIsTyping] = useState(false);
+
     useEffect(() => {
         return () => {
             if (onChangeKeyword) onChangeKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        if (keyword.length > 0) setIsTyping(true);
+        if (keyword.length <= 0) setIsTyping(false);
+    }, [keyword]);
 
     const handleChange = event => {
         onChangeKeyword(event.target.value);
@@ -50,14 +57,10 @@ const SearchBox = props => {
         <div className="SearchContainer">
             <div className="SearchBox">
                 <div className="SearchButton">
-                    <img src="/icon/searchIcon.svg" width="16" height="16" />
-                    {/* <Search
-                        isSearchMode={keyword && keyword.length > 0}
-                        onClick={handleSearchClick}
-                    /> */}
+                    <img src="/icon/searchIcon.svg" width="16" height="16" onClick={handleSearchClick} />
                 </div>
                 <input
-                    className="SearchInput InputText"ß
+                    className="SearchInput InputText"
                     placeholder={`${searchType}`}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
@@ -67,7 +70,11 @@ const SearchBox = props => {
                         height: height,
                     }}
                 />
-
+                <div onClick={onResetKeyword} className="ResetKeywordButton">
+                    <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
+                        <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B2B2B2" />
+                    </span>
+                </div>
                 {/* 상세 검색기능이 필요없으면 삭제  */}
                 {/* {isDetailSearch && (
                     <>

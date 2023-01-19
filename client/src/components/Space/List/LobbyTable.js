@@ -79,7 +79,7 @@ const columnList = [
 ];
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow, onOpenSpace, onRefresh, onOpenDetail } = props;
+    const { onRowClick, selectedRow, onOpenSpace, onRefresh } = props;
 
     const dispatch = useDispatch();
     const dropBoxRef = useRef();
@@ -105,11 +105,12 @@ function LobbyTable(props) {
 
     const handleSpaceClick = (e, space) => {
         onRowClick(e, space);
-        onOpenSpace(space.id);
+        onOpenSpace();
+        dispatch(setSpaceData(space));
     };
 
     const handleDetailsClick = space => {
-        onOpenDetail();
+        onOpenSpace();
         dispatch(setSpaceData(space));
         setIsMoreOptions(false);
     };
@@ -157,8 +158,8 @@ function LobbyTable(props) {
                                     maxWidth: column.maxWidth,
                                     width: column.width,
                                     paddingLeft: '1.5rem',
-                                    paddingTop: '1.125rem',
-                                    paddingBottom: '0.625rem',
+                                    paddingTop: '1rem',
+                                    paddingBottom: '0.5rem',
                                     color: '#A0ABC0',
                                 }}
                             >

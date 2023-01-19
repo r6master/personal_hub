@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
@@ -13,7 +12,7 @@ import ThickPlus from '../../Common/Icon/ThickPlus';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
+import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
@@ -39,7 +38,6 @@ const initParam = {
 
 const Spaces = props => {
     const dispatch = useDispatch();
-    const history = useHistory();
     const spaces = useSelector(state => state.spaces);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
@@ -157,7 +155,7 @@ const Spaces = props => {
                     key={spaces.spaces[i].id}
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
-                    onClick={handleOpenClickSpace(spaces.spaces[i].id)}
+                    onClick={handleOpenClickSpace()}
                     onRefresh={handleRefresh}
                 />,
             );
@@ -170,17 +168,9 @@ const Spaces = props => {
         setSelectedRow(data.id);
     };
 
-    const handleOpenClickSpace = (spaceId) => {
-        dispatch(resetSpaceUsers());
-        history.push({
-            pathname: `/space/view`,
-            search: `?space_id=${spaceId}`,
-        });
-    };
-
-    const handleOpenClickDetail = () => {
+    const handleOpenClickSpace = () => {
         setIsSpaceInfo(true);
-    }
+    };
 
     const handleCloseClickSpace = () => {
         setIsSpaceInfo(false);
@@ -217,7 +207,6 @@ const Spaces = props => {
     };
 
     const handleResetKeyword = () => {
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setKeyword('');
     };
 
@@ -242,7 +231,7 @@ const Spaces = props => {
                     </div>
                     <div className="SpacesHeaderBottom">
                         <SearchBox
-                            width="16.25rem"
+                            width="13.75rem"
                             height="2rem"
                             searchType="Space code or Name"
                             onKeyPress={handleSearch}
@@ -262,7 +251,6 @@ const Spaces = props => {
                                 selectedRow={selectedRow}
                                 onOpenSpace={handleOpenClickSpace}
                                 onRefresh={handleRefresh}
-                                onOpenDetail={handleOpenClickDetail}
                             />
                             {pageParam.totalPage > 0 && (
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />

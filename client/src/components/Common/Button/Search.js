@@ -22,7 +22,7 @@ const Search = props => {
             onClick={handleClick}
             component="span"
         >
-            {<SearchIcon sx={{width: '1rem', height: '1rem'}}/>}
+            {<SearchIcon />}
         </IconButton>
     );
 };
