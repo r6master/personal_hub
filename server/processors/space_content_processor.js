@@ -179,6 +179,52 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
     }
 };
 
+const spaceScreenShare = async (space_id, user_id, module_name, data) => {
+    const {
+        option
+    } = data;
+
+    try {
+        // 1. DB 데이터 저장
+        const content = await query.add_space_ar_camera(
+            space_id,
+            user_id,
+            'screen_share',
+            option
+        );
+
+        const result = {
+            [commonTypes.USER_SCREEN_SHARE]: {
+                type: 'open_content',
+                content: {
+                    ...content.rows[0],
+                    module_name,
+                },
+            },
+            [commonTypes.SCREEN_SHARED]: {
+                is_success: true,
+                message: `Cam open success`,
+            },
+        };
+
+        // 4. ar camera open history 저장
+        await query.upsert_content_history(
+            content.rows[0].id,
+            new Date().toUTCString(),
+            null
+        );
+
+        return result;
+    } catch (e) {
+        return {
+            [commonTypes.SCREEN_SHARED]: {
+                is_success: false,
+                messsage: e.message,
+            },
+        };
+    }
+};
+
 const spaceContentActivate = async (data) => {
     const {
         id
@@ -280,4 +326,5 @@ module.exports = {
     spaceContentRemove,
     spaceContentRemoveAllMarkup,
     spaceContentClose,
+    spaceScreenShare
 };

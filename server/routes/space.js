@@ -15,6 +15,7 @@ const spaceProcessor = require('../processors/space_processor');
 const {
     exportEmitSocket
 } = require('../gateway/socket/socket_gateway')
+const commonTypes = require('../common_types');
 
 module.exports = (app) => {
     app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
@@ -208,6 +209,7 @@ module.exports = (app) => {
             logger.info(`Space created: ${space.rows[0].id}`);
             return res.status(201).send({
                 is_success: true,
+                result: space.rows[0].id,
                 message: "Space successfully created",
             });
         } catch (error) {
@@ -289,33 +291,33 @@ module.exports = (app) => {
             } = req.body;
 
             const results = await spaceProcessor.spaceClose(space_id, id, false);
-  
-              if (results[commonTypes.SPACE_CLOSED].is_success) {
+
+            if (results[commonTypes.SPACE_CLOSED].is_success) {
                 logger.info(`space closed: ${space_id}`);
                 exportEmitSocket({
                     space_id: space_id,
                     responseType: commonTypes.NOTIFY,
                     result: [{
-                        transaction_id:'',
+                        transaction_id: '',
                         type: commonTypes.NOTIFY,
-                        option:{},
+                        option: {},
                         sender_id: commonTypes.SERVER_ID,
                         event: commonTypes.USER_SPACE_CLOSE,
                         data: results[commonTypes.USER_SPACE_CLOSE],
-                      }],
-                  });
+                    }],
+                });
 
                 return res.status(201).send({
                     is_success: true,
                     message: "Space successfully deleted",
                 });
-  
-              } else {
+
+            } else {
                 return res.status(200).send({
                     is_success: false,
                     message: 'You do not have permission to delete.',
                 });
-              }
+            }
         } catch (error) {
             logger.error(error.message);
             return res.status(200).send({

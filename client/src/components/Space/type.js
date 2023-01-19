@@ -4,6 +4,7 @@ import { convertHexToRGBA } from '../../utils/convertColor';
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';
+export const SCREEN_SHARE_TOOL = 'screen_share';
 export const VIDEO_TOOL = 'video';
 export const MODEL_TOOL = 'model';
 export const BUNDLE_TOOL = 'bundle';
@@ -159,3 +160,7 @@ export const CONTENT_REQUEST='content_request';
 export const ACK_CONTENT_REQUEST='ack_content_request';
 
 export const PROCESSED_USER_SPACE_JOIN='processed_user_space_join';
+
+export const SCREEN_SHARE = 'screen_share';
+export const SCREEN_SHARED = 'screen_shared';
+export const USER_SCREEN_SHARE = 'user_screen_share';

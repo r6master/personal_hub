@@ -4,7 +4,7 @@ import '../../Style/Spaces.css';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
-import * as types from '../../../type';
+import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { activateContent } from '../../socket';
 
@@ -17,9 +17,9 @@ const ContentListItem = props => {
 
     React.useEffect(() => {
         setTitle(
-            content.type !== types.AR_CAM_TOOL
+            content.type !== types.AR_CAM_TOOL && content.type !== types.SCREEN_SHARE_TOOL
                 ? content.title
-                : `${content.first_name} ${content.last_name}`,
+                : `${content.first_name} ${content.last_name} Cam`,
         );
     }, [title]);
 

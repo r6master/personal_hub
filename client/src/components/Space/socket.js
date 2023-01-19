@@ -95,8 +95,24 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceContent({
                             ...transaction.data.content,
-                            activate: true,
-                            is_follow: true,
+                            activate: true
+                        }),
+                    );
+                }
+
+                if (transaction.event === types.SCREEN_SHARED) {
+                    if (transaction.data.is_success) {
+                        onNotificationOpen(transaction.data.message, 'success');
+                    } else {
+                        onNotificationOpen(transaction.data.message, 'error');
+                    }
+                }
+
+                if (transaction.event === types.USER_SCREEN_SHARE) {
+                    dispatch(
+                        updateSpaceContent({
+                            ...transaction.data.content,
+                            activate: true
                         }),
                     );
                 }
@@ -340,13 +356,21 @@ export const openContent = (space_id, resource_id) => {
     ]);
 };
 
-export const openARCam = space_id => {
-    socket.emit('request', {
-        type: 'ar_cam_open',
-        transaction_id: randomString(),
-        space_id: space_id,
-        option: {},
-    });
+export const openScreenShare = (space_id, sender_id, option) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.SCREEN_SHARE,
+            data: {
+                type: types.SCREEN_SHARE,
+                space_id: space_id,
+                option,
+            },
+        },
+    ]);
 };
 
 export const activateContent = (space_id, content_id) => {

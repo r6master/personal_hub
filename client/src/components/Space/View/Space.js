@@ -30,6 +30,7 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
+    openScreenShare,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -77,6 +78,7 @@ const Space = props => {
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
+    const [isScreenShare, setIsScreenShare] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -249,6 +251,10 @@ const Space = props => {
         if (!isSuccess) {
             history.push(`/space/lobby`);
         }
+    };
+
+    const handleScreenShare = isOpen => {
+        setIsScreenShare(isOpen);
     };
 
     const handleTakeControlClick = async () => {
@@ -697,7 +703,17 @@ const Space = props => {
                             </button>
                             {isContentOption && (
                                 <div class="ContentOpenOption">
-                                    <div className="Body2 OptionDisabled">Camera</div>
+                                    <div
+                                        className={
+                                            isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
+                                        }
+                                        onClick={() => {
+                                            setIsContentOption(!isContentOption);
+                                            handleScreenShare(true);
+                                        }}
+                                    >
+                                        Screen Share
+                                    </div>
                                     <div
                                         className="Body2 Option"
                                         onClick={() => {
@@ -757,17 +773,20 @@ const Space = props => {
                             {renderContents()}
                             {space.id && (
                                 <WebRTC
-                                    handleNotificationOpen={handleNotificationOpen}
+                                    onNotificationOpen={handleNotificationOpen}
                                     isContents={
                                         content &&
                                         content.activate &&
                                         (content.type === types.MODEL_TOOL ||
-                                            content.type === types.AR_CAM_TOOL)
+                                            content.type === types.AR_CAM_TOOL ||
+                                            content.type === types.SCREEN_SHARE_TOOL)
                                     }
                                     webRTCOption={webRTCOption}
                                     spaceID={space.id}
                                     currentUser={currentUser.data.id}
                                     content={content}
+                                    onScreenShare={handleScreenShare}
+                                    isScreenShare={isScreenShare}
                                 />
                             )}
                         </div>
