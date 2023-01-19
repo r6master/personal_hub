@@ -265,7 +265,7 @@ function LobbyTable(props) {
 
     return (
         <>
-            <TableContainer sx={{ overflowX: 'unset', overflowY: 'auto', minHeight: '68px', maxHeight: '75vh' }}>
+            <TableContainer sx={{ overflowX: 'unset' }}>
                 <Table stickyHeader sx={LobbyTableStyle} size={'small'}>
                     {renderTableHeader(columnList)}
                     <TableBody>

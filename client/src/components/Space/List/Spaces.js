@@ -245,17 +245,24 @@ const Spaces = props => {
 
                 {spaces.length !== 0 &&
                     (isTableView ? (
-                        <div className="TableLayout">
-                            <LobbyTable
-                                onRowClick={handleRowClick}
-                                selectedRow={selectedRow}
-                                onOpenSpace={handleOpenClickSpace}
-                                onRefresh={handleRefresh}
-                            />
-                            {pageParam.totalPage > 0 && (
-                                <Pagination page={pageParam} onChangePage={handleChangePage} />
-                            )}
-                        </div>
+                        // <>
+                            <div className="TableLayout">
+                                <LobbyTable
+                                    onRowClick={handleRowClick}
+                                    selectedRow={selectedRow}
+                                    onOpenSpace={handleOpenClickSpace}
+                                    onRefresh={handleRefresh}
+                                    />
+                                    {pageParam.totalPage > 0 && (
+                                    <Pagination page={pageParam} onChangePage={handleChangePage} />
+                                    )}
+                            </div>
+                            // <div className="PaginationLayout">
+                            //     {pageParam.totalPage > 0 && (
+                            //         <Pagination page={pageParam} onChangePage={handleChangePage} />
+                            //         )}
+                            // </div>
+                        // </>
                     ) : (
                         <div className="ContentLayout">
                             <button
