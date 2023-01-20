@@ -50,7 +50,7 @@ const SearchBox = props => {
         <div className="SearchContainer">
             <div className="SearchBox">
                 <div className="SearchButton">
-                    <Search width={16} height={16} color="#7F7F7F" />
+                    <Search size={16} color="#7F7F7F" />
                 </div>
                 <input
                     className="SearchInput InputText"
