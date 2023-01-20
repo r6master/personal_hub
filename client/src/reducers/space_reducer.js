@@ -26,9 +26,9 @@ import {
     UPDATE_SPACE_CONTENT_CONTROL,
     REMOVE_SPACE_CONTENT_CONTROL,
     RESET_SPACE_CONTENT_CONTROL,
-    ADD_SPACE_REQUEST,
-    REMOVE_SPACE_REQUEST,
-    RESET_SPACE_REQUESTS,
+    ADD_SPACE_PENDING_TRANSACTION,
+    REMOVE_SPACE_PENDING_TRANSACTION,
+    RESET_SPACE_PENDING_TRANSACTIONS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -54,7 +54,7 @@ const INITIAL_STATE = {
         messages: [],
     },
     toolBarOption: {},
-    requestObjects: {},
+    pendingTransactions: {},
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -473,33 +473,34 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case ADD_SPACE_REQUEST: {
-            let requests = state.requestObjects;
-            let request = payload;
-            delete request.transaction_id;
-            requests[payload.transaction_id] = request;
-
+        case ADD_SPACE_PENDING_TRANSACTION: {
+            let transactions = state.pendingTransactions;
+            let transaction = transactions[payload.transaction_id]
+                ? transactions[payload.transaction_id]
+                : [];
+            transaction.push(payload);
+            transactions[payload.transaction_id] = transaction;
             return {
                 ...state,
-                requestObjects: requests,
+                pendingTransactions: transactions,
             };
         }
 
-        case REMOVE_SPACE_REQUEST: {
-            let requests = state.requestObjects;
-            delete requests[payload];
+        case REMOVE_SPACE_PENDING_TRANSACTION: {
+            let transactions = state.pendingTransactions;
+            delete transactions[payload.transaction_id];
             return {
                 ...state,
-                requestObjects: requests,
+                pendingTransactions: transactions,
             };
         }
 
-        case RESET_SPACE_REQUESTS: {
-            let requests = {};
+        case RESET_SPACE_PENDING_TRANSACTIONS: {
+            let transactions = {};
 
             return {
                 ...state,
-                requestObjects: requests,
+                pendingTransactions: transactions,
             };
         }
 

@@ -713,7 +713,7 @@ const PDFViewer = props => {
                 },
             },
         };
-        addControl(currentUser.data.id, types.PAN, control_data);
+        addControl(types.PAN, control_data);
     };
 
     /**local object add function */
@@ -1303,7 +1303,7 @@ const PDFViewer = props => {
             dispatch(removeContentMarkUps(element.id));
         });
 
-        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+        clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -1320,7 +1320,7 @@ const PDFViewer = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
 
-        addControl(currentUser.data.id, types.ZOOM, control_data);
+        addControl(types.ZOOM, control_data);
         sendPanData();
 
         if (!isFollow) {
@@ -1472,7 +1472,7 @@ const PDFViewer = props => {
             },
         };
 
-        addControl(currentUser.data.id, types.PAN, control_data);
+        addControl(types.PAN, control_data);
     };
 
     const mouseUpHandler = function () {

@@ -10,7 +10,7 @@ import {
     resetWebRTCOption,
     resetSpaceUsers,
     updateSpaceContent,
-    resetSpaceRequests,
+    resetSpacePendingTransactions,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
@@ -98,7 +98,7 @@ const Space = props => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('unexpected space exit detected');
         }
-        handleExitSpace(space_id, user_id);
+        handleExitSpace(space_id);
     };
 
     const [sampleData, setSampleData] = React.useState(null);
@@ -147,7 +147,7 @@ const Space = props => {
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
-                dispatch(resetSpaceRequests());
+                dispatch(resetSpacePendingTransactions());
             };
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -386,8 +386,8 @@ const Space = props => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = (space_id, user_id) => {
-        exitSpace(user_id, space_id);
+    const handleExitSpace = (space_id) => {
+        exitSpace(space_id);
     };
 
     const handleClearSpace = () => {
@@ -450,7 +450,7 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        closeSpace(space.id, currentUser.data.id);
+        closeSpace(space.id);
     };
 
     const renderContents = () => {
@@ -856,7 +856,7 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={() => handleExitSpace(space.id, currentUser.data.id)}
+                    onClick={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -869,7 +869,7 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={handleEndSpace}
-                    onClick2={() => handleExitSpace(space.id, currentUser.data.id)}
+                    onClick2={() => handleExitSpace(space.id)}
                     onCancel={toggleExitModal}
                 />
             )}

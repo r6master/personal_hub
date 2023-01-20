@@ -174,9 +174,14 @@ const RemoveCamViewer = props => {
             dispatch(updateSpaceContentControl(contentControl.control));
         }
 
-        if (contentControl.control.mode === types.PLAY_TOOL || contentControl.control.mode === types.ACK_PLAY) {
+        if (
+            contentControl.control.mode === types.PLAY_TOOL ||
+            contentControl.control.mode === types.ACK_PLAY
+        ) {
             setIsPlay(contentControl.control.data.isPlay);
-            dispatch(updateSpaceContentControl({...contentControl.control, mode: types.PLAY_TOOL}));
+            dispatch(
+                updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
+            );
         }
     }, [contentControl]);
 
@@ -260,7 +265,7 @@ const RemoveCamViewer = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {} || !isPlay) return;
-        send3dMarkup(currentUser.data.id, content.user_id, types.MARKUP_LASER, {
+        send3dMarkup(content.user_id, types.MARKUP_LASER, {
             ...toolBarOption,
             content_id: content.id,
         });
@@ -323,7 +328,7 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(currentUser.data.id, content.user_id, types.MARKUP_LASER, data);
+                send3dMarkup(content.user_id, types.MARKUP_LASER, data);
             } else if (toolBarOption.mode === types.TEXT_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -336,7 +341,7 @@ const RemoveCamViewer = props => {
                         text: toolBarOption.option.text,
                     },
                 };
-                send3dMarkup(currentUser.data.id, content.user_id, types.MARKUP_TEXT, data);
+                send3dMarkup(content.user_id, types.MARKUP_TEXT, data);
             } else if (
                 toolBarOption.mode === types.PEN_TOOL ||
                 toolBarOption.mode === types.HIGHLIGHT_TOOL
@@ -351,7 +356,7 @@ const RemoveCamViewer = props => {
                     },
                     data: null,
                 };
-                send3dMarkup(currentUser.data.id, content.user_id, types.D3_MARKUP_LINE, data);
+                send3dMarkup(content.user_id, types.D3_MARKUP_LINE, data);
             } else if (toolBarOption.mode === types.STAMP_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -360,7 +365,7 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(currentUser.data.id, content.user_id, types.D3_MARKUP_STAMP, data);
+                send3dMarkup(content.user_id, types.D3_MARKUP_STAMP, data);
             } else if (toolBarOption.mode === types.ERASER_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -369,7 +374,7 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(currentUser.data.id, content.user_id, types.MARKUP_3D_REMOVE, data);
+                send3dMarkup(content.user_id, types.MARKUP_3D_REMOVE, data);
             }
         }
     }, [toolBarOption]);
@@ -583,7 +588,6 @@ const RemoveCamViewer = props => {
         };
 
         sendDeliverControl(
-            currentUser.data.id,
             content.user_id,
             types.ZOOM,
             'add_control',
@@ -621,7 +625,7 @@ const RemoveCamViewer = props => {
                 point: getCoordinates(e),
             },
         };
-        send3dMarkup(currentUser.data.id, content.user_id, types.POINTING_TOOL, data);
+        send3dMarkup(content.user_id, types.POINTING_TOOL, data);
         if (
             e.type !== 'mousedown' &&
             e.type !== 'mousemove' &&
@@ -672,7 +676,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(currentUser.data.id, content.user_id, types.UNDO_TOOL, data);
+            send3dMarkup(content.user_id, types.UNDO_TOOL, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
@@ -691,7 +695,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(currentUser.data.id, content.user_id, types.REDO_TOOL, data);
+            send3dMarkup(content.user_id, types.REDO_TOOL, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const FutureMarkups = contentMarkups.future[0].content_markups;
@@ -709,9 +713,9 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(currentUser.data.id, content.user_id, types.MARKUP_3D_REMOVE_ALL, data);
+            send3dMarkup(content.user_id, types.MARKUP_3D_REMOVE_ALL, data);
         } else {
-            clear2DMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+            clear2DMarkups(types.MARKUP_REMOVE_ALL, {
                 content_id: content.id,
                 id: null,
                 mode: types.CLEAN_TOOL,
@@ -1042,13 +1046,9 @@ const RemoveCamViewer = props => {
                                     },
                                 };
 
-                                addControl(
-                                    currentUser.data.id,
-                                    types.PLAY_TOOL,
-                                    control_data,
-                                );
+                                addControl(types.PLAY_TOOL, control_data);
 
-                                clear2DMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+                                clear2DMarkups(types.MARKUP_REMOVE_ALL, {
                                     content_id: content.id,
                                     id: null,
                                     mode: types.CLEAN_TOOL,
@@ -1073,12 +1073,7 @@ const RemoveCamViewer = props => {
                                     },
                                 };
 
-                                addControl(
-                                    currentUser.data.id,
-                                    types.PLAY_TOOL,
-                                    control_data,
-                                );
-
+                                addControl(types.PLAY_TOOL, control_data);
                             }
                         }}
                     >

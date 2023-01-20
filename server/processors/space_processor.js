@@ -129,19 +129,6 @@ const spaceJoin = async (space_id, data) => {
       })
     );
 
-    const current_user = users.rows.find(
-      (element) => element.user_id === user_id
-    );
-
-    if (current_user === null || space.rows.length < 0)
-      return {
-        [commonTypes.SPACE_JOINED]: {
-          type: 'join_sync_data',
-          is_success: false,
-          space_id: space_id,
-        },
-      };
-
     let result = {
       // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.SPACE_JOINED]: {
@@ -151,15 +138,10 @@ const spaceJoin = async (space_id, data) => {
         messsage: '',
         space: {
           ...space.rows[0],
-          users: users.rows.filter((element) => element.user_id !== user_id),
+          users: users.rows,
           contents: contents.rows,
         },
-      },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
-      [commonTypes.USER_SPACE_JOIN]: {
-        type: 'join',
-        user: current_user,
-      },
+      }
     };
 
     if (contents.rows && contents.rows.length > 0) {

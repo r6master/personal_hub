@@ -447,10 +447,10 @@ const VideoViewer = props => {
                         timeline: control_play.data.timeline,
                     },
                 };
-                updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+                updateControl( types.TIMELINE_TOOL, control_data);
             }
         } else {
-            addControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+            addControl(types.TIMELINE_TOOL, control_data);
         }
 
         if (observedVideoElement) {
@@ -526,7 +526,7 @@ const VideoViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+        clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -569,7 +569,7 @@ const VideoViewer = props => {
                     mode: types.TIMELINE_TOOL,
                     data: { state: types.PLAYING_TOOL, timeline: observedVideoElement.currentTime },
                 };
-                updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+                updateControl( types.TIMELINE_TOOL, control_data);
             }
 
             setTimeLine({
@@ -610,7 +610,7 @@ const VideoViewer = props => {
             mode: types.TIMELINE_TOOL,
             data: { state: state, timeline: timeLine.currentTime },
         };
-        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+        updateControl( types.TIMELINE_TOOL, control_data);
     };
 
     const applyControl = element => {
@@ -653,7 +653,7 @@ const VideoViewer = props => {
                 },
             };
 
-            updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+            updateControl( types.TIMELINE_TOOL, control_data);
         }
     };
 
@@ -672,7 +672,7 @@ const VideoViewer = props => {
                 timeline: changeTime,
             },
         };
-        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+        updateControl( types.TIMELINE_TOOL, control_data);
         observedVideoElement.currentTime = changeTime;
     };
 
@@ -691,7 +691,7 @@ const VideoViewer = props => {
                 timeline: changeTime,
             },
         };
-        updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+        updateControl( types.TIMELINE_TOOL, control_data);
         observedVideoElement.currentTime = changeTime;
     };
 
@@ -724,7 +724,7 @@ const VideoViewer = props => {
                 },
             };
 
-            updateControl(currentUser.data.id, types.TIMELINE_TOOL, control_data);
+            updateControl( types.TIMELINE_TOOL, control_data);
         }
     };
 

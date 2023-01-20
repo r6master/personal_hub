@@ -955,7 +955,7 @@ const ImageViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+        clearMarkups( types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -975,7 +975,7 @@ const ImageViewer = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
 
-        addControl(currentUser.data.id, types.ZOOM, control_data);
+        addControl(types.ZOOM, control_data);
 
         if (!isFollow) {
             changeZoom(fabricObject, zoom);
@@ -1042,7 +1042,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addControl(currentUser.data.id, types.PAN, control_data);
+        addControl(types.PAN, control_data);
     };
 
     const mouseUpHandler = function () {

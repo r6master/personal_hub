@@ -5,7 +5,7 @@ import ContentOpenRequest from './ContentOpenRequest';
 import '../../Style/Space.css';
 import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
-import * as types from '../../../type';
+import * as types from '../../type';
 import { openContent, requestContent } from '../../socket';
 
 const ContentsSearchModal = props => {
@@ -62,7 +62,7 @@ const ContentsSearchModal = props => {
     };
 
     const handleRequestOpenContent = async user => {
-        requestContent(spaceID, currentUserID, user.user_id, selectContent.id);
+        requestContent(spaceID, user.user_id, selectContent.id);
         setIsContentUser(false);
         onClose();
     };

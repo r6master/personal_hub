@@ -9,11 +9,11 @@ import {
     setContentMarkUp,
     setContentControl,
     addSpaceMemo,
-    removeSpaceRequest,
+    addSpacePendingTransaction,
+    removeSpacePendingTransaction,
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
-import { randomString } from '../../utils/randomString';
 import * as types from './type';
 
 let socket = null;
@@ -29,7 +29,7 @@ export const subscribeHubSocket = (
     onNotificationOpen,
     onJoinCheck,
     onClearSpace,
-    currentUserID
+    currentUserID,
 ) => {
     handleJoinCheck = onJoinCheck;
     sender_id = currentUserID;
@@ -58,18 +58,33 @@ export const subscribeHubSocket = (
                         dispatch(
                             changeSpace({
                                 ...transaction.data.space,
+                                users: transaction.data.space.users.filter(
+                                    element => element.user_id !== sender_id,
+                                ),
                                 isSpaceSocket: true,
                             }),
                         );
+
+                        const user = transaction.data.space.users.find(
+                            element => element.user_id === sender_id,
+                        );
+                        if (user) {
+                            userSpaceJoin(transaction.transaction_id, user);
+                        } else {
+                            onNotificationOpen('There is no visitor information.', 'error');
+                        }
                     } else {
                         handleJoinCheck(transaction.data.is_success);
                     }
                 }
 
                 if (transaction.event === types.USER_SPACE_JOIN) {
-                    if (transaction.data.user !== undefined){
+                    if (transaction.data.user !== undefined) {
                         dispatch(updateSpaceUser(transaction.data.user));
-                        processedUserSpaceJoin()
+                        processedUserSpaceJoin(
+                            transaction.transaction_id,
+                            transaction.data.user.user_id,
+                        );
                     }
                 }
 
@@ -95,7 +110,7 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceContent({
                             ...transaction.data.content,
-                            activate: true
+                            activate: true,
                         }),
                     );
                 }
@@ -112,7 +127,7 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceContent({
                             ...transaction.data.content,
-                            activate: true
+                            activate: true,
                         }),
                     );
                 }
@@ -221,6 +236,25 @@ export const subscribeHubSocket = (
                 if (transaction.event === types.ACK_CONTENT_REQUEST) {
                     onNotificationOpen('Open request has been sent', 'success');
                 }
+
+                if (transaction.event === types.PROCESSED_USER_SPACE_JOIN) {
+                    const pendingTransactions = Object.keys(
+                        store.getState().spaces.pendingTransactions,
+                    ).includes(transaction.transaction_id)
+                        ? store.getState().spaces.pendingTransactions[transaction.transaction_id]
+                              .length
+                        : 0;
+
+                    const users = store.getState().spaces.space.users.length
+                        ? store.getState().spaces.space.users.length
+                        : 0;
+
+                    if (users <= pendingTransactions + 1) {
+                        dispatch(removeSpacePendingTransaction(transaction));
+                    } else {
+                        dispatch(addSpacePendingTransaction(transaction));
+                    }
+                }
             }),
         );
     });
@@ -290,7 +324,7 @@ export const closeContent = (space_id, content_id) => {
     ]);
 };
 
-export const chatSocket = (message) => {
+export const chatSocket = message => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -306,7 +340,7 @@ export const chatSocket = (message) => {
     ]);
 };
 
-export const joinHubSocket = (space_id) => {
+export const joinHubSocket = space_id => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -322,7 +356,7 @@ export const joinHubSocket = (space_id) => {
     ]);
 };
 
-export const takeControl = (space_id) => {
+export const takeControl = space_id => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -390,7 +424,7 @@ export const activateContent = (space_id, content_id) => {
     ]);
 };
 
-export const addMarkup = ( event, markup_data) => {
+export const addMarkup = (event, markup_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -438,13 +472,13 @@ export const removeMarkup = (event, markup_data) => {
     ]);
 };
 
-export const clearMarkups = (sender_id, event, markup_data) => {
+export const clearMarkups = (event, markup_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.BROADCAST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: 'clean_markup',
@@ -454,13 +488,13 @@ export const clearMarkups = (sender_id, event, markup_data) => {
     ]);
 };
 
-export const addControl = (sender_id, event, control_data) => {
+export const addControl = (event, control_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.BROADCAST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: 'add_control',
@@ -470,13 +504,13 @@ export const addControl = (sender_id, event, control_data) => {
     ]);
 };
 
-export const updateControl = (sender_id, event, control_data) => {
+export const updateControl = (event, control_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.BROADCAST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: 'update_control',
@@ -486,13 +520,13 @@ export const updateControl = (sender_id, event, control_data) => {
     ]);
 };
 
-export const clear2DMarkups = (sender_id, event, markup_data) => {
+export const clear2DMarkups = (event, markup_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.BROADCAST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: 'clean_2d_markup',
@@ -502,31 +536,31 @@ export const clear2DMarkups = (sender_id, event, markup_data) => {
     ]);
 };
 
-export const send3dMarkup = (sender_id, target_id, event, markup_data) => {
+export const send3dMarkup = (target_id, event, markup_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.DELIVER,
             option: { target_id: target_id },
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: '3d_markup',
                 target_id: target_id,
-                sender_id: currentUserID,
+                sender_id: sender_id,
                 markup_data,
             },
         },
     ]);
 };
 
-export const sendDeliverControl = (sender_id, target_id, event, type, control_data) => {
+export const sendDeliverControl = (target_id, event, type, control_data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.DELIVER,
             option: { target_id: target_id },
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: event,
             data: {
                 type: type,
@@ -537,30 +571,30 @@ export const sendDeliverControl = (sender_id, target_id, event, type, control_da
     ]);
 };
 
-export const exitSpace = (user_id, space_id) => {
+export const exitSpace = space_id => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.REQUEST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.SPACE_EXIT,
             data: {
                 type: 'space_exit',
                 space_id: space_id,
-                id: user_id,
+                id: sender_id,
             },
         },
     ]);
 };
 
-export const closeSpace = (space_id, user_id) => {
+export const closeSpace = space_id => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.REQUEST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.SPACE_CLOSE,
             data: {
                 type: 'space_close',
@@ -570,17 +604,17 @@ export const closeSpace = (space_id, user_id) => {
     ]);
 };
 
-export const userInvite = (space_id, user_id, users) => {
+export const userInvite = (space_id, users) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.REQUEST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.USER_INVITE,
             data: {
                 type: 'space_invite_user',
-                id: user_id,
+                id: sender_id,
                 users,
                 space_id: space_id,
             },
@@ -588,13 +622,13 @@ export const userInvite = (space_id, user_id, users) => {
     ]);
 };
 
-export const addMemo = (space_id, user_id, content_id, data) => {
+export const addMemo = (space_id, content_id, data) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.REQUEST,
             option: {},
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.MEMO_ADD,
             data: {
                 type: 'add_memo',
@@ -606,35 +640,50 @@ export const addMemo = (space_id, user_id, content_id, data) => {
     ]);
 };
 
-export const requestContent = (space_id, user_id, target_id, resource_id) => {
+export const requestContent = (space_id, target_id, resource_id) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
             type: types.DELIVER,
             option: { target_id: target_id },
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.CONTENT_REQUEST,
             data: {
                 type: 'space_request_content',
                 space_id,
-                id: user_id,
+                id: sender_id,
                 resource_id,
-                target_user_id: user_id,
+                target_user_id: target_id,
             },
         },
     ]);
 };
 
-const processedUserSpaceJoin = (transaction_id, user_id, target_id) => {
+const userSpaceJoin = (transaction_id, user) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: transaction_id,
+            type: types.BROADCAST,
+            option: {},
+            sender_id: sender_id,
+            event: types.USER_SPACE_JOIN,
+            data: {
+                type: 'join',
+                user: user,
+            },
+        },
+    ]);
+};
+
+const processedUserSpaceJoin = (transaction_id, target_id) => {
     socket.emit('zinno_event', [
         {
             transaction_id: transaction_id,
             type: types.DELIVER,
             option: { target_id: target_id },
-            sender_id: currentUserID,
+            sender_id: sender_id,
             event: types.PROCESSED_USER_SPACE_JOIN,
-            data: {
-            },
+            data: {},
         },
     ]);
 };
