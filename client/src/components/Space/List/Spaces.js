@@ -10,6 +10,7 @@ import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
@@ -41,6 +42,7 @@ const Spaces = props => {
     const spaces = useSelector(state => state.spaces);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
+    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
@@ -210,6 +212,10 @@ const Spaces = props => {
         setKeyword('');
     };
 
+    const handleChangePrivacyOption = () => {
+        console.log('ok')
+    }
+
     return (
         <div className="SpacesMainLayout">
             <div className="SpacesLayout">
@@ -240,12 +246,13 @@ const Spaces = props => {
                             onDetailSearchCancel={handleDetailSearchCancel}
                             onResetKeyword={handleResetKeyword}
                         />
+                        <BaseSelectBox title="Privacy level" item={privacyLevel} onChange={handleChangePrivacyOption} />
                     </div>
                 </div>
 
                 {spaces.length !== 0 &&
                     (isTableView ? (
-                        // <>
+                        <>
                             <div className="TableLayout">
                                 <LobbyTable
                                     onRowClick={handleRowClick}
@@ -253,16 +260,13 @@ const Spaces = props => {
                                     onOpenSpace={handleOpenClickSpace}
                                     onRefresh={handleRefresh}
                                     />
-                                    {pageParam.totalPage > 0 && (
+                            </div>
+                            <div className="PaginationLayout">
+                                {pageParam.totalPage > 0 && (
                                     <Pagination page={pageParam} onChangePage={handleChangePage} />
                                     )}
                             </div>
-                            // <div className="PaginationLayout">
-                            //     {pageParam.totalPage > 0 && (
-                            //         <Pagination page={pageParam} onChangePage={handleChangePage} />
-                            //         )}
-                            // </div>
-                        // </>
+                        </>
                     ) : (
                         <div className="ContentLayout">
                             <button

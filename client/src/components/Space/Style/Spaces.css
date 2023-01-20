@@ -52,6 +52,7 @@
   padding-top: 2rem;
   padding-left: 5.25rem;
   padding-right: 5.25rem;
+  padding-bottom: 2.75rem;
 }
 
 .SpacesLayout .TitleLayout {
@@ -813,6 +814,10 @@
   right: 84px;
   gap: 4px;
 } */
+
+.LobbyTableRow td{
+  height: 67px;
+}
 
 .TableCellContent {
   display: flex;

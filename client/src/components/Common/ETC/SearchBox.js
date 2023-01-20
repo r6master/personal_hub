@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import FilledCrossCircle from '../Icon/FilledCrossCircle';
+import Search from '../Icon/Search';
 import '../Style/Common.css';
 
 const SearchBox = props => {
@@ -44,20 +45,12 @@ const SearchBox = props => {
         }
     };
 
-    const handleSearchClick = value => {
-        if (value) {
-            onKeyPress('');
-        }
-        onChangeKeyword('');
-
-        if (onSearchList) onSearchList('');
-    };
 
     return (
         <div className="SearchContainer">
             <div className="SearchBox">
                 <div className="SearchButton">
-                    <img src="/icon/searchIcon.svg" width="16" height="16" onClick={handleSearchClick} />
+                    <Search width={16} height={16} color="#7F7F7F" />
                 </div>
                 <input
                     className="SearchInput InputText"

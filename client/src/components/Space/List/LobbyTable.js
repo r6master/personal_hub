@@ -161,6 +161,7 @@ function LobbyTable(props) {
                                     paddingTop: '1rem',
                                     paddingBottom: '0.5rem',
                                     color: '#A0ABC0',
+                                    height: '48px'
                                 }}
                             >
                                 <span className="Body2">{column.label}</span>
@@ -275,10 +276,10 @@ function LobbyTable(props) {
                                 return (
                                     <TableRow
                                         key={space.id}
-                                        sx={{ height: '68px' }}
                                         hover
                                         onClick={event => handleSpaceClick(event, space)}
                                         selected={isItemSelected}
+                                        className="LobbyTableRow"
                                     >
                                         {renderTableCell(space)}
                                     </TableRow>
