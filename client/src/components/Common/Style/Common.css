@@ -403,20 +403,31 @@
 /* SearchBox*/
 .SearchContainer {
   display: flex;
-  flex-direction: column;
 }
 
 .SearchContainer .SearchBox {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
   border: 1px solid #e6e6e6;
   border-radius: 8px;
-  gap: 16px;
-  padding: 8px 16px 8px 16px;
+  padding: 1rem 0.75rem
+}
+
+.SearchContainer .SearchIcon {
+  float: right;
+  padding: 0.25rem;
+  display: flex;
+  margin-right: 16px;
+}
+
+.SearchBox .SearchInput {
+  display: flex;
+  flex: 1;
+  height: auto;
+  border: none;
 }
 
 .SearchContainer .DropBox {
@@ -430,16 +441,6 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-}
-
-.SearchBox input {
-  display: flex;
-  flex: 1;
-  height: auto;
-  border: none;
-  border-radius: .5rem;
-  padding: 0px;
-  /* background: #F8F8F8; */
 }
 
 .SearchBox .SearchInput::placeholder {
@@ -468,13 +469,6 @@
   line-height: 1rem;
   letter-spacing: 0em;
   text-align: left;
-}
-
-.SearchContainer .SearchButton {
-  float: right;
-  border-radius: 0.25rem;
-  padding: 0.25rem;
-  display: flex;
 }
 
 .SearchContainer .SearchDetailButton {
@@ -903,7 +897,7 @@
 /* Common SelectBox V2*/
 
 .SelectBoxBaseFrame {
-  height: 35px;
+  height: 36px;
 }
 
 .SelectBoxBaseFrame .SelectBox {
@@ -914,10 +908,8 @@
   justify-content: center;
   width: auto;
   height: auto;
-  background: #FFFFFF;
-  border: 1px solid #E7E9EC;
+  border: none;
   border-radius: 8px;
-  color: #596777;
   padding: 8px 16px;
 }
 

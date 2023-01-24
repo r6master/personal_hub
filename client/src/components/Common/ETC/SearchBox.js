@@ -48,8 +48,13 @@ const SearchBox = props => {
 
     return (
         <div className="SearchContainer">
-            <div className="SearchBox">
-                <div className="SearchButton">
+            <div className="SearchBox"
+                style={{
+                    width: width,
+                    height: height,
+                }}
+            >
+                <div className="SearchIcon">
                     <Search size={16} color="#7F7F7F" />
                 </div>
                 <input
@@ -58,10 +63,6 @@ const SearchBox = props => {
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
-                    style={{
-                        width: width,
-                        height: height,
-                    }}
                 />
                 <div onClick={onResetKeyword} className="ResetKeywordButton">
                     <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>

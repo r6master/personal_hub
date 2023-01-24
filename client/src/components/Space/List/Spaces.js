@@ -13,7 +13,7 @@ import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
+import { addSpaceListData, resetSpaceList } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
@@ -59,7 +59,6 @@ const Spaces = props => {
     });
 
     useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
             handleChangePage(0);
@@ -218,36 +217,38 @@ const Spaces = props => {
 
     return (
         <div className="SpacesMainLayout">
-            <div className="SpacesLayout">
-                <div className="SpacesHeader">
-                    <div className="TitleLayout">
-                        <label className="Title1 Title">Space</label>
-                        <div>
-
+            <div className="SpacesPageLayout">
+                <div className="TitleLayout">
+                    <label className="LargeTitle Title">Space</label>
                         <Button 
                             variant="contained"
-                            startIcon={<ThickPlus color="#fff" size="16" />} 
                             className="SpacesCreateBtn"
                             onClick={handleOpenCreateSpaceClick}>
-                                <span className="ButtonText1 CreateText">
+                                <div class="CreatePlusBtn">
+                                    <ThickPlus color="#fff" size="16" />
+                                </div>
+                                <div className="ButtonText1 CreateText">
                                     New Space
-                                </span>
+                                </div>
                         </Button>
-                        </div>
-                    </div>
-                    <div className="SpacesHeaderBottom">
-                        <SearchBox
-                            width="13.75rem"
-                            height="2rem"
-                            searchType="Space code or Name"
-                            onKeyPress={handleSearch}
-                            keyword={keyword}
-                            onChangeKeyword={handleChangeKeyword}
-                            onDetailSearchCancel={handleDetailSearchCancel}
-                            onResetKeyword={handleResetKeyword}
-                        />
-                        <BaseSelectBox title="Privacy level" item={privacyLevel} onChange={handleChangePrivacyOption} />
-                    </div>
+                </div>
+                <div className="SpacesHeaderBottom">
+                    <BaseSelectBox
+                        title="Privacy level" 
+                        item={privacyLevel} 
+                        borderRadius="8px"
+                        onChange={handleChangePrivacyOption}
+                        color="#4C4C4C"
+                    />
+                    <SearchBox
+                        height="3rem"
+                        searchType="Space code or Name"
+                        onKeyPress={handleSearch}
+                        keyword={keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        onDetailSearchCancel={handleDetailSearchCancel}
+                        onResetKeyword={handleResetKeyword}
+                    />
                 </div>
 
                 {spaces.length !== 0 &&
@@ -283,7 +284,8 @@ const Spaces = props => {
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />
                             )}
                         </div>
-                    ))}
+                    ))
+                }
                 {spaces.space !== null && (
                     <InfoModal
                         isOpen={isSpaceInfo}

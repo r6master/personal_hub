@@ -36,82 +36,66 @@
 /*Spaces*/
 .SpacesMainLayout {
   display: flex;
-  /* position: relative; */
   justify-content: center;
   width: 100%;
   height: 100%;
   background-color: white;
+  padding-top: 1.5rem;
+  padding-left: 5.25rem;
+  padding-right: 5.25rem;
+  padding-bottom: 2rem;
 }
 
-.SpacesLayout {
+.SpacesPageLayout {
   display: flex;
   width: 100%;
   flex-direction: column;
   height: 100%;
   margin: 0 auto;
-  padding-top: 2rem;
-  padding-left: 5.25rem;
-  padding-right: 5.25rem;
-  padding-bottom: 2.75rem;
 }
 
-.SpacesLayout .TitleLayout {
+.SpacesPageLayout .TitleLayout {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 3.5rem;
-  margin: 0rem;
-  padding: 0rem;
+  margin-bottom: 1rem;
 }
 
-.SpacesLayout .TitleLayout .Title{
-  color: #12273D;
+.SpacesPageLayout .TitleLayout .Title{
+  color: #4C4C4C;
+}
+
+.SpacesCreateBtn {
+  display: flex;
+  height: 48px;
+  border-radius: 21px;
+  background-color: #3E7BFA;
+  color: white;
+  box-shadow: none;
+  text-transform: none;
+  justify-content: center;
+  align-items: center;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.SpacesCreateBtn .CreatePlusBtn {
+  float: right;
+  padding: 0.25rem;
+  display: flex;
+  margin-right: 8px;
 }
 
 .SpacesHeaderBottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 1rem 0;
+  margin-bottom: 1rem;
 }
 
-.SpacesCreateBtn {
-  width: 9.438rem;
-  height: 48px;
-  background-color: #3E7BFA;
-  color: white;
-  border-radius: 21px;
-  padding: 16px;
-  box-shadow: none;
-  text-transform: none;
-}
-
-.SpacesCreateBtn .CreateText {
-  margin-top: 4px;
-  margin-bottom: 4px;
-}
-
-.SpacesCreateBtn .css-1d6wzja-MuiButton-startIcon {
-  margin-right: 12px;
-  margin-left: -4px;
-}
-
-.RefreshButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  width: 48px;
-  height: 48px;
-  padding: 0rem;
-  border: none;
-  background-color: transparent;
-  animation: spin-animation 3s;
-}
-
-
-.RefreshButton:active {
-  animation: none;
+.PaginationLayout {
+  margin-top: auto;
 }
 
 .SpacesViewMode {
@@ -805,15 +789,19 @@
 .TableLayout {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  margin-bottom: 2rem;
+  height: 100%;
+  max-height: 40.68rem;
 }
 
-/* .PaginationLayout {
-  position: absolute;
-  bottom: 44px;
-  left: 84px;
-  right: 84px;
-  gap: 4px;
-} */
+.TableLayout .MuiTableContainer-root {
+  -ms-overflow-style: none;
+}
+
+.TableLayout .MuiTableContainer-root::-webkit-scrollbar {
+  display: none;
+}
 
 .LobbyTableRow td{
   height: 67px;
