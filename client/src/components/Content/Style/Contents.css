@@ -246,6 +246,83 @@
 
 /*End Modal Frame*/
 
+/*Upload Content Modal*/
+.UploadContentModal{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex: 1;
+    padding-left: 45px;
+    padding-right: 45px;
+    padding-bottom: 20px;
+}
+
+.SelectFileBox{
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    padding-top: 2rem;
+    gap: 2rem;
+}
+
+.InfoBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    padding-top: 2rem;
+    gap: .5rem;
+  }
+  
+ .BoxStyle {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  
+.TextInput{
+    padding: 0.75rem 0.625rem;
+    width: 100%;
+  } 
+
+.VersionBox{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 141px;
+    height: 43px;
+    padding: 13.5px 12px;
+}
+
+.VersionChevron{
+    display: flex;
+    cursor: pointer;
+}
+
+.ThumbnailBox{
+    position: relative;
+    gap: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .ThumbnailBox img {
+    max-width: 10rem;
+    width: 100%;
+    position: relative;
+    margin: auto;
+  }
+
+  .VideoOptions {
+    margin-top: 1rem;
+  }
+/*End Upload Content Modal*/
+
 /*Add Bundle Content Modal*/
 .CreateBundleFrame {
     width: 100%;

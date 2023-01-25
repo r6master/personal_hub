@@ -275,7 +275,7 @@ const ResourceList = props => {
                     />
                 </DetailCardContainer>
             </div> */}
-            <AddResourceModalTemp
+            {/* <AddResourceModalTemp
                 isOpen={isAddModal}
                 onLoad={handlePageLoad}
                 onAddResource={handleAddResource}
@@ -285,7 +285,7 @@ const ResourceList = props => {
                 uploadProgress={progress}
                 isUploading={isUploading}
                 onCancelUpload={onCancelUpload}
-            />
+            /> */}
             <AssignGroupModal
                 visible={isGroupModalVisible}
                 onCancel={handleGroupModalCancel}

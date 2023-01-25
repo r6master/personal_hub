@@ -11,6 +11,7 @@ import { fetchContents, resetContents, setContentsPage } from '../../../actions'
 import SearchBox from '../../Common/ETC/SearchBox';
 import * as commonTypes from '../../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+import ContentUploadModal from './ContentUploadModal';
 
 const initParam = {
     searchParam: {
@@ -40,7 +41,7 @@ const Contents = props => {
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const contents = useSelector(state => state.contents);
-    const [isAddModal, setIsAddModal] = React.useState(false);
+    const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
 
     React.useEffect(async () => {
         onSearchContents();
@@ -143,7 +144,7 @@ const Contents = props => {
                             <button
                                 className="Headline Upload"
                                 onClick={() => {
-                                    setIsAddModal(!isAddModal);
+                                    setIsContentUploadModal(!isContentUploadModal);
                                 }}
                             >
                                 <Plus size={24} color="#F3F4F5" />
@@ -169,7 +170,7 @@ const Contents = props => {
                                     className="Body2 Item"
                                     onClick={() => {
                                         setIsUploadOption(!isUploadOption);
-                                        setIsAddModal(!isAddModal);
+                                        setIsContentUploadModal(!isContentUploadModal);
                                     }}
                                 >
                                     File Upload
@@ -213,11 +214,15 @@ const Contents = props => {
             </div>
             <div className="Contents">
                 <ResourceList
-                    isAddModal={isAddModal}
-                    onSetIsAddModalStatus={() => setIsAddModal(!isAddModal)}
+                    // isContentUploadModal={isContentUploadModal}
+                    onSetIsAddModalStatus={() => setIsContentUploadModal(!isContentUploadModal)}
                     onSearchContents={onSearchContents}
                 />
             </div>
+            <ContentUploadModal
+                isOpen={isContentUploadModal}
+                onClose={() => setIsContentUploadModal(false)}
+            />
             <CreateBundleContentModal
                 isOpen={isCreateBundleModal}
                 onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
