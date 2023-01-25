@@ -49,7 +49,7 @@ const BaseFrame = props => {
                 }}
                 ref={ref}
             >
-                <label style={color ? { color: color } : null} className="ButtonText4">
+                <label className="ButtonText4" style={color ? { color: color } : null}>
                     {selectionItem.name ? selectionItem.name : title}
                 </label>
                 {!selectionItem.name ? (
