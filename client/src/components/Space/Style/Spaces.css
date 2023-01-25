@@ -917,6 +917,13 @@
   }
 }
 
+@media(max-width: 1536px) {
+
+  .LobbyTableRow td{
+    height: 56px;
+  }
+}
+
 /* pdf */
 /* .pdf-canvas .canvas-container{ */
 .pdf-container .canvas-container{
