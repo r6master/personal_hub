@@ -42,7 +42,8 @@ const Spaces = props => {
     const spaces = useSelector(state => state.spaces);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
-    const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
@@ -66,6 +67,14 @@ const Spaces = props => {
         };
     }, []);
 
+    useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            tempObject.push({ type: element.id, name: element.level });
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
+
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
             `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
@@ -73,9 +82,11 @@ const Spaces = props => {
         );
         return request.data;
     };
+
     const handlePageLoad = () => {
         setIsLoading(prev => !prev);
     };
+
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
         dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
@@ -211,9 +222,14 @@ const Spaces = props => {
         setKeyword('');
     };
 
-    const handleChangePrivacyOption = () => {
-        console.log('ok')
-    }
+    const handleChangePrivacyOption = element => {
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            privacy_level : element.name? element.name : null
+        };
+        handleSearchSpaceList(searchOption, initParam.pageParam);
+    };
 
     return (
         <div className="SpacesMainLayout">
@@ -235,10 +251,8 @@ const Spaces = props => {
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level" 
-                        item={privacyLevel} 
-                        borderRadius="8px"
+                        item={privacyLevel}
                         onChange={handleChangePrivacyOption}
-                        color="#4C4C4C"
                     />
                     <SearchBox
                         height="3rem"
