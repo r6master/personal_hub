@@ -901,7 +901,7 @@
 /* Common SelectBox V2*/
 
 .SelectBoxBaseFrame {
-  height: 35px;
+  height: auto;
 }
 
 .SelectBoxBaseFrame .SelectBox {
@@ -955,7 +955,7 @@
 }
 
 .SelectBoxBaseFrame .DropDownOption {
-  position: sticky;
+  position: absolute;
   width: min-content;
   height: auto;
   background: #FFFFFF;

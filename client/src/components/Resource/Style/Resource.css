@@ -183,6 +183,7 @@ input[type=text]:disabled {
   padding: 10px 16px;
   gap: 1rem;
   background: #F3F4F5;
+  width: 100%;
 }
 
 .FileIcon {
@@ -200,6 +201,12 @@ input[type=text]:disabled {
   white-space:nowrap;
 }
 
+.RemoveFileButton{
+  display: flex;
+  margin-left: auto;
+  cursor: pointer;
+}
+
 .AddResourceContainer .AddInputBox {
   display: flex;
   flex-direction: column;
@@ -208,8 +215,6 @@ input[type=text]:disabled {
   width: 100%;
   height: auto;
   padding-top: 2rem;
-  /* padding-left: 2.5rem; */
-  /* margin-bottom: 0.5rem; */
   gap: .5rem;
 }
 
@@ -261,11 +266,12 @@ input:disabled {
 
 .CapturingButton {
   display: flex;
-  justify-content: center;
   align-items: center;
+  width: 100%;
   gap: 8px;
   height: 36.5px;
-  margin: 16px 40px;
+  /* margin: 16px 40px; */
+  padding: 9.5px 16px;
   background: #FFFFFF;
   border: 1px solid #8F90A6;
   border-radius: 4px;
@@ -276,22 +282,26 @@ input:disabled {
 .AddInformationFileLayout{
   width: 100%;
   height: auto;
-  padding: 16px 40px;
+  /* padding: 16px 40px; */
 }
 
 .AddInformationButton 
 {
   display: flex;
   gap: 8px;
-  justify-content: center;
   align-items: center;
   width: 210px;
   height: 36.5px;
   background: #FFFFFF;
   border: 1px solid #8F90A6;
   border-radius: 4px;
+  padding: 9.5px 16px;
   color: #8F90A6;
   cursor: pointer;
+}
+
+.PrivacyLevelDescription{
+  color:#B8BEC5;
 }
 
 /* End Add Resource */

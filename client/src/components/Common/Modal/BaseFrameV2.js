@@ -28,6 +28,7 @@ const BaseFrame = props => {
         fontSize: '17px',
         fontWeight: '600',
         lineHeight: '23.15px',
+        padding: 'unset',
     };
 
     React.useEffect(() => {
