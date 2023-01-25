@@ -463,7 +463,13 @@ io.on('connection', (socket) => {
               if (user.hasControl === true) {
                 notifies.push(data);
               } else {
-                responses.push(data);
+                responses.push({
+                  target_id: socket.id,
+                  data: {
+                    ...data,
+                    type: commonTypes.RESPONSE
+                  },
+                });
               }
 
 

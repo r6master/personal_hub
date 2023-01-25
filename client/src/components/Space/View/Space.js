@@ -10,7 +10,6 @@ import {
     resetWebRTCOption,
     resetSpaceUsers,
     updateSpaceContent,
-    resetSpacePendingTransactions,
 } from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
@@ -49,7 +48,7 @@ import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
-import PDFViewer from './Viewer/PDFViewerV4';
+import PDFViewer from './Viewer/PDFViewer';
 import RemoveCamViewer from './Viewer/RemoteCamViewer';
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
@@ -69,6 +68,7 @@ const Space = props => {
     const space = useSelector(state => state.spaces.space);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const spaceChat = useSelector(state => state.spaces.space_chat);
+    const pendingTransactions = useSelector(state => state.spaces.pendingTransactions);
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
@@ -104,27 +104,6 @@ const Space = props => {
     const [sampleData, setSampleData] = React.useState(null);
 
     React.useEffect(() => {
-        restAPIPingResult = [];
-
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('add unexpected space exit event handling');
-        }
-
-        window.addEventListener('beforeunload', e =>
-            handleDisconnect(e, space.id, currentUser.data.id),
-        );
-        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
-        return () => {
-            window.removeEventListener('beforeunload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-            window.removeEventListener('unload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-        };
-    }, [space.id]);
-
-    React.useEffect(() => {
         try {
             let a = '';
             for (let i = 0; i < 10000; i++) {
@@ -147,7 +126,6 @@ const Space = props => {
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
-                dispatch(resetSpacePendingTransactions());
             };
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -156,6 +134,27 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
     }, []);
+
+    React.useEffect(() => {
+        restAPIPingResult = [];
+
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('add unexpected space exit event handling');
+        }
+
+        window.addEventListener('beforeunload', e =>
+            handleDisconnect(e, space.id, currentUser.data.id),
+        );
+        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
+        return () => {
+            window.removeEventListener('beforeunload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+            window.removeEventListener('unload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+        };
+    }, [space && space.id]);
 
     React.useEffect(() => {
         try {
@@ -170,12 +169,12 @@ const Space = props => {
                     handleNotificationOpen,
                     handleJoinCheck,
                     handleClearSpace,
-                    currentUser.data.id
+                    currentUser.data.id,
                 );
                 joinHubSocket(space.id);
             }
         } catch (e) {}
-    }, [space.isSpaceSocket]);
+    }, [space && space.isSpaceSocket]);
 
     React.useEffect(() => {
         if (!space) return;
@@ -193,7 +192,7 @@ const Space = props => {
         }
         setIsContents(false);
         setContent(null);
-    }, [space.contents]);
+    }, [space && space.contents]);
 
     React.useEffect(() => {
         let has_control = false;
@@ -208,7 +207,7 @@ const Space = props => {
         }
 
         setIsControl(has_control);
-    }, [space.users]);
+    }, [space && space.users]);
 
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
@@ -236,7 +235,7 @@ const Space = props => {
                 handleNotificationOpen,
                 handleJoinCheck,
                 handleClearSpace,
-                currentUser.data.id
+                currentUser.data.id,
             );
             joinHubSocket(spaceId);
         } catch (e) {
@@ -386,7 +385,7 @@ const Space = props => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = (space_id) => {
+    const handleExitSpace = space_id => {
         exitSpace(space_id);
     };
 

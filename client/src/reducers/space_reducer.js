@@ -26,22 +26,19 @@ import {
     UPDATE_SPACE_CONTENT_CONTROL,
     REMOVE_SPACE_CONTENT_CONTROL,
     RESET_SPACE_CONTENT_CONTROL,
-    ADD_SPACE_PENDING_TRANSACTION,
-    REMOVE_SPACE_PENDING_TRANSACTION,
-    RESET_SPACE_PENDING_TRANSACTIONS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: [],
     space: {
-        id: null,
-        title: null,
-        description: null,
-        first_name: null,
-        last_name: null,
-        memos: [],
-        isSpaceSocket: undefined,
-        isWebRTCSocket: undefined,
+        // id: null,
+        // title: null,
+        // description: null,
+        // first_name: null,
+        // last_name: null,
+        // memos: [],
+        // isSpaceSocket: undefined,
+        // isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -54,7 +51,6 @@ const INITIAL_STATE = {
         messages: [],
     },
     toolBarOption: {},
-    pendingTransactions: {},
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -470,37 +466,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state.space,
                     memos: [payload, ...state.space.memos],
                 },
-            };
-        }
-
-        case ADD_SPACE_PENDING_TRANSACTION: {
-            let transactions = state.pendingTransactions;
-            let transaction = transactions[payload.transaction_id]
-                ? transactions[payload.transaction_id]
-                : [];
-            transaction.push(payload);
-            transactions[payload.transaction_id] = transaction;
-            return {
-                ...state,
-                pendingTransactions: transactions,
-            };
-        }
-
-        case REMOVE_SPACE_PENDING_TRANSACTION: {
-            let transactions = state.pendingTransactions;
-            delete transactions[payload.transaction_id];
-            return {
-                ...state,
-                pendingTransactions: transactions,
-            };
-        }
-
-        case RESET_SPACE_PENDING_TRANSACTIONS: {
-            let transactions = {};
-
-            return {
-                ...state,
-                pendingTransactions: transactions,
             };
         }
 

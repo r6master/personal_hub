@@ -9,8 +9,6 @@ import {
     setContentMarkUp,
     setContentControl,
     addSpaceMemo,
-    addSpacePendingTransaction,
-    removeSpacePendingTransaction,
 } from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
@@ -21,6 +19,7 @@ let pingResult = [];
 let tryPingTestCount = 0;
 let handleJoinCheck = null;
 let sender_id = '';
+let pendingTransactions = {};
 
 export const subscribeHubSocket = (
     dispatch,
@@ -103,6 +102,10 @@ export const subscribeHubSocket = (
                             activate: true,
                             is_follow: true,
                         }),
+                    );
+                    processedUserContentOpen(
+                        transaction.transaction_id,
+                        transaction.data.content.user_id,
                     );
                 }
 
@@ -237,22 +240,27 @@ export const subscribeHubSocket = (
                     onNotificationOpen('Open request has been sent', 'success');
                 }
 
-                if (transaction.event === types.PROCESSED_USER_SPACE_JOIN) {
-                    const pendingTransactions = Object.keys(
-                        store.getState().spaces.pendingTransactions,
-                    ).includes(transaction.transaction_id)
-                        ? store.getState().spaces.pendingTransactions[transaction.transaction_id]
-                              .length
-                        : 0;
+                if (
+                    transaction.event === types.PROCESSED_USER_SPACE_JOIN ||
+                    transaction.event === types.PROCESSED_USER_CONTENT_OPEN
+                ) {
+                    const tempPendingTransaction = Object.keys(pendingTransactions).includes(
+                        transaction.transaction_id,
+                    )
+                        ? pendingTransactions[transaction.transaction_id]
+                        : [];
 
-                    const users = store.getState().spaces.space.users.length
+                    const usersLength = store.getState().spaces.space.users.length
                         ? store.getState().spaces.space.users.length
                         : 0;
 
-                    if (users <= pendingTransactions + 1) {
-                        dispatch(removeSpacePendingTransaction(transaction));
+
+
+                    if (usersLength <= tempPendingTransaction.length + 1) {
+                        delete pendingTransactions[transaction.transaction_id];
                     } else {
-                        dispatch(addSpacePendingTransaction(transaction));
+                        tempPendingTransaction.push(transaction);
+                        pendingTransactions[transaction.transaction_id] = tempPendingTransaction;
                     }
                 }
             }),
@@ -683,6 +691,19 @@ const processedUserSpaceJoin = (transaction_id, target_id) => {
             option: { target_id: target_id },
             sender_id: sender_id,
             event: types.PROCESSED_USER_SPACE_JOIN,
+            data: {},
+        },
+    ]);
+};
+
+const processedUserContentOpen = (transaction_id, target_id) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: transaction_id,
+            type: types.DELIVER,
+            option: { target_id: target_id },
+            sender_id: sender_id,
+            event: types.PROCESSED_USER_CONTENT_OPEN,
             data: {},
         },
     ]);

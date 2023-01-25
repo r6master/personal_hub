@@ -119,8 +119,13 @@ const RemoteVideo = props => {
     };
 
     return (
-        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
-            <video playsInline autoPlay ref={videoStream}></video>
+        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref} >
+            <video
+                playsInline
+                autoPlay
+                ref={videoStream}
+                
+            ></video>
         </div>
     );
 };

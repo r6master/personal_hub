@@ -1,6 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import '../../Style/Spaces.css';
-import { joinWebRTC, peerConnectionSocket, subscribeWebRtcSocket, changeTrack } from '../../webrtcSocket';
+import {
+    joinWebRTC,
+    peerConnectionSocket,
+    subscribeWebRtcSocket,
+    changeTrack,
+} from '../../webrtcSocket';
 import { openScreenShare } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
@@ -104,7 +109,7 @@ const LocalVideo = props => {
     const updateVideoTrack = async () => {
         let content = null;
         if (contents) {
-            let myContents = contents.filter(element => element.user_id === currentUser);
+            let myContents = contents.filter(element => element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL);
 
             if (myContents && myContents.length !== 0) {
                 content = myContents.reduce(function (prev, current) {
@@ -125,11 +130,10 @@ const LocalVideo = props => {
         setIsArCAM(content.activate);
         if (content.activate) {
             onScreenShare(true);
-        }
-        else{
+        } else {
             onScreenShare(false);
             const video = videoStream && videoStream.current;
-            if(video){
+            if (video) {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.stop();
@@ -192,7 +196,7 @@ const LocalVideo = props => {
             });
 
             video.srcObject.addTrack(videoTrack);
-            changeTrack(videoTrack)
+            changeTrack(videoTrack);
             return videoTrack;
         } else {
             onScreenShare(false);
@@ -206,7 +210,19 @@ const LocalVideo = props => {
     };
 
     return (
-        <div id={'video_' + currentUser} className={isArCAM ? 'Video' : 'VideoNone'}>
+        <div
+            id={'video_' + currentUser}
+            className={isArCAM ? 'Video' : 'VideoNone'}
+            // TODO: 추후 ios 브라우저에서 cam open기능 확정되면 적용예정
+            // onClick={async() => {if(videoStream && videoStream.current){
+            //     await videoStream.current.srcObject.getTracks().forEach(track => {
+            //         if (track.kind === 'video') {
+            //             videoStream.current.pause();
+            //             track.stop();
+            //         }
+            //     });
+            // }}}
+        >
             <video playsInline autoPlay muted ref={videoStream}></video>
         </div>
     );

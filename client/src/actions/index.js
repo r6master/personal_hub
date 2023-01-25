@@ -1880,20 +1880,6 @@ export const addSpaceMemo = memo => ({
     payload: memo,
 });
 
-export const addSpacePendingTransaction = request => ({
-    type: types.ADD_SPACE_PENDING_TRANSACTION,
-    payload: request,
-});
-
-export const removeSpacePendingTransaction = transaction_id => ({
-    type: types.REMOVE_SPACE_PENDING_TRANSACTION,
-    payload: transaction_id,
-});
-
-export const resetSpacePendingTransactions = () => ({
-    type: types.RESET_SPACE_PENDING_TRANSACTIONS,
-});
-
 export const confirmSpaceChat = () => ({
     type: types.CONFIRM_SPACE_CHAT,
 });
