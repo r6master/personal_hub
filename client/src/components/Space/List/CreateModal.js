@@ -5,12 +5,13 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
+import { fetchPrivacyLevelData } from '../../../actions';
+import { useHistory } from 'react-router-dom';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
-    const dispatch = useDispatch();
     const history = useHistory();
+    const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
         description: null,
@@ -41,7 +42,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: ''
+            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
         });
     }, [isOpen]);
 
@@ -91,7 +92,6 @@ const CreateModal = props => {
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
-            dispatch(resetSpaceUsers());
             history.push({
                 pathname: `/space/view`,
                 search: `?space_id=${result}`,
