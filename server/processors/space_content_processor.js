@@ -115,7 +115,6 @@ const spaceContentOpen = async (space_id, user_id, data) => {
             },
         };
 
-        // 4. contents open history 저장
         await query.upsert_content_history(
             space_content.rows[0].id,
             new Date().toUTCString(),
@@ -139,7 +138,6 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
     } = data;
 
     try {
-        // 1. DB 데이터 저장
         const content = await query.add_space_ar_camera(
             space_id,
             user_id,
@@ -161,7 +159,6 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
             },
         };
 
-        // 4. ar camera open history 저장
         await query.upsert_content_history(
             content.rows[0].id,
             new Date().toUTCString(),
@@ -185,7 +182,6 @@ const spaceScreenShare = async (space_id, user_id, module_name, data) => {
     } = data;
 
     try {
-        // 1. DB 데이터 저장
         const content = await query.add_space_ar_camera(
             space_id,
             user_id,
@@ -207,7 +203,6 @@ const spaceScreenShare = async (space_id, user_id, module_name, data) => {
             },
         };
 
-        // 4. ar camera open history 저장
         await query.upsert_content_history(
             content.rows[0].id,
             new Date().toUTCString(),
@@ -247,7 +242,6 @@ const spaceContentActivate = async (data) => {
             },
         };
 
-        // 마지막 사용시간 저장
         await query.update_last_use_content(id);
 
         return result;
@@ -285,14 +279,12 @@ const spaceContentAddControl = async (data) => {
 
 const spaceContentClose = async (user_id, data) => {
     try {
-        //1. contents 제거 시간 저장
         const content = await query.upsert_content_history(
             data.content_id,
             null,
             new Date().toUTCString()
         );
 
-        //2. 마지막 사용시간 저장
         await query.update_last_use_content(content.rows[0].id);
 
         const result = {

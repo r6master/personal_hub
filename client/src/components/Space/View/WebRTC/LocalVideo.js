@@ -13,7 +13,7 @@ import * as types from '../../type';
 const LocalVideo = props => {
     const dispatch = useDispatch();
     const { spaceID, currentUser, onNotificationOpen, onScreenShare, isScreenShare } = props;
-    const [isArCAM, setIsArCAM] = useState(false);
+    const [isCAM, setIsCAM] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
@@ -109,10 +109,10 @@ const LocalVideo = props => {
     const updateVideoTrack = async () => {
         let content = null;
         if (contents) {
-            let myContents = contents.filter(element => element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL);
+            const localCamContent = contents.filter(element => element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL);
 
-            if (myContents && myContents.length !== 0) {
-                content = myContents.reduce(function (prev, current) {
+            if (localCamContent && localCamContent.length !== 0) {
+                content = localCamContent.reduce(function (prev, current) {
                     return prev.last_time_use > current.last_time_use ? prev : current;
                 });
             }
@@ -127,7 +127,7 @@ const LocalVideo = props => {
                 activate: false,
             };
         }
-        setIsArCAM(content.activate);
+        setIsCAM(content.activate);
         if (content.activate) {
             onScreenShare(true);
         } else {
@@ -212,7 +212,7 @@ const LocalVideo = props => {
     return (
         <div
             id={'video_' + currentUser}
-            className={isArCAM ? 'Video' : 'VideoNone'}
+            className={isCAM ? 'Video' : 'VideoNone'}
             // TODO: 추후 ios 브라우저에서 cam open기능 확정되면 적용예정
             // onClick={async() => {if(videoStream && videoStream.current){
             //     await videoStream.current.srcObject.getTracks().forEach(track => {

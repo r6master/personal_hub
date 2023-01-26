@@ -479,6 +479,7 @@ const Space = props => {
                                 isControl={isControl}
                                 isFollow={isFollow}
                                 width={ref && ref.current && ref.current.clientWidth}
+                                height={ref && ref.current && ref.current.clientHeight}
                             />
                         </div>,
                     );

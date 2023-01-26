@@ -139,6 +139,27 @@ io.on('connection', (socket) => {
               space_id,
               user_id
             } = transaction.data;
+
+            const user = findUser(space_id, user_id);
+            if (user) {
+              responses.push({
+                target_id: socket.id,
+                data: {
+                  ...transaction,
+                  type: commonTypes.RESPONSE,
+                  sender_id: commonTypes.SERVER_ID,
+                  event: commonTypes.SPACE_JOINED,
+                  data: {
+                    type: 'join_sync_data',
+                    is_success: false,
+                    messsage: 'You are connected.',
+                    space_id: space_id,
+                  },
+                },
+              });
+              return;
+            }
+
             const results = await spaceProcessor.spaceJoin(
               space_id,
               transaction.data

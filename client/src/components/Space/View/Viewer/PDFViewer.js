@@ -27,7 +27,7 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, isFollow } = props;
+    const { content, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -71,6 +71,7 @@ const PDFViewer = props => {
                 }),
             );
             window.zoom = 100;
+            window.page = 1;
         } else {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -568,7 +569,20 @@ const PDFViewer = props => {
 
                     let ratio = 1;
                     if (!currentZoom) {
-                        ratio = width / image.width;
+                        if (image.width > image.height) {
+                            ratio = width / image.width;
+                            if (image.height * ratio > height) {
+                                ratio = height / image.height;
+                            }
+                        }
+
+                        if (image.height > image.width) {
+                            ratio = height / image.height;
+                            if (image.width * ratio > width) {
+                                ratio = width / image.width;
+                            }
+                        }
+
                         setStdRatio(ratio);
                         setZoom(ratio * 100);
                         window.zoom = ratio * 100;
@@ -590,7 +604,7 @@ const PDFViewer = props => {
 
                     if (document.getElementById('page-' + content.id + '-' + index) !== null) {
                         document.getElementById('page-' + content.id + '-' + index).style.width =
-                            image.width * ratio;
+                            image.width * ratio + 'px';
                         document.getElementById('page-' + content.id + '-' + index).style.height =
                             image.height * ratio + 'px';
                         document.getElementById(
@@ -598,8 +612,20 @@ const PDFViewer = props => {
                         ).style.transform = `translateY(${
                             (index - 1) * image.height * ratio + index * 10
                         }px)`;
-                        document.getElementById('page-' + content.id + '-' + index).style.left =
-                            '0px';
+                        if (pdfViewerRef.current.clientWidth < width) {
+                            document.getElementById('page-' + content.id + '-' + index).style.left =
+                                '0px';
+                        }
+
+                        if (pdfViewerRef.current.clientWidth >= width) {
+                            document.getElementById('page-' + content.id + '-' + index).style.left =
+                                '50%';
+                            document.getElementById(
+                                'page-' + content.id + '-' + index,
+                            ).style.transform =
+                                document.getElementById('page-' + content.id + '-' + index).style
+                                    .transform + ' translateX(-50%)';
+                        }
                     }
 
                     canvas.off('object:added');
@@ -1442,7 +1468,7 @@ const PDFViewer = props => {
     const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
 
-        let page = window.page;
+        let page = window.page ? window.page : 1;
 
         const pageHeight = (page - 1) * originImages[page].height * zoom * 0.01 + page * 10;
 
