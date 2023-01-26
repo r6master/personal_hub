@@ -47,14 +47,14 @@ const ResourceList = props => {
         type: null,
     });
 
-    React.useEffect(() => {
-        return () => {
-            dispatch(resetResource());
-            if (abortControllerRef.current) {
-                abortControllerRef.current.cancel();
-            }
-        };
-    }, []);
+    // React.useEffect(() => {
+    //     return () => {
+    //         dispatch(resetResource());
+    //         if (abortControllerRef.current) {
+    //             abortControllerRef.current.cancel();
+    //         }
+    //     };
+    // }, []);
 
     React.useEffect(() => {
         if (privacy_level && privacy_level.length > 0)

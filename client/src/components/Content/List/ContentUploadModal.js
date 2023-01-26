@@ -9,18 +9,19 @@ import { useSelector } from 'react-redux';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
 import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
 import Camera from '../../Common/Icon/Camera';
-import CrossSmall from '../../Common/Icon/CrossSmall';
 import Image2 from '../../Common/Icon/Image2';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import numberFormatter from '../../../utils/numberFormatter';
-
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
-
+import { pdfjs } from 'react-pdf';
+import moment from 'moment';
+import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 const ContentUploadModal = props => {
-    const { isOpen, onClose } = props;
+    const { isOpen, onClose, onUploadContent, onNotificationOpen } = props;
 
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
@@ -67,7 +68,10 @@ const ContentUploadModal = props => {
     const descriptionTextareaStyle = { resize: 'none' };
 
     React.useEffect(() => {
-        initModal();
+        if (isOpen) {
+            console.log('modal initialize');
+            initModal();
+        }
     }, [isOpen]);
     React.useEffect(() => {
         console.log(contentData);
@@ -75,23 +79,13 @@ const ContentUploadModal = props => {
     React.useEffect(() => {
         if (contentData.type !== '') {
             setFileSelectDisabled(false);
-            setContentData({
-                ...contentData,
-                name: '',
-                size: '',
-                thumbnail_file: '',
-                blob: '',
-                chapter: null,
-            });
+            resetFileData();
         }
 
         if (!contentData.type) {
             setFileSelectDisabled(true);
         }
     }, [contentData.type]);
-    React.useEffect(() => {
-        console.log(privacyLevelItemList);
-    }, [privacyLevelItemList]);
 
     const initModal = () => {
         setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
@@ -111,6 +105,8 @@ const ContentUploadModal = props => {
             ...contentData,
             company_id: currentUserCompanyID,
             updator_id: currentUserID,
+            privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
+            privacy_level_description: companyPrivacyLevel?.description,
         });
     };
 
@@ -121,7 +117,7 @@ const ContentUploadModal = props => {
             privacy_level: '',
             privacy_level_description: '',
             type: '',
-            // privacy_level: privacyLevel['company'],
+            privacy_level: companyPrivacyLevel?.id,
             name: '',
             size: '',
             thumbnail_file: '',
@@ -136,6 +132,20 @@ const ContentUploadModal = props => {
         setThumbnailSrc('');
         setPdfThumbnail('');
         // dispatch(resetPrivacyLevel);
+    };
+
+    const resetFileData = () => {
+        setContentData({
+            ...contentData,
+            name: '',
+            size: '',
+            thumbnail_file: '',
+            blob: '',
+            chapter: null,
+        });
+        setFileName('');
+        setThumbnailSrc('');
+        setPdfThumbnail('');
     };
 
     const getAcceptedFileTypes = () => {
@@ -153,6 +163,150 @@ const ContentUploadModal = props => {
             default:
                 return '.zip';
         }
+    };
+
+    const uploadPDF = async () => {
+        // extract img file from pdf canvas
+        const pdfCanvas = document.querySelector('.react-pdf__Page__canvas');
+        const thumbnailDataURL = pdfCanvas.toDataURL('image/png');
+        const thumbnailUrl = await fetch(thumbnailDataURL);
+        const thumbnailBlob = await thumbnailUrl.blob();
+        onUploadContent({ ...contentData, thumbnail_file: thumbnailBlob });
+    };
+
+    const importFileAndPreview = (file, revoke) => {
+        return new Promise((resolve, reject) => {
+            window.URL = window.URL || window.webkitURL;
+            let preview = window.URL.createObjectURL(file);
+            // remove reference
+            if (revoke) {
+                window.URL.revokeObjectURL(preview);
+            }
+            setTimeout(() => {
+                resolve(preview);
+            }, 100);
+        });
+    };
+
+    const getVideoThumbnail = (file, videoTimeInSeconds) => {
+        return new Promise((resolve, reject) => {
+            if (file.type.match('video')) {
+                importFileAndPreview(file).then(urlOfFIle => {
+                    let video = document.createElement('video');
+                    video.addEventListener('loadeddata', function () {
+                        video.currentTime = videoTimeInSeconds;
+                        video.play();
+                        const SETTIMEOUT_NAME = setTimeout(() => {
+                            video.pause();
+                            snapImage();
+                            clearTimeout(SETTIMEOUT_NAME);
+                        }, 1000);
+                    });
+                    const snapImage = function () {
+                        let canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                        let image = canvas.toDataURL();
+                        URL.revokeObjectURL(urlOfFIle);
+                        resolve(image);
+                    };
+                    video.preload = 'metadata';
+                    video.src = urlOfFIle;
+                    video.muted = true;
+                    video.playsInline = true;
+                    video.currentTime = videoTimeInSeconds;
+                    video.play();
+                });
+            } else {
+                reject('file not valid');
+            }
+        });
+    };
+
+    const handlePasrseJsonFile = async event => {
+        try {
+            if (!contentData.blob) {
+                onNotificationOpen({
+                    message: 'There is no video file.',
+                    type: 'error',
+                });
+                return;
+            }
+
+            if (
+                !event.target.files[0].type.includes('json') &&
+                !event.target.files[0].type.includes('text')
+            ) {
+                onNotificationOpen({
+                    message: 'The file format is invalid.',
+                    type: 'error',
+                });
+                return;
+            }
+
+            let data = await event.target.files[0].text();
+            const chapters = JSON.parse(data).chapters;
+            if (chapters) {
+                for (let i = 0; i < chapters.length; i++) {
+                    if (
+                        !chapters[i].timestamp ||
+                        !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
+                    ) {
+                        onNotificationOpen({
+                            message: 'There is no timestamp value',
+                            type: 'error',
+                        });
+                        return;
+                    }
+
+                    if (
+                        chapters[i].info &&
+                        chapters[i].info.keywords &&
+                        chapters[i].info.keywords.length > 0
+                    ) {
+                        chapters[i].info.keywords.map(item => {
+                            if (typeof item !== 'string') {
+                                onNotificationOpen({
+                                    message: 'Keyword is not a string',
+                                    type: 'error',
+                                });
+                                return;
+                            }
+                        });
+                    }
+
+                    let a = chapters[i].timestamp.split(':');
+                    let seconds = +a[0] * 60 * 60 + +a[1] * 60 + +a[2];
+
+                    await getVideoThumbnail(contentData.blob, seconds).then(data => {
+                        chapters[i].thumbnail_file = data;
+                    });
+
+                    // setInformationProgress(((i + 1) / chapters.length) * 100);
+                }
+            }
+
+            setContentData({
+                ...contentData,
+                chapters: chapters,
+            });
+            onNotificationOpen({
+                message: 'Information File has been added successfully',
+                type: 'success',
+            });
+        } catch (e) {
+            onNotificationOpen({
+                message: 'Information File could not be added',
+                type: 'error',
+            });
+        }
+    };
+
+    const handleUpload = () => {
+        if (contentData.type === 'pdf') return uploadPDF();
+
+        onUploadContent(contentData);
     };
 
     const handleClose = () => {
@@ -185,6 +339,8 @@ const ContentUploadModal = props => {
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
+            console.log(pdfUrl);
+
             setPdfThumbnail(pdfUrl);
         }
         setFileName(sourceFile.name.normalize('NFC'));
@@ -248,6 +404,7 @@ const ContentUploadModal = props => {
         });
     };
 
+    //// Rendering ////
     const renderFileInfo = (
         <>
             <label className="Body2">File</label>
@@ -259,7 +416,7 @@ const ContentUploadModal = props => {
 
                 <span className="FileName Body1">{fileName}</span>
                 <span className="Inter">{numberFormatter(contentData.size, 2)}</span>
-                <div className="RemoveFileButton" onClick={resetModal}>
+                <div className="RemoveFileButton" onClick={resetFileData}>
                     <CrossSmall2 />
                 </div>
             </div>
@@ -272,6 +429,7 @@ const ContentUploadModal = props => {
                 title="Type"
                 item={contentType}
                 onChange={handleChangeContentType}
+                value={contentData.type}
                 color={'#4C4C4C'}
             />
 
@@ -299,7 +457,7 @@ const ContentUploadModal = props => {
     const renderVideoOptions = (
         <div className="VideoOptions">
             <button
-                className="DropdownButtonText CapturingButton"
+                className="ButtonText4 CapturingButton"
                 onClick={() => {
                     if (contentData.blob) setIsAutoCut(!isAutoCut);
                 }}
@@ -307,9 +465,9 @@ const ContentUploadModal = props => {
                 <ContentCutIcon />
                 Use Auto Chapter Capturing
             </button>
-            <hr />
+            <hr className="VideoOptionsDivider" />
             <div className="AddInformationFileLayout">
-                <label className="DropdownButtonText AddInformationButton" for="input-file">
+                <label className="ButtonText4 AddInformationButton" for="input-file">
                     <UploadFileIcon />
                     Add Information File
                 </label>
@@ -368,6 +526,7 @@ const ContentUploadModal = props => {
                         title={'Privacy Level'}
                         optionType={'privacy_level'}
                         item={privacyLevelItemList}
+                        value={contentData.privacy_level}
                         onChange={handleChangePrivacyLevel}
                     />
                     {contentData.privacy_level_description ? (
@@ -424,7 +583,7 @@ const ContentUploadModal = props => {
                     </label>
                 </span>
                 <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
-                    <CrossSmall />
+                    <FilledCrossCircle />
                 </div>
             </div>
         </>
@@ -442,7 +601,9 @@ const ContentUploadModal = props => {
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
             <div className="InfoBox">{renderVersionInputBox}</div>
-            <div className="InfoBox"> {renderThumbnailBox}</div>
+            {contentData.type === 'model' || contentData.type === 'video' ? (
+                <div className="InfoBox"> {renderThumbnailBox}</div>
+            ) : null}
         </div>
     );
 
@@ -454,9 +615,11 @@ const ContentUploadModal = props => {
                 contents={renderModalContent}
                 isOpen={isOpen}
                 isClose={true}
+                isDisabled={true}
                 onClick={handleClose}
-                // onConfirm={handleCreateBundleContent}
+                onConfirm={handleUpload}
                 width={'43.25rem'}
+                height={'53.125rem'}
                 action={null}
                 // isDisabled={ableToUpload}
             />

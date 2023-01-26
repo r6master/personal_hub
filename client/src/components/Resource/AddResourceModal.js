@@ -715,7 +715,7 @@ const AddResourceModal = props => {
                 // action={isUploading ? renderUploadAction : renderAction}
                 isOpen={isOpen}
                 width="43.25rem"
-                height="55.25rem"
+                // height="55.25rem"
                 confirmButtonText={'Upload'}
                 isClose={true}
                 isDisabled={ableToUpload}

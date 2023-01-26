@@ -264,20 +264,21 @@ input:disabled {
   padding: 0.5rem;
 }
 
-.CapturingButton {
+/* .CapturingButton {
   display: flex;
   align-items: center;
   width: 100%;
   gap: 8px;
   height: 36.5px;
-  /* margin: 16px 40px; */
   padding: 9.5px 16px;
   background: #FFFFFF;
   border: 1px solid #8F90A6;
   border-radius: 4px;
   color: #8F90A6;
   cursor: pointer;
-}
+} */
+
+
 
 .AddInformationFileLayout{
   width: 100%;
@@ -285,7 +286,7 @@ input:disabled {
   /* padding: 16px 40px; */
 }
 
-.AddInformationButton 
+/* .AddInformationButton 
 {
   display: flex;
   gap: 8px;
@@ -298,7 +299,7 @@ input:disabled {
   padding: 9.5px 16px;
   color: #8F90A6;
   cursor: pointer;
-}
+} */
 
 .PrivacyLevelDescription{
   color:#B8BEC5;

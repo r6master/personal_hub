@@ -222,6 +222,7 @@
     flex-direction: column;
     width: 100%;
     align-items: center;
+    overflow-y: auto;
 }
 
 .ContentsModalAction {
@@ -255,6 +256,7 @@
     padding-left: 45px;
     padding-right: 45px;
     padding-bottom: 20px;
+
 }
 
 .SelectFileBox{
@@ -275,7 +277,7 @@
     align-items: flex-start;
     width: 100%;
     height: auto;
-    padding-top: 2rem;
+    padding-top: 1.8rem;
     gap: .5rem;
   }
   
@@ -320,7 +322,46 @@
 
   .VideoOptions {
     margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
   }
+
+  .VideoOptionsDivider{
+    border: 0.5px solid #E6E6E6;
+    margin: 1rem 0;
+}
+  
+
+  .CapturingButton {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+
+    padding: 9.5px 16px;
+    background: #FFFFFF;
+  
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  
+  .AddInformationButton {
+    display: flex;
+    grid-gap: 8px;
+    gap: 8px;
+    align-items: center;
+    width: 210px;
+
+    background: #FFFFFF;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    padding: 9.5px 16px;
+    cursor: pointer;
+  }
+
 /*End Upload Content Modal*/
 
 /*Add Bundle Content Modal*/
