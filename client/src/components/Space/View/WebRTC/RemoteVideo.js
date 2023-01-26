@@ -1,10 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import '../../Style/Space.css';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import * as types from '../../type';
 
 const RemoteVideo = props => {
-    const dispatch = useDispatch();
     const { user, content } = props;
     const videoStream = useRef(null);
     const current_content = useRef(content);
@@ -119,8 +118,13 @@ const RemoteVideo = props => {
     };
 
     return (
-        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
-            <video playsInline autoPlay ref={videoStream}></video>
+        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref} >
+            <video
+                playsInline
+                autoPlay
+                ref={videoStream}
+                
+            ></video>
         </div>
     );
 };

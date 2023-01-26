@@ -27,7 +27,7 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 
 const PDFViewer = props => {
-    const { content, isControl, width, isFollow } = props;
+    const { content, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -71,6 +71,7 @@ const PDFViewer = props => {
                 }),
             );
             window.zoom = 100;
+            window.page = 1;
         } else {
             dispatch(resetContentMarkUps());
             initTextSubToolOption();
@@ -568,7 +569,20 @@ const PDFViewer = props => {
 
                     let ratio = 1;
                     if (!currentZoom) {
-                        ratio = width / image.width;
+                        if (image.width > image.height) {
+                            ratio = width / image.width;
+                            if (image.height * ratio > height) {
+                                ratio = height / image.height;
+                            }
+                        }
+
+                        if (image.height > image.width) {
+                            ratio = height / image.height;
+                            if (image.width * ratio > width) {
+                                ratio = width / image.width;
+                            }
+                        }
+
                         setStdRatio(ratio);
                         setZoom(ratio * 100);
                         window.zoom = ratio * 100;
@@ -590,7 +604,7 @@ const PDFViewer = props => {
 
                     if (document.getElementById('page-' + content.id + '-' + index) !== null) {
                         document.getElementById('page-' + content.id + '-' + index).style.width =
-                            image.width * ratio;
+                            image.width * ratio + 'px';
                         document.getElementById('page-' + content.id + '-' + index).style.height =
                             image.height * ratio + 'px';
                         document.getElementById(
@@ -598,8 +612,20 @@ const PDFViewer = props => {
                         ).style.transform = `translateY(${
                             (index - 1) * image.height * ratio + index * 10
                         }px)`;
-                        document.getElementById('page-' + content.id + '-' + index).style.left =
-                            '0px';
+                        if (pdfViewerRef.current.clientWidth < width) {
+                            document.getElementById('page-' + content.id + '-' + index).style.left =
+                                '0px';
+                        }
+
+                        if (pdfViewerRef.current.clientWidth >= width) {
+                            document.getElementById('page-' + content.id + '-' + index).style.left =
+                                '50%';
+                            document.getElementById(
+                                'page-' + content.id + '-' + index,
+                            ).style.transform =
+                                document.getElementById('page-' + content.id + '-' + index).style
+                                    .transform + ' translateX(-50%)';
+                        }
                     }
 
                     canvas.off('object:added');
@@ -655,7 +681,7 @@ const PDFViewer = props => {
         fabricObjects[page].renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(currentUser.data.id, types.MARKUP_LINE, markup_data);
+        addMarkup(types.MARKUP_LINE, markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -668,7 +694,7 @@ const PDFViewer = props => {
             attribute: null,
             data: { page: page.currentPage },
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
     };
 
     //page move event
@@ -713,7 +739,7 @@ const PDFViewer = props => {
                 },
             },
         };
-        addControl(currentUser.data.id, types.PAN, control_data);
+        addControl(types.PAN, control_data);
     };
 
     /**local object add function */
@@ -743,7 +769,7 @@ const PDFViewer = props => {
             },
         };
 
-        updateMarkup(currentUser.data.id, types.MARKUP_TEXT, { ...markup_data, mode: target.type });
+        updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -943,7 +969,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaser = event => {
@@ -970,7 +996,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
 
     const handleLaserEnd = event => {
@@ -998,7 +1024,7 @@ const PDFViewer = props => {
                 page: page,
             },
         };
-        addMarkup(currentUser.data.id, types.POINTING_TOOL, data);
+        addMarkup(types.POINTING_TOOL, data);
     };
     /** end laser fade out 기능 개발중 */
 
@@ -1081,7 +1107,7 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                addMarkup(currentUser.data.id, types.MARKUP_TEXT, markup_data);
+                addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
                 fabricObjects[page].remove(target);
@@ -1256,7 +1282,7 @@ const PDFViewer = props => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
 
-                addMarkup(currentUser.data.id, event, element);
+                addMarkup(event, element);
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element, element.data.page);
             });
@@ -1273,7 +1299,7 @@ const PDFViewer = props => {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(currentUser.data.id, event, element);
+                updateMarkup(event, element);
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             });
         }
@@ -1303,7 +1329,7 @@ const PDFViewer = props => {
             dispatch(removeContentMarkUps(element.id));
         });
 
-        clearMarkups(currentUser.data.id, types.MARKUP_REMOVE_ALL, {
+        clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -1320,7 +1346,7 @@ const PDFViewer = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
 
-        addControl(currentUser.data.id, types.ZOOM, control_data);
+        addControl(types.ZOOM, control_data);
         sendPanData();
 
         if (!isFollow) {
@@ -1442,7 +1468,7 @@ const PDFViewer = props => {
     const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
 
-        let page = window.page;
+        let page = window.page ? window.page : 1;
 
         const pageHeight = (page - 1) * originImages[page].height * zoom * 0.01 + page * 10;
 
@@ -1472,7 +1498,7 @@ const PDFViewer = props => {
             },
         };
 
-        addControl(currentUser.data.id, types.PAN, control_data);
+        addControl(types.PAN, control_data);
     };
 
     const mouseUpHandler = function () {

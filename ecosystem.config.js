@@ -15,7 +15,7 @@ module.exports = {
         },
         {
             name: "zinnoHUB-Client",
-            script: "npm run serve",
+            script: "npx serve -s ./client/build",
             watch: ["client", "config"],
             // Delay between restart
             watch_delay: 60000,
