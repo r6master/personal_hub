@@ -31,7 +31,7 @@ const Memo = props => {
     }, [isCreateMode]);
 
     const handleCreateMemo = async () => {
-        addMemo(values.space_id, currentUser.data.id, values.content && values.content.id, values.data);
+        addMemo(values.space_id, values.content && values.content.id, values.data);
         setIsCreateMode(!isCreateMode);
     };
 

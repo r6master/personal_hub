@@ -23,11 +23,10 @@ const spaceJoin = async (space_id, data) => {
       module_id.rows[0].id
     );
 
-    // 1. address에 해당하는 최신 접속정보 호출
     const space = await query.get_space_by_space_id(space_id);
     const users = await query.get_space_users(space_id);
 
-    // 1-1. convert user's profile_image url to real address || randomColor
+    // 1-1. convert user's profile_image url to real address
     await Promise.all(
       users.rows.map(async (element) => {
         if (element.profile_url !== null) {
@@ -129,21 +128,7 @@ const spaceJoin = async (space_id, data) => {
       })
     );
 
-    const current_user = users.rows.find(
-      (element) => element.user_id === user_id
-    );
-
-    if (current_user === null || space.rows.length < 0)
-      return {
-        [commonTypes.SPACE_JOINED]: {
-          type: 'join_sync_data',
-          is_success: false,
-          space_id: space_id,
-        },
-      };
-
     let result = {
-      // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.SPACE_JOINED]: {
         type: 'join_sync_data',
         is_success: true,
@@ -151,15 +136,10 @@ const spaceJoin = async (space_id, data) => {
         messsage: '',
         space: {
           ...space.rows[0],
-          users: users.rows.filter((element) => element.user_id !== user_id),
+          users: users.rows,
           contents: contents.rows,
         },
-      },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
-      [commonTypes.USER_SPACE_JOIN]: {
-        type: 'join',
-        user: current_user,
-      },
+      }
     };
 
     if (contents.rows && contents.rows.length > 0) {
@@ -193,7 +173,6 @@ const spaceJoin = async (space_id, data) => {
 
 const spaceTakeControl = async (space_id, user_id) => {
   try {
-    //1. space user DB update
     let giver = await query.get_has_control_user_by_space_id(space_id);
 
     if (giver.rows.length > 0)
@@ -208,12 +187,10 @@ const spaceTakeControl = async (space_id, user_id) => {
     );
 
     const result = {
-      // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.USER_CONTROL_TAKE]: {
         type: 'take_control',
         target: receiver.rows[0],
       },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
       [commonTypes.CONTROL_TAKEN]: {
         is_success: true,
         message: null,
@@ -234,8 +211,7 @@ const spaceTakeControl = async (space_id, user_id) => {
 
 const spaceExit = async (space_id, user_id) => {
   try {
-    //1. space user DB update
-    const user = await query.exit_user_space(space_id, user_id);
+    await query.exit_user_space(space_id, user_id);
 
     const content = await query.update_last_use_content_camera(
       space_id,
@@ -243,12 +219,10 @@ const spaceExit = async (space_id, user_id) => {
     );
 
     const result = {
-      // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.USER_SPACE_EXIT]: {
         type: 'exit',
         id: user_id,
       },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
       [commonTypes.SPACE_EXITTED]: {
         is_success: true,
         message: `user (${user_id}) exited space : ${space_id}`,
@@ -302,18 +276,14 @@ const spaceClose = async (space_id, user_id, isAccess) => {
       }
     }
 
-    //1. space content 종료
     await query.force_end_content_history(space_id);
 
-    //2. space 종료
     await query.quit_space(space_id);
 
     const result = {
-      // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.USER_SPACE_CLOSE]: {
         type: 'close_space',
       },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
       [commonTypes.SPACE_CLOSED]: {
         is_success: true,
         message: `Space successfully closed`,
@@ -409,26 +379,24 @@ const spaceMemo = async (data, user_id) => {
     }
 
     const memo_data = {
-      space_id: data.space_id, // space id , cannot be null
-      memo_id: memo_id, // memo id generated , cannot be null
-      user_id: user_id, // user registering this memo , if not me, this memo is not modifiable by me. , cannot be null
+      space_id: data.space_id,
+      memo_id: memo_id,
+      user_id: user_id,
       first_name: user.rows[0].first_name,
       last_name: user.rows[0].last_name,
       profile_url: user.rows[0].profile_url,
-      data: data.data, // memo data, can be null
-      content_id: data.content_id, // related content , can be null
+      data: data.data,
+      content_id: data.content_id,
       content_name: content,
-      time_created: time_created, // memo timestamp , cannot be null
-      closed: false, // always false because closed memo will not be transfered
+      time_created: time_created,
+      closed: false,
     };
 
     const result = {
-      // 접속요청자 데이터 동기화(접속요청자 정보만 제외한 데이터)
       [commonTypes.USER_MEMO_ADD]: {
         type: 'add_markup',
         memo_data,
       },
-      // space 접속한 유저 데이터 동기화(접속자 정보만)
       [commonTypes.MEMO_ADDED]: {
         is_success: true,
         message: `Memo successfully added`,

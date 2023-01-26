@@ -31,7 +31,7 @@ const ContentListItem = props => {
         if (content.activate) {
             setIsActivate(!isActivate);
         }
-        activateContent(space.id, content.id, currentUserID);
+        activateContent(space.id, content.id);
     };
 
     return (

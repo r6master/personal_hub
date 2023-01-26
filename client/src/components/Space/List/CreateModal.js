@@ -5,9 +5,11 @@ import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchPrivacyLevelData } from '../../../actions';
+import { useHistory } from 'react-router-dom';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
+    const history = useHistory();
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
@@ -39,7 +41,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
+            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
         });
     }, [isOpen]);
 
@@ -94,10 +96,14 @@ const CreateModal = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, message } = request.data;
+        const { is_success, message, result } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${result}`,
+            });
         } else {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
