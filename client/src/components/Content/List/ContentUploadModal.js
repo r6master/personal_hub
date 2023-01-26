@@ -1,7 +1,7 @@
 import React from 'react';
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
-import { Button, TextareaAutosize } from '@mui/material';
+import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import CrossSmall2 from '../../Common/Icon/CrossSmall2';
 import * as commonTypes from '../../type';
@@ -19,10 +19,13 @@ import AutoChapterCapturingModal from './AutoChapterCapturingModal';
 import { pdfjs } from 'react-pdf';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
+import { TreeItem, TreeView } from '@mui/lab';
+import { CheckBox, ChevronRight, ExpandMore } from '@mui/icons-material';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, onNotificationOpen } = props;
 
+    const groupsTreeData = useSelector(state => state.groups.tree_data);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const currentUserID = useSelector(state => state.current_user.data.id);
     const currentUserCompanyID = useSelector(state => state.current_user.data.company_id);
@@ -38,7 +41,9 @@ const ContentUploadModal = props => {
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
     const [fileName, setFileName] = React.useState('');
+    const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
+    const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(true);
     const [contentData, setContentData] = React.useState({
         company_id: '',
         privacy_level: '',
@@ -62,19 +67,28 @@ const ContentUploadModal = props => {
         padding: '0.5rem 1rem',
         display: 'flex',
         gap: '0.5rem',
-        backgroundColor: fileSelectDisabled ? '#F2F2F2' : 'unset',
+        backgroundColor: fileSelectDisabled ? '#E6E6E6' : 'unset',
+        color: fileSelectDisabled ? '#7F7F7F' : ' #4c4c4c',
     };
 
     const descriptionTextareaStyle = { resize: 'none' };
 
     React.useEffect(() => {
+        console.log(groupsTreeData);
         if (isOpen) {
             console.log('modal initialize');
             initModal();
         }
     }, [isOpen]);
+
     React.useEffect(() => {
         console.log(contentData);
+        const { privacy_level, title, size, type } = contentData;
+        if (privacy_level && title && size && type) {
+            setIsUploadDisabled(false);
+        } else {
+            setIsUploadDisabled(true);
+        }
     }, [contentData]);
     React.useEffect(() => {
         if (contentData.type !== '') {
@@ -86,6 +100,13 @@ const ContentUploadModal = props => {
             setFileSelectDisabled(true);
         }
     }, [contentData.type]);
+
+    React.useEffect(() => {
+        if (contentData.privacy_level === groupPrivacyLevel.id) {
+            return setIsRenderGroupTree(true);
+        }
+        setIsRenderGroupTree(false);
+    }, [contentData.privacy_level]);
 
     const initModal = () => {
         setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
@@ -130,7 +151,6 @@ const ContentUploadModal = props => {
 
         setFileName('');
         setThumbnailSrc('');
-        setPdfThumbnail('');
         // dispatch(resetPrivacyLevel);
     };
 
@@ -145,7 +165,6 @@ const ContentUploadModal = props => {
         });
         setFileName('');
         setThumbnailSrc('');
-        setPdfThumbnail('');
     };
 
     const getAcceptedFileTypes = () => {
@@ -162,6 +181,21 @@ const ContentUploadModal = props => {
                 return '.pdf';
             default:
                 return '.zip';
+        }
+    };
+
+    const getFileTypeText = () => {
+        switch (contentData.type) {
+            case 'model':
+                return '3D';
+            case 'video':
+                return 'VIDEO';
+            case 'image':
+                return 'IMG';
+            case 'pdf':
+                return 'PDF';
+            default:
+                return 'ZIP';
         }
     };
 
@@ -224,7 +258,7 @@ const ContentUploadModal = props => {
         });
     };
 
-    const handlePasrseJsonFile = async event => {
+    const handleParseJsonFile = async event => {
         try {
             if (!contentData.blob) {
                 onNotificationOpen({
@@ -353,8 +387,7 @@ const ContentUploadModal = props => {
     };
 
     const handleChangePrivacyLevel = prop => {
-        // if (groupPrivacyLevel === prop.type) onGroupModalOpen();
-        if (groupPrivacyLevel.id === prop.type) console.log('Group');
+        // if (groupPrivacyLevel === prop.type) setIsRenderGroupTree(true);
         setContentData({
             ...contentData,
             privacy_level: prop.type,
@@ -408,7 +441,9 @@ const ContentUploadModal = props => {
     const renderFileInfo = (
         <>
             <label className="Body2">File</label>
-
+            <div className="FileType BoxStyle">
+                <span className="ButtonText4">{getFileTypeText()}</span>
+            </div>
             <div className="BoxStyle FileInfo">
                 <div className="FileIcon">
                     <ContentIcon type={contentData.type} size={18} />
@@ -463,7 +498,7 @@ const ContentUploadModal = props => {
                 }}
             >
                 <ContentCutIcon />
-                Use Auto Chapter Capturing
+                Use Auto Cut
             </button>
             <hr className="VideoOptionsDivider" />
             <div className="AddInformationFileLayout">
@@ -476,7 +511,7 @@ const ContentUploadModal = props => {
                     id="input-file"
                     style={{ display: 'none' }}
                     accept={'.txt, .json'}
-                    // onChange={handlePasrseJsonFile}
+                    onChange={handleParseJsonFile}
                 />
             </div>
         </div>
@@ -536,6 +571,37 @@ const ContentUploadModal = props => {
                     ) : null}
                 </>
             )}
+        </>
+    );
+
+    const renderGroupTree = (
+        <>
+            <div>
+                <TreeView
+                    defaultCollapseIcon={<ExpandMore />}
+                    defaultExpandIcon={<ChevronRight />}
+                    sx={{ height: 216, flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
+                >
+                    <TreeItem
+                        nodeId="1"
+                        label={<FormControlLabel label="Parent" control={<Checkbox />} />}
+                    >
+                        {groupsTreeData[0].children.map(child => {
+                            return (
+                                <TreeItem
+                                    nodeId="2"
+                                    label={
+                                        <FormControlLabel
+                                            label={child.title}
+                                            control={<Checkbox />}
+                                        />
+                                    }
+                                />
+                            );
+                        })}
+                    </TreeItem>
+                </TreeView>
+            </div>
         </>
     );
 
@@ -600,6 +666,7 @@ const ContentUploadModal = props => {
             <div className="InfoBox">{renderTitleInput}</div>
             <div className="InfoBox">{renderDescriptionInput}</div>
             <div className="InfoBox">{renderPrivacyLevel}</div>
+            {isRenderGroupTree ? renderGroupTree : null}
             <div className="InfoBox">{renderVersionInputBox}</div>
             {contentData.type === 'model' || contentData.type === 'video' ? (
                 <div className="InfoBox"> {renderThumbnailBox}</div>
@@ -615,7 +682,7 @@ const ContentUploadModal = props => {
                 contents={renderModalContent}
                 isOpen={isOpen}
                 isClose={true}
-                isDisabled={true}
+                isDisabled={isUploadDisabled}
                 onClick={handleClose}
                 onConfirm={handleUpload}
                 width={'43.25rem'}

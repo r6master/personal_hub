@@ -177,35 +177,7 @@ input[type=text]:disabled {
   padding-bottom: 20px;
 }
 
-.FileInfo{
-  display: flex;
-  align-items: center;
-  padding: 10px 16px;
-  gap: 1rem;
-  background: #F3F4F5;
-  width: 100%;
-}
 
-.FileIcon {
-  width: 24px;
-    height: 24px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.FileName{
-  width: 334px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.RemoveFileButton{
-  display: flex;
-  margin-left: auto;
-  cursor: pointer;
-}
 
 .AddResourceContainer .AddInputBox {
   display: flex;

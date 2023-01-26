@@ -351,6 +351,7 @@ const Contents = props => {
                     isUploading={isUploading}
                     onClose={() => setIsContentUploadModal(false)}
                     onUploadContent={onUploadContent}
+                    onNotificationOpen={handleNotificationOpen}
                 />
             ) : null}
             <CreateBundleContentModal
