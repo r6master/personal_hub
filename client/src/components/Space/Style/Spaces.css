@@ -88,6 +88,10 @@
   margin-bottom: 1rem;
 }
 
+.SpacesHeaderBottom .SelectBoxBaseFrame {
+  text-transform: capitalize;
+}
+
 .PaginationLayout {
   margin-top: auto;
 }

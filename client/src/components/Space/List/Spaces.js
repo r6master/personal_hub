@@ -70,7 +70,7 @@ const Spaces = props => {
     useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
+            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
