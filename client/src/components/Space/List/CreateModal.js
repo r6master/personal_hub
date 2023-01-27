@@ -118,7 +118,7 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel">Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Settings</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             return (
@@ -156,7 +156,7 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="InputLayout">
-                    <div className="CreateName Body2">
+                    <div className="CreateName Body2" style={{  color: '#7F7F7F' }}>
                         <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
@@ -165,7 +165,7 @@ const CreateModal = props => {
                         ></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Label Body2">Description(Optional)</label>
+                        <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
                         ></textarea>

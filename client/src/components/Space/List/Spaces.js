@@ -175,7 +175,7 @@ const Spaces = props => {
         return result;
     };
 
-    const handleRowClick = (e, data) => {
+    const handleRowClick = (data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
     };
@@ -274,6 +274,7 @@ const Spaces = props => {
                                     selectedRow={selectedRow}
                                     onOpenSpace={handleOpenClickSpace}
                                     onRefresh={handleRefresh}
+                                    isSpaceInfo={isSpaceInfo}
                                     />
                             </div>
                             <div className="PaginationLayout">

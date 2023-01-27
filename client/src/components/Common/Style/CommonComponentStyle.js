@@ -1,5 +1,7 @@
 import * as ColorTypes from './ColorType';
-import { createTheme, experimental_sx as sx } from '@mui/material/styles';
+import { createTheme, experimental_sx as sx, styled } from '@mui/material/styles';
+import React from 'react';
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
@@ -276,3 +278,18 @@ export const BaseCardStyle = isActive => [
         border: '1px solid #1890ff',
     },
 ];
+
+export const StyledToolTip = styled(({ className, ...props }) => (
+    <Tooltip {...props} arrow classes={{popper: className}} />
+))(() => ({
+    [`& .${tooltipClasses.arrow}`] : {
+        color : '#2D3E60',
+        width: '16px',
+        height: '9px'
+    },
+    [`& .${tooltipClasses.tooltip}`] : {
+        backgroundColor: '#2D3E60',
+        padding: '4px 8px 5px',
+        borderRadius: '2px',
+    }
+}));

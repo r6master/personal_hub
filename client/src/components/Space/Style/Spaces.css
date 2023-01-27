@@ -44,6 +44,7 @@
   padding-left: 5.25rem;
   padding-right: 5.25rem;
   padding-bottom: 2rem;
+  min-width: 1048px;
 }
 
 .SpacesPageLayout {
@@ -167,7 +168,13 @@
   color: #12273D;
 }
 
-.SpaceInfoModal .SpaceTitle div {
+.SpaceInfoModal .TextClip {
+  width: 100%;
+  white-space: pre-line;
+  word-wrap: break-word;
+}
+
+.SpaceInfoModal .SpaceTitle span {
   margin-left: 8px;
 }
 
@@ -772,17 +779,6 @@
   border-radius: 0.25rem;
 }
 
-.MoreOption .DropBox:before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -30px;
-  margin-top: -15px;
-  border: 15px solid transparent;
-  border-right: 15px solid #FFFFFF;
-  z-index: 0;
-}
-
 /*END MoreOption Button*/
 
 /* Lobby Table */
@@ -792,50 +788,88 @@
   flex: 1;
   margin-bottom: 2rem;
   height: 100%;
+  width: 100%;
   max-height: 40.68rem;
+  min-height: 540px;
 }
 
-.TableLayout .MuiTableContainer-root {
+.TableLayout .TableHeader {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 16px 24px 8px;
+  border-bottom: 2px solid #E6E6E6;
+  border-radius: 4px 4px 0px 0px;
+}
+
+.TableLayout .TableBody {
+  overflow: auto;
   -ms-overflow-style: none;
 }
 
-.TableLayout .MuiTableContainer-root::-webkit-scrollbar {
+.TableLayout .TableBody::-webkit-scrollbar {
   display: none;
 }
 
-.LobbyTableRow td{
+.TableLayout .TableRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 23.5px 24px;
+  border-bottom: 1px solid #E6E6E6;
   height: 67px;
+  text-align: center;
 }
 
-.TableCellContent {
+.TableLayout .TableRow:hover {
+  background-color: #E6E6E6;
+}
+
+.TableLayout .SelectedRow {
+  background-color: #E6E6E6;
+}
+
+.TableLayout .TableCell .Title {
   display: flex;
   align-items: center;
-  width: 330px;
-  gap: 18px
+  gap: 18px;
+  text-align: left;
 }
 
-.TableCellTitle {
+.TextEllipsis {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 260px;
 }
 
 .PrivacyIcon {
   margin-top: 8px
 }
 
+.TableLayout .OptionDropDown {
+  position: absolute;
+  display: block;
+  right: 88px;
+}
+
 .TableLayout .DropBox {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 8px 0px;
 
   width: 141px;
   height: auto;
 
   background: #FFFFFF;
-  border-radius: 8px;
+  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
 }
 
 .TableLayout .DropBox .DropBoxItem {
@@ -846,30 +880,68 @@
   gap: 10px;
   cursor: pointer;
   width: 141px;
-  height: 31px;
+  height: auto;
 }
 
 .TableLayout .DropBox .DropBoxItem:last-child {
-  color: #FF3B3B;
+  color: #FF6565;
 }
 
 .TableLayout .DropBox .DropBoxItem:hover {
-  background-color: #E7E9EC;
+  background-color: #E6E6E6;
 }
 
-.TableLayout .MoreOption .DropBox:before {
-  z-index: 0;
+.ConfirmMessage {
   position: absolute;
-  top: 6px;
-  left: 87.5%;
-  margin-left: -10px;
-  content: "";
-  display: block;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 10px solid white;
-  border-top: 0px solid transparent;
+  top: 36.58%;
+  left: 41.25%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 35000;
+  width: 270px;
+  padding: 0px;
+  background: #FFFFFF;
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+  border-radius: 14px;
 }
+
+.ConfirmMessage .MessageContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  color: #000000;
+  padding: 20px 16px;
+  border-bottom: 0.5px solid #E6E6E6;
+  gap: 2px;
+}
+
+.ConfirmMessage .MessageButton {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+}
+
+.ConfirmMessage .MessageButton div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  color: #007AFF;
+  cursor: pointer;
+}
+
+.ConfirmMessage .MessageButton div:first-child {
+  border-right: 0.5px solid #E6E6E6;
+}
+
 
 /* End Lobby Table */
 @media(max-width: 550px) {
@@ -919,7 +991,7 @@
 
 @media(max-width: 1536px) {
 
-  .LobbyTableRow td{
+  .TableLayout .TableRow{
     height: 56px;
   }
 }

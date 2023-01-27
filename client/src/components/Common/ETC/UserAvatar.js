@@ -1,6 +1,7 @@
 import { Avatar, Tooltip } from '@mui/material';
 import * as React from 'react';
 import { randomColor } from '../../../utils/randomString';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 
 const UserAvatar = props => {
@@ -45,7 +46,7 @@ const UserAvatar = props => {
             }
 
             tempAvatar = (
-                <Tooltip title={`${user.first_name} ${user.last_name}`}>{tempAvatar}</Tooltip>
+                <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>{tempAvatar}</StyledToolTip>
             );
 
             if (color) {

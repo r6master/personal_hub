@@ -98,15 +98,16 @@ const InfoModal = props => {
 
     const renderContents = (
         <div className="SpaceInfoModal">
-            <label className="Body2">{space.company_name}</label>
+            <label className="Body2 TextClip">{space.company_name}</label>
             <label className="SpaceTitle Title2">
-                {space.title}
-                <div>{checkSpacePrivacy(space.privacy_level)}</div>
+                <div className="TextClip">{space.title}
+                    <span>{checkSpacePrivacy(space.privacy_level)}</span>
+                </div>
             </label>
-            <label className="Body2">{`Create at ${
+            <label className="Body2 TextClip">{`Create at ${
                 space.time_created && getLocalTime(space.time_created).daysAgo
             }`}</label>
-            <label className="Body2 SpaceDescription">{space.description}</label>
+            <label className="Body2 SpaceDescription TextClip">{space.description}</label>
             <div className="SpaceMoreInfo">
                 <div className="Users">
                     <div className="Owner">
