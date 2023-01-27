@@ -887,6 +887,12 @@
 .TableLayout .DropBox .DropBoxItem:hover {
   background-color: #E6E6E6;
 }
+.TableLayout .DropBox .DropBoxItem:hover:first-child {
+  border-radius: 14px 14px 0px 0px;
+}
+.TableLayout .DropBox .DropBoxItem:hover:last-child {
+  border-radius: 0px 0px 14px 14px;
+}
 
 .ConfirmMessage {
   position: absolute;

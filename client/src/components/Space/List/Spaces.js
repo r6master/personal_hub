@@ -226,7 +226,7 @@ const Spaces = props => {
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
-            privacy_level : element.name? element.name : null
+            privacy_level : element.name? element.name.toUpperCase() : null
         };
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
@@ -253,7 +253,7 @@ const Spaces = props => {
                         title="Privacy level" 
                         item={privacyLevel}
                         onChange={handleChangePrivacyOption}
-                    />
+                        />
                     <SearchBox
                         height="3rem"
                         searchType="Space code or Name"

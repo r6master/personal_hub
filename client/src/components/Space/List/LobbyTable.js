@@ -186,19 +186,19 @@ function LobbyTable(props) {
                                             onClick={()=> handleDeleteClick(space)}>
                                             Delete
                                         </div>
-                                        <ConfirmMessage
-                                            title="Delete"
-                                            description="Would you like to delete the space?"
-                                            isOpen={isDeleteModalOpen}
-                                            onClick={() => handleDeleteSpace(space)}
-                                            onCancel={()=> setIsDeleteModalOpen(false)}
-                                            buttonText="Delete"
-                                        />
                                     </>) 
                                     : ''
                                 }
                             </div>
                         </div>
+                        <ConfirmMessage
+                            title="Delete"
+                            description="Would you like to delete the space?"
+                            isOpen={isDeleteModalOpen}
+                            onClick={() => handleDeleteSpace(space)}
+                            onCancel={()=> setIsDeleteModalOpen(false)}
+                            buttonText="Delete"
+                            />
                     </div>
                 )
         }
