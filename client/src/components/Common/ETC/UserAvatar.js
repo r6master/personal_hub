@@ -1,4 +1,4 @@
-import { Avatar, Tooltip } from '@mui/material';
+import { Avatar } from '@mui/material';
 import * as React from 'react';
 import { randomColor } from '../../../utils/randomString';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';

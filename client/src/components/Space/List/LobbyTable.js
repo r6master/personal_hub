@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { AvatarGroup } from '@mui/material';
 
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
@@ -138,7 +139,7 @@ function LobbyTable(props) {
                             last_name: space.creator.last_name,
                             profile_url: space.creator.profile_url,
                         }}
-                        size={36}
+                        size={40}
                     />
                     </div>
                 );
@@ -153,11 +154,11 @@ function LobbyTable(props) {
             case 'users':
                 return (
                     <div className="AvatarFrame">
-                    {/* <AvatarGroup max={4}> */}
+                    <AvatarGroup max={5}>
                         {space.users.map(user => (
-                            <UserAvatar key={user.id} user={user} size={36} />
+                            <UserAvatar key={user.id} user={user} size={40} />
                         ))}
-                    {/* </AvatarGroup> */}
+                    </AvatarGroup>
                     </div>
                 );
             case 'more_option':
