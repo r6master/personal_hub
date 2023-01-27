@@ -81,7 +81,7 @@ function LobbyTable(props) {
         var target = e.target;
         setIsToolTipShow(false);
         setToolTipContent('');
-        if (!target.matches('[title]') && !target.matches('.TextEllipsis')) return;
+        if (!target.matches('.isOverFlow') && !target.matches('.TextEllipsis')) return;
         if (target.scrollWidth > target.clientWidth) {
             setIsToolTipShow(true);
             setToolTipContent(target.textContent);
@@ -116,7 +116,7 @@ function LobbyTable(props) {
         switch (column.id) {
             case 'title':
                 return (
-                    <div className="Title" style={{maxWidth: '296px'}} role="title">
+                    <div className="Title isOverFlow" style={{maxWidth: '296px'}}>
                         <span className="TextEllipsis">{space.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(space.privacy_level)}
@@ -125,7 +125,7 @@ function LobbyTable(props) {
                 );
             case 'company_name':
                 return (
-                    <div className="CompanyName" style={{maxWidth: '150px'}} role="title">
+                    <div className="CompanyName isOverFlow" style={{maxWidth: '150px'}}>
                         <span className="TextEllipsis">{space.company_name}</span>
                     </div>
                 );
@@ -144,7 +144,7 @@ function LobbyTable(props) {
                 );
             case 'time_created':
                 return (
-                    <div className="CreatedTime" style={{maxWidth: '150px'}} role="title">
+                    <div className="CreatedTime isOverFlow" style={{maxWidth: '150px'}}>
                         <span className="TextEllipsis">
                             {getLocalTime(space.time_created).daysAgo}
                         </span>
@@ -216,6 +216,7 @@ function LobbyTable(props) {
                             onClick={() => handleRowClick(space)}>
                             {columns.map(column => (
                                 <div className="TableCell"
+                                    key={column.id}
                                     style={{
                                     minWidth: column.minWidth,
                                     maxWidth: column.maxWidth,

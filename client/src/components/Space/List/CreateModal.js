@@ -6,7 +6,6 @@ import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchPrivacyLevelData } from '../../../actions';
-import { useHistory } from 'react-router-dom';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
