@@ -68,7 +68,7 @@ const InviteMemberList = props => {
         try {
             setIsSaving(true);
             if (inviteUser.length > 0) {
-                userInvite(space_id, currentUser.data.id, inviteUser);
+                userInvite(space_id, inviteUser);
                 onClose();
             } else {
                 fetchUserList(companyID, searchText);

@@ -706,6 +706,28 @@ export const changeTrack = (videoTrack) => {
     }
 };
 
+export const stopTrack = (videoTrack) => {
+    try {
+        let pcs = Object.keys(peerConnections);
+        //request to update peer's video track
+        pcs.forEach(id => {
+            let pc = peerConnections[id];
+            var sender = pc.getSenders().find(function (s) {
+                if (s.track.kind === 'video') {
+                    s.track.stop();
+                }
+                //return s.track.kind === videoTrack.kind;
+            });
+            console.log('found sender:', sender);
+            //sender.replaceTrack(videoTrack);
+        });
+    } catch (error) {
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('(ERROR)' + error.message);
+        }
+    }
+};
+
 export const testReconnectWebrtc = spaceID => {
     try {
         let targetList = [];

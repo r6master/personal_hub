@@ -1,9 +1,7 @@
 import * as React from 'react';
 import '../../Style/Space.css';
-import * as types from '../../../type';
+import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { openContent } from '../../socket';
 

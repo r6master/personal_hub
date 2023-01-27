@@ -139,6 +139,27 @@ io.on('connection', (socket) => {
               space_id,
               user_id
             } = transaction.data;
+
+            const user = findUser(space_id, user_id);
+            if (user) {
+              responses.push({
+                target_id: socket.id,
+                data: {
+                  ...transaction,
+                  type: commonTypes.RESPONSE,
+                  sender_id: commonTypes.SERVER_ID,
+                  event: commonTypes.SPACE_JOINED,
+                  data: {
+                    type: 'join_sync_data',
+                    is_success: false,
+                    messsage: 'You are connected.',
+                    space_id: space_id,
+                  },
+                },
+              });
+              return;
+            }
+
             const results = await spaceProcessor.spaceJoin(
               space_id,
               transaction.data
@@ -146,16 +167,19 @@ io.on('connection', (socket) => {
             if (results[commonTypes.SPACE_JOINED].is_success) {
               socket.space_id = space_id;
               socket.user_id = user_id;
+
+              const currentUser = results[commonTypes.SPACE_JOINED].space.users.find(element => element.user_id === user_id);
               socket.module_name =
-                results[commonTypes.USER_SPACE_JOIN].user.module_name;
+                currentUser.module_name;
+
               // room join
               socket.join(space_id);
               joinUser(
                 space_id,
                 user_id,
                 socket.id,
-                results[commonTypes.USER_SPACE_JOIN].user.has_control ?
-                results[commonTypes.USER_SPACE_JOIN].user.has_control :
+                currentUser.has_control ?
+                currentUser.has_control :
                 false
               );
 
@@ -181,14 +205,6 @@ io.on('connection', (socket) => {
                     }
                   },
                 },
-              });
-
-              notifies.push({
-                ...transaction,
-                type: commonTypes.NOTIFY,
-                sender_id: commonTypes.SERVER_ID,
-                event: commonTypes.USER_SPACE_JOIN,
-                data: results[commonTypes.USER_SPACE_JOIN],
               });
 
               if (results[commonTypes.USER_CONTENT_ACTIVATE])
@@ -464,15 +480,20 @@ io.on('connection', (socket) => {
                   ...results[commonTypes.USER_CONTENT_ACTIVATE],
                 },
               }
-              
-              if (user.hasControl === true){
+
+              if (user.hasControl === true) {
                 notifies.push(data);
-              }
-              else{
-                responses.push(data);
+              } else {
+                responses.push({
+                  target_id: socket.id,
+                  data: {
+                    ...data,
+                    type: commonTypes.RESPONSE
+                  },
+                });
               }
 
-              
+
             } else {
               responses.push({
                 target_id: socket.id,

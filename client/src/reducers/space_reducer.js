@@ -26,22 +26,19 @@ import {
     UPDATE_SPACE_CONTENT_CONTROL,
     REMOVE_SPACE_CONTENT_CONTROL,
     RESET_SPACE_CONTENT_CONTROL,
-    ADD_SPACE_REQUEST,
-    REMOVE_SPACE_REQUEST,
-    RESET_SPACE_REQUESTS,
 } from '../actions/types';
 
 const INITIAL_STATE = {
     spaces: [],
     space: {
-        id: null,
-        title: null,
-        description: null,
-        first_name: null,
-        last_name: null,
-        memos: [],
-        isSpaceSocket: undefined,
-        isWebRTCSocket: undefined,
+        // id: null,
+        // title: null,
+        // description: null,
+        // first_name: null,
+        // last_name: null,
+        // memos: [],
+        // isSpaceSocket: undefined,
+        // isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -54,7 +51,6 @@ const INITIAL_STATE = {
         messages: [],
     },
     toolBarOption: {},
-    requestObjects: {},
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -470,36 +466,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state.space,
                     memos: [payload, ...state.space.memos],
                 },
-            };
-        }
-
-        case ADD_SPACE_REQUEST: {
-            let requests = state.requestObjects;
-            let request = payload;
-            delete request.transaction_id;
-            requests[payload.transaction_id] = request;
-
-            return {
-                ...state,
-                requestObjects: requests,
-            };
-        }
-
-        case REMOVE_SPACE_REQUEST: {
-            let requests = state.requestObjects;
-            delete requests[payload];
-            return {
-                ...state,
-                requestObjects: requests,
-            };
-        }
-
-        case RESET_SPACE_REQUESTS: {
-            let requests = {};
-
-            return {
-                ...state,
-                requestObjects: requests,
             };
         }
 
