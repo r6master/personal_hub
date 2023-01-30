@@ -171,6 +171,7 @@ const RemoveCamViewer = props => {
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
+            changeZoom(fabricObject, zoom)
             dispatch(updateSpaceContentControl(contentControl.control));
         }
 
@@ -587,12 +588,7 @@ const RemoveCamViewer = props => {
             data: { ratio: zoom * 0.01 },
         };
 
-        sendDeliverControl(
-            content.user_id,
-            types.ZOOM,
-            'add_control',
-            control_data,
-        );
+        addControl(types.ZOOM, control_data);
 
         setNotification({
             value: parseInt(result) + '%',
@@ -811,7 +807,7 @@ const RemoveCamViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
@@ -1012,7 +1008,7 @@ const RemoveCamViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, {
+                removeMarkup(types.MARKUP_REMOVE, {
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -1028,6 +1024,21 @@ const RemoveCamViewer = props => {
         }
         fabricObject.on('object:added', handleAddedObject);
         fabricObject.on('object:removed', hadleRemoveObject);
+    };
+
+    const changeZoom = (canvas, zoom) => {
+        setZoom(zoom);
+        canvas.setWidth((content.width + 10) * zoom * 0.01);
+        canvas.setHeight((content.height + 10) * zoom * 0.01);
+
+        canvas.zoomToPoint(
+            {
+                x: 0,
+                y: 0,
+            },
+            zoom * 0.01,
+        );
+        canvas.renderAll.bind(canvas);
     };
 
     return (
@@ -1095,25 +1106,23 @@ const RemoveCamViewer = props => {
                 }}
             ></div>
 
-            {isControl &&
-                ((content.module_name === 'zinnoGLASS' && !isPlay) ||
-                    content.module_name !== 'zinnoGLASS') && (
-                    <>
-                        <div className="BottomFrame">
-                            <ToolBar
-                                toolType={types.AR_CAM_TOOL}
-                                isPenDraw={isPenDrawMode}
-                                content={content}
-                                onUndo={handleUndo}
-                                onRedo={handleRedo}
-                                onReset={handleClean}
-                                is2DMode={!isPlay}
-                                onZoom={handleZoom}
-                                zoom={zoom}
-                            />
-                        </div>
-                    </>
-                )}
+            {isControl && !isPlay && (
+                <>
+                    <div className="BottomFrame">
+                        <ToolBar
+                            toolType={types.AR_CAM_TOOL}
+                            isPenDraw={isPenDrawMode}
+                            content={content}
+                            onUndo={handleUndo}
+                            onRedo={handleRedo}
+                            onReset={handleClean}
+                            is2DMode={!isPlay}
+                            onZoom={handleZoom}
+                            zoom={zoom}
+                        />
+                    </div>
+                </>
+            )}
             <InfoNotification value={notification.value} isOpen={notification.isOpen} />
         </div>
     );

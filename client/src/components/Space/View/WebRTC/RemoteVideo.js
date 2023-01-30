@@ -11,6 +11,7 @@ const RemoteVideo = props => {
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
+    const contentControl = useSelector(state => state.content_control);
 
     useEffect(() => {
         try {
@@ -68,6 +69,16 @@ const RemoteVideo = props => {
         ref && ref.current && ref.clientHeight,
     ]);
 
+    // control 동기화 logic
+    useEffect(async () => {
+        if (!content || contentControl.control.content_id !== content.id) return;
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            const video = videoStream && videoStream.current;
+            video.style.transform = `scale(${zoom * 0.01})`;
+        }
+    }, [contentControl]);
+
     const updateVideoTrack = () => {
         try {
             let content = null;
@@ -123,7 +134,6 @@ const RemoteVideo = props => {
                 playsInline
                 autoPlay
                 ref={videoStream}
-                
             ></video>
         </div>
     );

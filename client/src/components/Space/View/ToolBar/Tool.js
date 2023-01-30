@@ -757,19 +757,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={
-                    markupLength !== 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
-                        ? ColorTypes.WHITE
-                        : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={
-                    markupLength === 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
-                }
+                color={markupLength !== 0 ? ColorTypes.WHITE : 'rgba(255, 255, 255, 0.5)'}
                 onClick={handleClickClean}
             />
         </div>

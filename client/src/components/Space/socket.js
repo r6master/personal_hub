@@ -415,6 +415,23 @@ export const openScreenShare = (space_id, sender_id, option) => {
     ]);
 };
 
+export const openCam = (space_id, sender_id, option) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.CAM_OPEN,
+            data: {
+                type: types.CAM_OPEN,
+                space_id: space_id,
+                option,
+            },
+        },
+    ]);
+};
+
 export const activateContent = (space_id, content_id) => {
     socket.emit('zinno_event', [
         {

@@ -1441,23 +1441,45 @@ const PDFViewer = props => {
     const mouseDownHandler = function (e) {
         scrollRef.current.style.cursor = 'grabbing';
 
-        pos = {
-            // The current scroll
-            left: pdfViewerRef.current.scrollLeft,
-            top: pdfViewerRef.current.scrollTop,
-            // Get the current mouse position
-            x: e.clientX,
-            y: e.clientY,
-        };
+        if (e.type === 'touchstart') {
+            pos = {
+                // The current scroll
+                left: pdfViewerRef.current.scrollLeft,
+                top: pdfViewerRef.current.scrollTop,
+                // Get the current mouse position
+                x: e.targetTouches[0].clientX,
+                y: e.targetTouches[0].clientY,
+            };
+            document.addEventListener('touchmove', mouseMoveHandler, false);
+            document.addEventListener('touchend', mouseUpHandler, false);
+        } else {
+            pos = {
+                // The current scroll
+                left: pdfViewerRef.current.scrollLeft,
+                top: pdfViewerRef.current.scrollTop,
+                // Get the current mouse position
+                x: e.clientX,
+                y: e.clientY,
+            };
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('mouseup', mouseUpHandler);
+        }
+
         handleZoom(window.zoom);
-        document.addEventListener('mousemove', mouseMoveHandler);
-        document.addEventListener('mouseup', mouseUpHandler);
     };
 
     const mouseMoveHandler = function (e) {
         // How far the mouse has been moved
-        const dx = e.clientX - pos.x;
-        const dy = e.clientY - pos.y;
+        let dx = 0;
+        let dy = 0;
+
+        if (e.type === 'touchmove') {
+            dx = e.targetTouches[0].clientX - pos.x;
+            dy = e.targetTouches[0].clientY - pos.y;
+        } else {
+            dx = e.clientX - pos.x;
+            dy = e.clientY - pos.y;
+        }
 
         // Scroll the element
         pdfViewerRef.current.scrollTop = pos.top - dy;
@@ -1566,6 +1588,7 @@ const PDFViewer = props => {
                         zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
                     }}
                     onMouseDown={mouseDownHandler}
+                    onTouchStart={mouseDownHandler}
                 ></div>
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
                     <div className="BottomFrame">

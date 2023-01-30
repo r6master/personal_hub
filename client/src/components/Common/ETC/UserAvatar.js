@@ -45,7 +45,7 @@ const UserAvatar = props => {
             }
 
             tempAvatar = (
-                <Tooltip title={`${user.first_name} ${user.last_name}`}>{tempAvatar}</Tooltip>
+                <Tooltip title={`${user.first_name} ${user.last_name}`} disableTouchListener={true}>{tempAvatar}</Tooltip>
             );
 
             if (color) {

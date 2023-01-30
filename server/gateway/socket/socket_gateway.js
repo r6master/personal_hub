@@ -700,6 +700,7 @@ io.on('connection', (socket) => {
           if (
             transaction.event === commonTypes.ZOOM ||
             transaction.event === commonTypes.PAN ||
+            transaction.event === commonTypes.PLAY  ||
             transaction.event === commonTypes.MARKUP_TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
@@ -731,7 +732,13 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', async (event, reason) => {
     logger.info('disconnect user:' + socket.user_id);
-    await spaceProcessor.spaceConnectionDisconnect(socket.space_id, socket.user_id)
+    await spaceProcessor.spaceConnectionDisconnect(socket.space_id, socket.user_id);
+
+    delete spaces[socket.space_id][socket.user_id];
+    if(Object.keys(spaces[socket.space_id]).length === 0){
+      delete spaces[socket.space_id]
+    }
+
     socket.user_id = null;
     socket.space_id = null;
   });
