@@ -118,13 +118,12 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Setting</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             return (
-                                <div className="PrivacySettings" key={privacy.level}>
-                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
-                                        <div className="PrivacyInfo">
+                                <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
+                                        <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                             <label className="PrivacyLabel Body1">
                                                 {privacy.level.toLowerCase()}
                                             </label>
@@ -142,7 +141,6 @@ const CreateModal = props => {
                                             />
                                             <span className="PrivacyRadio"></span>
                                         </label>
-                                    </div>
                                 </div>
                             );
                         }

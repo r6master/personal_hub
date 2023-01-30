@@ -173,10 +173,8 @@
   width: 100%;
   height: auto;
   flex-direction: column;
-  padding-top: 17px;
-  padding-left: 45px;
-  padding-right: 45px;
-  padding-bottom: 32px;
+  align-items: flex-start;
+  padding: 32px 45px;
 }
 
 .SpaceInfoModal label {
@@ -446,8 +444,6 @@
 .CreateModal .InputLayout {
   width: 100%;
   padding-top: 2rem;
-  padding-left: 2.813rem;
-  padding-right: 2.813rem;
   padding-bottom: 1.5rem;
 }
 
@@ -502,10 +498,12 @@
 
 .CreateModal .RadioLayout {
   padding-top: 2rem;
-  padding-left: 2.813rem;
-  padding-right: 2.813rem;
   border-top: 1px solid #E7E9EC;
   width: 100%;
+}
+
+.CreateModal .RadioLayout .PRIVATE {
+  margin-bottom: 0px;
 }
 
 .PrivacyLevelSettingLabel {
@@ -518,17 +516,28 @@
   height: 1rem;
 }
 
+.PrivacySettings {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  margin-bottom: 1rem;
+}
+
 .PrivacyBox {
   display: flex;
-  margin-bottom: 1rem;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 1px;
 }
 
 .PrivacyOption {
   display: block;
   position: relative;
-  padding-left: 35px;
-  margin-bottom: 13px;
+  padding-top: 10.5px;
+  padding-bottom: 10.5px;
   cursor: pointer;
   font-size: 22px;
   -webkit-user-select: none;
@@ -538,18 +547,12 @@
 }
 
 .PrivacyOption input {
-
   position: absolute;
   opacity: 0;
   cursor: pointer;
   height: 0;
   width: 0;
 
-}
-
-.PrivacyInfo {
-  display: flex;
-  flex-direction: column;
 }
 
 .PrivacyLabel {
@@ -607,8 +610,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 2rem;
-  padding-bottom: 1rem;
+  padding: 32px 45px;
   background: #FFFFFF;
   position: absolute;
   top: 50%;
@@ -626,8 +628,6 @@
   align-items: center;
   width: 100%;
   height: 30px;
-  padding-left: 46px;
-  padding-right: 46px;
 }
 
 .SpacesModalTitle {
