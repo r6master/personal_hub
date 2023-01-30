@@ -5,10 +5,6 @@ import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
-import ScanIcon from '../../Common/Icon/Scan';
-import QRModal from './QRModal';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../utils/auth';
 import { useDispatch } from 'react-redux';
 import {
     resetSpaceUsers,
@@ -17,28 +13,7 @@ import {
 const InfoModal = props => {
     const { isOpen, onClose, space, onLoad } = props;
     const history = useHistory();
-    const [qr, setQr] = React.useState(null);
-    const [isQr, setIsQr] = React.useState(false);
     const dispatch = useDispatch();
-
-    React.useEffect(() => {
-        if (space.id) {
-            fetchQR(space.id);
-        }
-        return () => {
-            setQr(null);
-            setIsQr(false);
-        };
-    }, [space.id]);
-
-    const fetchQR = async id => {
-        const request = await axios.get(`/api/space_qr?id=${id}`, await checkTokenExpire());
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setQr(result + '&module_name=zinnoHUB');
-        }
-        return is_success;
-    };
 
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
@@ -92,10 +67,6 @@ const InfoModal = props => {
         });
     };
 
-    const handleCloseQR = () => {
-        setIsQr(!isQr);
-    };
-
     const renderContents = (
         <div className="SpaceInfoModal">
             <label className="Body2 TextClip">{space.company_name}</label>
@@ -104,7 +75,7 @@ const InfoModal = props => {
                     <span>{checkSpacePrivacy(space.privacy_level)}</span>
                 </div>
             </label>
-            <label className="Body2 TextClip">{`Create at ${
+            <label className="Body2 TextClip">{`Created at ${
                 space.time_created && getLocalTime(space.time_created).daysAgo
             }`}</label>
             <label className="Body2 SpaceDescription TextClip">{space.description}</label>
@@ -118,16 +89,6 @@ const InfoModal = props => {
                         <label className="Title Body2">Attendee</label>
                         <div className="Avatars">{space.users && renderUsers()}</div>
                     </div>
-                </div>
-
-                <div className="QRFrame">
-                    <div className="Description">
-                        <label className="Body2">QR Code</label>
-                        <label className="Caption1">Scan this and Join in instantly</label>
-                    </div>
-                    <button onClick={handleCloseQR}>
-                        <ScanIcon size={38} />
-                    </button>
                 </div>
             </div>
         </div>
@@ -147,8 +108,6 @@ const InfoModal = props => {
                 action={null}
                 isDisabled={false}
             />
-
-            <QRModal isOpen={isQr} qr={JSON.stringify(qr)} onClick={handleCloseQR} />
         </>
     );
 };
