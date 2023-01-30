@@ -5,7 +5,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
+import { fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
 
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
@@ -41,7 +41,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
+            title: '',
         });
     }, [isOpen]);
 
@@ -91,6 +91,7 @@ const CreateModal = props => {
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            dispatch(resetSpaceUsers());
             history.push({
                 pathname: `/space/view`,
                 search: `?space_id=${result}`,

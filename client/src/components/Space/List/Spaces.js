@@ -256,7 +256,8 @@ const Spaces = props => {
                         />
                     <SearchBox
                         height="3rem"
-                        searchType="Space code or Name"
+                        width="20.75rem"
+                        searchType="Search Space"
                         onKeyPress={handleSearch}
                         keyword={keyword}
                         onChangeKeyword={handleChangeKeyword}

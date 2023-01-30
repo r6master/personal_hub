@@ -117,7 +117,7 @@ function LobbyTable(props) {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        <span className="TextEllipsis">{space.title}</span>
+                        <span className="TextEllipsis Body1">{space.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(space.privacy_level)}
                         </div>
@@ -126,7 +126,7 @@ function LobbyTable(props) {
             case 'company_name':
                 return (
                     <div className="CompanyName isOverFlow" >
-                        <p className="TextEllipsis">{space.company_name}</p>
+                        <p className="TextEllipsis Body1">{space.company_name}</p>
                     </div>
                 );
             case 'creator':
@@ -145,7 +145,7 @@ function LobbyTable(props) {
             case 'time_created':
                 return (
                     <div className="CreatedTime isOverFlow">
-                        <span className="TextEllipsis">
+                        <span className="TextEllipsis Body1">
                             {getLocalTime(space.time_created).daysAgo}
                         </span>
                     </div>
@@ -226,7 +226,7 @@ function LobbyTable(props) {
                 {spaces && 
                     spaces.map(space => (
                         <div key={space.id} 
-                            className={"TableRow Body1 " + ((selectedRow === space.id && isSpaceInfo) ? 'SelectedRow' : '')}
+                            className={"TableRow " + ((selectedRow === space.id && isSpaceInfo) ? 'SelectedRow' : '')}
                             onClick={() => handleRowClick(space)}>
                             {columns.map(column => (
                                 <div className="TableCell"
