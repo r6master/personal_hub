@@ -69,26 +69,29 @@ const InfoModal = props => {
 
     const renderContents = (
         <div className="SpaceInfoModal">
-            <label className="Body2 TextClip">{space.company_name}</label>
-            <label className="SpaceTitle Title2">
-                <div className="TextClip">{space.title}
-                    <span>{checkSpacePrivacy(space.privacy_level)}</span>
+            <div className="SpaceInfos">
+                <label className="Body2 TextClip">{space.company_name}</label>
+                <div className="SpaceTitle Title2">
+                    <span className="TextClip">{space.title}
+                        {checkSpacePrivacy(space.privacy_level)}
+                    </span>
+                    
                 </div>
-            </label>
-            <label className="Body2 TextClip">{`Created at ${
-                space.time_created && getLocalTime(space.time_created).daysAgo
-            }`}</label>
-            <label className="Body2 SpaceDescription TextClip">{space.description}</label>
-            <div className="SpaceMoreInfo">
-                <div className="Users">
-                    <div className="Owner">
-                        <label className="Title Body2">Owner</label>
-                        <UserAvatar user={space.creator} size={40} />
-                    </div>
-                    <div className="Attendee">
-                        <label className="Title Body2">Attendee</label>
-                        <div className="Avatars">{space.users && renderUsers()}</div>
-                    </div>
+                <label className="Body2 TextClip">{`Created at ${
+                    space.time_created && getLocalTime(space.time_created).daysAgo
+                }`}</label>
+                {space.description &&
+                    <label className="Body2 SpaceDescription TextClip">{space.description}</label>
+                }
+            </div>
+            <div className="Users">
+                <div className="Owner">
+                    <label className="Title Body2">Owner</label>
+                    <UserAvatar user={space.creator} size={40} />
+                </div>
+                <div className="Attendee">
+                    <label className="Title Body2">Attendee</label>
+                    <div className="Avatars">{space.users && renderUsers()}</div>
                 </div>
             </div>
         </div>
@@ -97,7 +100,7 @@ const InfoModal = props => {
     return (
         <>
             <BaseFrameModal
-                title="Space Info"
+                title="Space Detail"
                 confirmButtonText={'Join'}
                 contents={renderContents}
                 isOpen={isOpen}
