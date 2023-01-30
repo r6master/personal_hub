@@ -1,4 +1,5 @@
 import React from 'react';
+
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
@@ -21,7 +22,10 @@ import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import { TreeItem, TreeView } from '@mui/lab';
 import { CheckBox, ChevronRight, ExpandMore } from '@mui/icons-material';
+
+import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, onNotificationOpen } = props;
 
@@ -35,6 +39,16 @@ const ContentUploadModal = props => {
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
+
+    const [checked, setChecked] = React.useState([]);
+    const [indeterminateCheckBox, setIndeterminateCheckBox] = React.useState({});
+    const [expanded, setExpanded] = React.useState([]);
+
+    // const handleSelect = (event, nodeIds) => {
+    //   setSelected(nodeIds);
+    // };
+    // const checkedNodes = React.useRef({});
+
     const [contentType, setContentType] = React.useState(null);
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
     const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
@@ -43,7 +57,7 @@ const ContentUploadModal = props => {
     const [fileName, setFileName] = React.useState('');
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
-    const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(true);
+    const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(false);
     const [contentData, setContentData] = React.useState({
         company_id: '',
         privacy_level: '',
@@ -73,8 +87,30 @@ const ContentUploadModal = props => {
 
     const descriptionTextareaStyle = { resize: 'none' };
 
+    const handleCheckboxState = node => {
+        setExpanded(prevExpanded => [...prevExpanded, node.key]);
+        setChecked(prevChecked => {
+            return { ...prevChecked, [node.key]: false };
+        });
+        if (node.children.length !== 0) {
+            node.children.forEach(childNode => {
+                handleCheckboxState(childNode);
+            });
+        }
+    };
+
     React.useEffect(() => {
-        console.log(groupsTreeData);
+        console.log(checked);
+    }, [checked]);
+
+    React.useEffect(() => {
+        console.log({ indeterminateCheckBox });
+    }, [indeterminateCheckBox]);
+
+    React.useEffect(() => {
+        if (groupsTreeData[0]) {
+            handleCheckboxState(groupsTreeData[0]);
+        }
         if (isOpen) {
             console.log('modal initialize');
             initModal();
@@ -350,7 +386,6 @@ const ContentUploadModal = props => {
     };
 
     const handleChangeInput = prop => async event => {
-        console.log(prop, event);
         setContentData({
             ...contentData,
             [prop]: event.target.value,
@@ -373,7 +408,6 @@ const ContentUploadModal = props => {
 
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
-            console.log(pdfUrl);
 
             setPdfThumbnail(pdfUrl);
         }
@@ -436,6 +470,98 @@ const ContentUploadModal = props => {
             thumbnail_file: null,
         });
     };
+
+    const handleTreeItemToggle = (event, nodeIds) => {
+        setExpanded(nodeIds);
+    };
+
+    const parentToChildCheckBoxLogic = nodeId => {
+        const parentNode = document.getElementById(`${nodeId}`);
+        const childrenNodes = document.querySelectorAll(`.parent-id-${nodeId} input`);
+
+        if (parentNode?.checked) {
+            const childrenNodesArray = [...childrenNodes];
+
+            childrenNodesArray.forEach(childNode => {
+                childNode.checked = true;
+                setChecked(prev => {
+                    return { ...prev, [childNode.id]: true };
+                });
+                parentToChildCheckBoxLogic(childNode.id, nodeId);
+            });
+        }
+
+        if (!parentNode?.checked) {
+            const childrenNodesArray = [...childrenNodes];
+            childrenNodesArray.forEach(childNode => {
+                childNode.checked = false;
+                setChecked(prev => {
+                    return { ...prev, [childNode.id]: false };
+                });
+                parentToChildCheckBoxLogic(childNode.id, nodeId);
+            });
+        }
+    };
+
+    /// Tree menu related functions ///
+    const childToParentToChildCheckBoxLogic = (nodeId, parentId) => {
+        if (!parentId) return;
+        // 모든 children checkbox에 따른 parent checkbox의 변화
+        const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
+        const childrenNodesArray = [...childrenNodes];
+        const parentNode = document.querySelector(`[data-nodeId=${parentId}]`);
+
+        if (childrenNodesArray.every(node => node.checked === true)) {
+            setChecked(prev => {
+                return { ...prev, [parentId]: true };
+            });
+            parentNode.childNodes[0].checked = true;
+        }
+        if (childrenNodesArray.every(node => node.checked === false)) {
+            setChecked(prev => {
+                return { ...prev, [parentId]: false };
+            });
+            parentNode.childNodes[0].checked = false;
+        }
+    };
+
+    const checkIndeterminateCheckBox = parentId => {
+        if (!parentId) return;
+
+        const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
+        // const parentNode = document.querySelector(`[data-parent=${parentId}]`);
+        const parentNode = document.querySelector(`[data-nodeId=${parentId}]`);
+
+        const childrenNodesArray = [...childrenNodes];
+        const childrenNodesCheckStatus = childrenNodesArray.map(childNode => {
+            return childNode.checked;
+        });
+
+        if (new Set(childrenNodesCheckStatus).size == 2) {
+            setIndeterminateCheckBox(prev => {
+                return { ...prev, [parentId]: true };
+            });
+            checkIndeterminateCheckBox(parentNode.dataset.parent);
+        } else {
+            setIndeterminateCheckBox(prev => {
+                return { ...prev, [parentId]: false };
+            });
+            checkIndeterminateCheckBox(parentNode.dataset.parent);
+        }
+    };
+
+    const handleTreeChange = (node, parentId) => e => {
+        setChecked(prev => {
+            return { ...prev, [node.key]: e.target.checked };
+        });
+        childToParentToChildCheckBoxLogic(node.key, parentId);
+        // if (node.children.length !== 0) {
+        parentToChildCheckBoxLogic(node.key, parentId);
+
+        // }
+        checkIndeterminateCheckBox(parentId);
+    };
+    /// Tree menu related functions ///
 
     //// Rendering ////
     const renderFileInfo = (
@@ -574,35 +700,51 @@ const ContentUploadModal = props => {
         </>
     );
 
+    const renderTree = (nodes, parentId) => {
+        return (
+            <CustomTreeItem
+                key={nodes.key}
+                nodeId={nodes.key}
+                label={
+                    <FormControlLabel
+                        label={nodes.title}
+                        control={
+                            <Checkbox
+                                id={`${nodes.key}`}
+                                checked={checked[nodes.key]}
+                                data-parent={parentId}
+                                data-nodeId={nodes.key}
+                                indeterminate={indeterminateCheckBox[nodes.key]}
+                                className={parentId ? `parent-id-${parentId}` : null}
+                                onChange={handleTreeChange(nodes, parentId)}
+                            />
+                        }
+                    />
+                }
+            >
+                {nodes.children.length !== 0
+                    ? nodes.children.map(child => renderTree(child, nodes.key))
+                    : null}
+            </CustomTreeItem>
+        );
+    };
+
     const renderGroupTree = (
-        <>
-            <div>
-                <TreeView
-                    defaultCollapseIcon={<ExpandMore />}
-                    defaultExpandIcon={<ChevronRight />}
-                    sx={{ height: 216, flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
-                >
-                    <TreeItem
-                        nodeId="1"
-                        label={<FormControlLabel label="Parent" control={<Checkbox />} />}
+        <div className="BoxStyle GroupTreeBox">
+            <>
+                <div>
+                    <TreeView
+                        expanded={expanded}
+                        defaultCollapseIcon={<ExpandMore />}
+                        defaultExpandIcon={<ChevronRight />}
+                        onNodeToggle={handleTreeItemToggle}
+                        sx={{ height: 216, flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
                     >
-                        {groupsTreeData[0].children.map(child => {
-                            return (
-                                <TreeItem
-                                    nodeId="2"
-                                    label={
-                                        <FormControlLabel
-                                            label={child.title}
-                                            control={<Checkbox />}
-                                        />
-                                    }
-                                />
-                            );
-                        })}
-                    </TreeItem>
-                </TreeView>
-            </div>
-        </>
+                        {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
+                    </TreeView>
+                </div>
+            </>
+        </div>
     );
 
     const renderVersionInputBox = (
