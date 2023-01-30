@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AvatarGroup } from '@mui/material';
+import { AvatarGroup, Modal } from '@mui/material';
 
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
@@ -9,7 +9,6 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import MoreOption from '../../Common/Button/MoreOption';
-import ConfirmMessage from './ConfirmMessage';
 import * as types from './types';
 import {StyledToolTip} from '../../Common/Style/CommonComponentStyle';
 import axios from 'axios';
@@ -117,7 +116,7 @@ function LobbyTable(props) {
         switch (column.id) {
             case 'title':
                 return (
-                    <div className="Title isOverFlow" style={{maxWidth: '296px'}}>
+                    <div className="Title isOverFlow">
                         <span className="TextEllipsis">{space.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(space.privacy_level)}
@@ -126,13 +125,13 @@ function LobbyTable(props) {
                 );
             case 'company_name':
                 return (
-                    <div className="CompanyName isOverFlow" style={{maxWidth: '150px'}}>
-                        <span className="TextEllipsis">{space.company_name}</span>
+                    <div className="CompanyName isOverFlow" >
+                        <p className="TextEllipsis">{space.company_name}</p>
                     </div>
                 );
             case 'creator':
                 return (
-                    <div className="AvatarFrame">
+                    <div className="Creator">
                     <UserAvatar
                         user={{
                             first_name: space.creator.first_name,
@@ -145,7 +144,7 @@ function LobbyTable(props) {
                 );
             case 'time_created':
                 return (
-                    <div className="CreatedTime isOverFlow" style={{maxWidth: '150px'}}>
+                    <div className="CreatedTime isOverFlow">
                         <span className="TextEllipsis">
                             {getLocalTime(space.time_created).daysAgo}
                         </span>
@@ -191,18 +190,32 @@ function LobbyTable(props) {
                                 }
                             </div>
                         </div>
-                        <ConfirmMessage
-                            title="Delete"
-                            description="Would you like to delete the space?"
-                            isOpen={isDeleteModalOpen}
-                            onClick={() => handleDeleteSpace(space)}
-                            onCancel={()=> setIsDeleteModalOpen(false)}
-                            buttonText="Delete"
-                            />
+                            {renderMessage(space)}
                     </div>
                 )
         }
     };
+
+    const renderMessage = (space) => (
+        <Modal open={isDeleteModalOpen} hideBackdrop={true}>
+            <div className="ConfirmMessage">
+                <div className="MessageContent">
+                    <div className="Title ButtonText1">Delete</div>
+                    <div className="Description Body2">Would you like to delete the space?</div>
+                </div>
+                <div className="MessageButton">
+                    <div className='ButtonText2 CancelBtn' 
+                        onClick={() => handleDeleteSpace(space)}>
+                            Cancel
+                        </div>
+                    <div className='ButtonText1 ConfirmBtn' 
+                        onClick={()=> setIsDeleteModalOpen(false)}>
+                            Delete
+                        </div>
+                </div>
+            </div>
+        </Modal>
+    )
 
     return (
         <>

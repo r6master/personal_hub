@@ -13,7 +13,7 @@ export const COLUMNS = [
         minWidth: 150,
         maxWidth: 150,
         width: '23%',
-        align: 'center',
+        align: 'left',
     },
     {
         id: 'creator',
@@ -29,15 +29,15 @@ export const COLUMNS = [
         maxWidth: 150,
         minWidth: 150,
         width: '15%',
-        align: 'center',
+        align: 'left',
     },
     {
         id: 'users',
         label: 'Attendee',
-        maxWidth: 100,
+        maxWidth: 168,
         minWidth: 100,
         width: '15%',
-        align: 'center',
+        align: 'left',
     },
     {
         id: 'more_option',
