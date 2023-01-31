@@ -26,6 +26,7 @@ function LobbyTable(props) {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isToolTipShow, setIsToolTipShow] = useState(false);
     const [toolTipContent, setToolTipContent] = useState('');
+    const [selectedSpace, setSelectedSpace] = useState('');
 
     useEffect(() => {
         if (isMoreOptions) {
@@ -53,8 +54,9 @@ function LobbyTable(props) {
         setIsMoreOptions(false);
     }
 
-    const handleDeleteClick = () => {
+    const handleDeleteClick = (space) => {
         setIsMoreOptions(false);
+        setSelectedSpace(space)
         setIsDeleteModalOpen(true);
     }
 
@@ -190,31 +192,36 @@ function LobbyTable(props) {
                                 }
                             </div>
                         </div>
-                            {renderMessage(space)}
                     </div>
                 )
         }
     };
 
     const renderMessage = (space) => (
-        <Modal open={isDeleteModalOpen} hideBackdrop={true}>
-            <div className="ConfirmMessage">
-                <div className="MessageContent">
-                    <div className="Title ButtonText1">Delete</div>
-                    <div className="Description Body2">Would you like to delete the space?</div>
-                </div>
-                <div className="MessageButton">
-                    <div className='ButtonText2 CancelBtn' 
-                        onClick={() => handleDeleteSpace(space)}>
-                            Cancel
-                        </div>
-                    <div className='ButtonText1 ConfirmBtn' 
-                        onClick={()=> setIsDeleteModalOpen(false)}>
+        <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')}>
+            {isDeleteModalOpen ? (
+                <>
+                    <div className='MessageContent'>
+                        <div className="Title ButtonText1">
                             Delete
                         </div>
-                </div>
-            </div>
-        </Modal>
+                        <div className="Description Body2">
+                            Would you like to delete the space?
+                        </div>
+                    </div>
+                    <div className="MessageButton">
+                        <div className='ButtonText2 CancelBtn' 
+                            onClick={()=> setIsDeleteModalOpen(false)}>
+                                Cancel
+                        </div>
+                        <div className='ButtonText1 ConfirmBtn' 
+                            onClick={() => handleDeleteSpace(space)}>
+                                Delete
+                        </div>
+                    </div>
+                </>
+            ) : null}
+        </div>
     )
 
     return (
@@ -257,6 +264,7 @@ function LobbyTable(props) {
                     ))
                 }
             </div>
+            {renderMessage(selectedSpace)}
         </>
     );
 }
