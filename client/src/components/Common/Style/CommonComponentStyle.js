@@ -288,8 +288,22 @@ export const StyledToolTip = styled(({ className, ...props }) => (
         height: '9px'
     },
     [`& .${tooltipClasses.tooltip}`] : {
-        backgroundColor: '#2D3E60',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
         padding: '4px 8px 5px',
+        gap: '4px',
         borderRadius: '2px',
+
+        backgroundColor: '#2D3E60',
+        color: '#ffffff',
+        filter: 'drop-shadow(0px 4px 80px rgba(0, 0, 0, 0.1))',
+        fontFamily: 'Noto Sans',
+        fontStyle: 'normal',
+        fontWeight: '400',
+        fontSize: '10px',
+        lineHeight: '14px',
+        textAlign: 'center'
     }
 }));
