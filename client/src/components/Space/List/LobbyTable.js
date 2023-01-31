@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AvatarGroup, Modal } from '@mui/material';
+import { AvatarGroup } from '@mui/material';
 
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';

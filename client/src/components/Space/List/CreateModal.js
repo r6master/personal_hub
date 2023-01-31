@@ -13,7 +13,7 @@ const CreateModal = props => {
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
-        description: null,
+        description: '',
         privacy_level: null,
     });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -107,6 +107,9 @@ const CreateModal = props => {
     };
 
     const handleChange = prop => path => {
+        if (prop === 'description' && values.description.length > 150) {
+            path = path.substr(0,150);
+        }
         setValues({ ...values, [prop]: path });
     };
 
@@ -166,8 +169,14 @@ const CreateModal = props => {
                         <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
+                            value={values.description}
                         ></textarea>
                     </div>
+                        <div className="DescriptionLen" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
+                            {values.description.length > 150 ? '150' : 
+                            values.description.length } / 150
+                            
+                        </div>
                 </div>
                 {renderPrivacySettings()}
             </div>
