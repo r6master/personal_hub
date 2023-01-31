@@ -304,6 +304,10 @@ export const StyledToolTip = styled(({ className, ...props }) => (
         fontWeight: '400',
         fontSize: '10px',
         lineHeight: '14px',
-        textAlign: 'center'
+        textAlign: 'center',
+        whiteSpace: 'pre-line',
+        wordWrap: 'break-word',
+        wordBreak: 'break-all',
+
     }
 }));
