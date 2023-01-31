@@ -194,7 +194,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
-    border-radius: 4px;
+    border-radius: 21px;
     z-index: 35000;
 }
 
@@ -328,6 +328,14 @@
     width: 100%;
   } 
 
+  .WordCount{
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    color: #B2B2B2;
+}
+  
+
 .VersionBox{
     display: flex;
     justify-content: space-between;
@@ -398,26 +406,16 @@
     cursor: pointer;
   }
 
-  
-  .rct-checkbox *{
-    width: 16px !important;
-  }
-  .rct-checkbox{
-    display: flex;
-    padding: unset;
-  }
-
-  .react-checkbox-tree label {
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
 
   .GroupTreeBox{
     min-height: 7rem;
     margin-top: .5rem;
-    padding: 1rem .5rem;
+    padding:  .5rem;
+  }
+
+  .GroupPrivacyText{
+    color: #B2B2B2;
+    margin-top: .5rem;
   }
 /*End Upload Content Modal*/
 

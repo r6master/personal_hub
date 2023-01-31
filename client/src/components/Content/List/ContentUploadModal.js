@@ -17,14 +17,17 @@ import numberFormatter from '../../../utils/numberFormatter';
 import ContentCutIcon from '@mui/icons-material/ContentCut';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
-import { pdfjs } from 'react-pdf';
+import { Document, Page, pdfjs } from 'react-pdf';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
-import { TreeItem, TreeView } from '@mui/lab';
-import { CheckBox, ChevronRight, ExpandMore } from '@mui/icons-material';
+import { TreeView } from '@mui/lab';
+import { ChevronRight, ExpandMore } from '@mui/icons-material';
 
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
+
+const CHILD_NODE_IS_INDETERMINATE = true;
+const CHILD_OF_TARGET_NODE = true;
 
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, onNotificationOpen } = props;
@@ -43,11 +46,6 @@ const ContentUploadModal = props => {
     const [checked, setChecked] = React.useState([]);
     const [indeterminateCheckBox, setIndeterminateCheckBox] = React.useState({});
     const [expanded, setExpanded] = React.useState([]);
-
-    // const handleSelect = (event, nodeIds) => {
-    //   setSelected(nodeIds);
-    // };
-    // const checkedNodes = React.useRef({});
 
     const [contentType, setContentType] = React.useState(null);
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
@@ -100,25 +98,12 @@ const ContentUploadModal = props => {
     };
 
     React.useEffect(() => {
-        console.log(checked);
-    }, [checked]);
-
-    React.useEffect(() => {
-        console.log({ indeterminateCheckBox });
-    }, [indeterminateCheckBox]);
-
-    React.useEffect(() => {
-        if (groupsTreeData[0]) {
-            handleCheckboxState(groupsTreeData[0]);
-        }
         if (isOpen) {
-            console.log('modal initialize');
             initModal();
         }
     }, [isOpen]);
 
     React.useEffect(() => {
-        console.log(contentData);
         const { privacy_level, title, size, type } = contentData;
         if (privacy_level && title && size && type) {
             setIsUploadDisabled(false);
@@ -126,6 +111,7 @@ const ContentUploadModal = props => {
             setIsUploadDisabled(true);
         }
     }, [contentData]);
+
     React.useEffect(() => {
         if (contentData.type !== '') {
             setFileSelectDisabled(false);
@@ -139,8 +125,12 @@ const ContentUploadModal = props => {
 
     React.useEffect(() => {
         if (contentData.privacy_level === groupPrivacyLevel.id) {
+            if (groupsTreeData[0]) {
+                handleCheckboxState(groupsTreeData[0]);
+            }
             return setIsRenderGroupTree(true);
         }
+        resetGroupTree();
         setIsRenderGroupTree(false);
     }, [contentData.privacy_level]);
 
@@ -190,6 +180,11 @@ const ContentUploadModal = props => {
         // dispatch(resetPrivacyLevel);
     };
 
+    const resetGroupTree = () => {
+        setChecked({});
+        setIndeterminateCheckBox({});
+    };
+
     const resetFileData = () => {
         setContentData({
             ...contentData,
@@ -235,8 +230,25 @@ const ContentUploadModal = props => {
         }
     };
 
+    const fetchPdfPage = pdfUrl => {
+        return (
+            <div sx={{ visibility: 'hidden' }}>
+                <Document file={`${pdfUrl}`} width={150} height={200} loading="">
+                    <Page
+                        key={`page_1`}
+                        pageNumber={1}
+                        width={150}
+                        height={200}
+                        className={'hidePdf'}
+                    />
+                </Document>
+            </div>
+        );
+    };
+
     const uploadPDF = async () => {
         // extract img file from pdf canvas
+
         const pdfCanvas = document.querySelector('.react-pdf__Page__canvas');
         const thumbnailDataURL = pdfCanvas.toDataURL('image/png');
         const thumbnailUrl = await fetch(thumbnailDataURL);
@@ -421,7 +433,6 @@ const ContentUploadModal = props => {
     };
 
     const handleChangePrivacyLevel = prop => {
-        // if (groupPrivacyLevel === prop.type) setIsRenderGroupTree(true);
         setContentData({
             ...contentData,
             privacy_level: prop.type,
@@ -475,36 +486,31 @@ const ContentUploadModal = props => {
         setExpanded(nodeIds);
     };
 
-    const parentToChildCheckBoxLogic = nodeId => {
-        const parentNode = document.getElementById(`${nodeId}`);
-        const childrenNodes = document.querySelectorAll(`.parent-id-${nodeId} input`);
+    /// Tree menu related functions ///
+    const parentToChildWLogic = (event, nodeData, targetNodeId, isChildOfTarget) => {
+        if (nodeData.key === targetNodeId || isChildOfTarget) {
+            setChecked(prevChecked => {
+                return { ...prevChecked, [nodeData.key]: event.target.checked };
+            });
 
-        if (parentNode?.checked) {
-            const childrenNodesArray = [...childrenNodes];
+            setIndeterminateCheckBox(prev => {
+                return { ...prev, [nodeData.key]: false };
+            });
 
-            childrenNodesArray.forEach(childNode => {
-                childNode.checked = true;
-                setChecked(prev => {
-                    return { ...prev, [childNode.id]: true };
-                });
-                parentToChildCheckBoxLogic(childNode.id, nodeId);
+            // to check all the children
+            nodeData.children.forEach(childNode => {
+                parentToChildWLogic(event, childNode, null, CHILD_OF_TARGET_NODE);
             });
         }
 
-        if (!parentNode?.checked) {
-            const childrenNodesArray = [...childrenNodes];
-            childrenNodesArray.forEach(childNode => {
-                childNode.checked = false;
-                setChecked(prev => {
-                    return { ...prev, [childNode.id]: false };
-                });
-                parentToChildCheckBoxLogic(childNode.id, nodeId);
+        if (nodeData.key !== targetNodeId) {
+            nodeData.children.forEach(childNode => {
+                parentToChildWLogic(event, childNode, targetNodeId);
             });
         }
     };
 
-    /// Tree menu related functions ///
-    const childToParentToChildCheckBoxLogic = (nodeId, parentId) => {
+    const childToParentCheckBoxLogic = parentId => {
         if (!parentId) return;
         // 모든 children checkbox에 따른 parent checkbox의 변화
         const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
@@ -516,22 +522,23 @@ const ContentUploadModal = props => {
                 return { ...prev, [parentId]: true };
             });
             parentNode.childNodes[0].checked = true;
+
+            childToParentCheckBoxLogic(parentNode.dataset.parent);
         }
         if (childrenNodesArray.every(node => node.checked === false)) {
             setChecked(prev => {
                 return { ...prev, [parentId]: false };
             });
             parentNode.childNodes[0].checked = false;
+            childToParentCheckBoxLogic(parentNode.dataset.parent);
         }
     };
 
-    const checkIndeterminateCheckBox = parentId => {
+    const checkIndeterminateCheckBox = (parentId, isChildIndeterminate) => {
         if (!parentId) return;
 
         const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
-        // const parentNode = document.querySelector(`[data-parent=${parentId}]`);
         const parentNode = document.querySelector(`[data-nodeId=${parentId}]`);
-
         const childrenNodesArray = [...childrenNodes];
         const childrenNodesCheckStatus = childrenNodesArray.map(childNode => {
             return childNode.checked;
@@ -541,7 +548,12 @@ const ContentUploadModal = props => {
             setIndeterminateCheckBox(prev => {
                 return { ...prev, [parentId]: true };
             });
-            checkIndeterminateCheckBox(parentNode.dataset.parent);
+            checkIndeterminateCheckBox(parentNode.dataset.parent, CHILD_NODE_IS_INDETERMINATE);
+        } else if (isChildIndeterminate) {
+            setIndeterminateCheckBox(prev => {
+                return { ...prev, [parentId]: true };
+            });
+            checkIndeterminateCheckBox(parentNode.dataset.parent, true);
         } else {
             setIndeterminateCheckBox(prev => {
                 return { ...prev, [parentId]: false };
@@ -554,14 +566,11 @@ const ContentUploadModal = props => {
         setChecked(prev => {
             return { ...prev, [node.key]: e.target.checked };
         });
-        childToParentToChildCheckBoxLogic(node.key, parentId);
-        // if (node.children.length !== 0) {
-        parentToChildCheckBoxLogic(node.key, parentId);
-
-        // }
+        childToParentCheckBoxLogic(parentId);
+        parentToChildWLogic(e, node, e.target.id);
         checkIndeterminateCheckBox(parentId);
     };
-    /// Tree menu related functions ///
+    /// End Tree menu related functions ///
 
     //// Rendering ////
     const renderFileInfo = (
@@ -594,10 +603,7 @@ const ContentUploadModal = props => {
                 color={'#4C4C4C'}
             />
 
-            <label
-                htmlFor="contained-button-file"
-                // style={selectFileDisabled ? { backgroundColor: 'gray' } : null}
-            >
+            <label htmlFor="contained-button-file">
                 <input
                     accept={getAcceptedFileTypes()}
                     style={{ display: 'none' }}
@@ -667,12 +673,14 @@ const ContentUploadModal = props => {
             <TextareaAutosize
                 className="BoxStyle TextInput"
                 style={descriptionTextareaStyle}
+                maxLength={150}
                 id="description"
                 name="description"
                 minRows={1}
                 onChange={handleChangeInput('description')}
                 value={contentData.description}
             />
+            <span className="Caption1 WordCount">{`${contentData.description.length}/150`}</span>
         </>
     );
 
@@ -707,9 +715,11 @@ const ContentUploadModal = props => {
                 nodeId={nodes.key}
                 label={
                     <FormControlLabel
-                        label={nodes.title}
+                        label={<span className="InputText">{nodes.title}</span>}
+                        sx={{ height: '22px' }}
                         control={
                             <Checkbox
+                                size="small"
                                 id={`${nodes.key}`}
                                 checked={checked[nodes.key]}
                                 data-parent={parentId}
@@ -730,21 +740,24 @@ const ContentUploadModal = props => {
     };
 
     const renderGroupTree = (
-        <div className="BoxStyle GroupTreeBox">
-            <>
+        <>
+            <div className="BoxStyle GroupTreeBox">
                 <div>
                     <TreeView
                         expanded={expanded}
                         defaultCollapseIcon={<ExpandMore />}
                         defaultExpandIcon={<ChevronRight />}
                         onNodeToggle={handleTreeItemToggle}
-                        sx={{ height: 216, flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
+                        // sx={{ overflowY: 'auto' }}
                     >
                         {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
                     </TreeView>
                 </div>
-            </>
-        </div>
+            </div>
+            <span className="Caption1 GroupPrivacyText">
+                Anyone in this group can find and view
+            </span>
+        </>
     );
 
     const renderVersionInputBox = (
@@ -813,6 +826,7 @@ const ContentUploadModal = props => {
             {contentData.type === 'model' || contentData.type === 'video' ? (
                 <div className="InfoBox"> {renderThumbnailBox}</div>
             ) : null}
+            {contentData.type === 'pdf' ? fetchPdfPage(pdfThumbnail) : null}
         </div>
     );
 
