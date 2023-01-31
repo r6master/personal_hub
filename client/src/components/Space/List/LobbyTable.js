@@ -101,6 +101,29 @@ function LobbyTable(props) {
         }
     };
 
+    const renderUsers = (users) => {
+        let result = [];
+        for (let i = 0; i < users.length; i++) {
+            if (i === 4 && users.length > 5) {
+                result.push(
+                    <div style={{left: i * 32 }}>
+                        <div className='CountAvatar'>
+                            <label className='Text'>+{users.length-4}</label>
+                        </div>
+                        <UserAvatar user={users[i]} size={40}/>
+                    </div>,
+                );
+                return result;
+            }
+            result.push(
+                <div style={{left: i * 32}}>
+                    <UserAvatar user={users[i]} size={40} />
+                </div>,
+            );
+        }
+        return result;
+    };
+
     const renderTableHeader = columns.map(column => (
         <div key={column.label}
             style={{
@@ -154,12 +177,8 @@ function LobbyTable(props) {
                 );
             case 'users':
                 return (
-                    <div className="AvatarFrame">
-                    <AvatarGroup max={5}>
-                        {space.users.map(user => (
-                            <UserAvatar key={user.id} user={user} size={40} />
-                        ))}
-                    </AvatarGroup>
+                    <div className="AvatarUsers">
+                        {renderUsers(space.users)}
                     </div>
                 );
             case 'more_option':

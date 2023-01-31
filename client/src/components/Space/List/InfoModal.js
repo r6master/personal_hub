@@ -29,15 +29,15 @@ const InfoModal = props => {
     const renderUsers = () => {
         let result = [];
         for (let i = 0; i < space.users.length; i++) {
-            if (i === 3) {
+            if (i === 4 && space.users.length > 5) {
                 result.push(
                     <div
                         style={{
-                            left: i === 0 ? 0 : i * 40 + i * -10,
+                            left: i * 32 ,
                         }}
                     >
                         <div className="CountAvatar">
-                            <label className="Text">+{space.users.length - 3}</label>
+                            <label className="Text">+{space.users.length - 4}</label>
                         </div>
                         <UserAvatar user={space.users[i]} />
                     </div>,
@@ -48,7 +48,7 @@ const InfoModal = props => {
             result.push(
                 <div
                     style={{
-                        left: i === 0 ? 0 : i * 40 + i * -10,
+                        left: i * 32,
                     }}
                 >
                     <UserAvatar user={space.users[i]} />
