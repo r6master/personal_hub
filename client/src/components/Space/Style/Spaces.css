@@ -239,48 +239,6 @@
   gap: 16px;
 }
 
-
-.SpaceInfoModal .Users .Attendee .Avatars {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  width: 168px;
-}
-
-.SpaceInfoModal .Users .Attendee .Avatars .MuiAvatar-circular {
-  border: 1px solid #fff;
-}
-
-.SpaceInfoModal .Users .Attendee .Avatars div {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  box-sizing: border-box;
-}
-
-.SpaceInfoModal .Users .Attendee .Avatars .CountAvatar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  z-index: 1;
-  background-color: #E6E6E6;
-  border: none;
-}
-
-.SpaceInfoModal .Users .Attendee .Avatars .CountAvatar .Text {
-  font-family: Noto Sans;
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 20.43px;
-  text-align: center;
-  color: #4C4C4C;
-  margin-bottom: 0px;
-}
-
 /*END Space Info Modal*/
 
 /*LobbyCard*/
@@ -864,48 +822,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   margin: 0;
-}
-
-.TableLayout .TableCell .AvatarUsers {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  width: 168px;
-  height: 40px;
-}
-
-.TableLayout .TableCell .AvatarUsers .MuiAvatar-circular {
-  border: 1px solid #fff;
-}
-
-.TableLayout .TableCell .AvatarUsers div {
-  position: absolute;
-  box-sizing: border-box;
-  width: 40px;
-  height: 40px;
-}
-
-.TableLayout .TableCell .AvatarUsers .CountAvatar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  z-index: 1;
-  background-color: #E6E6E6;
-  border: none;
-}
-
-.TableLayout .TableCell .AvatarUsers .CountAvatar .Text {
-  font-family: Noto Sans;
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 20.43px;
-  text-align: center;
-  color: #4C4C4C;
-  margin-bottom: 0px;
 }
 
 .PrivacyIcon {

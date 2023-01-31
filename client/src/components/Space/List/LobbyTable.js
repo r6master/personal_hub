@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AvatarGroup } from '@mui/material';
 
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import MoreOption from '../../Common/Button/MoreOption';
@@ -101,29 +101,6 @@ function LobbyTable(props) {
         }
     };
 
-    const renderUsers = (users) => {
-        let result = [];
-        for (let i = 0; i < users.length; i++) {
-            if (i === 4 && users.length > 5) {
-                result.push(
-                    <div style={{left: i * 32 }}>
-                        <div className='CountAvatar'>
-                            <label className='Text'>+{users.length-4}</label>
-                        </div>
-                        <UserAvatar user={users[i]} size={40}/>
-                    </div>,
-                );
-                return result;
-            }
-            result.push(
-                <div style={{left: i * 32}}>
-                    <UserAvatar user={users[i]} size={40} />
-                </div>,
-            );
-        }
-        return result;
-    };
-
     const renderTableHeader = columns.map(column => (
         <div key={column.label}
             style={{
@@ -178,7 +155,7 @@ function LobbyTable(props) {
             case 'users':
                 return (
                     <div className="AvatarUsers">
-                        {renderUsers(space.users)}
+                        <UserAvatarGroup users={space.users} size={40} maxCnt={5} />
                     </div>
                 );
             case 'more_option':

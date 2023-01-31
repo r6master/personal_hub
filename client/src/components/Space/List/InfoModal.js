@@ -1,6 +1,7 @@
 import * as React from 'react';
 import BaseFrameModal from './SpacesModalFrame';
 import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import { useHistory } from 'react-router-dom';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
@@ -24,38 +25,6 @@ const InfoModal = props => {
             default:
                 return '';
         }
-    };
-
-    const renderUsers = () => {
-        let result = [];
-        for (let i = 0; i < space.users.length; i++) {
-            if (i === 4 && space.users.length > 5) {
-                result.push(
-                    <div
-                        style={{
-                            left: i * 32 ,
-                        }}
-                    >
-                        <div className="CountAvatar">
-                            <label className="Text">+{space.users.length - 4}</label>
-                        </div>
-                        <UserAvatar user={space.users[i]} />
-                    </div>,
-                );
-                return result;
-            }
-
-            result.push(
-                <div
-                    style={{
-                        left: i * 32,
-                    }}
-                >
-                    <UserAvatar user={space.users[i]} />
-                </div>,
-            );
-        }
-        return result;
     };
 
     const handleClick = () => {
@@ -91,7 +60,13 @@ const InfoModal = props => {
                 </div>
                 <div className="Attendee">
                     <label className="Title Body2">Attendee</label>
-                    <div className="Avatars">{space.users && renderUsers()}</div>
+                    <div className="Avatars">{space.users && 
+                        <UserAvatarGroup 
+                            users={space.users}
+                            size={40}
+                            maxCnt={5}
+                        />}
+                    </div>
                 </div>
             </div>
         </div>
