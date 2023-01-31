@@ -24,7 +24,7 @@ const UserAvatarGroup = props => {
                             <div className='CountAvatar'>
                                 <label className='Text'>+{users.length-(maxCnt-1)}</label>
                             </div>
-                            <UserAvatar user={users[i]} size={iconSize}/>
+                            <UserAvatar key={users[i].id} user={users[i]} size={iconSize}/>
                         </div>
                     </StyledToolTip>
                 );
@@ -32,7 +32,7 @@ const UserAvatarGroup = props => {
             }
             result.push(
                 <div style={{left: i * 32}}>
-                    <UserAvatar user={users[i]} size={iconSize} />
+                    <UserAvatar key={users[i].id} user={users[i]} size={iconSize} />
                 </div>,
             );
         }
