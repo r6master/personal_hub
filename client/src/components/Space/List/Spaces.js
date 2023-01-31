@@ -240,7 +240,7 @@ const Spaces = props => {
                             variant="contained"
                             className="SpacesCreateBtn"
                             onClick={handleOpenCreateSpaceClick}>
-                                <div class="CreatePlusBtn">
+                                <div className="CreatePlusBtn">
                                     <ThickPlus color="#fff" size="16" />
                                 </div>
                                 <div className="ButtonText1 CreateText">
