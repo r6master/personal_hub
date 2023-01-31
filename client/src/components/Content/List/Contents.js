@@ -339,11 +339,7 @@ const Contents = props => {
                 </div>
             </div>
             <div className="Contents">
-                <ResourceList
-                // isContentUploadModal={isContentUploadModal}
-                // onSetIsAddModalStatus={() => setIsContentUploadModal(!isContentUploadModal)}
-                // onSearchContents={onSearchContents}
-                />
+                <ResourceList onSearchContents={onSearchContents} />
             </div>
             {isContentUploadModal ? (
                 <ContentUploadModal
