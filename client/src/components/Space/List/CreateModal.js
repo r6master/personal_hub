@@ -107,8 +107,8 @@ const CreateModal = props => {
     };
 
     const handleChange = prop => path => {
-        if (prop === 'description' && values.description.length > 150) {
-            path = path.substr(0,150);
+        if (prop === 'description') {
+            path = path.replace(/\n/g,' ');
         }
         setValues({ ...values, [prop]: path });
     };
@@ -169,12 +169,11 @@ const CreateModal = props => {
                         <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
-                            value={values.description}
+                            maxLength="150"
                         ></textarea>
                     </div>
                         <div className="DescriptionLen" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
-                            {values.description.length > 150 ? '150' : 
-                            values.description.length } / 150
+                            {values.description.length} / 150
                             
                         </div>
                 </div>
