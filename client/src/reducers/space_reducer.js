@@ -375,7 +375,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case ADD_SPACE_CHAT:
             let result_chat = state.space_chat.messages;
             let message = payload;
-            const userData = state.space.users.find(item => item.user_id === message.user_id);
+            const userData = state.space.users.find(item => item.user_id === message.sender_id);
             message['user_name'] =
                 userData.first_name.charAt(0).toUpperCase() +
                 userData.first_name.slice(1) +

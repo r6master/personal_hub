@@ -133,7 +133,7 @@ const spaceJoin = async (space_id, data) => {
         type: 'join_sync_data',
         is_success: true,
         space_id: space_id,
-        messsage: '',
+        message: '',
         space: {
           ...space.rows[0],
           users: users.rows,
@@ -164,7 +164,7 @@ const spaceJoin = async (space_id, data) => {
       [commonTypes.SPACE_JOINED]: {
         type: 'join_sync_data',
         is_success: false,
-        messsage: e.message,
+        message: e.message,
         space_id: space_id,
       },
     };
@@ -203,7 +203,7 @@ const spaceTakeControl = async (space_id, user_id) => {
     return {
       [commonTypes.CONTROL_TAKEN]: {
         is_success: false,
-        messsage: e.message,
+        message: e.message,
       },
     };
   }
@@ -212,11 +212,6 @@ const spaceTakeControl = async (space_id, user_id) => {
 const spaceExit = async (space_id, user_id) => {
   try {
     await query.exit_user_space(space_id, user_id);
-
-    const content = await query.update_last_use_content_camera(
-      space_id,
-      user_id
-    );
 
     const result = {
       [commonTypes.USER_SPACE_EXIT]: {
@@ -227,7 +222,6 @@ const spaceExit = async (space_id, user_id) => {
         is_success: true,
         message: `user (${user_id}) exited space : ${space_id}`,
       },
-      contents: content.rows,
     };
 
     return result;
@@ -235,7 +229,7 @@ const spaceExit = async (space_id, user_id) => {
     return {
       [commonTypes.SPACE_EXITTED]: {
         is_success: false,
-        messsage: e.message,
+        message: e.message,
       },
     };
   }
@@ -254,7 +248,7 @@ const spaceClose = async (space_id, user_id, isAccess) => {
         return {
           [commonTypes.SPACE_CLOSED]: {
             is_success: false,
-            messsage: 'You do not have permission to delete.',
+            message: 'You do not have permission to delete.',
           },
         };
       }
@@ -270,7 +264,7 @@ const spaceClose = async (space_id, user_id, isAccess) => {
         return {
           [commonTypes.SPACE_CLOSED]: {
             is_success: false,
-            messsage: 'You do not have permission to delete.',
+            message: 'You do not have permission to delete.',
           },
         };
       }
@@ -295,7 +289,7 @@ const spaceClose = async (space_id, user_id, isAccess) => {
     return {
       [commonTypes.SPACE_CLOSED]: {
         is_success: false,
-        messsage: e.message,
+        message: e.message,
       },
     };
   }
@@ -353,7 +347,7 @@ const spaceInviteUser = async (space_id, user_id, users) => {
     return {
       [commonTypes.USER_INVITED]: {
         is_success: false,
-        messsage: e.message,
+        message: e.message,
       },
     };
   }
@@ -408,7 +402,7 @@ const spaceMemo = async (data, user_id) => {
     return {
       [commonTypes.MEMO_ADDED]: {
         is_success: false,
-        messsage: e.message,
+        message: e.message,
       },
     };
   }
@@ -416,6 +410,16 @@ const spaceMemo = async (data, user_id) => {
 
 const spaceConnectionDisconnect = async (space_id, user_id) => {
   await query.update_space_user_time_disconnect(space_id, user_id);
+
+  const content = await query.update_last_use_content_camera(
+    space_id,
+    user_id
+  );
+
+  const result = {
+    contents: content.rows,
+  };
+  return result;
 };
 
 module.exports = {

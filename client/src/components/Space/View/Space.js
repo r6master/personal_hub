@@ -77,6 +77,11 @@ const Space = props => {
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
+    const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
+        isOpen: false,
+        title: '',
+        description: '',
+    });
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
@@ -114,6 +119,7 @@ const Space = props => {
             joinSpace(currentUser.data.id);
 
             if (
+                space &&
                 space.users &&
                 space.users.find(element => element.user_id === currentUser.data.id)
             ) {
@@ -242,6 +248,7 @@ const Space = props => {
                 handleJoinCheck,
                 handleClearSpace,
                 currentUser.data.id,
+                setSpaceAccessErrorModal,
             );
             joinHubSocket(spaceId);
         } catch (e) {
@@ -911,6 +918,14 @@ const Space = props => {
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
+                onClick={() => {
+                    history.push(`/space/lobby`);
+                }}
+            />
+            <MessageBox
+                title={spaceAccessErrorModal.title}
+                description={spaceAccessErrorModal.description}
+                isOpen={spaceAccessErrorModal.isOpen}
                 onClick={() => {
                     history.push(`/space/lobby`);
                 }}

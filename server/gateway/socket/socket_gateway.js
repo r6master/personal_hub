@@ -1,10 +1,6 @@
 const express = require('express');
-const {
-  createServer
-} = require('http');
-const {
-  Server
-} = require('socket.io');
+const { createServer } = require('http');
+const { Server } = require('socket.io');
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
@@ -12,6 +8,7 @@ const logger = require('../../utils/logger')('socket_gateway.js');
 const commonTypes = require('../../common_types');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
+const { v4: uuidv4 } = require("uuid");
 
 let spaces = {};
 /*
@@ -27,13 +24,11 @@ spaces = {
 }
 */
 
-const emitSocket = ({
-  socket_id,
-  space_id,
-  responseType,
-  result
-}) => {
-  if (responseType === commonTypes.RESPONSE || responseType === commonTypes.DELIVER) {
+const emitSocket = ({ socket_id, space_id, responseType, result }) => {
+  if (
+    responseType === commonTypes.RESPONSE ||
+    responseType === commonTypes.DELIVER
+  ) {
     io.in(socket_id).emit('zinno_event', result);
   }
 
@@ -42,13 +37,11 @@ const emitSocket = ({
   }
 };
 
-exports.exportEmitSocket = ({
-  socket_id,
-  space_id,
-  responseType,
-  result
-}) => {
-  if (responseType === commonTypes.RESPONSE || responseType === commonTypes.DELIVER) {
+exports.exportEmitSocket = ({ socket_id, space_id, responseType, result }) => {
+  if (
+    responseType === commonTypes.RESPONSE ||
+    responseType === commonTypes.DELIVER
+  ) {
     io.in(socket_id).emit('zinno_event', result);
   }
 
@@ -109,11 +102,7 @@ io.attach(httpServer, {
 io.on('connection', (socket) => {
   //test ping
   socket.on('test_ping', async (event) => {
-    const {
-      id,
-      data,
-      timestamp
-    } = event;
+    const { id, data, timestamp } = event;
     logger.info('ping user:' + socket.user_id);
     io.in(socket.id).emit('test_ping', {
       id: id,
@@ -135,30 +124,27 @@ io.on('connection', (socket) => {
           });
         } else if (transaction.type === commonTypes.REQUEST) {
           if (transaction.event === commonTypes.SPACE_JOIN) {
-            const {
-              space_id,
-              user_id
-            } = transaction.data;
+            const { space_id, user_id } = transaction.data;
 
-            const user = findUser(space_id, user_id);
-            if (user) {
-              responses.push({
-                target_id: socket.id,
-                data: {
-                  ...transaction,
-                  type: commonTypes.RESPONSE,
-                  sender_id: commonTypes.SERVER_ID,
-                  event: commonTypes.SPACE_JOINED,
-                  data: {
-                    type: 'join_sync_data',
-                    is_success: false,
-                    messsage: 'You are connected.',
-                    space_id: space_id,
-                  },
-                },
-              });
-              return;
-            }
+            // const user = findUser(space_id, user_id);
+            // if (user) {
+            //   responses.push({
+            //     target_id: socket.id,
+            //     data: {
+            //       ...transaction,
+            //       type: commonTypes.RESPONSE,
+            //       sender_id: commonTypes.SERVER_ID,
+            //       event: commonTypes.SPACE_JOINED,
+            //       data: {
+            //         type: 'join_sync_data',
+            //         is_success: false,
+            //         message: 'You are connected.',
+            //         space_id: space_id,
+            //       },
+            //     },
+            //   });
+            //   return;
+            // }
 
             const results = await spaceProcessor.spaceJoin(
               space_id,
@@ -168,9 +154,10 @@ io.on('connection', (socket) => {
               socket.space_id = space_id;
               socket.user_id = user_id;
 
-              const currentUser = results[commonTypes.SPACE_JOINED].space.users.find(element => element.user_id === user_id);
-              socket.module_name =
-                currentUser.module_name;
+              const currentUser = results[
+                commonTypes.SPACE_JOINED
+              ].space.users.find((element) => element.user_id === user_id);
+              socket.module_name = currentUser.module_name;
 
               // room join
               socket.join(space_id);
@@ -178,14 +165,13 @@ io.on('connection', (socket) => {
                 space_id,
                 user_id,
                 socket.id,
-                currentUser.has_control ?
-                currentUser.has_control :
-                false
+                currentUser.has_control ? currentUser.has_control : false
               );
 
               let memos =
-                spaces[space_id] && spaces[space_id]['memos'] ?
-                spaces[space_id]['memos'] : [];
+                spaces[space_id] && spaces[space_id]['memos']
+                  ? spaces[space_id]['memos']
+                  : [];
               memos = memos.sort(function (a, b) {
                 return new Date(b.time_created) - new Date(a.time_created);
               });
@@ -201,8 +187,8 @@ io.on('connection', (socket) => {
                     ...results[commonTypes.SPACE_JOINED],
                     space: {
                       ...results[commonTypes.SPACE_JOINED].space,
-                      memos
-                    }
+                      memos,
+                    },
                   },
                 },
               });
@@ -232,27 +218,13 @@ io.on('connection', (socket) => {
           if (transaction.event === commonTypes.SPACE_EXIT) {
             const results = await spaceProcessor.spaceExit(
               transaction.data.space_id,
-              transaction.data.id,
+              transaction.data.id
             );
 
             if (results[commonTypes.SPACE_EXITTED].is_success) {
-              logger.info(`user (${transaction.data.id}) exited space : ${transaction.data.space_id}`);
-
-              if (results.contents.length > 0) {
-                await Promise.all(results.contents.map((element) => {
-                  notifies.push({
-                    ...transaction,
-                    type: commonTypes.NOTIFY,
-                    sender_id: commonTypes.SERVER_ID,
-                    event: commonTypes.USER_CONTENT_CLOSE,
-                    data: {
-                      type: 'close_content',
-                      content_id: element.space_content_id,
-                      id: transaction.data.id
-                    },
-                  })
-                }))
-              }
+              logger.info(
+                `user (${transaction.data.id}) exited space : ${transaction.data.space_id}`
+              );
 
               notifies.push({
                 ...transaction,
@@ -331,7 +303,6 @@ io.on('connection', (socket) => {
               });
             }
           }
-
 
           if (transaction.event === commonTypes.CONTENT_OPEN) {
             const results = await spaceContentProcessor.spaceContentOpen(
@@ -470,7 +441,10 @@ io.on('connection', (socket) => {
                 },
               });
 
-              const user = findUser(transaction.data.space_id, transaction.sender_id);
+              const user = findUser(
+                transaction.data.space_id,
+                transaction.sender_id
+              );
               const data = {
                 ...transaction,
                 type: commonTypes.NOTIFY,
@@ -479,7 +453,7 @@ io.on('connection', (socket) => {
                 data: {
                   ...results[commonTypes.USER_CONTENT_ACTIVATE],
                 },
-              }
+              };
 
               if (user.hasControl === true) {
                 notifies.push(data);
@@ -488,12 +462,10 @@ io.on('connection', (socket) => {
                   target_id: socket.id,
                   data: {
                     ...data,
-                    type: commonTypes.RESPONSE
+                    type: commonTypes.RESPONSE,
                   },
                 });
               }
-
-
             } else {
               responses.push({
                 target_id: socket.id,
@@ -515,9 +487,17 @@ io.on('connection', (socket) => {
             );
 
             if (results.giver.rows.length > 0)
-              updateUserControl(socket.space_id, results.giver.rows[0].user_id, false);
+              updateUserControl(
+                socket.space_id,
+                results.giver.rows[0].user_id,
+                false
+              );
 
-            updateUserControl(socket.space_id, results[commonTypes.USER_CONTROL_TAKE].target.user_id, true);
+            updateUserControl(
+              socket.space_id,
+              results[commonTypes.USER_CONTROL_TAKE].target.user_id,
+              true
+            );
 
             if (results[commonTypes.CONTROL_TAKEN].is_success) {
               responses.push({
@@ -639,7 +619,10 @@ io.on('connection', (socket) => {
               socket.user_id
             );
             if (results[commonTypes.MEMO_ADDED].is_success) {
-              spaces[transaction.data.space_id]['memos'] = [...spaces[transaction.data.space_id]['memos'], results[commonTypes.USER_MEMO_ADD].memo_data];
+              spaces[transaction.data.space_id]['memos'] = [
+                ...spaces[transaction.data.space_id]['memos'],
+                results[commonTypes.USER_MEMO_ADD].memo_data,
+              ];
 
               notifies.push({
                 ...transaction,
@@ -674,8 +657,10 @@ io.on('connection', (socket) => {
               });
             }
           }
-
-        } else if (transaction.type === commonTypes.BROADCAST || transaction.type === commonTypes.BROADCAST_SIMPLE) {
+        } else if (
+          transaction.type === commonTypes.BROADCAST ||
+          transaction.type === commonTypes.BROADCAST_SIMPLE
+        ) {
           if (
             transaction.event === commonTypes.MARKUP_LINE ||
             transaction.event === commonTypes.MARKUP_TEXT
@@ -700,7 +685,7 @@ io.on('connection', (socket) => {
           if (
             transaction.event === commonTypes.ZOOM ||
             transaction.event === commonTypes.PAN ||
-            transaction.event === commonTypes.PLAY  ||
+            transaction.event === commonTypes.PLAY ||
             transaction.event === commonTypes.MARKUP_TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
@@ -731,12 +716,44 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', async (event, reason) => {
+    let notifies = [];
     logger.info('disconnect user:' + socket.user_id);
-    await spaceProcessor.spaceConnectionDisconnect(socket.space_id, socket.user_id);
+    let results = await spaceProcessor.spaceConnectionDisconnect(
+      socket.space_id,
+      socket.user_id
+    );
 
-    delete spaces[socket.space_id][socket.user_id];
-    if(Object.keys(spaces[socket.space_id]).length === 0){
-      delete spaces[socket.space_id]
+    if (results.contents.length > 0) {
+      await Promise.all(
+        results.contents.map((element) => {
+          notifies.push({
+            transaction_id: uuidv4,
+            type: commonTypes.NOTIFY,
+            sender_id: commonTypes.SERVER_ID,
+            event: commonTypes.USER_CONTENT_CLOSE,
+            data: {
+              type: 'close_content',
+              content_id: element.space_content_id,
+              id: socket.user_id,
+            },
+          });
+        })
+      );
+    }
+
+    if (notifies.length > 0)
+      emitSocket({
+        space_id: socket.space_id,
+        responseType: commonTypes.NOTIFY,
+        result: notifies,
+      });
+
+    if (socket.user_id) {
+      delete spaces[socket.space_id][socket.user_id];
+    }
+
+    if (Object.keys(spaces[socket.space_id]).length === 0) {
+      delete spaces[socket.space_id];
     }
 
     socket.user_id = null;

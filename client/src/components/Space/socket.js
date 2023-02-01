@@ -29,6 +29,7 @@ export const subscribeHubSocket = (
     onJoinCheck,
     onClearSpace,
     currentUserID,
+    setSpaceAccessErrorModal
 ) => {
     handleJoinCheck = onJoinCheck;
     sender_id = currentUserID;
@@ -70,10 +71,15 @@ export const subscribeHubSocket = (
                         if (user) {
                             userSpaceJoin(transaction.transaction_id, user);
                         } else {
+                            
                             onNotificationOpen('There is no visitor information.', 'error');
                         }
                     } else {
-                        handleJoinCheck(transaction.data.is_success);
+                        setSpaceAccessErrorModal({
+                            isOpen: true,
+                            title: transaction.data.message,
+                            description: transaction.data.message,
+                        });
                     }
                 }
 

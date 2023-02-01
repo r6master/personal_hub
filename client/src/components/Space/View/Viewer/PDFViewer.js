@@ -122,6 +122,8 @@ const PDFViewer = props => {
         if (isControl) return;
 
         if (contentControl.control.mode === types.PAN) {
+            console.log(contentControl.control.data);
+            
             let currentPage = contentControl.control.data.page;
             handleControlPage(currentPage);
 
@@ -1526,6 +1528,8 @@ const PDFViewer = props => {
     const mouseUpHandler = function () {
         document.removeEventListener('mousemove', mouseMoveHandler);
         document.removeEventListener('mouseup', mouseUpHandler);
+        document.removeEventListener('touchmove', mouseMoveHandler);
+        document.removeEventListener('touchend', mouseUpHandler);
 
         scrollRef.current.style.cursor = 'grab';
     };
