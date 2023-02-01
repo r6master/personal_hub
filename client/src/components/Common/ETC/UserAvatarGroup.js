@@ -16,16 +16,22 @@ const UserAvatarGroup = props => {
     const renderAvatar = users => {
         let result = [];
         const tmp = users.slice(limit-1,);
-        const userTitle = tmp.map(t => (<div key={t.id}>{t.first_name} {t.last_name}  <br /></div>))
+        const userTitle = tmp.map((t)=> 
+            <div>
+                {`${t.first_name} ${t.last_name} \n`}
+            </div>
+        );
 
         for (let i = 0; i < users.length; i++) {
             if (i === (limit-1) && users.length > limit) {
                 result.push(
+                    <div key={users[i].id}>
                     <StyledToolTip title={userTitle} arrow>
-                        <div style={{left: i * 32 }} key={users[i].id} className='CountAvatar'>
+                        <div style={{left: i * 32 }} className='CountAvatar'>
                             <label className='Text'>+{users.length-(limit-1)}</label>
                         </div>
                     </StyledToolTip>
+                    </div>
                 );
                 return result;
             }
