@@ -27,9 +27,9 @@ function Cross(props) {
             <path 
             d="M1 1L7 6.99896L13 1L1 13L7.0005 7L13 13" 
             stroke={iconColor} 
-            stroke-width="1.5" 
-            stroke-linecap="round" 
-            stroke-linejoin="round"/>
+            strokeWidth="1.5" 
+            strokeLinecap="round" 
+            strokeLinejoin="round"/>
         </svg>
     );
 }

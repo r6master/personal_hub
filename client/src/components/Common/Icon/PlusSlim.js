@@ -26,9 +26,9 @@ function PlusSlim(props) {
             <path
                 d="M12 6V18M6 12L18 12"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
