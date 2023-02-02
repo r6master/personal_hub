@@ -137,19 +137,24 @@ const LocalVideo = props => {
     useEffect(() => {
         if (!content || videoStream.current.srcObject === null) return;
         updateVideoTrack();
-        const video = videoStream && videoStream.current;
-        video.style.transform = `scale(1)`;
+        changeZoom(100);
     }, [content && content.activate]);
 
     React.useEffect(async () => {
-        if (!videoStream || !videoStream.current || !videoStream.current.srcObject) return;
+        if (
+            !videoStream ||
+            !videoStream.current ||
+            !videoStream.current.srcObject ||
+            content.user_id !== currentUser
+        )
+            return;
         const video = videoStream && videoStream.current;
 
         if (!isPlay) {
             if (imageTrack) {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        track.stop()
+                        track.stop();
                     }
                 });
                 video.srcObject.addTrack(imageTrack);
@@ -159,8 +164,12 @@ const LocalVideo = props => {
             }
         } else {
             await video.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    track.stop()
+                if (
+                    track.kind === 'video' &&
+                    track.constructor.name !== 'BrowserCaptureMediaStreamTrack' &&
+                    track.constructor.name !== 'MediaStreamTrack'
+                ) {
+                    video.srcObject.removeTrack(track);
                 }
             });
             video.srcObject.addTrack(camTrack);
@@ -169,6 +178,17 @@ const LocalVideo = props => {
             video.style.transform = `scale(1)`;
         }
     }, [isPlay]);
+
+    useEffect(async () => {
+        const video = videoStream && videoStream.current;
+        if (video.srcObject)
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video' && track.readyState === 'live') {
+                    track.enabled = true;
+                    changeTrack(track);
+                }
+            });
+    }, [webRTCUsers]);
 
     const stopVideo = async video => {
         if (video) {
@@ -187,11 +207,20 @@ const LocalVideo = props => {
             const stream = canvas.captureStream(25); // 25 FPS
             stream.getVideoTracks()[0].requestFrame();
             const tempImageTrack = stream.getVideoTracks()[0];
-            setImageTrack(tempImageTrack);
+            setImageTrack(tempImageTrack.clone());
 
             await video.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    track.stop()
+                if (
+                    track.kind === 'video'
+                ) {
+                    setCamTrack(track.clone());
+                    if(track.constructor.name === 'BrowserCaptureMediaStreamTrack'){
+                        video.srcObject.removeTrack(track);
+                    }
+                    if(track.constructor.name === 'MediaStreamTrack'){
+                        track.stop();
+                    }
+                    
                 }
             });
 
@@ -219,6 +248,7 @@ const LocalVideo = props => {
         return ratio;
     };
 
+    let intervalID = null;
     function drawCanvas(canvas, img) {
         const video = videoStream && videoStream.current;
         let ratio = getRatio(
@@ -227,24 +257,31 @@ const LocalVideo = props => {
             video.clientWidth,
             video.clientHeight,
         );
-        canvas.width = video.clientWidth;
-        canvas.height = video.clientHeight;
+        canvas.width = content.option.width * ratio;
+        canvas.height = content.option.height * ratio;
         let x = (canvas.width - content.option.width * ratio) / 2;
         let y = (canvas.height - content.option.height * ratio) / 2;
-        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        canvas
-            .getContext('2d')
-            .drawImage(
-                img,
-                0,
-                0,
-                img.width,
-                img.height,
-                x,
-                y,
-                content.option.width * ratio,
-                content.option.height * ratio,
-            );
+
+        intervalID = setInterval(() => {
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            canvas
+                .getContext('2d')
+                .drawImage(
+                    img,
+                    0,
+                    0,
+                    img.width,
+                    img.height,
+                    x,
+                    y,
+                    content.option.width * ratio,
+                    content.option.height * ratio,
+                );
+        }, 100);
+    }
+
+    function stopCanvas() {
+        clearInterval(intervalID);
     }
 
     // control 동기화 logic
@@ -252,9 +289,7 @@ const LocalVideo = props => {
         if (!content || contentControl.control.content_id !== content.id) return;
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
-
-            const video = videoStream && videoStream.current;
-            video.style.transform = `scale(${zoom * 0.01})`;
+            changeZoom(zoom);
         }
 
         if (
@@ -264,6 +299,11 @@ const LocalVideo = props => {
             setIsPlay(contentControl.control.data.isPlay);
         }
     }, [contentControl]);
+
+    const changeZoom = zoom => {
+        const video = videoStream && videoStream.current;
+        video.style.transform = `scale(${zoom * 0.01})`;
+    };
 
     const init2DMode = () => {
         if (content && content.controls) {
@@ -281,7 +321,12 @@ const LocalVideo = props => {
     };
 
     const updateVideoTrack = async () => {
-        if (content.user_id === currentUser && content.activate && !camTrack) {
+        if (
+            ((content.user_id === currentUser && content.type === types.SCREEN_SHARE_TOOL) ||
+                (content.user_id === currentUser && content.type === types.AR_CAM_TOOL)) &&
+            content.activate &&
+            !camTrack
+        ) {
             if (isMobile) {
                 const video = videoStream && videoStream.current;
                 let localStream = await getLocalStream();
@@ -340,29 +385,10 @@ const LocalVideo = props => {
             constraints = {
                 ...constraints,
                 video: {
-                    // deviceId: cameras[0].deviceId,
                     facingMode: 'environment',
                 },
             };
-            // if (isMobile) {
-            //     constraints = {
-            //         ...constraints,
-            //         video: {
-            //             deviceId: cameras[0].deviceId,
-            //             facingMode: 'environment',
-            //         },
-            //     };
-            // } else {
-            //     constraints = {
-            //         ...constraints,
-            //         video: {
-            //             deviceId: cameras[0].deviceId,
-            //         },
-            //     };
-            // }
         }
-        console.log(cameras);
-        console.log(constraints);
 
         let stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.current.srcObject = stream;

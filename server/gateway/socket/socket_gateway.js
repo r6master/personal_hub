@@ -752,7 +752,7 @@ io.on('connection', (socket) => {
       delete spaces[socket.space_id][socket.user_id];
     }
 
-    if (Object.keys(spaces[socket.space_id]).length === 0) {
+    if (socket.space_id && Object.keys(spaces[socket.space_id]).length === 0) {
       delete spaces[socket.space_id];
     }
 

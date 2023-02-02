@@ -171,7 +171,7 @@ const RemoveCamViewer = props => {
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
-            changeZoom(fabricObject, zoom)
+            changeZoom(fabricObject, zoom);
             dispatch(updateSpaceContentControl(contentControl.control));
         }
 
@@ -252,7 +252,7 @@ const RemoveCamViewer = props => {
 
                 if (!isPlay === false) handleReset();
             }
-
+            handleZoom(100);
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -464,6 +464,20 @@ const RemoveCamViewer = props => {
             height: content.height,
         });
 
+        let saveRatio;
+        if (content.controls && content.controls.length > 0) {
+            for (let i = 0; i < content.controls.length; i++) {
+                const control =
+                    typeof content.controls[i] === 'string'
+                        ? JSON.parse(content.controls[i])
+                        : content.controls[i];
+
+                if (control.mode === types.ZOOM_TOOL) {
+                    saveRatio = control.data.ratio;
+                }
+            }
+        }
+
         let markups = contents.find(element => element.id === content.id).markups;
         if (markups && markups.length !== 0) {
             for (let i = 0; i < markups.length; i++) {
@@ -480,9 +494,14 @@ const RemoveCamViewer = props => {
             },
             1,
         );
+
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
+
+        if (saveRatio) {
+            changeZoom(canvas, saveRatio * 100);
+        }
 
         dispatch(
             setSpaceToolBarOption({
@@ -1027,6 +1046,7 @@ const RemoveCamViewer = props => {
     };
 
     const changeZoom = (canvas, zoom) => {
+        if(!canvas) return;
         setZoom(zoom);
         canvas.setWidth((content.width + 10) * zoom * 0.01);
         canvas.setHeight((content.height + 10) * zoom * 0.01);
