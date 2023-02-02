@@ -690,67 +690,6 @@
 }
 /* End Spaces Modal*/
 
-/*MoreOption Button*/
-.MoreOption .OptionDropDown {
-  position: absolute;
-  display: inline-block;
-}
-
-.MoreOption .OptionDropDownNone {
-  display: none;
-}
-
-.MoreOption .DropBox {
-  position: absolute;
-  background: #ffffff;
-  border-radius: .4em;
-  height: auto;
-  width: 4.13rem;
-  border-radius: 0.25rem;
-  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
-  z-index: 1;
-}
-
-.MoreOption .DropBox a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.813rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.45rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
-}
-
-.MoreOption .DropBox a:hover {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.5rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.45rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
-  background: rgba(62, 123, 250, 0.2);
-  border-radius: 0.25rem;
-}
-
-/*END MoreOption Button*/
-
 /* Lobby Table */
 .TableLayout {
   display: flex;
@@ -827,51 +766,6 @@
 
 .PrivacyIcon {
   margin-top: 8px
-}
-
-.TableLayout .OptionDropDown {
-  position: absolute;
-  display: block;
-  right: 88px;
-}
-
-.TableLayout .DropBox {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  width: 141px;
-  height: auto;
-
-  background: #FFFFFF;
-  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-}
-
-.TableLayout .DropBox .DropBoxItem {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  padding: 8px 16px;
-  gap: 10px;
-  cursor: pointer;
-  width: 141px;
-  height: auto;
-}
-
-.TableLayout .DropBox .DropBoxItem:last-child {
-  color: #FF6565;
-}
-
-.TableLayout .DropBox .DropBoxItem:hover {
-  background-color: #E6E6E6;
-}
-.TableLayout .DropBox .DropBoxItem:hover:first-child {
-  border-radius: 14px 14px 0px 0px;
-}
-.TableLayout .DropBox .DropBoxItem:hover:last-child {
-  border-radius: 0px 0px 14px 14px;
 }
 
 .ConfirmMessage {

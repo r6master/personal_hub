@@ -1207,3 +1207,57 @@
   cursor: pointer;
 }
 /* End MessageBox */
+
+/*DropBox Modal*/
+
+.DropDownContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: 4px;
+
+  width: 141px;
+  height: auto;
+
+  background: #FFFFFF;
+  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+}
+
+.DropDownContainer .DropDownList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding:0px;
+  width: 141px;
+  background-color: #ffffff;
+  border-radius: 12px;
+}
+
+.DropDownContainer .DropDownItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 10px;
+  cursor: pointer;
+  width: 141px;
+  height: auto;
+}
+
+.DropDownContainer .DropDownItem:hover {
+  background-color: #E6E6E6;
+  cursor: pointer;
+}
+.DropDownContainer .DropDownItem:hover:first-child {
+  border-radius: 14px 14px 0px 0px;
+}
+.DropDownContainer .DropDownItem:hover:last-child {
+  border-radius: 0px 0px 14px 14px;
+}
+
+.DropDownContainer .DeleteBtn{
+  color: #FF6565;
+}
+
+/*END DropBox Modal*/

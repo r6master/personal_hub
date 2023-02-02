@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState, } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
 import { setSpaceData } from '../../../actions';
@@ -8,7 +8,7 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
-import MoreOption from '../../Common/Button/MoreOption';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import * as types from './types';
 import {StyledToolTip} from '../../Common/Style/CommonComponentStyle';
 import axios from 'axios';
@@ -17,45 +17,21 @@ function LobbyTable(props) {
     const { onRowClick, selectedRow, onOpenSpace ,onRefresh, isSpaceInfo } = props;
 
     const dispatch = useDispatch();
-    const dropBoxRef = useRef();
     const spaces = useSelector(state => state.spaces.spaces);
     const currentUser = useSelector(state => state.current_user);
     const columns = types.COLUMNS;
 
-    const [isMoreOptions, setIsMoreOptions] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isToolTipShow, setIsToolTipShow] = useState(false);
     const [toolTipContent, setToolTipContent] = useState('');
     const [selectedSpace, setSelectedSpace] = useState('');
 
-    useEffect(() => {
-        if (isMoreOptions) {
-            document.addEventListener('click', handleClickOutside);
-        }
-        return () => {
-            document.removeEventListener('click', handleClickOutside);
-        };
-    }, [isMoreOptions]);
-
-    const handleClickOutside = e => {
-        if (dropBoxRef.current && !dropBoxRef.current.contains(e.currentTarget)) {
-            setIsMoreOptions(false);
-        }
-    };
-
-    const handleOptionsClick = (space) => {
-        onRowClick(space);
-        setIsMoreOptions(!isMoreOptions);
-    }
-
     const handleDetailClick = (space) => {
         onOpenSpace();
         dispatch(setSpaceData(space));
-        setIsMoreOptions(false);
     }
 
     const handleDeleteClick = (space) => {
-        setIsMoreOptions(false);
         setSelectedSpace(space)
         setIsDeleteModalOpen(true);
     }
@@ -160,38 +136,29 @@ function LobbyTable(props) {
                 );
             case 'more_option':
                 return (
-                    <div className="MoreOption" onClick={e=> e.stopPropagation()}>
-                        <MoreOption 
-                            isOpenOptions={isMoreOptions} 
-                            onClick={() => handleOptionsClick(space)}
-                            />
-                        <div className={isMoreOptions && selectedRow === space.id
-                                        ? "OptionDropDown"
-                                        : "OptionDropDownNone"
-                                        }
-                        >
-                            <div className='DropBox' ref={dropBoxRef}>
-                                <div className="DropBoxItem ButtonText4" 
-                                    onClick={()=> handleDetailClick(space)}>
-                                        Details
-                                </div>
-                                { (currentUser.data.is_system_admin ||
-                                    currentUser.data.is_company_admin ||
-                                    space.creator_id === currentUser.data.id) ?
-                                    (<>
-                                        <div className="DropBoxItem ButtonText4"
-                                            onClick={()=> handleDeleteClick(space)}>
-                                            Delete
-                                        </div>
-                                    </>) 
-                                    : ''
-                                }
-                            </div>
-                        </div>
-                    </div>
+                    <MoreOptionDropDown onMoreOptionClick={() => onRowClick(space)}
+                        selectedRowId={selectedRow} currentId={space.id}
+                        childNodes={renderMoreOption(space)}
+                    />
                 )
         }
     };
+
+    const renderMoreOption = (space) => {
+        let result = [];
+        result.push(
+            {title: <span className="ButtonText4">Details</span>,
+            onClick: () => handleDetailClick(space)},
+        );
+        if (currentUser.data.is_system_admin || currentUser.data.is_company_admin ||
+            space.creator_id === currentUser.data.id) {
+                result.push(
+                    {title: <span className="ButtonText4 DeleteBtn">Delete</span>,
+                    onClick: () => handleDeleteClick(space)},
+                );
+        };
+        return result;
+    }
 
     const renderMessage = (space) => (
         <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')}>
