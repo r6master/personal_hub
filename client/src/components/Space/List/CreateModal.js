@@ -5,8 +5,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData, resetSpaceUsers } from '../../../actions';
-
+import { resetSpaceUsers } from '../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
@@ -25,9 +24,6 @@ const CreateModal = props => {
     });
 
     React.useEffect(() => {
-        if (isOpen) {
-            dispatch(fetchPrivacyLevelData());
-        }
 
         const initPrivacyValue = privacyLevel.find(privacy =>
             isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',

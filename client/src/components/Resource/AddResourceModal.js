@@ -4,7 +4,6 @@ import SelectBaseFrame from '../Common/SelectBox/BaseFrame';
 import LinearProgress from '@mui/material/LinearProgress';
 import { useDispatch, useSelector } from 'react-redux';
 import { getBase64Async } from '../../utils/getBase64Async';
-import { resetPrivacyLevel } from '../../actions';
 import { Button, TextareaAutosize } from '@mui/material';
 
 import ContentCutIcon from '@mui/icons-material/ContentCut';
@@ -253,7 +252,6 @@ const AddResourceModal = props => {
         setInformationProgress(0);
         setThumbnailUrl('');
         setPdfThumbnail('');
-        dispatch(resetPrivacyLevel);
     };
 
     const handleClose = () => {

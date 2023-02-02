@@ -3,7 +3,6 @@ import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
 import ContentOpenRequest from './ContentOpenRequest';
 import '../../Style/Space.css';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../../actions';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { openContent, requestContent } from '../../socket';
@@ -17,14 +16,12 @@ const ContentsSearchModal = props => {
     const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
         setSelectedUser(null);
         setSelectContent(null);
         return () => {
             setIsContentUser(false);
             setSelectedUser(null);
             setSelectContent(null);
-            dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
 

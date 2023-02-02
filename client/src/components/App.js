@@ -9,6 +9,7 @@ import {
     fetchCurrentUserData,
     fetchNotificationsFromFirebase,
     fetchPrivacyLevelData,
+    resetPrivacyLevel,
 } from '../actions';
 
 // 컴포넌트 import
@@ -50,7 +51,7 @@ const App = () => {
     const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
     const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         if (
             window.location.pathname !== '/resetpassword' &&
             window.location.pathname !== '/policy' &&
@@ -58,10 +59,13 @@ const App = () => {
             window.location.pathname !== '/signin' &&
             window.location.pathname !== '/findpassword'
         ) {
-            await dispatch(fetchCurrentUserData());
+            dispatch(fetchCurrentUserData());
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
-            await dispatch(fetchNotificationsFromFirebase());
-            await dispatch(fetchPrivacyLevelData());
+            dispatch(fetchNotificationsFromFirebase());
+            dispatch(fetchPrivacyLevelData());
+        } 
+        return () => {
+            dispatch(resetPrivacyLevel());
         }
     }, []);
 
