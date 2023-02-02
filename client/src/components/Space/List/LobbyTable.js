@@ -211,7 +211,9 @@ function LobbyTable(props) {
                                 {isToolTipShow ? 
                                     (   <>
                                         <StyledToolTip title={toolTipContent} arrow>
+                                            <div>
                                             {renderContent(column,space)}
+                                            </div>
                                         </StyledToolTip>
                                         </>
                                     ) : (

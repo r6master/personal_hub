@@ -70,9 +70,10 @@ const BaseFrame = props => {
             {isOpen && (
                 <div className={'DropDownOption'}>
                     {item &&
-                        item.map(element => {
+                        item.map((element,i) => {
                             return (
                                 <div
+                                    key={i}
                                     className="Item"
                                     style={ref && ref.current && { width: ref.current.clientWidth }}
                                     onClick={() => {
