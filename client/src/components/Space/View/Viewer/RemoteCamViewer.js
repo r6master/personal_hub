@@ -1114,7 +1114,7 @@ const RemoveCamViewer = props => {
                         </div>
                     </>
                 )}
-            <InfoNotification value={notification.value} isOpen={notification.isOpen} />
+            <InfoNotification text={notification.value} isOpen={notification.isOpen} />
         </div>
     );
 };

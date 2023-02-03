@@ -45,9 +45,10 @@ body {
 .LargeTitle {
   font-family: 'Noto Sans';
   font-style: normal;
-  font-weight: 400;
-  font-size: 2.125rem;
-  line-height: 2.438rem;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 2.724rem;
+  letter-spacing: -3%;
 }
 
 .Title1 {
@@ -92,8 +93,8 @@ body {
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.125rem;
+  font-size: 0.938rem;
+  line-height: 1.277rem;
 }
 
 .Body1 {
@@ -118,7 +119,6 @@ body {
   font-size: 1.063rem;
   line-height: 1.447rem;
   letter-spacing: -0.026rem;
-  color: #4C4C4C;
 }
 
 .ButtonText2 {
@@ -159,7 +159,6 @@ body {
   font-weight: 400;
   font-size: 0.813rem;
   line-height: 1.219rem;
-  color: #7F7F7F;
 }
 
 .Caption1 {

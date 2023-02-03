@@ -32,8 +32,8 @@ function FilledCrossCircle(props) {
             <path
                 d="M14.6668 9.33313L9.3335 14.6665M9.33351 9.33313L14.6668 14.6665"
                 stroke={iconColor}
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

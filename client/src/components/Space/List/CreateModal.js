@@ -5,15 +5,14 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
-
+import { resetSpaceUsers } from '../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
-        description: null,
+        description: '',
         privacy_level: null,
     });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -25,9 +24,6 @@ const CreateModal = props => {
     });
 
     React.useEffect(() => {
-        if (isOpen) {
-            dispatch(fetchPrivacyLevelData());
-        }
 
         const initPrivacyValue = privacyLevel.find(privacy =>
             isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
@@ -41,7 +37,7 @@ const CreateModal = props => {
         }
         setValues({
             ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
+            title: '',
         });
     }, [isOpen]);
 
@@ -91,6 +87,7 @@ const CreateModal = props => {
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            dispatch(resetSpaceUsers());
             history.push({
                 pathname: `/space/view`,
                 search: `?space_id=${result}`,
@@ -106,6 +103,9 @@ const CreateModal = props => {
     };
 
     const handleChange = prop => path => {
+        if (prop === 'description') {
+            path = path.replace(/\n/g,' ');
+        }
         setValues({ ...values, [prop]: path });
     };
 
@@ -117,13 +117,12 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel">Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Setting</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             return (
-                                <div className="PrivacySettings" key={privacy.level}>
-                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
-                                        <div className="PrivacyInfo">
+                                <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
+                                        <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                             <label className="PrivacyLabel Body1">
                                                 {privacy.level.toLowerCase()}
                                             </label>
@@ -141,7 +140,6 @@ const CreateModal = props => {
                                             />
                                             <span className="PrivacyRadio"></span>
                                         </label>
-                                    </div>
                                 </div>
                             );
                         }
@@ -155,7 +153,7 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="InputLayout">
-                    <div className="CreateName Body2">
+                    <div className="CreateName Body2" style={{  color: '#7F7F7F' }}>
                         <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
@@ -164,11 +162,16 @@ const CreateModal = props => {
                         ></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Label Body2">Description(Optional)</label>
+                        <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
+                            maxLength="150"
                         ></textarea>
                     </div>
+                        <div className="DescriptionLen" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
+                            {values.description.length} / 150
+                            
+                        </div>
                 </div>
                 {renderPrivacySettings()}
             </div>

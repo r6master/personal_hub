@@ -28,7 +28,7 @@ function ChevronLeft(props) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth="1.5"
-                d="M15 4l-8 8 8 8"
+                d="M14 7L9 12L14 17"
             />
         </svg>
     );

@@ -255,23 +255,27 @@
   display: none;
   align-items: center;
   text-align: center;
-  padding: 12px 32px;
+  padding: 16px 24px;
   width: auto;
   height: auto;
   -webkit-backdrop-filter: blur(13px);
   backdrop-filter: blur(13px);
-  border-radius: 8px;
-  font-family: Noto Sans, Inter, Arial;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 18px;
-  color: #FFFFFF;
-  z-index: 100;
-  top: 22.5px;
+  border-radius: 16px;
+  box-shadow: 0px 4px 30px 3px rgba(0, 0, 0, 0.1);
+
+  z-index: 35000;
+  top: 104px;
   left: 50%;
   transform: translateX(-50%);
-  background: #000000;
+  background: rgba(0, 0, 0, 0.7);;
+
+  color: #FFFFFF;
+}
+
+.InfoNotificationCheck {
+  display:flex;
+  align-items: center;
+  text-align: center;
 }
 
 .Hide {
@@ -284,6 +288,9 @@
 
 .Show {
   display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
   opacity: 1;
   animation: fade-in 1s;
   animation-fill-mode: forwards;
@@ -323,6 +330,7 @@
   /* display: inline-block; */
   padding: 0;
   margin-top: 20px;
+  gap: 4px;
 
   display: flex;
   justify-content: center;
@@ -340,7 +348,7 @@
   font-size: 14px;
   text-decoration: none;
   padding: 5px 12px;
-  color: #96a0ad;
+  color: #000000;
   line-height: 1.5;
 }
 
@@ -356,7 +364,7 @@
 .Pagination .Last:hover,
 .Pagination .Left:hover,
 .Pagination .Right:hover {
-  color: #E7E9EC;
+  color: #E6e6e6;
 }
 
 .Pagination a.Active {
@@ -369,10 +377,9 @@
 }
 
 .Pagination .Num {
-  margin-left: 3px;
   padding: 0;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   line-height: 30px;
   border-radius: .5rem;
   -moz-border-radius: .5rem;
@@ -381,7 +388,7 @@
 }
 
 .Pagination .Num:hover {
-  background-color: #E7E9EC;
+  background-color: #e6e6e6;
 }
 
 .Pagination .Num.Active,
@@ -398,24 +405,40 @@
   border-right: 10px solid blue;
 }
 
+.Pagination .Arrow {
+  padding: 0;
+}
+
 /*End Pagingnation*/
 
 /* SearchBox*/
 .SearchContainer {
   display: flex;
-  flex-direction: column;
 }
 
 .SearchContainer .SearchBox {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  border: 1px solid #E7E9EC;
+  border: 1px solid #e6e6e6;
   border-radius: 8px;
+  padding: 0.5rem 1rem;
+}
 
+.SearchContainer .SearchIcon {
+  float: right;
+  padding: 0.25rem;
+  display: flex;
+  margin-right: 16px;
+}
+
+.SearchBox .SearchInput {
+  display: flex;
+  flex: 1;
+  height: auto;
+  border: none;
 }
 
 .SearchContainer .DropBox {
@@ -431,16 +454,6 @@
   height: 100%;
 }
 
-.SearchBox input {
-  display: flex;
-  flex: 1;
-  padding: 0.5rem;
-  height: auto;
-  border: none;
-  border-radius: .5rem;
-  /* background: #F8F8F8; */
-}
-
 .SearchBox .SearchInput::placeholder {
   font-family: 'Noto Sans';
   font-style: normal;
@@ -449,7 +462,6 @@
   line-height: 19px;
   display: flex;
   align-items: center;
-  text-transform: capitalize;
 }
 
 
@@ -468,11 +480,6 @@
   line-height: 1rem;
   letter-spacing: 0em;
   text-align: left;
-}
-
-.SearchContainer .SearchButton {
-  float: right;
-  border-radius: 0.25rem;
 }
 
 .SearchContainer .SearchDetailButton {
@@ -528,7 +535,6 @@
 
 .ResetKeywordButton{
   display: flex;
-  margin-right: 8px;
 }
 
 .ShowResetButton{
@@ -786,6 +792,49 @@
   width: 100%;
   height: 100%;
   justify-content: center;
+  align-items: center;
+}
+
+.UserAvatarGroup {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  width: 168px;
+  height: 40px;
+}
+
+.UserAvatarGroup .MuiAvatar-circular {
+  border: 1px solid #fff;
+}
+
+.UserAvatarGroup div {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.UserAvatarGroup .CountAvatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  z-index: 1;
+  background-color: #E6E6E6;
+  border: none;
+}
+
+.UserAvatarGroup .CountAvatar .Text {
+  font-family: Noto Sans;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 20.43px;
+  text-align: center;
+  color: #4C4C4C;
+  margin-bottom: 0px;
 }
 
 /* End Table */
@@ -912,25 +961,32 @@
   justify-content: center;
   width: auto;
   height: auto;
-  background: #FFFFFF;
-  border: 1px solid #E7E9EC;
+  border: none;
   border-radius: 8px;
-  color: #596777;
   padding: 8px 16px;
+  color: #4C4C4C;
 }
 
 .SelectBoxBaseFrame .On {
-  background: #F3F4F5;
-  border: 1px solid #E7E9EC;
+  background: #2D3E60;
   border-radius: 8px;
+}
+
+.SelectBoxBaseFrame .On label {
+  color: #FFFFFF;
 }
 
 .SelectBoxBaseFrame .Selected {
   border: 2px solid #3E7BFA;
+  background-color: #FFFFFF;
   padding-top: 1.5px;
   padding-bottom: 1.5px;
   padding-left: 16px;
   padding-right: 8px;
+}
+
+.SelectBoxBaseFrame .Selected label {
+  color: #000000;
 }
 
 .SelectBoxBaseFrame .SelectBox label {
@@ -959,9 +1015,9 @@
   width: min-content;
   height: auto;
   background: #FFFFFF;
-  border-radius: 6px;
+  border-radius: 12px;
   margin-top: 8px;
-  box-shadow: 0px 0px 40px rgb(0 0 0 / 8%);
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
   z-index: 30000;
 }
 
@@ -1151,3 +1207,57 @@
   cursor: pointer;
 }
 /* End MessageBox */
+
+/*DropBox Modal*/
+
+.DropDownContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: 4px;
+
+  width: 141px;
+  height: auto;
+
+  background: #FFFFFF;
+  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+}
+
+.DropDownContainer .DropDownList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding:0px;
+  width: 141px;
+  background-color: #ffffff;
+  border-radius: 12px;
+}
+
+.DropDownContainer .DropDownItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 10px;
+  cursor: pointer;
+  width: 141px;
+  height: auto;
+}
+
+.DropDownContainer .DropDownItem:hover {
+  background-color: #E6E6E6;
+  cursor: pointer;
+}
+.DropDownContainer .DropDownItem:hover:first-child {
+  border-radius: 14px 14px 0px 0px;
+}
+.DropDownContainer .DropDownItem:hover:last-child {
+  border-radius: 0px 0px 14px 14px;
+}
+
+.DropDownContainer .DeleteBtn{
+  color: #FF6565;
+}
+
+/*END DropBox Modal*/

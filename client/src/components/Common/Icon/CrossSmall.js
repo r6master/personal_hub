@@ -28,9 +28,9 @@ function CrossSmall(props) {
             <path
                 d="M16 8L8 16M8.00003 8L16 16"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
