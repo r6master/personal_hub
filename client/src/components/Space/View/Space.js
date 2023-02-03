@@ -403,11 +403,16 @@ const Space = props => {
     };
 
     const handleClearSpace = () => {
-        dispatch(resetSpaceUsers());
-        unsubscribeHubSocket();
-        leaveWebRtcSokcet(space.id, currentUser.data.id);
-        unsubscribeWebRtcSocket(currentUser.data.id);
-        history.push(`/space/lobby`);
+        try {
+            dispatch(resetSpaceUsers());
+            unsubscribeHubSocket();
+            leaveWebRtcSokcet(space.id, currentUser.data.id);
+            unsubscribeWebRtcSocket(currentUser.data.id);
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        } finally {
+            history.push(`/space/lobby`);
+        }
     };
 
     const toggleExitModal = () => {

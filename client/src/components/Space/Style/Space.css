@@ -19,6 +19,7 @@
     padding-right: 1.5rem;
     z-index: 40;
     box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1), 0px 10px 40px rgba(0, 0, 0, 0.06);
+    touch-action: none;
 }
 
 #ContentsButton {
@@ -2002,6 +2003,7 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     cursor: grab;
     z-index: 2;
+    touch-action: none;
 }
 
 .PDFViewer .BottomFrame{

@@ -47,7 +47,6 @@ const RemoveCamViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const [isDragMove, setIsDragMove] = React.useState(false);
-    const currentUser = useSelector(state => state.current_user);
     const [zoom, setZoom] = React.useState(100);
     const [notification, setNotification] = React.useState({
         values: '',

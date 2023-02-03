@@ -8,7 +8,7 @@ const logger = require('../../utils/logger')('socket_gateway.js');
 const commonTypes = require('../../common_types');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
-const { v4: uuidv4 } = require("uuid");
+const { v4: uuidv4 } = require('uuid');
 
 let spaces = {};
 /*
@@ -689,6 +689,7 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.MARKUP_TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
+            console.log(JSON.stringify(transaction));
             await spaceContentProcessor.spaceContentAddControl(
               transaction.data.control_data
             );
