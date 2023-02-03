@@ -68,14 +68,15 @@ const CreateBundleContentModal = props => {
         });
         setPrivacyLevel(tempObject);
 
-        if(!isEditMode)
-        setValues({
-            ...values,
-            privacy_level:
-                privacy_level.length > 0
-                    ? privacy_level.find(element => element.level.toLowerCase() === 'company').id
-                    : null,
-        });
+        if (!isEditMode)
+            setValues({
+                ...values,
+                privacy_level:
+                    privacy_level.length > 0
+                        ? privacy_level.find(element => element.level.toLowerCase() === 'company')
+                              .id
+                        : null,
+            });
     }, [privacy_level]);
 
     const initParam = () => {

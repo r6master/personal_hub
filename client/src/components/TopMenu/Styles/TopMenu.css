@@ -68,11 +68,11 @@
     background-color: transparent;
     border: none;
     padding: unset;
-    color: black;
+    color: #7F7F7F
 }
 
 .TopMenu .LeftContent .Active {
-    color: #7F7F7F
+color: black;
 }
 
 /* Notification */
