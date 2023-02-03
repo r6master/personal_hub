@@ -7,10 +7,13 @@ import ResourceList from '../../Resource/ResourceList';
 import CreateBundleContentModal from './CreateBundleContetnModal';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContents, resetContents, setContentsPage } from '../../../actions';
+import { fetchContents, resetContents, resetResource, setContentsPage } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import * as commonTypes from '../../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+import ContentUploadModal from './ContentUploadModal';
+import { checkTokenExpire } from '../../../utils/auth';
+import axios from 'axios';
 
 const initParam = {
     searchParam: {
@@ -28,7 +31,15 @@ const initParam = {
 const Contents = props => {
     const dispatch = useDispatch();
     // const [isRefreshing, setIsRefreshing] = React.useState(false);
+    const abortControllerRef = React.useRef();
+
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const resource_group = useSelector(state => state.resource_group);
+    const contents = useSelector(state => state.contents);
+    const groupPrivacyLevel = useSelector(state =>
+        state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
+    );
+
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
     const [notification, setNotification] = React.useState({
@@ -39,14 +50,18 @@ const Contents = props => {
     const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState({});
-    const contents = useSelector(state => state.contents);
-    const [isAddModal, setIsAddModal] = React.useState(false);
-
+    const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
+    const [estimatedTime, setEstimatedTime] = React.useState(0);
+    const [isUploading, setIsUploading] = React.useState(false);
+    const [progress, setProgress] = React.useState(0);
     React.useEffect(async () => {
         onSearchContents();
 
         return () => {
             dispatch(resetContents());
+            if (abortControllerRef.current) {
+                abortControllerRef.current.cancel();
+            }
         };
     }, []);
 
@@ -130,6 +145,118 @@ const Contents = props => {
         setNotification({ ...notification, open: false });
     };
 
+    const onUploadContent = async values => {
+        try {
+            let request;
+            let axiosConfig = await checkTokenExpire();
+            if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
+                setNotification({
+                    open: true,
+                    message: 'You must select at least one group for this resource',
+                    type: 'warning',
+                });
+                return;
+            }
+            // axiosConfig.signal = abortControllerRef.current.signal;
+
+            request = await axios.post(
+                '/api/resource',
+                {
+                    company_id: values.company_id,
+                    description: values.description,
+                    privacy_level: values.privacy_level,
+                    size: values.size,
+                    title: values.title,
+                    type: values.type,
+                    updator_id: values.updator_id,
+                    chapters: values.chapters,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = request.data;
+            if (!is_success) {
+                console.log(request.data);
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                return;
+            }
+
+            setIsUploading(true);
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', values.thumbnail_file);
+            formData.append('id', result);
+            formData.append('type', values.type);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                abortControllerRef.current = axios.CancelToken.source();
+
+                axiosConfig.cancelToken = abortControllerRef.current.token;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    setEstimatedTime(
+                        ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
+                    );
+                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                };
+            }
+
+            request = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = request.data.is_success;
+
+            if (!upload_is_success) {
+                console.log(request.data);
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                setIsUploading(false);
+                return;
+            } else {
+                onSearchContents();
+            }
+            setIsUploading(false);
+            if (values.privacy_level === groupPrivacyLevel) {
+                await axios.post(
+                    '/api/resource_group_info',
+                    {
+                        resource_id: request.data.id,
+                        groups: resource_group.data,
+                    },
+                    await checkTokenExpire(),
+                );
+            }
+            dispatch(resetResource());
+            // handleResourceItemClick(null, { id: result });
+            // setSelectedRow('');
+            setNotification({
+                open: true,
+                message: 'Resource has been added',
+                type: 'success',
+            });
+
+            setProgress(0);
+            setIsContentUploadModal(!isContentUploadModal);
+        } catch (e) {
+            setNotification({
+                open: true,
+                message: e.message,
+                type: 'error',
+            });
+            setIsUploading(false);
+        }
+    };
+
     return (
         <div className="ContentsMainLayout">
             <div className="TitleBar">
@@ -143,7 +270,7 @@ const Contents = props => {
                             <button
                                 className="Headline Upload"
                                 onClick={() => {
-                                    setIsAddModal(!isAddModal);
+                                    setIsContentUploadModal(!isContentUploadModal);
                                 }}
                             >
                                 <Plus size={24} color="#F3F4F5" />
@@ -169,7 +296,7 @@ const Contents = props => {
                                     className="Body2 Item"
                                     onClick={() => {
                                         setIsUploadOption(!isUploadOption);
-                                        setIsAddModal(!isAddModal);
+                                        setIsContentUploadModal(!isContentUploadModal);
                                     }}
                                 >
                                     File Upload
@@ -212,12 +339,17 @@ const Contents = props => {
                 </div>
             </div>
             <div className="Contents">
-                <ResourceList
-                    isAddModal={isAddModal}
-                    onSetIsAddModalStatus={() => setIsAddModal(!isAddModal)}
-                    onSearchContents={onSearchContents}
-                />
+                <ResourceList onSearchContents={onSearchContents} />
             </div>
+            {isContentUploadModal ? (
+                <ContentUploadModal
+                    isOpen={isContentUploadModal}
+                    isUploading={isUploading}
+                    onClose={() => setIsContentUploadModal(false)}
+                    onUploadContent={onUploadContent}
+                    onNotificationOpen={handleNotificationOpen}
+                />
+            ) : null}
             <CreateBundleContentModal
                 isOpen={isCreateBundleModal}
                 onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}

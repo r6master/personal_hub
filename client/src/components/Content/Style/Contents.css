@@ -194,7 +194,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
-    border-radius: 4px;
+    border-radius: 21px;
     z-index: 35000;
 }
 
@@ -221,7 +221,9 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+    height: 100%;
     align-items: center;
+    overflow-y: auto;
 }
 
 .ContentsModalAction {
@@ -245,6 +247,177 @@
 }
 
 /*End Modal Frame*/
+
+/*Upload Content Modal*/
+.UploadContentModal{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex: 1;
+    padding-left: 45px;
+    padding-right: 45px;
+    padding-bottom: 20px;
+
+}
+
+
+.SelectFileBox{
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    padding-top: 2rem;
+    gap: 2rem;
+}
+
+.FileInfo{
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 1rem;
+    background: #F3F4F5;
+    width: 100%;
+  }
+
+.FileType {
+    padding: 8.5px 16px;
+}
+
+  .FileIcon {
+    width: 24px;
+      height: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+  }
+  
+  .FileName{
+    width: 75%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  
+  .RemoveFileButton{
+    display: flex;
+    margin-left: auto;
+    cursor: pointer;
+  }
+
+.InfoBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    padding-top: 1.8rem;
+    gap: .5rem;
+  }
+  
+ .BoxStyle {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  
+.TextInput{
+    padding: 0.75rem 0.625rem;
+    width: 100%;
+  } 
+
+  .WordCount{
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    color: #B2B2B2;
+}
+  
+
+.VersionBox{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 141px;
+    height: 43px;
+    padding: 13.5px 12px;
+}
+
+.VersionChevron{
+    display: flex;
+    cursor: pointer;
+}
+
+.ThumbnailBox{
+    position: relative;
+    gap: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .ThumbnailBox img {
+    max-width: 10rem;
+    width: 100%;
+    position: relative;
+    margin: auto;
+  }
+
+  .VideoOptions {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .VideoOptionsDivider{
+    border: 0.5px solid #E6E6E6;
+    margin: 1rem 0;
+}
+  
+
+  .CapturingButton {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+
+    padding: 9.5px 16px;
+    background: #FFFFFF;
+  
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  
+  .AddInformationButton {
+    display: flex;
+    grid-gap: 8px;
+    gap: 8px;
+    align-items: center;
+    width: 210px;
+
+    background: #FFFFFF;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    padding: 9.5px 16px;
+    cursor: pointer;
+  }
+
+
+  .GroupTreeBox{
+    min-height: 7rem;
+    margin-top: .5rem;
+    padding:  .5rem;
+  }
+
+  .GroupPrivacyText{
+    color: #B2B2B2;
+    margin-top: .5rem;
+  }
+/*End Upload Content Modal*/
 
 /*Add Bundle Content Modal*/
 .CreateBundleFrame {
