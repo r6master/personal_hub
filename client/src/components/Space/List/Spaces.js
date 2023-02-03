@@ -30,7 +30,7 @@ const initParam = {
         is_invited: null,
     },
     pageParam: {
-        limit: 20,
+        limit: 9,
         totalCount: 0,
         currentPage: 0,
         totalPage: 0,
