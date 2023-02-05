@@ -458,10 +458,11 @@
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 16px;
-  line-height: 19px;
+  font-size: 15px;
+  line-height: 20.43px;
   display: flex;
   align-items: center;
+  color: #7f7f7f;
 }
 
 
@@ -983,6 +984,7 @@
   padding-bottom: 1.5px;
   padding-left: 16px;
   padding-right: 8px;
+  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .Selected label {
@@ -1029,6 +1031,7 @@
   width: max-content;
   min-width: 134px;
   padding: 16px;
+  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .DropDownOption label {
