@@ -137,7 +137,6 @@ function LobbyTable(props) {
             case 'more_option':
                 return (
                     <MoreOptionDropDown onMoreOptionClick={() => onRowClick(space)}
-                        selectedRowId={selectedRow} currentId={space.id}
                         childNodes={renderMoreOption(space)}
                     />
                 )
