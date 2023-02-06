@@ -187,7 +187,7 @@ function LobbyTable(props) {
     )
 
     return (
-        <>
+        <div className="TableContainer">
             <div className="TableHeader">
                 {renderTableHeader}
             </div>
@@ -229,7 +229,7 @@ function LobbyTable(props) {
                 }
             </div>
             {renderMessage(selectedSpace)}
-        </>
+        </div>
     );
 }
 
