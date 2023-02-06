@@ -39,7 +39,7 @@ const iceServers = {
     ],
 };
 
-export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
+export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
     // connect = io.connect(`https://test.webrtc.zinnospace.com`);
     // connect = io.connect(`http://localhost:5500`);
     connect = io.connect(`https://dev.webrtc.zinnospace.com`);
@@ -47,6 +47,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webrtc socket connected');
         }
+        globalDispatch = dispatch;
         globalDispatch(setIsWebrtcStatus(true));
         globalDispatch(
             setWebRTCUser({
@@ -153,7 +154,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         globalDispatch(setIsWebrtcStatus(false));
     });
 
-    connect.on('error', event => { 
+    connect.on('error', event => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(event);
         }
@@ -689,7 +690,7 @@ export const testDisconnectWebrtc = () => {
     }
 };
 
-export const changeTrack = (videoTrack) => {
+export const changeTrack = videoTrack => {
     try {
         let pcs = Object.keys(peerConnections);
 

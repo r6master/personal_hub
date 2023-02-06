@@ -6,10 +6,15 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam } from '../../socket';
+import { openScreenShare, openCam, clearMarkups, sendScreenShotSocket } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
+import axios from 'axios';
+import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
+import { v4 as uuid_v4 } from 'uuid';
+import { resetContentMarkUps } from '../../../../actions';
+import { ActionCreators } from 'redux-undo';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -30,6 +35,7 @@ const LocalVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const [isPlay, setIsPlay] = React.useState(true);
+    const [imageUrl, setImageUrl] = React.useState(null);
     const contentControl = useSelector(state => state.content_control);
     const [image, takeScreenshot] = useScreenshot();
     const [camTrack, setCamTrack] = React.useState(null);
@@ -79,8 +85,29 @@ const LocalVideo = props => {
         return () => {};
     }, []);
 
-    React.useEffect(() => {
-        changeImageStream();
+    React.useEffect(async () => {
+        if (!image) return;
+        // sendScreenShotSocket(image);
+
+        const request = await axios.post(
+            '/api/cam_image_upload',
+            {
+                id: uuid_v4(),
+                file: image,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setImageUrl(result);
+            sendScreenShotSocket({
+                control_data: {
+                    content_id: content.id,
+                    mode: types.SCREEN_SHOT,
+                    data: result,
+                },
+            });
+        }
     }, [image]);
 
     React.useEffect(async () => {
@@ -141,6 +168,29 @@ const LocalVideo = props => {
     }, [content && content.activate]);
 
     React.useEffect(async () => {
+        if (isPlay) {
+            if (content && imageUrl) {
+                await axios.delete('/api/cam_image_delete', {
+                    headers: { Authorization: `Bearer ${fetchToken()}` },
+                    data: { path: imageUrl.slice(1) },
+                });
+                setImageUrl(null);
+                clearMarkups(types.MARKUP_REMOVE_ALL, {
+                    content_id: content.id,
+                    id: null,
+                    mode: types.CLEAN_TOOL,
+                    attribute: null,
+                    data: null,
+                });
+                dispatch(resetContentMarkUps());
+                dispatch(ActionCreators.clearHistory());
+            }
+        } else {
+            stopVideo();
+        }
+    }, [isPlay]);
+
+    const changeImageTrack = async isPlay => {
         if (
             !videoStream ||
             !videoStream.current ||
@@ -177,7 +227,7 @@ const LocalVideo = props => {
             setImageTrack(null);
             video.style.transform = `scale(1)`;
         }
-    }, [isPlay]);
+    };
 
     useEffect(async () => {
         const video = videoStream && videoStream.current;
@@ -191,11 +241,9 @@ const LocalVideo = props => {
     }, [webRTCUsers]);
 
     const stopVideo = async video => {
-        if (video) {
-            setTimeout(() => {
-                getImage();
-            }, 100);
-        }
+        setTimeout(() => {
+            getImage();
+        }, 100);
     };
 
     const changeImageStream = () => {
@@ -210,17 +258,14 @@ const LocalVideo = props => {
             setImageTrack(tempImageTrack.clone());
 
             await video.srcObject.getTracks().forEach(track => {
-                if (
-                    track.kind === 'video'
-                ) {
+                if (track.kind === 'video') {
                     setCamTrack(track.clone());
-                    if(track.constructor.name === 'BrowserCaptureMediaStreamTrack'){
+                    if (track.constructor.name === 'BrowserCaptureMediaStreamTrack') {
                         video.srcObject.removeTrack(track);
                     }
-                    if(track.constructor.name === 'MediaStreamTrack'){
+                    if (track.constructor.name === 'MediaStreamTrack') {
                         track.stop();
                     }
-                    
                 }
             });
 

@@ -174,7 +174,8 @@ export const subscribeHubSocket = (
                     transaction.event === types.PAN ||
                     transaction.event === types.TIMELINE_TOOL ||
                     transaction.event === types.ACK_PLAY ||
-                    transaction.event === types.PLAY_TOOL
+                    transaction.event === types.PLAY_TOOL ||
+                    transaction.event === types.SCREEN_SHOT
                 ) {
                     dispatch(setContentControl(transaction.data.control_data));
                 }
@@ -349,6 +350,21 @@ export const chatSocket = message => {
             data: {
                 sender_id,
                 message,
+            },
+        },
+    ]);
+};
+
+export const sendScreenShotSocket = data => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST_SIMPLE,
+            option: {},
+            sender_id: sender_id,
+            event: types.SCREEN_SHOT,
+            data: {
+                ...data
             },
         },
     ]);

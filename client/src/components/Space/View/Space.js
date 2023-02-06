@@ -44,6 +44,7 @@ import {
     testReconnectWebrtc,
 } from '../webrtcSocket';
 import ImageViewer from './Viewer/ImageViewer';
+import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
@@ -528,11 +529,12 @@ const Space = props => {
                 case types.AR_CAM_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <RemoveCamViewer
+                            <CamImageViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
+                                isFollow={isFollow}
                             />
                         </div>,
                     );
@@ -554,11 +556,12 @@ const Space = props => {
                 case types.SCREEN_SHARE_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <RemoveCamViewer
+                            <CamImageViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
+                                sFollow={isFollow}
                             />
                         </div>,
                     );

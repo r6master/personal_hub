@@ -661,6 +661,7 @@ io.on('connection', (socket) => {
           transaction.type === commonTypes.BROADCAST ||
           transaction.type === commonTypes.BROADCAST_SIMPLE
         ) {
+          console.log(JSON.stringify(transaction));
           if (
             transaction.event === commonTypes.MARKUP_LINE ||
             transaction.event === commonTypes.MARKUP_TEXT
@@ -689,7 +690,6 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.MARKUP_TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
-            console.log(JSON.stringify(transaction));
             await spaceContentProcessor.spaceContentAddControl(
               transaction.data.control_data
             );

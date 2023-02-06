@@ -424,7 +424,7 @@
     height: 100%;
     left: 0rem;
     top: 0rem;
-    z-index: 30;
+    z-index: 99;
     background-color: #FFFFFF;
     padding-top: 80px;
     animation: slideUp 300ms ease-in-out forwards;
@@ -1962,7 +1962,16 @@ button.PenSizeFrame:nth-last-child {
     margin: 24px 22px;
     border: none;
     color: #FFFFFF;
-    z-index: 10;
+    z-index: 100;
+}
+
+.CamImageViewer{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 90;
 }
 /*End Content Touch Screen Style*/
 

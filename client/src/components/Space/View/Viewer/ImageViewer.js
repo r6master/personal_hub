@@ -983,23 +983,28 @@ const ImageViewer = props => {
     };
 
     const changeZoom = (canvas, zoom) => {
-        setZoom(zoom);
-        canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
-        canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
-
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            zoom * 0.01,
-        );
-        canvas.renderAll.bind(canvas);
-
-        imageRef.current.scrollLeft =
-            (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
-        imageRef.current.scrollTop =
-            (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
+        try{
+            setZoom(zoom);
+            canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
+            canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
+    
+            canvas.zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
+                },
+                zoom * 0.01,
+            );
+            canvas.renderAll.bind(canvas);
+    
+            imageRef.current.scrollLeft =
+                (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
+            imageRef.current.scrollTop =
+                (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
+        }
+        catch(e){
+            console.log('[Error] ' + e.message)
+        }
     };
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };

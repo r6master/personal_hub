@@ -370,8 +370,13 @@ const PDFViewer = props => {
             let removePage = fabricNums.filter(x => !pageNums.includes(x));
 
             removePage.map(key => {
-                fabricObjects[key].dispose();
-                delete fabricObjects[key];
+                if (fabricObjects[key]) {
+                    if (fabricObjects[key].getContext()) {
+                        fabricObjects[key].getContext().clearRect(0, 0, 0, 0);
+                        fabricObjects[key].dispose();
+                    }
+                    delete fabricObjects[key];
+                }
 
                 if (document.getElementById('page-' + content.id + '-' + key))
                     document.getElementById('page-' + content.id + '-' + key).remove();
@@ -1629,10 +1634,6 @@ const PDFViewer = props => {
 
     const handleScrollPage = e => {
         try {
-            if (isControl) {
-                sendPanData();
-            }
-
             if (!isScroll) {
                 setIsScroll(true);
                 return;
@@ -1669,7 +1670,9 @@ const PDFViewer = props => {
                     ...page,
                     currentPage: tempPage,
                 });
-                window.page = tempPage;
+                if (isControl) {
+                    sendPanData();
+                }
             }
         } catch (ex) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
