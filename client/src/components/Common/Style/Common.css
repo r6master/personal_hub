@@ -458,11 +458,10 @@
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 15px;
-  line-height: 20.43px;
+  font-size: 16px;
+  line-height: 19px;
   display: flex;
   align-items: center;
-  color: #7f7f7f;
 }
 
 
@@ -796,16 +795,17 @@
   align-items: center;
 }
 
+.MuiAvatar-img {
+  border: 1px solid #E6E6E6;
+  border-radius: 40px;
+}
+
 .UserAvatarGroup {
   position: relative;
   display: flex;
   justify-content: flex-start;
   width: 168px;
   height: 40px;
-}
-
-.UserAvatarGroup .MuiAvatar-circular {
-  border: 1px solid #fff;
 }
 
 .UserAvatarGroup div {
@@ -984,7 +984,6 @@
   padding-bottom: 1.5px;
   padding-left: 16px;
   padding-right: 8px;
-  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .Selected label {
@@ -1031,7 +1030,6 @@
   width: max-content;
   min-width: 134px;
   padding: 16px;
-  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .DropDownOption label {
