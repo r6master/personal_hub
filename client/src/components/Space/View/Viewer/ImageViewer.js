@@ -1123,7 +1123,7 @@ const ImageViewer = props => {
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
-                            toolType={types.IMAGE_TOOL}
+                            toolType={content.type}
                             content={content}
                             zoom={zoom}
                             onZoom={handleZoom}

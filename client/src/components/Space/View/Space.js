@@ -552,20 +552,6 @@ const Space = props => {
                         </div>,
                     );
                     break;
-
-                case types.SCREEN_SHARE_TOOL:
-                    result.push(
-                        <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <CamImageViewer
-                                content={space.contents[i]}
-                                isControl={isControl}
-                                width={ref && ref.current && ref.current.clientWidth}
-                                height={ref && ref.current && ref.current.clientHeight}
-                                sFollow={isFollow}
-                            />
-                        </div>,
-                    );
-                    break;
             }
         }
 

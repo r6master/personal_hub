@@ -267,11 +267,11 @@ const ToolBar = props => {
 
     const handleClickZoomChange = event => {
         let onlyNumber = event.target.value.replace(/[^0-9]/g, '');
-        if (onlyNumber >= 200) {
-            onlyNumber = 200;
+        if (onlyNumber >= 250) {
+            onlyNumber = 250;
         }
-        if (onlyNumber < 10) {
-            onlyNumber = 10;
+        if (onlyNumber < 50) {
+            onlyNumber = 50;
         }
         setCurrentZoom(onlyNumber);
     };
@@ -294,9 +294,19 @@ const ToolBar = props => {
             result -= 10;
         }
 
-        if (result < 10) {
-            result = 10;
+        if (result >= 250) {
+            result = 250;
         }
+        if (toolType === types.AR_CAM_TOOL) {
+            if (result < 100) {
+                result = 100;
+            }
+        } else {
+            if (result < 50) {
+                result = 50;
+            }
+        }
+
         setCurrentZoom(result);
         onZoom(result);
     };
@@ -617,10 +627,7 @@ const ToolBar = props => {
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
                 isActivate={toolBarOption.mode === types.HAND_TOOL}
-                color={
-                    toolType !== types.AR_CAM_TOOL ? ColorTypes.WHITE : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={toolType === types.AR_CAM_TOOL}
+                color={ColorTypes.WHITE}
             />
         </div>
     );

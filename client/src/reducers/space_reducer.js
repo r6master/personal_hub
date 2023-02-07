@@ -206,7 +206,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             if (payload === undefined || !state.space) return;
 
             let space_contents = state.space.contents ? state.space.contents : [];
-            space_contents = state.space.contents.map(element => {
+            space_contents = space_contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;

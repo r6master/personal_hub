@@ -6,15 +6,13 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, clearMarkups, sendScreenShotSocket } from '../../socket';
+import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
 import axios from 'axios';
 import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
 import { v4 as uuid_v4 } from 'uuid';
-import { resetContentMarkUps } from '../../../../actions';
-import { ActionCreators } from 'redux-undo';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -35,7 +33,6 @@ const LocalVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const [isPlay, setIsPlay] = React.useState(true);
-    const [imageUrl, setImageUrl] = React.useState(null);
     const contentControl = useSelector(state => state.content_control);
     const [image, takeScreenshot] = useScreenshot();
     const [camTrack, setCamTrack] = React.useState(null);
@@ -99,14 +96,16 @@ const LocalVideo = props => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
-            setImageUrl(result);
-            sendScreenShotSocket({
-                control_data: {
-                    content_id: content.id,
-                    mode: types.SCREEN_SHOT,
-                    data: result,
+            let control_data = {
+                content_id: content.id,
+                mode: types.PLAY_TOOL,
+                data: {
+                    isPlay: false,
+                    url: result,
                 },
-            });
+            };
+
+            updateControl(types.PLAY_TOOL, control_data);
         }
     }, [image]);
 
@@ -168,24 +167,7 @@ const LocalVideo = props => {
     }, [content && content.activate]);
 
     React.useEffect(async () => {
-        if (isPlay) {
-            if (content && imageUrl) {
-                await axios.delete('/api/cam_image_delete', {
-                    headers: { Authorization: `Bearer ${fetchToken()}` },
-                    data: { path: imageUrl.slice(1) },
-                });
-                setImageUrl(null);
-                clearMarkups(types.MARKUP_REMOVE_ALL, {
-                    content_id: content.id,
-                    id: null,
-                    mode: types.CLEAN_TOOL,
-                    attribute: null,
-                    data: null,
-                });
-                dispatch(resetContentMarkUps());
-                dispatch(ActionCreators.clearHistory());
-            }
-        } else {
+        if (!isPlay) {
             stopVideo();
         }
     }, [isPlay]);
@@ -241,9 +223,7 @@ const LocalVideo = props => {
     }, [webRTCUsers]);
 
     const stopVideo = async video => {
-        setTimeout(() => {
-            getImage();
-        }, 100);
+        getImage();
     };
 
     const changeImageStream = () => {
@@ -333,8 +313,8 @@ const LocalVideo = props => {
     React.useEffect(async () => {
         if (!content || contentControl.control.content_id !== content.id) return;
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
-            changeZoom(zoom);
+            // const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            // changeZoom(zoom);
         }
 
         if (
@@ -346,8 +326,8 @@ const LocalVideo = props => {
     }, [contentControl]);
 
     const changeZoom = zoom => {
-        const video = videoStream && videoStream.current;
-        video.style.transform = `scale(${zoom * 0.01})`;
+        // const video = videoStream && videoStream.current;
+        // video.style.transform = `scale(${zoom * 0.01})`;
     };
 
     const init2DMode = () => {
@@ -385,6 +365,12 @@ const LocalVideo = props => {
                 });
                 init2DMode();
             } else {
+                const video = videoStream && videoStream.current;
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.enabled = false;
+                    }
+                });
                 await shareScreen(true);
             }
         }
@@ -464,6 +450,10 @@ const LocalVideo = props => {
             stream = await openScreen();
         } else {
             stream = currentStream;
+        }
+
+        if(!stream){
+            closeContent(space.id, content.id);
         }
 
         if (stream && video) {

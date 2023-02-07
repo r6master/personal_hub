@@ -79,8 +79,8 @@ const RemoteVideo = props => {
     }, [contentControl]);
 
     const changeZoom = zoom => {
-        const video = videoStream && videoStream.current;
-        video.style.transform = `scale(${zoom * 0.01})`;
+        // const video = videoStream && videoStream.current;
+        // video.style.transform = `scale(${zoom * 0.01})`;
     };
 
     const updateVideoTrack = () => {

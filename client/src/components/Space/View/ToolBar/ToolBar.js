@@ -39,13 +39,8 @@ const ToolBar = props => {
         let result = [];
         result.push(<Tool type={types.WAND_TOOL} />);
 
-        if (
-            content.module_name === 'zinnoGLASS' ||
-            (content.module_name !== 'zinnoGLASS' && !is2DMode)
-        ) {
-            result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
-            result.push(<div className="VerticalLine"></div>);
-        }
+        result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
+        result.push(<div className="VerticalLine"></div>);
 
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
 

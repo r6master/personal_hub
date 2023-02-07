@@ -2,44 +2,66 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
 import { updateSpaceContentControl, resetSpaceContentMarkup } from '../../../../actions';
-import { clear2DMarkups, addControl } from '../../socket';
+import { clear2DMarkups, addControl, clearMarkups } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
 import ImageViewer from '../Viewer/ImageViewer';
 import { useDispatch, useSelector } from 'react-redux';
+import { resetContentMarkUps } from '../../../../actions';
+import { ActionCreators } from 'redux-undo';
+import axios from 'axios';
+import { fetchToken } from '../../../../utils/auth';
+import PageLoading from '../../../Common/ETC/PageLoading';
 
 const CamImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
     const [isPlay, setIsPlay] = React.useState(true);
+    const [imageUrl, setImageUrl] = React.useState(null);
     const [data, setData] = React.useState(null);
     const contentControl = useSelector(state => state.content_control);
     const contentMarkup = useSelector(state => state.content_markup);
     const CamImageRef = React.useRef();
+    const [isLoading, setIsLoading] = React.useState(false);
 
     React.useEffect(() => {
         init2DMode();
     }, []);
 
-    React.useEffect(() => {
-        if(!isPlay){
-            setData(null)
+    React.useEffect(async () => {
+        if (isPlay) {
+            if (imageUrl) {
+                await axios.delete('/api/cam_image_delete', {
+                    headers: { Authorization: `Bearer ${fetchToken()}` },
+                    data: { path: imageUrl.slice(1) },
+                });
+                clearMarkups(types.MARKUP_REMOVE_ALL, {
+                    content_id: content.id,
+                    id: null,
+                    mode: types.CLEAN_TOOL,
+                    attribute: null,
+                    data: null,
+                });
+                dispatch(resetContentMarkUps());
+                dispatch(ActionCreators.clearHistory());
+            }
+            setData(null);
         }
     }, [isPlay]);
 
     React.useEffect(() => {
         if (contentControl.control.content_id !== content.id) return;
 
-        if (contentControl.control.mode === types.SCREEN_SHOT) {
-            convertImageSize(contentControl.control.data);
-            setIsPlay(false)
-            console.log(contentControl.control.data)
-            // setData(contentControl.control.data);
-        }
-
         if (
             contentControl.control.mode === types.PLAY_TOOL ||
             contentControl.control.mode === types.ACK_PLAY
         ) {
+            if (!contentControl.control.data.isPlay) {
+                setIsLoading(true);
+                if (contentControl.control.data.url) {
+                    convertImageSize(contentControl.control.data.url);
+                    setImageUrl(contentControl.control.data.url);
+                }
+            }
             setIsPlay(contentControl.control.data.isPlay);
             dispatch(
                 updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
@@ -60,7 +82,8 @@ const CamImageViewer = props => {
         let img = new Image();
         img.onload = async () => {
             drawCanvas(canvas, img);
-            setData(canvas.toDataURL())
+            setData(canvas.toDataURL());
+            setIsLoading(false);
         };
         img.src = data;
     };
@@ -84,12 +107,7 @@ const CamImageViewer = props => {
     };
 
     function drawCanvas(canvas, img) {
-        let ratio = getRatio(
-            content.option.width,
-            content.option.height,
-            width,
-            height,
-        );
+        let ratio = getRatio(content.option.width, content.option.height, width, height);
         canvas.width = content.option.width * ratio;
         canvas.height = content.option.height * ratio;
         let x = (canvas.width - content.option.width * ratio) / 2;
@@ -97,37 +115,37 @@ const CamImageViewer = props => {
 
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         canvas
-                .getContext('2d')
-                .drawImage(
-                    img,
-                    0,
-                    0,
-                    img.width ,
-                    img.height,
-                    x,
-                    y,
-                    content.option.width * ratio,
-                    content.option.height * ratio,
-                );
+            .getContext('2d')
+            .drawImage(
+                img,
+                0,
+                0,
+                img.width,
+                img.height,
+                x,
+                y,
+                content.option.width * ratio,
+                content.option.height * ratio,
+            );
     }
 
     const init2DMode = () => {
         if (content.controls) {
             let control_play =
                 content.controls !== null
-                    ? content.controls
-                          .map(element => {
-                              if (typeof element === 'object') return element;
-                              return JSON.parse(element);
-                          })
-                          .find(element => {
-                              if (element && element.mode === types.PLAY_TOOL) return element;
-                          })
-                    : [];
+                    ? content.controls.find(element => {
+                          if (element && element.mode === types.PLAY_TOOL) return element;
+                      })
+                    : {};
 
             setIsPlay(() => {
                 return control_play && control_play.data ? control_play.data.isPlay : true;
             });
+
+            if (control_play && control_play.data && control_play.data.url) {
+                convertImageSize(control_play.data.url);
+                setImageUrl(control_play.data.url);
+            }
         } else {
             setIsPlay(() => {
                 return true;
@@ -136,72 +154,76 @@ const CamImageViewer = props => {
     };
 
     return (
-        <div className="RemoteViewer" ref={CamImageRef}>
-            {isControl &&
-                (!isPlay ? (
-                    <button
-                        className="ButtonText ModeDone2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: true,
-                                    },
-                                };
+        <>
+            <div className="RemoteViewer" ref={CamImageRef}>
+                {isControl &&
+                    (!isPlay ? (
+                        <button
+                            className="ButtonText ModeDone2DButton"
+                            onClick={() => {
+                                if (isControl) {
+                                    let control_data = {
+                                        content_id: content.id,
+                                        mode: types.PLAY_TOOL,
+                                        data: {
+                                            isPlay: true,
+                                        },
+                                    };
 
-                                addControl(types.PLAY_TOOL, control_data);
+                                    addControl(types.PLAY_TOOL, control_data);
 
-                                clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-                                    content_id: content.id,
-                                    id: null,
-                                    mode: types.CLEAN_TOOL,
-                                    attribute: null,
-                                    data: null,
-                                });
-                            }
-                        }}
-                    >
-                        Done
-                    </button>
-                ) : (
-                    <button
-                        className="Mode2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: false,
-                                    },
-                                };
+                                    clear2DMarkups(types.MARKUP_REMOVE_ALL, {
+                                        content_id: content.id,
+                                        id: null,
+                                        mode: types.CLEAN_TOOL,
+                                        attribute: null,
+                                        data: null,
+                                    });
+                                }
+                            }}
+                        >
+                            Done
+                        </button>
+                    ) : (
+                        <button
+                            className="Mode2DButton"
+                            onClick={() => {
+                                if (isControl) {
+                                    let control_data = {
+                                        content_id: content.id,
+                                        mode: types.PLAY_TOOL,
+                                        data: {
+                                            isPlay: false,
+                                        },
+                                    };
 
-                                addControl(types.PLAY_TOOL, control_data);
-                            }
-                        }}
-                    >
-                        <NoteIcon size={32} color="#FFFFFF" />
-                    </button>
-                ))}
-            {!isPlay && data && (
-                <div className={'CamImageViewer'}>
-                    <ImageViewer
-                        isFollow={isFollow}
-                        content={{
-                            id: content.id,
-                            url: data,
-                            markups: content.markups ? content.markups : [],
-                            controls: content.controls ? content.controls : [],
-                        }}
-                        isControl={isControl}
-                        width={width}
-                        height={height}
-                    />
-                </div>
-            )}
-        </div>
+                                    addControl(types.PLAY_TOOL, control_data);
+                                }
+                            }}
+                        >
+                            <NoteIcon size={32} color="#FFFFFF" />
+                        </button>
+                    ))}
+                {!isPlay && data && (
+                    <div className={'CamImageViewer'}>
+                        <ImageViewer
+                            isFollow={true}
+                            content={{
+                                id: content.id,
+                                url: data,
+                                type: types.AR_CAM_TOOL,
+                                markups: content.markups ? content.markups : [],
+                                controls: content.controls ? content.controls : [],
+                            }}
+                            isControl={isControl}
+                            width={width}
+                            height={height}
+                        />
+                    </div>
+                )}
+            </div>
+            {isLoading && <PageLoading />}
+        </>
     );
 };
 export default CamImageViewer;
