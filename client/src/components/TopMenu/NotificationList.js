@@ -1,14 +1,12 @@
-import Axios from 'axios';
-import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchNotificationsFromFirebase } from '../../actions';
-import { checkTokenExpire } from '../../utils/auth';
+import React, {useEffect} from 'react';
+import { useDispatch } from 'react-redux';
+import { updateNotifications } from '../../actions';
 import { getLocalTime } from '../../utils/getLocalTime';
 import UserAvatar from '../Common/ETC/UserAvatar';
 
 const NotificationList = props => {
+    const {isRemain, notifications } = props;
     const dispatch = useDispatch();
-    const notifications = useSelector(state => state.notifications);
 
     const renderTime = time_created => {
         const { daysAgo, fullDate } = getLocalTime(time_created);
@@ -38,8 +36,9 @@ const NotificationList = props => {
     const renderNotificationItem = notificationInfo => {
         const { first_name, last_name, profile_url, time_created, time_read } = notificationInfo;
         return (
-            <>
-                <div className="NotificationListItem">
+            <div key={notificationInfo.id}>
+                <div className={"NotificationListItem " + (time_read === null ? 'unread' : '')} 
+                    onClick={() => handleRead(notificationInfo)}>
                     <div className="NotificationDescription">
                         <div className="SenderAvatar">
                             {time_read === null ? <div className="DotBadge"></div> : null}
@@ -60,41 +59,36 @@ const NotificationList = props => {
                     </div>
                     <div>{renderTime(time_created)}</div>
                 </div>
-            </>
+            </div>
         );
     };
 
-    const handleReadAll = async () => {
-        const request = await Axios.put(
-            '/api/inapp_noti',
-            {
-                is_read_all: true,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success, message } = request.data;
-        if (is_success) {
-            await dispatch(fetchNotificationsFromFirebase());
-        } else {
-            console.log(message);
-        }
+    const handleReadAll = () => {
+        dispatch(updateNotifications({is_read_all: true}));
     };
+
+    const handleRead = (notification) => {
+        dispatch(updateNotifications({is_read: true, notification_id: notification.id }));
+    }
 
     return (
         <div className="NotificationMenu">
             <div className="NotificationMenuHeader">
                 <span className="SmallTitle">Notification</span>
-                {
-                    <span className="ButtonText4" onClick={handleReadAll}>
+                { isRemain === true ?
+                    <span className="ReadAllBtn ButtonText4" onClick={handleReadAll}>
                         Mark all as read
                     </span>
+                    : ''
                 }
             </div>
-            {notifications.unreadCount !== 0
-                ? notifications.data.map(notification => {
-                      return renderNotificationItem(notification);
-                  })
-                : renderEmptyMenu}
+            <div className='NotificationMenuBody'>
+                {notifications.length > 0
+                    ? notifications.map(notification => {
+                        return renderNotificationItem(notification);
+                    })
+                    : renderEmptyMenu}
+            </div>
         </div>
     );
 };

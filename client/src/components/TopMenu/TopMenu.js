@@ -36,6 +36,7 @@ const TopMenu = props => {
     const location = useLocation();
     const [activateMenu, setActivateMenu] = React.useState(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isLoadLogo, setIsLoadLogo] = React.useState(true);
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
@@ -45,6 +46,8 @@ const TopMenu = props => {
         isNotificationMenu: false,
         isMyMenu: false,
     });
+    const [isRemain, setIsRemain] = React.useState(false);
+    const notifications = useSelector(state => state.notifications.data);
 
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
 
@@ -60,6 +63,15 @@ const TopMenu = props => {
             setActivateMenu(currentPath.type);
         } else setActivateMenu(null);
     }, [location.pathname]);
+
+    React.useEffect(() => {
+        const unread = notifications.filter(notification => notification.time_read === null);
+        if (unread.length > 0) {
+            setIsRemain(true)
+        } else {
+            setIsRemain(false)
+        }
+    }, [notifications])
 
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
@@ -89,7 +101,7 @@ const TopMenu = props => {
 
     const renderLogo = () => {
         if (company.id && company.logo_url) {
-            return <img src={companyLogo} alt="company logo" />;
+            return <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />;
         } else {
             return <ZinnoSpaceLobby />;
         }
@@ -104,7 +116,7 @@ const TopMenu = props => {
                         handleClick(e, feature_name);
                     }}
                 >
-                    <NotificationIcon />
+                    <NotificationIcon isRemain={isRemain} />
                 </div>
                 <Menu
                     anchorOrigin={{
@@ -123,7 +135,7 @@ const TopMenu = props => {
                     open={openMenu.isNotificationMenu}
                     onClose={handleClose}
                 >
-                    <NotificationList />
+                    <NotificationList isRemain={isRemain} notifications={notifications} />
                 </Menu>
             </React.Fragment>
         );
@@ -180,7 +192,7 @@ const TopMenu = props => {
                                 )
                             }
                         >
-                            {renderLogo()}
+                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby />}
                         </button>
                         <div className="MenuContainer">
                             {commonTypes.menu.map(element => (

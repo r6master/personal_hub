@@ -22,7 +22,7 @@
 }
 
 .ContentsMainLayout .TitleBar .Title {
-    color: #12273D;
+    color: #000000;
 }
 
 .ContentsMainLayout .TitleBar .UploadFrame {
@@ -152,7 +152,7 @@
     padding: 1rem 0;
 }
 
-.ContentSearchBar .LeftItem{
+.ContentSearchBar .RightItem{
     display: flex;
     flex-direction: row;
     gap: 8px;

@@ -72,7 +72,7 @@ const Contents = props => {
     React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
+            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
@@ -260,7 +260,7 @@ const Contents = props => {
     return (
         <div className="ContentsMainLayout">
             <div className="TitleBar">
-                <label className="Title1 Title">Content</label>
+                <label className="LargeTitle Title">Content</label>
                 <div className="ButtonContainer">
                     {/* <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
@@ -316,27 +316,27 @@ const Contents = props => {
                 </div>
             </div>
             <div className="ContentSearchBar">
-                <SearchBox
-                    width="17rem"
-                    height="2.5rem"
-                    searchType="Search"
-                    onKeyPress={handleSearch}
-                    keyword={keyword}
-                    onChangeKeyword={handleChangeKeyword}
-                    onResetKeyword={handleResetKeyword}
-                />
-                <div className="LeftItem">
+                <div className="RightItem">
                     <BaseSelectBox
                         title="Type"
                         item={commonTypes.CONTENT_TYPE}
                         onChange={handleChangeTypeOption}
                     />
                     <BaseSelectBox
-                        title="Privacy Level"
+                        title="Privacy level"
                         item={privacyLevel}
                         onChange={handleChangePrivacyLevelOption}
                     />
                 </div>
+                <SearchBox
+                    width="20.75rem"
+                    height="3rem"
+                    searchType="Search Content"
+                    onKeyPress={handleSearch}
+                    keyword={keyword}
+                    onChangeKeyword={handleChangeKeyword}
+                    onResetKeyword={handleResetKeyword}
+                />
             </div>
             <div className="Contents">
                 <ResourceList onSearchContents={onSearchContents} />

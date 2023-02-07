@@ -277,11 +277,11 @@ const Spaces = props => {
                                     onRefresh={handleRefresh}
                                     isSpaceInfo={isSpaceInfo}
                                     />
-                            </div>
-                            <div className="PaginationLayout">
-                                {pageParam.totalPage > 0 && (
-                                    <Pagination page={pageParam} onChangePage={handleChangePage} />
-                                    )}
+                                <div className="PaginationLayout">
+                                    {pageParam.totalPage > 0 && (
+                                        <Pagination page={pageParam} onChangePage={handleChangePage} />
+                                        )}
+                                </div>
                             </div>
                         </>
                     ) : (

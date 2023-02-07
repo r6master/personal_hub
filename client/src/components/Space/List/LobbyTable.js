@@ -137,7 +137,6 @@ function LobbyTable(props) {
             case 'more_option':
                 return (
                     <MoreOptionDropDown onMoreOptionClick={() => onRowClick(space)}
-                        selectedRowId={selectedRow} currentId={space.id}
                         childNodes={renderMoreOption(space)}
                     />
                 )
@@ -188,7 +187,7 @@ function LobbyTable(props) {
     )
 
     return (
-        <>
+        <div className="TableContainer">
             <div className="TableHeader">
                 {renderTableHeader}
             </div>
@@ -230,7 +229,7 @@ function LobbyTable(props) {
                 }
             </div>
             {renderMessage(selectedSpace)}
-        </>
+        </div>
     );
 }
 
