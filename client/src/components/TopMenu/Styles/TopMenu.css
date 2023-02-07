@@ -77,26 +77,45 @@ color: black;
 
 /* Notification */
 .NotificationMenu {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    background-color: #ffffff;
+    box-shadow: 0px 1px 8px rgba(0,0,0,0.13);
+    border-radius: 20px;
     width: 450px;
 }
 
 .NotificationMenuHeader{
-    padding: 1rem;
+    padding: 1.5rem 1rem 1rem;
     display: flex;
     justify-content: space-between;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 0.8px solid #e6e6e6;
 }
 
-.NotificationMenuHeader span:last-child {
-    align-self: flex-end;
+.NotificationMenuHeader .ReadAllBtn {
     cursor: pointer;
     color: #3E7BFA;
+}
+
+.NotificationMenuBody {
+    overflow-y: auto;
+    max-height: 510px;
 }
 
 .NotificationListItem {
     display: flex;
     flex-direction: column;
     padding: 1rem;
-    border-top: 1px solid #E6E6E6;
+    border-bottom: 1px solid #E6E6E6;
+    gap : 8px;
+}
+
+.unread {
+    cursor: pointer;
 }
 
 .NotificationDescription{

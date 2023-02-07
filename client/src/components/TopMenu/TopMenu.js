@@ -46,6 +46,8 @@ const TopMenu = props => {
         isNotificationMenu: false,
         isMyMenu: false,
     });
+    const [isRemain, setIsRemain] = React.useState(false);
+    const notifications = useSelector(state => state.notifications.data);
 
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
 
@@ -61,6 +63,15 @@ const TopMenu = props => {
             setActivateMenu(currentPath.type);
         } else setActivateMenu(null);
     }, [location.pathname]);
+
+    React.useEffect(() => {
+        const unread = notifications.filter(notification => notification.time_read === null);
+        if (unread.length > 0) {
+            setIsRemain(true)
+        } else {
+            setIsRemain(false)
+        }
+    }, [notifications])
 
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
@@ -105,7 +116,7 @@ const TopMenu = props => {
                         handleClick(e, feature_name);
                     }}
                 >
-                    <NotificationIcon />
+                    <NotificationIcon isRemain={isRemain} />
                 </div>
                 <Menu
                     anchorOrigin={{
@@ -124,7 +135,7 @@ const TopMenu = props => {
                     open={openMenu.isNotificationMenu}
                     onClose={handleClose}
                 >
-                    <NotificationList />
+                    <NotificationList isRemain={isRemain} notifications={notifications} />
                 </Menu>
             </React.Fragment>
         );
