@@ -458,11 +458,10 @@
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 15px;
-  line-height: 20.43px;
+  font-size: 16px;
+  line-height: 19px;
   display: flex;
   align-items: center;
-  color: #7f7f7f;
 }
 
 
@@ -796,16 +795,17 @@
   align-items: center;
 }
 
+.MuiAvatar-img {
+  border: 1px solid #E6E6E6;
+  border-radius: 40px;
+}
+
 .UserAvatarGroup {
   position: relative;
   display: flex;
   justify-content: flex-start;
   width: 168px;
   height: 40px;
-}
-
-.UserAvatarGroup .MuiAvatar-circular {
-  border: 1px solid #fff;
 }
 
 .UserAvatarGroup div {
@@ -873,6 +873,102 @@
 }
 
 /* End AddUsers */
+
+/* Table Layout */
+.TableLayout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.TableLayout .TableContainerBox {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-bottom: 2rem;
+  height: 100%;
+  width: 100%;
+  max-height: 40.68rem;
+  min-height: 540px;
+  min-width: 1368px;
+}
+
+.PaginationLayout {
+  margin-top: auto;
+}
+
+.PaginationLayout .Pagination {
+  padding: 12px 16px;
+  margin: 0px;
+}
+
+.TableLayout .TableHeader {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 16px 24px 8px;
+  border-bottom: 2px solid #E6E6E6;
+  border-radius: 4px 4px 0px 0px;
+  gap:24px;
+}
+
+.TableLayout .TableBody {
+  overflow: auto;
+  -ms-overflow-style: none;
+}
+
+.TableLayout .TableBody::-webkit-scrollbar {
+  display: none;
+}
+
+.TableLayout .TableRow {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 24px;
+  border-bottom: 1px solid #E6E6E6;
+  height: 67px;
+  text-align: left;
+  gap: 24px;
+}
+
+.TableLayout .TableRow:hover {
+  background-color: #E6E6E6;
+}
+
+.TableLayout .SelectedRow {
+  background-color: #E6E6E6;
+}
+
+.TableLayout .TableCell .Title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.TableLayout .TableCell .Creator {
+  display: flex;
+  justify-content: center;
+}
+
+.TextEllipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+@media(max-width: 1536px) {
+
+  .TableLayout .TableRow{
+    height: 56px;
+  }
+}
+
+/* End Table Layout */
 
 
 
@@ -984,11 +1080,11 @@
   padding-bottom: 1.5px;
   padding-left: 16px;
   padding-right: 8px;
-  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .Selected label {
   color: #000000;
+  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .SelectBox label {
@@ -1219,11 +1315,11 @@
   align-items: flex-start;
   margin-left: 4px;
 
-  width: 141px;
+  width: 172px;
   height: auto;
 
   background: #FFFFFF;
-  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
   border-radius: 12px;
 }
 
@@ -1231,8 +1327,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding:0px;
-  width: 141px;
+  padding: 8px;
+  width: 100%;
+  gap: 10px;
   background-color: #ffffff;
   border-radius: 12px;
 }
@@ -1241,22 +1338,15 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 8px 16px;
-  gap: 10px;
+  width: 100%;
+  padding: 8px;
   cursor: pointer;
-  width: 141px;
-  height: auto;
 }
 
 .DropDownContainer .DropDownItem:hover {
-  background-color: #E6E6E6;
+  background-color: #F2F2F2;
   cursor: pointer;
-}
-.DropDownContainer .DropDownItem:hover:first-child {
-  border-radius: 14px 14px 0px 0px;
-}
-.DropDownContainer .DropDownItem:hover:last-child {
-  border-radius: 0px 0px 14px 14px;
+  border-radius: 10px;
 }
 
 .DropDownContainer .DeleteBtn{

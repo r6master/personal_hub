@@ -26,6 +26,7 @@ const UserAvatar = props => {
                             height: `${iconSize}px`,
                             fontSize: '.75rem',
                             bgcolor: randomColor(user.first_name + user.last_name),
+                            border: '1px solid #E6E6E6'
                         }}
                         >
                         {user.first_name[0].toUpperCase()}

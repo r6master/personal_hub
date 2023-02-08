@@ -16,10 +16,10 @@ import { useLocation } from 'react-router-dom';
 
 const notificationMenuStyling = {
     '& .MuiMenu-paper': {
-        boxShadow: '0px 4px 80px rgba(0, 0, 0, 0.13)',
+        boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
         transform: 'translateX(10%) translateY(4%) !important',
         position: 'absolute',
-        borderRadius: '16px',
+        borderRadius: '20px',
     },
 };
 
@@ -188,7 +188,7 @@ const TopMenu = props => {
                             onClick={() =>
                                 handleMenuClick(
                                     commonTypes.MAIN_MENU_SPACE.type,
-                                    commonTypes.MAIN_MENU_SPACE.url,
+                                '/',
                                 )
                             }
                         >
