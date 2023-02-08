@@ -153,8 +153,8 @@ io.on('connection', (socket) => {
               transaction.event === commonTypes.PLAY
             ) {
               const now = new Date();
-              if (!transaction.data.control_data.data.isPlay)
-                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [2]. pause 버튼 클릭`)
+              // if (!transaction.data.control_data.data.isPlay)
+              //   console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [2]. pause 버튼 클릭`)
             }
 
             // const user = findUser(space_id, user_id);
@@ -691,7 +691,6 @@ io.on('connection', (socket) => {
           transaction.type === commonTypes.BROADCAST ||
           transaction.type === commonTypes.BROADCAST_SIMPLE
         ) {
-          console.log(JSON.stringify(transaction));
           if (
             transaction.event === commonTypes.MARKUP_LINE ||
             transaction.event === commonTypes.MARKUP_TEXT
@@ -729,12 +728,12 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.PLAY
           ) {
             const now = new Date();
-            if (!transaction.data.control_data.data.isPlay){
-              console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [3]. pause 버튼 클릭`);
-              if (transaction.data.control_data.data.url){
-                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [10]. url broadcast`);
-              }
-            }
+            // if (!transaction.data.control_data.data.isPlay){
+            //   console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [3]. pause 버튼 클릭`);
+            //   if (transaction.data.control_data.data.url){
+            //     console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [10]. url broadcast`);
+            //   }
+            // }
               
 
 

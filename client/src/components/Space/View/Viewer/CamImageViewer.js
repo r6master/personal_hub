@@ -67,12 +67,12 @@ const CamImageViewer = props => {
             if (!contentControl.control.data.isPlay) {
                 setIsLoading(true);
                 if (contentControl.control.data.url) {
-                    const now = new Date();
-                    console.log(
-                        `${
-                            now.toLocaleString() + '.' + now.getMilliseconds()
-                        } - [11]. url broadcast `,
-                    );
+                    // const now = new Date();
+                    // console.log(
+                    //     `${
+                    //         now.toLocaleString() + '.' + now.getMilliseconds()
+                    //     } - [11]. url broadcast `,
+                    // );
                     convertImageSize(contentControl.control.data.url);
                     setImageUrl(contentControl.control.data.url);
                 }
@@ -93,10 +93,10 @@ const CamImageViewer = props => {
     }, [contentMarkup]);
 
     const convertImageSize = data => {
-        const now = new Date();
-        console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
-        );
+        // const now = new Date();
+        // console.log(
+        //     `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
+        // );
         const canvas = document.createElement('canvas');
         let img = new Image();
         img.onload = async () => {
@@ -153,17 +153,10 @@ const CamImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
         setData(null);
         setData(canvas.toDataURL());
-        const now = new Date();
-        console.log(resultWidth);
-        console.log(resultHeight);
-        console.log(width);
-        console.log(height);
-        console.log(img.width);
-        console.log(img.height);
-
-        console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
-        );
+        // const now = new Date();
+        // console.log(
+        //     `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
+        // );
     }
 
     const init2DMode = () => {
@@ -235,12 +228,12 @@ const CamImageViewer = props => {
                                     };
 
                                     addControl(types.PLAY_TOOL, control_data);
-                                    const now = new Date();
-                                    console.log(
-                                        `${
-                                            now.toLocaleString() + '.' + now.getMilliseconds()
-                                        } - [1]. pause 버튼 클릭`,
-                                    );
+                                    // const now = new Date();
+                                    // console.log(
+                                    //     `${
+                                    //         now.toLocaleString() + '.' + now.getMilliseconds()
+                                    //     } - [1]. pause 버튼 클릭`,
+                                    // );
                                 }
                             }}
                         >
