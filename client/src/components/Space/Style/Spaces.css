@@ -724,9 +724,6 @@
 
 @media(max-width: 1536px) {
 
-  .TableLayout .TableRow{
-    height: 56px;
-  }
   .SpacesMainLayout {
     padding-top: 1.5rem;
     padding-bottom: 2rem;

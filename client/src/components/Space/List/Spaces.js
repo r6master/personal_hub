@@ -216,6 +216,7 @@ const Spaces = props => {
 
     const handleResetKeyword = () => {
         setKeyword('');
+        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
     };
 
     const handleChangePrivacyOption = element => {

@@ -188,7 +188,7 @@ const TopMenu = props => {
                             onClick={() =>
                                 handleMenuClick(
                                     commonTypes.MAIN_MENU_SPACE.type,
-                                    commonTypes.MAIN_MENU_SPACE.url,
+                                '/',
                                 )
                             }
                         >

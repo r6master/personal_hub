@@ -38,7 +38,7 @@ const TableLayout = props => {
 
     return (
         <div className="TableLayout">
-            <div className="TableContainer">
+            <div className="TableContainerBox">
                 <div className="TableHeader">
                     {renderTableHeader}
                 </div>
