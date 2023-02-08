@@ -10,11 +10,14 @@ import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import * as types from './types';
-import {StyledToolTip} from '../../Common/Style/CommonComponentStyle';
 import axios from 'axios';
+import TableLayout from '../../Common/ETC/TableLayout';
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow, onOpenSpace ,onRefresh, isSpaceInfo } = props;
+    const { onRowClick, selectedRow, 
+        onOpenSpace ,onRefresh, 
+        isSpaceInfo, 
+        pageParam, handleChangePage } = props;
 
     const dispatch = useDispatch();
     const spaces = useSelector(state => state.spaces.spaces);
@@ -22,8 +25,6 @@ function LobbyTable(props) {
     const columns = types.COLUMNS;
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [isToolTipShow, setIsToolTipShow] = useState(false);
-    const [toolTipContent, setToolTipContent] = useState('');
     const [selectedSpace, setSelectedSpace] = useState('');
 
     const handleDetailClick = (space) => {
@@ -55,17 +56,6 @@ function LobbyTable(props) {
         setIsDeleteModalOpen(false);
     }
 
-    const handleShowToolTip = (e) => {
-        var target = e.target;
-        setIsToolTipShow(false);
-        setToolTipContent('');
-        if (!target.matches('.isOverFlow') && !target.matches('.TextEllipsis')) return;
-        if (target.scrollWidth > target.clientWidth) {
-            setIsToolTipShow(true);
-            setToolTipContent(target.textContent);
-        }
-    }
-
     const checkSpacePrivacy = level => {
         switch (level) {
             case 'PRIVATE':
@@ -77,20 +67,7 @@ function LobbyTable(props) {
         }
     };
 
-    const renderTableHeader = columns.map(column => (
-        <div key={column.label}
-            style={{
-                minWidth: column.minWidth,
-                maxWidth: column.maxWidth,
-                width: column.width,
-                textAlign: column.align,
-            }}
-        >
-            <label className="Body2">{column.label}</label>
-        </div>
-    ));
-
-    const renderContent = (column, space) => {
+    const renderSpaceTableContent = (column, space) => {
         switch (column.id) {
             case 'title':
                 return (
@@ -187,49 +164,14 @@ function LobbyTable(props) {
     )
 
     return (
-        <div className="TableContainer">
-            <div className="TableHeader">
-                {renderTableHeader}
-            </div>
-            <div className="TableBody">
-                {spaces && 
-                    spaces.map(space => (
-                        <div key={space.id} 
-                            className={"TableRow " + ((selectedRow === space.id && isSpaceInfo) ? 'SelectedRow' : '')}
-                            onClick={() => handleRowClick(space)}>
-                            {columns.map(column => (
-                                <div className="TableCell"
-                                    key={column.id}
-                                    style={{
-                                    minWidth: column.minWidth,
-                                    maxWidth: column.maxWidth,
-                                    width: column.width,
-                                    }}
-                                    onMouseOver={e=> handleShowToolTip(e)}
-                                >  
-                                {isToolTipShow ? 
-                                    (   <>
-                                        <StyledToolTip title={toolTipContent} arrow>
-                                            <div>
-                                            {renderContent(column,space)}
-                                            </div>
-                                        </StyledToolTip>
-                                        </>
-                                    ) : (
-                                        <>
-                                        {renderContent(column,space)}
-                                        </>
-                                    )
-                                }
-                                </div>
-                                )
-                            )}
-                        </div>
-                    ))
-                }
-            </div>
+        <>
+            <TableLayout columns={columns} selectedRow={selectedRow}
+            pageParam={pageParam} handleChangePage={handleChangePage}
+            dataSet={spaces} isOpenDetail={isSpaceInfo} onRowClick={handleRowClick}
+            renderContent={renderSpaceTableContent}
+            />
             {renderMessage(selectedSpace)}
-        </div>
+        </>
     );
 }
 

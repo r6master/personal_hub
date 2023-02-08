@@ -167,7 +167,7 @@ const Spaces = props => {
                     key={spaces.spaces[i].id}
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
-                    onClick={handleOpenClickSpace()}
+                    onClick={() => setIsSpaceInfo(true)}
                     onRefresh={handleRefresh}
                 />,
             );
@@ -178,10 +178,6 @@ const Spaces = props => {
     const handleRowClick = (data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
-    };
-
-    const handleOpenClickSpace = () => {
-        setIsSpaceInfo(true);
     };
 
     const handleCloseClickSpace = () => {
@@ -268,22 +264,15 @@ const Spaces = props => {
 
                 {spaces.length !== 0 &&
                     (isTableView ? (
-                        <>
-                            <div className="TableLayout">
-                                <LobbyTable
-                                    onRowClick={handleRowClick}
-                                    selectedRow={selectedRow}
-                                    onOpenSpace={handleOpenClickSpace}
-                                    onRefresh={handleRefresh}
-                                    isSpaceInfo={isSpaceInfo}
-                                    />
-                                <div className="PaginationLayout">
-                                    {pageParam.totalPage > 0 && (
-                                        <Pagination page={pageParam} onChangePage={handleChangePage} />
-                                        )}
-                                </div>
-                            </div>
-                        </>
+                        <LobbyTable
+                            onRowClick={handleRowClick}
+                            selectedRow={selectedRow}
+                            onOpenSpace={()=>setIsSpaceInfo(true)}
+                            onRefresh={handleRefresh}
+                            isSpaceInfo={isSpaceInfo}
+                            pageParam={pageParam}
+                            handleChangePage={handleChangePage}
+                            />
                     ) : (
                         <div className="ContentLayout">
                             <button
