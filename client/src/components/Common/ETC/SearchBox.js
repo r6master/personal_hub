@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import Search from '../Button/Search';
 import FilledCrossCircle from '../Icon/FilledCrossCircle';
+import Search from '../Icon/Search';
 import '../Style/Common.css';
 
 const SearchBox = props => {
@@ -27,6 +27,11 @@ const SearchBox = props => {
         };
     }, []);
 
+    useEffect(() => {
+        if (keyword.length > 0) setIsTyping(true);
+        if (keyword.length <= 0) setIsTyping(false);
+    }, [keyword]);
+
     const handleChange = event => {
         onChangeKeyword(event.target.value);
         if (onSearchList) onSearchList(event.target.value);
@@ -40,54 +45,30 @@ const SearchBox = props => {
         }
     };
 
-    const handleSearchClick = value => {
-        if (value) {
-            onKeyPress('');
-        }
-        onChangeKeyword('');
-
-        if (onSearchList) onSearchList('');
-    };
 
     return (
         <div className="SearchContainer">
-            <div className={keyword.length > 0 || isTyping ? 'SearchBox' : 'SearchBox InActiveInput'}>
-                <div className="SearchButton">
-                    <Search
-                        isSearchMode={keyword && keyword.length > 0}
-                        onClick={handleSearchClick}
-                    />
+            <div className="SearchBox"
+                style={{
+                    width: width,
+                    height: height,
+                }}
+            >
+                <div className="SearchIcon">
+                    <Search size={16} color="#7F7F7F" />
                 </div>
                 <input
-                    className={
-                        keyword.length > 0 || isTyping ? 'SearchInput' : 'SearchInput InActiveInput'
-                    }
+                    className="SearchInput InputText"
                     placeholder={`${searchType}`}
-                    onFocus={() => {
-                        setIsTyping(true);
-                    }}
-                    onBlur={() => {
-                        setIsTyping(false);
-                    }}
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
-                    style={{
-                        width: width,
-                        height: height,
-                    }}
                 />
-
-                {
-                    <>
-                        <div onClick={onResetKeyword} className="ResetKeywordButton">
-                            <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
-                                <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B8BEC5" />
-                            </span>
-                        </div>
-                    </>
-                }
-
+                <div onClick={onResetKeyword} className="ResetKeywordButton">
+                    <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
+                        <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B2B2B2" />
+                    </span>
+                </div>
                 {/* 상세 검색기능이 필요없으면 삭제  */}
                 {/* {isDetailSearch && (
                     <>

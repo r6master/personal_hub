@@ -1,7 +1,6 @@
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
 import axios from 'axios';
-import { fetchPrivacyLevelData, resetPrivacyLevel } from '../../../actions';
 import { checkTokenExpire } from '../../../utils/auth';
 import Plus from '../../Common/Icon/Plus';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
@@ -40,7 +39,6 @@ const CreateBundleContentModal = props => {
     });
 
     React.useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
 
         if (isEditMode) {
             setValues({
@@ -56,7 +54,6 @@ const CreateBundleContentModal = props => {
             initParam();
         }
         return () => {
-            dispatch(resetPrivacyLevel());
         };
     }, [isOpen]);
 
@@ -68,14 +65,15 @@ const CreateBundleContentModal = props => {
         });
         setPrivacyLevel(tempObject);
 
-        if(!isEditMode)
-        setValues({
-            ...values,
-            privacy_level:
-                privacy_level.length > 0
-                    ? privacy_level.find(element => element.level.toLowerCase() === 'company').id
-                    : null,
-        });
+        if (!isEditMode)
+            setValues({
+                ...values,
+                privacy_level:
+                    privacy_level.length > 0
+                        ? privacy_level.find(element => element.level.toLowerCase() === 'company')
+                              .id
+                        : null,
+            });
     }, [privacy_level]);
 
     const initParam = () => {

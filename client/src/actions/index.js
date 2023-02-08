@@ -924,11 +924,29 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
             type: types.FETCH_NOTIFICATIONS_FROM_FIREBASE,
             payload: {
                 data: result.notifications,
-                unreadCount: result.total_count,
             },
         });
     }
 };
+
+export const updateNotifications = ({notification_id, is_read, is_read_all}) => async dispatch => {
+    const request = await axios.put(
+        '/api/inapp_noti', 
+        {noti_id: notification_id, is_read, is_read_all }, 
+        await checkTokenExpire(),
+    );
+    const {is_success, result } = request.data;
+    if (is_success) {
+        dispatch({
+            type: types.UPDATE_NOTIFICATIONS,
+            payload: {
+                id : notification_id,
+                time_read: result.time_read,
+                is_read_all : is_read_all,
+            }
+        });
+    }
+}
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,

@@ -39,14 +39,17 @@ const iceServers = {
     ],
 };
 
-export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => {
-    connect = io.connect(`https://test.webrtc.zinnospace.com`);
+export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
+    // connect = io.connect(`https://test.webrtc.zinnospace.com`);
+    // connect = io.connect(`http://localhost:5500`);
+    connect = io.connect(`https://dev.webrtc.zinnospace.com`);
     connect.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webrtc socket connected');
         }
-        globalDispatch(setIsWebrtcStatus(true));
-        globalDispatch(
+        globalDispatch = dispatch;
+        dispatch(setIsWebrtcStatus(true));
+        dispatch(
             setWebRTCUser({
                 user_id: currentUser,
             }),
@@ -148,7 +151,7 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webRTC socket disconnected');
         }
-        globalDispatch(setIsWebrtcStatus(false));
+        dispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {
@@ -158,11 +161,11 @@ export const subscribeWebRtcSocket = (globalDispatch, space_id, currentUser) => 
     });
 };
 
-export const joinWebRTC = (spaceID, userID, availableCAM) => {
+export const joinWebRTC = (spaceID, userID) => {
     if (process.env.REACT_APP_START_TYPE === 'development') {
         console.log('joining space');
     }
-    connect.emit('join', { spaceID: spaceID, userID: userID, availableCAM });
+    connect.emit('join', { spaceID: spaceID, userID: userID });
 };
 
 export const unsubscribeWebRtcSocket = currentUser => {
@@ -687,39 +690,16 @@ export const testDisconnectWebrtc = () => {
     }
 };
 
-export const changeTrack = (videoTrack) => {
+export const changeTrack = videoTrack => {
     try {
         let pcs = Object.keys(peerConnections);
-        //request to update peer's video track
+
         pcs.forEach(id => {
             let pc = peerConnections[id];
             var sender = pc.getSenders().find(function (s) {
                 return s.track.kind === videoTrack.kind;
             });
-            console.log('found sender:', sender);
             sender.replaceTrack(videoTrack);
-        });
-    } catch (error) {
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('(ERROR)' + error.message);
-        }
-    }
-};
-
-export const stopTrack = (videoTrack) => {
-    try {
-        let pcs = Object.keys(peerConnections);
-        //request to update peer's video track
-        pcs.forEach(id => {
-            let pc = peerConnections[id];
-            var sender = pc.getSenders().find(function (s) {
-                if (s.track.kind === 'video') {
-                    s.track.stop();
-                }
-                //return s.track.kind === videoTrack.kind;
-            });
-            console.log('found sender:', sender);
-            //sender.replaceTrack(videoTrack);
         });
     } catch (error) {
         if (process.env.REACT_APP_START_TYPE === 'development') {

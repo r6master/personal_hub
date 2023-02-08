@@ -26,9 +26,9 @@ function Next(props) {
             <path
                 d="M25.3337 8V24M6.66699 8V24L20.0003 16L6.66699 8Z"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

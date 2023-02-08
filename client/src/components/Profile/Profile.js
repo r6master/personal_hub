@@ -77,6 +77,7 @@ class Profile extends Component {
                     blob: this.state.blob,
                     is_avatar_changed: this.state.isAvatarChanged,
                 };
+                console.log(value);
                 const request = await axios.put('/api/profile', formData, await checkTokenExpire());
                 const { is_success } = request.data;
                 if (is_success) {
@@ -233,7 +234,7 @@ class Profile extends Component {
                         </div>
                     </div>
                 </div>
-                <div className='ProfileInfo'>
+                <div className="ProfileInfo">
                     <Form onSubmit={this.handleSubmit}>
                         <Form.Item label="Email">
                             <Input disabled className={styles.Input} value={email} />

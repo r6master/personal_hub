@@ -1,117 +1,46 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState, } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import {
-    Table,
-    TableHead,
-    TableCell,
-    TableRow,
-    AvatarGroup,
-    TableBody,
-    TableContainer,
-} from '@mui/material';
+
 import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
+import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
-import { LobbyTableStyle } from '../Style/SpaceStyle';
-import MoreOption from '../../Common/Button/MoreOption';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import * as types from './types';
 import axios from 'axios';
-
-const columnEllipsis = {
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    maxWidth: '50px',
-};
-
-const columnList = [
-    {
-        id: 'title',
-        label: 'Title',
-        minWidth: 300,
-        maxWidth: 300,
-        width: '27%',
-        align: 'left',
-    },
-    {
-        id: 'company',
-        label: 'Company',
-        minWidth: 150,
-        maxWidth: 150,
-        width: '23%',
-        align: 'center',
-    },
-    {
-        id: 'owner',
-        label: 'Owner',
-        maxWidth: 80,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'created',
-        label: 'Created at',
-        maxWidth: 150,
-        minWidth: 150,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'attendee',
-        label: 'Attendee',
-        maxWidth: 100,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: '',
-        label: '',
-        maxWidth: 50,
-        minWidth: 50,
-        width: '5%',
-        align: 'center',
-    },
-];
+import TableLayout from '../../Common/ETC/TableLayout';
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow, onOpenSpace, onRefresh } = props;
+    const { onRowClick, selectedRow, 
+        onOpenSpace ,onRefresh, 
+        isSpaceInfo, 
+        pageParam, handleChangePage } = props;
 
     const dispatch = useDispatch();
-    const dropBoxRef = useRef();
     const spaces = useSelector(state => state.spaces.spaces);
     const currentUser = useSelector(state => state.current_user);
+    const columns = types.COLUMNS;
 
-    const [isMoreOptions, setIsMoreOptions] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [selectedSpace, setSelectedSpace] = useState('');
 
-    useEffect(() => {
-        if (isMoreOptions) {
-            document.addEventListener('click', handleClickOutside);
-        }
-        return () => {
-            document.removeEventListener('click', handleClickOutside);
-        };
-    }, [isMoreOptions]);
-
-    const handleClickOutside = e => {
-        if (dropBoxRef.current && !dropBoxRef.current.contains(e.currentTarget)) {
-            setIsMoreOptions(false);
-        }
-    };
-
-    const handleSpaceClick = (e, space) => {
-        onRowClick(e, space);
+    const handleDetailClick = (space) => {
         onOpenSpace();
         dispatch(setSpaceData(space));
-    };
+    }
 
-    const handleDetailsClick = space => {
+    const handleDeleteClick = (space) => {
+        setSelectedSpace(space)
+        setIsDeleteModalOpen(true);
+    }
+
+    const handleRowClick = (space) => {
+        onRowClick(space);
         onOpenSpace();
         dispatch(setSpaceData(space));
-        setIsMoreOptions(false);
     };
 
     const handleDeleteSpace = async space => {
@@ -124,11 +53,11 @@ function LobbyTable(props) {
         if (is_success) {
             onRefresh();
         }
-        setIsMoreOptions(false);
-    };
+        setIsDeleteModalOpen(false);
+    }
 
-    const checkSpacePrivacy = privacyLevel => {
-        switch (privacyLevel) {
+    const checkSpacePrivacy = level => {
+        switch (level) {
             case 'PRIVATE':
                 return <PrivateIcon color="#B8BEC5" />;
             case 'PUBLIC':
@@ -138,152 +67,110 @@ function LobbyTable(props) {
         }
     };
 
-    const handleMoreOptions = (e, space) => {
-        onRowClick(e, space);
-        setIsMoreOptions(!isMoreOptions);
-    };
-
-    const renderTableHeader = columnList => {
-        return (
-            <>
-                <TableHead>
-                    <TableRow>
-                        {columnList.map(column => (
-                            <TableCell
-                                key={column.id}
-                                align={column.align}
-                                style={{
-                                    minWidth: column.minWidth,
-                                    maxWidth: column.maxWidth,
-                                    width: column.width,
-                                    padding: '1rem 2rem',
-                                    color: '#A0ABC0',
-                                }}
-                            >
-                                <span className="Body2">{column.label}</span>
-                            </TableCell>
-                        ))}
-                    </TableRow>
-                </TableHead>
-            </>
-        );
+    const renderSpaceTableContent = (column, space) => {
+        switch (column.id) {
+            case 'title':
+                return (
+                    <div className="Title isOverFlow">
+                        <span className="TextEllipsis Body1">{space.title}</span>
+                        <div className="PrivacyIcon">
+                            {checkSpacePrivacy(space.privacy_level)}
+                        </div>
+                    </div>
+                );
+            case 'company_name':
+                return (
+                    <div className="CompanyName isOverFlow" >
+                        <p className="TextEllipsis Body1">{space.company_name}</p>
+                    </div>
+                );
+            case 'creator':
+                return (
+                    <div className="Creator">
+                    <UserAvatar
+                        user={{
+                            first_name: space.creator.first_name,
+                            last_name: space.creator.last_name,
+                            profile_url: space.creator.profile_url,
+                        }}
+                        size={40}
+                    />
+                    </div>
+                );
+            case 'time_created':
+                return (
+                    <div className="CreatedTime isOverFlow">
+                        <span className="TextEllipsis Body1">
+                            {getLocalTime(space.time_created).daysAgo}
+                        </span>
+                    </div>
+                );
+            case 'users':
+                return (
+                    <div className="AvatarUsers">
+                        <UserAvatarGroup users={space.users} size={40} maxCnt={5} />
+                    </div>
+                );
+            case 'more_option':
+                return (
+                    <MoreOptionDropDown onMoreOptionClick={() => onRowClick(space)}
+                        childNodes={renderMoreOption(space)}
+                    />
+                )
+        }
     };
 
     const renderMoreOption = (space) => {
         let result = [];
         result.push(
-            <div className="DropBoxItem Body2" onClick={() => handleDetailsClick(space)}>
-                details
-            </div>,
+            {title: <span className="Body1">Detail</span>,
+            onClick: () => handleDetailClick(space)},
         );
-
-        if (
-            currentUser.data.is_system_admin ||
-            currentUser.data.is_company_admin ||
-            space.creator_id === currentUser.data.id
-        )
-            result.push(
-                <div className="DropBoxItem Body2" onClick={() => handleDeleteSpace(space)}>
-                    delete
-                </div>,
-            );
+        if (currentUser.data.is_system_admin || currentUser.data.is_company_admin ||
+            space.creator_id === currentUser.data.id) {
+                result.push(
+                    {title: <span className="Body1 DeleteBtn">Delete</span>,
+                    onClick: () => handleDeleteClick(space)},
+                );
+        };
         return result;
-    };
+    }
 
-    const renderTableCell = space => {
-        return (
-            <>
-                <TableCell key={'title'} align={'left'} sx={columnEllipsis}>
-                    <div className="TableCellContent">
-                        <span className="TableCellTitle Body1">{space['title']}</span>
-                        <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
-                    </div>
-                </TableCell>
-                <TableCell key={'company_name'} align={'center'} sx={columnEllipsis}>
-                    <span className="Body1">{space['company_name']}</span>
-                </TableCell>
-                <TableCell key={'creator'} align="center">
-                    <div className="AvatarFrame">
-                        <UserAvatar
-                            user={{
-                                first_name: space.creator.first_name,
-                                last_name: space.creator.last_name,
-                                profile_url: space.creator.profile_url,
-                            }}
-                            size={36}
-                        />
-                    </div>
-                </TableCell>
-                <TableCell key={'created'} align="center">
-                    {getLocalTime(space.time_created).daysAgo}
-                </TableCell>
-                <TableCell key={'attendee'} align="center">
-                    <div className="AvatarFrame">
-                        <AvatarGroup max={4}>
-                            {space.users.map(user => (
-                                <UserAvatar key={user.id} user={user} size={36} />
-                            ))}
-                        </AvatarGroup>
-                    </div>
-                </TableCell>
-                <TableCell key={'action'} onClick={e => e.stopPropagation()}>
-                    {/* <MoreVert onClick={e => handleActionClick(e, space)} /> */}
-                    <div className="MoreOption" style={{ position: 'relative' }}>
-                        <MoreOption
-                            isOpenOption={isMoreOptions}
-                            onClick={e => handleMoreOptions(e, space)}
-                        />
-                        <div
-                            className={
-                                isMoreOptions && selectedRow === space.id
-                                    ? 'OptionDropDown'
-                                    : 'OptionDropDownNone'
-                            }
-                            style={{
-                                left: '-103px',
-                                top: '39px',
-                            }}
-                        >
-                            <div className="DropBox" ref={dropBoxRef}>
-                                {renderMoreOption(space)}
-                            </div>
+    const renderMessage = (space) => (
+        <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')}>
+            {isDeleteModalOpen ? (
+                <>
+                    <div className='MessageContent'>
+                        <div className="Title ButtonText1">
+                            Delete
+                        </div>
+                        <div className="Description Body2">
+                            Would you like to delete the space?
                         </div>
                     </div>
-                </TableCell>
-            </>
-        );
-    };
-
-    const isSelected = id => {
-        if (selectedRow === id) {
-            return true;
-        }
-    };
+                    <div className="MessageButton">
+                        <div className='ButtonText2 CancelBtn' 
+                            onClick={()=> setIsDeleteModalOpen(false)}>
+                                Cancel
+                        </div>
+                        <div className='ButtonText1 ConfirmBtn' 
+                            onClick={() => handleDeleteSpace(space)}>
+                                Delete
+                        </div>
+                    </div>
+                </>
+            ) : null}
+        </div>
+    )
 
     return (
         <>
-            <TableContainer sx={{ overflowX: 'unset', overflowY: 'auto', minHeight: '68px', maxHeight: '75vh' }}>
-                <Table stickyHeader sx={LobbyTableStyle} size={'small'}>
-                    {renderTableHeader(columnList)}
-                    <TableBody>
-                        {spaces &&
-                            spaces.map(space => {
-                                const isItemSelected = isSelected(space.id);
-                                return (
-                                    <TableRow
-                                        key={space.id}
-                                        sx={{ height: '68px' }}
-                                        hover
-                                        onClick={event => handleSpaceClick(event, space)}
-                                        selected={isItemSelected}
-                                    >
-                                        {renderTableCell(space)}
-                                    </TableRow>
-                                );
-                            })}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+            <TableLayout columns={columns} selectedRow={selectedRow}
+            pageParam={pageParam} handleChangePage={handleChangePage}
+            dataSet={spaces} isOpenDetail={isSpaceInfo} onRowClick={handleRowClick}
+            renderContent={renderSpaceTableContent}
+            />
+            {renderMessage(selectedSpace)}
         </>
     );
 }

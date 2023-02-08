@@ -6,25 +6,46 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare } from '../../socket';
+import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
+import { useScreenshot } from 'use-react-screenshot';
+import axios from 'axios';
+import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
+import { v4 as uuid_v4 } from 'uuid';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
-    const { spaceID, currentUser, onNotificationOpen, onScreenShare, isScreenShare } = props;
+    const {
+        content,
+        spaceID,
+        currentUser,
+        onNotificationOpen,
+        onOpenShareVideoSteam,
+        isShareVideoStream,
+        isMobile,
+        isComponentReset,
+    } = props;
     const [isCAM, setIsCAM] = useState(false);
     const videoStream = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const users = useSelector(state => state.spaces.space.users);
     const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const [mediaStream, setMediaStream] = React.useState(null);
+    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
+    const [isPlay, setIsPlay] = React.useState(true);
+    const contentControl = useSelector(state => state.content_control);
+    const [image, takeScreenShot] = useScreenshot({
+        type: 'image/jpeg',
+        quality: 0.75,
+    });
+    const [camTrack, setCamTrack] = React.useState(null);
+    const [imageTrack, setImageTrack] = React.useState(null);
+    const getImage = () => takeScreenShot(videoStream.current);
+
     useEffect(async () => {
         try {
             let localStream = null;
-            let availableCAM = false;
-
             if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
                 onNotificationOpen('Cam not found.', 'error');
             } else {
@@ -38,49 +59,117 @@ const LocalVideo = props => {
                         onNotificationOpen(err.name + ': ' + err.message, 'error');
                     });
 
+                const video = videoStream && videoStream.current;
                 localStream = await getLocalStream();
-                setMediaStream(localStream);
-                availableCAM = true;
-            }
+                setCamTrack(null);
 
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        if (isMobile) {
+                            track.enabled = true;
+                            setCamTrack(track);
+                        } else {
+                            track.enabled = false;
+                        }
+                    }
+                });
+            }
+            const video = videoStream && videoStream.current;
             subscribeWebRtcSocket(dispatch, spaceID, currentUser);
-            joinWebRTC(spaceID, currentUser, availableCAM);
-            peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
-            videoStream.current.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    track.enabled = false;
-                }
-            });
+            joinWebRTC(spaceID, currentUser);
+            peerConnectionSocket(dispatch, currentUser, spaceID, video.srcObject, users);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
             }
         }
-        return () => {};
+        return async () => {
+            const video = videoStream && videoStream.current;
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    track.stop();
+                }
+            });
+        };
     }, []);
 
-    React.useEffect(() => {
-        return () => {
-            if (mediaStream) {
-                mediaStream.getTracks().forEach(track => {
+    useEffect(async () => {
+        const video = videoStream && videoStream.current;
+        if (isComponentReset && video) {
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
                     track.stop();
-                });
-            }
-        };
-    }, [mediaStream]);
+                }
+            });
+        }
+    }, [isComponentReset]);
 
     React.useEffect(async () => {
-        if (isScreenShare) {
-            const track = await shareScreen(isScreenShare);
-            const content = contents.find(element => element.user_id === currentUser);
-            if (!content && track) {
-                openScreenShare(spaceID, currentUser, {
-                    width: track.getSettings().width,
-                    height: track.getSettings().height,
-                });
+        if (!image) return;
+        // sendScreenShotSocket(image);
+        let now = new Date();
+        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [6]. 이미지 생성종료`);
+        now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [7]. 이미지 upload api 호출`,
+        );
+        const request = await axios.post(
+            '/api/cam_image_upload',
+            {
+                id: uuid_v4(),
+                file: image,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            now = new Date();
+            console.log(
+                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [8]. 이미지 url 리턴`,
+            );
+            let control_data = {
+                content_id: content.id,
+                mode: types.PLAY_TOOL,
+                data: {
+                    isPlay: false,
+                    url: result,
+                },
+            };
+            now = new Date();
+            console.log(
+                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [9]. 이미지 url broadcast`,
+            );
+            updateControl(types.PLAY_TOOL, control_data);
+        }
+    }, [image]);
+
+    React.useEffect(async () => {
+        if (isShareVideoStream) {
+            const video = videoStream && videoStream.current;
+            const track = video.srcObject.getVideoTracks().find(track => track.kind === 'video');
+            const content = contents.find(
+                element =>
+                    (element.user_id === currentUser && element.type === types.AR_CAM_TOOL) ||
+                    (element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL),
+            );
+
+            if (isMobile) {
+                if (!content && track) {
+                    openCam(spaceID, currentUser, {
+                        width: track.getSettings().width,
+                        height: track.getSettings().height,
+                    });
+                }
+            } else {
+                if (!content && track) {
+                    openScreenShare(spaceID, currentUser, {
+                        width: track.getSettings().width,
+                        height: track.getSettings().height,
+                    });
+                }
             }
         }
-    }, [isScreenShare]);
+    }, [isShareVideoStream]);
 
     React.useEffect(() => {
         try {
@@ -102,55 +191,277 @@ const LocalVideo = props => {
     }, [webRTCOption]);
 
     useEffect(() => {
-        if (videoStream.current.srcObject === null) return;
-        updateVideoTrack();
+        updateVideoTag();
     }, [contents]);
 
-    const updateVideoTrack = async () => {
-        let content = null;
-        if (contents) {
-            const localCamContent = contents.filter(element => element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL);
+    useEffect(() => {
+        if (!content || videoStream.current.srcObject === null) return;
+        updateVideoTrack();
+        changeZoom(100);
+    }, [content && content.activate]);
 
-            if (localCamContent && localCamContent.length !== 0) {
-                content = localCamContent.reduce(function (prev, current) {
-                    return prev.last_time_use > current.last_time_use ? prev : current;
-                });
-            }
+    React.useEffect(async () => {
+        if (!isPlay) {
+            stopVideo();
         }
+    }, [isPlay]);
+
+    const changeImageTrack = async isPlay => {
         if (
-            !content ||
-            (content.type !== types.SCREEN_SHARE_TOOL &&
-                content.type !== types.MODEL_TOOL &&
-                content.type !== types.AR_CAM_TOOL)
-        ) {
-            content = {
-                activate: false,
-            };
-        }
-        setIsCAM(content.activate);
-        if (content.activate) {
-            onScreenShare(true);
-        } else {
-            onScreenShare(false);
-            const video = videoStream && videoStream.current;
-            if (video) {
+            !videoStream ||
+            !videoStream.current ||
+            !videoStream.current.srcObject ||
+            content.user_id !== currentUser
+        )
+            return;
+        const video = videoStream && videoStream.current;
+
+        if (!isPlay) {
+            if (imageTrack) {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.stop();
-                        video.srcObject.removeTrack(track);
                     }
                 });
+                video.srcObject.addTrack(imageTrack);
+                changeTrack(imageTrack);
+            } else {
+                stopVideo(videoStream.current);
+            }
+        } else {
+            await video.srcObject.getTracks().forEach(track => {
+                if (
+                    track.kind === 'video' &&
+                    track.constructor.name !== 'BrowserCaptureMediaStreamTrack' &&
+                    track.constructor.name !== 'MediaStreamTrack'
+                ) {
+                    video.srcObject.removeTrack(track);
+                }
+            });
+            video.srcObject.addTrack(camTrack);
+            changeTrack(camTrack);
+            setImageTrack(null);
+            video.style.transform = `scale(1)`;
+        }
+    };
+
+    useEffect(async () => {
+        const video = videoStream && videoStream.current;
+        if (video.srcObject)
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video' && track.readyState === 'live') {
+                    track.enabled = true;
+                    changeTrack(track);
+                }
+            });
+    }, [webRTCUsers]);
+
+    const stopVideo = async video => {
+        const now = new Date();
+        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [5]. 이미지 생성시작`);
+        getImage();
+    };
+
+    const changeImageStream = () => {
+        const video = videoStream && videoStream.current;
+        const canvas = document.createElement('canvas');
+        let img = new Image();
+        img.onload = async () => {
+            drawCanvas(canvas, img);
+            const stream = canvas.captureStream(25); // 25 FPS
+            stream.getVideoTracks()[0].requestFrame();
+            const tempImageTrack = stream.getVideoTracks()[0];
+            setImageTrack(tempImageTrack.clone());
+
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    setCamTrack(track.clone());
+                    if (track.constructor.name === 'BrowserCaptureMediaStreamTrack') {
+                        video.srcObject.removeTrack(track);
+                    }
+                    if (track.constructor.name === 'MediaStreamTrack') {
+                        track.stop();
+                    }
+                }
+            });
+
+            video.srcObject.addTrack(tempImageTrack);
+            changeTrack(tempImageTrack);
+        };
+        img.src = image;
+    };
+
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
+    };
+
+    let intervalID = null;
+    function drawCanvas(canvas, img) {
+        const video = videoStream && videoStream.current;
+        let ratio = getRatio(
+            content.option.width,
+            content.option.height,
+            video.clientWidth,
+            video.clientHeight,
+        );
+        canvas.width = content.option.width * ratio;
+        canvas.height = content.option.height * ratio;
+        let x = (canvas.width - content.option.width * ratio) / 2;
+        let y = (canvas.height - content.option.height * ratio) / 2;
+
+        intervalID = setInterval(() => {
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            canvas
+                .getContext('2d')
+                .drawImage(
+                    img,
+                    0,
+                    0,
+                    img.width,
+                    img.height,
+                    x,
+                    y,
+                    content.option.width * ratio,
+                    content.option.height * ratio,
+                );
+        }, 100);
+    }
+
+    function stopCanvas() {
+        clearInterval(intervalID);
+    }
+
+    // control 동기화 logic
+    React.useEffect(async () => {
+        if (!content || contentControl.control.content_id !== content.id) return;
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            // const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            // changeZoom(zoom);
+        }
+
+        if (
+            contentControl.control.mode === types.PLAY_TOOL ||
+            contentControl.control.mode === types.ACK_PLAY
+        ) {
+            const now = new Date();
+            if (!contentControl.control.data.isPlay)
+                console.log(
+                    `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4]. pause 버튼 클릭`,
+                );
+            setIsPlay(contentControl.control.data.isPlay);
+        }
+    }, [contentControl]);
+
+    const changeZoom = zoom => {
+        // const video = videoStream && videoStream.current;
+        // video.style.transform = `scale(${zoom * 0.01})`;
+    };
+
+    const init2DMode = () => {
+        if (content && content.controls) {
+            let control_play =
+                content.controls !== null
+                    ? content.controls.find(element => {
+                          if (element && element.mode === types.PLAY_TOOL) return element;
+                      })
+                    : [];
+            const result = control_play && control_play.data ? control_play.data.isPlay : true;
+            setIsPlay(result);
+        } else {
+            setIsPlay(true);
+        }
+    };
+
+    const updateVideoTrack = async () => {
+        if (
+            ((content.user_id === currentUser && content.type === types.SCREEN_SHARE_TOOL) ||
+                (content.user_id === currentUser && content.type === types.AR_CAM_TOOL)) &&
+            content.activate &&
+            !camTrack
+        ) {
+            if (isMobile) {
+                const video = videoStream && videoStream.current;
+                let localStream = await getLocalStream();
+                await localStream.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.enabled = true;
+                        video.srcObject.addTrack(track);
+                        setCamTrack(track);
+                        changeTrack(track);
+                    }
+                });
+                init2DMode();
+            } else {
+                const video = videoStream && videoStream.current;
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.enabled = false;
+                    }
+                });
+                await shareScreen(true);
             }
         }
     };
 
-    const openCamera = async (cameraId, minWidth, minHeight, maxFrame) => {
-        const constraints = {
+    const updateVideoTag = async () => {
+        if (contents) {
+            const localCamContent = contents.find(
+                element =>
+                    (element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL) ||
+                    (element.user_id === currentUser && element.type === types.AR_CAM_TOOL),
+            );
+            setIsCAM(localCamContent && localCamContent.activate ? true : false);
+            if (!localCamContent) {
+                onOpenShareVideoSteam(false);
+                const video = videoStream && videoStream.current && videoStream.current.srcObject;
+                if (video) {
+                    await video.getTracks().forEach(track => {
+                        if (track.kind === 'video') {
+                            track.stop();
+                            setCamTrack(null);
+                        }
+                    });
+                }
+            }
+        }
+    };
+
+    const getLocalStream = async inputType => {
+        const cameras = await getConnectedDevices('videoinput');
+        const audios = await getConnectedDevices('audioinput');
+        const stream = await openCamera(cameras, audios);
+        return stream;
+    };
+
+    const openCamera = async (cameras, audios, minWidth, minHeight, maxFrame) => {
+        let constraints = {
             audio: true,
-            video: {
-                deviceId: cameraId,
-            },
+            video: false,
         };
+
+        if (cameras && cameras.length > 0) {
+            constraints = {
+                ...constraints,
+                video: {
+                    facingMode: 'environment',
+                },
+            };
+        }
+
         let stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.current.srcObject = stream;
         return stream;
@@ -158,16 +469,6 @@ const LocalVideo = props => {
     const getConnectedDevices = async type => {
         const devices = await navigator.mediaDevices.enumerateDevices();
         return devices.filter(device => device.kind === type);
-    };
-
-    const getLocalStream = async inputType => {
-        const cameras = await getConnectedDevices('videoinput');
-        if (cameras && cameras.length > 0) {
-            const stream = await openCamera(cameras[0].deviceId);
-            return stream;
-        } else {
-            return null;
-        }
     };
 
     const openScreen = async () => {
@@ -179,11 +480,21 @@ const LocalVideo = props => {
     };
 
     const shareScreen = async isOpenScreen => {
-        const video = videoStream && videoStream.current;
         let stream;
-
-        if (isOpenScreen) {
+        const video = videoStream && videoStream.current;
+        const currentStream = video.srcObject;
+        if (
+            currentStream.getVideoTracks().length === 0 ||
+            currentStream.getVideoTracks()[0].readyState === 'ended' ||
+            currentStream.getVideoTracks()[0].constructor.name !== 'BrowserCaptureMediaStreamTrack'
+        ) {
             stream = await openScreen();
+        } else {
+            stream = currentStream;
+        }
+
+        if (!stream) {
+            closeContent(space.id, content.id);
         }
 
         if (stream && video) {
@@ -192,37 +503,19 @@ const LocalVideo = props => {
             await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
                     video.srcObject.removeTrack(track);
+                    videoTrack.enabled = true;
                 }
             });
-
+            setCamTrack(videoTrack);
             video.srcObject.addTrack(videoTrack);
             changeTrack(videoTrack);
+            console.log(video.srcObject.getVideoTracks());
             return videoTrack;
-        } else {
-            onScreenShare(false);
-            await video.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    video.srcObject.removeTrack(track);
-                }
-            });
-            onNotificationOpen('screen share fail', 'error');
         }
     };
 
     return (
-        <div
-            id={'video_' + currentUser}
-            className={isCAM ? 'Video' : 'VideoNone'}
-            // TODO: 추후 ios 브라우저에서 cam open기능 확정되면 적용예정
-            // onClick={async() => {if(videoStream && videoStream.current){
-            //     await videoStream.current.srcObject.getTracks().forEach(track => {
-            //         if (track.kind === 'video') {
-            //             videoStream.current.pause();
-            //             track.stop();
-            //         }
-            //     });
-            // }}}
-        >
+        <div id={'video_' + currentUser} className={isCAM ? 'Video' : 'VideoNone'}>
             <video playsInline autoPlay muted ref={videoStream}></video>
         </div>
     );

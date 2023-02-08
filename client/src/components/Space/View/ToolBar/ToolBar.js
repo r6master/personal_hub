@@ -37,14 +37,10 @@ const ToolBar = props => {
 
     const renderRemoteCam = () => {
         let result = [];
-        if (
-            content.module_name === 'zinnoGLASS' ||
-            (content.module_name !== 'zinnoGLASS' && !is2DMode)
-        ) {
-            result.push(<Tool type={types.WAND_TOOL} />);
-            result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
-            result.push(<div className="VerticalLine"></div>);
-        }
+        result.push(<Tool type={types.WAND_TOOL} />);
+
+        result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
+        result.push(<div className="VerticalLine"></div>);
 
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
 
@@ -59,31 +55,28 @@ const ToolBar = props => {
 
         result.push(<Tool type={types.ERASER_TOOL} />);
 
-        if (content.module_name !== 'zinnoGLASS' && !is2DMode) {
-            result.push(<div className="VerticalLine"></div>);
-            result.push(
-                <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
-            );
-        }
+        result.push(<div className="VerticalLine"></div>);
+        result.push(
+            <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
+        );
 
-        if (
-            content.module_name === 'zinnoGLASS' ||
-            (content.module_name !== 'zinnoGLASS' && !is2DMode)
-        ) {
-            result.push(<div className="VerticalLine"></div>);
-            result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} is2DMode={is2DMode}/>);
-            result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} is2DMode={is2DMode}/>);
-            result.push(<div className="VerticalLine"></div>);
-            result.push(
-                <Tool
-                    toolType={toolType}
-                    type={types.CLEAN_TOOL}
-                    onReset={onReset}
-                    markupLength={content && content.markups && content.markups.length}
-                    is2DMode={is2DMode}
-                />,
-            );
-        }
+        result.push(<div className="VerticalLine"></div>);
+        result.push(
+            <Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} is2DMode={is2DMode} />,
+        );
+        result.push(
+            <Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} is2DMode={is2DMode} />,
+        );
+        result.push(<div className="VerticalLine"></div>);
+        result.push(
+            <Tool
+                toolType={toolType}
+                type={types.CLEAN_TOOL}
+                onReset={onReset}
+                markupLength={content && content.markups && content.markups.length}
+                is2DMode={is2DMode}
+            />,
+        );
 
         return result;
     };

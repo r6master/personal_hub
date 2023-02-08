@@ -1,6 +1,7 @@
-import { Avatar, Tooltip } from '@mui/material';
+import { Avatar } from '@mui/material';
 import * as React from 'react';
 import { randomColor } from '../../../utils/randomString';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 
 const UserAvatar = props => {
@@ -25,27 +26,35 @@ const UserAvatar = props => {
                             height: `${iconSize}px`,
                             fontSize: '.75rem',
                             bgcolor: randomColor(user.first_name + user.last_name),
+                            border: '1px solid #E6E6E6'
                         }}
-                    >
+                        >
                         {user.first_name[0].toUpperCase()}
                         {user.last_name[0].toUpperCase()}
                     </Avatar>
                 );
             } else {
                 tempAvatar = (
-                    <Avatar
-                        alt={user.first_name[0] + user.last_name[0]}
-                        src={user.profile_url}
-                        sx={{
-                            width: `${iconSize}px`,
-                            height: `${iconSize}px`,
-                        }}
-                    />
+                    <div style={{
+                            backgroundColor: '#ffffff', 
+                            borderRadius: '50%', 
+                            tabindex: '-1', 
+                            border: 'none'
+                        }}>
+                        <Avatar
+                            alt={user.first_name[0] + user.last_name[0]}
+                            src={user.profile_url}
+                            sx={{
+                                width: `${iconSize}px`,
+                                height: `${iconSize}px`,
+                            }}
+                        />
+                    </div>
                 );
             }
 
             tempAvatar = (
-                <Tooltip title={`${user.first_name} ${user.last_name}`}>{tempAvatar}</Tooltip>
+                <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>{tempAvatar}</StyledToolTip>
             );
 
             if (color) {

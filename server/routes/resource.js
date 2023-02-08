@@ -1,25 +1,27 @@
-const apiFilter = require("../utils/api_filter");
-const fs = require("fs");
-const unzipper = require("unzipper");
+const apiFilter = require('../utils/api_filter');
+const fs = require('fs');
+const unzipper = require('unzipper');
+const config = require("../../config/keys");
 const {
   zip
-} = require("zip-a-folder");
-const query = require("../query");
-const storage = require("../utils/storage");
-const moment = require("moment");
-const keys = require("../../config/keys");
-const mv = require("mv");
-const multer = require("multer");
-const formidable = require("formidable");
+} = require('zip-a-folder');
+const query = require('../query');
+const storage = require('../utils/storage');
+const storage_local = require('../utils/storage_local');
+const moment = require('moment');
+const keys = require('../../config/keys');
+const mv = require('mv');
+const multer = require('multer');
+const formidable = require('formidable');
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
 const {
   AUTHENTICATE
-} = require("../services/authentication");
-const logger = require("../utils/logger")("resource.js");
+} = require('../services/authentication');
+const logger = require('../utils/logger')('resource.js');
 
 module.exports = (app) => {
-  app.get("/api/resource_accessiblity", AUTHENTICATE, async (req, res) => {
+  app.get('/api/resource_accessiblity', AUTHENTICATE, async (req, res) => {
     const user_id = req.user.id;
     const resource_id = req.query.id;
 
@@ -35,7 +37,7 @@ module.exports = (app) => {
       return res.status(200).send({
         is_success: true,
         is_accessible: is_accessible,
-        message: "",
+        message: '',
       });
     } catch (error) {
       logger.error(`Error while fetching resource accessiblity: ${error}`);
@@ -46,7 +48,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/resources", AUTHENTICATE, async (req, res) => {
+  app.get('/api/resources', AUTHENTICATE, async (req, res) => {
     let {
       type,
       keyword,
@@ -72,7 +74,7 @@ module.exports = (app) => {
       keyword = apiFilter.validateFilter(keyword, false);
       page = apiFilter.validateFilter(page, false);
       limit = apiFilter.validateFilter(limit, false);
-      sort_key = apiFilter.validateSortKey("resource", sort_key);
+      sort_key = apiFilter.validateSortKey('resource', sort_key);
       sort_order = apiFilter.validateSortOrder(sort_order);
 
       total_count = await query.get_resource_count({
@@ -124,7 +126,7 @@ module.exports = (app) => {
           ),
           total_count: total_count.rows[0].total_count,
         },
-        message: "",
+        message: '',
       });
     } catch (err) {
       logger.error(
@@ -137,17 +139,17 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/resource", AUTHENTICATE, async (req, res) => {
+  app.get('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       let resource_data;
       const {
         id
       } = req.user;
 
-      if(!req.query.id){
+      if (!req.query.id) {
         return res.status(200).send({
           is_success: false,
-          message: "id is required",
+          message: 'id is required',
         });
       }
 
@@ -172,7 +174,7 @@ module.exports = (app) => {
       return res.status(200).send({
         is_success: true,
         result: data,
-        message: "",
+        message: '',
       });
     } catch (err) {
       logger.error(
@@ -185,16 +187,16 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+  app.get('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
     try {
       const {
         id
       } = req.query;
 
-      if(!id){
+      if (!id) {
         return res.status(200).send({
           is_success: false,
-          message: "id is required",
+          message: 'id is required',
         });
       }
 
@@ -202,18 +204,19 @@ module.exports = (app) => {
       const sub_contents = await query.get_bundle_sub_content_by_id(id);
 
       // convert resource's url to real address
-      resource_data.rows[0].thumbnail_url = await storage.convertResourceAddress(
-        resource_data.rows[0].thumbnail_url
-      );
+      resource_data.rows[0].thumbnail_url =
+        await storage.convertResourceAddress(
+          resource_data.rows[0].thumbnail_url
+        );
 
       logger.info(`Resource detail requested: ${req.query.id}`);
       return res.status(200).send({
         is_success: true,
         result: {
           ...resource_data.rows[0],
-          sub_resource: sub_contents.rows
+          sub_resource: sub_contents.rows,
         },
-        message: "",
+        message: '',
       });
     } catch (err) {
       logger.error(
@@ -226,7 +229,7 @@ module.exports = (app) => {
     }
   });
 
-  app.put("/api/resource", AUTHENTICATE, async (req, res) => {
+  app.put('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       const {
         title,
@@ -269,7 +272,7 @@ module.exports = (app) => {
       return res.status(201).send({
         is_success: true,
         result: resource.rows[0].id,
-        message: "Content has been modified",
+        message: 'Content has been modified',
       });
     } catch (err) {
       logger.error(`Error while modifying resource ${req.query.id}: ${err}`);
@@ -280,7 +283,7 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/api/resource", AUTHENTICATE, async (req, res) => {
+  app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
     const {
       id
     } = req.body;
@@ -316,7 +319,7 @@ module.exports = (app) => {
     }
   });
 
-  app.post("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+  app.post('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
     const {
       id,
       company_id
@@ -343,7 +346,7 @@ module.exports = (app) => {
       let thumbnail_path = null;
       if (thumbnail) {
         const extractedThumbnailFile = storage.extractPathData(
-          "image",
+          'image',
           thumbnail,
           bundle_content.rows[0].id,
           null,
@@ -372,7 +375,7 @@ module.exports = (app) => {
       return res.status(201).send({
         is_success: true,
         result: bundle_content.rows[0].id,
-        message: "Bundle Content has been added successfully",
+        message: 'Bundle Content has been added successfully',
       });
     } catch (err) {
       logger.error(`Error while creating resource: ${err}`);
@@ -383,7 +386,7 @@ module.exports = (app) => {
     }
   });
 
-  app.put("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+  app.put('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
     const {
       id,
       sub_resource,
@@ -393,7 +396,7 @@ module.exports = (app) => {
       version,
       thumbnail,
       is_edit_thumbnail,
-      is_edit_sub_content
+      is_edit_sub_content,
     } = req.body;
     try {
       const bundle_content = await query.update_bundle_content(
@@ -411,7 +414,7 @@ module.exports = (app) => {
         let thumbnail_path = null;
         if (thumbnail) {
           const extractedThumbnailFile = storage.extractPathData(
-            "image",
+            'image',
             thumbnail,
             id,
             null,
@@ -422,32 +425,22 @@ module.exports = (app) => {
           thumbnail_path = `image/${extractedThumbnailFile.uuid}/${extractedThumbnailFile.fileName}`;
         }
 
-        await query.update_bundle_content_thumbnail(
-          id,
-          thumbnail_path
-        );
+        await query.update_bundle_content_thumbnail(id, thumbnail_path);
       }
 
       if (is_edit_sub_content) {
-        await query.delete_sub_content(
-          id
-        );
+        await query.delete_sub_content(id);
         await Promise.all(
           sub_resource.map(async (element) => {
-            await query.insert_sub_content(
-              id,
-              element.id,
-              element.description
-            );
+            await query.insert_sub_content(id, element.id, element.description);
           })
         );
       }
 
-
       logger.info(`Bundle Content updated: ${bundle_content.rows[0].id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Bundle Content has been updated successfully",
+        message: 'Bundle Content has been updated successfully',
       });
     } catch (err) {
       logger.error(`Error while updating resource: ${err}`);
@@ -458,7 +451,7 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/api/bundle_resource", AUTHENTICATE, async (req, res) => {
+  app.delete('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
     const {
       id
     } = req.body;
@@ -488,15 +481,15 @@ module.exports = (app) => {
     }
   });
 
-  app.post("/api/uploadfile", AUTHENTICATE, async (req, res) => {
+  app.post('/api/uploadfile', AUTHENTICATE, async (req, res) => {
     const form = formidable({
       multiples: true,
-      maxFileSize: 1024 * 1024 * 1024 * 1024
+      maxFileSize: 1024 * 1024 * 1024 * 1024,
     });
     form.parse(req, async (err, fields, files) => {
       try {
         if (err) {
-          await query.delete_resource(fields.id)
+          await query.delete_resource(fields.id);
 
           return res.status(200).send({
             is_success: false,
@@ -512,7 +505,7 @@ module.exports = (app) => {
         }
 
         if (!fields.type) {
-          await query.delete_resource(fields.id)
+          await query.delete_resource(fields.id);
           return res.status(200).send({
             is_success: false,
             message: 'type is required',
@@ -520,7 +513,7 @@ module.exports = (app) => {
         }
 
         if (!files.file) {
-          await query.delete_resource(fields.id)
+          await query.delete_resource(fields.id);
           return res.status(200).send({
             is_success: false,
             message: 'file is required',
@@ -551,15 +544,19 @@ module.exports = (app) => {
           thumbnail_name = extractedThumbnailFile.fileName;
         }
 
-        await query.update_resource_fileupload(fields.id, extractedFile.fileName, thumbnail_name);
+        await query.update_resource_fileupload(
+          fields.id,
+          extractedFile.fileName,
+          thumbnail_name
+        );
         fs.unlinkSync(files.file.filepath);
 
         return res.status(201).send({
           is_success: true,
-          message: "",
+          message: '',
         });
       } catch (e) {
-        await query.delete_resource(fields.id)
+        await query.delete_resource(fields.id);
         return res.status(200).send({
           is_success: false,
           message: e.message,
@@ -568,7 +565,52 @@ module.exports = (app) => {
     });
   });
 
-  app.post("/api/resource", AUTHENTICATE, async (req, res) => {
+  app.post('/api/cam_image_upload', AUTHENTICATE, async (req, res) => {
+    try {
+      const extractedFile = storage.extractPathData(
+        'cam_image',
+        req.body.file,
+        req.body.id,
+        null,
+        false,
+        false
+      );
+
+      await storage_local.uploadFile(extractedFile);
+
+      const dir = `/${extractedFile.folder}/${extractedFile.uuid}`;
+      const path = `${dir}/${extractedFile.fileName}`;
+
+      return res.status(201).send({
+        is_success: true,
+        result:  path,
+        message: '',
+      });
+    } catch (e) {
+      await storage_local.deleteFile(path);
+      return res.status(200).send({
+        is_success: false,
+        message: e.message,
+      });
+    }
+  });
+
+  app.delete('/api/cam_image_delete', AUTHENTICATE, async (req, res) => {
+    try {
+      await storage_local.deleteFile(req.body.path);
+      return res.status(200).send({
+        is_success: true,
+        message: '',
+      });
+    } catch (e) {
+      return res.status(200).send({
+        is_success: false,
+        message: e.message,
+      });
+    }
+  });
+
+  app.post('/api/resource', AUTHENTICATE, async (req, res) => {
     const {
       company_id,
       description,
@@ -583,34 +625,34 @@ module.exports = (app) => {
       if (!title) {
         return res.status(200).send({
           is_success: false,
-          message: "title is required",
+          message: 'title is required',
         });
       }
 
       if (!type) {
         return res.status(200).send({
           is_success: false,
-          message: "type is required",
+          message: 'type is required',
         });
       }
 
       if (!updator_id) {
         return res.status(200).send({
           is_success: false,
-          message: "updator_id is required",
+          message: 'updator_id is required',
         });
       }
       if (!company_id) {
         return res.status(200).send({
           is_success: false,
-          message: "company_id is required",
+          message: 'company_id is required',
         });
       }
 
       if (!privacy_level) {
         return res.status(200).send({
           is_success: false,
-          message: "privacy_level is required",
+          message: 'privacy_level is required',
         });
       }
 
@@ -631,17 +673,17 @@ module.exports = (app) => {
 
       const resource = await query.create_resource(data);
 
-      if (type === "video") {
+      if (type === 'video') {
         if (chapters)
           await Promise.all(
             chapters.map(async (element) => {
               if (
                 !element.timestamp ||
-                !moment(element.timestamp, "HH:mm:ss", true).isValid()
+                !moment(element.timestamp, 'HH:mm:ss', true).isValid()
               ) {
                 return res.status(200).send({
                   is_success: false,
-                  message: "There is no timestamp value",
+                  message: 'There is no timestamp value',
                 });
               }
 
@@ -666,13 +708,13 @@ module.exports = (app) => {
 
                 await storage.uploadFile({
                   data: extractedThumbnailFile.data,
-                  fileName: chapter.rows[0].id + ".png",
+                  fileName: chapter.rows[0].id + '.png',
                   folder: extractedThumbnailFile.folder,
                   uuid: resource.rows[0].id,
                 });
                 thumbnail_url = `${extractedThumbnailFile.folder}/${
                   extractedThumbnailFile.uuid
-                }/${chapter.rows[0].id + ".png"}`;
+                }/${chapter.rows[0].id + '.png'}`;
 
                 await query.update_video_chapter_thumbnail(
                   thumbnail_url,
@@ -698,7 +740,7 @@ module.exports = (app) => {
       return res.status(201).send({
         is_success: true,
         result: resource.rows[0].id,
-        message: "Resource has been added successfully",
+        message: 'Resource has been added successfully',
       });
     } catch (err) {
       logger.error(`Error while creating resource: ${err}`);
@@ -709,7 +751,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/attachable_resources", AUTHENTICATE, async (req, res) => {
+  app.get('/api/attachable_resources', AUTHENTICATE, async (req, res) => {
     try {
       const group = JSON.parse(req.query.group);
       const group_id_string = group.group_id.map((element) => `'${element}'`);
@@ -727,7 +769,7 @@ module.exports = (app) => {
       return res.status(200).send({
         is_success: true,
         resources: request.rows,
-        message: "",
+        message: '',
       });
     } catch (err) {
       return res.status(200).send({
@@ -737,7 +779,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/resource_like", AUTHENTICATE, async (req, res) => {
+  app.get('/api/resource_like', AUTHENTICATE, async (req, res) => {
     const {
       resource_id
     } = req.query;
@@ -759,7 +801,7 @@ module.exports = (app) => {
     }
   });
 
-  app.post("/api/resource_like", AUTHENTICATE, async (req, res) => {
+  app.post('/api/resource_like', AUTHENTICATE, async (req, res) => {
     const {
       resource_id,
       user_id
@@ -769,7 +811,7 @@ module.exports = (app) => {
       logger.info(`Resource liked successfully ${resource_id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Resource has been liked successfully",
+        message: 'Resource has been liked successfully',
       });
     } catch (err) {
       logger.error(`Error while liking resource ${resource_id}: ${err}`);
@@ -780,7 +822,7 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/api/resource_like", AUTHENTICATE, async (req, res) => {
+  app.delete('/api/resource_like', AUTHENTICATE, async (req, res) => {
     const {
       resource_id,
       user_id
@@ -790,7 +832,7 @@ module.exports = (app) => {
       logger.info(`Resource unliked successfully ${resource_id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Resource has been unliked successfully",
+        message: 'Resource has been unliked successfully',
       });
     } catch (err) {
       logger.error(`Error while unliking resource ${resource_id}: ${err}`);
@@ -801,7 +843,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/resource_comments", AUTHENTICATE, async (req, res) => {
+  app.get('/api/resource_comments', AUTHENTICATE, async (req, res) => {
     const {
       resource_id,
       limit
@@ -836,7 +878,7 @@ module.exports = (app) => {
           data: merged_data,
           total_count: total_count.rows[0].total_count,
         },
-        message: "",
+        message: '',
       });
     } catch (err) {
       logger.error(
@@ -849,7 +891,7 @@ module.exports = (app) => {
     }
   });
 
-  app.post("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+  app.post('/api/resource_comment', AUTHENTICATE, async (req, res) => {
     try {
       await query.create_resource_comment({
         ...req.body,
@@ -858,7 +900,7 @@ module.exports = (app) => {
       logger.info(`Resource comment created ${req.body.resource_id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Comment has been successfully created",
+        message: 'Comment has been successfully created',
       });
     } catch (err) {
       logger.error(`Error while creating comment: ${err}`);
@@ -869,13 +911,13 @@ module.exports = (app) => {
     }
   });
 
-  app.put("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+  app.put('/api/resource_comment', AUTHENTICATE, async (req, res) => {
     try {
       await query.update_resource_comment(req.body.comment, req.body.id);
       logger.info(`Resource comment updated ${req.body.id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Comment has been successfully updated",
+        message: 'Comment has been successfully updated',
       });
     } catch (err) {
       logger.error(`Error while updating comment: ${err}`);
@@ -886,13 +928,13 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/api/resource_comment", AUTHENTICATE, async (req, res) => {
+  app.delete('/api/resource_comment', AUTHENTICATE, async (req, res) => {
     try {
       await query.delete_resource_comment(req.body.id);
       logger.info(`Resource comment deleted ${req.body.id}`);
       return res.status(201).send({
         is_success: true,
-        message: "Comment has been successfully deleted",
+        message: 'Comment has been successfully deleted',
       });
     } catch (err) {
       logger.error(`Error while deleting comment: ${err}`);
@@ -903,7 +945,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/related_arc", async (req, res) => {
+  app.get('/api/related_arc', async (req, res) => {
     try {
       const {
         resource_id
@@ -913,7 +955,7 @@ module.exports = (app) => {
       return res.status(200).send({
         is_success: true,
         arcs: request.rows,
-        message: "",
+        message: '',
       });
     } catch (err) {
       logger.error(`Error while fetching related arc: ${err}`);
@@ -925,21 +967,21 @@ module.exports = (app) => {
   });
 
   // API FOR ZINNOSTUDIO & ZINNOVIEW
-  app.post("/api/upload_resource", AUTHENTICATE, async (req, res) => {
+  app.post('/api/upload_resource', AUTHENTICATE, async (req, res) => {
     try {
       upload(req, res, async (err) => {
         if (err instanceof multer.MulterError) {
           const message = `Upload Error : ${err.message}`;
-          logger.error("Multer error while trying to upload");
+          logger.error('Multer error while trying to upload');
           return res.status(200).send({
             is_success: false,
-            message: "Multer error has occured while trying to upload",
+            message: 'Multer error has occured while trying to upload',
           });
         } else if (err) {
           logger.error(`Unknown error while trying to upload: ${err}`);
           return res.status(200).send({
             is_success: false,
-            message: "Unknown error has occurred while trying to upload",
+            message: 'Unknown error has occurred while trying to upload',
           });
         }
 
@@ -964,7 +1006,7 @@ module.exports = (app) => {
           if (!req.file) {
             return res.status(200).send({
               is_success: false,
-              message: "Resource file must be attached",
+              message: 'Resource file must be attached',
             });
           }
 
@@ -1010,18 +1052,18 @@ module.exports = (app) => {
               if (err) {
                 return res.status(200).send({
                   is_success: false,
-                  message: "There was an error while moving the file",
+                  message: 'There was an error while moving the file',
                   error: err,
                 });
               } else {
-                if (type.toLowerCase() !== "model") {
+                if (type.toLowerCase() !== 'model') {
                   // unzip zip file if type is not model
                   const stream = fs.createReadStream(new_path_to_zip_file).pipe(
                     unzipper.Extract({
                       path: new_dir,
                     })
                   );
-                  stream.on("close", () => {
+                  stream.on('close', () => {
                     // delete original zip file
                     fs.unlinkSync(new_path_to_zip_file);
                   });
@@ -1030,10 +1072,10 @@ module.exports = (app) => {
             }
           );
 
-          logger.info("Resource created from zinnoSTUDIO");
+          logger.info('Resource created from zinnoSTUDIO');
           return res.status(201).send({
             is_success: true,
-            message: "",
+            message: '',
           });
         } else {
           // update resource
@@ -1053,10 +1095,10 @@ module.exports = (app) => {
             }
           }
 
-          logger.info("Resource updated from zinnoSTUDIO");
+          logger.info('Resource updated from zinnoSTUDIO');
           return res.status(201).send({
             is_success: true,
-            message: "",
+            message: '',
           });
         }
       });
@@ -1069,7 +1111,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/api/download_resource", AUTHENTICATE, async (req, res) => {
+  app.get('/api/download_resource', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_resource_folder_path(req.query.id);
       const folder_to_zip = `${keys.path_resource}/${request.rows[0].url}`;
@@ -1079,7 +1121,7 @@ module.exports = (app) => {
       } else {
         return res.status(200).send({
           is_success: false,
-          message: "Error! Target folder not found",
+          message: 'Error! Target folder not found',
         });
       }
 
@@ -1101,7 +1143,7 @@ module.exports = (app) => {
     }
   });
 
-  app.put("/api/resource_duplicate_check", AUTHENTICATE, async (req, res) => {
+  app.put('/api/resource_duplicate_check', AUTHENTICATE, async (req, res) => {
     try {
       const request = await query.get_existing_resouce_list(
         req.body.resource_id_array
@@ -1109,7 +1151,7 @@ module.exports = (app) => {
       return res.status(200).send({
         is_success: true,
         guide_download: request.rows,
-        message: "",
+        message: '',
       });
     } catch (err) {
       return res.status(200).send({

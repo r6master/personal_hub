@@ -42,7 +42,7 @@ const Chat = props => {
             </div>
             <div className="ContentsContainer" ref={scrollRef}>
                 {spaceChat.messages.map(element => {
-                    if (current_user.data.id === element.user_id) {
+                    if (current_user.data.id === element.sender_id) {
                         return (
                             <div className="ChatContainerMy">
                                 <ChatBoxMy message={element.message} />
