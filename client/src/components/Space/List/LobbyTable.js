@@ -123,13 +123,13 @@ function LobbyTable(props) {
     const renderMoreOption = (space) => {
         let result = [];
         result.push(
-            {title: <span className="ButtonText4">Details</span>,
+            {title: <span className="Body1">Detail</span>,
             onClick: () => handleDetailClick(space)},
         );
         if (currentUser.data.is_system_admin || currentUser.data.is_company_admin ||
             space.creator_id === currentUser.data.id) {
                 result.push(
-                    {title: <span className="ButtonText4 DeleteBtn">Delete</span>,
+                    {title: <span className="Body1 DeleteBtn">Delete</span>,
                     onClick: () => handleDeleteClick(space)},
                 );
         };

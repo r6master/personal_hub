@@ -881,7 +881,7 @@
   flex: 1;
 }
 
-.TableLayout .TableContainer {
+.TableLayout .TableContainerBox {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -961,6 +961,13 @@
   text-overflow: ellipsis;
   margin: 0;
 }
+@media(max-width: 1536px) {
+
+  .TableLayout .TableRow{
+    height: 56px;
+  }
+}
+
 /* End Table Layout */
 
 
@@ -1308,11 +1315,11 @@
   align-items: flex-start;
   margin-left: 4px;
 
-  width: 141px;
+  width: 172px;
   height: auto;
 
   background: #FFFFFF;
-  box-shadow: 0px 0px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
   border-radius: 12px;
 }
 
@@ -1320,8 +1327,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding:0px;
-  width: 141px;
+  padding: 8px;
+  width: 100%;
+  gap: 10px;
   background-color: #ffffff;
   border-radius: 12px;
 }
@@ -1330,22 +1338,15 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 8px 16px;
-  gap: 10px;
+  width: 100%;
+  padding: 8px;
   cursor: pointer;
-  width: 141px;
-  height: auto;
 }
 
 .DropDownContainer .DropDownItem:hover {
-  background-color: #E6E6E6;
+  background-color: #F2F2F2;
   cursor: pointer;
-}
-.DropDownContainer .DropDownItem:hover:first-child {
-  border-radius: 14px 14px 0px 0px;
-}
-.DropDownContainer .DropDownItem:hover:last-child {
-  border-radius: 0px 0px 14px 14px;
+  border-radius: 10px;
 }
 
 .DropDownContainer .DeleteBtn{
