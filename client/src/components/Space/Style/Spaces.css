@@ -21,78 +21,77 @@
 }
 
 .css-1ytufz-MuiAvatarGroup-root .MuiAvatar-root {
-  border: 2px solid #fff;
-  box-sizing: content-box;
-  width: 32px;
-  height: 32px;
+  border: 1px solid #fff;
+  box-sizing: border-box;
+  border-radius: 40px;
+}
+
+.css-1ytufz-MuiAvatarGroup-root .MuiAvatar-root:first-child {
+  background-color: #E6E6E6;
   font-family: Noto Sans;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 12px;
-  line-height: 22px;
-  color: #FFFFFF;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 20.43px;
+  text-align: center;
+  color: #4C4C4C;
 }
 
 /*Spaces*/
 .SpacesMainLayout {
+  display: flex;
+  justify-content: center;
   width: 100%;
   height: 100%;
   background-color: white;
+  padding: 2rem 5.25rem 2.75rem;
 }
 
-.SpacesLayout {
+.SpacesPageLayout {
   display: flex;
   width: 100%;
   flex-direction: column;
-  height: 85vh;
-  max-width: 1750px;
+  height: 100%;
   margin: 0 auto;
-  padding-top: 0.875rem;
-  padding-left: 7.875rem;
-  padding-right: 7.875rem;
 }
 
-.SpacesLayout .TitleLayout {
+.SpacesPageLayout .TitleLayout {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 3.5rem;
-  margin: 0rem;
-  padding: 0rem;
+  margin-bottom: 1rem;
 }
 
-.SpacesLayout .TitleLayout .Title{
-  color: #12273D;
+.SpacesPageLayout .TitleLayout .Title{
+  color: #4C4C4C;
 }
 
-.TitleLayoutBtns {
+.SpacesCreateBtn {
   display: flex;
-  gap: 1rem;
+  height: 48px;
+  border-radius: 21px;
+  background-color: #3E7BFA;
+  color: white;
+  box-shadow: none;
+  text-transform: none;
+  justify-content: center;
+  align-items: center;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.SpacesCreateBtn .CreatePlusBtn {
+  float: right;
+  padding: 0.25rem;
+  display: flex;
+  margin-right: 8px;
 }
 
 .SpacesHeaderBottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 1rem 0;
-}
-
-.RefreshButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  width: 48px;
-  height: 48px;
-  padding: 0rem;
-  border: none;
-  background-color: transparent;
-  animation: spin-animation 3s;
-}
-
-
-.RefreshButton:active {
-  animation: none;
+  margin-bottom: 1rem;
 }
 
 .SpacesViewMode {
@@ -147,135 +146,71 @@
   width: 100%;
   height: auto;
   flex-direction: column;
-  padding-top: 17px;
-  padding-left: 45px;
-  padding-right: 45px;
-  padding-bottom: 32px;
+  align-items: flex-start;
+
+  margin-top: 24px;
+  gap: 24px;
+}
+
+.SpaceInfoModal .SpaceInfos {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 8px;
 }
 
 .SpaceInfoModal label {
-  color: #596777;
-  margin-bottom: 8px;
+  color: #4C4C4C;
 }
 
 .SpaceInfoModal .SpaceTitle {
   display: flex;
   flex-direction: row;
-  color: #12273D;
+  color: #000000;
+  width: 100%;
 }
 
-.SpaceInfoModal .SpaceTitle div {
+.SpaceInfoModal .SpaceTitle svg {
   margin-left: 8px;
+}
+
+.SpaceInfoModal .TextClip {
+  width: 100%;
+  white-space: pre-line;
+  word-wrap: break-word;
+  word-break: break-all;
 }
 
 .SpaceInfoModal .SpaceDescription {
   width: 100%;
-  height: 79px;
   overflow-y: auto;
   white-space: pre-wrap;
 }
 
-.SpaceInfoModal .SpaceMoreInfo {
+.SpaceInfoModal .Users {
   position: relative;
   display: flex;
+  flex-direction: row;
   width: 100%;
-  flex-direction: row;
-  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 24px;
 }
 
-.SpaceInfoModal .SpaceMoreInfo .Users {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  padding: 8px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .Owner {
+.SpaceInfoModal .Users .Owner {
   display: flex;
   flex-direction: column;
   width: auto;
-  margin-right: 32px;
+  gap: 16px;
 }
 
-.SpaceInfoModal .SpaceMoreInfo .Users .Title {
-  margin-bottom: 16px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .Users .Attendee {
+.SpaceInfoModal .Users .Attendee {
   display: flex;
   flex-direction: column;
-  width: 136px;
-}
-
-
-.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  width: 136px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars div {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars .CountAvatar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.81);
-  z-index: 1;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .Users .Attendee .Avatars .CountAvatar .Text {
-  font-family: 'Noto Sans';
-  font-style: normal;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 16px;
-  color: #FFFFFF;
-  margin-bottom: 0px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .QRFrame {
-  display: flex;
-  flex-direction: row;
-  width: 233px;
-  height: 93px;
-  background: #F3F4F5;
-  border-radius: 8px;
-  padding: 8px;
-  justify-content: space-between;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .QRFrame button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-  width: 77px;
-  height: 77px;
-  background: #FFFFFF;
-  border-radius: 16px;
-  border: none;
-  margin-right: 8px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .QRFrame .Description {
-  display: flex;
-  flex-direction: column;
-  width: 110px;
-  height: 61px;
-  margin: 8px;
-}
-
-.SpaceInfoModal .SpaceMoreInfo .QRFrame .Description label {
-  margin-bottom: 16px;
+  width: 168px;
+  gap: 16px;
 }
 
 /*END Space Info Modal*/
@@ -409,15 +344,19 @@
 
 .CreateModal .Label {
   margin-bottom: .5rem;
-  color: #555770;
 }
 
 .CreateModal .InputLayout {
-  width: 100%;
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
-  padding-bottom: 1rem;
+  width: calc(100% + 45*2);
+  margin-left: -45px;
+  margin-right: -45px;
+
+  padding-top: 2rem;
+  padding-bottom: 1.5rem;
+  padding-left: 45px;
+  padding-right: 45px;
+
+  border-bottom: 1px solid #E7E9EC;
 }
 
 .CreateRightLayout {
@@ -436,26 +375,24 @@
 }
 
 .CreateName input {
-  height: 2.7rem;
-  margin-top: 0.125rem;
-  padding: 0.5rem;
+  height: 2.688rem;
+  padding: 0.688rem 0.438rem;
   border: 1px solid #E7E9EC;
   box-sizing: border-box;
   border-radius: .25rem;
-  color: #28293D;
+  color: #4C4C4C;
+  outline-color: #3E7BFA;
 }
 
 .CreateDescription {
   display: flex;
   flex-direction: column;
-  margin-top: 0.375rem;
 }
 
 .CreateDescription textarea {
   height: 2.7rem;
   resize: none;
 
-  margin-top: 0.125rem;
   padding: 0.5rem;
 
   background: #FFFFFF;
@@ -472,34 +409,46 @@
 }
 
 .CreateModal .RadioLayout {
-  padding-top: 1.813rem;
-  padding-left: 2.875rem;
-  padding-right: 2.875rem;
-  padding-bottom: 1rem;
-  border-top: 1px solid #E7E9EC;
+  padding-top: 2rem;
   width: 100%;
 }
 
-.PrivacyLevelSetingLabel {
+.CreateModal .RadioLayout .PRIVATE {
+  margin-bottom: 0px;
+}
+
+.PrivacyLevelSettingLabel {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
 .PrivacyDescription {
-  color: #B8BEC5;
+  color: #B2B2B2;
+  height: 1rem;
 }
 
-.PriavcyBox {
+.PrivacySettings {
   display: flex;
-  margin-bottom: 1rem;
+  flex-direction: row;
   justify-content: space-between;
+  align-items: center;
+  padding: 0px;
+  margin-bottom: 1rem;
+}
+
+.PrivacyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 1px;
 }
 
 .PrivacyOption {
   display: block;
   position: relative;
-  padding-left: 35px;
-  margin-bottom: 12px;
+  padding-top: 10.5px;
+  padding-bottom: 10.5px;
   cursor: pointer;
   font-size: 22px;
   -webkit-user-select: none;
@@ -509,7 +458,6 @@
 }
 
 .PrivacyOption input {
-
   position: absolute;
   opacity: 0;
   cursor: pointer;
@@ -518,12 +466,9 @@
 
 }
 
-.PrivacyInfo {
-  display: flex;
-  flex-direction: column;
-}
-
 .PrivacyLabel {
+  color: #4C4C4C;
+  height: 1.25rem;
   margin-bottom: 1px;
 }
 
@@ -531,40 +476,42 @@
   text-transform: capitalize;
 }
 
-.CustomRadio {
+.PrivacyRadio {
   position: absolute;
-  right: 0;
+  top: 2px;
+  right: 0px;
   height: 16px;
   width: 16px;
-  background-color: #eee;
+  background-color: #FFFFFF;
   border-radius: 50%;
+  border: 1.5px solid #3E7BFA;
 }
 
-.PrivacyOption:hover input~.CustomRadio {
+.PrivacyOption:hover input~.PrivacyRadio {
   background-color: #ccc;
 }
 
-.PrivacyOption input:checked~.CustomRadio {
-  background-color: #2196F3;
+.PrivacyOption input:checked~.PrivacyRadio {
+  background-color: #3E7BFA;
 }
 
-.CustomRadio:after {
+.PrivacyRadio:after {
   content: "";
   position: absolute;
   display: none;
 }
 
-.PrivacyOption input:checked~.CustomRadio:after {
+.PrivacyOption input:checked~.PrivacyRadio:after {
   display: block;
 }
 
-.PrivacyOption .CustomRadio:after {
-  top: 4px;
-  left: 4px;
+.PrivacyOption .PrivacyRadio:after {
+  left: 2.5px;
+  top: 2.5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: white;
+  background: #FFFFFF;
 }
 
 /*END Create Space Modal*/
@@ -573,13 +520,15 @@
 .SpacesModalFrame {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 32px 45px;
   background: #FFFFFF;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
-  border-radius: 4px;
+  border-radius: 1.313rem;
   z-index: 35000;
 }
 
@@ -589,16 +538,34 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  height: 82px;
-  padding-top: 32px;
-  padding-left: 45px;
-  padding-right: 45px;
+  height: 30px;
 }
 
 .SpacesModalTitle {
   display: flex;
   flex-direction: row;
   align-items: center;
+  margin-top:4px;
+  margin-bottom: 3px;
+}
+
+.SpacesModalTitle label {
+  color: #4c4c4c;
+}
+
+.SpacesModalConfirmButton {
+  margin-top: 4px;
+  margin-bottom: 3px;
+}
+
+.SpacesModalConfirmButton button {
+  display: flex;
+  padding: 6px;
+  justify-content: flex-end;
+}
+
+.SpacesModalClose {
+  margin: 3px 0px;
 }
 
 .SpacesModalContent {
@@ -622,7 +589,6 @@
 .SpacesModalTitle label {
   display: flex;
   align-items: center;
-  color: #535353;
   flex: none;
   order: 1;
   flex-grow: 0;
@@ -697,149 +663,73 @@
 }
 /* End Spaces Modal*/
 
-/*MoreOption Button*/
-.MoreOption .OptionDropDown {
-  position: absolute;
-  display: inline-block;
-}
-
-.MoreOption .OptionDropDownNone {
-  display: none;
-}
-
-.MoreOption .DropBox {
-  position: absolute;
-  background: #ffffff;
-  border-radius: .4em;
-  height: auto;
-  width: 4.13rem;
-  border-radius: 0.25rem;
-  box-shadow: 0rem 0.125rem 0.5rem rgba(40, 41, 61, 0.04), 0rem 0.5rem 1.5rem rgba(96, 97, 112, 0.3);
-  z-index: 1;
-}
-
-.MoreOption .DropBox a {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.813rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.45rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
-}
-
-.MoreOption .DropBox a:hover {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 3.5rem;
-  height: 1.75rem;
-  margin: 0.313rem;
-  padding-left: 0.45rem;
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.625rem;
-  line-height: 0.875rem;
-  letter-spacing: 0.013rem;
-  color: #1C1C28;
-  background: rgba(62, 123, 250, 0.2);
-  border-radius: 0.25rem;
-}
-
-.MoreOption .DropBox:before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -30px;
-  margin-top: -15px;
-  border: 15px solid transparent;
-  border-right: 15px solid #FFFFFF;
-  z-index: 0;
-}
-
-/*END MoreOption Button*/
-
 /* Lobby Table */
-.TableLayout {
-  display: flex;
-  flex-direction: column;
-}
-
-.TableCellContent {
-  display: flex;
-  align-items: center;
-  width: 330px;
-  gap: 18px
-}
-
-.TableCellTitle {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 260px;
-}
-
 .PrivacyIcon {
   margin-top: 8px
 }
 
-.TableLayout .DropBox {
+.ConfirmMessage {
+  position: absolute;
+  top: 36.58%;
+  left: 41.25%;
+  z-index: 35000;
+  width: 270px;
+  background: #FFFFFF; 
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+  border-radius: 14px;
+
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 8px 0px;
-
-  width: 141px;
-  height: auto;
-
-  background: #FFFFFF;
-  border-radius: 8px;
 }
 
-.TableLayout .DropBox .DropBoxItem {
+.ConfirmMessage .MessageContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  color: #000000;
+  padding: 20px 16px;
+  border-bottom: 0.5px solid #E6E6E6;
+  gap: 2px;
+}
+
+.ConfirmMessage .MessageButton {
   display: flex;
   flex-direction: row;
+  width: 100%;
+  height: 44px;
+  justify-content: center;
   align-items: center;
-  padding: 8px 16px;
-  gap: 10px;
+  padding: 0px;
+}
+
+.ConfirmMessage .MessageButton div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  color: #007AFF;
   cursor: pointer;
-  width: 141px;
-  height: 31px;
 }
 
-.TableLayout .DropBox .DropBoxItem:last-child {
-  color: #FF3B3B;
+.ConfirmMessage .MessageButton div:first-child {
+  border-right: 0.5px solid #E6E6E6;
 }
 
-.TableLayout .DropBox .DropBoxItem:hover {
-  background-color: #E7E9EC;
-}
-
-.TableLayout .MoreOption .DropBox:before {
-  z-index: 0;
-  position: absolute;
-  top: 6px;
-  left: 87.5%;
-  margin-left: -10px;
-  content: "";
-  display: block;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 10px solid white;
-  border-top: 0px solid transparent;
-}
 
 /* End Lobby Table */
+
+@media(max-width: 1536px) {
+
+  .SpacesMainLayout {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+  }
+}
+
 @media(max-width: 550px) {
 
   /* Space Info */

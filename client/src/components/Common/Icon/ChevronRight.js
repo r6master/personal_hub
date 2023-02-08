@@ -20,16 +20,16 @@ function ChevronRight(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 16 16"
+            viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M6.6665 11.3332L9.99984 7.99984L6.6665 4.6665"
+                d="M10 17L15 12L10 7"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

@@ -1,14 +1,17 @@
-import { Badge } from '@mui/material';
 import React from 'react';
-import { useSelector } from 'react-redux';
 import Alarm from '../Common/Button/Alarm';
+import EffectBadge from '../Common/ETC/EffectBadge';
 
 function NotificationIcon(props) {
-    const unreadNotification = useSelector(state => state.notifications.unreadCount);
+    const {isRemain} = props;
+
     return (
-        <Badge badgeContent={unreadNotification} color="primary" overlap="circular">
-            <Alarm size={'30'} />
-        </Badge>
+        <EffectBadge 
+            color={'#ff6565'} 
+            positionVertical={'top'} 
+            positionHorizontal={'right'} 
+            variant={isRemain === true ? 'dot' : null} 
+            component={<Alarm />}/>
     );
 }
 

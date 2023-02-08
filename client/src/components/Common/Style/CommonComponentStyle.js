@@ -1,5 +1,7 @@
 import * as ColorTypes from './ColorType';
-import { createTheme, experimental_sx as sx } from '@mui/material/styles';
+import { createTheme, experimental_sx as sx, styled } from '@mui/material/styles';
+import React from 'react';
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
 export const grayOutLineButtonStyle = {
     border: '1px solid rgb(166, 166, 166)',
@@ -84,7 +86,7 @@ export const BGIconImageButtonStyle = (BGColor, iconColor) => {
     return {
         background: BGColor,
         color: iconColor,
-        padding: '8px',
+        padding: '4px',
     };
 };
 
@@ -276,3 +278,36 @@ export const BaseCardStyle = isActive => [
         border: '1px solid #1890ff',
     },
 ];
+
+export const StyledToolTip = styled(({ className, ...props }) => (
+    <Tooltip {...props} arrow classes={{popper: className}} />
+))(() => ({
+    [`& .${tooltipClasses.arrow}`] : {
+        color : '#2D3E60',
+        width: '16px',
+        height: '9px'
+    },
+    [`& .${tooltipClasses.tooltip}`] : {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: '4px 8px 5px',
+        gap: '4px',
+        borderRadius: '2px',
+
+        backgroundColor: '#2D3E60',
+        color: '#ffffff',
+        filter: 'drop-shadow(0px 4px 80px rgba(0, 0, 0, 0.1))',
+        fontFamily: 'Noto Sans',
+        fontStyle: 'normal',
+        fontWeight: '400',
+        fontSize: '10px',
+        lineHeight: '14px',
+        textAlign: 'center',
+        whiteSpace: 'pre-line',
+        wordWrap: 'break-word',
+        wordBreak: 'break-all',
+
+    }
+}));

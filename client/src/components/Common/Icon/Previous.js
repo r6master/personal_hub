@@ -26,9 +26,9 @@ function Previous(props) {
             <path
                 d="M6.66699 24L6.66699 8M25.3337 24L25.3337 8L12.0003 16L25.3337 24Z"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

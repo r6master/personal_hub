@@ -25,9 +25,9 @@ function ChevronLeftSmall(props) {
             <path
                 d="M9.33333 5.1665L6 8.49984L9.33333 11.8332"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

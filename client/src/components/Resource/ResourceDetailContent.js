@@ -23,7 +23,6 @@ import {
     fetchResourceGroup,
     resetResourceGroup,
     deleteResource,
-    fetchPrivacyLevelData,
 } from '../../actions';
 import axios from 'axios';
 import ButtonBaseFrame from '../Common/Button/BaseFrame';
@@ -67,9 +66,6 @@ const ResourceDetailContent = props => {
         targetObject: null,
     });
 
-    useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
-    }, []);
 
     useEffect(() => {
         let tempObject = {};
@@ -80,7 +76,6 @@ const ResourceDetailContent = props => {
     }, [privacy_level]);
 
     useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
         setThumbnailUrl(
             data.type === 'image'
                 ? `${data.url}`

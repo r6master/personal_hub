@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import Button from '@mui/material/Button';
 import LobbyCard from './LobbyCard';
 import InfoModal from './InfoModal';
 import CreateModal from './CreateModal';
@@ -7,12 +8,12 @@ import Notification from '../../Common/ETC/Notification';
 import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
-import Refresh from '../../Common/Icon/Refresh';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import ButtonBaseFrames from '../../Common/Button/BaseFrame';
+import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import { addSpaceListData, resetSpaceList, fetchPrivacyLevelData } from '../../../actions';
+import { addSpaceListData, resetSpaceList } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
@@ -29,7 +30,7 @@ const initParam = {
         is_invited: null,
     },
     pageParam: {
-        limit: 20,
+        limit: 9,
         totalCount: 0,
         currentPage: 0,
         totalPage: 0,
@@ -41,6 +42,8 @@ const Spaces = props => {
     const spaces = useSelector(state => state.spaces);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
+    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
+    const [privacyLevel, setPrivacyLevel] = useState({});
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
     const [isSpaceInfo, setIsSpaceInfo] = useState(false);
@@ -57,13 +60,20 @@ const Spaces = props => {
     });
 
     useEffect(() => {
-        dispatch(fetchPrivacyLevelData());
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
             handleChangePage(0);
             setKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        let tempObject = [];
+        privacy_level.map(element => {
+            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
+        });
+        setPrivacyLevel(tempObject);
+    }, [privacy_level]);
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
@@ -72,9 +82,11 @@ const Spaces = props => {
         );
         return request.data;
     };
+
     const handlePageLoad = () => {
         setIsLoading(prev => !prev);
     };
+
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
         dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
@@ -155,7 +167,7 @@ const Spaces = props => {
                     key={spaces.spaces[i].id}
                     space={spaces.spaces[i]}
                     isInvited={spaces.spaces[i].is_invited}
-                    onClick={handleOpenClickSpace}
+                    onClick={() => setIsSpaceInfo(true)}
                     onRefresh={handleRefresh}
                 />,
             );
@@ -163,13 +175,9 @@ const Spaces = props => {
         return result;
     };
 
-    const handleRowClick = (e, data) => {
+    const handleRowClick = (data) => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
-    };
-
-    const handleOpenClickSpace = () => {
-        setIsSpaceInfo(true);
     };
 
     const handleCloseClickSpace = () => {
@@ -207,59 +215,65 @@ const Spaces = props => {
     };
 
     const handleResetKeyword = () => {
-        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         setKeyword('');
+        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
+    };
+
+    const handleChangePrivacyOption = element => {
+        let searchOption = searchParam;
+        searchOption = {
+            ...searchOption,
+            privacy_level : element.name? element.name.toUpperCase() : null
+        };
+        handleSearchSpaceList(searchOption, initParam.pageParam);
     };
 
     return (
         <div className="SpacesMainLayout">
-            <div className="SpacesLayout">
-                <div className="SpacesHeader">
-                    <div className="TitleLayout">
-                        <label className="Title1 Title">Space</label>
-                        <div className="TitleLayoutBtns">
-                            <button onClick={handleRefresh} className="RefreshButton">
-                                <Refresh color={isRefreshing ? '#3E7BFA' : null} />
-                            </button>
-
-                            <ButtonBaseFrames
-                                title="New Space"
-                                width="140px"
-                                height="48px"
-                                baseColor="#3E7BFA"
-                                fontColor="white"
-                                icon={<ThickPlus color="#fff" size="16" />}
-                                onClick={handleOpenCreateSpaceClick}
-                            />
-                        </div>
-                    </div>
-                    <div className="SpacesHeaderBottom">
-                        <SearchBox
-                            width="17rem"
-                            height="2.5rem"
-                            searchType="Search"
-                            onKeyPress={handleSearch}
-                            keyword={keyword}
-                            onChangeKeyword={handleChangeKeyword}
-                            onDetailSearchCancel={handleDetailSearchCancel}
-                            onResetKeyword={handleResetKeyword}
+            <div className="SpacesPageLayout">
+                <div className="TitleLayout">
+                    <label className="LargeTitle Title">Space</label>
+                        <Button 
+                            variant="contained"
+                            className="SpacesCreateBtn"
+                            onClick={handleOpenCreateSpaceClick}>
+                                <div className="CreatePlusBtn">
+                                    <ThickPlus color="#fff" size="16" />
+                                </div>
+                                <div className="ButtonText1 CreateText">
+                                    New Space
+                                </div>
+                        </Button>
+                </div>
+                <div className="SpacesHeaderBottom">
+                    <BaseSelectBox
+                        title="Privacy level" 
+                        item={privacyLevel}
+                        onChange={handleChangePrivacyOption}
                         />
-                    </div>
+                    <SearchBox
+                        height="3rem"
+                        width="20.75rem"
+                        searchType="Search Space"
+                        onKeyPress={handleSearch}
+                        keyword={keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        onDetailSearchCancel={handleDetailSearchCancel}
+                        onResetKeyword={handleResetKeyword}
+                    />
                 </div>
 
                 {spaces.length !== 0 &&
                     (isTableView ? (
-                        <div className="TableLayout">
-                            <LobbyTable
-                                onRowClick={handleRowClick}
-                                selectedRow={selectedRow}
-                                onOpenSpace={handleOpenClickSpace}
-                                onRefresh={handleRefresh}
+                        <LobbyTable
+                            onRowClick={handleRowClick}
+                            selectedRow={selectedRow}
+                            onOpenSpace={()=>setIsSpaceInfo(true)}
+                            onRefresh={handleRefresh}
+                            isSpaceInfo={isSpaceInfo}
+                            pageParam={pageParam}
+                            handleChangePage={handleChangePage}
                             />
-                            {pageParam.totalPage > 0 && (
-                                <Pagination page={pageParam} onChangePage={handleChangePage} />
-                            )}
-                        </div>
                     ) : (
                         <div className="ContentLayout">
                             <button
@@ -276,7 +290,8 @@ const Spaces = props => {
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />
                             )}
                         </div>
-                    ))}
+                    ))
+                }
                 {spaces.space !== null && (
                     <InfoModal
                         isOpen={isSpaceInfo}

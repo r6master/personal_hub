@@ -42,12 +42,8 @@ module.exports = (app) => {
             keyword = apiFilter.validateFilter(keyword, false);
             creator_name = apiFilter.validateFilter(creator_name, false);
             company_name = apiFilter.validateFilter(company_name, false);
-            if (!apiFilter.validateUUIDFilter(privacy_level)) {
-                privacy_level = apiFilter.validateFilter(privacy_level);
-                const privacy_level_id = await query.get_privacy_id(privacy_level);
-                if (privacy_level_id.rows.length > 0)
-                    privacy_level = privacy_level_id.rows[0].id;
-            }
+            privacy_level = apiFilter.validateFilter(privacy_level);
+            
             // DURATION AS MINUTE : 60 == 1HR
             duration = apiFilter.validateFilter(duration);
             sort_key = apiFilter.validateSortKey("content", sort_key);

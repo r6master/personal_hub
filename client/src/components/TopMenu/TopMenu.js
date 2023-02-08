@@ -14,12 +14,29 @@ import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 
+const notificationMenuStyling = {
+    '& .MuiMenu-paper': {
+        boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
+        transform: 'translateX(10%) translateY(4%) !important',
+        position: 'absolute',
+        borderRadius: '20px',
+    },
+};
+
+const profileMenuStyling = {
+    display: 'flex',
+    flexDirection: 'column',
+    border: '1px solid #E6E6E6',
+    borderRadius: '21px',
+};
+
 const TopMenu = props => {
     const history = useHistory();
     const dispatch = useDispatch();
     const location = useLocation();
     const [activateMenu, setActivateMenu] = React.useState(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isLoadLogo, setIsLoadLogo] = React.useState(true);
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
@@ -29,6 +46,8 @@ const TopMenu = props => {
         isNotificationMenu: false,
         isMyMenu: false,
     });
+    const [isRemain, setIsRemain] = React.useState(false);
+    const notifications = useSelector(state => state.notifications.data);
 
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
 
@@ -45,13 +64,14 @@ const TopMenu = props => {
         } else setActivateMenu(null);
     }, [location.pathname]);
 
-    const renderLogo = () => {
-        if (company.id && company.logo_url) {
-            return <img src={companyLogo} alt="company logo" />;
+    React.useEffect(() => {
+        const unread = notifications.filter(notification => notification.time_read === null);
+        if (unread.length > 0) {
+            setIsRemain(true)
         } else {
-            return <ZinnoSpaceLobby width={'150px'} />;
+            setIsRemain(false)
         }
-    };
+    }, [notifications])
 
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
@@ -79,6 +99,85 @@ const TopMenu = props => {
         selectModule(module, id);
     };
 
+    const renderLogo = () => {
+        if (company.id && company.logo_url) {
+            return <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />;
+        } else {
+            return <ZinnoSpaceLobby />;
+        }
+    };
+
+    const renderNotificationMenu = (feature_id, feature_name) => {
+        return (
+            <React.Fragment key={feature_id}>
+                <div
+                    className="NotificationIcon"
+                    onClick={e => {
+                        handleClick(e, feature_name);
+                    }}
+                >
+                    <NotificationIcon isRemain={isRemain} />
+                </div>
+                <Menu
+                    anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'left',
+                    }}
+                    transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right',
+                    }}
+                    sx={notificationMenuStyling}
+                    MenuListProps={{
+                        disablePadding: true,
+                    }}
+                    anchorEl={anchorEl}
+                    open={openMenu.isNotificationMenu}
+                    onClose={handleClose}
+                >
+                    <NotificationList isRemain={isRemain} notifications={notifications} />
+                </Menu>
+            </React.Fragment>
+        );
+    };
+
+    const renderMyMenu = (feature_id, feature_name) => {
+        return (
+            <React.Fragment key={feature_id}>
+                <div
+                    className="ProfileIcon ButtonText3"
+                    onClick={e => {
+                        handleClick(e, feature_name);
+                        handleMenuSelect('Personal', feature_id);
+                    }}
+                >
+                    {current_user.id && (
+                        <div>
+                            <UserAvatar
+                                user={{
+                                    first_name: current_user.first_name,
+                                    last_name: current_user.last_name,
+                                    profile_url: current_user.profile_url,
+                                }}
+                                size={32}
+                            />
+                        </div>
+                    )}
+                    <span>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                </div>
+
+                <Menu
+                    anchorEl={anchorEl}
+                    open={openMenu.isMyMenu}
+                    onClose={handleClose}
+                    sx={profileMenuStyling}
+                >
+                    <SubMenu level1FeatureId={feature_id} />
+                </Menu>
+            </React.Fragment>
+        );
+    };
+
     return (
         <>
             {!location.pathname.includes('/space/view') && (
@@ -89,11 +188,11 @@ const TopMenu = props => {
                             onClick={() =>
                                 handleMenuClick(
                                     commonTypes.MAIN_MENU_SPACE.type,
-                                    commonTypes.MAIN_MENU_SPACE.url,
+                                '/',
                                 )
                             }
                         >
-                            {renderLogo()}
+                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby />}
                         </button>
                         <div className="MenuContainer">
                             {commonTypes.menu.map(element => (
@@ -101,8 +200,8 @@ const TopMenu = props => {
                                     key={element.name}
                                     className={
                                         activateMenu === element.type
-                                            ? 'Headline Menu Active'
-                                            : 'Headline Menu'
+                                            ? 'ButtonText1 Menu Active'
+                                            : 'ButtonText1 Menu'
                                     }
                                     onClick={() => handleMenuClick(element.type, element.url)}
                                 >
@@ -113,83 +212,38 @@ const TopMenu = props => {
                     </div>
                     <div className="RightContent">
                         {userToolMenus.map(({ feature_id, feature_name }) => {
-                            if (feature_name === 'Notification') {
-                                return (
-                                    <React.Fragment key={feature_id}>
-                                        <div
-                                            onClick={e => {
-                                                handleClick(e, feature_name);
-                                            }}
-                                        >
-                                            <NotificationIcon />
-                                        </div>
-                                        <Menu
-                                            className="TopMenuContainer"
-                                            anchorEl={anchorEl}
-                                            open={openMenu.isNotificationMenu}
-                                            onClose={handleClose}
-                                        >
-                                            <NotificationList />
-                                        </Menu>
-                                    </React.Fragment>
-                                );
+                            switch (feature_name) {
+                                case 'Notification':
+                                    return renderNotificationMenu(feature_id, feature_name);
+                                case 'My':
+                                    return renderMyMenu(feature_id, feature_name);
+                                default:
+                                    return null;
                             }
 
-                            if (feature_name === 'My') {
-                                return (
-                                    <React.Fragment key={feature_id}>
-                                        <div
-                                            onClick={e => {
-                                                handleClick(e, feature_name);
-                                                handleMenuSelect('Personal', feature_id);
-                                            }}
-                                        >
-                                            {current_user.id && (
-                                                <UserAvatar
-                                                    user={{
-                                                        first_name: current_user.first_name,
-                                                        last_name: current_user.last_name,
-                                                        profile_url: current_user.profile_url,
-                                                    }}
-                                                    size={36}
-                                                />
-                                            )}
-                                        </div>
-
-                                        <Menu
-                                            anchorEl={anchorEl}
-                                            open={openMenu.isMyMenu}
-                                            onClose={handleClose}
-                                            sx={{ display: 'flex', flexDirection: 'column' }}
-                                        >
-                                            <SubMenu level1FeatureId={feature_id} />
-                                        </Menu>
-                                    </React.Fragment>
-                                );
-                            }
-                            if (feature_name === 'Setting') {
-                                return (
-                                    <React.Fragment key={feature_id}>
-                                        <Tooltip title="Setting">
-                                            <div
-                                                onClick={e => {
-                                                    handleClick(e, feature_name);
-                                                    handleMenuSelect('Setting', feature_id);
-                                                }}
-                                            >
-                                                <Setting size={'30'} />
-                                            </div>
-                                        </Tooltip>
-                                        <Menu
-                                            anchorEl={anchorEl}
-                                            open={openMenu.isSettingMenu}
-                                            onClose={handleClose}
-                                        >
-                                            <SubMenu level1FeatureId={feature_id} />
-                                        </Menu>
-                                    </React.Fragment>
-                                );
-                            }
+                            // if (feature_name === 'Setting') {
+                            //     return (
+                            //         <React.Fragment key={feature_id}>
+                            //             <Tooltip title="Setting">
+                            //                 <div
+                            //                     onClick={e => {
+                            //                         handleClick(e, feature_name);
+                            //                         handleMenuSelect('Setting', feature_id);
+                            //                     }}
+                            //                 >
+                            //                     <Setting size={'30'} />
+                            //                 </div>
+                            //             </Tooltip>
+                            //             <Menu
+                            //                 anchorEl={anchorEl}
+                            //                 open={openMenu.isSettingMenu}
+                            //                 onClose={handleClose}
+                            //             >
+                            //                 <SubMenu level1FeatureId={feature_id} />
+                            //             </Menu>
+                            //         </React.Fragment>
+                            //     );
+                            // }
                         })}
                     </div>
                 </div>
