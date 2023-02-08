@@ -1429,7 +1429,7 @@ const PDFViewer = props => {
         let control_data = {
             content_id: content.id,
             mode: types.ZOOM_TOOL,
-            data: { ratio: (zoom * 0.01) / stdRatio },
+            data: { ratio: (zoom * 0.01) },
         };
 
         addControl(types.ZOOM, control_data);
@@ -1708,7 +1708,7 @@ const PDFViewer = props => {
                         <ToolBar
                             toolType={types.PDF_TOOL}
                             content={content}
-                            zoom={zoom}
+                            zoom={(zoom / (stdRatio * 100)) * 100}
                             totalPage={page.totalPage}
                             currentPage={page.currentPage}
                             onPage={handleControlPage}

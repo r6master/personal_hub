@@ -27,6 +27,15 @@ const CamImageViewer = props => {
         init2DMode();
     }, []);
 
+    React.useEffect(() => {
+        if (!imageUrl) return;
+        if (content.activate) {
+            window.addEventListener('resize', () => convertImageSize(imageUrl));
+        } else {
+            window.removeEventListener('resize', () => convertImageSize(imageUrl));
+        }
+    }, [imageUrl]);
+
     React.useEffect(async () => {
         if (isPlay) {
             if (imageUrl) {
@@ -58,6 +67,12 @@ const CamImageViewer = props => {
             if (!contentControl.control.data.isPlay) {
                 setIsLoading(true);
                 if (contentControl.control.data.url) {
+                    const now = new Date();
+                    console.log(
+                        `${
+                            now.toLocaleString() + '.' + now.getMilliseconds()
+                        } - [11]. url broadcast `,
+                    );
                     convertImageSize(contentControl.control.data.url);
                     setImageUrl(contentControl.control.data.url);
                 }
@@ -78,11 +93,14 @@ const CamImageViewer = props => {
     }, [contentMarkup]);
 
     const convertImageSize = data => {
+        const now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
+        );
         const canvas = document.createElement('canvas');
         let img = new Image();
         img.onload = async () => {
             drawCanvas(canvas, img);
-            setData(canvas.toDataURL());
             setIsLoading(false);
         };
         img.src = data;
@@ -107,26 +125,45 @@ const CamImageViewer = props => {
     };
 
     function drawCanvas(canvas, img) {
-        let ratio = getRatio(content.option.width, content.option.height, width, height);
-        canvas.width = content.option.width * ratio;
-        canvas.height = content.option.height * ratio;
-        let x = (canvas.width - content.option.width * ratio) / 2;
-        let y = (canvas.height - content.option.height * ratio) / 2;
+        let resultWidth = 0;
+        let resultHeight = 0;
+
+        let width = document.getElementsByClassName('ContentsScreen')[0].clientWidth;
+        let height = document.getElementsByClassName('ContentsScreen')[0].clientHeight;
+
+        const xWidth = height * (content.option.width / content.option.height);
+        const yHeight = width * (content.option.height / content.option.width);
+
+        if (xWidth <= width) {
+            resultWidth = xWidth;
+            resultHeight = height;
+        } else {
+            resultWidth = width;
+            resultHeight = yHeight;
+        }
 
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        canvas
-            .getContext('2d')
-            .drawImage(
-                img,
-                0,
-                0,
-                img.width,
-                img.height,
-                x,
-                y,
-                content.option.width * ratio,
-                content.option.height * ratio,
-            );
+        canvas.getContext('2d').beginPath();
+
+        canvas.width = resultWidth;
+        canvas.height = resultHeight;
+        let x = (canvas.width - resultWidth) / 2;
+        let y = (canvas.height - resultHeight) / 2;
+
+        canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
+        setData(null);
+        setData(canvas.toDataURL());
+        const now = new Date();
+        console.log(resultWidth);
+        console.log(resultHeight);
+        console.log(width);
+        console.log(height);
+        console.log(img.width);
+        console.log(img.height);
+
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
+        );
     }
 
     const init2DMode = () => {
@@ -155,7 +192,7 @@ const CamImageViewer = props => {
 
     return (
         <>
-            <div className="RemoteViewer" ref={CamImageRef}>
+            <div className="RemoteViewer" id={'remote-cam-' + content.id} ref={CamImageRef}>
                 {isControl &&
                     (!isPlay ? (
                         <button
@@ -198,6 +235,12 @@ const CamImageViewer = props => {
                                     };
 
                                     addControl(types.PLAY_TOOL, control_data);
+                                    const now = new Date();
+                                    console.log(
+                                        `${
+                                            now.toLocaleString() + '.' + now.getMilliseconds()
+                                        } - [1]. pause 버튼 클릭`,
+                                    );
                                 }
                             }}
                         >
@@ -216,8 +259,8 @@ const CamImageViewer = props => {
                                 controls: content.controls ? content.controls : [],
                             }}
                             isControl={isControl}
-                            width={width}
-                            height={height}
+                            width={document.getElementsByClassName('ContentsScreen')[0].clientWidth}
+                            height={document.getElementsByClassName('ContentsScreen')[0].clientHeight}
                         />
                     </div>
                 )}

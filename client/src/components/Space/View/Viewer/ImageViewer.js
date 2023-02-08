@@ -373,8 +373,8 @@ const ImageViewer = props => {
                     height: image.height,
                 };
 
-                canvas.setWidth((image.width + 10) * ratio);
-                canvas.setHeight((image.height + 10) * ratio);
+                canvas.setWidth(image.width * ratio);
+                canvas.setHeight(image.height * ratio);
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -955,7 +955,7 @@ const ImageViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups( types.MARKUP_REMOVE_ALL, {
+        clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -983,11 +983,11 @@ const ImageViewer = props => {
     };
 
     const changeZoom = (canvas, zoom) => {
-        try{
+        try {
             setZoom(zoom);
-            canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
-            canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
-    
+            canvas.setWidth((originImage.current.width) * zoom * 0.01);
+            canvas.setHeight((originImage.current.height) * zoom * 0.01);
+
             canvas.zoomToPoint(
                 {
                     x: 0,
@@ -996,14 +996,13 @@ const ImageViewer = props => {
                 zoom * 0.01,
             );
             canvas.renderAll.bind(canvas);
-    
+
             imageRef.current.scrollLeft =
                 (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
             imageRef.current.scrollTop =
                 (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
-        }
-        catch(e){
-            console.log('[Error] ' + e.message)
+        } catch (e) {
+            console.log('[Error] ' + e.message);
         }
     };
 
@@ -1036,7 +1035,6 @@ const ImageViewer = props => {
             document.addEventListener('mouseup', mouseUpHandler);
         }
         handleZoom(zoom);
-        
     };
 
     const mouseMoveHandler = function (e) {

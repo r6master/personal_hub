@@ -1,6 +1,10 @@
 const express = require('express');
-const { createServer } = require('http');
-const { Server } = require('socket.io');
+const {
+  createServer
+} = require('http');
+const {
+  Server
+} = require('socket.io');
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
@@ -8,7 +12,9 @@ const logger = require('../../utils/logger')('socket_gateway.js');
 const commonTypes = require('../../common_types');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
-const { v4: uuidv4 } = require('uuid');
+const {
+  v4: uuidv4
+} = require('uuid');
 
 let spaces = {};
 /*
@@ -24,7 +30,12 @@ spaces = {
 }
 */
 
-const emitSocket = ({ socket_id, space_id, responseType, result }) => {
+const emitSocket = ({
+  socket_id,
+  space_id,
+  responseType,
+  result
+}) => {
   if (
     responseType === commonTypes.RESPONSE ||
     responseType === commonTypes.DELIVER
@@ -37,7 +48,12 @@ const emitSocket = ({ socket_id, space_id, responseType, result }) => {
   }
 };
 
-exports.exportEmitSocket = ({ socket_id, space_id, responseType, result }) => {
+exports.exportEmitSocket = ({
+  socket_id,
+  space_id,
+  responseType,
+  result
+}) => {
   if (
     responseType === commonTypes.RESPONSE ||
     responseType === commonTypes.DELIVER
@@ -102,7 +118,11 @@ io.attach(httpServer, {
 io.on('connection', (socket) => {
   //test ping
   socket.on('test_ping', async (event) => {
-    const { id, data, timestamp } = event;
+    const {
+      id,
+      data,
+      timestamp
+    } = event;
     logger.info('ping user:' + socket.user_id);
     io.in(socket.id).emit('test_ping', {
       id: id,
@@ -124,7 +144,18 @@ io.on('connection', (socket) => {
           });
         } else if (transaction.type === commonTypes.REQUEST) {
           if (transaction.event === commonTypes.SPACE_JOIN) {
-            const { space_id, user_id } = transaction.data;
+            const {
+              space_id,
+              user_id
+            } = transaction.data;
+
+            if (
+              transaction.event === commonTypes.PLAY
+            ) {
+              const now = new Date();
+              if (!transaction.data.control_data.data.isPlay)
+                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [2]. pause 버튼 클릭`)
+            }
 
             // const user = findUser(space_id, user_id);
             // if (user) {
@@ -169,9 +200,8 @@ io.on('connection', (socket) => {
               );
 
               let memos =
-                spaces[space_id] && spaces[space_id]['memos']
-                  ? spaces[space_id]['memos']
-                  : [];
+                spaces[space_id] && spaces[space_id]['memos'] ?
+                spaces[space_id]['memos'] : [];
               memos = memos.sort(function (a, b) {
                 return new Date(b.time_created) - new Date(a.time_created);
               });
@@ -693,6 +723,21 @@ io.on('connection', (socket) => {
             await spaceContentProcessor.spaceContentAddControl(
               transaction.data.control_data
             );
+          }
+
+          if (
+            transaction.event === commonTypes.PLAY
+          ) {
+            const now = new Date();
+            if (!transaction.data.control_data.data.isPlay){
+              console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [3]. pause 버튼 클릭`);
+              if (transaction.data.control_data.data.url){
+                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [10]. url broadcast`);
+              }
+            }
+              
+
+
           }
 
           notifies.push(transaction);

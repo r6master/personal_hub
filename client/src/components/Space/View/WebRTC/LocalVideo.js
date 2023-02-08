@@ -24,6 +24,7 @@ const LocalVideo = props => {
         onOpenShareVideoSteam,
         isShareVideoStream,
         isMobile,
+        isComponentReset,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
     const videoStream = useRef(null);
@@ -34,10 +35,13 @@ const LocalVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const [isPlay, setIsPlay] = React.useState(true);
     const contentControl = useSelector(state => state.content_control);
-    const [image, takeScreenshot] = useScreenshot();
+    const [image, takeScreenShot] = useScreenshot({
+        type: 'image/jpeg',
+        quality: 0.75,
+    });
     const [camTrack, setCamTrack] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
-    const getImage = () => takeScreenshot(videoStream.current);
+    const getImage = () => takeScreenShot(videoStream.current);
 
     useEffect(async () => {
         try {
@@ -79,13 +83,36 @@ const LocalVideo = props => {
                 console.log(e.message);
             }
         }
-        return () => {};
+        return async () => {
+            const video = videoStream && videoStream.current;
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    track.stop();
+                }
+            });
+        };
     }, []);
+
+    useEffect(async () => {
+        const video = videoStream && videoStream.current;
+        if (isComponentReset && video) {
+            await video.srcObject.getTracks().forEach(track => {
+                if (track.kind === 'video') {
+                    track.stop();
+                }
+            });
+        }
+    }, [isComponentReset]);
 
     React.useEffect(async () => {
         if (!image) return;
         // sendScreenShotSocket(image);
-
+        let now = new Date();
+        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [6]. 이미지 생성종료`);
+        now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [7]. 이미지 upload api 호출`,
+        );
         const request = await axios.post(
             '/api/cam_image_upload',
             {
@@ -96,6 +123,10 @@ const LocalVideo = props => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
+            now = new Date();
+            console.log(
+                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [8]. 이미지 url 리턴`,
+            );
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
@@ -104,7 +135,10 @@ const LocalVideo = props => {
                     url: result,
                 },
             };
-
+            now = new Date();
+            console.log(
+                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [9]. 이미지 url broadcast`,
+            );
             updateControl(types.PLAY_TOOL, control_data);
         }
     }, [image]);
@@ -223,6 +257,8 @@ const LocalVideo = props => {
     }, [webRTCUsers]);
 
     const stopVideo = async video => {
+        const now = new Date();
+        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [5]. 이미지 생성시작`);
         getImage();
     };
 
@@ -321,6 +357,11 @@ const LocalVideo = props => {
             contentControl.control.mode === types.PLAY_TOOL ||
             contentControl.control.mode === types.ACK_PLAY
         ) {
+            const now = new Date();
+            if (!contentControl.control.data.isPlay)
+                console.log(
+                    `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4]. pause 버튼 클릭`,
+                );
             setIsPlay(contentControl.control.data.isPlay);
         }
     }, [contentControl]);
@@ -452,7 +493,7 @@ const LocalVideo = props => {
             stream = currentStream;
         }
 
-        if(!stream){
+        if (!stream) {
             closeContent(space.id, content.id);
         }
 
@@ -468,6 +509,7 @@ const LocalVideo = props => {
             setCamTrack(videoTrack);
             video.srcObject.addTrack(videoTrack);
             changeTrack(videoTrack);
+            console.log(video.srcObject.getVideoTracks());
             return videoTrack;
         }
     };

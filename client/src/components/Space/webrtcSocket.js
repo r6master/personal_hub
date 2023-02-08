@@ -48,8 +48,8 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
             console.log('webrtc socket connected');
         }
         globalDispatch = dispatch;
-        globalDispatch(setIsWebrtcStatus(true));
-        globalDispatch(
+        dispatch(setIsWebrtcStatus(true));
+        dispatch(
             setWebRTCUser({
                 user_id: currentUser,
             }),
@@ -151,7 +151,7 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webRTC socket disconnected');
         }
-        globalDispatch(setIsWebrtcStatus(false));
+        dispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {

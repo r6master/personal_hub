@@ -74,6 +74,7 @@ const Space = props => {
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
+    const [isComponentReset, setIsComponentRest] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
@@ -118,6 +119,7 @@ const Space = props => {
             }
             setSampleData(a);
             joinSpace(currentUser.data.id);
+            setIsComponentRest(false);
 
             if (
                 space &&
@@ -143,6 +145,7 @@ const Space = props => {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     }, []);
@@ -256,12 +259,14 @@ const Space = props => {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     };
 
     const handleJoinCheck = isSuccess => {
         if (!isSuccess) {
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     };
@@ -412,6 +417,7 @@ const Space = props => {
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         } finally {
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     };
@@ -873,6 +879,7 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isMobile={isMobile}
                                         isControl={isControl}
+                                        isComponentReset={isComponentReset}
                                     />
                                 )}
                             </div>
@@ -913,6 +920,7 @@ const Space = props => {
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
                 onClick={() => {
+                    setIsComponentRest(true);
                     history.push(`/space/lobby`);
                 }}
             />
@@ -921,6 +929,7 @@ const Space = props => {
                 description={spaceAccessErrorModal.description}
                 isOpen={spaceAccessErrorModal.isOpen}
                 onClick={() => {
+                    setIsComponentRest(true);
                     history.push(`/space/lobby`);
                 }}
             />
@@ -931,7 +940,10 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={() => handleExitSpace(space.id)}
+                    onClick={() => {
+                        setIsComponentRest(true);
+                        handleExitSpace(space.id);
+                    }}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -944,7 +956,10 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={handleEndSpace}
-                    onClick2={() => handleExitSpace(space.id)}
+                    onClick2={() => {
+                        setIsComponentRest(true);
+                        handleExitSpace(space.id);
+                    }}
                     onCancel={toggleExitModal}
                 />
             )}
