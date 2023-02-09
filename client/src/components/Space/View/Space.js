@@ -137,6 +137,7 @@ const Space = props => {
             });
 
             return () => {
+                setIsComponentRest(true);
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -145,7 +146,6 @@ const Space = props => {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
-            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     }, []);
@@ -405,6 +405,7 @@ const Space = props => {
     };
 
     const handleExitSpace = space_id => {
+        setIsComponentRest(true);
         exitSpace(space_id);
     };
 
@@ -474,6 +475,7 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
+        setIsComponentRest(true);
         closeSpace(space.id);
     };
 
@@ -941,7 +943,6 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={2}
                     onClick={() => {
-                        setIsComponentRest(true);
                         handleExitSpace(space.id);
                     }}
                     onCancel={toggleExitModal}
@@ -957,7 +958,6 @@ const Space = props => {
                     buttonCount={3}
                     onClick1={handleEndSpace}
                     onClick2={() => {
-                        setIsComponentRest(true);
                         handleExitSpace(space.id);
                     }}
                     onCancel={toggleExitModal}
