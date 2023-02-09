@@ -50,7 +50,7 @@ const BaseFrame = props => {
                 ref={ref}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
-                    {selectionItem.name ? selectionItem.name : title}
+                    {selectionItem.name ? selectionItem.name.toLowerCase() : title}
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
@@ -81,7 +81,7 @@ const BaseFrame = props => {
                                         handleChangeSelect(element);
                                     }}
                                 >
-                                    <label className="ButtonText4">{element.name}</label>
+                                    <label className="ButtonText4">{element.name.toLowerCase()}</label>
                                 </div>
                             );
                         })}
