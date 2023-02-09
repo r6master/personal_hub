@@ -4,7 +4,6 @@ import * as commonTypes from '../type';
 import ZinnoSpaceLobby from '../Common/Icon/ZinnoSpaceLobby';
 import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
-import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
 import { extractMenuByNames, extractMenuByID } from '../../utils/auth';
@@ -16,12 +15,10 @@ import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
 
 const notificationMenuStyling = {
-    '& .MuiMenu-paper': {
-        boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
-        transform: 'translateX(10%) translateY(4%) !important',
-        position: 'absolute',
-        borderRadius: '20px',
-    },
+    boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
+    marginTop: '16px',
+    position: 'absolute',
+    borderRadius: '20px',
 };
 
 const TopMenu = props => {
@@ -38,7 +35,6 @@ const TopMenu = props => {
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
     const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
     const level3Menus = useSelector(state => state.current_user.data.menu?.level_3_menus);
-    const selected_module = useSelector(state => state.selected_module);
 
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
@@ -123,11 +119,14 @@ const TopMenu = props => {
                     }}
                     transformOrigin={{
                         vertical: 'top',
-                        horizontal: 'right',
+                        horizontal: 'left',
                     }}
-                    sx={notificationMenuStyling}
+                    
                     MenuListProps={{
                         disablePadding: true,
+                    }}
+                    PaperProps={{
+                        sx: notificationMenuStyling
                     }}
                     anchorEl={anchorEl}
                     open={openMenu.isNotificationMenu}
@@ -193,7 +192,6 @@ const TopMenu = props => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
-                <StyledToolTip title="Setting">
                 <div
                     onClick={e => {
                         handleClick(e, feature_name);
@@ -202,7 +200,6 @@ const TopMenu = props => {
                 >
                     <Setting size={'32'} />
                 </div>
-                </StyledToolTip>
                 <OptionDropDown anchorEl={anchorEl} 
                 isMoreOptions={openMenu.isSettingMenu} 
                 closeMoreOptions={handleClose} 
