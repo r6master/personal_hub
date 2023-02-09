@@ -1309,29 +1309,24 @@
 
 /*DropBox Modal*/
 
-.DropDownContainer {
+.DropDownContainer .DropDownSubItem {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: 4px;
-
-  width: 172px;
-  height: auto;
-
-  background: #FFFFFF;
-  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
-  border-radius: 12px;
+  width: 100%;
+  gap: 8px;
 }
 
-.DropDownContainer .DropDownList {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 8px;
+.DropDownContainer .DropDownSubItem hr {
+  border: 0;
+  height: 1px;
+  background: #E6E6E6;
   width: 100%;
-  gap: 10px;
-  background-color: #ffffff;
-  border-radius: 12px;
+}
+
+.DropDownContainer .DropDownSubItem .DropDownSubTitle {
+  color: #7f7f7f;
+  padding: 4px 8px;
 }
 
 .DropDownContainer .DropDownItem {
