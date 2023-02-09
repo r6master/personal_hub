@@ -3,7 +3,7 @@ import { Menu, MenuItem } from '@mui/material';
 import '../Style/Common.css';
 
 const OptionDropDown = props => {
-    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl, subTitles, width } = props;
+    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl, subTitles, width, margin, horizontalBoxPosition } = props;
     const [subTitleList, setSubTitleList] = React.useState([]);
     const [size, setSize] = React.useState('auto')
 
@@ -12,17 +12,20 @@ const OptionDropDown = props => {
         if (size) setSize(width);
     },[])
 
-    const dropDownContainerStyle = {
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-start',
-        alignItems: 'flex-start',
-        marginLeft: '4px',
-        height: 'auto',
-        background: '#ffffff',
-        boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
-        borderRadius: '12px',
-        width: size,
+    const dropDownContainerStyle = (margin, size) => {
+        let result = {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-start',
+            alignItems: 'flex-start',
+            height: 'auto',
+            background: '#ffffff',
+            boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
+            borderRadius: '12px',
+            width: size,
+        }
+        result.margin = margin;
+        return result
     }
 
     const dropDownListStyle = {
@@ -54,7 +57,7 @@ const OptionDropDown = props => {
 
     return (
         <Menu
-            PaperProps={{className: 'DropDownContainer', sx: dropDownContainerStyle}}
+            PaperProps={{className: 'DropDownContainer', sx: dropDownContainerStyle(margin, size)}}
             MenuListProps={{className: 'DropDownList' ,sx: dropDownListStyle}}
             open={isMoreOptions}
             onClose={handleOptionsClose}
@@ -62,11 +65,11 @@ const OptionDropDown = props => {
             anchorEl={anchorEl}
             anchorOrigin={{
                 vertical: 'bottom',
-                horizontal: 'right',
+                horizontal: `${horizontalBoxPosition}`,
             }}
             transformOrigin={{
                 vertical: 'top',
-                horizontal: 'right',
+                horizontal: `${horizontalBoxPosition}`,
             }}
             transitionDuration={{enter: 300, exit: 0}}
         >

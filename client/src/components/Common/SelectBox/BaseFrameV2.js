@@ -2,14 +2,15 @@ import * as React from 'react';
 import '../Style/Common.css';
 import ChevronDownIcon from '../Icon/ChevronDown';
 import SearchClearButton from '../Button/SearchClear';
+import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value } = props;
+    const { title, item, onChange, borderRadius, color, value, width } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
-    const ref = React.useRef(null);
+    const [anchorEl, setAnchorEl] = React.useState(null);
 
     React.useEffect(() => {
         return () => {
@@ -38,16 +39,38 @@ const BaseFrame = props => {
         return result;
     };
 
+    const handleClick = (element) => {
+        setIsContentOption(!isContentOption);
+        handleChangeSelect(element);
+    }
+
+    const handleClose = () => {
+        setIsOpen(!isOpen);
+        setIsContentOption(!isContentOption);
+    }
+
+    const renderOptions = () => {
+        let result = []
+        for (let i = 0; i < item.length; i++) {
+            result.push(
+                { title: <div key={i}>
+                        <label className="Body1">{item[i].name.toLowerCase()}</label>
+                    </div>,
+                onClick: () => handleClick(item[i]) }
+            );
+        }
+        return result;
+    }
+
     return (
-        <section className="SelectBoxBaseFrame">
+        <section className="SelectBoxBaseFrame" onClick={(e) => {setAnchorEl(e.currentTarget) }}>
             <button
                 className={changeButtonCSS()}
-                style={borderRadius ? { 'border-radius': borderRadius + 'px' } : null}
+                style={{'border-radius' : (borderRadius ? borderRadius : ''), 'width' : (width? width: 'auto')} }
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
                 }}
-                ref={ref}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
                     {selectionItem.name ? selectionItem.name.toLowerCase() : title}
@@ -67,26 +90,11 @@ const BaseFrame = props => {
                     />
                 )}
             </button>
-            {isOpen && (
-                <div className={'DropDownOption'}>
-                    {item &&
-                        item.map((element,i) => {
-                            return (
-                                <div
-                                    key={i}
-                                    className="Item"
-                                    style={ref && ref.current && { width: ref.current.clientWidth }}
-                                    onClick={() => {
-                                        setIsContentOption(!isContentOption);
-                                        handleChangeSelect(element);
-                                    }}
-                                >
-                                    <label className="ButtonText4">{element.name.toLowerCase()}</label>
-                                </div>
-                            );
-                        })}
-                </div>
-            )}
+            <OptionDropDown isMoreOptions={isOpen} closeMoreOptions={handleClose} 
+            anchorEl={anchorEl} childNodes={renderOptions()} width="139px" margin="8px 0px 0px 0px"
+            horizontalBoxPosition="left"
+
+            />
         </section>
     );
 };
