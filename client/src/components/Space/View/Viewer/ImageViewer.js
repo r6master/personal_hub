@@ -40,6 +40,10 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [scrollInfo, setScrollInfo] = React.useState({
+        width: 0,
+        height: 0
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -375,6 +379,10 @@ const ImageViewer = props => {
 
                 canvas.setWidth(image.width * ratio);
                 canvas.setHeight(image.height * ratio);
+                setScrollInfo({
+                    width: image.width * ratio,
+                    height: image.height * ratio
+                })
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -982,20 +990,24 @@ const ImageViewer = props => {
         }
     };
 
-    const changeZoom = (canvas, zoom) => {
+    const changeZoom = (canvas, changeZoom) => {
         try {
-            setZoom(zoom);
-            canvas.setWidth((originImage.current.width) * zoom * 0.01);
-            canvas.setHeight((originImage.current.height) * zoom * 0.01);
+            setZoom(changeZoom);
+            canvas.setWidth((originImage.current.width) * changeZoom * 0.01);
+            canvas.setHeight((originImage.current.height) * changeZoom * 0.01);
 
             canvas.zoomToPoint(
                 {
                     x: 0,
                     y: 0,
                 },
-                zoom * 0.01,
+                changeZoom * 0.01,
             );
-            canvas.renderAll.bind(canvas);
+            canvas.renderAll();
+            setScrollInfo({
+                width: (originImage.current.width) * changeZoom * 0.01,
+                height: (originImage.current.height) * changeZoom * 0.01
+            })
 
             imageRef.current.scrollLeft =
                 (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
@@ -1089,7 +1101,7 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientHeight < scrollRef.current.clientHeight
+                        imageRef.current.clientHeight < scrollInfo.height
                             ? 'flex-start'
                             : 'center',
                     'justify-content':
@@ -1097,7 +1109,7 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientWidth < scrollRef.current.clientWidth
+                        imageRef.current.clientWidth < scrollInfo.width
                             ? 'flex-start'
                             : 'center',
                 }}
@@ -1107,12 +1119,8 @@ const ImageViewer = props => {
                     id={'ScrollFrame_' + content.id}
                     ref={scrollRef}
                     style={{
-                        width:
-                            document.getElementById('image-' + content.id) &&
-                            document.getElementById('image-' + content.id).clientWidth,
-                        height:
-                            document.getElementById('image-' + content.id) &&
-                            document.getElementById('image-' + content.id).clientHeight,
+                        width: scrollInfo.width,
+                        height: scrollInfo.height,
                         zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
                     }}
                     onMouseDown={mouseDownHandler}

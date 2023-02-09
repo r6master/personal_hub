@@ -69,7 +69,6 @@ const PDFViewer = props => {
             });
             delete window.laser;
             delete window.lastPoint;
-            delete window.zoom;
         };
     }, []);
 
@@ -398,12 +397,7 @@ const PDFViewer = props => {
 
             await Promise.all(
                 addPage.map(key => {
-                    initFabric(
-                        key,
-                        originImages[key].canvas,
-                        originImages[key].url,
-                        window.zoom * 0.01,
-                    );
+                    initFabric(key, originImages[key].canvas, originImages[key].url, zoom * 0.01);
                 }),
             );
         } catch (e) {
@@ -581,7 +575,7 @@ const PDFViewer = props => {
             for (let i = 1; i <= pdf.numPages; i++) {
                 pdf.getPage(i).then(element => {
                     try {
-                        const scale = '1';
+                        const scale = '2';
                         const viewport = element.getViewport({
                             scale: scale,
                         });
@@ -603,8 +597,8 @@ const PDFViewer = props => {
                                 images[i] = {
                                     canvas: canvas,
                                     url: url,
-                                    width: element.view[2],
-                                    height: element.view[3],
+                                    width: viewport.width || viewport.viewBox[2],
+                                    height: viewport.height || viewport.viewBox[3],
                                 };
 
                                 if (Object.keys(images).length === pdf.numPages) {
@@ -642,7 +636,6 @@ const PDFViewer = props => {
                                         ratio = ratio * saveRatio;
                                     }
                                     setZoom(ratio * 100);
-                                    window.zoom = ratio * 100;
 
                                     loadingTask.destroy();
                                 }
@@ -1375,7 +1368,7 @@ const PDFViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, {
+                removeMarkup(types.MARKUP_REMOVE, {
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -1429,7 +1422,7 @@ const PDFViewer = props => {
         let control_data = {
             content_id: content.id,
             mode: types.ZOOM_TOOL,
-            data: { ratio: (zoom * 0.01) },
+            data: { ratio: zoom * 0.01 },
         };
 
         addControl(types.ZOOM, control_data);
@@ -1496,7 +1489,6 @@ const PDFViewer = props => {
                 pdfViewerRef.current.scrollTop =
                     nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
             }
-            window.zoom = result;
             setZoom(result);
         });
 
@@ -1565,8 +1557,6 @@ const PDFViewer = props => {
             document.addEventListener('mousemove', mouseMoveHandler);
             document.addEventListener('mouseup', mouseUpHandler);
         }
-
-        handleZoom(window.zoom);
     };
 
     const mouseMoveHandler = function (e) {
@@ -1654,19 +1644,13 @@ const PDFViewer = props => {
             const screenHeight = pdfViewerRef.current.clientHeight * 0.3;
 
             const currentPagePosition =
-                (page.currentPage - 1) *
-                    originImages[page.currentPage].height *
-                    (window.zoom * 0.01) -
+                (page.currentPage - 1) * originImages[page.currentPage].height * (zoom * 0.01) -
                 screenHeight;
             const nextPagePosition =
                 page.currentPage + 1 >= page.totalPage
-                    ? page.currentPage *
-                          originImages[page.totalPage].height *
-                          (window.zoom * 0.01) -
+                    ? page.currentPage * originImages[page.totalPage].height * (zoom * 0.01) -
                       screenHeight
-                    : page.currentPage *
-                          originImages[page.currentPage + 1].height *
-                          (window.zoom * 0.01) -
+                    : page.currentPage * originImages[page.currentPage + 1].height * (zoom * 0.01) -
                       screenHeight;
             // 이전의 스크롤 위치 비교
             if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {

@@ -495,7 +495,7 @@ const VideoViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE,{ ...element, mode: types.ERASER_TOOL });
+                removeMarkup(types.MARKUP_REMOVE,{ ...element, mode: types.ERASER_TOOL });
                 removeObject(element.id);
             });
         } else if (sourceArray.length === targetArray.length) {
@@ -588,7 +588,7 @@ const VideoViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE,markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
