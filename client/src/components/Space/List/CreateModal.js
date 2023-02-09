@@ -35,9 +35,13 @@ const CreateModal = props => {
                 privacy_level: initPrivacyValue.id,
             });
         }
+        // setValues({
+        //     ...values,
+        //     title: '',
+        // });
         setValues({
             ...values,
-            title: '',
+            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
         });
     }, [isOpen]);
 
