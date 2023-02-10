@@ -166,12 +166,7 @@ const LocalVideo = props => {
                     });
                 }
             } else {
-                if (!content) {
-                    openScreenShare(spaceID, currentUser, {
-                        width: originSize.width,
-                        height: originSize.height,
-                    });
-                }
+                await shareScreen(true);
             }
         }
     }, [isShareVideoStream]);
@@ -423,7 +418,7 @@ const LocalVideo = props => {
                        
                     }
                 });
-                await shareScreen(true);
+               
             }
         }
     };
@@ -523,6 +518,10 @@ const LocalVideo = props => {
             video.srcObject.addTrack(videoTrack);
             changeTrack(videoTrack);
             console.log(video.srcObject.getVideoTracks());
+            openScreenShare(spaceID, currentUser, {
+                width: originSize.width,
+                height: originSize.height,
+            });
             return videoTrack;
         }
     };
