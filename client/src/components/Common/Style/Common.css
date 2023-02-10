@@ -1337,6 +1337,7 @@
   width: 100%;
   padding: 8px;
   cursor: pointer;
+  text-transform: capitalize;
 }
 
 .DropDownContainer .DropDownItem:hover {
