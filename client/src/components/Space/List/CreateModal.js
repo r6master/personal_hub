@@ -124,6 +124,7 @@ const CreateModal = props => {
                     <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Setting</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
+                            const selected = values.privacy_level === privacy.id;
                             return (
                                 <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
                                         <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
@@ -139,10 +140,10 @@ const CreateModal = props => {
                                                 type="radio"
                                                 id={privacy.level}
                                                 value={privacy.level}
-                                                checked={values.privacy_level === privacy.id}
+                                                checked={selected}
                                                 onChange={e => handleSettingChange(e, privacy.id)}
                                             />
-                                            <span className="PrivacyRadio"></span>
+                                            <span className={"PrivacyRadio " + (!selected? "EmptyRadio": '')}></span>
                                         </label>
                                 </div>
                             );
@@ -172,7 +173,7 @@ const CreateModal = props => {
                             maxLength="150"
                         ></textarea>
                     </div>
-                        <div className="DescriptionLen" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
+                        <div className="DescriptionLen Caption1" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
                             {values.description.length} / 150
                             
                         </div>
