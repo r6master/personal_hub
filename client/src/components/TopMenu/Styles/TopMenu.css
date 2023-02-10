@@ -25,10 +25,12 @@
 .TopMenu .RightContent {
     display: flex;
     flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px;
     width: auto;
     height: fit-content;
-    align-items: center;
-    gap: 1.75rem;
+    gap: 1rem;
 }
 
 .RightContent .NotificationIcon{

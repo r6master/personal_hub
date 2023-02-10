@@ -3,7 +3,41 @@ import { Menu, MenuItem } from '@mui/material';
 import '../Style/Common.css';
 
 const OptionDropDown = props => {
-    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl } = props;
+    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl, subTitles, width, margin, horizontalBoxPosition } = props;
+    const [subTitleList, setSubTitleList] = React.useState([]);
+    const [size, setSize] = React.useState('auto')
+
+    React.useEffect(() => {
+        if (subTitles) setSubTitleList(subTitles);
+        if (size) setSize(width);
+    },[])
+
+    const dropDownContainerStyle = (margin, size) => {
+        let result = {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-start',
+            alignItems: 'flex-start',
+            height: 'auto',
+            background: '#ffffff',
+            boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
+            borderRadius: '12px',
+            width: size,
+        }
+        result.margin = margin;
+        return result
+    }
+
+    const dropDownListStyle = {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        padding: '8px',
+        width: '100%',
+        gap: '8px',
+        backgroundColor: '#ffffff',
+        borderRadius: '12px'
+    }
 
     const handleOptionsClose = () => {
         closeMoreOptions(); 
@@ -14,32 +48,45 @@ const OptionDropDown = props => {
         childFunc();
     }
 
+    const renderItems = (item,i) => (
+        <MenuItem onClick={() => handleChildClick(item.onClick)} key={i}
+        className="DropDownItem">
+            {item.title}
+        </MenuItem>
+    )
+
     return (
         <Menu
-            PaperProps={{className: 'DropDownContainer',}}
-            MenuListProps={{className: 'DropDownList',}}
+            PaperProps={{className: 'DropDownContainer', sx: dropDownContainerStyle(margin, size)}}
+            MenuListProps={{className: 'DropDownList' ,sx: dropDownListStyle}}
             open={isMoreOptions}
             onClose={handleOptionsClose}
             
             anchorEl={anchorEl}
             anchorOrigin={{
                 vertical: 'bottom',
-                horizontal: 'right',
+                horizontal: `${horizontalBoxPosition}`,
             }}
             transformOrigin={{
                 vertical: 'top',
-                horizontal: 'right',
+                horizontal: `${horizontalBoxPosition}`,
             }}
             transitionDuration={{enter: 300, exit: 0}}
         >
-            {childNodes.map((childNode,i) => (
-                <MenuItem 
-                    key={i}
-                    onClick={() => handleChildClick(childNode.onClick)} 
-                    className="DropDownItem">
-                {childNode.title}    
-                </MenuItem>
-            ))}
+            {subTitleList.length > 0 ? 
+            subTitleList.map((subTitle, i) => {
+                return(
+                <div key={i} className="DropDownSubItem">
+                    <div className="Caption2 DropDownSubTitle">
+                        {subTitle}
+                    </div>
+                    {childNodes[i].map((childNode,i) => (renderItems(childNode,i)))}
+                    {i === subTitleList.length-1 ? '' : <hr />}
+                </div>
+
+            )})
+        :   childNodes.map((node,i) => (renderItems(node,i)))
+        }
         </Menu>
     );
 };

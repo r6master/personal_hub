@@ -26,7 +26,8 @@ const MoreOptionDropDown = props => {
                 onClick={(e) => handleOptionsClick(e)}
             />
             <OptionDropDown isMoreOptions={isMoreOptions} closeMoreOptions={handleOptionsClose} 
-                childNodes={childNodes} anchorEl={anchorEl}
+                childNodes={childNodes} anchorEl={anchorEl} width={'172px'} margin="0px 0px 0px 4px"
+                horizontalBoxPosition="right"
             />
         </div>
     );

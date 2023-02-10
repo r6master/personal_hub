@@ -174,9 +174,9 @@ body {
 .Caption2 {
   font-family: 'Noto Sans';
   font-style: normal;
-  font-weight: 500;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-weight: 400;
+  font-size: 0.625rem;
+  line-height: 0.851rem;
 }
 
 .LargeLabel {
