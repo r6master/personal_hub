@@ -65,6 +65,11 @@ const ImageViewer = props => {
         initFabric();
         setIsLoading(false);
         return () => {
+            if (fabricObject && fabricObject.getContext()) {
+                fabricObject.setWidth(1);
+                fabricObject.setHeight(1);
+                fabricObject.getContext().clearRect(0, 0, 1, 1);
+            }
             if (document.getElementById('image-' + content.id)) {
                 document.getElementById('image-' + content.id).remove();
             }
