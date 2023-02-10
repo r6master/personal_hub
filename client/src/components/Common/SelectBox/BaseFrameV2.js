@@ -5,7 +5,7 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, width } = props;
+    const { title, item, onChange, borderRadius, color, value } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -66,7 +66,7 @@ const BaseFrame = props => {
         <section className="SelectBoxBaseFrame" onClick={(e) => {setAnchorEl(e.currentTarget) }}>
             <button
                 className={changeButtonCSS()}
-                style={{'border-radius' : (borderRadius ? borderRadius : ''), 'width' : (width? width: 'auto')} }
+                style={{'borderRadius' : (borderRadius ? borderRadius : '')}}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
