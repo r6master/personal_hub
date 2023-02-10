@@ -11,6 +11,7 @@ import { ActionCreators } from 'redux-undo';
 import axios from 'axios';
 import { fetchToken } from '../../../../utils/auth';
 import PageLoading from '../../../Common/ETC/PageLoading';
+import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 
 const CamImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -67,12 +68,12 @@ const CamImageViewer = props => {
             if (!contentControl.control.data.isPlay) {
                 setIsLoading(true);
                 if (contentControl.control.data.url) {
-                    // const now = new Date();
-                    // console.log(
-                    //     `${
-                    //         now.toLocaleString() + '.' + now.getMilliseconds()
-                    //     } - [11]. url broadcast `,
-                    // );
+                    const now = new Date();
+                    console.log(
+                        `${
+                            now.toLocaleString() + '.' + now.getMilliseconds()
+                        } - [11]. url broadcast `,
+                    );
                     convertImageSize(contentControl.control.data.url);
                     setImageUrl(contentControl.control.data.url);
                 }
@@ -93,10 +94,10 @@ const CamImageViewer = props => {
     }, [contentMarkup]);
 
     const convertImageSize = data => {
-        // const now = new Date();
-        // console.log(
-        //     `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
-        // );
+        const now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
+        );
         const canvas = document.createElement('canvas');
         let img = new Image();
         img.onload = async () => {
@@ -106,24 +107,6 @@ const CamImageViewer = props => {
         img.src = data;
     };
 
-    const getRatio = (width, height, viewWidth, viewHeight) => {
-        let ratio = 1;
-
-        let widthRatio = viewWidth / width;
-        if (height * ratio > viewHeight) {
-            widthRatio = viewHeight / height;
-        }
-
-        let heightRatio = viewHeight / height;
-        if (width * ratio > viewWidth) {
-            heightRatio = viewWidth / width;
-        }
-
-        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
-
-        return ratio;
-    };
-
     function drawCanvas(canvas, img) {
         let resultWidth = 0;
         let resultHeight = 0;
@@ -131,16 +114,13 @@ const CamImageViewer = props => {
         let width = document.getElementsByClassName('ContentsScreen')[0].clientWidth;
         let height = document.getElementsByClassName('ContentsScreen')[0].clientHeight;
 
-        const xWidth = height * (content.option.width / content.option.height);
-        const yHeight = width * (content.option.height / content.option.width);
+        const size = getBasedOnLargeSizeDrawSize(
+            { width, height },
+            { width: content.option.width, height: content.option.height },
+        );
 
-        if (xWidth <= width) {
-            resultWidth = xWidth;
-            resultHeight = height;
-        } else {
-            resultWidth = width;
-            resultHeight = yHeight;
-        }
+        resultWidth = size.width;
+        resultHeight = size.height;
 
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
         canvas.getContext('2d').beginPath();
@@ -153,10 +133,10 @@ const CamImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
         setData(null);
         setData(canvas.toDataURL());
-        // const now = new Date();
-        // console.log(
-        //     `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
-        // );
+        const now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
+        );
     }
 
     const init2DMode = () => {
@@ -228,12 +208,12 @@ const CamImageViewer = props => {
                                     };
 
                                     addControl(types.PLAY_TOOL, control_data);
-                                    // const now = new Date();
-                                    // console.log(
-                                    //     `${
-                                    //         now.toLocaleString() + '.' + now.getMilliseconds()
-                                    //     } - [1]. pause 버튼 클릭`,
-                                    // );
+                                    const now = new Date();
+                                    console.log(
+                                        `${
+                                            now.toLocaleString() + '.' + now.getMilliseconds()
+                                        } - [1]. pause 버튼 클릭`,
+                                    );
                                 }
                             }}
                         >
@@ -253,7 +233,9 @@ const CamImageViewer = props => {
                             }}
                             isControl={isControl}
                             width={document.getElementsByClassName('ContentsScreen')[0].clientWidth}
-                            height={document.getElementsByClassName('ContentsScreen')[0].clientHeight}
+                            height={
+                                document.getElementsByClassName('ContentsScreen')[0].clientHeight
+                            }
                         />
                     </div>
                 )}
