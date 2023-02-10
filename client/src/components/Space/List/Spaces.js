@@ -259,6 +259,7 @@ const Spaces = props => {
                         title="Privacy level" 
                         item={privacyLevel}
                         onChange={handleChangePrivacyOption}
+                        width={'145px'}
                         />
                     <SearchBox
                         height="3rem"
