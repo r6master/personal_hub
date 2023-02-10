@@ -66,13 +66,20 @@ const CamImageViewer = props => {
         ) {
             if (!contentControl.control.data.isPlay) {
                 setIsLoading(true);
+                const now = new Date();
+                    console.log(
+                        `${
+                            now.toLocaleString() + '.' + now.getMilliseconds()
+                        } - [4-1]. isPlay: ` + contentControl.control.data.isPlay,
+                    );
+
                 if (contentControl.control.data.url) {
-                    // const now = new Date();
-                    // console.log(
-                    //     `${
-                    //         now.toLocaleString() + '.' + now.getMilliseconds()
-                    //     } - [11]. url broadcast `,
-                    // );
+                    const now = new Date();
+                    console.log(
+                        `${
+                            now.toLocaleString() + '.' + now.getMilliseconds()
+                        } - [11]. url broadcast `,
+                    );
                     convertImageSize(contentControl.control.data.url);
                     setImageUrl(contentControl.control.data.url);
                 }

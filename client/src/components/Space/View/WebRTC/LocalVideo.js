@@ -201,6 +201,8 @@ const LocalVideo = props => {
     }, [content && content.activate]);
 
     React.useEffect(async () => {
+        const now = new Date();
+        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay:` + isPlay);
         if (!isPlay) {
             stopVideo();
         }
@@ -347,7 +349,9 @@ const LocalVideo = props => {
 
     // control 동기화 logic
     React.useEffect(async () => {
-        if (!content || contentControl.control.content_id !== content.id) return;
+        if (!content || (contentControl.control.content_id !== content.id) ||(content.user_id !== currentUser) ) return;
+        console.log(contentControl.control);
+        console.log(content.id);
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             // const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             // changeZoom(zoom);
