@@ -47,7 +47,6 @@ const RemoveCamViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const [isDragMove, setIsDragMove] = React.useState(false);
-    const currentUser = useSelector(state => state.current_user);
     const [zoom, setZoom] = React.useState(100);
     const [notification, setNotification] = React.useState({
         values: '',
@@ -171,6 +170,7 @@ const RemoveCamViewer = props => {
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
+            changeZoom(fabricObject, zoom);
             dispatch(updateSpaceContentControl(contentControl.control));
         }
 
@@ -251,7 +251,7 @@ const RemoveCamViewer = props => {
 
                 if (!isPlay === false) handleReset();
             }
-
+            handleZoom(100);
             dispatch(
                 setSpaceToolBarOption({
                     type: 'mode',
@@ -463,6 +463,20 @@ const RemoveCamViewer = props => {
             height: content.height,
         });
 
+        let saveRatio;
+        if (content.controls && content.controls.length > 0) {
+            for (let i = 0; i < content.controls.length; i++) {
+                const control =
+                    typeof content.controls[i] === 'string'
+                        ? JSON.parse(content.controls[i])
+                        : content.controls[i];
+
+                if (control.mode === types.ZOOM_TOOL) {
+                    saveRatio = control.data.ratio;
+                }
+            }
+        }
+
         let markups = contents.find(element => element.id === content.id).markups;
         if (markups && markups.length !== 0) {
             for (let i = 0; i < markups.length; i++) {
@@ -479,9 +493,14 @@ const RemoveCamViewer = props => {
             },
             1,
         );
+
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
+
+        if (saveRatio) {
+            changeZoom(canvas, saveRatio * 100);
+        }
 
         dispatch(
             setSpaceToolBarOption({
@@ -587,12 +606,7 @@ const RemoveCamViewer = props => {
             data: { ratio: zoom * 0.01 },
         };
 
-        sendDeliverControl(
-            content.user_id,
-            types.ZOOM,
-            'add_control',
-            control_data,
-        );
+        addControl(types.ZOOM, control_data);
 
         setNotification({
             value: parseInt(result) + '%',
@@ -811,7 +825,7 @@ const RemoveCamViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, markup_data);
+        removeMarkup(types.MARKUP_REMOVE, markup_data);
         dispatch(removeContentMarkUps(markup_data.id));
     };
 
@@ -1012,7 +1026,7 @@ const RemoveCamViewer = props => {
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(currentUser.data.id, types.MARKUP_REMOVE, {
+                removeMarkup(types.MARKUP_REMOVE, {
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -1028,6 +1042,22 @@ const RemoveCamViewer = props => {
         }
         fabricObject.on('object:added', handleAddedObject);
         fabricObject.on('object:removed', hadleRemoveObject);
+    };
+
+    const changeZoom = (canvas, zoom) => {
+        if(!canvas) return;
+        setZoom(zoom);
+        canvas.setWidth((content.width + 10) * zoom * 0.01);
+        canvas.setHeight((content.height + 10) * zoom * 0.01);
+
+        canvas.zoomToPoint(
+            {
+                x: 0,
+                y: 0,
+            },
+            zoom * 0.01,
+        );
+        canvas.renderAll.bind(canvas);
     };
 
     return (
@@ -1095,26 +1125,24 @@ const RemoveCamViewer = props => {
                 }}
             ></div>
 
-            {isControl &&
-                ((content.module_name === 'zinnoGLASS' && !isPlay) ||
-                    content.module_name !== 'zinnoGLASS') && (
-                    <>
-                        <div className="BottomFrame">
-                            <ToolBar
-                                toolType={types.AR_CAM_TOOL}
-                                isPenDraw={isPenDrawMode}
-                                content={content}
-                                onUndo={handleUndo}
-                                onRedo={handleRedo}
-                                onReset={handleClean}
-                                is2DMode={!isPlay}
-                                onZoom={handleZoom}
-                                zoom={zoom}
-                            />
-                        </div>
-                    </>
-                )}
-            <InfoNotification text={notification.value} isOpen={notification.isOpen} />
+            {isControl && !isPlay && (
+                <>
+                    <div className="BottomFrame">
+                        <ToolBar
+                            toolType={types.AR_CAM_TOOL}
+                            isPenDraw={isPenDrawMode}
+                            content={content}
+                            onUndo={handleUndo}
+                            onRedo={handleRedo}
+                            onReset={handleClean}
+                            is2DMode={!isPlay}
+                            onZoom={handleZoom}
+                            zoom={zoom}
+                        />
+                    </div>
+                </>
+            )}
+            <InfoNotification value={notification.value} isOpen={notification.isOpen} />
         </div>
     );
 };

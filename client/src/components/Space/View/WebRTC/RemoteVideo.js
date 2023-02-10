@@ -11,6 +11,7 @@ const RemoteVideo = props => {
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
+    const contentControl = useSelector(state => state.content_control);
 
     useEffect(() => {
         try {
@@ -68,6 +69,20 @@ const RemoteVideo = props => {
         ref && ref.current && ref.clientHeight,
     ]);
 
+    // control 동기화 logic
+    useEffect(async () => {
+        if (!content || contentControl.control.content_id !== content.id) return;
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            changeZoom(zoom);
+        }
+    }, [contentControl]);
+
+    const changeZoom = zoom => {
+        // const video = videoStream && videoStream.current;
+        // video.style.transform = `scale(${zoom * 0.01})`;
+    };
+
     const updateVideoTrack = () => {
         try {
             let content = null;
@@ -94,6 +109,21 @@ const RemoteVideo = props => {
                         let activate = content && content.activate ? content.activate : false;
                         track.enabled = activate;
                         isOpen = activate;
+
+                        let saveRatio;
+                        if (content.controls && content.controls.length > 0) {
+                            for (let i = 0; i < content.controls.length; i++) {
+                                const control =
+                                    typeof content.controls[i] === 'string'
+                                        ? JSON.parse(content.controls[i])
+                                        : content.controls[i];
+
+                                if (control.mode === types.ZOOM_TOOL) {
+                                    saveRatio = control.data.ratio;
+                                }
+                            }
+                        }
+                        changeZoom(saveRatio * 100);
                     }
                 });
         } catch (e) {
@@ -118,13 +148,8 @@ const RemoteVideo = props => {
     };
 
     return (
-        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref} >
-            <video
-                playsInline
-                autoPlay
-                ref={videoStream}
-                
-            ></video>
+        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
+            <video playsInline autoPlay ref={videoStream}></video>
         </div>
     );
 };

@@ -13,7 +13,7 @@ async function uploadFile(extractedFile) {
                 recursive: true
             });
         }
-        if (typeof val === 'string') {
+        if (typeof extractedFile.data === 'string') {
             fs.writeFileSync(path, extractedFile.data, 'base64');
         }
         else{

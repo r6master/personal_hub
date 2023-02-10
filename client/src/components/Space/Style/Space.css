@@ -19,6 +19,7 @@
     padding-right: 1.5rem;
     z-index: 40;
     box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1), 0px 10px 40px rgba(0, 0, 0, 0.06);
+    touch-action: none;
 }
 
 #ContentsButton {
@@ -425,7 +426,7 @@
     height: 100%;
     left: 0rem;
     top: 0rem;
-    z-index: 30;
+    z-index: 99;
     background-color: #FFFFFF;
     padding-top: 80px;
     animation: slideUp 300ms ease-in-out forwards;
@@ -1209,6 +1210,8 @@
     position: absolute;
     width: 100%;
     height: 100%;
+    /* width: 600px;
+    height: 400px; */
     top: 0;
     left: 0;
     z-index: 1;
@@ -1963,7 +1966,16 @@ button.PenSizeFrame:nth-last-child {
     margin: 24px 22px;
     border: none;
     color: #FFFFFF;
-    z-index: 10;
+    z-index: 100;
+}
+
+.CamImageViewer{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 90;
 }
 /*End Content Touch Screen Style*/
 
@@ -2004,6 +2016,7 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     cursor: grab;
     z-index: 2;
+    touch-action: none;
 }
 
 .PDFViewer .BottomFrame{

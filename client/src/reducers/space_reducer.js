@@ -206,7 +206,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             if (payload === undefined || !state.space) return;
 
             let space_contents = state.space.contents ? state.space.contents : [];
-            space_contents = state.space.contents.map(element => {
+            space_contents = space_contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
@@ -375,7 +375,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case ADD_SPACE_CHAT:
             let result_chat = state.space_chat.messages;
             let message = payload;
-            const userData = state.space.users.find(item => item.user_id === message.user_id);
+            const userData = state.space.users.find(item => item.user_id === message.sender_id);
             message['user_name'] =
                 userData.first_name.charAt(0).toUpperCase() +
                 userData.first_name.slice(1) +

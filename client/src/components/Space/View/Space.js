@@ -44,6 +44,7 @@ import {
     testReconnectWebrtc,
 } from '../webrtcSocket';
 import ImageViewer from './Viewer/ImageViewer';
+import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
 import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
@@ -60,6 +61,7 @@ import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
+import { isMobile } from 'react-device-detect';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -72,13 +74,19 @@ const Space = props => {
     const currentUser = useSelector(state => state.current_user);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
+    const [isComponentReset, setIsComponentRest] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
+    const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
+        isOpen: false,
+        title: '',
+        description: '',
+    });
     const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
-    const [isScreenShare, setIsScreenShare] = React.useState(false);
+    const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -111,8 +119,10 @@ const Space = props => {
             }
             setSampleData(a);
             joinSpace(currentUser.data.id);
+            setIsComponentRest(false);
 
             if (
+                space &&
                 space.users &&
                 space.users.find(element => element.user_id === currentUser.data.id)
             ) {
@@ -122,7 +132,12 @@ const Space = props => {
                 );
             }
 
+            window.addEventListener('unhandledrejection', event => {
+                console.log(event.reason);
+            });
+
             return () => {
+                setIsComponentRest(true);
                 dispatch(resetSpace());
                 dispatch(resetWebRTCOption());
                 dispatch(resetSpaceChat());
@@ -197,6 +212,7 @@ const Space = props => {
     React.useEffect(() => {
         let has_control = false;
         if (
+            space &&
             space.users &&
             space.users.find(element => element.user_id === currentUser.data.id) &&
             space.users.find(element => element.user_id === currentUser.data.id).has_control
@@ -236,24 +252,27 @@ const Space = props => {
                 handleJoinCheck,
                 handleClearSpace,
                 currentUser.data.id,
+                setSpaceAccessErrorModal,
             );
             joinHubSocket(spaceId);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     };
 
     const handleJoinCheck = isSuccess => {
         if (!isSuccess) {
+            setIsComponentRest(true);
             history.push(`/space/lobby`);
         }
     };
 
-    const handleScreenShare = isOpen => {
-        setIsScreenShare(isOpen);
+    const handleOpenShareVideoSteam = isOpen => {
+        setIsShareVideoStream(isOpen);
     };
 
     const handleTakeControlClick = async () => {
@@ -386,15 +405,22 @@ const Space = props => {
     };
 
     const handleExitSpace = space_id => {
+        setIsComponentRest(true);
         exitSpace(space_id);
     };
 
     const handleClearSpace = () => {
-        dispatch(resetSpaceUsers());
-        unsubscribeHubSocket();
-        leaveWebRtcSokcet(space.id, currentUser.data.id);
-        unsubscribeWebRtcSocket(currentUser.data.id);
-        history.push(`/space/lobby`);
+        try {
+            dispatch(resetSpaceUsers());
+            unsubscribeHubSocket();
+            leaveWebRtcSokcet(space.id, currentUser.data.id);
+            unsubscribeWebRtcSocket(currentUser.data.id);
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+        } finally {
+            setIsComponentRest(true);
+            history.push(`/space/lobby`);
+        }
     };
 
     const toggleExitModal = () => {
@@ -449,10 +475,12 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
+        setIsComponentRest(true);
         closeSpace(space.id);
     };
 
     const renderContents = () => {
+        if (!space) return;
         if (!space.contents) return;
         let result = [];
         for (let i = 0; i < space.contents.length; i++) {
@@ -509,11 +537,12 @@ const Space = props => {
                 case types.AR_CAM_TOOL:
                     result.push(
                         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                            <RemoveCamViewer
+                            <CamImageViewer
                                 content={space.contents[i]}
                                 isControl={isControl}
                                 width={ref && ref.current && ref.current.clientWidth}
                                 height={ref && ref.current && ref.current.clientHeight}
+                                isFollow={isFollow}
                             />
                         </div>,
                     );
@@ -541,7 +570,8 @@ const Space = props => {
         return (
             <div className={isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
                 <div className="SubScreenBox">
-                    {space.contents &&
+                    {space &&
+                        space.contents &&
                         space.contents.map(element => (
                             <ContentListItem
                                 key={element.id}
@@ -559,11 +589,64 @@ const Space = props => {
             </div>
         );
     };
+    const renderModal = () => {
+        if (!space) return;
+        return (
+            <>
+                <MembersModal
+                    isOpen={isMember}
+                    address={space.address}
+                    users={space.users}
+                    companyID={currentUser.data.company_id}
+                    onClose={handleMemberClick}
+                    onOpenNotification={handleNotificationOpen}
+                    space_id={space.id}
+                />
+                <ContentsSearchModal
+                    isOpen={isOpenContentSearch}
+                    onClose={handleContentOpen}
+                    onNotificationOpen={handleNotificationOpen}
+                    spaceID={space.id}
+                />
+                <AttendeesModal
+                    isOpen={isAttendeesModal}
+                    space={space}
+                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                    sampleData={sampleData}
+                />
+            </>
+        );
+    };
+
+    /** Safari가 13+ 버전 이상인지 체크 **/
+    const isSafariOver13 =
+        window.DeviceOrientationEvent !== undefined &&
+        typeof window.DeviceOrientationEvent.requestPermission === 'function';
+
+    const requestPermissionSafari = () => {
+        if (isSafariOver13) {
+            window.DeviceMotionEvent.requestPermission()
+                .then(state => {
+                    if (state === 'granted') {
+                        /** 모션 이벤트 권한 허용을 눌렀을때 **/
+                        window.addEventListener('devicemotion', () => {});
+                    } else if (state === 'denied') {
+                        /** 모션 이벤트 권한 취소를 눌렀을때 **/
+                        /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
+                    }
+                })
+                .catch(e => {
+                    console.error(e);
+                });
+        } else {
+            window.addEventListener('devicemotion', () => {});
+        }
+    };
 
     return (
         <>
-            <div className="SpaceContainer">
-                {space !== {} && (
+            {space && space !== {} && (
+                <div className="SpaceContainer">
                     <div className="TopBarContainer">
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
@@ -684,157 +767,150 @@ const Space = props => {
                             </div>
                         </div>
                     </div>
-                )}
-                <div className="ContentsContainer">
-                    {isControl ? (
-                        <div className="ContentTopOptionContainer" ref={optionContainerRef}>
-                            <button
-                                className="FixedButtonPosition ContentsOpenButton"
-                                style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
-                                onClick={() => {
-                                    setIsContentOption(!isContentOption);
-                                }}
-                            >
-                                <CloudIcon />
-                                <label className="Body2">Contents</label>
-                                <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                                    <ChevronDownIcon color={'#12273D'} />
-                                </div>
-                            </button>
-                            {isContentOption && (
-                                <div class="ContentOpenOption">
-                                    <div
-                                        className={
-                                            isScreenShare ? 'Body2 OptionDisabled' : 'Body2 Option'
-                                        }
-                                        onClick={() => {
-                                            setIsContentOption(!isContentOption);
-                                            handleScreenShare(true);
-                                        }}
-                                    >
-                                        Screen Share
-                                    </div>
-                                    <div
-                                        className="Body2 Option"
-                                        onClick={() => {
-                                            setIsContentOption(!isContentOption);
-                                            handleContentOpen();
-                                        }}
-                                    >
-                                        Content
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="ContentTopOptionContainer">
-                            <button
-                                className="FixedButtonPosition GetConrolButton"
-                                onClick={handleTakeControlClick}
-                            >
-                                Get Control
-                            </button>
-                        </div>
-                    )}
 
-                    {renderSideToolbar()}
-
-                    <div ref={ref} className="ContentsScreen">
-                        {!isContents && (
-                            <img alt="temp-screen" id="EmptyScreen" src="/icon/EmptySpace.png" />
-                        )}
-                        {content &&
-                            content.activate &&
-                            !isControl &&
-                            (content.type === types.IMAGE_TOOL ||
-                                content.type === types.PDF_TOOL) && (
+                    <div className="ContentsContainer">
+                        {isControl ? (
+                            <div className="ContentTopOptionContainer" ref={optionContainerRef}>
                                 <button
-                                    className="FollowButton"
+                                    className="FixedButtonPosition ContentsOpenButton"
+                                    style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
                                     onClick={() => {
-                                        dispatch(
-                                            updateSpaceContent({
-                                                ...content,
-                                                is_follow: !isFollow,
-                                            }),
-                                        );
-                                        setIsFollow(!isFollow);
+                                        setIsContentOption(!isContentOption);
                                     }}
                                 >
-                                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                                    <CloudIcon />
+                                    <label className="Body2">Contents</label>
+                                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                                        <ChevronDownIcon color={'#12273D'} />
+                                    </div>
                                 </button>
-                            )}
-                        <div
-                            className="Contents"
-                            style={{
-                                display:
-                                    space.contents && space.contents.length > 0 ? 'flex' : 'none',
-                            }}
-                        >
-                            {renderContents()}
-                            {space.id && (
-                                <WebRTC
-                                    onNotificationOpen={handleNotificationOpen}
-                                    isContents={
-                                        content &&
-                                        content.activate &&
-                                        (content.type === types.MODEL_TOOL ||
-                                            content.type === types.AR_CAM_TOOL ||
-                                            content.type === types.SCREEN_SHARE_TOOL)
-                                    }
-                                    webRTCOption={webRTCOption}
-                                    spaceID={space.id}
-                                    currentUser={currentUser.data.id}
-                                    content={content}
-                                    onScreenShare={handleScreenShare}
-                                    isScreenShare={isScreenShare}
+                                {isContentOption && (
+                                    <div class="ContentOpenOption">
+                                        <div
+                                            className={
+                                                isShareVideoStream
+                                                    ? 'Body2 OptionDisabled'
+                                                    : 'Body2 Option'
+                                            }
+                                            onClick={() => {
+                                                requestPermissionSafari();
+                                                setIsContentOption(!isContentOption);
+                                                handleOpenShareVideoSteam(true);
+                                            }}
+                                        >
+                                            {isMobile ? 'Cam' : 'Screen Share'}
+                                        </div>
+                                        <div
+                                            className="Body2 Option"
+                                            onClick={() => {
+                                                setIsContentOption(!isContentOption);
+                                                handleContentOpen();
+                                            }}
+                                        >
+                                            Content
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="ContentTopOptionContainer">
+                                <button
+                                    className="FixedButtonPosition GetConrolButton"
+                                    onClick={handleTakeControlClick}
+                                >
+                                    Get Control
+                                </button>
+                            </div>
+                        )}
+
+                        {renderSideToolbar()}
+
+                        <div ref={ref} className="ContentsScreen">
+                            {!isContents && (
+                                <img
+                                    alt="temp-screen"
+                                    id="EmptyScreen"
+                                    src="/icon/EmptySpace.png"
                                 />
                             )}
+                            {content &&
+                                content.activate &&
+                                !isControl &&
+                                (content.type === types.IMAGE_TOOL ||
+                                    content.type === types.PDF_TOOL) && (
+                                    <button
+                                        className="FollowButton"
+                                        onClick={() => {
+                                            dispatch(
+                                                updateSpaceContent({
+                                                    ...content,
+                                                    is_follow: !isFollow,
+                                                }),
+                                            );
+                                            setIsFollow(!isFollow);
+                                        }}
+                                    >
+                                        {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                                    </button>
+                                )}
+                            <div
+                                className="Contents"
+                                style={{
+                                    display:
+                                        space && space.contents && space.contents.length > 0
+                                            ? 'flex'
+                                            : 'none',
+                                }}
+                            >
+                                {renderContents()}
+                                {space && space.id && (
+                                    <WebRTC
+                                        onNotificationOpen={handleNotificationOpen}
+                                        isContents={
+                                            content &&
+                                            content.activate &&
+                                            (content.type === types.MODEL_TOOL ||
+                                                content.type === types.AR_CAM_TOOL ||
+                                                content.type === types.SCREEN_SHARE_TOOL)
+                                        }
+                                        webRTCOption={webRTCOption}
+                                        spaceID={space.id}
+                                        currentUser={currentUser.data.id}
+                                        content={content}
+                                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                        isShareVideoStream={isShareVideoStream}
+                                        isMobile={isMobile}
+                                        isControl={isControl}
+                                        isComponentReset={isComponentReset}
+                                    />
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    {!isMemo && (
-                        <div className="ChatContainer">
-                            <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                                <ChatButton
-                                    isNew={spaceChat.isNew}
-                                    onConfirmMessage={() => dispatch(confirmSpaceChat())}
-                                    onClick={handleChatClick}
+                        {!isMemo && (
+                            <div className="ChatContainer">
+                                <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
+                                    <ChatButton
+                                        isNew={spaceChat.isNew}
+                                        onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                        onClick={handleChatClick}
+                                    />
+                                </div>
+                                {isChat && <Chat spaceTitle={space.title} />}
+                            </div>
+                        )}
+                        {isMemo && (
+                            <div className="MemoContainer">
+                                <Memo
+                                    content={content}
+                                    onNotificationOpen={handleNotificationOpen}
+                                    onClose={() => setIsMemo(!isMemo)}
                                 />
                             </div>
-                            {isChat && <Chat spaceTitle={space.title} />}
-                        </div>
-                    )}
-                    {isMemo && (
-                        <div className="MemoContainer">
-                            <Memo
-                                content={content}
-                                onNotificationOpen={handleNotificationOpen}
-                                onClose={() => setIsMemo(!isMemo)}
-                            />
-                        </div>
-                    )}
+                        )}
+                        {renderModal()}
+                    </div>
                 </div>
-                <MembersModal
-                    isOpen={isMember}
-                    address={space.address}
-                    users={space.users}
-                    companyID={currentUser.data.company_id}
-                    onClose={handleMemberClick}
-                    onOpenNotification={handleNotificationOpen}
-                    space_id={space.id}
-                />
-                <ContentsSearchModal
-                    isOpen={isOpenContentSearch}
-                    onClose={handleContentOpen}
-                    onNotificationOpen={handleNotificationOpen}
-                    spaceID={space.id}
-                />
-                <AttendeesModal
-                    isOpen={isAttendeesModal}
-                    space={space}
-                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                    sampleData={sampleData}
-                />
-            </div>
+            )}
             <Notification
                 visible={notification.open}
                 type={notification.type}
@@ -846,6 +922,16 @@ const Space = props => {
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
                 onClick={() => {
+                    setIsComponentRest(true);
+                    history.push(`/space/lobby`);
+                }}
+            />
+            <MessageBox
+                title={spaceAccessErrorModal.title}
+                description={spaceAccessErrorModal.description}
+                isOpen={spaceAccessErrorModal.isOpen}
+                onClick={() => {
+                    setIsComponentRest(true);
                     history.push(`/space/lobby`);
                 }}
             />
@@ -856,7 +942,9 @@ const Space = props => {
                     buttonText1="Leave"
                     isOpen={isExit}
                     buttonCount={2}
-                    onClick={() => handleExitSpace(space.id)}
+                    onClick={() => {
+                        handleExitSpace(space.id);
+                    }}
                     onCancel={toggleExitModal}
                 />
             )}
@@ -869,7 +957,9 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={3}
                     onClick1={handleEndSpace}
-                    onClick2={() => handleExitSpace(space.id)}
+                    onClick2={() => {
+                        handleExitSpace(space.id);
+                    }}
                     onCancel={toggleExitModal}
                 />
             )}

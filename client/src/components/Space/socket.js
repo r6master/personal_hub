@@ -29,6 +29,7 @@ export const subscribeHubSocket = (
     onJoinCheck,
     onClearSpace,
     currentUserID,
+    setSpaceAccessErrorModal
 ) => {
     handleJoinCheck = onJoinCheck;
     sender_id = currentUserID;
@@ -70,10 +71,15 @@ export const subscribeHubSocket = (
                         if (user) {
                             userSpaceJoin(transaction.transaction_id, user);
                         } else {
+                            
                             onNotificationOpen('There is no visitor information.', 'error');
                         }
                     } else {
-                        handleJoinCheck(transaction.data.is_success);
+                        setSpaceAccessErrorModal({
+                            isOpen: true,
+                            title: transaction.data.message,
+                            description: transaction.data.message,
+                        });
                     }
                 }
 
@@ -168,7 +174,8 @@ export const subscribeHubSocket = (
                     transaction.event === types.PAN ||
                     transaction.event === types.TIMELINE_TOOL ||
                     transaction.event === types.ACK_PLAY ||
-                    transaction.event === types.PLAY_TOOL
+                    transaction.event === types.PLAY_TOOL ||
+                    transaction.event === types.SCREEN_SHOT
                 ) {
                     dispatch(setContentControl(transaction.data.control_data));
                 }
@@ -348,6 +355,21 @@ export const chatSocket = message => {
     ]);
 };
 
+export const sendScreenShotSocket = data => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.BROADCAST_SIMPLE,
+            option: {},
+            sender_id: sender_id,
+            event: types.SCREEN_SHOT,
+            data: {
+                ...data
+            },
+        },
+    ]);
+};
+
 export const joinHubSocket = space_id => {
     socket.emit('zinno_event', [
         {
@@ -408,6 +430,23 @@ export const openScreenShare = (space_id, sender_id, option) => {
             event: types.SCREEN_SHARE,
             data: {
                 type: types.SCREEN_SHARE,
+                space_id: space_id,
+                option,
+            },
+        },
+    ]);
+};
+
+export const openCam = (space_id, sender_id, option) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.CAM_OPEN,
+            data: {
+                type: types.CAM_OPEN,
                 space_id: space_id,
                 option,
             },

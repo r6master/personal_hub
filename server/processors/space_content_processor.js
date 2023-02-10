@@ -126,7 +126,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
         return {
             [commonTypes.CONTENT_OPENED]: {
                 is_success: false,
-                messsage: e.message,
+                message: e.message,
             },
         };
     }
@@ -170,7 +170,7 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
         return {
             [commonTypes.CAM_OPENED]: {
                 is_success: false,
-                messsage: e.message,
+                message: e.message,
             },
         };
     }
@@ -214,7 +214,7 @@ const spaceScreenShare = async (space_id, user_id, module_name, data) => {
         return {
             [commonTypes.SCREEN_SHARED]: {
                 is_success: false,
-                messsage: e.message,
+                message: e.message,
             },
         };
     }

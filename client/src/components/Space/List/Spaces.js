@@ -17,7 +17,7 @@ import { addSpaceListData, resetSpaceList } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
-const initParam = {
+let initParam = {
     searchParam: {
         content_type: null,
         keyword: null,
@@ -60,6 +60,15 @@ const Spaces = props => {
     });
 
     useEffect(() => {
+        if(document.body.clientHeight <= 820){
+            initParam = {
+                ...initParam,
+                pageParam:{
+                    ...initParam.pageParam,
+                    limit: 7
+                }
+            }
+        }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
             handleChangePage(0);

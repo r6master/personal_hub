@@ -40,6 +40,10 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [scrollInfo, setScrollInfo] = React.useState({
+        width: 0,
+        height: 0
+    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -373,8 +377,12 @@ const ImageViewer = props => {
                     height: image.height,
                 };
 
-                canvas.setWidth((image.width + 10) * ratio);
-                canvas.setHeight((image.height + 10) * ratio);
+                canvas.setWidth(image.width * ratio);
+                canvas.setHeight(image.height * ratio);
+                setScrollInfo({
+                    width: image.width * ratio,
+                    height: image.height * ratio
+                })
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -955,7 +963,7 @@ const ImageViewer = props => {
     };
 
     const handleReset = () => {
-        clearMarkups( types.MARKUP_REMOVE_ALL, {
+        clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -982,24 +990,32 @@ const ImageViewer = props => {
         }
     };
 
-    const changeZoom = (canvas, zoom) => {
-        setZoom(zoom);
-        canvas.setWidth((originImage.current.width + 10) * zoom * 0.01);
-        canvas.setHeight((originImage.current.height + 10) * zoom * 0.01);
+    const changeZoom = (canvas, changeZoom) => {
+        try {
+            setZoom(changeZoom);
+            canvas.setWidth((originImage.current.width) * changeZoom * 0.01);
+            canvas.setHeight((originImage.current.height) * changeZoom * 0.01);
 
-        canvas.zoomToPoint(
-            {
-                x: 0,
-                y: 0,
-            },
-            zoom * 0.01,
-        );
-        canvas.renderAll.bind(canvas);
+            canvas.zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
+                },
+                changeZoom * 0.01,
+            );
+            canvas.renderAll();
+            setScrollInfo({
+                width: (originImage.current.width) * changeZoom * 0.01,
+                height: (originImage.current.height) * changeZoom * 0.01
+            })
 
-        imageRef.current.scrollLeft =
-            (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
-        imageRef.current.scrollTop =
-            (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
+            imageRef.current.scrollLeft =
+                (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
+            imageRef.current.scrollTop =
+                (imageRef.current.scrollHeight - imageRef.current.clientHeight) / 2;
+        } catch (e) {
+            console.log('[Error] ' + e.message);
+        }
     };
 
     let pos = { top: 0, left: 0, x: 0, y: 0 };
@@ -1007,23 +1023,43 @@ const ImageViewer = props => {
     const mouseDownHandler = function (e) {
         scrollRef.current.style.cursor = 'grabbing';
 
-        pos = {
-            // The current scroll
-            left: imageRef.current.scrollLeft,
-            top: imageRef.current.scrollTop,
-            // Get the current mouse position
-            x: e.clientX,
-            y: e.clientY,
-        };
+        if (e.type === 'touchstart') {
+            pos = {
+                // The current scroll
+                left: imageRef.current.scrollLeft,
+                top: imageRef.current.scrollTop,
+                // Get the current mouse position
+                x: e.targetTouches[0].clientX,
+                y: e.targetTouches[0].clientY,
+            };
+            document.addEventListener('touchmove', mouseMoveHandler, false);
+            document.addEventListener('touchend', mouseUpHandler, false);
+        } else {
+            pos = {
+                // The current scroll
+                left: imageRef.current.scrollLeft,
+                top: imageRef.current.scrollTop,
+                // Get the current mouse position
+                x: e.clientX,
+                y: e.clientY,
+            };
+            document.addEventListener('mousemove', mouseMoveHandler);
+            document.addEventListener('mouseup', mouseUpHandler);
+        }
         handleZoom(zoom);
-        document.addEventListener('mousemove', mouseMoveHandler);
-        document.addEventListener('mouseup', mouseUpHandler);
     };
 
     const mouseMoveHandler = function (e) {
-        // How far the mouse has been moved
-        const dx = e.clientX - pos.x;
-        const dy = e.clientY - pos.y;
+        let dx = 0;
+        let dy = 0;
+
+        if (e.type === 'touchmove') {
+            dx = e.targetTouches[0].clientX - pos.x;
+            dy = e.targetTouches[0].clientY - pos.y;
+        } else {
+            dx = e.clientX - pos.x;
+            dy = e.clientY - pos.y;
+        }
 
         // Scroll the element
         imageRef.current.scrollTop = pos.top - dy;
@@ -1048,6 +1084,8 @@ const ImageViewer = props => {
     const mouseUpHandler = function () {
         document.removeEventListener('mousemove', mouseMoveHandler);
         document.removeEventListener('mouseup', mouseUpHandler);
+        document.removeEventListener('touchmove', mouseMoveHandler);
+        document.removeEventListener('touchend', mouseUpHandler);
 
         scrollRef.current.style.cursor = 'grab';
     };
@@ -1063,7 +1101,7 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientHeight < scrollRef.current.clientHeight
+                        imageRef.current.clientHeight < scrollInfo.height
                             ? 'flex-start'
                             : 'center',
                     'justify-content':
@@ -1071,7 +1109,7 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientWidth < scrollRef.current.clientWidth
+                        imageRef.current.clientWidth < scrollInfo.width
                             ? 'flex-start'
                             : 'center',
                 }}
@@ -1081,20 +1119,17 @@ const ImageViewer = props => {
                     id={'ScrollFrame_' + content.id}
                     ref={scrollRef}
                     style={{
-                        width:
-                            document.getElementById('image-' + content.id) &&
-                            document.getElementById('image-' + content.id).clientWidth,
-                        height:
-                            document.getElementById('image-' + content.id) &&
-                            document.getElementById('image-' + content.id).clientHeight,
+                        width: scrollInfo.width,
+                        height: scrollInfo.height,
                         zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
                     }}
                     onMouseDown={mouseDownHandler}
+                    onTouchStart={mouseDownHandler}
                 ></div>
                 {Object.keys(toolBarOption).length !== 0 && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
-                            toolType={types.IMAGE_TOOL}
+                            toolType={content.type}
                             content={content}
                             zoom={zoom}
                             onZoom={handleZoom}

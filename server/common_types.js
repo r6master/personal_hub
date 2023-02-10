@@ -58,9 +58,10 @@
  const USER_INVITE = 'user_invite';
  const USER_INVITED = 'user_invited';
 
- const MEMO_ADD='memo_add';
- const MEMO_ADDED='memo_added';
- const USER_MEMO_ADD='user_memo_add'
+ const MEMO_ADD = 'memo_add';
+ const MEMO_ADDED = 'memo_added';
+ const USER_MEMO_ADD = 'user_memo_add'
+ const SCREEN_SHOT = 'screen_shot'
 
 
  module.exports = {
@@ -113,5 +114,6 @@
      BROADCAST_SIMPLE,
      SCREEN_SHARE,
      SCREEN_SHARED,
-     USER_SCREEN_SHARE
+     USER_SCREEN_SHARE,
+     SCREEN_SHOT
  };
