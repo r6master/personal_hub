@@ -494,20 +494,7 @@ const LocalVideo = props => {
     const shareScreen = async () => {
         let stream;
         const video = videoStream && videoStream.current;
-        const currentStream = video.srcObject;
-        if (
-            currentStream.getVideoTracks().length === 0 ||
-            currentStream.getVideoTracks()[0].readyState === 'ended' ||
-            currentStream.getVideoTracks()[0].constructor.name !== 'BrowserCaptureMediaStreamTrack'
-        ) {
-            stream = await openScreen();
-        } else {
-            stream = currentStream;
-        }
-
-        if (!stream) {
-            closeContent(space.id, content.id);
-        }
+        stream = await openScreen();
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
