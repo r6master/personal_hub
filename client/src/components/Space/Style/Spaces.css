@@ -484,6 +484,9 @@
   width: 16px;
   background-color: #FFFFFF;
   border-radius: 50%;
+}
+
+.PrivacySettings .EmptyRadio {
   border: 1.5px solid #3E7BFA;
 }
 
@@ -506,8 +509,8 @@
 }
 
 .PrivacyOption .PrivacyRadio:after {
-  left: 2.5px;
-  top: 2.5px;
+  left: 4px;
+  top: 4px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
