@@ -94,9 +94,9 @@ const LocalVideo = props => {
     }, []);
 
     useEffect(async () => {
-        const video = videoStream && videoStream.current;
-        if (isComponentReset && video) {
-            await video.srcObject.getTracks().forEach(track => {
+        const videoSrcObject = videoStream && videoStream.current&&videoStream.current.srcObject;
+        if (isComponentReset && videoSrcObject) {
+            await videoSrcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
                     track.stop();
                 }
