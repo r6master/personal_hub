@@ -487,7 +487,7 @@ const LocalVideo = props => {
         }
     };
 
-    const shareScreen = async isOpenScreen => {
+    const shareScreen = async () => {
         let stream;
         const video = videoStream && videoStream.current;
         const currentStream = video.srcObject;

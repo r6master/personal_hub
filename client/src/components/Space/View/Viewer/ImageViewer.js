@@ -347,11 +347,11 @@ const ImageViewer = props => {
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
-        let img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = async () => {
+        // let img = new Image();
+        // img.crossOrigin = 'anonymous';
+        // img.onload = async () => {
             fabric.Image.fromURL(
-                drawResizeImage(img),
+                content.url,
                 function (image) {
                     canvas.off('object:added');
                     image.set('selectable', false);
@@ -439,8 +439,8 @@ const ImageViewer = props => {
                 { crossOrigin: 'anonymous' },
             );
             canvas.renderAll();
-        };
-        img.src = content.url;
+        // };
+        // img.src = content.url;
     };
 
     //object 등록 event

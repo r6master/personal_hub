@@ -94,6 +94,7 @@ const CamImageViewer = props => {
     }, [contentMarkup]);
 
     const convertImageSize = data => {
+        if(!data) return;
         const now = new Date();
         console.log(
             `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
@@ -105,6 +106,7 @@ const CamImageViewer = props => {
             setIsLoading(false);
         };
         img.src = data;
+        console.log(data)
     };
 
     function drawCanvas(canvas, img) {
