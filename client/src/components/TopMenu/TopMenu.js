@@ -204,7 +204,7 @@ const TopMenu = props => {
                 isMoreOptions={openMenu.isSettingMenu} 
                 closeMoreOptions={handleClose} 
                 subTitles={subMenuNames}
-                childNodes={subMenuContents} />
+                childNodes={subMenuContents} margin="16px 0px 0px 0px" />
             </React.Fragment>
         )
     }
