@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../../Style/Space.css';
 import { useSelector } from 'react-redux';
 import * as types from '../../type';
@@ -12,6 +12,7 @@ const RemoteVideo = props => {
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const contentControl = useSelector(state => state.content_control);
+    const [isCAM, setIsCAM] = useState(false);
 
     useEffect(() => {
         try {
@@ -86,7 +87,6 @@ const RemoteVideo = props => {
     const updateVideoTrack = () => {
         try {
             let content = null;
-            let isOpen = false;
             if (contents) {
                 let remoteContents = contents.filter(
                     element =>
@@ -108,15 +108,12 @@ const RemoteVideo = props => {
                     if (track.kind == 'video') {
                         let activate = content && content.activate ? content.activate : false;
                         track.enabled = activate;
-                        isOpen = activate;
+                        setIsCAM(activate);
 
                         let saveRatio;
                         if (content.controls && content.controls.length > 0) {
                             for (let i = 0; i < content.controls.length; i++) {
-                                const control =
-                                    typeof content.controls[i] === 'string'
-                                        ? JSON.parse(content.controls[i])
-                                        : content.controls[i];
+                                const control = content.controls[i];
 
                                 if (control.mode === types.ZOOM_TOOL) {
                                     saveRatio = control.data.ratio;
@@ -133,22 +130,8 @@ const RemoteVideo = props => {
         }
     };
 
-    const renderVideo = () => {
-        if (!contents) return;
-
-        const content = contents.find(
-            element =>
-                element.user_id === user.user_id &&
-                ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                    (element.type === types.AR_CAM_TOOL && element.activate === true) ||
-                    (element.type === types.SCREEN_SHARE_TOOL && element.activate === true)),
-        );
-        if (content && content.activate) return 'Video';
-        else return 'VideoNone';
-    };
-
     return (
-        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
+        <div id={'video_' + user.user_id} className={isCAM ? 'Video' : 'VideoNone'} ref={ref}>
             <video playsInline autoPlay ref={videoStream}></video>
         </div>
     );
