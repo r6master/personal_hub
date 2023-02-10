@@ -40,6 +40,7 @@ const LocalVideo = props => {
         quality: 0.75,
     });
     const [camTrack, setCamTrack] = React.useState(null);
+    const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
     const getImage = () => takeScreenShot(videoStream.current);
 
@@ -69,6 +70,11 @@ const LocalVideo = props => {
                             track.enabled = true;
                             setCamTrack(track);
                         } else {
+                            video.srcObject.removeTrack(track);
+                            setOriginSize({
+                                width: track.width,
+                                height: track.height,
+                            });
                             track.enabled = false;
                         }
                     }
@@ -156,15 +162,15 @@ const LocalVideo = props => {
             if (isMobile) {
                 if (!content && track) {
                     openCam(spaceID, currentUser, {
-                        width: track.getSettings().width,
-                        height: track.getSettings().height,
+                        width: originSize.width,
+                        height: originSize.height,
                     });
                 }
             } else {
-                if (!content && track) {
+                if (!content) {
                     openScreenShare(spaceID, currentUser, {
-                        width: track.getSettings().width,
-                        height: track.getSettings().height,
+                        width: originSize.width,
+                        height: originSize.height,
                     });
                 }
             }
@@ -409,7 +415,13 @@ const LocalVideo = props => {
                 const video = videoStream && videoStream.current;
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        track.enabled = false;
+                        if(isMobile){
+                            track.enabled = false;
+                        }
+                        else{
+                            video.srcObject.removeTrack(track);
+                        }
+                       
                     }
                 });
                 await shareScreen(true);
