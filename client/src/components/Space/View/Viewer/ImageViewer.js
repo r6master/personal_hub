@@ -25,6 +25,7 @@ import {
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
+import { isMobile } from 'react-device-detect';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -355,95 +356,95 @@ const ImageViewer = props => {
         // let img = new Image();
         // img.crossOrigin = 'anonymous';
         // img.onload = async () => {
-            fabric.Image.fromURL(
-                content.url,
-                function (image) {
-                    canvas.off('object:added');
-                    image.set('selectable', false);
-                    image.set('evented', false);
-                    image.set('erasable', false);
+        fabric.Image.fromURL(
+            content.url,
+            function (image) {
+                canvas.off('object:added');
+                image.set('selectable', false);
+                image.set('evented', false);
+                image.set('erasable', false);
 
-                    let saveRatio;
-                    let savePan;
-                    if (content.controls && content.controls.length > 0) {
-                        for (let i = 0; i < content.controls.length; i++) {
-                            const control =
-                                typeof content.controls[i] === 'string'
-                                    ? JSON.parse(content.controls[i])
-                                    : content.controls[i];
+                let saveRatio;
+                let savePan;
+                if (content.controls && content.controls.length > 0) {
+                    for (let i = 0; i < content.controls.length; i++) {
+                        const control =
+                            typeof content.controls[i] === 'string'
+                                ? JSON.parse(content.controls[i])
+                                : content.controls[i];
 
-                            if (control.mode === types.ZOOM_TOOL) {
-                                saveRatio = control.data.ratio;
-                            }
+                        if (control.mode === types.ZOOM_TOOL) {
+                            saveRatio = control.data.ratio;
+                        }
 
-                            if (control.mode === types.PAN_TOOL) {
-                                savePan = control.data.point_ratio;
-                            }
+                        if (control.mode === types.PAN_TOOL) {
+                            savePan = control.data.point_ratio;
                         }
                     }
+                }
 
-                    let ratio = 1;
-                    if (image.width > width || image.height > height) {
-                        if (image.width > image.height) {
-                            ratio = width / image.width;
-                            if (image.height * ratio > height) {
-                                ratio = height / image.height;
-                            }
-                        }
-                        if (image.height > image.width) {
+                let ratio = 1;
+                if (image.width > width || image.height > height) {
+                    if (image.width > image.height) {
+                        ratio = width / image.width;
+                        if (image.height * ratio > height) {
                             ratio = height / image.height;
-                            if (image.width * ratio > width) {
-                                ratio = width / image.width;
-                            }
                         }
                     }
+                    if (image.height > image.width) {
+                        ratio = height / image.height;
+                        if (image.width * ratio > width) {
+                            ratio = width / image.width;
+                        }
+                    }
+                }
 
-                    originImage.current = {
-                        width: image.width,
-                        height: image.height,
-                    };
+                originImage.current = {
+                    width: image.width,
+                    height: image.height,
+                };
 
-                    canvas.setWidth(image.width * ratio);
-                    canvas.setHeight(image.height * ratio);
-                    setScrollInfo({
-                        width: image.width * ratio,
-                        height: image.height * ratio,
+                canvas.setWidth(image.width * ratio);
+                canvas.setHeight(image.height * ratio);
+                setScrollInfo({
+                    width: image.width * ratio,
+                    height: image.height * ratio,
+                });
+
+                canvas.add(image);
+                dispatch(resetContentMarkUps());
+                if (content.markups.length !== 0) {
+                    content.markups.map(element => {
+                        dispatch(addContentMarkUps(element));
+                        addObject(canvas, element);
                     });
+                }
+                setStdRatio(ratio);
+                setZoom(ratio * 100);
+                if (saveRatio) {
+                    changeZoom(canvas, saveRatio * ratio * 100);
+                } else {
+                    changeZoom(canvas, ratio * 100);
+                }
+                canvas.renderAll();
 
-                    canvas.add(image);
-                    dispatch(resetContentMarkUps());
-                    if (content.markups.length !== 0) {
-                        content.markups.map(element => {
-                            dispatch(addContentMarkUps(element));
-                            addObject(canvas, element);
-                        });
-                    }
-                    setStdRatio(ratio);
-                    setZoom(ratio * 100);
-                    if (saveRatio) {
-                        changeZoom(canvas, saveRatio * ratio * 100);
-                    } else {
-                        changeZoom(canvas, ratio * 100);
-                    }
-                    canvas.renderAll();
+                if (savePan) {
+                    const rtCenterW =
+                        imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+                    const rtCenterH =
+                        imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
-                    if (savePan) {
-                        const rtCenterW =
-                            imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
-                        const rtCenterH =
-                            imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+                    imageRef.current.scrollTop =
+                        (savePan.y - rtCenterH) * imageRef.current.scrollHeight;
+                    imageRef.current.scrollLeft =
+                        (savePan.x - rtCenterW) * imageRef.current.scrollWidth;
+                }
 
-                        imageRef.current.scrollTop =
-                            (savePan.y - rtCenterH) * imageRef.current.scrollHeight;
-                        imageRef.current.scrollLeft =
-                            (savePan.x - rtCenterW) * imageRef.current.scrollWidth;
-                    }
-
-                    dispatch(ActionCreators.clearHistory());
-                },
-                { crossOrigin: 'anonymous' },
-            );
-            canvas.renderAll();
+                dispatch(ActionCreators.clearHistory());
+            },
+            { crossOrigin: 'anonymous' },
+        );
+        canvas.renderAll();
         // };
         // img.src = content.url;
     };
@@ -1019,9 +1020,19 @@ const ImageViewer = props => {
 
     const changeZoom = (canvas, changeZoom) => {
         try {
+            let width = originImage.current.width * changeZoom * 0.01;
+            let height = originImage.current.height * changeZoom * 0.01;
+
+            if (
+                isMobile &&
+                width * window.devicePixelRatio * height * window.devicePixelRatio > 4098 * 4098
+            ) {
+                return;
+            }
+
             setZoom(changeZoom);
-            canvas.setWidth(originImage.current.width * changeZoom * 0.01);
-            canvas.setHeight(originImage.current.height * changeZoom * 0.01);
+            canvas.setWidth(width);
+            canvas.setHeight(height);
 
             canvas.zoomToPoint(
                 {
@@ -1032,8 +1043,8 @@ const ImageViewer = props => {
             );
             canvas.renderAll();
             setScrollInfo({
-                width: originImage.current.width * changeZoom * 0.01,
-                height: originImage.current.height * changeZoom * 0.01,
+                width: width,
+                height: height,
             });
 
             imageRef.current.scrollLeft =

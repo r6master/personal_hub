@@ -66,15 +66,19 @@ const LocalVideo = props => {
 
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        setOriginSize({
-                            width: track.width,
-                            height: track.height,
-                        });
                         if (isMobile) {
                             track.enabled = true;
                             setCamTrack(track);
+                            setOriginSize({
+                                width: track.getSettings().height,
+                                height: track.getSettings().width,
+                            });
                         } else {
                             track.stop();
+                            setOriginSize({
+                                width: track.getSettings().width,
+                                height: track.getSettings().height,
+                            });
                         }
                     }
                 });
@@ -99,7 +103,7 @@ const LocalVideo = props => {
     }, []);
 
     useEffect(async () => {
-        const videoSrcObject = videoStream && videoStream.current&&videoStream.current.srcObject;
+        const videoSrcObject = videoStream && videoStream.current && videoStream.current.srcObject;
         if (isComponentReset && videoSrcObject) {
             await videoSrcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
@@ -202,7 +206,9 @@ const LocalVideo = props => {
 
     React.useEffect(async () => {
         const now = new Date();
-        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay:` + isPlay);
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay:` + isPlay,
+        );
         if (!isPlay) {
             stopVideo();
         }
@@ -349,7 +355,12 @@ const LocalVideo = props => {
 
     // control 동기화 logic
     React.useEffect(async () => {
-        if (!content || (contentControl.control.content_id !== content.id) ||(content.user_id !== currentUser) ) return;
+        if (
+            !content ||
+            contentControl.control.content_id !== content.id ||
+            content.user_id !== currentUser
+        )
+            return;
         console.log(contentControl.control);
         console.log(content.id);
         if (contentControl.control.mode === types.ZOOM_TOOL) {
@@ -413,16 +424,13 @@ const LocalVideo = props => {
                 const video = videoStream && videoStream.current;
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        if(isMobile){
+                        if (isMobile) {
                             track.enabled = false;
+                        } else {
+                            track.stop();
                         }
-                        else{
-                            video.srcObject.removeTrack(track);
-                        }
-                       
                     }
                 });
-               
             }
         }
     };
@@ -443,7 +451,7 @@ const LocalVideo = props => {
                         if (track.kind === 'video') {
                             track.stop();
                             track.enabled = false;
-                            changeTrack(track)
+                            changeTrack(track);
                             setCamTrack(null);
                         }
                     });

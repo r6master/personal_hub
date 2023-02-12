@@ -122,7 +122,6 @@ const CamImageViewer = props => {
 
         let width = document.getElementsByClassName('ContentsScreen')[0].clientWidth;
         let height = document.getElementsByClassName('ContentsScreen')[0].clientHeight;
-
         const size = getBasedOnLargeSizeDrawSize(
             { width, height },
             { width: content.option.width, height: content.option.height },
@@ -136,15 +135,13 @@ const CamImageViewer = props => {
 
         canvas.width = resultWidth;
         canvas.height = resultHeight;
-        let x = (canvas.width - resultWidth) / 2;
-        let y = (canvas.height - resultHeight) / 2;
 
         canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
         setData(null);
         setData(canvas.toDataURL());
         const now = new Date();
         console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 `,
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 ${size.width}x${size.height}`,
         );
     }
 
