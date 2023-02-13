@@ -26,7 +26,8 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
-import InfoNotification from '../../../Common/ETC/InfoNotification'
+import InfoNotification from '../../../Common/ETC/InfoNotification';
+import PinchZoom from 'pinch-zoom-js';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -59,6 +60,15 @@ const ImageViewer = props => {
 
     // initialize
     React.useEffect(() => {
+        return () => {
+            if (fabricObject && fabricObject.getContext()) {
+                fabricObject.setWidth(1);
+                fabricObject.setHeight(1);
+                fabricObject.getContext().clearRect(0, 0, 1, 1);
+            }
+        };
+    }, [fabricObject]);
+    React.useEffect(() => {
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -70,6 +80,16 @@ const ImageViewer = props => {
         setFabricObject(null);
         initFabric();
         setIsLoading(false);
+
+        // new PinchZoom(imageRef.current, {
+        //     tapZoomFactor: 4,
+
+        //     onDoubleTap: (pinch, event) => {
+        //         event.preventDefault();
+        //         console.log(pinch, event);
+        //     },
+        // });
+
         return () => {
             if (fabricObject && fabricObject.getContext()) {
                 fabricObject.setWidth(1);
@@ -424,10 +444,25 @@ const ImageViewer = props => {
                         addObject(canvas, element);
                     });
                 }
+
                 setStdRatio(ratio);
                 setZoom(ratio * 100);
                 if (saveRatio) {
-                    changeZoom(canvas, saveRatio * ratio * 100);
+                    if (isMobile) {
+                        const maxRatio =
+                            Math.sqrt((4096 * 4096 * image.height) / image.width) /
+                            2 /
+                            image.height;
+                        if (saveRatio * ratio > maxRatio) {
+                            changeZoom(canvas, maxRatio * 100);
+                        } else {
+                            changeZoom(canvas, saveRatio * ratio * 100);
+                        }
+                    } else {
+                        changeZoom(canvas, saveRatio * ratio * 100);
+                    }
+                } else {
+                    changeZoom(canvas, ratio * 100);
                 }
 
                 canvas.renderAll();
@@ -1026,7 +1061,7 @@ const ImageViewer = props => {
         setNotification({
             ...notification,
             open: isOpen,
-        })
+        });
     };
 
     const changeZoom = (canvas, changeZoom) => {
@@ -1041,10 +1076,12 @@ const ImageViewer = props => {
                 setNotification({
                     open: true,
                     isSuccess: false,
-                    message: 'The maximum zoom size has been exceeded.'
-                })
+                    message: 'The maximum zoom size has been exceeded.',
+                });
                 return;
             }
+
+            console.log(window.devicePixelRatio);
 
             setZoom(changeZoom);
             canvas.setWidth(width);
@@ -1195,7 +1232,12 @@ const ImageViewer = props => {
                 )}
             </div>
             {isLoading && <PageLoading />}
-            <InfoNotification isOpen={notification.open} text={notification.message} onOpen={handleNotificationStatus} isSuccess={notification.isSuccess}/>
+            <InfoNotification
+                isOpen={notification.open}
+                text={notification.message}
+                onOpen={handleNotificationStatus}
+                isSuccess={notification.isSuccess}
+            />
         </>
     );
 };

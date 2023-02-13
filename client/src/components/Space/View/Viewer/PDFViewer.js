@@ -25,6 +25,8 @@ import {
     colorTypeToColor,
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
+import { isMobile } from 'react-device-detect';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const PDFViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -53,6 +55,10 @@ const PDFViewer = props => {
     const [originImages, setOriginImages] = React.useState({});
     const [isLoading, setIsLoading] = React.useState(false);
     const [isScroll, setIsScroll] = React.useState(true);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+    });
     let isDrag = false;
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -1433,6 +1439,21 @@ const PDFViewer = props => {
     };
 
     const changeZoom = async result => {
+        let width = originImages[page.currentPage].width * result * 0.01;
+        let height = originImages[page.currentPage].height * result * 0.01;
+
+        if (
+            isMobile &&
+            width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+        ) {
+            setNotification({
+                open: true,
+                isSuccess: false,
+                message: 'The maximum zoom size has been exceeded.',
+            });
+            return;
+        }
+
         setIsScroll(false);
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         scrollRef.current.style.width =
@@ -1626,6 +1647,13 @@ const PDFViewer = props => {
         scrollRef.current.style.cursor = 'grab';
     };
 
+    const handleNotificationStatus = isOpen => {
+        setNotification({
+            ...notification,
+            open: isOpen,
+        });
+    };
+
     const handleScrollPage = e => {
         setPage({
             ...page,
@@ -1706,6 +1734,12 @@ const PDFViewer = props => {
                 )}
             </div>
             {isLoading && <PageLoading />}
+            <InfoNotification
+                isOpen={notification.open}
+                text={notification.message}
+                onOpen={handleNotificationStatus}
+                isSuccess={notification.isSuccess}
+            />
         </>
     );
 };

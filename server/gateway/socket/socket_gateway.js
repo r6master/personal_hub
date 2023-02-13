@@ -697,7 +697,7 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.ZOOM ||
             transaction.event === commonTypes.PAN ||
             transaction.event === commonTypes.PLAY ||
-            transaction.event === commonTypes.MARKUP_TIMELINE ||
+            transaction.event === commonTypes.TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
             await spaceContentProcessor.spaceContentAddControl(

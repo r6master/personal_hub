@@ -52,7 +52,7 @@
  const ZOOM = 'zoom';
  const PAN = 'pan';
  const PLAY = 'play';
- const MARKUP_TIMELINE = 'markup_timeline';
+ const TIMELINE = 'timeline';
  const MARKUP_PLAY = 'markup_play';
 
  const USER_INVITE = 'user_invite';
@@ -94,7 +94,7 @@
      PLAY,
      MARKUP_REMOVE_ALL,
      MARKUP_REMOVE,
-     MARKUP_TIMELINE,
+     TIMELINE,
      MARKUP_PLAY,
      BROADCAST,
      CONTENT_CLOSE,

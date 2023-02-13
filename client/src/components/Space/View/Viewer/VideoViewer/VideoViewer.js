@@ -73,10 +73,21 @@ const VideoViewer = props => {
         });
     };
 
+    React.useEffect(() => {
+        return () => {
+            if (fabricObject && fabricObject.getContext()) {
+                fabricObject.setWidth(1);
+                fabricObject.setHeight(1);
+                fabricObject.getContext().clearRect(0, 0, 1, 1);
+            }
+        };
+    },[fabricObject])
+
     // initialize
     React.useEffect(() => {
         if (!content.activate) {
             if (document.getElementById('video-' + content.id)) {
+                setFabricObject(null);
                 document.getElementById('video-' + content.id).remove();
             }
             const observedVideoElement = ref && ref.current;

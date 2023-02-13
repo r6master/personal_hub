@@ -67,13 +67,16 @@ const LocalVideo = props => {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         let width = track.getSettings().width;
-                            let height = track.getSettings().height;
+                        let height = track.getSettings().height;
 
-                            if(height > width){
-                                let tempHeight = width;
-                                width = height;
-                                height = tempHeight;
-                            }
+                        console.log(width)
+                        console.log(height)
+
+                        if (height > width) {
+                            let tempHeight = width;
+                            width = height;
+                            height = tempHeight;
+                        }
 
                         if (isMobile) {
                             track.enabled = true;

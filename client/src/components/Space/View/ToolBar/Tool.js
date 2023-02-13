@@ -294,9 +294,16 @@ const ToolBar = props => {
             result -= 10;
         }
 
-        if (result >= 250) {
-            result = 250;
+        if (toolType === types.PDF_TOOL) {
+            if (result >= 190) {
+                result = 190;
+            }
+        } else {
+            if (result >= 250) {
+                result = 250;
+            }
         }
+
         if (toolType === types.AR_CAM_TOOL) {
             if (result < 100) {
                 result = 100;
