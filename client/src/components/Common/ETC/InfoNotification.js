@@ -5,77 +5,114 @@ import ConfirmCheck from '../Icon/ConfirmCheck';
 import Fail from '../Icon/Fail';
 
 const InfoNotification = props => {
-    const { text,
-        isOpen, handleOpen, 
-        isProgress, progressValue, 
-        isButton, buttonText, onCancel,
-        isSuccess, successText, failText } = props;
+    const {
+        text,
+        isOpen,
+        onOpen,
+        progressValue,
+        buttonText,
+        onCancel,
+        isSuccess,
+        successText,
+        failText,
+    } = props;
 
-    const [completed, setCompleted] = React.useState(false);
+    const [isCompleted, setIsCompleted] = React.useState(true);
 
-    React.useEffect(()=> {
-        if (progressValue >= 100) {
-            setCompleted(true);
+    React.useEffect(() => {
+        if (!progressValue) {
             setTimeout(() => {
-                handleOpen(false);
+                onOpen(false);
             }, 500);
         }
-    },[progressValue])
+    }, [isOpen]);
 
+    React.useEffect(() => {
+        if (progressValue >= 100) {
+            setIsCompleted(true);
+            setTimeout(() => {
+                onOpen(false);
+            }, 500);
+        } else {
+            setIsCompleted(false);
+        }
+    }, [progressValue]);
+
+    const renderItem = () => {
+        let result = [];
+
+        if (isSuccess !== undefined) {
+            result.push(
+                <div className="InfoNotificationCheck">
+                    {isSuccess ? <ConfirmCheck /> : <Fail />}
+                </div>,
+            );
+        }
+
+        if (progressValue && isCompleted) {
+            result.push(
+                <div className="InfoNotificationText Body1">
+                    {isSuccess ? successText : failText}
+                </div>,
+            );
+        } else if (progressValue && !isCompleted) {
+            result.push(
+                <>
+                    <div
+                        className="InfoNotificationProgress"
+                        style={{ display: `${progressValue ? 'block' : 'none'}` }}
+                    >
+                        <CircularProgress
+                            variant="determinate"
+                            value={progressValue}
+                            sx={{ color: '#3E7BFA' }}
+                            size={24}
+                            thickness={4}
+                        />
+                    </div>
+                    <div className="InfoNotificationText Body1">
+                        {text} {progressValue && progressValue + '%'}
+                    </div>
+                </>,
+            );
+        } else {
+            result.push(<div className="InfoNotificationText Body1">{text}</div>);
+        }
+
+        if (buttonText) {
+            result.push(
+                <div className="InfoNotificationCancelButton ButtonText4">
+                    <div
+                        onClick={onCancel}
+                        style={{
+                            textTransform: 'none',
+                            color: '#FF6565',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        {buttonText}
+                    </div>
+                </div>,
+            );
+        }
+
+        return result;
+    };
 
     return (
         <div
             className={
                 isOpen
                     ? 'InfoNotification Body1 Show'
-                    : (text ? 'InfoNotification Body1 Hide' : 'InfoNotification Body1')
+                    : text
+                    ? 'InfoNotification Body1 Hide'
+                    : 'InfoNotification Body1'
             }
             style={{
-                gap: completed ? '8px' : '16px'
+                gap: isCompleted ? '8px' : '16px',
             }}
-        > 
-        {completed ? 
-            (
-                <>
-                    <div className="InfoNotificationCheck">
-                        {isSuccess ? <ConfirmCheck /> : <Fail />}
-                    </div>
-                    <div className="InfoNotificationText Body1">
-                        {isSuccess ? successText : failText}
-                    </div>
-                </>
-            ) : (
-                <>
-                    <div className="InfoNotificationProgress"
-                        style={{display: `${isProgress === true ? 'block' : 'none'}`}}
-                    >
-                        <CircularProgress 
-                            variant="determinate" 
-                            value={progressValue}
-                            sx={{color: '#3E7BFA', }} 
-                            size={24}
-                            thickness={4}
-                            />
-                    </div>
-                    <div className="InfoNotificationText Body1">
-                        {text} {progressValue}%
-                    </div>
-                    <div className="InfoNotificationCancelButton ButtonText4"
-                        style={{display: `${isButton === true ? 'block' : 'none'}`}}
-                    >
-                        <div onClick={onCancel} 
-                            style={{
-                            textTransform: 'none', 
-                            color: '#FF6565', 
-                            cursor:'pointer',
-                            }}
-                        >
-                            {buttonText}
-                        </div>
-                    </div>
-                </>
-            )
-        }
+        >
+            {renderItem()}
         </div>
     );
 };

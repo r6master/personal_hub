@@ -6,13 +6,14 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
+import { openScreenShare, openCam, updateControl } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
 import axios from 'axios';
-import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import { v4 as uuid_v4 } from 'uuid';
+import { isMobile } from 'react-device-detect';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -23,7 +24,6 @@ const LocalVideo = props => {
         onNotificationOpen,
         onOpenShareVideoSteam,
         isShareVideoStream,
-        isMobile,
         isComponentReset,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
@@ -40,6 +40,7 @@ const LocalVideo = props => {
         quality: 0.75,
     });
     const [camTrack, setCamTrack] = React.useState(null);
+    const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
     const getImage = () => takeScreenShot(videoStream.current);
 
@@ -68,8 +69,16 @@ const LocalVideo = props => {
                         if (isMobile) {
                             track.enabled = true;
                             setCamTrack(track);
+                            setOriginSize({
+                                width: track.getSettings().height,
+                                height: track.getSettings().width,
+                            });
                         } else {
-                            track.enabled = false;
+                            track.stop();
+                            setOriginSize({
+                                width: track.getSettings().width,
+                                height: track.getSettings().height,
+                            });
                         }
                     }
                 });
@@ -94,7 +103,7 @@ const LocalVideo = props => {
     }, []);
 
     useEffect(async () => {
-        const videoSrcObject = videoStream && videoStream.current&&videoStream.current.srcObject;
+        const videoSrcObject = videoStream && videoStream.current && videoStream.current.srcObject;
         if (isComponentReset && videoSrcObject) {
             await videoSrcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
@@ -156,17 +165,12 @@ const LocalVideo = props => {
             if (isMobile) {
                 if (!content && track) {
                     openCam(spaceID, currentUser, {
-                        width: track.getSettings().width,
-                        height: track.getSettings().height,
+                        width: originSize.width,
+                        height: originSize.height,
                     });
                 }
             } else {
-                if (!content && track) {
-                    openScreenShare(spaceID, currentUser, {
-                        width: track.getSettings().width,
-                        height: track.getSettings().height,
-                    });
-                }
+                await shareScreen(true);
             }
         }
     }, [isShareVideoStream]);
@@ -201,6 +205,10 @@ const LocalVideo = props => {
     }, [content && content.activate]);
 
     React.useEffect(async () => {
+        const now = new Date();
+        console.log(
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay:` + isPlay,
+        );
         if (!isPlay) {
             stopVideo();
         }
@@ -347,7 +355,14 @@ const LocalVideo = props => {
 
     // control 동기화 logic
     React.useEffect(async () => {
-        if (!content || contentControl.control.content_id !== content.id) return;
+        if (
+            !content ||
+            contentControl.control.content_id !== content.id ||
+            content.user_id !== currentUser
+        )
+            return;
+        console.log(contentControl.control);
+        console.log(content.id);
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             // const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             // changeZoom(zoom);
@@ -409,10 +424,13 @@ const LocalVideo = props => {
                 const video = videoStream && videoStream.current;
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        track.enabled = false;
+                        if (isMobile) {
+                            track.enabled = false;
+                        } else {
+                            track.stop();
+                        }
                     }
                 });
-                await shareScreen(true);
             }
         }
     };
@@ -432,6 +450,8 @@ const LocalVideo = props => {
                     await video.getTracks().forEach(track => {
                         if (track.kind === 'video') {
                             track.stop();
+                            track.enabled = false;
+                            changeTrack(track);
                             setCamTrack(null);
                         }
                     });
@@ -479,23 +499,10 @@ const LocalVideo = props => {
         }
     };
 
-    const shareScreen = async isOpenScreen => {
+    const shareScreen = async () => {
         let stream;
         const video = videoStream && videoStream.current;
-        const currentStream = video.srcObject;
-        if (
-            currentStream.getVideoTracks().length === 0 ||
-            currentStream.getVideoTracks()[0].readyState === 'ended' ||
-            currentStream.getVideoTracks()[0].constructor.name !== 'BrowserCaptureMediaStreamTrack'
-        ) {
-            stream = await openScreen();
-        } else {
-            stream = currentStream;
-        }
-
-        if (!stream) {
-            closeContent(space.id, content.id);
-        }
+        stream = await openScreen();
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
@@ -510,6 +517,10 @@ const LocalVideo = props => {
             video.srcObject.addTrack(videoTrack);
             changeTrack(videoTrack);
             console.log(video.srcObject.getVideoTracks());
+            openScreenShare(spaceID, currentUser, {
+                width: originSize.width,
+                height: originSize.height,
+            });
             return videoTrack;
         }
     };
