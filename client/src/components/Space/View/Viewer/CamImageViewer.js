@@ -131,7 +131,6 @@ const CamImageViewer = props => {
         resultHeight = size.height;
 
         canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        canvas.getContext('2d').beginPath();
 
         canvas.width = resultWidth;
         canvas.height = resultHeight;

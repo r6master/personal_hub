@@ -26,6 +26,7 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
+import InfoNotification from '../../../Common/ETC/InfoNotification'
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -42,6 +43,10 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+    });
     const [scrollInfo, setScrollInfo] = React.useState({
         width: 0,
         height: 0,
@@ -423,9 +428,8 @@ const ImageViewer = props => {
                 setZoom(ratio * 100);
                 if (saveRatio) {
                     changeZoom(canvas, saveRatio * ratio * 100);
-                } else {
-                    changeZoom(canvas, ratio * 100);
                 }
+
                 canvas.renderAll();
 
                 if (savePan) {
@@ -1018,6 +1022,13 @@ const ImageViewer = props => {
         }
     };
 
+    const handleNotificationStatus = isOpen => {
+        setNotification({
+            ...notification,
+            open: isOpen,
+        })
+    };
+
     const changeZoom = (canvas, changeZoom) => {
         try {
             let width = originImage.current.width * changeZoom * 0.01;
@@ -1025,8 +1036,13 @@ const ImageViewer = props => {
 
             if (
                 isMobile &&
-                width * window.devicePixelRatio * height * window.devicePixelRatio > 4098 * 4098
+                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
             ) {
+                setNotification({
+                    open: true,
+                    isSuccess: false,
+                    message: 'The maximum zoom size has been exceeded.'
+                })
                 return;
             }
 
@@ -1179,6 +1195,7 @@ const ImageViewer = props => {
                 )}
             </div>
             {isLoading && <PageLoading />}
+            <InfoNotification isOpen={notification.open} text={notification.message} onOpen={handleNotificationStatus} isSuccess={notification.isSuccess}/>
         </>
     );
 };

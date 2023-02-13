@@ -6,13 +6,14 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
+import { openScreenShare, openCam, updateControl } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
 import axios from 'axios';
-import { checkTokenExpire, fetchToken } from '../../../../utils/auth';
+import { checkTokenExpire } from '../../../../utils/auth';
 import { v4 as uuid_v4 } from 'uuid';
+import { isMobile } from 'react-device-detect';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -23,7 +24,6 @@ const LocalVideo = props => {
         onNotificationOpen,
         onOpenShareVideoSteam,
         isShareVideoStream,
-        isMobile,
         isComponentReset,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
