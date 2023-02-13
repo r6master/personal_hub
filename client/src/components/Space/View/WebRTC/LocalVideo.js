@@ -66,18 +66,27 @@ const LocalVideo = props => {
 
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
+                        let width = track.getSettings().width;
+                            let height = track.getSettings().height;
+
+                            if(height > width){
+                                let tempHeight = width;
+                                width = height;
+                                height = tempHeight;
+                            }
+
                         if (isMobile) {
                             track.enabled = true;
                             setCamTrack(track);
                             setOriginSize({
-                                width: track.getSettings().height,
-                                height: track.getSettings().width,
+                                width: width,
+                                height: height,
                             });
                         } else {
                             track.stop();
                             setOriginSize({
-                                width: track.getSettings().width,
-                                height: track.getSettings().height,
+                                width: width,
+                                height: height,
                             });
                         }
                     }
