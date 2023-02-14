@@ -40,7 +40,7 @@ const ImageViewer = props => {
     const scrollRef = React.useRef();
     const originImage = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const [zoom, setZoom] = React.useState(100);
+    const currentZoom = React.useRef(100);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -60,6 +60,15 @@ const ImageViewer = props => {
 
     // initialize
     React.useEffect(() => {
+        new PinchZoom(scrollRef.current, {
+            tapZoomFactor: 1,
+            onZoomUpdate: (pinch, event) => {
+                console.log(pinch, event);
+            },
+        });
+    }, []);
+
+    React.useEffect(() => {
         return () => {
             if (fabricObject && fabricObject.getContext()) {
                 fabricObject.setWidth(1);
@@ -68,6 +77,7 @@ const ImageViewer = props => {
             }
         };
     }, [fabricObject]);
+
     React.useEffect(() => {
         dispatch(
             setSpaceToolBarOption({
@@ -80,15 +90,6 @@ const ImageViewer = props => {
         setFabricObject(null);
         initFabric();
         setIsLoading(false);
-
-        // new PinchZoom(imageRef.current, {
-        //     tapZoomFactor: 4,
-
-        //     onDoubleTap: (pinch, event) => {
-        //         event.preventDefault();
-        //         console.log(pinch, event);
-        //     },
-        // });
 
         return () => {
             if (fabricObject && fabricObject.getContext()) {
@@ -214,6 +215,10 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.HAND_TOOL) {
+                const panel = document.getElementsByClassName('pinch-zoom-container')[0];
+                panel.style.position = 'absolute';
+                panel.style.overflow = '';
+
                 fabricObject.discardActiveObject();
             }
 
@@ -361,6 +366,8 @@ const ImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height);
         return canvas.toDataURL();
     };
+    let pausePanning = false;
+    let zoomStartScale = null;
 
     // fabric canvas render
     const initFabric = () => {
@@ -377,6 +384,24 @@ const ImageViewer = props => {
         div.appendChild(originCanvas);
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
+
+        // canvas.on({
+        //     'touch:gesture': function(e) {
+        //         if (e.e.touches && e.e.touches.length == 2) {
+        //             pausePanning = true;
+        //             var point = new fabric.Point(e.self.x, e.self.y);
+        //             if (e.self.state == "start") {
+        //                 zoomStartScale = canvas.getZoom();
+        //             }
+        //             var delta = zoomStartScale * e.self.scale;
+        //             //canvas.zoomToPoint(point, delta);
+        //             currentZoom.current = currentZoom.current + delta;
+        //             changeZoom(canvas, currentZoom.current)
+        //             pausePanning = false;
+        //         }
+        //     },
+        
+        // });
 
         // let img = new Image();
         // img.crossOrigin = 'anonymous';
@@ -446,7 +471,7 @@ const ImageViewer = props => {
                 }
 
                 setStdRatio(ratio);
-                setZoom(ratio * 100);
+                currentZoom.current = ratio * 100;
                 if (saveRatio) {
                     if (isMobile) {
                         const maxRatio =
@@ -1080,10 +1105,7 @@ const ImageViewer = props => {
                 });
                 return;
             }
-
-            console.log(window.devicePixelRatio);
-
-            setZoom(changeZoom);
+            currentZoom.current = changeZoom;
             canvas.setWidth(width);
             canvas.setHeight(height);
 
@@ -1137,7 +1159,7 @@ const ImageViewer = props => {
             document.addEventListener('mousemove', mouseMoveHandler);
             document.addEventListener('mouseup', mouseUpHandler);
         }
-        handleZoom(zoom);
+        handleZoom(currentZoom.current);
     };
 
     const mouseMoveHandler = function (e) {
@@ -1222,7 +1244,7 @@ const ImageViewer = props => {
                         <ToolBar
                             toolType={content.type}
                             content={content}
-                            zoom={zoom}
+                            zoom={currentZoom.current}
                             onZoom={handleZoom}
                             onUndo={handleUndo}
                             onRedo={handleRedo}
