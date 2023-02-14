@@ -267,13 +267,13 @@
   top: 104px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);;
+  background: rgba(0, 0, 0, 0.7);
 
   color: #FFFFFF;
 }
 
 .InfoNotificationCheck {
-  display:flex;
+  display: flex;
   align-items: center;
   text-align: center;
 }
@@ -529,20 +529,21 @@
   padding: 1rem;
 }
 
-.InActiveInput{
+.InActiveInput {
   background-color: #F3F4F5;
 }
 
-.ResetKeywordButton{
+.ResetKeywordButton {
   display: flex;
 }
 
-.ShowResetButton{
+.ShowResetButton {
   visibility: unset;
   cursor: pointer;
   display: flex;
 }
-.HideResetButton{
+
+.HideResetButton {
   visibility: hidden;
 }
 
@@ -881,16 +882,25 @@
   flex: 1;
 }
 
-.TableLayout .TableContainerBox {
+.TableLayout .TableContainer {
+  overflow: auto;
+  -ms-overflow-style: none;
+}
+
+.TableLayout .TableContainer::-webkit-scrollbar {
+  display: none;
+}
+
+.TableLayout .TableBox {
   display: flex;
   flex-direction: column;
   flex: 1;
   margin-bottom: 2rem;
   height: 100%;
   width: 100%;
-  max-height: 40.68rem;
+  /* max-height: 40.68rem; */
   /* min-height: 540px; */
-  /* min-width: 1368px; */
+  min-width: 684px;
 }
 
 .PaginationLayout {
@@ -903,6 +913,10 @@
 }
 
 .TableLayout .TableHeader {
+  position: sticky;
+  top: 0;
+  background-color: #ffffff;
+  z-index: 30000;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -911,16 +925,7 @@
   padding: 16px 24px 8px;
   border-bottom: 2px solid #E6E6E6;
   border-radius: 4px 4px 0px 0px;
-  gap:24px;
-}
-
-.TableLayout .TableBody {
-  overflow: auto;
-  -ms-overflow-style: none;
-}
-
-.TableLayout .TableBody::-webkit-scrollbar {
-  display: none;
+  gap: 24px;
 }
 
 .TableLayout .TableRow {
@@ -961,9 +966,10 @@
   text-overflow: ellipsis;
   margin: 0;
 }
+
 @media(max-width: 1536px) {
 
-  .TableLayout .TableRow{
+  .TableLayout .TableRow {
     height: 56px;
   }
 }
@@ -1306,6 +1312,7 @@
   color: #007AFF;
   cursor: pointer;
 }
+
 /* End MessageBox */
 
 /*DropBox Modal*/
@@ -1346,7 +1353,7 @@
   border-radius: 10px;
 }
 
-.DropDownContainer .DeleteBtn{
+.DropDownContainer .DeleteBtn {
   color: #FF6565;
 }
 
