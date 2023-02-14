@@ -58,6 +58,9 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
 
     connect.on('joined', data => {
         const spaceID = data.spaceID;
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('joined' + JSON.stringify(data))
+        }
         connect.emit('check_ready', { spaceID: spaceID });
 
         //create user connection status
@@ -66,6 +69,9 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
     });
 
     connect.on('relay_candidate', function (event) {
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('relay_candidate' + JSON.stringify(event))
+        }
         // checking turn
         if (event.candidate.indexOf('typ relay') > -1) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -79,6 +85,10 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
 
     connect.on('request_offer', function (data) {
         let other = data.other;
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('request_offer' + JSON.stringify(data))
+        }
+        
 
         // create data channel
         createDataChannel(other, currentUser, peerConnections, dataChannels);
@@ -89,6 +99,10 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
 
     connect.on('relay_offer', async function (event) {
         try {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('relay_offer' + JSON.stringify(event))
+            }
+
             let target = event.target;
             let other = event.other;
             let sdp = { sdp: event.sdp, type: event.type };
@@ -125,6 +139,10 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
     });
 
     connect.on('relay_answer', function (event) {
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('relay_answer' + JSON.stringify(event))
+        }
+
         // let from = event.from;
         let other = event.other;
         let sdp = { sdp: event.sdp, type: event.type };
@@ -138,6 +156,10 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
     });
 
     connect.on('leave', function (data) {
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('leave' + JSON.stringify(data))
+        }
+
         let userID = data.userID;
 
         disconnectWebrtc(data.userID);
@@ -175,7 +197,7 @@ export const unsubscribeWebRtcSocket = currentUser => {
 export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream, users) => {
     connect.on('request_pc', data => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log(data, 'requesting peer connection');
+            console.log(JSON.stringify(data), 'requesting peer connection');
         }
 
         let other = data.other;

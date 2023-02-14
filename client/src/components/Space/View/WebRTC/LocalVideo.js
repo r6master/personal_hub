@@ -189,7 +189,8 @@ const LocalVideo = props => {
 
     React.useEffect(() => {
         try {
-            if (space.isSpaceSocket && !space.isWebRTCSocket) {
+            console.log('isWebRTCSocket: ' +space.isWebRTCSocket)
+            if (space.isSpaceSocket && (space.isWebRTCSocket === false)) {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
