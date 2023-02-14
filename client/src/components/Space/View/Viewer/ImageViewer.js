@@ -27,7 +27,6 @@ import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
-import PinchZoom from 'pinch-zoom-js';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -59,15 +58,6 @@ const ImageViewer = props => {
     let isDrag = false;
 
     // initialize
-    React.useEffect(() => {
-        new PinchZoom(scrollRef.current, {
-            tapZoomFactor: 1,
-            onZoomUpdate: (pinch, event) => {
-                console.log(pinch, event);
-            },
-        });
-    }, []);
-
     React.useEffect(() => {
         return () => {
             if (fabricObject && fabricObject.getContext()) {
@@ -183,6 +173,9 @@ const ImageViewer = props => {
         fabricObject.renderAll();
     }, [contentMarkup]);
 
+    let pausePanning = false;
+    let zoomStartScale = null;
+
     //toolbar option이 변경되었을때 tool option 설정
     React.useEffect(() => {
         if (fabricObject === null || !isControl) return;
@@ -215,9 +208,9 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.HAND_TOOL) {
-                const panel = document.getElementsByClassName('pinch-zoom-container')[0];
-                panel.style.position = 'absolute';
-                panel.style.overflow = '';
+                // const panel = document.getElementsByClassName('pinch-zoom-container')[0];
+                // panel.style.position = 'absolute';
+                // panel.style.overflow = '';
 
                 fabricObject.discardActiveObject();
             }
@@ -336,6 +329,7 @@ const ImageViewer = props => {
         fabricObject.off('erasing:end');
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
+        //fabricObject.off('touch:gesture')
         fabricObject.requestRenderAll();
         fabricObject.isDrawingMode = false;
         fabricObject.selection = false;
@@ -366,8 +360,6 @@ const ImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height);
         return canvas.toDataURL();
     };
-    let pausePanning = false;
-    let zoomStartScale = null;
 
     // fabric canvas render
     const initFabric = () => {
@@ -385,23 +377,19 @@ const ImageViewer = props => {
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
-        // canvas.on({
-        //     'touch:gesture': function(e) {
-        //         if (e.e.touches && e.e.touches.length == 2) {
-        //             pausePanning = true;
-        //             var point = new fabric.Point(e.self.x, e.self.y);
-        //             if (e.self.state == "start") {
-        //                 zoomStartScale = canvas.getZoom();
-        //             }
-        //             var delta = zoomStartScale * e.self.scale;
-        //             //canvas.zoomToPoint(point, delta);
-        //             currentZoom.current = currentZoom.current + delta;
-        //             changeZoom(canvas, currentZoom.current)
-        //             pausePanning = false;
-        //         }
-        //     },
-        
-        // });
+
+        canvas.on('touch:gesture', function (e) {
+            if (e.e.touches && e.e.touches.length == 2) {
+                eventOff();
+                pausePanning = true;
+                if (e.self.state == 'start') {
+                    zoomStartScale = canvas.getZoom();
+                }
+                var delta = zoomStartScale * e.self.scale;
+                handleZoom(delta * 100);
+                pausePanning = false; 
+            }
+        });
 
         // let img = new Image();
         // img.crossOrigin = 'anonymous';

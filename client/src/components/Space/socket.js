@@ -29,7 +29,7 @@ export const subscribeHubSocket = (
     onJoinCheck,
     onClearSpace,
     currentUserID,
-    setSpaceAccessErrorModal
+    setSpaceAccessErrorModal,
 ) => {
     handleJoinCheck = onJoinCheck;
     sender_id = currentUserID;
@@ -72,7 +72,6 @@ export const subscribeHubSocket = (
                         if (user) {
                             userSpaceJoin(transaction.transaction_id, user);
                         } else {
-                            
                             onNotificationOpen('There is no visitor information.', 'error');
                         }
                     } else {
@@ -178,6 +177,11 @@ export const subscribeHubSocket = (
                     transaction.event === types.PLAY_TOOL ||
                     transaction.event === types.SCREEN_SHOT
                 ) {
+                    if (
+                        transaction.sender_id === currentUserID &&
+                        transaction.data.control_data.data.state === types.PLAYING_TOOL
+                    )
+                        return;
                     dispatch(setContentControl(transaction.data.control_data));
                 }
 
@@ -261,8 +265,6 @@ export const subscribeHubSocket = (
                     const usersLength = store.getState().spaces.space.users.length
                         ? store.getState().spaces.space.users.length
                         : 0;
-
-
 
                     if (usersLength <= tempPendingTransaction.length + 1) {
                         delete pendingTransactions[transaction.transaction_id];
@@ -365,7 +367,7 @@ export const sendScreenShotSocket = data => {
             sender_id: sender_id,
             event: types.SCREEN_SHOT,
             data: {
-                ...data
+                ...data,
             },
         },
     ]);
@@ -452,7 +454,7 @@ export const openCam = (space_id, sender_id, option) => {
                 option,
             },
         },
-    ]
+    ];
     console.log(data);
     socket.emit('zinno_event', data);
 };
