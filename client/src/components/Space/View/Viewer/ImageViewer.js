@@ -60,7 +60,7 @@ const ImageViewer = props => {
     // initialize
     React.useEffect(() => {
         return () => {
-            if (fabricObject && fabricObject.getContext()) {
+            if (!content.activate && fabricObject && fabricObject.getContext()) {
                 fabricObject.setWidth(1);
                 fabricObject.setHeight(1);
                 fabricObject.getContext().clearRect(0, 0, 1, 1);
@@ -377,7 +377,6 @@ const ImageViewer = props => {
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
-
         canvas.on('touch:gesture', function (e) {
             if (e.e.touches && e.e.touches.length == 2) {
                 eventOff();
@@ -387,7 +386,7 @@ const ImageViewer = props => {
                 }
                 var delta = zoomStartScale * e.self.scale;
                 handleZoom(delta * 100);
-                pausePanning = false; 
+                pausePanning = false;
             }
         });
 
@@ -401,6 +400,7 @@ const ImageViewer = props => {
                 image.set('selectable', false);
                 image.set('evented', false);
                 image.set('erasable', false);
+                image.set('temporary', false);
 
                 let saveRatio;
                 let savePan;
@@ -695,6 +695,7 @@ const ImageViewer = props => {
                 strokeLineCap: 'round',
                 strokeLineJoin: 'round',
                 fill: null,
+                temporary: true
             },
         );
         fabricObject.add(path);
@@ -818,6 +819,7 @@ const ImageViewer = props => {
             editingBorderColor: '#ffffff',
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
+            temporary: true
         });
 
         renderObjectConrol(target);
@@ -878,6 +880,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
                 object.animate('opacity', '0', {
@@ -905,6 +908,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
             }
@@ -925,6 +929,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
             }
@@ -941,6 +946,7 @@ const ImageViewer = props => {
                     lockScalingFlip: true,
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
+                    temporary: true
                 });
                 renderObjectConrol(object);
             }
@@ -982,7 +988,8 @@ const ImageViewer = props => {
     const cleanObject = () => {
         try {
             fabricObject.getObjects().forEach(function (o) {
-                if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
+                if (o.temporary === false) return;
+                fabricObject.remove(o);
             });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
