@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { Badge, Button } from '@mui/material';
 import UserAvatar from '../Common/ETC/UserAvatar';
@@ -11,12 +11,16 @@ import Camera from '../Common/Icon/Camera';
 import Trash from '../Common/Icon/Trash2';
 import MessageBox from '../Common/Modal/MessageBox';
 
+import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
+
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
 
 const Profile = props => {
+    const dispatch = useDispatch();
+    const fileRef = React.useRef(null);
     const current_user = useSelector(state => state.current_user.data);
     const [isShowPassword, setIsShowPassword] = React.useState(false);
     const [isSaveActivate, setIsSaveActivate] = React.useState(false);
@@ -57,8 +61,14 @@ const Profile = props => {
         setAnchorEl(null);
     }
 
-    const handleOneClick = () => {
-        console.log('1 click')
+    const handleImageChange = (e) => {
+        if (!e.target.files) return;
+        console.log(e.target.files[0]);
+    }
+
+    const handleImageUploadClick = () => {
+        if (!fileRef.current) return;
+        fileRef.current.click();
     }
 
     const handleTwoClick = () => {
@@ -71,7 +81,7 @@ const Profile = props => {
             title: <div className="ProfileImageEditDropItem Body1">
                 <Picture />Choose from library
             </div>,
-            onClick: () => handleOneClick()
+            onClick: () => handleImageUploadClick()
         }, {
             title: <div className="ProfileImageEditDropItem Body1">
                 <Camera size="20" color="#4C4C4C" />Take Photo
@@ -81,7 +91,7 @@ const Profile = props => {
             title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
                 <Trash size="20" color="#FF6565" />Remove current picture
             </div>,
-            onClick: () => handleOneClick()
+            onClick: () => handleTwoClick()
         });
         return result;
     }
@@ -242,6 +252,7 @@ const Profile = props => {
             <OptionDropDown isMoreOptions={isEditDropOpen} closeMoreOptions={handleEditDropClose}
                 childNodes={renderEditOptions()} anchorEl={anchorEl} width={'230px'} margin="8px 0px 0px 8px" horizontalBoxPosition="left"
             />
+            <input type="file" accept="image/*" ref={fileRef} onChange={handleImageChange} style={{ display: 'none' }} />
             <MessageBox title="Delete Account" description="Would you like to delete the Account?"
                 isOpen={isDeleteModalOpen} onClick={handleDeleteAccount}
                 buttonText1={<span style={{ color: '#FF6565' }}>Delete</span>}
