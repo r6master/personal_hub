@@ -9,6 +9,7 @@ import OptionDropDown from '../Common/ETC/OptionDropDown';
 import Picture from '../Common/Icon/Picture';
 import Camera from '../Common/Icon/Camera';
 import Trash from '../Common/Icon/Trash2';
+import MessageBox from '../Common/Modal/MessageBox';
 
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
@@ -110,7 +111,7 @@ const Profile = props => {
     }
 
     const handleDeleteClick = () => {
-        setIsDeleteModalOpen(true);
+        setIsDeleteModalOpen(!isDeleteModalOpen);
     }
 
     const handleDeleteAccount = async () => {
@@ -240,6 +241,12 @@ const Profile = props => {
             </div>
             <OptionDropDown isMoreOptions={isEditDropOpen} closeMoreOptions={handleEditDropClose}
                 childNodes={renderEditOptions()} anchorEl={anchorEl} width={'230px'} margin="8px 0px 0px 8px" horizontalBoxPosition="left"
+            />
+            <MessageBox title="Delete Account" description="Would you like to delete the Account?"
+                isOpen={isDeleteModalOpen} onClick={handleDeleteAccount}
+                buttonText1={<span style={{ color: '#FF6565' }}>Delete</span>}
+                buttonCount={2}
+                onCancel={handleDeleteClick}
             />
         </div>
     );

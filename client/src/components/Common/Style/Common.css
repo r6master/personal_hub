@@ -1196,15 +1196,14 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.1);
   z-index: 35000;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   padding: 0px;
-  background: #F2F2F2;
-  backdrop-filter: blur(11px);
-  border-radius: 8px;
+  background: #FFFFFF;
+  border-radius: 14px;
 }
 
 .MessageBox .MessageBoxContent {
@@ -1213,29 +1212,18 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  padding: 16px;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
-  gap: 4px;
+  padding: 20px 16px;
+  border-radius: 14px 14px 0px 0px;
+  border-bottom: 0.5px solid #E6E6E6;
+  gap: 2px;
 }
 
 .MessageBox .MessageBoxContent .Title {
-  color: #12273D;
-  font-family: Noto Sans;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 22px;
-  letter-spacing: 0em;
-  text-align: center;
+  color: #000000;
 }
 
 .MessageBox .MessageBoxContent .Description {
-  font-family: Noto Sans;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: -0.07999999821186066px;
-  text-align: center;
-  color: #12273D;
+  color: #000000;
 }
 
 .MessageBox .MessageBoxVerticalButtons {
@@ -1259,6 +1247,7 @@
   height: 100%;
   color: #007AFF;
   cursor: pointer;
+  border-right: 0.5px solid #E6E6E6;
 }
 
 .MessageBox .MessageBoxHorizonButtons .ConfirmButton {
