@@ -10,6 +10,7 @@ import Picture from '../Common/Icon/Picture';
 import Camera from '../Common/Icon/Camera';
 import Trash from '../Common/Icon/Trash2';
 import MessageBox from '../Common/Modal/MessageBox';
+import InfoNotification from '../Common/ETC/InfoNotification';
 
 import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
@@ -30,6 +31,7 @@ const Profile = props => {
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isEditDropOpen, setIsEditDropOpen] = React.useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+    const [notification, setNotification] = React.useState({ isOpen: false, isSuccess: false, message: '' });
 
     React.useEffect(() => {
         if (password.length > 0 && newPassword.length > 0) {
@@ -103,6 +105,7 @@ const Profile = props => {
             setNewPassword('');
             setPassword('');
             setPasswordError('');
+            setNotification({ isOpen: true, isSuccess: true, message: 'Changed successfully' })
         } else {
             if (message.includes('The current password you entered is incorrect')) {
                 setPasswordError('Not Correct password')
@@ -259,6 +262,7 @@ const Profile = props => {
                 buttonCount={2}
                 onCancel={handleDeleteClick}
             />
+            <InfoNotification isOpen={notification.isOpen} onOpen={(value) => setNotification({ ...notification, isOpen: value })} text={notification.message} isSuccess={notification.isSuccess} />
         </div>
     );
 }
