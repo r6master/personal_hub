@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '../../Style/Space.css';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
+import { reconnectWebrtc } from '../../webrtcSocket';
 
 const RemoteVideo = props => {
     const { user, content } = props;
+    const dispatch = useDispatch();
     const videoStream = useRef(null);
     const current_content = useRef(content);
     const ref = useRef(null);
@@ -13,6 +15,7 @@ const RemoteVideo = props => {
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const contentControl = useSelector(state => state.content_control);
     const [isCAM, setIsCAM] = useState(false);
+    const space = useSelector(state => state.spaces.space);
 
     useEffect(() => {
         try {
@@ -79,6 +82,19 @@ const RemoteVideo = props => {
         }
     }, [contentControl]);
 
+    useEffect(async () => {
+        if (
+            isCAM &&
+            videoStream &&
+            videoStream.current &&
+            videoStream.current.srcObject &&
+            videoStream.current.srcObject.getAudioTracks().length > 0 &&
+            videoStream.current.srcObject.getVideoTracks().length <= 0
+        ) {
+            reconnectWebrtc(dispatch, space.id, user.user_id);
+        }
+    }, [isCAM]);
+
     const changeZoom = zoom => {
         // const video = videoStream && videoStream.current;
         // video.style.transform = `scale(${zoom * 0.01})`;
@@ -103,13 +119,12 @@ const RemoteVideo = props => {
                     });
                 }
             }
-            if (videoStream.current.srcObject.getTracks())
+            if (videoStream.current.srcObject.getTracks()) {
+                let activate = content && content.activate ? content.activate : false;
+                setIsCAM(activate);
                 videoStream.current.srcObject.getTracks().forEach(track => {
                     if (track.kind == 'video') {
-                        let activate = content && content.activate ? content.activate : false;
                         track.enabled = activate;
-                        setIsCAM(activate);
-
                         let saveRatio;
                         if (content.controls && content.controls.length > 0) {
                             for (let i = 0; i < content.controls.length; i++) {
@@ -123,6 +138,7 @@ const RemoteVideo = props => {
                         changeZoom(saveRatio * 100);
                     }
                 });
+            }
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
