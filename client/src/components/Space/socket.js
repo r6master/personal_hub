@@ -46,6 +46,7 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transactions => {
         await Promise.all(
             transactions.map(async transaction => {
+                console.log(transaction);
                 if (transaction.event === types.SPACE_JOINED) {
                     if (transaction.data.is_success) {
                         const contents = transaction.data.space.contents;
@@ -438,7 +439,7 @@ export const openScreenShare = (space_id, sender_id, option) => {
 };
 
 export const openCam = (space_id, sender_id, option) => {
-    socket.emit('zinno_event', [
+    const data = [
         {
             transaction_id: uuid_v4(),
             type: types.REQUEST,
@@ -451,7 +452,9 @@ export const openCam = (space_id, sender_id, option) => {
                 option,
             },
         },
-    ]);
+    ]
+    console.log(data);
+    socket.emit('zinno_event', data);
 };
 
 export const activateContent = (space_id, content_id) => {

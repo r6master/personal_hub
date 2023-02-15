@@ -139,16 +139,18 @@ const spaceJoin = async (space_id, data) => {
           users: users.rows,
           contents: contents.rows,
         },
-      }
+      },
     };
 
     if (contents.rows && contents.rows.length > 0) {
       const last_use_content = contents.rows.reduce(function (prev, current) {
-        return prev.last_time_use > current.last_time_use ? prev : current;
+        const data1 = new Date(prev.time_last_use)
+        const data2 = new Date(current.time_last_use)
+        return data1 > data2? prev : current;
       });
 
       const idx = contents.rows.findIndex(
-        (element) => element.id == last_use_content.id
+        (element) => element.id === last_use_content.id
       );
 
       result[commonTypes.USER_CONTENT_ACTIVATE] = {
@@ -411,10 +413,7 @@ const spaceMemo = async (data, user_id) => {
 const spaceConnectionDisconnect = async (space_id, user_id) => {
   await query.update_space_user_time_disconnect(space_id, user_id);
 
-  const content = await query.update_last_use_content_camera(
-    space_id,
-    user_id
-  );
+  const content = await query.update_last_use_content_camera(space_id, user_id);
 
   const result = {
     contents: content.rows,

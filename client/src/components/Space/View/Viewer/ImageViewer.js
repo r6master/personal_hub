@@ -24,6 +24,9 @@ import {
     colorTypeToColor,
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
+import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
+import { isMobile } from 'react-device-detect';
+import InfoNotification from '../../../Common/ETC/InfoNotification'
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -40,9 +43,13 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [notification, setNotification] = React.useState({
+        open: false,
+        message: null,
+    });
     const [scrollInfo, setScrollInfo] = React.useState({
         width: 0,
-        height: 0
+        height: 0,
     });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -64,6 +71,11 @@ const ImageViewer = props => {
         initFabric();
         setIsLoading(false);
         return () => {
+            if (fabricObject && fabricObject.getContext()) {
+                fabricObject.setWidth(1);
+                fabricObject.setHeight(1);
+                fabricObject.getContext().clearRect(0, 0, 1, 1);
+            }
             if (document.getElementById('image-' + content.id)) {
                 document.getElementById('image-' + content.id).remove();
             }
@@ -310,6 +322,26 @@ const ImageViewer = props => {
         });
     };
 
+    const drawResizeImage = img => {
+        const canvas = document.createElement('canvas');
+
+        let convertWidth = (img.width / img.height) * img.height;
+        let convertHeight = Math.sqrt(2560000 / (img.width / img.height));
+
+        const size = getBasedOnLargeSizeDrawSize(
+            { width: convertWidth, height: convertHeight },
+            { width: img.width, height: img.height },
+        );
+
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+
+        canvas.width = size.width;
+        canvas.height = size.height;
+
+        canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height);
+        return canvas.toDataURL();
+    };
+
     // fabric canvas render
     const initFabric = () => {
         if (document.getElementById('image-' + content.id)) {
@@ -323,16 +355,16 @@ const ImageViewer = props => {
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'image-' + content.id + '-canvas';
         div.appendChild(originCanvas);
-
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
+        // let img = new Image();
+        // img.crossOrigin = 'anonymous';
+        // img.onload = async () => {
         fabric.Image.fromURL(
             content.url,
-            function (img) {
+            function (image) {
                 canvas.off('object:added');
-                let image = img;
-
                 image.set('selectable', false);
                 image.set('evented', false);
                 image.set('erasable', false);
@@ -381,8 +413,8 @@ const ImageViewer = props => {
                 canvas.setHeight(image.height * ratio);
                 setScrollInfo({
                     width: image.width * ratio,
-                    height: image.height * ratio
-                })
+                    height: image.height * ratio,
+                });
 
                 canvas.add(image);
                 dispatch(resetContentMarkUps());
@@ -396,9 +428,8 @@ const ImageViewer = props => {
                 setZoom(ratio * 100);
                 if (saveRatio) {
                     changeZoom(canvas, saveRatio * ratio * 100);
-                } else {
-                    changeZoom(canvas, ratio * 100);
                 }
+
                 canvas.renderAll();
 
                 if (savePan) {
@@ -417,8 +448,9 @@ const ImageViewer = props => {
             },
             { crossOrigin: 'anonymous' },
         );
-
         canvas.renderAll();
+        // };
+        // img.src = content.url;
     };
 
     //object 등록 event
@@ -990,11 +1022,33 @@ const ImageViewer = props => {
         }
     };
 
+    const handleNotificationStatus = isOpen => {
+        setNotification({
+            ...notification,
+            open: isOpen,
+        })
+    };
+
     const changeZoom = (canvas, changeZoom) => {
         try {
+            let width = originImage.current.width * changeZoom * 0.01;
+            let height = originImage.current.height * changeZoom * 0.01;
+
+            if (
+                isMobile &&
+                width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
+            ) {
+                setNotification({
+                    open: true,
+                    isSuccess: false,
+                    message: 'The maximum zoom size has been exceeded.'
+                })
+                return;
+            }
+
             setZoom(changeZoom);
-            canvas.setWidth((originImage.current.width) * changeZoom * 0.01);
-            canvas.setHeight((originImage.current.height) * changeZoom * 0.01);
+            canvas.setWidth(width);
+            canvas.setHeight(height);
 
             canvas.zoomToPoint(
                 {
@@ -1005,9 +1059,9 @@ const ImageViewer = props => {
             );
             canvas.renderAll();
             setScrollInfo({
-                width: (originImage.current.width) * changeZoom * 0.01,
-                height: (originImage.current.height) * changeZoom * 0.01
-            })
+                width: width,
+                height: height,
+            });
 
             imageRef.current.scrollLeft =
                 (imageRef.current.scrollWidth - imageRef.current.clientWidth) / 2;
@@ -1141,6 +1195,7 @@ const ImageViewer = props => {
                 )}
             </div>
             {isLoading && <PageLoading />}
+            <InfoNotification isOpen={notification.open} text={notification.message} onOpen={handleNotificationStatus} isSuccess={notification.isSuccess}/>
         </>
     );
 };

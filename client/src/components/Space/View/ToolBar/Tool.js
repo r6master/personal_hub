@@ -307,7 +307,6 @@ const ToolBar = props => {
             }
         }
 
-        setCurrentZoom(result);
         onZoom(result);
     };
 

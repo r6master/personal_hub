@@ -1661,7 +1661,7 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     padding: 0px;
     width: 122px;
-    height: 203px;
+    height: auto;
 }
 
 .ContentBoxFrame .ContentBox {

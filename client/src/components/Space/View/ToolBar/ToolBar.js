@@ -45,8 +45,7 @@ const ToolBar = props => {
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
 
         if (
-            content.module_name === 'zinnoGLASS' ||
-            (content.module_name !== 'zinnoGLASS' && !is2DMode)
+            content.module_name === 'zinnoGLASS'
         ) {
             result.push(<Tool type={types.STAMP_TOOL} />);
         } else {
