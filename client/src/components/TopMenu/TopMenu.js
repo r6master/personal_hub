@@ -8,6 +8,7 @@ import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
 import { extractMenuByNames, extractMenuByID } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
+import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
@@ -104,14 +105,16 @@ const TopMenu = props => {
     const renderNotificationMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
-                <div
-                    className="NotificationIcon"
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                    }}
-                >
-                    <NotificationIcon isRemain={isRemain} />
-                </div>
+                <StyledToolTip title="Notification">
+                    <div
+                        className="MenuIcon"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                        }}
+                    >
+                        <NotificationIcon isRemain={isRemain} />
+                    </div>
+                </StyledToolTip>
                 <Menu
                     anchorOrigin={{
                         vertical: 'bottom',
@@ -121,7 +124,6 @@ const TopMenu = props => {
                         vertical: 'top',
                         horizontal: 'left',
                     }}
-                    
                     MenuListProps={{
                         disablePadding: true,
                     }}
@@ -141,26 +143,29 @@ const TopMenu = props => {
     const renderMyMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
-                <div
-                    className="ProfileIcon ButtonText3"
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                    }}
-                >
-                    {current_user.id && (
-                        <div>
-                            <UserAvatar
-                                user={{
-                                    first_name: current_user.first_name,
-                                    last_name: current_user.last_name,
-                                    profile_url: current_user.profile_url,
-                                }}
-                                size={32}
-                            />
-                        </div>
-                    )}
-                    <span>{`${current_user.first_name} ${current_user.last_name}`}</span>
-                </div>
+                <StyledToolTip title="Profile">
+                    <div
+                        className="ProfileIcon ButtonText3"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                        }}
+                    >
+                        {current_user.id && (
+                            <div>
+                                <UserAvatar
+                                    user={{
+                                        first_name: current_user.first_name,
+                                        last_name: current_user.last_name,
+                                        profile_url: current_user.profile_url,
+                                    }}
+                                    size={32}
+                                    isAvatarTooltip={false}
+                                />
+                            </div>
+                        )}
+                        <span style={{ marginBottom: '1px' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                    </div>
+                </StyledToolTip>
             </React.Fragment>
         );
     };
@@ -170,7 +175,7 @@ const TopMenu = props => {
         const subMenuTitleNames = subMenuTitles.map(menu => menu.feature_name);
         let subMenuContents = [];
         for (let i = 0; i < subMenuTitles.length; i++) {
-            let tmp = extractMenuByID(level3Menus ,subMenuTitles[i].feature_id);
+            let tmp = extractMenuByID(level3Menus, subMenuTitles[i].feature_id);
             subMenuContents.push(tmp);
         };
         let subMenuContentNodes = [];
@@ -178,7 +183,8 @@ const TopMenu = props => {
             let result = [];
             subMenuContents[i].map((node) => {
                 result.push(
-                    { title: <span className="Body1">{node.feature_name}</span>,
+                    {
+                        title: <span className="Body1">{node.feature_name}</span>,
                         onClick: () => history.push(`${node.url}`)
                     }
                 )
@@ -192,19 +198,22 @@ const TopMenu = props => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
-                <div
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                        handleMenuSelect('Setting', feature_id);
-                    }}
-                >
-                    <Setting size={'32'} />
-                </div>
-                <OptionDropDown anchorEl={anchorEl} 
-                isMoreOptions={openMenu.isSettingMenu} 
-                closeMoreOptions={handleClose} 
-                subTitles={subMenuNames}
-                childNodes={subMenuContents} margin="16px 0px 0px 0px" />
+                <StyledToolTip title="Setting">
+                    <div
+                        className="MenuIcon"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                            handleMenuSelect('Setting', feature_id);
+                        }}
+                    >
+                        <Setting size={'32'} isDisableRipple={true} />
+                    </div>
+                </StyledToolTip>
+                <OptionDropDown anchorEl={anchorEl}
+                    isMoreOptions={openMenu.isSettingMenu}
+                    closeMoreOptions={handleClose}
+                    subTitles={subMenuNames}
+                    childNodes={subMenuContents} margin="16px 0px 0px 0px" />
             </React.Fragment>
         )
     }
@@ -219,7 +228,7 @@ const TopMenu = props => {
                             onClick={() =>
                                 handleMenuClick(
                                     commonTypes.MAIN_MENU_SPACE.type,
-                                '/',
+                                    '/',
                                 )
                             }
                         >

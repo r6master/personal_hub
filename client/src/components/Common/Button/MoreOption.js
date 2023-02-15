@@ -10,7 +10,7 @@ const MoreOption = props => {
 
     return (
         <>
-            <IconButton aria-label="more" size="big" onClick={onClick}>
+            <IconButton aria-label="more" size="big" onClick={onClick} sx={{ padding: 0 }}>
                 <MoreVertIcon fontSize="inherit" />
             </IconButton>
         </>
