@@ -15,6 +15,7 @@ import InfoNotification from '../Common/ETC/InfoNotification';
 import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
+import { getBase64Async } from '../../utils/getBase64Async';
 import AvatarEditorModal from '../Modals/AvatarEditorModal';
 import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
@@ -63,9 +64,10 @@ const Profile = props => {
         setAnchorEl(null);
     }
 
-    const handleImageChange = (e) => {
+    const handleImageChange = async (e) => {
         if (!e.target.files) return;
-        console.log(e.target.files[0]);
+        dispatch(changeUserProfileUrl({ imageFile: await getBase64Async(e.target.files[0]), is_avatar_changed: true, currentUser: current_user }))
+
     }
 
     const handleImageUploadClick = () => {
@@ -73,7 +75,11 @@ const Profile = props => {
         fileRef.current.click();
     }
 
-    const handleTwoClick = () => {
+    const handleRemoveProfile = () => {
+        dispatch(deleteUserProfileUrl({ currentUser: current_user }))
+    }
+
+    const handleTakePhoto = () => {
         console.log(' 2 click')
     }
 
@@ -86,14 +92,14 @@ const Profile = props => {
             onClick: () => handleImageUploadClick()
         }, {
             title: <div className="ProfileImageEditDropItem Body1">
-                <Camera size="20" color="#4C4C4C" />Take Photo
+                <Camera size="20" color="#4C4C4C" />Take photo
             </div>,
-            onClick: () => handleTwoClick()
+            onClick: () => handleTakePhoto()
         }, {
             title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
                 <Trash size="20" color="#FF6565" />Remove current picture
             </div>,
-            onClick: () => handleTwoClick()
+            onClick: () => handleRemoveProfile()
         });
         return result;
     }
@@ -253,7 +259,7 @@ const Profile = props => {
                 </div>
             </div>
             <OptionDropDown isMoreOptions={isEditDropOpen} closeMoreOptions={handleEditDropClose}
-                childNodes={renderEditOptions()} anchorEl={anchorEl} width={'230px'} margin="8px 0px 0px 8px" horizontalBoxPosition="left"
+                childNodes={renderEditOptions()} anchorEl={anchorEl} margin="8px 0px 0px 8px" horizontalBoxPosition="left"
             />
             <input type="file" accept="image/*" ref={fileRef} onChange={handleImageChange} style={{ display: 'none' }} />
             <MessageBox title="Delete Account" description="Would you like to delete the Account?"

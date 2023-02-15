@@ -51,7 +51,7 @@ const OptionDropDown = props => {
     }
 
     const renderItems = (item, i) => (
-        <MenuItem onClick={() => handleChildClick(item.onClick)} key={i}
+        <MenuItem onClick={() => handleChildClick(item.onClick)} key={i} disableRipple
             className="DropDownItem">
             {item.title}
         </MenuItem>
