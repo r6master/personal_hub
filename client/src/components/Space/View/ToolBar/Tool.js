@@ -729,17 +729,12 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <UndoButton
                 color={
-                    contentMarkups.past.length > 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
+                    contentMarkups.past.length > 0 
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    contentMarkups.past.length <= 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
+                    contentMarkups.past.length <= 0
                 }
                 onClick={handleClickUndo}
             />
@@ -750,17 +745,12 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <RedoButton
                 color={
-                    contentMarkups.future.length > 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
+                    contentMarkups.future.length > 0 
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    contentMarkups.future.length <= 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
+                    contentMarkups.future.length <= 0
                 }
                 onClick={handleClickRedo}
             />

@@ -322,6 +322,7 @@ const ImageViewer = props => {
 
     //eventOff
     const eventOff = () => {
+        if(!fabricObject) return;
         fabricObject.defaultCursor = 'default';
         fabricObject.off('mouse:up');
         fabricObject.off('mouse:down');

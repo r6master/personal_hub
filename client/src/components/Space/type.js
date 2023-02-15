@@ -30,7 +30,6 @@ export const POINTING_TOOL = 'pointing';
 export const TIMELINE_TOOL = 'timeline';
 export const PLAY_TOOL = 'play';
 export const PAUSE_TOOL = 'pause';
-export const PLAYING_TOOL = 'playing';
 export const BY_SURFACE = 'by_surface';
 export const BY_CAMERA = 'by_camera';
 export const TEST_PING = 'test_ping';

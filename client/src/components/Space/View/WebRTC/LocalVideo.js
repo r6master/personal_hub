@@ -69,9 +69,6 @@ const LocalVideo = props => {
                         let width = track.getSettings().width;
                         let height = track.getSettings().height;
 
-                        console.log(width)
-                        console.log(height)
-
                         if (height > width) {
                             let tempHeight = width;
                             width = height;
@@ -189,8 +186,8 @@ const LocalVideo = props => {
 
     React.useEffect(() => {
         try {
-            console.log('isWebRTCSocket: ' +space.isWebRTCSocket)
-            if (space.isSpaceSocket && (space.isWebRTCSocket === false)) {
+            console.log('isWebRTCSocket: ' + space.isWebRTCSocket);
+            if (space.isSpaceSocket && space.isWebRTCSocket === false) {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
@@ -531,8 +528,8 @@ const LocalVideo = props => {
             changeTrack(videoTrack);
             console.log(video.srcObject.getVideoTracks());
             openScreenShare(spaceID, currentUser, {
-                width: originSize.width,
-                height: originSize.height,
+                width: originSize && originSize.width ? originSize.width : 640,
+                height: originSize && originSize.height ? originSize.height : 480,
             });
             return videoTrack;
         }

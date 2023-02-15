@@ -607,6 +607,7 @@ function onChannelStateChange(event, currentUser, targetUser, dataChannels) {
 }
 
 function onICEConnectionStateChange(spaceID, targetUser) {
+    if(!peerConnections || !peerConnections[targetUser]) return;
     /*
     status : checking, connected, failed, disconnected, closed
     */

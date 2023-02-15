@@ -177,11 +177,6 @@ export const subscribeHubSocket = (
                     transaction.event === types.PLAY_TOOL ||
                     transaction.event === types.SCREEN_SHOT
                 ) {
-                    if (
-                        transaction.sender_id === currentUserID &&
-                        transaction.data.control_data.data.state === types.PLAYING_TOOL
-                    )
-                        return;
                     dispatch(setContentControl(transaction.data.control_data));
                 }
 
