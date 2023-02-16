@@ -34,7 +34,6 @@ const ImageViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const contentControl = useSelector(state => state.content_control);
-    const currentUser = useSelector(state => state.current_user);
     const imageRef = React.useRef();
     const scrollRef = React.useRef();
     const originImage = React.useRef();
@@ -1169,11 +1168,14 @@ const ImageViewer = props => {
             dx = e.clientX - pos.x;
             dy = e.clientY - pos.y;
         }
-
-        // Scroll the element
         imageRef.current.scrollTop = pos.top - dy;
         imageRef.current.scrollLeft = pos.left - dx;
+        
+        // Scroll the element
+        sendPanData();
+    };
 
+    const sendPanData = () =>{
         const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
         const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
@@ -1188,7 +1190,7 @@ const ImageViewer = props => {
             },
         };
         addControl(types.PAN, control_data);
-    };
+    }
 
     const mouseUpHandler = function () {
         document.removeEventListener('mousemove', mouseMoveHandler);
@@ -1197,6 +1199,12 @@ const ImageViewer = props => {
         document.removeEventListener('touchend', mouseUpHandler);
 
         scrollRef.current.style.cursor = 'grab';
+    };
+
+    const handleScrollPage = e => {
+        if (isControl) {
+            sendPanData();
+        }
     };
 
     return (
@@ -1222,6 +1230,7 @@ const ImageViewer = props => {
                             ? 'flex-start'
                             : 'center',
                 }}
+                onScroll={handleScrollPage}
             >
                 <div
                     className="ScrollFrame"
