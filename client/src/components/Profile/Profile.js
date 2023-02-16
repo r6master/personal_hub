@@ -16,8 +16,8 @@ import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
 
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
 import { getBase64Async } from '../../utils/getBase64Async';
-import AvatarEditorModal from '../Modals/AvatarEditorModal';
-import ProfileSecurity from './ProfileSecurity';
+// import AvatarEditorModal from '../Modals/AvatarEditorModal';
+// import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
 
 const Profile = props => {
@@ -35,7 +35,7 @@ const Profile = props => {
     const [notification, setNotification] = React.useState({ isOpen: false, isSuccess: false, message: '' });
 
     React.useEffect(() => {
-        if (password.length > 0 && newPassword.length > 0) {
+        if (password.length > 0 && newPassword.length > 7) {
             setIsSaveActivate(true)
         } else {
             setIsSaveActivate(false)
@@ -90,17 +90,19 @@ const Profile = props => {
                 <Picture />Choose from library
             </div>,
             onClick: () => handleImageUploadClick()
-        }, {
-            title: <div className="ProfileImageEditDropItem Body1">
-                <Camera size="20" color="#4C4C4C" />Take photo
-            </div>,
-            onClick: () => handleTakePhoto()
-        }, {
-            title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
-                <Trash size="20" color="#FF6565" />Remove current picture
-            </div>,
-            onClick: () => handleRemoveProfile()
-        });
+        },
+            // {
+            //     title: <div className="ProfileImageEditDropItem Body1">
+            //         <Camera size="20" color="#4C4C4C" />Take photo
+            //     </div>,
+            //     onClick: () => handleTakePhoto()
+            // }, 
+            {
+                title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
+                    <Trash size="20" color="#FF6565" />Remove current picture
+                </div>,
+                onClick: () => handleRemoveProfile()
+            });
         return result;
     }
 
@@ -194,6 +196,7 @@ const Profile = props => {
                     <label className="ButtonText4">Current Password</label>
                     <form className="PasswordInput">
                         <input
+                            className="InputText"
                             value={password}
                             onChange={(e) => handlePasswordChange(e, 'current')}
                             type="password"
@@ -211,13 +214,14 @@ const Profile = props => {
                 <div className="NewPasswordInput">
                     <form className="PasswordInput">
                         <input
+                            className="InputText"
                             value={newPassword}
                             onChange={(e) => handlePasswordChange(e, 'new')}
                             type={isShowPassword ? "text" : "password"}
                             autoComplete='off'
                             onKeyDown={(e) => handleEnterPress(e)} />
                     </form>
-                    <PasswordEye isShow={isShowPassword} onClick={handleEyeClick} openColor="#000000" closeColor="#7F7F7F" size={24} />
+                    <PasswordEye isShow={isShowPassword} onClick={handleEyeClick} openColor="#000000" closeColor="#7F7F7F" size={24} value={newPassword} />
                 </div>
             </div>
         </div>

@@ -4,7 +4,7 @@ import EyeClosed from '../Icon/EyeClosed';
 import EyeOpen from '../Icon/EyeOpen';
 
 const PasswordEye = props => {
-    const { onClick, size, openColor, closeColor, isShow } = props;
+    const { onClick, size, openColor, closeColor, isShow, value } = props;
 
     const handleClick = () => {
         onClick();
@@ -27,12 +27,13 @@ const PasswordEye = props => {
     }
 
     return (
-        <IconButton onClick={handleClick} variant="text" disableRipple={true} 
-        sx={{width: iconSize, height: iconSize}}>
-            {isShow? 
-            <EyeOpen color={openEyeColor} size={iconSize} /> 
-                : <EyeClosed color={closeEyeColor} size={iconSize} />
-            }
+        <IconButton onClick={handleClick} variant="text" disableRipple={true} sx={{ padding: 0, visibility: value.length > 0 ? 'visible' : 'hidden' }}>
+            <div style={{ width: iconSize, height: iconSize }}>
+                {isShow ?
+                    <EyeOpen color={openEyeColor} size={iconSize} />
+                    : <EyeClosed color={closeEyeColor} size={iconSize} />
+                }
+            </div>
         </IconButton>
     );
 };
