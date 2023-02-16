@@ -36,20 +36,20 @@ const TableLayout = props => {
     ));
 
     return (
-        <div className="TableLayout">
-            <div className="TableContainer">
-                <div className="TableBox">
-                    <div className="TableHeader">
+        <div className="CommonTableLayout">
+            <div className="CommonTableContainer">
+                <div className="CommonTableBox">
+                    <div className="CommonTableHeader">
                         {renderTableHeader}
                     </div>
-                    <div className="TableBody">
+                    <div className="CommonTableBody">
                         {dataSet &&
                             dataSet.map(data => (
                                 <div key={data.id}
-                                    className={"TableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
+                                    className={"CommonTableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
                                     onClick={() => onRowClick(data)}>
                                     {columns.map(column => (
-                                        <div className="TableCell"
+                                        <div className="CommonTableCell"
                                             key={column.id}
                                             style={{
                                                 minWidth: column.minWidth,

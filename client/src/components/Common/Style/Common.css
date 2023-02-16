@@ -876,22 +876,22 @@
 /* End AddUsers */
 
 /* Table Layout */
-.TableLayout {
+.CommonTableLayout {
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-.TableLayout .TableContainer {
+.CommonTableLayout .CommonTableContainer {
   overflow: auto;
   -ms-overflow-style: none;
 }
 
-.TableLayout .TableContainer::-webkit-scrollbar {
+.CommonTableLayout .CommonTableContainer::-webkit-scrollbar {
   display: none;
 }
 
-.TableLayout .TableBox {
+.CommonTableLayout .CommonTableBox {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -912,7 +912,7 @@
   margin: 0px;
 }
 
-.TableLayout .TableHeader {
+.CommonTableLayout .CommonTableHeader {
   position: sticky;
   top: 0;
   background-color: #ffffff;
@@ -928,7 +928,7 @@
   gap: 24px;
 }
 
-.TableLayout .TableRow {
+.CommonTableLayout .CommonTableRow {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -941,21 +941,21 @@
   gap: 24px;
 }
 
-.TableLayout .TableRow:hover {
+.CommonTableLayout .CommonTableRow:hover {
   background-color: #E6E6E6;
 }
 
-.TableLayout .SelectedRow {
+.CommonTableLayout .SelectedRow {
   background-color: #E6E6E6;
 }
 
-.TableLayout .TableCell .Title {
+.CommonTableLayout .CommonTableCell .Title {
   display: flex;
   align-items: center;
   gap: 18px;
 }
 
-.TableLayout .TableCell .Creator {
+.CommonTableLayout .CommonTableCell .Creator {
   display: flex;
   justify-content: center;
 }
@@ -969,7 +969,7 @@
 
 @media(max-width: 1536px) {
 
-  .TableLayout .TableRow {
+  .CommonTableLayout .CommonTableRow {
     height: 56px;
   }
 }
