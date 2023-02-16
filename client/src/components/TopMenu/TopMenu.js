@@ -29,6 +29,11 @@ const TopMenu = props => {
     const [activateMenu, setActivateMenu] = React.useState(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isLoadLogo, setIsLoadLogo] = React.useState(true);
+    const [openTooltip, setOpenTooltip] = React.useState({
+        notification: false,
+        setting: false,
+        profile: false
+    });
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
@@ -75,6 +80,7 @@ const TopMenu = props => {
 
     const handleClick = (event, feature_name) => {
         setAnchorEl(event.currentTarget);
+        handleTooltipStatus(false, feature_name)
         switch (feature_name) {
             case 'Setting':
                 return setOpenMenu({ ...openMenu, isSettingMenu: true });
@@ -84,6 +90,17 @@ const TopMenu = props => {
                 return history.push('/profile/info');
         }
     };
+
+    const handleTooltipStatus = (value, name) => {
+        switch (name) {
+            case 'Setting':
+                return setOpenTooltip({ ...openTooltip, setting: value });
+            case 'Notification':
+                return setOpenTooltip({ ...openTooltip, notification: value });
+            case 'My':
+                return setOpenTooltip({ ...openTooltip, profile: value });
+        }
+    }
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -104,8 +121,13 @@ const TopMenu = props => {
 
     const renderNotificationMenu = (feature_id, feature_name) => {
         return (
-            <React.Fragment key={feature_id}>
-                <StyledToolTip title="Notification">
+            <React.Fragment key={feature_id} >
+                <StyledToolTip title="Notification" open={openTooltip.notification}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                >
                     <div
                         className="MenuIcon"
                         onClick={e => {
@@ -143,7 +165,12 @@ const TopMenu = props => {
     const renderMyMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
-                <StyledToolTip title="Profile">
+                <StyledToolTip title="Profile" open={openTooltip.profile}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                >
                     <div
                         className="ProfileIcon ButtonText3"
                         onClick={e => {
@@ -198,7 +225,12 @@ const TopMenu = props => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
-                <StyledToolTip title="Setting">
+                <StyledToolTip title="Setting" open={openTooltip.setting}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
+                >
                     <div
                         className="MenuIcon"
                         onClick={e => {
