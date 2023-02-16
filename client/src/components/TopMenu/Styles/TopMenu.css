@@ -30,57 +30,76 @@
     padding: 0px;
     width: auto;
     height: fit-content;
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
-.RightContent .NotificationIcon{
+.RightContent .MenuIcon {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 8px 12px;
+    border-radius: 20px;
 }
 
-.RightContent .ProfileIcon{
+.RightContent .MenuIcon:hover {
+    background-color: #F2F2F2;
+}
+
+.RightContent .ProfileIcon {
     display: flex;
-    border: 1px solid #F2F2F2;
-    border-radius: 21px;
+    border: 1px solid #E6E6E6;
+    border-radius: 20px;
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem 0.75rem;
     gap: .75rem;
     cursor: pointer;
+    margin-left: 0.5rem;
 }
 
 .TopMenu .LeftContent .Logo {
     padding: 0;
     cursor: pointer;
     background-color: transparent;
-    border: none;    
+    border: none;
     height: 40px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.TopMenu .LeftContent .Logo img{
+.TopMenu .LeftContent .Logo img {
     max-height: 40px;
     object-fit: cover;
 }
 
 .TopMenu .LeftContent .MenuContainer {
     display: flex;
-    gap: 1.5rem;
+    gap: 8px;
 }
 
 .TopMenu .LeftContent .Menu {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
     cursor: pointer;
-    background-color: transparent;
     border: none;
-    padding: unset;
-    color: #7F7F7F
+    background: transparent;
+    padding: 8px 16px 9px;
+    gap: 8px;
+}
+
+.TopMenu .LeftContent .Menu:hover {
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 .TopMenu .LeftContent .Active {
-color: black;
+    color: black;
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 /* Notification */
@@ -92,7 +111,7 @@ color: black;
     width: 450px;
 }
 
-.NotificationMenuHeader{
+.NotificationMenuHeader {
     padding: 1.5rem 1rem 1rem;
     display: flex;
     justify-content: space-between;
@@ -117,14 +136,14 @@ color: black;
     flex-direction: column;
     padding: 1rem;
     border-bottom: 1px solid #E6E6E6;
-    gap : 8px;
+    gap: 8px;
 }
 
 .unread {
     cursor: pointer;
 }
 
-.NotificationDescription{
+.NotificationDescription {
     width: 100%;
     display: flex;
     gap: 0.25rem;
@@ -133,27 +152,28 @@ color: black;
 }
 
 
-.SenderAvatar{
+.SenderAvatar {
     display: flex;
     gap: 0.25rem;
 }
 
-.DotBadge{
+.DotBadge {
     display: flex;
     align-items: center;
     justify-content: center;
-        align-self: center;
+    align-self: center;
     width: 1rem;
     height: 1rem;
 }
 
 .DotBadge:after {
-    content:"";
-    width:8px;
-    height:8px;
-    border-radius:50%;
-    background:  #3E7BFA;;
-    display:inline-block;
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3E7BFA;
+    ;
+    display: inline-block;
 }
 
 /* .NotificationDescription {
@@ -175,6 +195,7 @@ color: black;
     color: #7F7F7F;
     border-top: 0.8px solid #E6E6E6;
 }
+
 /* End Notification */
 
 .MuiMenu-paper ul {
@@ -186,33 +207,4 @@ color: black;
 
 .MuiMenu-paper ul li {
     padding: 6px 16px
-}
-
-
-/* Smartphone Layout */
-@media(max-width: 550px) {
-
-    /* Top menu */
-    .TopMenu {
-        padding: unset;
-    }
-
-    .LogoContainer svg {
-        width: 100px;
-    }
-
-
-    .TopMenu .MenuContainer button {
-        margin-left: .5rem;
-    }
-
-    .TopMenu .RightContent .UserData div:first-child {
-        width: 2rem;
-        height: 2rem;
-    }
-
-    .TopMenu .RightContent .UserData label {
-        margin-left: 4px;
-        font-size: 12px;
-    }
 }

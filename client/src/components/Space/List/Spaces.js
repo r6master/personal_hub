@@ -60,10 +60,10 @@ const Spaces = props => {
     });
 
     useEffect(() => {
-        if(document.body.clientHeight <= 820){
+        if (document.body.clientHeight <= 820) {
             initParam = {
                 ...initParam,
-                pageParam:{
+                pageParam: {
                     ...initParam.pageParam,
                     limit: 7
                 }
@@ -101,10 +101,10 @@ const Spaces = props => {
         let spacesData = await fetchList(paramSearch, paramPage);
         const { is_success, result, message } = spacesData;
         if (is_success) {
-            const totalPage =  Math.ceil(result.total_count / parseInt(result.limit));
+            const totalPage = Math.ceil(result.total_count / parseInt(result.limit));
             const currentPage = parseInt(result.page);
 
-            if(currentPage > totalPage - 1) handleChangePage(totalPage - 1);
+            if (currentPage > totalPage - 1) handleChangePage(totalPage - 1);
 
             setPageParam({
                 limit: parseInt(result.limit),
@@ -232,7 +232,7 @@ const Spaces = props => {
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
-            privacy_level : element.name? element.name.toUpperCase() : null
+            privacy_level: element.name ? element.name.toUpperCase() : null
         };
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
@@ -242,24 +242,26 @@ const Spaces = props => {
             <div className="SpacesPageLayout">
                 <div className="TitleLayout">
                     <label className="LargeTitle Title">Space</label>
-                        <Button 
-                            variant="contained"
-                            className="SpacesCreateBtn"
-                            onClick={handleOpenCreateSpaceClick}>
-                                <div className="CreatePlusBtn">
-                                    <ThickPlus color="#fff" size="16" />
-                                </div>
-                                <div className="ButtonText1 CreateText">
-                                    New Space
-                                </div>
-                        </Button>
+                    <Button
+                        variant="contained"
+                        className="SpacesCreateBtn"
+                        onClick={handleOpenCreateSpaceClick}>
+                        <div className="CreatePlusBtn">
+                            <ThickPlus color="#fff" size="16" />
+                        </div>
+                        <div className="ButtonText1 CreateText">
+                            New Space
+                        </div>
+                    </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
-                        title="Privacy level" 
-                        item={privacyLevel}
+                        title="Privacy level"
+                        item={[{ type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' }, { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' }]}
                         onChange={handleChangePrivacyOption}
-                        />
+                        arrowColor={'#9E9EA7'}
+                        arrowClickcolor={'#FFFFFF'}
+                    />
                     <SearchBox
                         height="3rem"
                         width="20.75rem"
@@ -277,12 +279,12 @@ const Spaces = props => {
                         <LobbyTable
                             onRowClick={handleRowClick}
                             selectedRow={selectedRow}
-                            onOpenSpace={()=>setIsSpaceInfo(true)}
+                            onOpenSpace={() => setIsSpaceInfo(true)}
                             onRefresh={handleRefresh}
                             isSpaceInfo={isSpaceInfo}
                             pageParam={pageParam}
                             handleChangePage={handleChangePage}
-                            />
+                        />
                     ) : (
                         <div className="ContentLayout">
                             <button

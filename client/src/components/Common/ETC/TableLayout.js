@@ -4,10 +4,10 @@ import { StyledToolTip } from '../Style/CommonComponentStyle';
 
 const TableLayout = props => {
     const { columns, selectedRow,
-        pageParam, handleChangePage, 
-        dataSet, isOpenDetail, 
+        pageParam, handleChangePage,
+        dataSet, isOpenDetail,
         onRowClick, renderContent,
-        } = props;
+    } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
     const [toolTipContent, setToolTipContent] = React.useState('');
@@ -27,7 +27,6 @@ const TableLayout = props => {
         <div key={column.label}
             style={{
                 minWidth: column.minWidth,
-                maxWidth: column.maxWidth,
                 width: column.width,
                 textAlign: column.align,
             }}
@@ -37,54 +36,57 @@ const TableLayout = props => {
     ));
 
     return (
-        <div className="TableLayout">
-            <div className="TableContainerBox">
-                <div className="TableHeader">
-                    {renderTableHeader}
-                </div>
-                <div className="TableBody">
-                    {dataSet && 
-                        dataSet.map(data => (
-                            <div key={data.id} 
-                                className={"TableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
-                                onClick={() => onRowClick(data)}>
-                                {columns.map(column => (
-                                    <div className="TableCell"
-                                        key={column.id}
-                                        style={{
-                                        minWidth: column.minWidth,
-                                        maxWidth: column.maxWidth,
-                                        width: column.width,
-                                        }}
-                                        onMouseOver={e=> handleShowToolTip(e)}
-                                    >  
-                                    {isToolTipShow ? 
-                                        (   <>
-                                            <StyledToolTip title={toolTipContent} arrow>
-                                                <div>
-                                                {renderContent(column,data)}
-                                                </div>
-                                            </StyledToolTip>
-                                            </>
-                                        ) : (
-                                            <>
-                                            {renderContent(column,data)}
-                                            </>
-                                        )
-                                    }
-                                    </div>
+        <div className="CommonTableLayout">
+            <div className="CommonTableContainer">
+                <div className="CommonTableBox">
+                    <div className="CommonTableHeader">
+                        {renderTableHeader}
+                    </div>
+                    <div className="CommonTableBody">
+                        {dataSet &&
+                            dataSet.map(data => (
+                                <div key={data.id}
+                                    className={"CommonTableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
+                                    onClick={() => onRowClick(data)}>
+                                    {columns.map(column => (
+                                        <div className="CommonTableCell"
+                                            key={column.id}
+                                            style={{
+                                                minWidth: column.minWidth,
+                                                width: column.width,
+                                            }}
+                                            onMouseOver={e => handleShowToolTip(e)}
+                                        >
+                                            {isToolTipShow ?
+                                                (<>
+                                                    <StyledToolTip title={toolTipContent} arrow>
+                                                        <div>
+                                                            {renderContent(column, data)}
+                                                        </div>
+                                                    </StyledToolTip>
+                                                </>
+                                                ) : (
+                                                    <>
+                                                        {renderContent(column, data)}
+                                                    </>
+                                                )
+                                            }
+                                        </div>
                                     )
-                                )}
-                            </div>
-                        ))
-                    }
+                                    )}
+                                </div>
+                            ))
+                        }
+                    </div>
                 </div>
             </div>
+
             <div className="PaginationLayout">
                 {pageParam.totalPage > 0 && (
                     <Pagination page={pageParam} onChangePage={handleChangePage} />
-                    )}
+                )}
             </div>
+
         </div>
     );
 };

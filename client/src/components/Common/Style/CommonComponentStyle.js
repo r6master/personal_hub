@@ -280,14 +280,14 @@ export const BaseCardStyle = isActive => [
 ];
 
 export const StyledToolTip = styled(({ className, ...props }) => (
-    <Tooltip {...props} arrow classes={{popper: className}} />
+    <Tooltip {...props} arrow classes={{ popper: className }} />
 ))(() => ({
-    [`& .${tooltipClasses.arrow}`] : {
-        color : '#2D3E60',
+    [`& .${tooltipClasses.arrow}`]: {
+        color: '#2D3E60',
         width: '16px',
         height: '9px'
     },
-    [`& .${tooltipClasses.tooltip}`] : {
+    [`& .${tooltipClasses.tooltip}`]: {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',

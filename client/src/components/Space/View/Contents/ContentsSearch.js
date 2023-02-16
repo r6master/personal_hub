@@ -8,7 +8,7 @@ import axios from 'axios';
 import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../../utils/auth';
-import * as types from '../../../type';
+import * as types from '../../../Content/type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {

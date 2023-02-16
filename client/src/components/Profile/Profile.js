@@ -1,421 +1,280 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
-import {
-    Avatar,
-    Button,
-    Form,
-    Icon,
-    Input,
-    Modal,
-    Popconfirm,
-    notification,
-    Typography,
-} from 'antd';
+import { Badge, Button } from '@mui/material';
+import UserAvatar from '../Common/ETC/UserAvatar';
+import PasswordEye from '../Common/Button/PasswordEye';
+import EditBadge from '../Common/Button/EditBadge';
+import OptionDropDown from '../Common/ETC/OptionDropDown';
+import Picture from '../Common/Icon/Picture';
+import Camera from '../Common/Icon/Camera';
+import Trash from '../Common/Icon/Trash2';
+import MessageBox from '../Common/Modal/MessageBox';
+import InfoNotification from '../Common/ETC/InfoNotification';
+
+import { changeUserProfileUrl, deleteUserProfileUrl } from '../../actions';
+
 import { setToken, setRefreshToken, checkTokenExpire, fetchToken } from '../../utils/auth';
-import { fetchCurrentUserData } from '../../actions';
-import AvatarEditorModal from '../Modals/AvatarEditorModal';
-import ProfileSecurity from './ProfileSecurity';
-import styles from './Style/Profile.css';
+import { getBase64Async } from '../../utils/getBase64Async';
+// import AvatarEditorModal from '../Modals/AvatarEditorModal';
+// import ProfileSecurity from './ProfileSecurity';
 import './Style/Profile.css';
 
-const { Text } = Typography;
+const Profile = props => {
+    const dispatch = useDispatch();
+    const fileRef = React.useRef(null);
+    const current_user = useSelector(state => state.current_user.data);
+    const [isShowPassword, setIsShowPassword] = React.useState(false);
+    const [isSaveActivate, setIsSaveActivate] = React.useState(false);
+    const [password, setPassword] = React.useState('');
+    const [newPassword, setNewPassword] = React.useState('');
+    const [passwordError, setPasswordError] = React.useState('');
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isEditDropOpen, setIsEditDropOpen] = React.useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+    const [notification, setNotification] = React.useState({ isOpen: false, isSuccess: false, message: '' });
 
-class Profile extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-            blob: null,
-            isAvatarChanged: false,
-            isAvatarEditorModalVisible: false,
-            isDeletingAccount: false,
-            isHovering: false,
-            isSubmitting: false,
-            isDeleteModalOpen: false,
-            isUpdatePasswordModalOpen: false,
-            password: null,
-            profileUrl: null,
-            repeatPassword: null,
-        };
-        this.handleSubmit = this.handleSubmit.bind(this);
-        this.handleImageDelete = this.handleImageDelete.bind(this);
-        this.handleMouseEnter = this.handleMouseEnter.bind(this);
-        this.handleMouseLeave = this.handleMouseLeave.bind(this);
-        this.handleProfileModalOpen = this.handleProfileModalOpen.bind(this);
-        this.handleProfileModalClose = this.handleProfileModalClose.bind(this);
-        this.handleProfileModalOk = this.handleProfileModalOk.bind(this);
-        this.handleDeleteModalOpen = this.handleDeleteModalOpen.bind(this);
-        this.handldeDeleteModalClose = this.handldeDeleteModalClose.bind(this);
-        this.handleDeleteModalOk = this.handleDeleteModalOk.bind(this);
-        this.handlePasswordChange = this.handlePasswordChange.bind(this);
-        this.handleRepeatPasswordChange = this.handleRepeatPasswordChange.bind(this);
-        this.handleUpdatePasswordModalOpen = this.handleUpdatePasswordModalOpen.bind(this);
-        this.handleUpdatePasswordModalClose = this.handleUpdatePasswordModalClose.bind(this);
-    }
-
-    componentDidMount() {
-        // 사용자의 profile image가 있을시 이미지 설정
-        if (this.props.current_user.data.profile_url) {
-            this.setState({
-                profileUrl: `${this.props.current_user.data.profile_url}`,
-            });
+    React.useEffect(() => {
+        if (password.length > 0 && newPassword.length > 7) {
+            setIsSaveActivate(true)
         } else {
-            this.setState({ profileUrl: null });
+            setIsSaveActivate(false)
         }
+    }, [password, newPassword]);
+
+    const saveBtnStyle = {
+        borderRadius: '21px',
+        padding: '12px 24px',
+        textTransform: 'none',
+        backgroundColor: '#3E7BFA',
+        boxShadow: 'none',
     }
 
-    handleSubmit(e) {
-        e.preventDefault();
-        this.props.form.validateFields(async (err, value) => {
-            if (!err) {
-                this.setState({ isSubmitting: true });
-                const { id, profile_url } = this.props.current_user.data;
-                const formData = {
-                    ...value,
-                    id,
-                    profile_url,
-                    blob: this.state.blob,
-                    is_avatar_changed: this.state.isAvatarChanged,
-                };
-                console.log(value);
-                const request = await axios.put('/api/profile', formData, await checkTokenExpire());
-                const { is_success } = request.data;
-                if (is_success) {
-                    await this.props.fetchCurrentUserData();
-                    notification.success({
-                        message: 'Your profile has been successfully updated',
-                    });
-                } else {
-                    notification.error({
-                        message: 'Changes could not be saved due to an unexpected error',
-                    });
-                }
-                this.props.form.resetFields();
-                this.setState({ isAvatarChanged: false, isSubmitting: false });
-            }
-        });
+    const handleEyeClick = () => {
+        setIsShowPassword(!isShowPassword);
     }
 
-    handleImageDelete() {
-        this.setState({ blob: null, isAvatarChanged: true, profileUrl: null });
+    const handleBadgeClick = (e) => {
+        setIsEditDropOpen(true);
+        setAnchorEl(e.currentTarget);
     }
 
-    handleMouseEnter() {
-        this.setState({ isHovering: true });
+    const handleEditDropClose = () => {
+        setIsEditDropOpen(false);
+        setAnchorEl(null);
     }
 
-    handleMouseLeave() {
-        this.setState({ isHovering: false });
+    const handleImageChange = async (e) => {
+        if (!e.target.files) return;
+        dispatch(changeUserProfileUrl({ imageFile: await getBase64Async(e.target.files[0]), is_avatar_changed: true, currentUser: current_user }))
+
     }
 
-    handleProfileModalOpen() {
-        this.setState({ isAvatarEditorModalVisible: true });
+    const handleImageUploadClick = () => {
+        if (!fileRef.current) return;
+        fileRef.current.click();
     }
 
-    handleProfileModalClose() {
-        this.setState({ isAvatarEditorModalVisible: false });
+    const handleRemoveProfile = () => {
+        dispatch(deleteUserProfileUrl({ currentUser: current_user }))
     }
 
-    handleDeleteModalOpen() {
-        this.setState({ isDeleteModalOpen: true });
+    const handleTakePhoto = () => {
+        console.log(' 2 click')
     }
 
-    handldeDeleteModalClose() {
-        this.setState({ isDeleteModalOpen: false });
-    }
-
-    handlePasswordChange({ target }) {
-        this.setState({ password: target.value });
-    }
-
-    handleRepeatPasswordChange({ target }) {
-        this.setState({ repeatPassword: target.value });
-    }
-
-    async handleDeleteModalOk() {
-        this.setState({ isDeletingAccount: true });
-        if (!this.state.password || !this.state.repeatPassword) {
-            this.setState({ isDeletingAccount: false });
-            return notification.error({
-                message: 'Password field empty',
-                description: 'Password and/or repeat password field cannot be empty',
+    const renderEditOptions = () => {
+        let result = [];
+        result.push({
+            title: <div className="ProfileImageEditDropItem Body1">
+                <Picture />Choose from library
+            </div>,
+            onClick: () => handleImageUploadClick()
+        },
+            // {
+            //     title: <div className="ProfileImageEditDropItem Body1">
+            //         <Camera size="20" color="#4C4C4C" />Take photo
+            //     </div>,
+            //     onClick: () => handleTakePhoto()
+            // }, 
+            {
+                title: <div className="ProfileImageEditDropItem Body1" style={{ color: '#FF6565' }}>
+                    <Trash size="20" color="#FF6565" />Remove current picture
+                </div>,
+                onClick: () => handleRemoveProfile()
             });
-        }
-        if (this.state.password !== this.state.repeatPassword) {
-            notification.error({
-                message: 'Password does not match',
-                description: 'Please match the password and try again',
-            });
+        return result;
+    }
+
+    const handleSaveClick = async () => {
+        const request = await axios.put('/api/update_password', { current_password: password, new_password: newPassword }, await checkTokenExpire());
+        const { is_success, message } = request.data;
+        if (is_success) {
+            setNewPassword('');
+            setPassword('');
+            setPasswordError('');
+            setNotification({ isOpen: true, isSuccess: true, message: 'Changed successfully' })
         } else {
-            const request = await axios.delete('/api/profile', {
-                headers: { Authorization: `Bearer ${fetchToken()}` },
-                data: {
-                    id: this.props.current_user.data.id,
-                    password: this.state.password,
-                },
-            });
-            const { is_success, message, description } = request.data;
-            const notificationType = is_success ? 'success' : 'error';
-            notification[notificationType]({ message, description });
-            if (is_success) {
-                await axios.get('/api/logout');
-                setToken('');
-                setRefreshToken('');
-
-                window.location.href = '/';
+            if (message.includes('The current password you entered is incorrect')) {
+                setPasswordError('Not Correct password')
             } else {
-                notification.error({
-                    message: 'Account could not be deleted',
-                    description: 'There was an error while trying to delete the account',
-                });
+                setPasswordError(message);
             }
         }
-        this.setState({ isDeletingAccount: false });
     }
 
-    handleProfileModalOk(blob) {
-        this.setState({ blob, isAvatarChanged: true, profileUrl: blob });
-        this.handleProfileModalClose();
+    const handleLogout = async () => {
+        await axios.get('/api/logout');
+        setToken('');
+        setRefreshToken('');
+
+        window.location.href = '/';
     }
 
-    handleUpdatePasswordModalOpen() {
-        this.setState({ isUpdatePasswordModalOpen: true });
+    const handleDeleteClick = () => {
+        setIsDeleteModalOpen(!isDeleteModalOpen);
     }
 
-    handleUpdatePasswordModalClose() {
-        this.setState({ isUpdatePasswordModalOpen: false });
-    }
-
-    render() {
-        const { getFieldDecorator, isFieldsTouched } = this.props.form;
-        const { first_name, last_name, profile_url, email, title, telephone } =
-            this.props.current_user.data;
-
-        if (this.props.current_user.data === '') {
-            return null;
+    const handleDeleteAccount = async () => {
+        const request = await axios.delete('/api/profile', { headers: { Authorization: `Bearer ${fetchToken()}` } });
+        const { is_success, message } = request.data;
+        if (is_success) {
+            handleLogout();
+        } else {
+            console.log(message)
         }
+    }
 
-        return (
-            <div className="Container">
-                <div>
-                    <Avatar
-                        className={styles.UserAvatar}
-                        icon="user"
-                        onMouseEnter={this.handleMouseEnter}
-                        onMouseLeave={this.handleMouseLeave}
-                        size={200}
-                        src={this.state.profileUrl}
-                    />
-                    <div
-                        className={`${this.state.isHovering ? styles.Dimmer : styles.Hidden}`}
-                        onMouseEnter={this.handleMouseEnter}
-                        onMouseLeave={this.handleMouseLeave}
-                    >
-                        <div className={styles.UploadButtonContainer}>
-                            <Button
-                                icon="camera"
-                                shape="circle"
-                                type="primary"
-                                onClick={this.handleProfileModalOpen}
-                            />
-                            {profile_url && this.state.isHovering && (
-                                <Popconfirm
-                                    placement="right"
-                                    title="Are you sure you want to remove your profile picture?"
-                                    onConfirm={this.handleImageDelete}
-                                    okText="Yes"
-                                    okButtonProps={{ ghost: true, type: 'danger', icon: 'check' }}
-                                    cancelText="No"
-                                    cancelButtonProps={{ icon: 'close' }}
-                                >
-                                    <Button icon="delete" shape="circle" type="danger" />
-                                </Popconfirm>
-                            )}
+    const handlePasswordChange = (e, type) => {
+        let value = e.target.value
+        switch (type) {
+            case 'current':
+                setPassword(value);
+                return
+            case 'new':
+                setNewPassword(value)
+                return
+        }
+    }
+
+    const handleEnterPress = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
+    }
+
+    const renderLeftContent = (
+        <div className="ProfileInfoBox">
+            <div className="ProfileInfoItem">
+                <label className="ButtonText4">First Name</label>
+                <div className="InputText">{current_user.first_name}</div>
+            </div>
+            <div>
+                <div className="ProfileInfoItem">
+                    <label className="ButtonText4">Email</label>
+                    <div className="InputText">{current_user.email}</div>
+                </div>
+                <div className="HelperText Caption2">
+                    <div>&nbsp;</div>
+                </div>
+            </div>
+            <div className="ProfileInfoItem">
+                <label className="ButtonText4">Title</label>
+                <div className="InputText">{current_user.title ? current_user.title : <div>&nbsp;</div>}</div>
+            </div>
+        </div>
+    )
+
+    const renderRightContent = (
+        <div className="ProfileInfoBox">
+            <div className="ProfileInfoItem">
+                <label className="ButtonText4">Last Name</label>
+                <div className="InputText">{current_user.last_name}</div>
+            </div>
+            <div>
+                <div className="ProfileInfoItem">
+                    <label className="ButtonText4">Current Password</label>
+                    <form className="PasswordInput">
+                        <input
+                            className="InputText"
+                            value={password}
+                            onChange={(e) => handlePasswordChange(e, 'current')}
+                            type="password"
+                            autoComplete='off'
+                            onKeyDown={(e) => handleEnterPress(e)} />
+                    </form>
+                </div>
+                <div className="HelperText Caption2">
+                    {passwordError.length ?
+                        passwordError : <div>&nbsp;</div>}
+                </div>
+            </div>
+            <div className="ProfileInfoItem">
+                <label className="ButtonText4">New Password</label>
+                <div className="NewPasswordInput">
+                    <form className="PasswordInput">
+                        <input
+                            className="InputText"
+                            value={newPassword}
+                            onChange={(e) => handlePasswordChange(e, 'new')}
+                            type={isShowPassword ? "text" : "password"}
+                            autoComplete='off'
+                            onKeyDown={(e) => handleEnterPress(e)} />
+                    </form>
+                    <PasswordEye isShow={isShowPassword} onClick={handleEyeClick} openColor="#000000" closeColor="#7F7F7F" size={24} value={newPassword} />
+                </div>
+            </div>
+        </div>
+    )
+
+    return (
+        <div className="ProfileContainer">
+            <div className="ProfileTitle">
+                <span className="LargeTitle">Profile</span>
+            </div>
+            <div className="ProfilePageLayout">
+                <div className="ProfileContent">
+                    <div className="ProfileAvatar">
+                        <Badge
+                            overlap="circular"
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                            badgeContent={<EditBadge size={40} color="white" bgColor="#3E7BFA" onClick={handleBadgeClick} />}
+                        >
+                            <UserAvatar user={current_user} size={150} isAvatarTooltip={false} />
+                        </Badge>
+                    </div>
+                    <div className="ProfileInfo">
+                        {renderLeftContent}
+                        {renderRightContent}
+                    </div>
+                    <div className="ProfileButtonContainer">
+                        <Button variant="contained" onClick={handleSaveClick} sx={{ ...saveBtnStyle }}
+                            disabled={!isSaveActivate}
+                        >
+                            <span className="ButtonText1">Save</span>
+                        </Button>
+                    </div>
+                    <div className="ProfileDeleteContainer">
+                        <div className="LogOutBtn ButtonText3" onClick={handleLogout}>
+                            Log out
                         </div>
+                        <div className="AccountDeleteBtn ButtonText3" onClick={handleDeleteClick}>Delete Account</div>
                     </div>
                 </div>
-                <div className="ProfileInfo">
-                    <Form onSubmit={this.handleSubmit}>
-                        <Form.Item label="Email">
-                            <Input disabled className={styles.Input} value={email} />
-                        </Form.Item>
-                        <Form.Item required label="First Name">
-                            {getFieldDecorator('first_name', {
-                                rules: [{ required: true, message: 'First name is required' }],
-                                initialValue: first_name,
-                            })(
-                                <Input
-                                    autoComplete="off"
-                                    className={styles.Input}
-                                    disabled={
-                                        this.props.buttons.find(
-                                            ({ feature_id }) => feature_id === 8101,
-                                        )
-                                            ? false
-                                            : true
-                                    }
-                                />,
-                            )}
-                        </Form.Item>
-                        <Form.Item required label="Last Name">
-                            {getFieldDecorator('last_name', {
-                                rules: [{ required: true, message: 'Last name is required' }],
-                                initialValue: last_name,
-                            })(
-                                <Input
-                                    autoComplete="off"
-                                    className={styles.Input}
-                                    disabled={
-                                        this.props.buttons.find(
-                                            ({ feature_id }) => feature_id === 8101,
-                                        )
-                                            ? false
-                                            : true
-                                    }
-                                />,
-                            )}
-                        </Form.Item>
-                        <Form.Item label="Title">
-                            {getFieldDecorator('title', {
-                                initialValue: title,
-                            })(
-                                <Input
-                                    autoComplete="off"
-                                    className={styles.Input}
-                                    disabled={
-                                        this.props.buttons.find(
-                                            ({ feature_id }) => feature_id === 8101,
-                                        )
-                                            ? false
-                                            : true
-                                    }
-                                />,
-                            )}
-                        </Form.Item>
-                        <Form.Item label="Telephone">
-                            {getFieldDecorator('telephone', {
-                                initialValue: telephone,
-                            })(
-                                <Input
-                                    autoComplete="off"
-                                    className={styles.Input}
-                                    disabled={
-                                        this.props.buttons.find(
-                                            ({ feature_id }) => feature_id === 8101,
-                                        )
-                                            ? false
-                                            : true
-                                    }
-                                />,
-                            )}
-                        </Form.Item>
-                        <Button
-                            disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 8101) &&
-                                (isFieldsTouched() || this.state.isAvatarChanged)
-                                    ? false
-                                    : true
-                            }
-                            htmlType="submit"
-                            icon="save"
-                            type="primary"
-                        >
-                            Save
-                        </Button>
-                        <Button
-                            className={styles.Button}
-                            disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 8103)
-                                    ? false
-                                    : true
-                            }
-                            icon="lock"
-                            onClick={this.handleUpdatePasswordModalOpen}
-                        >
-                            Update Password
-                        </Button>
-                        <Button
-                            ghost
-                            className={styles.Button}
-                            disabled={
-                                this.props.buttons.find(({ feature_id }) => feature_id === 8102)
-                                    ? false
-                                    : true
-                            }
-                            icon="delete"
-                            type="danger"
-                            onClick={this.handleDeleteModalOpen}
-                        >
-                            Delete My Account
-                        </Button>
-                    </Form>
-                </div>
-                <AvatarEditorModal
-                    onCancel={this.handleProfileModalClose}
-                    onOk={this.handleProfileModalOk}
-                    visible={this.state.isAvatarEditorModalVisible}
-                    imgSrc={this.props.current_user.data.profile_url}
-                    // imgSrc={this.state.profileUrl}
-                />
-                <Modal
-                    destroyOnClose
-                    closable={false}
-                    cancelText="No"
-                    cancelButtonProps={{ icon: 'close' }}
-                    onCancel={this.handldeDeleteModalClose}
-                    okText="Yes"
-                    okButtonProps={{
-                        ghost: true,
-                        icon: 'check',
-                        type: 'danger',
-                        loading: this.state.isDeletingAccount,
-                    }}
-                    onOk={this.handleDeleteModalOk}
-                    title="Delete Account"
-                    visible={this.state.isDeleteModalOpen}
-                >
-                    <Text strong type="danger">
-                        <Icon theme="twoTone" twoToneColor="red" type="warning" /> Are you sure you
-                        want to delete your account? This is a one-way action and is irreversible
-                    </Text>
-                    <Form.Item label="Password" required>
-                        <Input
-                            autoComplete="off"
-                            className={styles.Input}
-                            onChange={this.handlePasswordChange}
-                            type="password"
-                        />
-                    </Form.Item>
-                    <Form.Item label="Repeat Password" required>
-                        <Input
-                            autoComplete="off"
-                            className={styles.Input}
-                            onChange={this.handleRepeatPasswordChange}
-                            type="password"
-                        />
-                    </Form.Item>
-                </Modal>
-                <Modal
-                    destroyOnClose
-                    footer={null}
-                    onCancel={this.handleUpdatePasswordModalClose}
-                    title="Update Password"
-                    visible={this.state.isUpdatePasswordModalOpen}
-                >
-                    <ProfileSecurity onSuccess={this.handleUpdatePasswordModalClose} />
-                </Modal>
             </div>
-        );
-    }
+            <OptionDropDown isMoreOptions={isEditDropOpen} closeMoreOptions={handleEditDropClose}
+                childNodes={renderEditOptions()} anchorEl={anchorEl} margin="8px 0px 0px 8px" horizontalBoxPosition="left"
+            />
+            <input type="file" accept="image/*" ref={fileRef} onChange={handleImageChange} style={{ display: 'none' }} />
+            <MessageBox title="Delete Account" description="Would you like to delete the Account?"
+                isOpen={isDeleteModalOpen} onClick={handleDeleteAccount}
+                buttonText1={<span style={{ color: '#FF6565' }}>Delete</span>}
+                buttonCount={2}
+                onCancel={handleDeleteClick}
+            />
+            <InfoNotification isOpen={notification.isOpen} onOpen={(value) => setNotification({ ...notification, isOpen: value })} text={notification.message} isSuccess={notification.isSuccess} />
+        </div>
+    );
 }
 
-function mapStateToProps({ current_user }) {
-    return {
-        buttons: current_user.data.menu.buttons,
-        current_user,
-    };
-}
-
-export default connect(mapStateToProps, {
-    fetchCurrentUserData,
-})(Form.create({ name: 'profile-edit' })(Profile));
+export default Profile;

@@ -1,13 +1,18 @@
 import * as React from 'react';
 import './Styles/TopMenu.css';
-import * as commonTypes from '../type';
+import * as commonTypes from './type';
 import ZinnoSpaceLobby from '../Common/Icon/ZinnoSpaceLobby';
+import SpaceActive from '../Common/Icon/SpaceActive';
+import SpaceInactive from '../Common/Icon/SpaceInactive';
+import ContentActive from '../Common/Icon/ContentActive';
+import ContentInactive from '../Common/Icon/ContentInactive';
 import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
 import { extractMenuByNames, extractMenuByID } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
+import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
 import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
@@ -28,6 +33,11 @@ const TopMenu = props => {
     const [activateMenu, setActivateMenu] = React.useState(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isLoadLogo, setIsLoadLogo] = React.useState(true);
+    const [openTooltip, setOpenTooltip] = React.useState({
+        notification: false,
+        setting: false,
+        profile: false
+    });
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
     const company = useSelector(state => state.company.data);
@@ -74,6 +84,7 @@ const TopMenu = props => {
 
     const handleClick = (event, feature_name) => {
         setAnchorEl(event.currentTarget);
+        handleTooltipStatus(false, feature_name)
         switch (feature_name) {
             case 'Setting':
                 return setOpenMenu({ ...openMenu, isSettingMenu: true });
@@ -83,6 +94,17 @@ const TopMenu = props => {
                 return history.push('/profile/info');
         }
     };
+
+    const handleTooltipStatus = (value, name) => {
+        switch (name) {
+            case 'Setting':
+                return setOpenTooltip({ ...openTooltip, setting: value });
+            case 'Notification':
+                return setOpenTooltip({ ...openTooltip, notification: value });
+            case 'My':
+                return setOpenTooltip({ ...openTooltip, profile: value });
+        }
+    }
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -97,21 +119,41 @@ const TopMenu = props => {
         if (company.id && company.logo_url) {
             return <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />;
         } else {
-            return <ZinnoSpaceLobby />;
+            return <ZinnoSpaceLobby width={40} height={40} />;
         }
     };
 
+    const renderIcon = (active, name) => {
+        switch (name) {
+            case 'Space':
+                if (active) return <SpaceActive size={16} color={'#2D3E60'} />
+                else return <SpaceInactive size={16} color={'#2D3E60'} />
+
+            case 'Content':
+                if (active) return <ContentActive size={16} color={'#2D3E60'} />
+                else return <ContentInactive size={16} color={'#2D3E60'} />
+        }
+    }
+
+
     const renderNotificationMenu = (feature_id, feature_name) => {
         return (
-            <React.Fragment key={feature_id}>
-                <div
-                    className="NotificationIcon"
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                    }}
+            <React.Fragment key={feature_id} >
+                <StyledToolTip title="Notification" open={openTooltip.notification}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
                 >
-                    <NotificationIcon isRemain={isRemain} />
-                </div>
+                    <div
+                        className="MenuIcon"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                        }}
+                    >
+                        <NotificationIcon isRemain={isRemain} />
+                    </div>
+                </StyledToolTip>
                 <Menu
                     anchorOrigin={{
                         vertical: 'bottom',
@@ -121,7 +163,6 @@ const TopMenu = props => {
                         vertical: 'top',
                         horizontal: 'left',
                     }}
-                    
                     MenuListProps={{
                         disablePadding: true,
                     }}
@@ -141,26 +182,34 @@ const TopMenu = props => {
     const renderMyMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
-                <div
-                    className="ProfileIcon ButtonText3"
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                    }}
+                <StyledToolTip title="Profile" open={openTooltip.profile}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
                 >
-                    {current_user.id && (
-                        <div>
-                            <UserAvatar
-                                user={{
-                                    first_name: current_user.first_name,
-                                    last_name: current_user.last_name,
-                                    profile_url: current_user.profile_url,
-                                }}
-                                size={32}
-                            />
-                        </div>
-                    )}
-                    <span>{`${current_user.first_name} ${current_user.last_name}`}</span>
-                </div>
+                    <div
+                        className="ProfileIcon ButtonText3"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                        }}
+                    >
+                        {current_user.id && (
+                            <div>
+                                <UserAvatar
+                                    user={{
+                                        first_name: current_user.first_name,
+                                        last_name: current_user.last_name,
+                                        profile_url: current_user.profile_url,
+                                    }}
+                                    size={32}
+                                    isAvatarTooltip={false}
+                                />
+                            </div>
+                        )}
+                        <span style={{ marginBottom: '1px' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                    </div>
+                </StyledToolTip>
             </React.Fragment>
         );
     };
@@ -170,7 +219,7 @@ const TopMenu = props => {
         const subMenuTitleNames = subMenuTitles.map(menu => menu.feature_name);
         let subMenuContents = [];
         for (let i = 0; i < subMenuTitles.length; i++) {
-            let tmp = extractMenuByID(level3Menus ,subMenuTitles[i].feature_id);
+            let tmp = extractMenuByID(level3Menus, subMenuTitles[i].feature_id);
             subMenuContents.push(tmp);
         };
         let subMenuContentNodes = [];
@@ -178,7 +227,8 @@ const TopMenu = props => {
             let result = [];
             subMenuContents[i].map((node) => {
                 result.push(
-                    { title: <span className="Body1">{node.feature_name}</span>,
+                    {
+                        title: <span className="Body1">{node.feature_name}</span>,
                         onClick: () => history.push(`${node.url}`)
                     }
                 )
@@ -192,19 +242,27 @@ const TopMenu = props => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
-                <div
-                    onClick={e => {
-                        handleClick(e, feature_name);
-                        handleMenuSelect('Setting', feature_id);
-                    }}
+                <StyledToolTip title="Setting" open={openTooltip.setting}
+                    onOpen={() => handleTooltipStatus(true, feature_name)}
+                    onClose={() => handleTooltipStatus(false, feature_name)}
+                    onMouseEnter={() => handleTooltipStatus(true, feature_name)}
+                    onMouseLeave={() => handleTooltipStatus(false, feature_name)}
                 >
-                    <Setting size={'32'} />
-                </div>
-                <OptionDropDown anchorEl={anchorEl} 
-                isMoreOptions={openMenu.isSettingMenu} 
-                closeMoreOptions={handleClose} 
-                subTitles={subMenuNames}
-                childNodes={subMenuContents} margin="16px 0px 0px 0px" />
+                    <div
+                        className="MenuIcon"
+                        onClick={e => {
+                            handleClick(e, feature_name);
+                            handleMenuSelect('Setting', feature_id);
+                        }}
+                    >
+                        <Setting size={'32'} isDisableRipple={true} />
+                    </div>
+                </StyledToolTip>
+                <OptionDropDown anchorEl={anchorEl}
+                    isMoreOptions={openMenu.isSettingMenu}
+                    closeMoreOptions={handleClose}
+                    subTitles={subMenuNames}
+                    childNodes={subMenuContents} margin="16px 0px 0px 0px" />
             </React.Fragment>
         )
     }
@@ -219,26 +277,31 @@ const TopMenu = props => {
                             onClick={() =>
                                 handleMenuClick(
                                     commonTypes.MAIN_MENU_SPACE.type,
-                                '/',
+                                    '/',
                                 )
                             }
                         >
-                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby />}
+                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
                         </button>
                         <div className="MenuContainer">
-                            {commonTypes.menu.map(element => (
-                                <button
-                                    key={element.name}
-                                    className={
-                                        activateMenu === element.type
-                                            ? 'ButtonText1 Menu Active'
-                                            : 'ButtonText1 Menu'
-                                    }
-                                    onClick={() => handleMenuClick(element.type, element.url)}
-                                >
-                                    {element.name}
-                                </button>
-                            ))}
+                            {commonTypes.menu.map(element => {
+                                let active = activateMenu === element.type
+                                return (
+                                    <button
+                                        key={element.name}
+                                        className={'Menu ' + (
+                                            active
+                                                ? 'ButtonText1 Active'
+                                                : 'ButtonText2'
+                                        )
+                                        }
+                                        onClick={() => handleMenuClick(element.type, element.url)}
+                                    >
+                                        {renderIcon(active, element.name)}{element.name}
+                                    </button>
+                                )
+                            }
+                            )}
                         </div>
                     </div>
                     <div className="RightContent">

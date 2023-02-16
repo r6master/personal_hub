@@ -154,8 +154,8 @@ const SignIn = props => {
                     {emailError
                         ? emailError
                         : null || (email && email.length === 0)
-                        ? 'Email is required'
-                        : null}
+                            ? 'Email is required'
+                            : null}
                 </FormHelperText>
             </div>
             <div className="InputBox">

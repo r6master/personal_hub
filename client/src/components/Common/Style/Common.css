@@ -267,13 +267,13 @@
   top: 104px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);;
+  background: rgba(0, 0, 0, 0.7);
 
   color: #FFFFFF;
 }
 
 .InfoNotificationCheck {
-  display:flex;
+  display: flex;
   align-items: center;
   text-align: center;
 }
@@ -389,11 +389,13 @@
 
 .Pagination .Num:hover {
   background-color: #e6e6e6;
+  color: #000000;
 }
 
 .Pagination .Num.Active,
 .Pagination .Num:active {
   background-color: #3E7BFA;
+  color: #FFFFFF;
   cursor: default;
 }
 
@@ -529,20 +531,21 @@
   padding: 1rem;
 }
 
-.InActiveInput{
+.InActiveInput {
   background-color: #F3F4F5;
 }
 
-.ResetKeywordButton{
+.ResetKeywordButton {
   display: flex;
 }
 
-.ShowResetButton{
+.ShowResetButton {
   visibility: unset;
   cursor: pointer;
   display: flex;
 }
-.HideResetButton{
+
+.HideResetButton {
   visibility: hidden;
 }
 
@@ -875,22 +878,31 @@
 /* End AddUsers */
 
 /* Table Layout */
-.TableLayout {
+.CommonTableLayout {
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-.TableLayout .TableContainerBox {
+.CommonTableLayout .CommonTableContainer {
+  overflow: auto;
+  -ms-overflow-style: none;
+}
+
+.CommonTableLayout .CommonTableContainer::-webkit-scrollbar {
+  display: none;
+}
+
+.CommonTableLayout .CommonTableBox {
   display: flex;
   flex-direction: column;
   flex: 1;
   margin-bottom: 2rem;
   height: 100%;
   width: 100%;
-  max-height: 40.68rem;
+  /* max-height: 40.68rem; */
   /* min-height: 540px; */
-  /* min-width: 1368px; */
+  min-width: 684px;
 }
 
 .PaginationLayout {
@@ -902,7 +914,11 @@
   margin: 0px;
 }
 
-.TableLayout .TableHeader {
+.CommonTableLayout .CommonTableHeader {
+  position: sticky;
+  top: 0;
+  background-color: #ffffff;
+  z-index: 1000;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -911,19 +927,10 @@
   padding: 16px 24px 8px;
   border-bottom: 2px solid #E6E6E6;
   border-radius: 4px 4px 0px 0px;
-  gap:24px;
+  gap: 24px;
 }
 
-.TableLayout .TableBody {
-  overflow: auto;
-  -ms-overflow-style: none;
-}
-
-.TableLayout .TableBody::-webkit-scrollbar {
-  display: none;
-}
-
-.TableLayout .TableRow {
+.CommonTableLayout .CommonTableRow {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -936,21 +943,21 @@
   gap: 24px;
 }
 
-.TableLayout .TableRow:hover {
+.CommonTableLayout .CommonTableRow:hover {
   background-color: #E6E6E6;
 }
 
-.TableLayout .SelectedRow {
+.CommonTableLayout .SelectedRow {
   background-color: #E6E6E6;
 }
 
-.TableLayout .TableCell .Title {
+.CommonTableLayout .CommonTableCell .Title {
   display: flex;
   align-items: center;
   gap: 18px;
 }
 
-.TableLayout .TableCell .Creator {
+.CommonTableLayout .CommonTableCell .Creator {
   display: flex;
   justify-content: center;
 }
@@ -961,9 +968,10 @@
   text-overflow: ellipsis;
   margin: 0;
 }
+
 @media(max-width: 1536px) {
 
-  .TableLayout .TableRow{
+  .CommonTableLayout .CommonTableRow {
     height: 56px;
   }
 }
@@ -1190,15 +1198,14 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.1);
   z-index: 35000;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   padding: 0px;
-  background: #F2F2F2;
-  backdrop-filter: blur(11px);
-  border-radius: 8px;
+  background: #FFFFFF;
+  border-radius: 14px;
 }
 
 .MessageBox .MessageBoxContent {
@@ -1207,29 +1214,18 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  padding: 16px;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
-  gap: 4px;
+  padding: 20px 16px;
+  border-radius: 14px 14px 0px 0px;
+  border-bottom: 0.5px solid #E6E6E6;
+  gap: 2px;
 }
 
 .MessageBox .MessageBoxContent .Title {
-  color: #12273D;
-  font-family: Noto Sans;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 22px;
-  letter-spacing: 0em;
-  text-align: center;
+  color: #000000;
 }
 
 .MessageBox .MessageBoxContent .Description {
-  font-family: Noto Sans;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: -0.07999999821186066px;
-  text-align: center;
-  color: #12273D;
+  color: #000000;
 }
 
 .MessageBox .MessageBoxVerticalButtons {
@@ -1253,6 +1249,7 @@
   height: 100%;
   color: #007AFF;
   cursor: pointer;
+  border-right: 0.5px solid #E6E6E6;
 }
 
 .MessageBox .MessageBoxHorizonButtons .ConfirmButton {
@@ -1306,6 +1303,7 @@
   color: #007AFF;
   cursor: pointer;
 }
+
 /* End MessageBox */
 
 /*DropBox Modal*/
@@ -1346,7 +1344,7 @@
   border-radius: 10px;
 }
 
-.DropDownContainer .DeleteBtn{
+.DropDownContainer .DeleteBtn {
   color: #FF6565;
 }
 

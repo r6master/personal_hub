@@ -5,12 +5,16 @@ import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 
 const UserAvatar = props => {
-    const { user, size, color } = props;
+    const { user, size, color, isAvatarTooltip } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
+    const [isTooltip, setIsTooltip] = React.useState(true);
 
     React.useEffect(() => {
         setIconSize(size);
+        if (isAvatarTooltip === false) {
+            setIsTooltip(false);
+        }
     }, []);
 
     const renderAvatar = user => {
@@ -24,23 +28,24 @@ const UserAvatar = props => {
                         sx={{
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
-                            fontSize: '.75rem',
                             bgcolor: randomColor(user.first_name + user.last_name),
                             border: '1px solid #E6E6E6'
                         }}
-                        >
-                        {user.first_name[0].toUpperCase()}
-                        {user.last_name[0].toUpperCase()}
+                    >
+                        <span className={iconSize >= 150 ? 'ProfileAvatarText' : 'AvatarText'}>
+                            {user.first_name[0].toUpperCase()}
+                            {user.last_name[0].toUpperCase()}
+                        </span>
                     </Avatar>
                 );
             } else {
                 tempAvatar = (
                     <div style={{
-                            backgroundColor: '#ffffff', 
-                            borderRadius: '50%', 
-                            tabindex: '-1', 
-                            border: 'none'
-                        }}>
+                        backgroundColor: '#ffffff',
+                        borderRadius: '50%',
+                        tabindex: '-1',
+                        border: 'none'
+                    }}>
                         <Avatar
                             alt={user.first_name[0] + user.last_name[0]}
                             src={user.profile_url}
@@ -53,9 +58,11 @@ const UserAvatar = props => {
                 );
             }
 
-            tempAvatar = (
-                <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>{tempAvatar}</StyledToolTip>
-            );
+            if (isTooltip === true) {
+                tempAvatar = (
+                    <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>{tempAvatar}</StyledToolTip>
+                )
+            }
 
             if (color) {
                 tempAvatar = (

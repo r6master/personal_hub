@@ -5,7 +5,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import CrossSmall2 from '../../Common/Icon/CrossSmall2';
-import * as commonTypes from '../../type';
+import * as commonTypes from '../type';
 import { useSelector } from 'react-redux';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
 import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
@@ -748,7 +748,7 @@ const ContentUploadModal = props => {
                         defaultCollapseIcon={<ExpandMore />}
                         defaultExpandIcon={<ChevronRight />}
                         onNodeToggle={handleTreeItemToggle}
-                        // sx={{ overflowY: 'auto' }}
+                    // sx={{ overflowY: 'auto' }}
                     >
                         {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
                     </TreeView>
@@ -844,7 +844,7 @@ const ContentUploadModal = props => {
                 width={'43.25rem'}
                 height={'53.125rem'}
                 action={null}
-                // isDisabled={ableToUpload}
+            // isDisabled={ableToUpload}
             />
             <AutoChapterCapturingModal
                 isOpen={isAutoCut}

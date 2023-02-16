@@ -10,13 +10,13 @@
 
 @keyframes slideUp {
   0% {
-      opacity: 0;
-      transform: translateX(-30px)
+    opacity: 0;
+    transform: translateX(-30px)
   }
 
   100% {
-      opacity: 1;
-      transform: translateX(0)
+    opacity: 1;
+    transform: translateX(0)
   }
 }
 
@@ -62,14 +62,14 @@
   margin-bottom: 1rem;
 }
 
-.SpacesPageLayout .TitleLayout .Title{
-  color: #4C4C4C;
+.SpacesPageLayout .TitleLayout .Title {
+  color: #000000;
 }
 
 .SpacesCreateBtn {
   display: flex;
   height: 48px;
-  border-radius: 21px;
+  border-radius: 20px;
   background-color: #3E7BFA;
   color: white;
   box-shadow: none;
@@ -538,18 +538,19 @@
 .SpacesModalHeader {
   position: relative;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   width: 100%;
   height: 30px;
 }
 
 .SpacesModalTitle {
+  position: absolute;
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-top:4px;
-  margin-bottom: 3px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .SpacesModalTitle label {
@@ -557,18 +558,13 @@
 }
 
 .SpacesModalConfirmButton {
-  margin-top: 4px;
-  margin-bottom: 3px;
-}
-
-.SpacesModalConfirmButton button {
-  display: flex;
-  padding: 6px;
-  justify-content: flex-end;
+  position: absolute;
+  right: 0;
 }
 
 .SpacesModalClose {
-  margin: 3px 0px;
+  left: 0px;
+  position: absolute;
 }
 
 .SpacesModalContent {
@@ -587,15 +583,6 @@
   height: auto;
   justify-content: flex-end;
   align-items: center;
-}
-
-.SpacesModalTitle label {
-  display: flex;
-  align-items: center;
-  flex: none;
-  order: 1;
-  flex-grow: 0;
-  margin-left: 8px;
 }
 
 
@@ -618,14 +605,14 @@
   padding: 32px 45px;
 }
 
-.SpaceQRModal .Header{
+.SpaceQRModal .Header {
   display: flex;
   align-items: center;
   width: 100%;
   height: 24px;
 }
 
-.SpaceQRModal .Header div{
+.SpaceQRModal .Header div {
   width: 24px;
   height: 24px;
 }
@@ -643,12 +630,12 @@
   color: #12273D;
 }
 
-.SpaceQRModal .QR{
+.SpaceQRModal .QR {
   margin-top: 32px;
   padding: 8px;
 }
 
-.SpaceQRModal .MainLabel{
+.SpaceQRModal .MainLabel {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -656,7 +643,7 @@
   color: #12273D;
 }
 
-.SpaceQRModal .SubLabel{
+.SpaceQRModal .SubLabel {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -664,11 +651,22 @@
   color: #596777;
   text-align: center;
 }
+
 /* End Spaces Modal*/
 
 /* Lobby Table */
 .PrivacyIcon {
   margin-top: 8px
+}
+
+.ConfirmMessageBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 100%;
+  background-color: inherit;
 }
 
 .ConfirmMessage {
@@ -677,7 +675,7 @@
   left: 41.25%;
   z-index: 35000;
   width: 270px;
-  background: #FFFFFF; 
+  background: #FFFFFF;
   box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
   border-radius: 14px;
 
@@ -780,18 +778,20 @@
 
 /* pdf */
 /* .pdf-canvas .canvas-container{ */
-.pdf-container .canvas-container{
-  position: absolute !important;;
+.pdf-container .canvas-container {
+  position: absolute !important;
+  ;
   top: 0;
 }
 
-.pdf-container{
+.pdf-container {
   display: flex;
   justify-content: center;
   transform-origin: center 0;
   width: 100%;
   height: 100%;
 }
+
 /* End pdf */
 
 @media(max-height: 550px) {
@@ -821,5 +821,3 @@
     height: 3rem;
   }
 }
-
-

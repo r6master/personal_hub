@@ -9,7 +9,7 @@ import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchContents, resetContents, resetResource, setContentsPage } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
-import * as commonTypes from '../../type';
+import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ContentUploadModal from './ContentUploadModal';
 import { checkTokenExpire } from '../../../utils/auth';

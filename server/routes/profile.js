@@ -30,6 +30,7 @@ module.exports = (app) => {
           blob,
           id,
           null,
+          true,
           false
         );
         await storage.uploadFile(extractedThumbnailFile);
@@ -48,7 +49,6 @@ module.exports = (app) => {
       if (!is_avatar_changed && !blob) {
         new_profile_url = profile_url;
       }
-      console.log(req.body)
       await query.update_user_info(
         id,
         first_name,
@@ -61,6 +61,7 @@ module.exports = (app) => {
       return res.status(201).send({
         is_success: true,
         message: 'Profile has been updated',
+        url: await storage.convertResourceAddress(new_profile_url),
       });
     } catch (err) {
       logger.error(`Error while updating profile: ${err}`);

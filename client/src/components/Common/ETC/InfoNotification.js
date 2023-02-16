@@ -43,7 +43,7 @@ const InfoNotification = props => {
 
         if (isSuccess !== undefined) {
             result.push(
-                <div className="InfoNotificationCheck">
+                <div className="InfoNotificationCheck" key='success'>
                     {isSuccess ? <ConfirmCheck /> : <Fail />}
                 </div>,
             );
@@ -51,7 +51,7 @@ const InfoNotification = props => {
 
         if (progressValue && isCompleted) {
             result.push(
-                <div className="InfoNotificationText Body1">
+                <div className="InfoNotificationText Body1" key='successFail'>
                     {isSuccess ? successText : failText}
                 </div>,
             );
@@ -61,6 +61,7 @@ const InfoNotification = props => {
                     <div
                         className="InfoNotificationProgress"
                         style={{ display: `${progressValue ? 'block' : 'none'}` }}
+                        key='progress'
                     >
                         <CircularProgress
                             variant="determinate"
@@ -76,12 +77,12 @@ const InfoNotification = props => {
                 </>,
             );
         } else {
-            result.push(<div className="InfoNotificationText Body1">{text}</div>);
+            result.push(<div className="InfoNotificationText Body1" key='text'>{text}</div>);
         }
 
         if (buttonText) {
             result.push(
-                <div className="InfoNotificationCancelButton ButtonText4">
+                <div className="InfoNotificationCancelButton ButtonText4" key='button'>
                     <div
                         onClick={onCancel}
                         style={{
@@ -105,8 +106,8 @@ const InfoNotification = props => {
                 isOpen
                     ? 'InfoNotification Body1 Show'
                     : text
-                    ? 'InfoNotification Body1 Hide'
-                    : 'InfoNotification Body1'
+                        ? 'InfoNotification Body1 Hide'
+                        : 'InfoNotification Body1'
             }
             style={{
                 gap: isCompleted ? '8px' : '16px',

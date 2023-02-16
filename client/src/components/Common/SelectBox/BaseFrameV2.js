@@ -5,7 +5,7 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value } = props;
+    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickcolor } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -67,15 +67,10 @@ const BaseFrame = props => {
     };
 
     return (
-        <section
-            className="SelectBoxBaseFrame"
-            onClick={e => {
-                setAnchorEl(e.currentTarget);
-            }}
-        >
+        <section className="SelectBoxBaseFrame" onClick={(e) => { setAnchorEl(e.currentTarget) }}>
             <button
                 className={changeButtonCSS()}
-                style={{ borderRadius: borderRadius ? borderRadius : '' }}
+                style={{ 'borderRadius': (borderRadius ? borderRadius : '') }}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
@@ -86,7 +81,7 @@ const BaseFrame = props => {
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon color={color ? color : null} />
+                        <ChevronDownIcon color={arrowColor ? (isContentOption ? arrowClickcolor : arrowColor) : null} />
                     </div>
                 ) : (
                     <SearchClearButton
@@ -108,7 +103,7 @@ const BaseFrame = props => {
                 margin="8px 0px 0px 0px"
                 horizontalBoxPosition="left"
             />}
-        </section>
+        </section >
     );
 };
 
