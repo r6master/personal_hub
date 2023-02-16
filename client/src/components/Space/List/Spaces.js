@@ -257,7 +257,7 @@ const Spaces = props => {
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={privacyLevel}
+                        item={[{ type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' }, { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' }]}
                         onChange={handleChangePrivacyOption}
                         arrowColor={'#9E9EA7'}
                         arrowClickcolor={'#FFFFFF'}

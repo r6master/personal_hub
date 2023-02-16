@@ -68,11 +68,10 @@ const CamImageViewer = props => {
             if (!contentControl.control.data.isPlay) {
                 setIsLoading(true);
                 const now = new Date();
-                    console.log(
-                        `${
-                            now.toLocaleString() + '.' + now.getMilliseconds()
-                        } - [4-1]. isPlay: ` + contentControl.control.data.isPlay,
-                    );
+                console.log(
+                    `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay: ` +
+                        contentControl.control.data.isPlay,
+                );
 
                 if (contentControl.control.data.url) {
                     const now = new Date();
@@ -101,7 +100,7 @@ const CamImageViewer = props => {
     }, [contentMarkup]);
 
     const convertImageSize = data => {
-        if(!data) return;
+        if (!data) return;
         const now = new Date();
         console.log(
             `${now.toLocaleString() + '.' + now.getMilliseconds()} - [14]. image 사이즈 조정 `,
@@ -113,13 +112,18 @@ const CamImageViewer = props => {
             setIsLoading(false);
         };
         img.src = data;
-        console.log(data)
+        console.log(data);
     };
 
     function drawCanvas(canvas, img) {
         let resultWidth = 0;
         let resultHeight = 0;
-
+        if (
+            !document.getElementsByClassName('ContentsScreen')[0] ||
+            !document.getElementsByClassName('ContentsScreen')[0].clientWidth ||
+            !document.getElementsByClassName('ContentsScreen')[0].clientHeight
+        )
+            return;
         let width = document.getElementsByClassName('ContentsScreen')[0].clientWidth;
         let height = document.getElementsByClassName('ContentsScreen')[0].clientHeight;
         const size = getBasedOnLargeSizeDrawSize(
@@ -140,7 +144,9 @@ const CamImageViewer = props => {
         setData(canvas.toDataURL());
         const now = new Date();
         console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 ${size.width}x${size.height}`,
+            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 ${
+                size.width
+            }x${size.height}`,
         );
     }
 
@@ -237,8 +243,12 @@ const CamImageViewer = props => {
                                 controls: content.controls ? content.controls : [],
                             }}
                             isControl={isControl}
-                            width={document.getElementsByClassName('ContentsScreen')[0].clientWidth}
+                            width={
+                                document.getElementsByClassName('ContentsScreen')[0] &&
+                                document.getElementsByClassName('ContentsScreen')[0].clientWidth
+                            }
                             height={
+                                document.getElementsByClassName('ContentsScreen')[0] &&
                                 document.getElementsByClassName('ContentsScreen')[0].clientHeight
                             }
                         />

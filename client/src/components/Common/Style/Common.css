@@ -389,11 +389,13 @@
 
 .Pagination .Num:hover {
   background-color: #e6e6e6;
+  color: #000000;
 }
 
 .Pagination .Num.Active,
 .Pagination .Num:active {
   background-color: #3E7BFA;
+  color: #FFFFFF;
   cursor: default;
 }
 

@@ -26,7 +26,7 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
-import InfoNotification from '../../../Common/ETC/InfoNotification'
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const ImageViewer = props => {
     const { content, isControl, width, height, isFollow } = props;
@@ -34,12 +34,11 @@ const ImageViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
     const contentControl = useSelector(state => state.content_control);
-    const currentUser = useSelector(state => state.current_user);
     const imageRef = React.useRef();
     const scrollRef = React.useRef();
     const originImage = React.useRef();
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const [zoom, setZoom] = React.useState(100);
+    const currentZoom = React.useRef(100);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -59,6 +58,16 @@ const ImageViewer = props => {
 
     // initialize
     React.useEffect(() => {
+        return () => {
+            if (!content.activate && fabricObject && fabricObject.getContext()) {
+                fabricObject.setWidth(1);
+                fabricObject.setHeight(1);
+                fabricObject.getContext().clearRect(0, 0, 1, 1);
+            }
+        };
+    }, [fabricObject]);
+
+    React.useEffect(() => {
         dispatch(
             setSpaceToolBarOption({
                 type: 'mode',
@@ -70,6 +79,7 @@ const ImageViewer = props => {
         setFabricObject(null);
         initFabric();
         setIsLoading(false);
+
         return () => {
             if (fabricObject && fabricObject.getContext()) {
                 fabricObject.setWidth(1);
@@ -162,6 +172,9 @@ const ImageViewer = props => {
         fabricObject.renderAll();
     }, [contentMarkup]);
 
+    let pausePanning = false;
+    let zoomStartScale = null;
+
     //toolbar option이 변경되었을때 tool option 설정
     React.useEffect(() => {
         if (fabricObject === null || !isControl) return;
@@ -194,6 +207,10 @@ const ImageViewer = props => {
             }
 
             if (toolBarOption.mode === types.HAND_TOOL) {
+                // const panel = document.getElementsByClassName('pinch-zoom-container')[0];
+                // panel.style.position = 'absolute';
+                // panel.style.overflow = '';
+
                 fabricObject.discardActiveObject();
             }
 
@@ -304,6 +321,7 @@ const ImageViewer = props => {
 
     //eventOff
     const eventOff = () => {
+        if(!fabricObject) return;
         fabricObject.defaultCursor = 'default';
         fabricObject.off('mouse:up');
         fabricObject.off('mouse:down');
@@ -311,6 +329,7 @@ const ImageViewer = props => {
         fabricObject.off('erasing:end');
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
+        //fabricObject.off('touch:gesture')
         fabricObject.requestRenderAll();
         fabricObject.isDrawingMode = false;
         fabricObject.selection = false;
@@ -358,6 +377,19 @@ const ImageViewer = props => {
         const canvas = new fabric.Canvas(originCanvas.id);
         setFabricObject(canvas);
 
+        canvas.on('touch:gesture', function (e) {
+            if (e.e.touches && e.e.touches.length == 2) {
+                eventOff();
+                pausePanning = true;
+                if (e.self.state == 'start') {
+                    zoomStartScale = canvas.getZoom();
+                }
+                var delta = zoomStartScale * e.self.scale;
+                handleZoom(delta * 100);
+                pausePanning = false;
+            }
+        });
+
         // let img = new Image();
         // img.crossOrigin = 'anonymous';
         // img.onload = async () => {
@@ -368,6 +400,7 @@ const ImageViewer = props => {
                 image.set('selectable', false);
                 image.set('evented', false);
                 image.set('erasable', false);
+                image.set('temporary', false);
 
                 let saveRatio;
                 let savePan;
@@ -424,10 +457,25 @@ const ImageViewer = props => {
                         addObject(canvas, element);
                     });
                 }
+
                 setStdRatio(ratio);
-                setZoom(ratio * 100);
+                currentZoom.current = ratio * 100;
                 if (saveRatio) {
-                    changeZoom(canvas, saveRatio * ratio * 100);
+                    if (isMobile) {
+                        const maxRatio =
+                            Math.sqrt((4096 * 4096 * image.height) / image.width) /
+                            2 /
+                            image.height;
+                        if (saveRatio * ratio > maxRatio) {
+                            changeZoom(canvas, maxRatio * 100);
+                        } else {
+                            changeZoom(canvas, saveRatio * ratio * 100);
+                        }
+                    } else {
+                        changeZoom(canvas, saveRatio * ratio * 100);
+                    }
+                } else {
+                    changeZoom(canvas, ratio * 100);
                 }
 
                 canvas.renderAll();
@@ -647,6 +695,7 @@ const ImageViewer = props => {
                 strokeLineCap: 'round',
                 strokeLineJoin: 'round',
                 fill: null,
+                temporary: true
             },
         );
         fabricObject.add(path);
@@ -770,6 +819,7 @@ const ImageViewer = props => {
             editingBorderColor: '#ffffff',
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
+            temporary: true
         });
 
         renderObjectConrol(target);
@@ -830,6 +880,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
                 object.animate('opacity', '0', {
@@ -857,6 +908,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
             }
@@ -877,6 +929,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true
                     },
                 );
             }
@@ -893,6 +946,7 @@ const ImageViewer = props => {
                     lockScalingFlip: true,
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
+                    temporary: true
                 });
                 renderObjectConrol(object);
             }
@@ -934,7 +988,8 @@ const ImageViewer = props => {
     const cleanObject = () => {
         try {
             fabricObject.getObjects().forEach(function (o) {
-                if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
+                if (o.temporary === false) return;
+                fabricObject.remove(o);
             });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -1026,7 +1081,7 @@ const ImageViewer = props => {
         setNotification({
             ...notification,
             open: isOpen,
-        })
+        });
     };
 
     const changeZoom = (canvas, changeZoom) => {
@@ -1041,12 +1096,11 @@ const ImageViewer = props => {
                 setNotification({
                     open: true,
                     isSuccess: false,
-                    message: 'The maximum zoom size has been exceeded.'
-                })
+                    message: 'The maximum zoom size has been exceeded.',
+                });
                 return;
             }
-
-            setZoom(changeZoom);
+            currentZoom.current = changeZoom;
             canvas.setWidth(width);
             canvas.setHeight(height);
 
@@ -1100,7 +1154,7 @@ const ImageViewer = props => {
             document.addEventListener('mousemove', mouseMoveHandler);
             document.addEventListener('mouseup', mouseUpHandler);
         }
-        handleZoom(zoom);
+        handleZoom(currentZoom.current);
     };
 
     const mouseMoveHandler = function (e) {
@@ -1114,11 +1168,14 @@ const ImageViewer = props => {
             dx = e.clientX - pos.x;
             dy = e.clientY - pos.y;
         }
-
-        // Scroll the element
         imageRef.current.scrollTop = pos.top - dy;
         imageRef.current.scrollLeft = pos.left - dx;
+        
+        // Scroll the element
+        sendPanData();
+    };
 
+    const sendPanData = () =>{
         const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
         const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
@@ -1133,7 +1190,7 @@ const ImageViewer = props => {
             },
         };
         addControl(types.PAN, control_data);
-    };
+    }
 
     const mouseUpHandler = function () {
         document.removeEventListener('mousemove', mouseMoveHandler);
@@ -1142,6 +1199,12 @@ const ImageViewer = props => {
         document.removeEventListener('touchend', mouseUpHandler);
 
         scrollRef.current.style.cursor = 'grab';
+    };
+
+    const handleScrollPage = e => {
+        if (isControl) {
+            sendPanData();
+        }
     };
 
     return (
@@ -1167,6 +1230,7 @@ const ImageViewer = props => {
                             ? 'flex-start'
                             : 'center',
                 }}
+                onScroll={handleScrollPage}
             >
                 <div
                     className="ScrollFrame"
@@ -1185,7 +1249,7 @@ const ImageViewer = props => {
                         <ToolBar
                             toolType={content.type}
                             content={content}
-                            zoom={zoom}
+                            zoom={currentZoom.current}
                             onZoom={handleZoom}
                             onUndo={handleUndo}
                             onRedo={handleRedo}
@@ -1195,7 +1259,12 @@ const ImageViewer = props => {
                 )}
             </div>
             {isLoading && <PageLoading />}
-            <InfoNotification isOpen={notification.open} text={notification.message} onOpen={handleNotificationStatus} isSuccess={notification.isSuccess}/>
+            <InfoNotification
+                isOpen={notification.open}
+                text={notification.message}
+                onOpen={handleNotificationStatus}
+                isSuccess={notification.isSuccess}
+            />
         </>
     );
 };

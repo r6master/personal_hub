@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { ActionCreators } from 'redux-undo';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import {
@@ -1142,7 +1141,6 @@ const RemoveCamViewer = props => {
                     </div>
                 </>
             )}
-            <InfoNotification value={notification.value} isOpen={notification.isOpen} />
         </div>
     );
 };
