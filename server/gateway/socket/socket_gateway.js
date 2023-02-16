@@ -9,6 +9,7 @@ const commonTypes = require('../../common_types');
 const spaceProcessor = require('../../processors/space_processor');
 const spaceContentProcessor = require('../../processors/space_content_processor');
 const { v4: uuidv4 } = require('uuid');
+const userGarbageCollector = require('../../utils/user_garbage_collector')();
 
 let spaces = {};
 /*
@@ -49,6 +50,21 @@ exports.exportEmitSocket = ({ socket_id, space_id, responseType, result }) => {
     io.sockets.in(space_id).emit('zinno_event', result);
   }
 };
+
+
+exports.banSpaceUser = (space_id, user_id) =>{
+  io.sockets.in(space_id).emit('zinno_event', [{
+    transaction_id: uuidv4(),
+    option: {},
+    type: commonTypes.NOTIFY,
+    sender_id: commonTypes.SERVER_ID,
+    event: commonTypes.USER_SPACE_EXIT,
+    data: {
+      type: 'exit',
+      id: user_id,
+    },
+  }]);
+}
 
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
@@ -697,7 +713,7 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.ZOOM ||
             transaction.event === commonTypes.PAN ||
             transaction.event === commonTypes.PLAY ||
-            transaction.event === commonTypes.MARKUP_TIMELINE ||
+            transaction.event === commonTypes.TIMELINE ||
             transaction.event === commonTypes.MARKUP_PLAY
           ) {
             await spaceContentProcessor.spaceContentAddControl(

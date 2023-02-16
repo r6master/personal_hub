@@ -39,34 +39,43 @@ const BaseFrame = props => {
         return result;
     };
 
-    const handleClick = (element) => {
+    const handleClick = element => {
         setIsContentOption(!isContentOption);
         handleChangeSelect(element);
-    }
+    };
 
     const handleClose = () => {
         setIsOpen(!isOpen);
         setIsContentOption(!isContentOption);
-    }
+    };
 
     const renderOptions = () => {
-        let result = []
+        if (!item) return;
+
+        let result = [];
         for (let i = 0; i < item.length; i++) {
-            result.push(
-                { title: <div key={i}>
+            result.push({
+                title: (
+                    <div key={i}>
                         <label className="Body1">{item[i].name.toLowerCase()}</label>
-                    </div>,
-                onClick: () => handleClick(item[i]) }
-            );
+                    </div>
+                ),
+                onClick: () => handleClick(item[i]),
+            });
         }
         return result;
-    }
+    };
 
     return (
-        <section className="SelectBoxBaseFrame" onClick={(e) => {setAnchorEl(e.currentTarget) }}>
+        <section
+            className="SelectBoxBaseFrame"
+            onClick={e => {
+                setAnchorEl(e.currentTarget);
+            }}
+        >
             <button
                 className={changeButtonCSS()}
-                style={{'borderRadius' : (borderRadius ? borderRadius : '')}}
+                style={{ borderRadius: borderRadius ? borderRadius : '' }}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
@@ -90,11 +99,15 @@ const BaseFrame = props => {
                     />
                 )}
             </button>
-            <OptionDropDown isMoreOptions={isOpen} closeMoreOptions={handleClose} 
-            anchorEl={anchorEl} childNodes={renderOptions()} width="139px" margin="8px 0px 0px 0px"
-            horizontalBoxPosition="left"
-
-            />
+            {item && <OptionDropDown
+                isMoreOptions={isOpen}
+                closeMoreOptions={handleClose}
+                anchorEl={anchorEl}
+                childNodes={renderOptions()}
+                width="139px"
+                margin="8px 0px 0px 0px"
+                horizontalBoxPosition="left"
+            />}
         </section>
     );
 };

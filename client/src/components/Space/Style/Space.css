@@ -2068,6 +2068,13 @@ button.PenSizeFrame:nth-last-child {
     left: 0;
     top: 0;
     cursor: grab;
+    z-index: 3;
+}
+
+.pinch-zoom-container{
+    position: absolute;
+    left: 0;
+    top: 0;
     z-index: 2;
 }
 
