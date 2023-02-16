@@ -75,19 +75,31 @@
 
 .TopMenu .LeftContent .MenuContainer {
     display: flex;
-    gap: 1.5rem;
+    gap: 8px;
 }
 
 .TopMenu .LeftContent .Menu {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
     cursor: pointer;
-    background-color: transparent;
     border: none;
-    padding: unset;
-    color: #7F7F7F
+    background: transparent;
+    padding: 8px 16px 9px;
+    gap: 8px;
+}
+
+.TopMenu .LeftContent .Menu:hover {
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 .TopMenu .LeftContent .Active {
     color: black;
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 /* Notification */

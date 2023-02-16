@@ -1,7 +1,11 @@
 import * as React from 'react';
 import './Styles/TopMenu.css';
-import * as commonTypes from '../type';
+import * as commonTypes from './type';
 import ZinnoSpaceLobby from '../Common/Icon/ZinnoSpaceLobby';
+import SpaceActive from '../Common/Icon/SpaceActive';
+import SpaceInactive from '../Common/Icon/SpaceInactive';
+import ContentActive from '../Common/Icon/ContentActive';
+import ContentInactive from '../Common/Icon/ContentInactive';
 import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
@@ -115,9 +119,22 @@ const TopMenu = props => {
         if (company.id && company.logo_url) {
             return <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />;
         } else {
-            return <ZinnoSpaceLobby />;
+            return <ZinnoSpaceLobby width={40} height={40} />;
         }
     };
+
+    const renderIcon = (active, name) => {
+        switch (name) {
+            case 'Space':
+                if (active) return <SpaceActive size={16} color={'#2D3E60'} />
+                else return <SpaceInactive size={16} color={'#2D3E60'} />
+
+            case 'Content':
+                if (active) return <ContentActive size={16} color={'#2D3E60'} />
+                else return <ContentInactive size={16} color={'#2D3E60'} />
+        }
+    }
+
 
     const renderNotificationMenu = (feature_id, feature_name) => {
         return (
@@ -264,22 +281,27 @@ const TopMenu = props => {
                                 )
                             }
                         >
-                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby />}
+                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
                         </button>
                         <div className="MenuContainer">
-                            {commonTypes.menu.map(element => (
-                                <button
-                                    key={element.name}
-                                    className={
-                                        activateMenu === element.type
-                                            ? 'ButtonText1 Menu Active'
-                                            : 'ButtonText1 Menu'
-                                    }
-                                    onClick={() => handleMenuClick(element.type, element.url)}
-                                >
-                                    {element.name}
-                                </button>
-                            ))}
+                            {commonTypes.menu.map(element => {
+                                let active = activateMenu === element.type
+                                return (
+                                    <button
+                                        key={element.name}
+                                        className={'Menu ' + (
+                                            active
+                                                ? 'ButtonText1 Active'
+                                                : 'ButtonText2'
+                                        )
+                                        }
+                                        onClick={() => handleMenuClick(element.type, element.url)}
+                                    >
+                                        {renderIcon(active, element.name)}{element.name}
+                                    </button>
+                                )
+                            }
+                            )}
                         </div>
                     </div>
                     <div className="RightContent">
