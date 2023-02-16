@@ -6,7 +6,7 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl } from '../../socket';
+import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
@@ -18,7 +18,6 @@ import { isMobile } from 'react-device-detect';
 const LocalVideo = props => {
     const dispatch = useDispatch();
     const {
-        content,
         spaceID,
         currentUser,
         onNotificationOpen,
@@ -39,6 +38,7 @@ const LocalVideo = props => {
         type: 'image/jpeg',
         quality: 0.75,
     });
+    const [content, setContent] = React.useState(null);
     const [camTrack, setCamTrack] = React.useState(null);
     const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
@@ -452,10 +452,19 @@ const LocalVideo = props => {
                     (element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL) ||
                     (element.user_id === currentUser && element.type === types.AR_CAM_TOOL),
             );
+            const video = videoStream && videoStream.current && videoStream.current.srcObject;
+
+            if(video && localCamContent && localCamContent.activate){
+                video.getVideoTracks()[0].onended = () => {
+                    closeContent(space.id, localCamContent.id);
+                };
+            }
+
             setIsCAM(localCamContent && localCamContent.activate ? true : false);
+            setContent(localCamContent)
             if (!localCamContent) {
                 onOpenShareVideoSteam(false);
-                const video = videoStream && videoStream.current && videoStream.current.srcObject;
+                
                 if (video) {
                     await video.getTracks().forEach(track => {
                         if (track.kind === 'video') {
@@ -516,6 +525,9 @@ const LocalVideo = props => {
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
+            video.srcObject.onactive = () => {
+                closeContent(space.id, content.id);
+            };
 
             await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
@@ -523,8 +535,10 @@ const LocalVideo = props => {
                     videoTrack.enabled = true;
                 }
             });
+
             setCamTrack(videoTrack);
             video.srcObject.addTrack(videoTrack);
+
             changeTrack(videoTrack);
             console.log(video.srcObject.getVideoTracks());
             openScreenShare(spaceID, currentUser, {
