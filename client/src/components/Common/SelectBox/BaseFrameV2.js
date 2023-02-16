@@ -5,7 +5,7 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value } = props;
+    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickcolor } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -53,20 +53,22 @@ const BaseFrame = props => {
         let result = []
         for (let i = 0; i < item.length; i++) {
             result.push(
-                { title: <div key={i}>
+                {
+                    title: <div key={i}>
                         <label className="Body1">{item[i].name.toLowerCase()}</label>
                     </div>,
-                onClick: () => handleClick(item[i]) }
+                    onClick: () => handleClick(item[i])
+                }
             );
         }
         return result;
     }
 
     return (
-        <section className="SelectBoxBaseFrame" onClick={(e) => {setAnchorEl(e.currentTarget) }}>
+        <section className="SelectBoxBaseFrame" onClick={(e) => { setAnchorEl(e.currentTarget) }}>
             <button
                 className={changeButtonCSS()}
-                style={{'borderRadius' : (borderRadius ? borderRadius : '')}}
+                style={{ 'borderRadius': (borderRadius ? borderRadius : '') }}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
@@ -77,7 +79,7 @@ const BaseFrame = props => {
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon color={color ? color : null} />
+                        <ChevronDownIcon color={arrowColor ? (isContentOption ? arrowClickcolor : arrowColor) : null} />
                     </div>
                 ) : (
                     <SearchClearButton
@@ -90,9 +92,9 @@ const BaseFrame = props => {
                     />
                 )}
             </button>
-            <OptionDropDown isMoreOptions={isOpen} closeMoreOptions={handleClose} 
-            anchorEl={anchorEl} childNodes={renderOptions()} width="139px" margin="8px 0px 0px 0px"
-            horizontalBoxPosition="left"
+            <OptionDropDown isMoreOptions={isOpen} closeMoreOptions={handleClose}
+                anchorEl={anchorEl} childNodes={renderOptions()} width="139px" margin="8px 0px 0px 0px"
+                horizontalBoxPosition="left"
 
             />
         </section>

@@ -14,9 +14,9 @@ import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow, 
-        onOpenSpace ,onRefresh, 
-        isSpaceInfo, 
+    const { onRowClick, selectedRow,
+        onOpenSpace, onRefresh,
+        isSpaceInfo,
         pageParam, handleChangePage } = props;
 
     const dispatch = useDispatch();
@@ -26,6 +26,20 @@ function LobbyTable(props) {
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');
+    const ref = React.useRef(null);
+
+    const handleClickOutside = (event) => {
+        if (ref.current && !ref.current.contains(event.target)) {
+            setIsDeleteModalOpen(false);
+        }
+    };
+
+    React.useEffect(() => {
+        document.addEventListener('click', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true);
+        };
+    }, []);
 
     const handleDetailClick = (space) => {
         onOpenSpace();
@@ -87,14 +101,14 @@ function LobbyTable(props) {
             case 'creator':
                 return (
                     <div className="Creator">
-                    <UserAvatar
-                        user={{
-                            first_name: space.creator.first_name,
-                            last_name: space.creator.last_name,
-                            profile_url: space.creator.profile_url,
-                        }}
-                        size={40}
-                    />
+                        <UserAvatar
+                            user={{
+                                first_name: space.creator.first_name,
+                                last_name: space.creator.last_name,
+                                profile_url: space.creator.profile_url,
+                            }}
+                            size={40}
+                        />
                     </div>
                 );
             case 'time_created':
@@ -123,52 +137,58 @@ function LobbyTable(props) {
     const renderMoreOption = (space) => {
         let result = [];
         result.push(
-            {title: <span className="Body1">Detail</span>,
-            onClick: () => handleDetailClick(space)},
+            {
+                title: <span className="Body1">Detail</span>,
+                onClick: () => handleDetailClick(space)
+            },
         );
         if (currentUser.data.is_system_admin || currentUser.data.is_company_admin ||
             space.creator_id === currentUser.data.id) {
-                result.push(
-                    {title: <span className="Body1 DeleteBtn">Delete</span>,
-                    onClick: () => handleDeleteClick(space)},
-                );
+            result.push(
+                {
+                    title: <span className="Body1 DeleteBtn">Delete</span>,
+                    onClick: () => handleDeleteClick(space)
+                },
+            );
         };
         return result;
     }
 
     const renderMessage = (space) => (
-        <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')}>
-            {isDeleteModalOpen ? (
-                <>
-                    <div className='MessageContent'>
-                        <div className="Title ButtonText1">
-                            Delete
-                        </div>
-                        <div className="Description Body2">
-                            Would you like to delete the space?
-                        </div>
-                    </div>
-                    <div className="MessageButton">
-                        <div className='ButtonText2 CancelBtn' 
-                            onClick={()=> setIsDeleteModalOpen(false)}>
-                                Cancel
-                        </div>
-                        <div className='ButtonText1 ConfirmBtn' 
-                            onClick={() => handleDeleteSpace(space)}>
+        <div className={isDeleteModalOpen ? "ConfirmMessageBack" : ''}>
+            <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')} ref={ref}>
+                {isDeleteModalOpen ? (
+                    <>
+                        <div className='MessageContent'>
+                            <div className="Title ButtonText1">
                                 Delete
+                            </div>
+                            <div className="Description Body2">
+                                Would you like to delete the space?
+                            </div>
                         </div>
-                    </div>
-                </>
-            ) : null}
+                        <div className="MessageButton">
+                            <div className='ButtonText2 CancelBtn'
+                                onClick={() => setIsDeleteModalOpen(false)}>
+                                Cancel
+                            </div>
+                            <div className='ButtonText1 ConfirmBtn'
+                                onClick={() => handleDeleteSpace(space)}>
+                                Delete
+                            </div>
+                        </div>
+                    </>
+                ) : null}
+            </div>
         </div>
     )
 
     return (
         <>
             <TableLayout columns={columns} selectedRow={selectedRow}
-            pageParam={pageParam} handleChangePage={handleChangePage}
-            dataSet={spaces} isOpenDetail={isSpaceInfo} onRowClick={handleRowClick}
-            renderContent={renderSpaceTableContent}
+                pageParam={pageParam} handleChangePage={handleChangePage}
+                dataSet={spaces} isOpenDetail={isSpaceInfo} onRowClick={handleRowClick}
+                renderContent={renderSpaceTableContent}
             />
             {renderMessage(selectedSpace)}
         </>
