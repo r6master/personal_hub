@@ -163,15 +163,17 @@ const LocalVideo = props => {
 
     React.useEffect(async () => {
         if (isShareVideoStream) {
-            const video = videoStream && videoStream.current;
-            const track = video.srcObject.getVideoTracks().find(track => track.kind === 'video');
-            const content = contents.find(
-                element =>
-                    (element.user_id === currentUser && element.type === types.AR_CAM_TOOL) ||
-                    (element.user_id === currentUser && element.type === types.SCREEN_SHARE_TOOL),
-            );
-
             if (isMobile) {
+                const video = videoStream && videoStream.current;
+                const track = video.srcObject
+                    .getVideoTracks()
+                    .find(track => track.kind === 'video');
+                const content = contents.find(
+                    element =>
+                        (element.user_id === currentUser && element.type === types.AR_CAM_TOOL) ||
+                        (element.user_id === currentUser &&
+                            element.type === types.SCREEN_SHARE_TOOL),
+                );
                 if (!content && track) {
                     openCam(spaceID, currentUser, {
                         width: originSize.width,
@@ -454,17 +456,17 @@ const LocalVideo = props => {
             );
             const video = videoStream && videoStream.current && videoStream.current.srcObject;
 
-            if(video && localCamContent && localCamContent.activate){
+            if (video && localCamContent && localCamContent.activate) {
                 video.getVideoTracks()[0].onended = () => {
                     closeContent(space.id, localCamContent.id);
                 };
             }
 
             setIsCAM(localCamContent && localCamContent.activate ? true : false);
-            setContent(localCamContent)
+            setContent(localCamContent);
             if (!localCamContent) {
                 onOpenShareVideoSteam(false);
-                
+
                 if (video) {
                     await video.getTracks().forEach(track => {
                         if (track.kind === 'video') {
@@ -519,28 +521,32 @@ const LocalVideo = props => {
     };
 
     const shareScreen = async () => {
-        let stream;
         const video = videoStream && videoStream.current;
-        stream = await openScreen();
+        const stream = await openScreen();
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
-            video.srcObject.onactive = () => {
-                closeContent(space.id, content.id);
-            };
-
-            await video.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    video.srcObject.removeTrack(track);
-                    videoTrack.enabled = true;
-                }
-            });
-
-            setCamTrack(videoTrack);
-            video.srcObject.addTrack(videoTrack);
-
-            changeTrack(videoTrack);
-            console.log(video.srcObject.getVideoTracks());
+            if(video.srcObject){
+    
+                await video.srcObject.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        video.srcObject.removeTrack(track);
+                        videoTrack.enabled = true;
+                    }
+                });
+    
+                setCamTrack(videoTrack);
+                video.srcObject.addTrack(videoTrack);
+                changeTrack(videoTrack);
+                console.log(video.srcObject.getVideoTracks());
+            }
+            else{
+                video.srcObject = stream;
+                subscribeWebRtcSocket(dispatch, spaceID, currentUser);
+                joinWebRTC(spaceID, currentUser);
+                peerConnectionSocket(dispatch, currentUser, spaceID, stream, users);
+            }
+            
             openScreenShare(spaceID, currentUser, {
                 width: originSize && originSize.width ? originSize.width : 640,
                 height: originSize && originSize.height ? originSize.height : 480,
