@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&display=swap');
-.pinch-zoom-container{
+
+.pinch-zoom-container {
   position: absolute;
   left: 0;
   top: 0;
@@ -161,13 +162,22 @@ body {
   line-height: 1rem;
 }
 
+@font-face {
+  font-family: 'Roboto';
+  src: url('./utils/font/Roboto-Bold-webfont.eot');
+  src: url('./utils/font/Roboto-Bold-webfont.eot') format('embedded-opentype'),
+    url('./utils/font/Roboto-Bold-webfont.woff') format('woff'),
+    url('./utils/font/Roboto-Bold-webfont.ttf') format('truetype'),
+    url('./utils/font/Roboto-Bold-webfont.svg') format('svg');
+  font-style: normal;
+}
+
 .AvatarText {
   font-family: 'Roboto';
   font-style: normal;
-  font-weight: 700;
   font-size: 14px;
   position: absolute;
-  top: 55%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
@@ -175,10 +185,9 @@ body {
 .ProfileAvatarText {
   font-family: 'Roboto';
   font-style: normal;
-  font-weight: 700;
   font-size: 68px;
   position: absolute;
-  top: 55%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
