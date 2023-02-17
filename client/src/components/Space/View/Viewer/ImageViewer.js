@@ -297,17 +297,18 @@ const ImageViewer = props => {
             changeZoom(fabricObject, zoom);
         }
 
-        if (contentControl.control.mode === types.PAN_TOOL) {
-            const point_ratio = contentControl.control.data.point_ratio;
+        if (!isControl)
+            if (contentControl.control.mode === types.PAN_TOOL) {
+                const point_ratio = contentControl.control.data.point_ratio;
 
-            const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
-            const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+                const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+                const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
-            imageRef.current.scrollTop =
-                (point_ratio.y - rtCenterH) * imageRef.current.scrollHeight;
-            imageRef.current.scrollLeft =
-                (point_ratio.x - rtCenterW) * imageRef.current.scrollWidth;
-        }
+                imageRef.current.scrollTop =
+                    (point_ratio.y - rtCenterH) * imageRef.current.scrollHeight;
+                imageRef.current.scrollLeft =
+                    (point_ratio.x - rtCenterW) * imageRef.current.scrollWidth;
+            }
     }, [contentControl]);
 
     const historyMarkups = () => {
@@ -321,7 +322,7 @@ const ImageViewer = props => {
 
     //eventOff
     const eventOff = () => {
-        if(!fabricObject) return;
+        if (!fabricObject) return;
         fabricObject.defaultCursor = 'default';
         fabricObject.off('mouse:up');
         fabricObject.off('mouse:down');
@@ -695,7 +696,7 @@ const ImageViewer = props => {
                 strokeLineCap: 'round',
                 strokeLineJoin: 'round',
                 fill: null,
-                temporary: true
+                temporary: true,
             },
         );
         fabricObject.add(path);
@@ -819,7 +820,7 @@ const ImageViewer = props => {
             editingBorderColor: '#ffffff',
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
-            temporary: true
+            temporary: true,
         });
 
         renderObjectConrol(target);
@@ -880,7 +881,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
-                        temporary: true
+                        temporary: true,
                     },
                 );
                 object.animate('opacity', '0', {
@@ -908,7 +909,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
-                        temporary: true
+                        temporary: true,
                     },
                 );
             }
@@ -929,7 +930,7 @@ const ImageViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
-                        temporary: true
+                        temporary: true,
                     },
                 );
             }
@@ -946,7 +947,7 @@ const ImageViewer = props => {
                     lockScalingFlip: true,
                     selectable: isControl,
                     fontFamily: 'Noto Sans',
-                    temporary: true
+                    temporary: true,
                 });
                 renderObjectConrol(object);
             }
@@ -1126,13 +1127,13 @@ const ImageViewer = props => {
         }
     };
 
-    let pos = { top: 0, left: 0, x: 0, y: 0 };
+    let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
     const mouseDownHandler = function (e) {
         scrollRef.current.style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
-            pos = {
+            pos.current = {
                 // The current scroll
                 left: imageRef.current.scrollLeft,
                 top: imageRef.current.scrollTop,
@@ -1143,7 +1144,7 @@ const ImageViewer = props => {
             document.addEventListener('touchmove', mouseMoveHandler, false);
             document.addEventListener('touchend', mouseUpHandler, false);
         } else {
-            pos = {
+            pos.current = {
                 // The current scroll
                 left: imageRef.current.scrollLeft,
                 top: imageRef.current.scrollTop,
@@ -1154,7 +1155,7 @@ const ImageViewer = props => {
             document.addEventListener('mousemove', mouseMoveHandler);
             document.addEventListener('mouseup', mouseUpHandler);
         }
-        handleZoom(currentZoom.current);
+        //handleZoom(currentZoom.current);
     };
 
     const mouseMoveHandler = function (e) {
@@ -1162,20 +1163,20 @@ const ImageViewer = props => {
         let dy = 0;
 
         if (e.type === 'touchmove') {
-            dx = e.targetTouches[0].clientX - pos.x;
-            dy = e.targetTouches[0].clientY - pos.y;
+            dx = e.targetTouches[0].clientX - pos.current.x;
+            dy = e.targetTouches[0].clientY - pos.current.y;
         } else {
-            dx = e.clientX - pos.x;
-            dy = e.clientY - pos.y;
+            dx = e.clientX - pos.current.x;
+            dy = e.clientY - pos.current.y;
         }
-        imageRef.current.scrollTop = pos.top - dy;
-        imageRef.current.scrollLeft = pos.left - dx;
-        
+        imageRef.current.scrollTop = pos.current.top - dy;
+        imageRef.current.scrollLeft = pos.current.left - dx;
+
         // Scroll the element
         sendPanData();
     };
 
-    const sendPanData = () =>{
+    const sendPanData = () => {
         const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
         const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
@@ -1190,7 +1191,7 @@ const ImageViewer = props => {
             },
         };
         addControl(types.PAN, control_data);
-    }
+    };
 
     const mouseUpHandler = function () {
         document.removeEventListener('mousemove', mouseMoveHandler);
