@@ -19,9 +19,10 @@ const UserAvatar = props => {
 
     const renderAvatar = user => {
         try {
+            if (!user.first_name || !user.last_name) return;
             let tempAvatar = null;
 
-            if (user.profile_url === null) {
+            if (!user.profile_url) {
                 tempAvatar = (
                     <Avatar
                         alt={user.first_name[0] + user.last_name[0]}
@@ -83,8 +84,7 @@ const UserAvatar = props => {
             }
         }
     };
-
-    return renderAvatar(user);
+    return (<>{user && renderAvatar(user)}</>);
 };
 
 export default UserAvatar;

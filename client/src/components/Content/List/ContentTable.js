@@ -1,6 +1,7 @@
 import * as React from 'react';
 import '../Style/Contents.css';
 import { setContentsPage } from '../../../actions';
+import * as commonTypes from '../type';
 import { useDispatch, useSelector } from 'react-redux';
 import { Table, TableHead, TableCell, TableRow, TableBody, TableContainer } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -9,66 +10,17 @@ import PublicIcon from '../../Common/Icon/Public';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import Pagination from '../../Common/ETC/Pagination';
-
-const columnEllipsis = {
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    maxWidth: '50px',
-};
-
-const columnList = [
-    {
-        id: 'title',
-        label: 'Title',
-        minWidth: 300,
-        maxWidth: 300,
-        width: '27%',
-        align: 'left',
-    },
-    {
-        id: 'company',
-        label: 'Company',
-        minWidth: 150,
-        maxWidth: 150,
-        width: '23%',
-        align: 'center',
-    },
-    {
-        id: 'owner',
-        label: 'Owner',
-        maxWidth: 80,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'created',
-        label: 'Created at',
-        maxWidth: 150,
-        minWidth: 150,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'size',
-        label: 'Size',
-        maxWidth: 100,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-];
+import TableLayout from '../../Common/ETC/TableLayout';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, onRowDoubleClick } = props;
+    const { onRowClick, onRowDoubleClick, selectedRow } = props;
     const contents = useSelector(state => state.contents.contents);
     const page = useSelector(state => state.contents.page);
+    const columnList = commonTypes.COLUMN_LIST;
 
     React.useEffect(async () => {
-        return () => {};
+        return () => { };
     }, [contents]);
 
     const checkSpacePrivacy = privacyLevel => {
@@ -86,104 +38,67 @@ const ContentTable = props => {
         onRowClick(e, content);
     };
 
-    const onIsSelected = id => {};
+    const onIsSelected = id => { };
 
     const handleChangePage = value => {
         dispatch(setContentsPage(value))
     };
 
-    const renderTableCell = content => {
-        return (
-            <>
-                <TableCell key={'title'} align={'left'} sx={columnEllipsis}>
-                    <div className="TableCellContent">
-                        <ContentIcon type={content.type} size={24} />
-                        <span className="TableCellTitle Body1">{content['title']}</span>
+    const renderContentTable = (column, content) => {
+        switch (column.id) {
+            case 'title':
+                return (
+                    <div className="Title isOverFlow">
+                        <div>
+                            <ContentIcon type={content.type} size={24} />
+                        </div>
+                        <span className="TextEllipsis Body1">{content.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>
                     </div>
-                </TableCell>
-                <TableCell key={'company_name'} align={'center'} sx={columnEllipsis}>
-                    <span className="Body1">{content['company_name']}</span>
-                </TableCell>
-                <TableCell key={'creator'} align="center">
-                    <div className="AvatarFrame">
+                );
+            case 'company':
+                return (
+                    <div className="CompanyName isOverFlow" >
+                        <p className="TextEllipsis Body1">{content.company_name}</p>
+                    </div>
+                );
+            case 'owner':
+                return (
+                    <div className="Creator">
                         <UserAvatar
                             user={{
                                 first_name: content.first_name,
                                 last_name: content.last_name,
                                 profile_url: content.profile_url,
                             }}
-                            size={36}
+                            size={40}
                         />
                     </div>
-                </TableCell>
-                <TableCell key={'created'} align="center">
-                    {getLocalTime(content.time_created).daysAgo}
-                </TableCell>
-                <TableCell key={'size'} align="center">
-                    <span className="Body1">{numberFormatter(content['size'], 2)}</span>
-                </TableCell>
-            </>
-        );
-    };
-
-    const renderTableHeader = columnList => {
-        return (
-            <>
-                <TableHead>
-                    <TableRow>
-                        {columnList.map(column => (
-                            <TableCell
-                                key={column.id}
-                                align={column.align}
-                                style={{
-                                    minWidth: column.minWidth,
-                                    maxWidth: column.maxWidth,
-                                    width: column.width,
-                                    padding: '1rem 2rem',
-                                    color: '#A0ABC0',
-                                }}
-                            >
-                                <span className="Body2">{column.label}</span>
-                            </TableCell>
-                        ))}
-                    </TableRow>
-                </TableHead>
-            </>
-        );
+                );
+            case 'time_created':
+                return (
+                    <div className="CreatedTime isOverFlow">
+                        <span className="TextEllipsis Body1">
+                            {getLocalTime(content.time_created).daysAgo}
+                        </span>
+                    </div>
+                );
+            case 'size':
+                let size = numberFormatter(content['size'], 2);
+                return (
+                    <div className="ContentSize">
+                        <span className="Body1">{size != 0 ? size : '-'}</span>
+                    </div>
+                )
+        }
     };
 
     return (
-        <div className="ContentTableLayout">
-            <TableContainer sx={{ overflow: 'auto', maxHeight: '150ox' }}>
-                <Table stickyHeader size={'small'}>
-                    {renderTableHeader(columnList)}
-                    <TableBody>
-                        {contents &&
-                            contents.map(row => {
-                                const isItemSelected = onIsSelected(row.id);
-                                return (
-                                    <TableRow
-                                        key={row.id}
-                                        sx={{ height: '68px' }}
-                                        hover
-                                        onClick={event => handleContentClick(event, row)}
-                                        onDoubleClick={() => onRowDoubleClick(row.id, row.type)}
-                                        selected={isItemSelected}
-                                    >
-                                        {renderTableCell(row)}
-                                    </TableRow>
-                                );
-                            })}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-            {page.totalPage > 0 && (
-                <Pagination page={page} onChangePage={handleChangePage} />
-            )}
-        </div>
+        <TableLayout columns={columnList} selectedRow={selectedRow} pageParam={page} handleChangePage={handleChangePage}
+            dataSet={contents} renderContent={renderContentTable} onRowClick={handleContentClick}
+        />
     );
 };
 

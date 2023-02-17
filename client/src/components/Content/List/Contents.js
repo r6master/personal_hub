@@ -3,11 +3,12 @@ import '../Style/Contents.css';
 // import Refresh from '../../Common/Icon/Refresh';
 import Dropdown from '../../Common/Icon/Dropdown';
 import Plus from '../../Common/Icon/Plus';
-import ResourceList from '../../Resource/ResourceList';
 import CreateBundleContentModal from './CreateBundleContetnModal';
+import ContentTable from './ContentTable';
+import ContentDetailDrawer from './ContentDetailDrawer';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchContents, resetContents, resetResource, setContentsPage } from '../../../actions';
+import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
@@ -54,6 +55,9 @@ const Contents = props => {
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [isUploading, setIsUploading] = React.useState(false);
     const [progress, setProgress] = React.useState(0);
+    const [selectedRow, setSelectedRow] = React.useState('');
+    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
+
     React.useEffect(async () => {
         onSearchContents();
 
@@ -92,6 +96,18 @@ const Contents = props => {
                 contents.page.limit,
             ),
         );
+    };
+
+    // 접근할 수 있는 유저 목록 갱신
+    const fetchContentAccess = async (contentType, contentID) => {
+        const request = await axios.get(
+            `/api/contents_additional_access?type=${contentType}&content_id=${contentID}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setUsers(result.users));
+        }
     };
 
     const handleChangeTypeOption = element => {
@@ -236,9 +252,10 @@ const Contents = props => {
                     await checkTokenExpire(),
                 );
             }
-            dispatch(resetResource());
+            dispatch(resetContent());
+            setIsDetailDrawerOpen(false);
             // handleResourceItemClick(null, { id: result });
-            // setSelectedRow('');
+            setSelectedRow('');
             setNotification({
                 open: true,
                 message: 'Resource has been added',
@@ -257,111 +274,135 @@ const Contents = props => {
         }
     };
 
+    const handleContentItemClick = async (data) => {
+        if (selectedRow === data.id) return;
+        dispatch(setContentData(data))
+        fetchContentAccess(data.type, data.id);
+        setSelectedRow(data.id);
+        setIsDetailDrawerOpen(true);
+    };
+
+    const handleDetailClose = () => {
+        setIsDetailDrawerOpen(false);
+        setSelectedRow('');
+        dispatch(resetContent());
+    }
+
     return (
-        <div className="ContentsMainLayout">
-            <div className="TitleBar">
-                <label className="LargeTitle Title">Content</label>
-                <div className="ButtonContainer">
-                    {/* <button onClick={handleRefresh} className="RefreshButton">
+        <div className="ContentsPageLayout">
+            <div className="ContentsMainLayout">
+                <div className="TitleBar">
+                    <label className="LargeTitle Title">Content</label>
+                    <div className="ButtonContainer">
+                        {/* <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
                     </button> */}
-                    <div className="UploadFrame">
-                        <div className="ButtonContainer">
-                            <button
-                                className="Headline Upload"
-                                onClick={() => {
-                                    setIsContentUploadModal(!isContentUploadModal);
-                                }}
-                            >
-                                <Plus size={24} color="#F3F4F5" />
-                                Upload
-                            </button>
-                            <button
-                                className={
-                                    isUploadOption
-                                        ? 'UploadDropdown UploadDropdownON'
-                                        : 'UploadDropdown UploadDropdownOFF'
-                                }
-                                onClick={() => setIsUploadOption(!isUploadOption)}
-                            >
-                                <div className={isUploadOption ? 'DropDownOn' : 'DropDownOff'}>
-                                    <Dropdown size={16} color={'#FFFFFF'} />
-                                </div>
-                            </button>
-                        </div>
-
-                        {isUploadOption && (
-                            <div className="DropDownOption">
-                                <div
-                                    className="Body2 Item"
+                        <div className="UploadFrame">
+                            <div className="ButtonContainer">
+                                <button
+                                    className="Headline Upload"
                                     onClick={() => {
-                                        setIsUploadOption(!isUploadOption);
                                         setIsContentUploadModal(!isContentUploadModal);
                                     }}
                                 >
-                                    File Upload
-                                </div>
-                                <div
-                                    className="Body2 Item"
-                                    onClick={() => {
-                                        setIsCreateBundleModal(!isCreateBundleModal);
-                                        setIsUploadOption(!isUploadOption);
-                                    }}
+                                    <Plus size={24} color="#F3F4F5" />
+                                    Upload
+                                </button>
+                                <button
+                                    className={
+                                        isUploadOption
+                                            ? 'UploadDropdown UploadDropdownON'
+                                            : 'UploadDropdown UploadDropdownOFF'
+                                    }
+                                    onClick={() => setIsUploadOption(!isUploadOption)}
                                 >
-                                    Contents Bundle
-                                </div>
+                                    <div className={isUploadOption ? 'DropDownOn' : 'DropDownOff'}>
+                                        <Dropdown size={16} color={'#FFFFFF'} />
+                                    </div>
+                                </button>
                             </div>
-                        )}
+
+                            {isUploadOption && (
+                                <div className="DropDownOption">
+                                    <div
+                                        className="Body2 Item"
+                                        onClick={() => {
+                                            setIsUploadOption(!isUploadOption);
+                                            setIsContentUploadModal(!isContentUploadModal);
+                                        }}
+                                    >
+                                        File Upload
+                                    </div>
+                                    <div
+                                        className="Body2 Item"
+                                        onClick={() => {
+                                            setIsCreateBundleModal(!isCreateBundleModal);
+                                            setIsUploadOption(!isUploadOption);
+                                        }}
+                                    >
+                                        Contents Bundle
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div className="ContentSearchBar">
-                <div className="RightItem">
-                    <BaseSelectBox
-                        title="Type"
-                        item={commonTypes.CONTENT_TYPE}
-                        onChange={handleChangeTypeOption}
-                    />
-                    <BaseSelectBox
-                        title="Privacy level"
-                        item={privacyLevel}
-                        onChange={handleChangePrivacyLevelOption}
+                <div className="ContentSearchBar">
+                    <div className="RightItem">
+                        <BaseSelectBox
+                            title="Type"
+                            item={commonTypes.CONTENT_TYPE}
+                            onChange={handleChangeTypeOption}
+                        />
+                        <BaseSelectBox
+                            title="Privacy level"
+                            item={privacyLevel}
+                            onChange={handleChangePrivacyLevelOption}
+                        />
+                    </div>
+                    <SearchBox
+                        width="20.75rem"
+                        height="3rem"
+                        searchType="Search Content"
+                        onKeyPress={handleSearch}
+                        keyword={keyword}
+                        onChangeKeyword={handleChangeKeyword}
+                        onResetKeyword={handleResetKeyword}
                     />
                 </div>
-                <SearchBox
-                    width="20.75rem"
-                    height="3rem"
-                    searchType="Search Content"
-                    onKeyPress={handleSearch}
-                    keyword={keyword}
-                    onChangeKeyword={handleChangeKeyword}
-                    onResetKeyword={handleResetKeyword}
+                <ContentTable
+                    onRowClick={handleContentItemClick}
+                    selectedRow={selectedRow}
                 />
-            </div>
-            <div className="Contents">
-                <ResourceList onSearchContents={onSearchContents} />
-            </div>
-            {isContentUploadModal ? (
-                <ContentUploadModal
-                    isOpen={isContentUploadModal}
-                    isUploading={isUploading}
-                    onClose={() => setIsContentUploadModal(false)}
-                    onUploadContent={onUploadContent}
+                {isContentUploadModal ? (
+                    <ContentUploadModal
+                        isOpen={isContentUploadModal}
+                        isUploading={isUploading}
+                        onClose={() => setIsContentUploadModal(false)}
+                        onUploadContent={onUploadContent}
+                        onNotificationOpen={handleNotificationOpen}
+                    />
+                ) : null}
+                <CreateBundleContentModal
+                    isOpen={isCreateBundleModal}
+                    onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                     onNotificationOpen={handleNotificationOpen}
+                    onSearchContents={onSearchContents}
                 />
-            ) : null}
-            <CreateBundleContentModal
-                isOpen={isCreateBundleModal}
-                onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                onNotificationOpen={handleNotificationOpen}
-                onSearchContents={onSearchContents}
-            />
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
+                <Notification
+                    visible={notification.open}
+                    type={notification.type}
+                    message={notification.message}
+                    onClose={handleNotificationClose}
+                />
+            </div>
+            {isDetailDrawerOpen && contents.content ? (
+                <ContentDetailDrawer
+                    isOpen={isDetailDrawerOpen}
+                    onClose={handleDetailClose} />
+            )
+                : null
+            }
         </div>
     );
 };

@@ -22,6 +22,7 @@ import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import { TreeView } from '@mui/lab';
 import { ChevronRight, ExpandMore } from '@mui/icons-material';
+import '../../Resource/Style/Resource.css'
 
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
@@ -470,7 +471,7 @@ const ContentUploadModal = props => {
         setThumbnailSrc(URL.createObjectURL(event.target.files[0]));
         setContentData({
             ...contentData,
-            thumbnail_file: await getBase64Async(event.target.files[0]),
+            thumbnail_file: event.target.files[0],
         });
     };
 

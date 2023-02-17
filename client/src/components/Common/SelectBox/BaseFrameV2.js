@@ -5,14 +5,19 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickcolor } = props;
+    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickColor } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
     const [anchorEl, setAnchorEl] = React.useState(null);
 
+    let arrowDefaultColor = '#9E9EA7'
+    let arrowClickDefaultColor = '#FFFFFF'
+
     React.useEffect(() => {
+        if (arrowColor) arrowDefaultColor = arrowColor;
+        if (arrowClickColor) arrowClickDefaultColor = arrowClickColor;
         return () => {
             setSelectionItem({});
         };
@@ -81,7 +86,7 @@ const BaseFrame = props => {
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon color={arrowColor ? (isContentOption ? arrowClickcolor : arrowColor) : null} />
+                        <ChevronDownIcon color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor} />
                     </div>
                 ) : (
                     <SearchClearButton

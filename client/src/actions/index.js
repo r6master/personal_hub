@@ -58,6 +58,16 @@ export const resetContentsPage = () => ({
     type: types.RESET_CONTENTS_PAGE,
 });
 
+export const setContentData = content => async dispatch => {
+    dispatch({
+        type: types.SET_CONTENT,
+        payload: content,
+    });
+}
+export const resetContent = () => ({
+    type: types.RESET_CONTENT,
+})
+
 export const setResource = resource => async dispatch => {
     dispatch({
         type: types.SET_RESOURCE,

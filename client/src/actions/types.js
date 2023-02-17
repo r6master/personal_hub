@@ -334,9 +334,9 @@ export const SET_PLNAS = 'SET_PLANS';
 export const RESET_PLANS = 'RESET_PLANS';
 
 //ContentReducer
-export const SET_CONTENTS = 'SET_PLANS';
+export const SET_CONTENTS = 'SET_CONTENTS';
 export const RESET_CONTENTS = 'RESET_CONTENTS';
-export const SET_CONTENT = 'SET_PLANS';
+export const SET_CONTENT = 'SET_CONTENT';
 export const RESET_CONTENT = 'RESET_CONTENT';
 export const SET_CONTENTS_PAGE = 'SET_CONTENTS_PAGE';
 export const RESET_CONTENTS_PAGE = 'RESET_CONTENTS_PAGE';

@@ -1,4 +1,11 @@
 /*content list*/
+.ContentsPageLayout {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
 .ContentsMainLayout {
     display: flex;
     flex-direction: column;
@@ -123,12 +130,83 @@
     transition: all ease 0.5s;
 }
 
-.ContentsMainLayout .Contents {
+/*End content list*/
+
+/* ContentDetail */
+.ContentsPageLayout .ContentDetail {
     display: flex;
-    flex: 1;
+
+    flex-direction: column;
+    align-items: center;
+    padding: 0px;
+    width: 280px;
+    height: 100%;
+    background: #FFFFFF;
+
+    border: 1px solid #E6E6E6;
 }
 
-/*End content list*/
+.ContentsPageLayout .DetailShow {
+    display: flex;
+}
+
+.ContentsPageLayout .DetailHide {
+    display: none;
+}
+
+.ContentDetail .ContentDetailHeader {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 16px 16px 16px 20px;
+
+    background: #FFFFFF;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.ContentDetail .ContentDetailList {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+}
+
+.ContentDetail .ContentDetailList .ContentDetailItem {
+    border-bottom: 1px solid #E6E6E6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 16px;
+}
+
+.ContentDetail .ContentThumbnail {
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    height: 122px;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ContentDetail .ContentDefaultThumbnail {
+    width: 100%;
+    height: 122px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 41px 40px;
+    background: #F2F2F2;
+    border-radius: 4px;
+}
+
+.ContentDetail .ContentTitle {}
+
+
+/* End ContentDetail */
 
 /*ContentTable*/
 .ContentTableLayout {
@@ -152,7 +230,7 @@
     padding: 1rem 0;
 }
 
-.ContentSearchBar .RightItem{
+.ContentSearchBar .RightItem {
     display: flex;
     flex-direction: row;
     gap: 8px;
@@ -163,9 +241,9 @@
     align-items: center;
     width: 330px;
     gap: 18px
-  }
-  
-  .TableCellTitle {
+}
+
+.TableCellTitle {
     display: block;
     overflow: hidden;
     white-space: nowrap;
@@ -176,11 +254,11 @@
     word-wrap: normal;
     overflow: hidden;
     word-break: break-all;
-  }
-  
-  .PrivacyIcon {
+}
+
+.PrivacyIcon {
     margin-top: 8px
-  }
+}
 
 /*End ContentTable*/
 
@@ -249,7 +327,7 @@
 /*End Modal Frame*/
 
 /*Upload Content Modal*/
-.UploadContentModal{
+.UploadContentModal {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -261,7 +339,7 @@
 }
 
 
-.SelectFileBox{
+.SelectFileBox {
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
@@ -272,39 +350,39 @@
     gap: 2rem;
 }
 
-.FileInfo{
+.FileInfo {
     display: flex;
     align-items: center;
     padding: 10px 16px;
     gap: 1rem;
     background: #F3F4F5;
     width: 100%;
-  }
+}
 
 .FileType {
     padding: 8.5px 16px;
 }
 
-  .FileIcon {
+.FileIcon {
     width: 24px;
-      height: 24px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-  }
-  
-  .FileName{
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.FileName {
     width: 75%;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-  }
-  
-  .RemoveFileButton{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.RemoveFileButton {
     display: flex;
     margin-left: auto;
     cursor: pointer;
-  }
+}
 
 .InfoBox {
     display: flex;
@@ -315,28 +393,28 @@
     height: auto;
     padding-top: 1.8rem;
     gap: .5rem;
-  }
-  
- .BoxStyle {
+}
+
+.BoxStyle {
     border: 1px solid #ccc;
     border-radius: 4px;
     box-sizing: border-box;
-  }
-  
-.TextInput{
+}
+
+.TextInput {
     padding: 0.75rem 0.625rem;
     width: 100%;
-  } 
+}
 
-  .WordCount{
+.WordCount {
     display: flex;
     justify-content: flex-end;
     width: 100%;
     color: #B2B2B2;
 }
-  
 
-.VersionBox{
+
+.VersionBox {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -345,38 +423,38 @@
     padding: 13.5px 12px;
 }
 
-.VersionChevron{
+.VersionChevron {
     display: flex;
     cursor: pointer;
 }
 
-.ThumbnailBox{
+.ThumbnailBox {
     position: relative;
     gap: 1rem;
     display: flex;
     flex-direction: column;
-  }
-  
-  .ThumbnailBox img {
+}
+
+.ThumbnailBox img {
     max-width: 10rem;
     width: 100%;
     position: relative;
     margin: auto;
-  }
+}
 
-  .VideoOptions {
+.VideoOptions {
     margin-top: 1rem;
     display: flex;
     flex-direction: column;
-  }
+}
 
-  .VideoOptionsDivider{
+.VideoOptionsDivider {
     border: 0.5px solid #E6E6E6;
     margin: 1rem 0;
 }
-  
 
-  .CapturingButton {
+
+.CapturingButton {
     display: flex;
     align-items: center;
     width: 100%;
@@ -384,14 +462,14 @@
 
     padding: 9.5px 16px;
     background: #FFFFFF;
-  
+
     cursor: pointer;
     border: 1px solid #ccc;
     border-radius: 4px;
     box-sizing: border-box;
-  }
-  
-  .AddInformationButton {
+}
+
+.AddInformationButton {
     display: flex;
     grid-gap: 8px;
     gap: 8px;
@@ -404,19 +482,20 @@
     box-sizing: border-box;
     padding: 9.5px 16px;
     cursor: pointer;
-  }
+}
 
 
-  .GroupTreeBox{
+.GroupTreeBox {
     min-height: 7rem;
     margin-top: .5rem;
-    padding:  .5rem;
-  }
+    padding: .5rem;
+}
 
-  .GroupPrivacyText{
+.GroupPrivacyText {
     color: #B2B2B2;
     margin-top: .5rem;
-  }
+}
+
 /*End Upload Content Modal*/
 
 /*Add Bundle Content Modal*/
@@ -690,6 +769,7 @@
     border: none;
     float: right;
 }
+
 /*End Add Bundle Content Modal*/
 
 /*Content Search Box Style*/
