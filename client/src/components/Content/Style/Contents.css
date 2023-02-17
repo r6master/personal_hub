@@ -418,6 +418,20 @@
     margin-top: .5rem;
 }
 
+@media (max-height: 820px) {
+    .ContentsModalFrame {
+        height: 800px !important
+    }
+
+    .ContentsModalContent {
+        overflow: auto;
+    }
+}
+
+.ContentsModalContent::-webkit-scrollbar {
+    display: none;
+}
+
 /*End Upload Content Modal*/
 
 /*Add Bundle Content Modal*/
@@ -972,6 +986,10 @@
     /* WebKit */
     width: 0;
     height: 0;
+}
+
+.MuiTableContainer-root::-webkit-scrollbar {
+    display: none;
 }
 
 .ContentsSearchButton {
