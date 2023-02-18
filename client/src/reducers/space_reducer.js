@@ -250,11 +250,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ? space_contents.filter(element => element.id !== last_content.id)
                     : null;
 
+            if (last_content) {
+                space_contents = [...space_contents, { ...last_content, activate: true }];
+            }
             return {
                 ...state,
                 space: {
                     ...state.space,
-                    contents: [...space_contents, { ...last_content, activate: true }],
+                    contents: space_contents,
                 },
             };
         }

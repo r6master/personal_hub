@@ -105,7 +105,6 @@ export const subscribeHubSocket = (
                     dispatch(
                         updateSpaceContent({
                             ...transaction.data.content,
-                            activate: true,
                             is_follow: true,
                         }),
                     );

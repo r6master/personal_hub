@@ -34,7 +34,7 @@ import {
     addControl,
 } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
-
+fabric.Object.prototype.objectCaching = false;
 const RemoveCamViewer = props => {
     const { isControl, width, height } = props;
     const touchRef = React.useRef(null);
@@ -74,6 +74,12 @@ const RemoveCamViewer = props => {
     };
 
     React.useEffect(() => {
+        if (!currentContent.current.activate && fabricObject && fabricObject.getContext()) {
+            fabricObject.setWidth(1);
+            fabricObject.setHeight(1);
+            fabricObject.getContext().clearRect(0, 0, 1, 1);
+        }
+
         const content = contents.find(element => element.activate);
         currentContent.current = content;
     }, [contents]);
@@ -319,9 +325,12 @@ const RemoveCamViewer = props => {
                 fabricObject.freeDrawingBrush.color = 'white';
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => {
+                    let removeMarkupIds = [];
+                    for(const obj of targets){
                         fabricObject.remove(obj);
-                    });
+                        removeMarkupIds.push(obj.id)
+                    }
+                    dispatch(removeContentMarkUps(removeMarkupIds));
                 });
             }
 
@@ -835,7 +844,6 @@ const RemoveCamViewer = props => {
             data: null,
         };
         removeMarkup(types.MARKUP_REMOVE, markup_data);
-        dispatch(removeContentMarkUps(markup_data.id));
     };
 
     const drawLaserStart = (x, y) => {

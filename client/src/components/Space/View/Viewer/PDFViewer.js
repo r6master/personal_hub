@@ -27,7 +27,7 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
-
+fabric.Object.prototype.objectCaching = false;
 const PDFViewer = props => {
     const { isControl, isFollow } = props;
     const dispatch = useDispatch();
@@ -501,13 +501,15 @@ const PDFViewer = props => {
                 if (toolBarOption.mode === types.ERASER_TOOL) {
                     fabricObjects[i].freeDrawingBrush = new fabric.EraserBrush(fabricObjects[i]);
                     fabricObjects[i].freeDrawingBrush.width = 5;
+                    fabricObjects[i].freeDrawingBrush.color = 'white';
                     fabricObjects[i].isDrawingMode = true;
-                    fabricObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
                     fabricObjects[i].on('erasing:end', ({ targets, drawables }) => {
-                        targets.forEach(obj => {
+                        let removeMarkupIds = [];
+                        for(const obj of targets){
                             fabricObjects[i].remove(obj);
-                            dispatch(removeContentMarkUps(obj.id));
-                        });
+                            removeMarkupIds.push(obj.id)
+                        }
+                        dispatch(removeContentMarkUps(removeMarkupIds));
                     });
                 }
             });
@@ -1455,13 +1457,6 @@ const PDFViewer = props => {
     };
 
     const handleReset = () => {
-        const removeObject = contentMarkups.present.content_markups.filter(
-            element => element.data.page === pageInfo.current.currentPage,
-        );
-        removeObject.forEach(element => {
-            dispatch(removeContentMarkUps(element.id));
-        });
-
         clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: currentContent.current.id,
             id: null,

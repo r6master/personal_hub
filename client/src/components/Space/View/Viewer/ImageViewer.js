@@ -27,7 +27,7 @@ import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
-
+fabric.Object.prototype.objectCaching = false;
 const ImageViewer = props => {
     const { camContent, isControl, width, height, isFollow } = props;
     const dispatch = useDispatch();
@@ -59,6 +59,12 @@ const ImageViewer = props => {
     let isDrag = false;
 
     React.useEffect(() => {
+        if (!currentContent.current.activate && fabricObject && fabricObject.getContext()) {
+            fabricObject.setWidth(1);
+            fabricObject.setHeight(1);
+            fabricObject.getContext().clearRect(0, 0, 1, 1);
+        }
+
         if(camContent){
             currentContent.current = camContent;
         }
@@ -67,6 +73,13 @@ const ImageViewer = props => {
             currentContent.current = content;
         }
     }, [contents, camContent]);
+
+    React.useEffect(() => {
+        if (!camContent) {
+            const content = contents.find(element => element.activate);
+            currentContent.current = content; 
+        }
+    }, [contents, contents && contents.find(element => element.activate)]);
 
     React.useEffect(() => {
         return () => {
@@ -263,9 +276,12 @@ const ImageViewer = props => {
                 fabricObject.freeDrawingBrush.color = 'white';
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => {
+                    let removeMarkupIds = [];
+                    for(const obj of targets){
                         fabricObject.remove(obj);
-                    });
+                        removeMarkupIds.push(obj.id)
+                    }
+                    dispatch(removeContentMarkUps(removeMarkupIds));
                 });
             }
         } catch (e) {
@@ -630,7 +646,6 @@ const ImageViewer = props => {
             data: null,
         };
         removeMarkup(types.MARKUP_REMOVE, markup_data);
-        dispatch(removeContentMarkUps(markup_data.id));
     };
 
     const eventConvertData = e => {

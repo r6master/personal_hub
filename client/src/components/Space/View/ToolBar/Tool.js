@@ -760,7 +760,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={markupLength !== 0 ? ColorTypes.WHITE : 'rgba(255, 255, 255, 0.5)'}
+                color={ColorTypes.WHITE}
                 onClick={handleClickClean}
             />
         </div>
