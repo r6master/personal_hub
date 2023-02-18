@@ -321,11 +321,15 @@ const Contents = props => {
                         title="Type"
                         item={commonTypes.CONTENT_TYPE}
                         onChange={handleChangeTypeOption}
+                        arrowColor={'#9E9EA7'}
+                        arrowClickcolor={'#FFFFFF'}
                     />
                     <BaseSelectBox
                         title="Privacy level"
                         item={privacyLevel}
                         onChange={handleChangePrivacyLevelOption}
+                        arrowColor={'#9E9EA7'}
+                        arrowClickcolor={'#FFFFFF'}
                     />
                 </div>
                 <SearchBox

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import { setContentsPage } from '../../../actions';
+import { setContentsPage, deleteResource } from '../../../actions';
+import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import { Table, TableHead, TableCell, TableRow, TableBody, TableContainer } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -10,6 +11,8 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import Pagination from '../../Common/ETC/Pagination';
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import axios from 'axios';
 
 const columnEllipsis = {
     overflow: 'hidden',
@@ -59,16 +62,40 @@ const columnList = [
         width: '15%',
         align: 'center',
     },
+    {
+        id: 'more_option',
+        label: '',
+        minWidth: 32,
+        maxWidth: 50,
+        width: '5%',
+        align: 'center',
+    },
 ];
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, onRowDoubleClick } = props;
+    const { onRowClick, onRowDoubleClick, onSearchContents, onNotificationOpen } = props;
     const contents = useSelector(state => state.contents.contents);
+    const selectedContent = useSelector(state => state.resources.resource);
     const page = useSelector(state => state.contents.page);
+    const ref = React.useRef(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
+
+    const handleClickOutside = (event) => {
+        if (ref.current && !ref.current.contains(event.target)) {
+            setIsDeleteModalOpen(false);
+        }
+    };
+
+    React.useEffect(() => {
+        document.addEventListener('click', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true);
+        };
+    }, []);
 
     React.useEffect(async () => {
-        return () => {};
+        return () => { };
     }, [contents]);
 
     const checkSpacePrivacy = privacyLevel => {
@@ -86,7 +113,7 @@ const ContentTable = props => {
         onRowClick(e, content);
     };
 
-    const onIsSelected = id => {};
+    const onIsSelected = id => { };
 
     const handleChangePage = value => {
         dispatch(setContentsPage(value))
@@ -125,9 +152,80 @@ const ContentTable = props => {
                 <TableCell key={'size'} align="center">
                     <span className="Body1">{numberFormatter(content['size'], 2)}</span>
                 </TableCell>
+                <TableCell key={'more_option'} align="center">
+                    <MoreOptionDropDown onMoreOptionClick={() => onRowClick(null, content)} childNodes={renderMoreOption(content)} />
+                </TableCell>
+
             </>
         );
     };
+
+    const renderMoreOption = (content) => {
+        let result = [];
+        result.push(
+            {
+                title: <span className="Body1 DeleteBtn">Delete</span>,
+                onClick: () => setIsDeleteModalOpen(true)
+            },
+        );
+        return result
+    }
+
+    const handleDeleteContent = async (content) => {
+        const request = await axios.delete('/api/resource', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: content.id },
+        });
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(deleteResource(result));
+            onNotificationOpen({
+                open: true,
+                message: 'Resource has been deleted successfully',
+                type: 'success',
+            });
+            onSearchContents();
+        } else {
+            onNotificationOpen({
+                open: true,
+                message: 'Resource could not be deleted',
+                type: 'error',
+            });
+        }
+        setIsDeleteModalOpen(false);
+
+    }
+
+    const renderMessage = (content) => (
+        <div className={isDeleteModalOpen ? "ConfirmMessageBack" : ''}>
+            <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')} ref={ref}>
+                {isDeleteModalOpen ? (
+                    <>
+                        <div className='MessageContent'>
+                            <div className="Title ButtonText1">
+                                Delete
+                            </div>
+                            <div className="Description Body2">
+                                Would you like to delete the content?
+                            </div>
+                        </div>
+                        <div className="MessageButton">
+                            <div className='ButtonText2 CancelBtn'
+                                onClick={() => setIsDeleteModalOpen(false)}>
+                                Cancel
+                            </div>
+                            <div className='ButtonText1 ConfirmBtn'
+                                onClick={() => handleDeleteContent(content)}>
+                                Delete
+                            </div>
+                        </div>
+                    </>
+                ) : null}
+            </div>
+        </div>
+    )
+
+
 
     const renderTableHeader = columnList => {
         return (
@@ -156,34 +254,37 @@ const ContentTable = props => {
     };
 
     return (
-        <div className="ContentTableLayout">
-            <TableContainer sx={{ overflow: 'auto', maxHeight: '150ox' }}>
-                <Table stickyHeader size={'small'}>
-                    {renderTableHeader(columnList)}
-                    <TableBody>
-                        {contents &&
-                            contents.map(row => {
-                                const isItemSelected = onIsSelected(row.id);
-                                return (
-                                    <TableRow
-                                        key={row.id}
-                                        sx={{ height: '68px' }}
-                                        hover
-                                        onClick={event => handleContentClick(event, row)}
-                                        onDoubleClick={() => onRowDoubleClick(row.id, row.type)}
-                                        selected={isItemSelected}
-                                    >
-                                        {renderTableCell(row)}
-                                    </TableRow>
-                                );
-                            })}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-            {page.totalPage > 0 && (
-                <Pagination page={page} onChangePage={handleChangePage} />
-            )}
-        </div>
+        <>
+            <div className="ContentTableLayout">
+                <TableContainer sx={{ overflow: 'auto', maxHeight: '150ox' }}>
+                    <Table stickyHeader size={'small'}>
+                        {renderTableHeader(columnList)}
+                        <TableBody>
+                            {contents &&
+                                contents.map(row => {
+                                    const isItemSelected = onIsSelected(row.id);
+                                    return (
+                                        <TableRow
+                                            key={row.id}
+                                            sx={{ height: '68px' }}
+                                            hover
+                                            onClick={event => handleContentClick(event, row)}
+                                            onDoubleClick={() => onRowDoubleClick(row.id, row.type)}
+                                            selected={isItemSelected}
+                                        >
+                                            {renderTableCell(row)}
+                                        </TableRow>
+                                    );
+                                })}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+                {page.totalPage > 0 && (
+                    <Pagination page={page} onChangePage={handleChangePage} />
+                )}
+            </div>
+            {renderMessage(selectedContent)}
+        </>
     );
 };
 

@@ -87,7 +87,7 @@ const ResourceList = props => {
         setIsGroupModalVisible(false);
     };
 
-    const handleGroupChange = () => {};
+    const handleGroupChange = () => { };
 
     const handleGroupPath = () => {
         let path = '';
@@ -155,6 +155,8 @@ const ResourceList = props => {
             <ContentTable
                 onRowClick={handleResourceItemClick}
                 onRowDoubleClick={handleDoubleClick}
+                onSearchContents={onSearchContents}
+                onNotificationOpen={handleNotificationOpen}
             />
 
             <AssignGroupModal

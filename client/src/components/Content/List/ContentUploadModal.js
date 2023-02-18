@@ -600,7 +600,8 @@ const ContentUploadModal = props => {
                 item={contentType}
                 onChange={handleChangeContentType}
                 value={contentData.type}
-                color={'#4C4C4C'}
+                arrowColor={'#9E9EA7'}
+                arrowClickcolor={'#FFFFFF'}
             />
 
             <label htmlFor="contained-button-file">
@@ -697,6 +698,8 @@ const ContentUploadModal = props => {
                         item={privacyLevelItemList}
                         value={contentData.privacy_level}
                         onChange={handleChangePrivacyLevel}
+                        arrowColor={'#9E9EA7'}
+                        arrowClickcolor={'#FFFFFF'}
                     />
                     {contentData.privacy_level_description ? (
                         <span className="Caption1 PrivacyLevelDescription">
