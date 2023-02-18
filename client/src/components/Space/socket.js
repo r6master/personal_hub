@@ -148,7 +148,7 @@ export const subscribeHubSocket = (
                             id: content.id,
                             controls: content.controls,
                             markups: content.markups,
-                            activate: true,
+                            activate: true
                         }),
                     );
                 }

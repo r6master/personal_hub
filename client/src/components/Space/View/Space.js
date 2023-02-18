@@ -480,89 +480,82 @@ const Space = props => {
     };
 
     const renderContents = () => {
-        if (!space) return;
-        if (!space.contents) return;
+        let content =
+            space && space.contents && space.contents.find(element => element.activate === true);
+        if (!content) return;
+
         let result = [];
+        if (content.type === types.IMAGE_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <ImageViewer
+                        isFollow={isFollow}
+                        content={content}
+                        isControl={isControl}
+                        width={ref && ref.current && ref.current.clientWidth}
+                        height={ref && ref.current && ref.current.clientHeight}
+                    />
+                </div>,
+            );
+        }
+        if (content.type === types.PDF_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <PDFViewer
+                        content={content}
+                        isControl={isControl}
+                        isFollow={isFollow}
+                        width={ref && ref.current && ref.current.clientWidth}
+                        height={ref && ref.current && ref.current.clientHeight}
+                    />
+                </div>,
+            );
+        }
 
-        for (let i = 0; i < space.contents.length; i++) {
-            if (space.contents[i].type === types.IMAGE_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <ImageViewer
-                            isFollow={isFollow}
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                        />
-                    </div>,
-                );
-            }
-            if (space.contents[i].type === types.PDF_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <PDFViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            isFollow={isFollow}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                        />
-                    </div>,
-                );
-            }
+        if (content.type === types.VIDEO_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <VideoViewer content={content} isControl={isControl} />
+                </div>,
+            );
+        }
 
-            if (space.contents[i].type === types.VIDEO_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <VideoViewer content={space.contents[i]} isControl={isControl} />
-                    </div>,
-                );
-            }
+        if (content.type === types.BUNDLE_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <BundleViewer
+                        content={content}
+                        isControl={isControl}
+                        onNotificationOpen={handleNotificationOpen}
+                        spaceID={space.id}
+                    />
+                </div>,
+            );
+        }
 
-            if (space.contents[i].type === types.BUNDLE_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <BundleViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            onNotificationOpen={handleNotificationOpen}
-                            spaceID={space.id}
-                        />
-                    </div>,
-                );
-            }
-
-            if (
-                space.contents[i].module_name !== 'zinnoGLASS' &&
-                space.contents[i].type === types.AR_CAM_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <CamImageViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                            isFollow={isFollow}
-                        />
-                    </div>,
-                );
-            } else if (
-                space.contents[i].type === types.AR_CAM_TOOL ||
-                space.contents[i].type === types.MODEL_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <RemoveCamViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                        />
-                    </div>,
-                );
-            }
+        if (content.module_name !== 'zinnoGLASS' && content.type === types.AR_CAM_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <CamImageViewer
+                        content={content}
+                        isControl={isControl}
+                        width={ref && ref.current && ref.current.clientWidth}
+                        height={ref && ref.current && ref.current.clientHeight}
+                        isFollow={isFollow}
+                    />
+                </div>,
+            );
+        } else if (content.type === types.AR_CAM_TOOL || content.type === types.MODEL_TOOL) {
+            result.push(
+                <div className={content.activate ? 'ContentOn' : 'ContentOff'}>
+                    <RemoveCamViewer
+                        content={content}
+                        isControl={isControl}
+                        width={ref && ref.current && ref.current.clientWidth}
+                        height={ref && ref.current && ref.current.clientHeight}
+                    />
+                </div>,
+            );
         }
 
         return result;

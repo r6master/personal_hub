@@ -6,7 +6,7 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
+import { openScreenShare, openCam, updateControl, closeContent, clearMarkups } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
@@ -14,6 +14,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import { ActionCreators } from 'redux-undo';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -32,17 +33,17 @@ const LocalVideo = props => {
     const space = useSelector(state => state.spaces.space);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
-    const [isPlay, setIsPlay] = React.useState(true);
+    const [isPlay, setIsPlay] = React.useState(null);
     const contentControl = useSelector(state => state.content_control);
     const [image, takeScreenShot] = useScreenshot({
         type: 'image/jpeg',
         quality: 0.75,
     });
-    const [content, setContent] = React.useState(null);
     const [camTrack, setCamTrack] = React.useState(null);
     const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
     const getImage = () => takeScreenShot(videoStream.current);
+    const currentContent = useRef({});
 
     useEffect(async () => {
         try {
@@ -146,7 +147,7 @@ const LocalVideo = props => {
                 `${now.toLocaleString() + '.' + now.getMilliseconds()} - [8]. 이미지 url 리턴`,
             );
             let control_data = {
-                content_id: content.id,
+                content_id: currentContent.current.id,
                 mode: types.PLAY_TOOL,
                 data: {
                     isPlay: false,
@@ -211,10 +212,10 @@ const LocalVideo = props => {
     }, [contents]);
 
     useEffect(() => {
-        if (!content || videoStream.current.srcObject === null) return;
+        if (!currentContent.current || videoStream.current.srcObject === null) return;
         updateVideoTrack();
         changeZoom(100);
-    }, [content && content.activate]);
+    }, [currentContent.current && currentContent.current.activate]);
 
     React.useEffect(async () => {
         const now = new Date();
@@ -223,6 +224,14 @@ const LocalVideo = props => {
         );
         if (!isPlay) {
             stopVideo();
+        } else {
+            clearMarkups(types.MARKUP_REMOVE_ALL, {
+                content_id: currentContent.current.id,
+                id: null,
+                mode: types.CLEAN_TOOL,
+                attribute: null,
+                data: null,
+            });
         }
     }, [isPlay]);
 
@@ -231,7 +240,7 @@ const LocalVideo = props => {
             !videoStream ||
             !videoStream.current ||
             !videoStream.current.srcObject ||
-            content.user_id !== currentUser
+            currentContent.current.user_id !== currentUser
         )
             return;
         const video = videoStream && videoStream.current;
@@ -333,15 +342,15 @@ const LocalVideo = props => {
     function drawCanvas(canvas, img) {
         const video = videoStream && videoStream.current;
         let ratio = getRatio(
-            content.option.width,
-            content.option.height,
+            currentContent.current.option.width,
+            currentContent.current.option.height,
             video.clientWidth,
             video.clientHeight,
         );
-        canvas.width = content.option.width * ratio;
-        canvas.height = content.option.height * ratio;
-        let x = (canvas.width - content.option.width * ratio) / 2;
-        let y = (canvas.height - content.option.height * ratio) / 2;
+        canvas.width = currentContent.current.option.width * ratio;
+        canvas.height = currentContent.current.option.height * ratio;
+        let x = (canvas.width - currentContent.current.option.width * ratio) / 2;
+        let y = (canvas.height - currentContent.current.option.height * ratio) / 2;
 
         intervalID = setInterval(() => {
             canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
@@ -355,8 +364,8 @@ const LocalVideo = props => {
                     img.height,
                     x,
                     y,
-                    content.option.width * ratio,
-                    content.option.height * ratio,
+                    currentContent.current.option.width * ratio,
+                    currentContent.current.option.height * ratio,
                 );
         }, 100);
     }
@@ -368,13 +377,13 @@ const LocalVideo = props => {
     // control 동기화 logic
     React.useEffect(async () => {
         if (
-            !content ||
-            contentControl.control.content_id !== content.id ||
-            content.user_id !== currentUser
+            !currentContent.current ||
+            contentControl.control.content_id !== currentContent.current.id ||
+            currentContent.current.user_id !== currentUser
         )
             return;
         console.log(contentControl.control);
-        console.log(content.id);
+        console.log(currentContent.current.id);
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             // const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             // changeZoom(zoom);
@@ -399,10 +408,10 @@ const LocalVideo = props => {
     };
 
     const init2DMode = () => {
-        if (content && content.controls) {
+        if (currentContent.current && currentContent.current.controls) {
             let control_play =
-                content.controls !== null
-                    ? content.controls.find(element => {
+                currentContent.current.controls !== null
+                    ? currentContent.current.controls.find(element => {
                           if (element && element.mode === types.PLAY_TOOL) return element;
                       })
                     : [];
@@ -415,9 +424,11 @@ const LocalVideo = props => {
 
     const updateVideoTrack = async () => {
         if (
-            ((content.user_id === currentUser && content.type === types.SCREEN_SHARE_TOOL) ||
-                (content.user_id === currentUser && content.type === types.AR_CAM_TOOL)) &&
-            content.activate &&
+            ((currentContent.current.user_id === currentUser &&
+                currentContent.current.type === types.SCREEN_SHARE_TOOL) ||
+                (currentContent.current.user_id === currentUser &&
+                    currentContent.current.type === types.AR_CAM_TOOL)) &&
+            currentContent.current.activate &&
             !camTrack
         ) {
             if (isMobile) {
@@ -463,7 +474,7 @@ const LocalVideo = props => {
             }
 
             setIsCAM(localCamContent && localCamContent.activate ? true : false);
-            setContent(localCamContent);
+            currentContent.current = localCamContent;
             if (!localCamContent) {
                 onOpenShareVideoSteam(false);
 
@@ -526,27 +537,25 @@ const LocalVideo = props => {
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
-            if(video.srcObject){
-    
+            if (video.srcObject) {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         video.srcObject.removeTrack(track);
                         videoTrack.enabled = true;
                     }
                 });
-    
+
                 setCamTrack(videoTrack);
                 video.srcObject.addTrack(videoTrack);
                 changeTrack(videoTrack);
                 console.log(video.srcObject.getVideoTracks());
-            }
-            else{
+            } else {
                 video.srcObject = stream;
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
                 peerConnectionSocket(dispatch, currentUser, spaceID, stream, users);
             }
-            
+
             openScreenShare(spaceID, currentUser, {
                 width: originSize && originSize.width ? originSize.width : 640,
                 height: originSize && originSize.height ? originSize.height : 480,

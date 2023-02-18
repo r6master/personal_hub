@@ -5,10 +5,10 @@ import * as types from '../../type';
 import { reconnectWebrtc } from '../../webrtcSocket';
 
 const RemoteVideo = props => {
-    const { user, content } = props;
+    const { user } = props;
     const dispatch = useDispatch();
     const videoStream = useRef(null);
-    const current_content = useRef(content);
+    const currentContent = useRef({});
     const ref = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
@@ -16,6 +16,11 @@ const RemoteVideo = props => {
     const contentControl = useSelector(state => state.content_control);
     const [isCAM, setIsCAM] = useState(false);
     const space = useSelector(state => state.spaces.space);
+
+    useEffect(() => {
+        const content = contents.find(element => element.activate);
+        currentContent.current = content;
+    }, [contents]);
 
     useEffect(() => {
         try {
@@ -74,7 +79,7 @@ const RemoteVideo = props => {
 
     // control 동기화 logic
     useEffect(async () => {
-        if (!content || contentControl.control.content_id !== content.id) return;
+        if (!currentContent.current || contentControl.control.content_id !== currentContent.current.id) return;
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             changeZoom(zoom);

@@ -14,7 +14,7 @@ import PageLoading from '../../../Common/ETC/PageLoading';
 import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 
 const CamImageViewer = props => {
-    const { content, isControl, width, height, isFollow } = props;
+    const { isControl } = props;
     const dispatch = useDispatch();
     const [isPlay, setIsPlay] = React.useState(true);
     const [imageUrl, setImageUrl] = React.useState(null);
@@ -23,14 +23,21 @@ const CamImageViewer = props => {
     const contentMarkup = useSelector(state => state.content_markup);
     const CamImageRef = React.useRef();
     const [isLoading, setIsLoading] = React.useState(false);
+    const contents = useSelector(state => state.spaces.space.contents);
+    const currentContent = React.useRef({});
+
+    React.useEffect(() => {
+        const content = contents.find(element => element.activate);
+        currentContent.current = content;
+    }, [contents]);
 
     React.useEffect(() => {
         init2DMode();
-    }, []);
+    }, [currentContent.current]);
 
     React.useEffect(() => {
         if (!imageUrl) return;
-        if (content.activate) {
+        if (currentContent.current.activate) {
             window.addEventListener('resize', () => convertImageSize(imageUrl));
         } else {
             window.removeEventListener('resize', () => convertImageSize(imageUrl));
@@ -44,22 +51,15 @@ const CamImageViewer = props => {
                     headers: { Authorization: `Bearer ${fetchToken()}` },
                     data: { path: imageUrl.slice(1) },
                 });
-                clearMarkups(types.MARKUP_REMOVE_ALL, {
-                    content_id: content.id,
-                    id: null,
-                    mode: types.CLEAN_TOOL,
-                    attribute: null,
-                    data: null,
-                });
-                dispatch(resetContentMarkUps());
-                dispatch(ActionCreators.clearHistory());
             }
+            dispatch(resetContentMarkUps());
+            dispatch(ActionCreators.clearHistory());
             setData(null);
         }
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id) return;
+        if (contentControl.control.content_id !== currentContent.current.id) return;
 
         if (
             contentControl.control.mode === types.PLAY_TOOL ||
@@ -93,9 +93,9 @@ const CamImageViewer = props => {
 
     // markup 동기화 logic
     React.useEffect(() => {
-        if (contentMarkup.content_markup.content_id !== content.id) return;
+        if (contentMarkup.content_markup.content_id !== currentContent.current.id) return;
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            dispatch(resetSpaceContentMarkup(content.id));
+            dispatch(resetSpaceContentMarkup(currentContent.current.id));
         }
     }, [contentMarkup]);
 
@@ -128,7 +128,10 @@ const CamImageViewer = props => {
         let height = document.getElementsByClassName('ContentsScreen')[0].clientHeight;
         const size = getBasedOnLargeSizeDrawSize(
             { width, height },
-            { width: content.option.width, height: content.option.height },
+            {
+                width: currentContent.current.option.width,
+                height: currentContent.current.option.height,
+            },
         );
 
         resultWidth = size.width;
@@ -151,10 +154,10 @@ const CamImageViewer = props => {
     }
 
     const init2DMode = () => {
-        if (content.controls) {
+        if (currentContent.current.controls) {
             let control_play =
-                content.controls !== null
-                    ? content.controls.find(element => {
+                currentContent.current.controls !== null
+                    ? currentContent.current.controls.find(element => {
                           if (element && element.mode === types.PLAY_TOOL) return element;
                       })
                     : {};
@@ -176,7 +179,11 @@ const CamImageViewer = props => {
 
     return (
         <>
-            <div className="RemoteViewer" id={'remote-cam-' + content.id} ref={CamImageRef}>
+            <div
+                className="RemoteViewer"
+                id={'remote-cam-' + currentContent.current.id}
+                ref={CamImageRef}
+            >
                 {isControl &&
                     (!isPlay ? (
                         <button
@@ -184,7 +191,7 @@ const CamImageViewer = props => {
                             onClick={() => {
                                 if (isControl) {
                                     let control_data = {
-                                        content_id: content.id,
+                                        content_id: currentContent.current.id,
                                         mode: types.PLAY_TOOL,
                                         data: {
                                             isPlay: true,
@@ -194,7 +201,7 @@ const CamImageViewer = props => {
                                     addControl(types.PLAY_TOOL, control_data);
 
                                     clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-                                        content_id: content.id,
+                                        content_id: currentContent.current.id,
                                         id: null,
                                         mode: types.CLEAN_TOOL,
                                         attribute: null,
@@ -211,7 +218,7 @@ const CamImageViewer = props => {
                             onClick={() => {
                                 if (isControl) {
                                     let control_data = {
-                                        content_id: content.id,
+                                        content_id: currentContent.current.id,
                                         mode: types.PLAY_TOOL,
                                         data: {
                                             isPlay: false,
@@ -235,12 +242,16 @@ const CamImageViewer = props => {
                     <div className={'CamImageViewer'}>
                         <ImageViewer
                             isFollow={true}
-                            content={{
-                                id: content.id,
+                            camContent={{
+                                id: currentContent.current.id,
                                 url: data,
                                 type: types.AR_CAM_TOOL,
-                                markups: content.markups ? content.markups : [],
-                                controls: content.controls ? content.controls : [],
+                                markups: currentContent.current.markups
+                                    ? currentContent.current.markups
+                                    : [],
+                                controls: currentContent.current.controls
+                                    ? currentContent.current.controls
+                                    : [],
                             }}
                             isControl={isControl}
                             width={
