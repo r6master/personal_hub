@@ -15,24 +15,22 @@ function ContentDetailDrawer(props) {
     const { isOpen, onClose } = props;
     const dispatch = useDispatch();
 
-    const content = useSelector(state => state.contents.content);
-
     const currentUser = useSelector(state => state.current_user);
+    const content = useSelector(state => state.contents.content)
 
 
     return (
-        <div className={"ContentDetail " + (isOpen ? "DetailShow" : "DetailHide")}>
-            {content &&
-                <>
+        <>
+            {content && (
+                <div className={"ContentDetail " + (isOpen ? "DetailShow" : "DetailHide")}>
                     <div className="ContentDetailHeader">
                         <div className="ContentDetailTitle Title2">Detail</div>
                         <Cross onClick={onClose} size={12} color="#4C4C4C" />
                     </div>
                     <div className="ContentDetailList">
                         <div className="ContentThumbnail">
-                            {content.thumbnail_url ?
-                                <img alt="resource-thumbnail" src={content.thumbnail_url} />
-
+                            {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
+                                <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" />
                                 :
                                 <div className="ContentDefaultThumbnail">
                                     <ContentIcon type={content.type} size={40} />
@@ -68,8 +66,9 @@ function ContentDetailDrawer(props) {
                             <div>Access Setting</div>
                         </div>
                     </div>
-                </>}
-        </div>
+                </div>)
+            }
+        </>
     );
 }
 
