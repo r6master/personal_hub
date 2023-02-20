@@ -11,7 +11,7 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    padding: 24px 83px;
+    padding: 2rem 5.25rem 2.75rem;
 }
 
 .ContentsMainLayout .TitleBar {
@@ -20,114 +20,38 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    margin-bottom: 1rem;
 }
 
-.ContentsMainLayout .TitleBar .ButtonContainer {
+/* .ContentsMainLayout .TitleBar .ButtonContainer {
     display: flex;
     flex-direction: row;
     gap: 16px;
-}
+} */
 
 .ContentsMainLayout .TitleBar .Title {
     color: #000000;
 }
 
-.ContentsMainLayout .TitleBar .UploadFrame {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-}
-
-.ContentsMainLayout .TitleBar .UploadFrame .ButtonContainer {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 0;
-}
-
-.ContentsMainLayout .TitleBar .Upload {
+.ContentsMainLayout .TitleBar .ContentUploadBtn {
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    border: none;
-    width: 124px;
-    height: 48px;
-    background: #3E7BFA;
-    box-shadow: inset -1px 0px 0px rgba(0, 0, 0, 0.2);
-    border-radius: 6px 0px 0px 6px;
-    color: #FFFFFF;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.ContentsMainLayout .TitleBar .Upload:active {
-    background: #3E61DE;
-}
-
-.ContentsMainLayout .TitleBar .UploadDropdown {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 0px 6px 6px 0px;
-    cursor: pointer;
-}
-
-.ContentsMainLayout .TitleBar .UploadDropdownON {
-    background: #3E61DE;
-}
-
-.ContentsMainLayout .TitleBar .UploadDropdownOFF {
-    background: #3E7BFA;
-}
-
-
-.UploadFrame .DropDownOption {
-    position: sticky;
-    width: inherit;
-    height: auto;
-    background: #FFFFFF;
-    border-radius: 8px;
-    margin-top: 8px;
-    box-shadow: 0px 0px 40px rgb(0 0 0 / 8%);
-    z-index: 30000;
-    padding: 8px 0px;
-    animation: slideDown 300ms ease-in-out forwards;
-}
-
-.UploadFrame .DropDownOption .Item {
-    cursor: pointer;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
     padding: 16px;
-    height: 34px;
-    border-radius: 0px;
-    color: #12273D;
+    height: 48px;
+    border-radius: 20px;
+    background-color: #3E7BFA;
+    color: white;
+    box-shadow: none;
+    text-transform: none;
+    gap: 8px;
 }
 
-.UploadFrame .DropDownOption label {
-    cursor: pointer;
-}
-
-.UploadFrame .DropDownOption .Item:hover {
-    background: rgba(18, 39, 61, 0.1);
-    border-radius: 0px;
-}
-
-.UploadFrame .DropDownOn {
+.ContentsMainLayout .TitleBar .ContentUploadBtn .UploadPlusBtn {
+    float: right;
     display: flex;
-    transition: all ease 0.5s;
-    transform: rotate(-180deg);
-}
-
-.UploadFrame .DropDownOff {
-    display: flex;
-    transition: all ease 0.5s;
+    padding: 0.25rem;
 }
 
 /*End content list*/
@@ -191,6 +115,12 @@
     align-items: center;
 }
 
+.ContentDetail .ContentThumbnail img {
+    height: 100%;
+    width: auto;
+    display: block;
+}
+
 .ContentDetail .ContentDefaultThumbnail {
     width: 100%;
     height: 122px;
@@ -227,7 +157,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 0;
+    margin-bottom: 1rem;
 }
 
 .ContentSearchBar .RightItem {

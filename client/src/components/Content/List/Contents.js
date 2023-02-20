@@ -8,10 +8,13 @@ import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
+import Button from '@mui/material/Button';
 import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
+import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
 import ContentUploadModal from './ContentUploadModal';
 import { checkTokenExpire } from '../../../utils/auth';
 import axios from 'axios';
@@ -43,6 +46,7 @@ const Contents = props => {
 
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
+    const [anchorEl, setAnchorEl] = React.useState(null);
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -288,64 +292,51 @@ const Contents = props => {
         dispatch(resetContent());
     }
 
+    const handleContentUploadClick = (e) => {
+        setIsUploadOption(!isUploadOption)
+        setAnchorEl(e.currentTarget)
+    }
+
+    const handleContentUploadClose = () => {
+        setIsUploadOption(false);
+        setAnchorEl(null);
+    }
+
+    const renderUploadOptions = () => {
+        let result = [];
+        result.push({
+            title: <div className="Body1">File Upload</div>,
+            onClick: () => { setIsContentUploadModal(true) }
+        },
+            {
+                title: <div className="Body1">Create Bundle</div>,
+                onClick: () => { setIsCreateBundleModal(true) }
+            }
+        );
+        return result;
+    }
+
     return (
         <div className="ContentsPageLayout">
             <div className="ContentsMainLayout">
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
-                    <div className="ButtonContainer">
-                        {/* <button onClick={handleRefresh} className="RefreshButton">
+                    {/* <div className="ButtonContainer"> */}
+                    <Button variant="contained" className="ContentUploadBtn" onClick={(e) => handleContentUploadClick(e)}>
+                        <div className="UploadPlusBtn">
+                            <ThickPlus color="#fff" size="16" />
+                        </div>
+                        <div className="ButtonText1 UploadText">
+                            Upload
+                        </div>
+                    </Button>
+                    <OptionDropDown isMoreOptions={isUploadOption} closeMoreOptions={handleContentUploadClose} anchorEl={anchorEl}
+                        width={'172px'} margin="8px 0px 0px 0px" horizontalBoxPosition="right" childNodes={renderUploadOptions()}
+                    />
+                    {/* <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
                     </button> */}
-                        <div className="UploadFrame">
-                            <div className="ButtonContainer">
-                                <button
-                                    className="Headline Upload"
-                                    onClick={() => {
-                                        setIsContentUploadModal(!isContentUploadModal);
-                                    }}
-                                >
-                                    <Plus size={24} color="#F3F4F5" />
-                                    Upload
-                                </button>
-                                <button
-                                    className={
-                                        isUploadOption
-                                            ? 'UploadDropdown UploadDropdownON'
-                                            : 'UploadDropdown UploadDropdownOFF'
-                                    }
-                                    onClick={() => setIsUploadOption(!isUploadOption)}
-                                >
-                                    <div className={isUploadOption ? 'DropDownOn' : 'DropDownOff'}>
-                                        <Dropdown size={16} color={'#FFFFFF'} />
-                                    </div>
-                                </button>
-                            </div>
-
-                            {isUploadOption && (
-                                <div className="DropDownOption">
-                                    <div
-                                        className="Body2 Item"
-                                        onClick={() => {
-                                            setIsUploadOption(!isUploadOption);
-                                            setIsContentUploadModal(!isContentUploadModal);
-                                        }}
-                                    >
-                                        File Upload
-                                    </div>
-                                    <div
-                                        className="Body2 Item"
-                                        onClick={() => {
-                                            setIsCreateBundleModal(!isCreateBundleModal);
-                                            setIsUploadOption(!isUploadOption);
-                                        }}
-                                    >
-                                        Contents Bundle
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                    {/* </div> */}
                 </div>
                 <div className="ContentSearchBar">
                     <div className="RightItem">

@@ -1,5 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&display=swap');
-.pinch-zoom-container{
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700&display=swap');
+
+.pinch-zoom-container {
   position: absolute;
   left: 0;
   top: 0;
@@ -126,7 +127,6 @@ body {
   font-weight: 600;
   font-size: 1.063rem;
   line-height: 1.447rem;
-  letter-spacing: -0.026rem;
 }
 
 .ButtonText2 {
@@ -167,7 +167,7 @@ body {
   font-weight: 700;
   font-size: 14px;
   position: absolute;
-  top: 55%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
@@ -178,7 +178,7 @@ body {
   font-weight: 700;
   font-size: 68px;
   position: absolute;
-  top: 55%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
 }

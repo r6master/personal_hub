@@ -460,28 +460,16 @@
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 16px;
-  line-height: 19px;
+  font-size: 15px;
+  line-height: 20.43px;
   display: flex;
   align-items: center;
+  color: #7F7F7F;
 }
 
 
 .SearchContainer input:focus-visible {
   outline: none;
-}
-
-.SearchContainer input::placeholder {
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: 'Noto Sans';
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
 }
 
 .SearchContainer .SearchDetailButton {

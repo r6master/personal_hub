@@ -3,7 +3,6 @@ import '../Style/Contents.css';
 import { setContentsPage } from '../../../actions';
 import * as commonTypes from '../type';
 import { useDispatch, useSelector } from 'react-redux';
-import { Table, TableHead, TableCell, TableRow, TableBody, TableContainer } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';

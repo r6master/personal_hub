@@ -11,7 +11,7 @@ export const COLUMN_LIST = [
         id: 'title',
         label: 'Title',
         minWidth: 131,
-        width: '27%',
+        width: '32%',
         align: 'left',
     },
     {

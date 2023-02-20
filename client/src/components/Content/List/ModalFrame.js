@@ -20,8 +20,15 @@ const BaseFrame = props => {
         action,
         confirmButtonText,
     } = props;
-    const handleClose = () => {};
+    const handleClose = () => { };
     let [isModalHeader, setIsModalHeader] = React.useState(true);
+    const ref = React.useRef(null);
+
+    const handleClickOutside = (event) => {
+        if (ref.current && !ref.current.contains(event.target)) {
+            onClick();
+        }
+    };
 
     const confirmButtonStyle = {
         textTransform: 'none',
@@ -44,11 +51,19 @@ const BaseFrame = props => {
         };
     }, [isHeader]);
 
+    React.useEffect(() => {
+        document.addEventListener('click', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true);
+        };
+    }, []);
+
     return (
         <Modal open={isOpen} onClose={handleClose}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
                 className="ContentsModalFrame"
+                ref={ref}
             >
                 {isModalHeader && (
                     <div className="ContentsModalHeader">
