@@ -84,6 +84,7 @@ const ImageViewer = props => {
         setIsLoading(true);
         setFabricObject(null);
         initFabric();
+        currentZoom.current = 100;
         setIsLoading(false);
         return () => {
             if (fabricObject && fabricObject.getContext()) {

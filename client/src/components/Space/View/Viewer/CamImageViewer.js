@@ -55,6 +55,12 @@ const CamImageViewer = props => {
                 dispatch(ActionCreators.clearHistory());
             }
             setData(null);
+            let control_data = {
+                content_id: content.id,
+                mode: types.ZOOM_TOOL,
+                data: { ratio: 1 },
+            };
+            addControl(types.ZOOM, control_data);
         }
     }, [isPlay]);
 
@@ -87,6 +93,12 @@ const CamImageViewer = props => {
             setIsPlay(contentControl.control.data.isPlay);
             dispatch(
                 updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
+            );
+        }
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            dispatch(
+                updateSpaceContentControl({ ...contentControl.control, mode: types.ZOOM_TOOL }),
             );
         }
     }, [contentControl]);
