@@ -154,6 +154,7 @@ const CamImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
         setData(null);
         setData(canvas.toDataURL());
+        console.log(canvas.toDataURL())
         const now = new Date();
         console.log(
             `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 ${

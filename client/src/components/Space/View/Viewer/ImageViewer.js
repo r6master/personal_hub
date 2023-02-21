@@ -679,6 +679,7 @@ const ImageViewer = props => {
     };
 
     const eventConvertData = e => {
+        if(!colorCodeToColor(e.target.stroke) || !colorCodeToColor(e.target.stroke).type) return;
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {

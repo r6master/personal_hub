@@ -149,7 +149,7 @@ export const subscribeHubSocket = (
                             controls: content.controls,
                             markups: content.markups,
                             activate: true,
-                            last_time_use: content.last_time_use
+                            time_last_use: content.time_last_use
                         }),
                     );
                 }
