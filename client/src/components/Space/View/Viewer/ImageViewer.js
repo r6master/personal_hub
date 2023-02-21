@@ -1276,7 +1276,9 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientHeight < scrollInfo.height
+                        imageRef.current.clientHeight <
+                            document.getElementsByClassName('ContentsScreen')[0] &&
+                        document.getElementsByClassName('ContentsScreen')[0].clientHeight
                             ? 'flex-start'
                             : 'center',
                     'justify-content':
@@ -1284,7 +1286,9 @@ const ImageViewer = props => {
                         imageRef.current &&
                         scrollRef &&
                         scrollRef.current &&
-                        imageRef.current.clientWidth < scrollInfo.width
+                        imageRef.current.clientWidth <
+                            document.getElementsByClassName('ContentsScreen')[0] &&
+                        document.getElementsByClassName('ContentsScreen')[0].clientWidth
                             ? 'flex-start'
                             : 'center',
                 }}
