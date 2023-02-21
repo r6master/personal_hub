@@ -3214,6 +3214,41 @@ const query = {
       [space_id]
     );
   },
+  get_space_content_by_id: (id) => {
+    return pool.query(
+      `SELECT sc.id,
+            sc.space_id,
+            sc.user_id,
+            sc.option,
+            u.first_name,
+            u.last_name,
+            sc.resource_id AS resource_id,
+            rl.title,
+            rl.description,
+            rl.privacy_level,
+            rl.url,
+            rl.thumbnail_url,
+            ct.name as type,
+            sc.time_last_use,
+            m."name" as module_name
+    FROM   space_contents AS sc
+            LEFT OUTER JOIN get_resource_list()
+                    AS rl
+                    ON sc.resource_id = rl.id
+            INNER JOIN content_history ch
+                    ON sc.id = ch.space_content_id
+            INNER JOIN users as u
+            ON sc.user_id = u.id
+            INNER JOIN content_type ct
+            ON sc.type = ct.id
+            INNER JOIN space_users AS su
+            ON sc.space_id = su.space_id and sc.user_id = su.user_id
+            INNER JOIN feature AS m
+            ON su.feature_id = m.id
+    WHERE  sc.id = $1`,
+      [id]
+    );
+  },
   get_bundle_content: (bundle_id) => {
     return pool.query(
       `select id, type, title, description, time_created, company_id, privacy_level, version, thumbnail_url, time_updated
@@ -3615,7 +3650,9 @@ const query = {
                 FROM space_contents as sc
                 inner join content_type as ct
                 on sc.type = ct.id
-                where (ct."name"='camera' or ct."name"='model' or ct."name"='screen_share') and user_id = $2 and space_id = $1)
+                where (ct."name"='camera' or ct."name"='model' or ct."name"='screen_share') and user_id = $2 and space_id = $1
+                order by time_last_use desc
+                limit 1)
                 RETURNING *
             `,
       [space_id, user_id]

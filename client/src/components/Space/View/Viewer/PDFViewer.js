@@ -62,6 +62,9 @@ const PDFViewer = props => {
         message: null,
     });
     let isDrag = false;
+    let isRendering = false;
+    const bufferSendRate = 100; //0.1sec
+    let laserBuffer = {};
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -110,7 +113,7 @@ const PDFViewer = props => {
     }, [isControl]);
 
     React.useEffect(() => {
-        if (!scrollInfo.width || !scrollInfo.height) return;
+        if (!scrollInfo.width || !scrollInfo.height || pageInfo.current.currentScrollY !== 0) return;
         if (
             pdfViewerRef.current.style.width > scrollInfo.width &&
             pdfViewerRef.current.style.height > scrollInfo.height
@@ -158,12 +161,12 @@ const PDFViewer = props => {
         }
 
         if (!isControl)
-        if (contentControl.control.mode === types.PAN) {
-            const currentPage = contentControl.control.data.page;
-            const point_ratio = contentControl.control.data.point_ratio;
+            if (contentControl.control.mode === types.PAN) {
+                const currentPage = contentControl.control.data.page;
+                const point_ratio = contentControl.control.data.point_ratio;
 
-            syncPan(currentPage, point_ratio);
-        }
+                syncPan(currentPage, point_ratio);
+            }
     }, [contentControl]);
 
     const syncPan = (currentPage, point_ratio) => {
@@ -255,29 +258,7 @@ const PDFViewer = props => {
             }
 
             if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
-                switch (contentMarkup.content_markup.data.event) {
-                    case 'StartMove':
-                        drawLaserStart(
-                            contentMarkup.content_markup.data.point.x,
-                            contentMarkup.content_markup.data.point.y,
-                        );
-                        break;
-
-                    case 'Moving':
-                        drawLaser(
-                            contentMarkup.content_markup.data.point.x,
-                            contentMarkup.content_markup.data.point.y,
-                            contentMarkup.content_markup.data.page,
-                        );
-                        break;
-
-                    case 'MoveDone':
-                        drawLaserEnd(
-                            contentMarkup.content_markup.data.point.x,
-                            contentMarkup.content_markup.data.point.y,
-                        );
-                        break;
-                }
+                drawLaser(contentMarkup.content_markup.data, contentMarkup.content_markup.page);
                 return;
             }
 
@@ -479,10 +460,12 @@ const PDFViewer = props => {
                     fabricObjects[i].isDrawingMode = true;
                     fabricObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
                     fabricObjects[i].on('erasing:end', ({ targets, drawables }) => {
-                        targets.forEach(obj => {
+                        let removeMarkupIds = [];
+                        for(const obj of targets){
                             fabricObjects[i].remove(obj);
-                            dispatch(removeContentMarkUps(obj.id));
-                        });
+                            removeMarkupIds.push(obj.id)
+                        }
+                        dispatch(removeContentMarkUps(removeMarkupIds));
                     });
                 }
             });
@@ -753,6 +736,73 @@ const PDFViewer = props => {
         }
     }; /**End pdf render logic */
 
+    const renderingManager = object => {
+        if (object.data && !isRendering) {
+            drawLaser(object.data, object.page);
+        } else {
+            console.log('currently something is rendering, skipping it');
+        }
+    };
+
+    const initLaserBuffer = (contentID, page, mode) => {
+        laserBuffer = {};
+
+        //init
+        laserBuffer.data = [];
+        laserBuffer.lastPoint = null;
+        laserBuffer.sendIntervalObject = null;
+
+        //set additional info
+        if (contentID && page && mode) {
+            laserBuffer.content_id = contentID;
+            laserBuffer.page = page;
+            laserBuffer.mode = mode;
+        }
+    };
+
+    const setLaserBufferData = data => {
+        if (data) {
+            if (!laserBuffer.data) {
+                laserBuffer.data = [];
+            }
+
+            laserBuffer.data.push(data);
+        } else {
+            if (laserBuffer.data.length > 0) {
+                const lastPoint = laserBuffer.data[laserBuffer.data.length - 1];
+                laserBuffer.lastPoint = lastPoint;
+            }
+
+            laserBuffer.data = [];
+        }
+    };
+
+    const startLaserBufferSender = (contentID, page, mode) => {
+        initLaserBuffer(contentID, page, mode);
+
+        //repeat interval init
+        laserBuffer.sendIntervalObject = setInterval(() => {
+            if (laserBuffer.data.length > 1) {
+                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer;
+
+                console.log(`${sendData.data.length} points sent`);
+
+                //send data
+                addMarkup(types.POINTING_TOOL, sendData);
+
+                //clear sent window buffer
+                setLaserBufferData();
+            }
+        }, bufferSendRate);
+    };
+
+    const quitLaserBufferSender = () => {
+        //release interval object
+        clearInterval(laserBuffer.sendIntervalObject);
+
+        initLaserBuffer();
+    };
+
     //object 등록 event
     const handleAddedObject = e => {
         if (toolBarOption.mode === types.TEXT_TOOL) return;
@@ -991,47 +1041,58 @@ const PDFViewer = props => {
         laser.current.push(y);
     };
 
-    const drawLaser = (x, y, page) => {
-        if (!fabricObjects[page]) return;
-        laser.current.push(x);
-        laser.current.push(y);
-        if (laser.current.length > 2) {
-            let arrPoint = [];
-            lastPoint.current.forEach(element => {
-                arrPoint.push(element);
-            });
-            laser.current.forEach(element => {
-                arrPoint.push(element);
-            });
+    const drawLaser = (pathArray, page) => {
+        try {
+            if (!fabricObjects[page]) return;
 
-            let path = null;
-            path = new fabric.Path(
-                coordinateToPathRatio(
-                    arrPoint,
-                    originImages[page].width,
-                    originImages[page].height,
-                ),
-                {
-                    id: uuid_v4,
-                    type: types.WAND_TOOL,
-                    strokeWidth: 5,
-                    stroke: 'red',
-                    strokeLineCap: 'round',
-                    strokeLineJoin: 'round',
-                    fill: null,
-                },
-            );
-            fabricObjects[page].add(path);
-            path.animate('opacity', '0', {
-                duration: types.LASER_ANIMATION_DURATION,
-                onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
-                onComplete: function () {
-                    fabricObjects[page].remove(path);
-                },
-            });
-            fabricObjects[page].renderAll();
-            lastPoint.current = [x, y];
-            laser.current = [];
+            if (!laser.current) laser.current = [];
+
+            laser.current = pathArray.flat();
+
+            if (laser.current.length > 2) {
+                isRendering = true;
+
+                let arrPoint = lastPoint.current.concat(laser.current);
+
+                let path = null;
+
+                path = new fabric.Path(
+                    coordinateToPathRatio(
+                        arrPoint,
+                        originImages[page].width,
+                        originImages[page].height,
+                    ),
+                    {
+                        id: uuid_v4,
+                        type: types.WAND_TOOL,
+                        strokeWidth: 5,
+                        stroke: 'red',
+                        strokeLineCap: 'round',
+                        strokeLineJoin: 'round',
+                        fill: null,
+                    },
+                );
+                fabricObjects[page].add(path);
+                path.animate('opacity', '0', {
+                    duration: 300,
+                    onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
+                    onComplete: function () {
+                        fabricObjects[page].remove(path);
+                    },
+                });
+                fabricObjects[page].renderAll();
+
+                lastPoint.current = pathArray[pathArray.length - 1];
+                console.log(
+                    `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
+                );
+
+                laser.current = [];
+                isRendering = false;
+            }
+        } catch (error) {
+            isRendering = false;
+            console.log(error.message);
         }
     };
 
@@ -1049,22 +1110,12 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        const eventType = types.POINTING.find(element => element.type === 'mousedown');
-        const data = {
-            content_id: content.id,
-            id: null,
-            mode: types.POINTING_TOOL,
-            attribute: null,
-            data: {
-                event: eventType.value,
-                point: {
-                    x: event.absolutePointer.x / originImages[page].width,
-                    y: event.absolutePointer.y / originImages[page].height,
-                },
-                page: page,
-            },
-        };
-        addMarkup(types.POINTING_TOOL, data);
+        const x = event.absolutePointer.x / originImages[page].width;
+        const y = event.absolutePointer.y / originImages[page].height;
+
+        drawLaserStart(x, y);
+
+        startLaserBufferSender(content.id, page, types.POINTING_TOOL);
     };
 
     const handleLaser = event => {
@@ -1076,22 +1127,12 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        const eventType = types.POINTING.find(element => element.type === 'mousemove');
-        const data = {
-            content_id: content.id,
-            id: null,
-            mode: types.POINTING_TOOL,
-            attribute: null,
-            data: {
-                event: eventType.value,
-                point: {
-                    x: event.absolutePointer.x / originImages[page].width,
-                    y: event.absolutePointer.y / originImages[page].height,
-                },
-                page: page,
-            },
-        };
-        addMarkup(types.POINTING_TOOL, data);
+        const x = event.absolutePointer.x / originImages[page].width;
+        const y = event.absolutePointer.y / originImages[page].height;
+
+        renderingManager({ data: [[x, y]], page });
+
+        setLaserBufferData([x, y]);
     };
 
     const handleLaserEnd = event => {
@@ -1104,22 +1145,9 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        const eventType = types.POINTING.find(element => element.type === 'mouseup');
-        const data = {
-            content_id: content.id,
-            id: null,
-            mode: types.POINTING_TOOL,
-            attribute: null,
-            data: {
-                event: eventType.value,
-                point: {
-                    x: event.absolutePointer.x / originImages[page].width,
-                    y: event.absolutePointer.y / originImages[page].height,
-                },
-                page: page,
-            },
-        };
-        addMarkup(types.POINTING_TOOL, data);
+        drawLaserEnd();
+
+        quitLaserBufferSender();
     };
     /** end laser fade out 기능 개발중 */
 
@@ -1418,13 +1446,6 @@ const PDFViewer = props => {
     };
 
     const handleReset = () => {
-        const removeObject = contentMarkups.present.content_markups.filter(
-            element => element.data.page === pageInfo.current.currentPage,
-        );
-        removeObject.forEach(element => {
-            dispatch(removeContentMarkUps(element.id));
-        });
-
         clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
@@ -1436,6 +1457,8 @@ const PDFViewer = props => {
     /** End undo, redo, clean */
 
     const handleZoom = zoom => {
+        setIsScroll(false);
+        
         let control_data = {
             content_id: content.id,
             mode: types.ZOOM_TOOL,
@@ -1678,13 +1701,15 @@ const PDFViewer = props => {
             ...pageInfo.current,
             currentScrollY: pdfViewerRef.current.scrollTop,
         };
-        if (isControl) {
-            sendPanData();
-        }
+
         try {
             if (!isScroll) {
                 setIsScroll(true);
                 return;
+            }
+
+            if (isControl) {
+                sendPanData();
             }
 
             const scrollY = pdfViewerRef.current.scrollTop;

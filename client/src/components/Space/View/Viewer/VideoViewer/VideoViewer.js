@@ -187,9 +187,12 @@ const VideoViewer = props => {
                 fabricObject.freeDrawingBrush.color = 'white';
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    targets.forEach(obj => {
+                    let removeMarkupIds = [];
+                    for(const obj of targets){
                         fabricObject.remove(obj);
-                    });
+                        removeMarkupIds.push(obj.id)
+                    }
+                    dispatch(removeContentMarkUps(removeMarkupIds));
                 });
             }
         } catch (e) {
@@ -571,7 +574,6 @@ const VideoViewer = props => {
             data: null,
         };
         removeMarkup(types.MARKUP_REMOVE, markup_data);
-        dispatch(removeContentMarkUps(markup_data.id));
     };
 
     const handleVideoPlay = value => {
