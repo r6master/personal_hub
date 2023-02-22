@@ -49,8 +49,8 @@ const PDFViewer = props => {
         currentPage: 0,
         currentScrollY: 0,
     });
-    const laser = React.useRef();
-    const lastPoint = React.useRef();
+    const laser = React.useRef([]);
+    const lastPoint = React.useRef([]);
     const [zoom, setZoom] = React.useState(null);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [fabricObjects, setFabricObjects] = React.useState({});
@@ -113,7 +113,8 @@ const PDFViewer = props => {
     }, [isControl]);
 
     React.useEffect(() => {
-        if (!scrollInfo.width || !scrollInfo.height || pageInfo.current.currentScrollY !== 0) return;
+        if (!scrollInfo.width || !scrollInfo.height || pageInfo.current.currentScrollY !== 0)
+            return;
         if (
             pdfViewerRef.current.style.width > scrollInfo.width &&
             pdfViewerRef.current.style.height > scrollInfo.height
@@ -461,9 +462,9 @@ const PDFViewer = props => {
                     fabricObjects[i].freeDrawingBrush.globalCompositeOperation = 'destination-out';
                     fabricObjects[i].on('erasing:end', ({ targets, drawables }) => {
                         let removeMarkupIds = [];
-                        for(const obj of targets){
+                        for (const obj of targets) {
                             fabricObjects[i].remove(obj);
-                            removeMarkupIds.push(obj.id)
+                            removeMarkupIds.push(obj.id);
                         }
                         dispatch(removeContentMarkUps(removeMarkupIds));
                     });
@@ -665,6 +666,7 @@ const PDFViewer = props => {
                     image.set('selectable', false);
                     image.set('evented', false);
                     image.set('erasable', false);
+                    image.set('temporary', false);
 
                     canvas.add(image);
                     canvas.setWidth(image.width * ratio);
@@ -1041,8 +1043,9 @@ const PDFViewer = props => {
         laser.current.push(y);
     };
 
-    const drawLaser = (pathArray, page) => {
+    const drawLaser = (pathArray, drawPage) => {
         try {
+            let page = parseInt(drawPage);
             if (!fabricObjects[page]) return;
 
             if (!laser.current) laser.current = [];
@@ -1054,9 +1057,7 @@ const PDFViewer = props => {
 
                 let arrPoint = lastPoint.current.concat(laser.current);
 
-                let path = null;
-
-                path = new fabric.Path(
+                let path = new fabric.Path(
                     coordinateToPathRatio(
                         arrPoint,
                         originImages[page].width,
@@ -1070,14 +1071,15 @@ const PDFViewer = props => {
                         strokeLineCap: 'round',
                         strokeLineJoin: 'round',
                         fill: null,
+                        temporary: true,
                     },
                 );
                 fabricObjects[page].add(path);
                 path.animate('opacity', '0', {
-                    duration: 300,
+                    duration: 200,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
-                        fabricObjects[page].remove(path);
+                        if (path.temporary === true) fabricObjects[page].remove(path);
                     },
                 });
                 fabricObjects[page].renderAll();
@@ -1200,6 +1202,7 @@ const PDFViewer = props => {
             editingBorderColor: '#ffffff',
             lockScalingFlip: true,
             fontFamily: 'Noto Sans',
+            temporary: true,
         });
 
         renderObjectConrol(target);
@@ -1267,6 +1270,7 @@ const PDFViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true,
                     },
                 );
                 object.animate('opacity', '0', {
@@ -1294,6 +1298,7 @@ const PDFViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true,
                     },
                 );
             }
@@ -1314,6 +1319,7 @@ const PDFViewer = props => {
                         strokeLineJoin: 'round',
                         fill: null,
                         selectable: false,
+                        temporary: true,
                     },
                 );
             }
@@ -1330,6 +1336,7 @@ const PDFViewer = props => {
                     lockScalingFlip: true,
                     selectable: true,
                     fontFamily: 'Noto Sans',
+                    temporary: true,
                 });
                 renderObjectConrol(object);
             }
@@ -1367,7 +1374,7 @@ const PDFViewer = props => {
         if (!fabricObjects[page]) return;
         initTextSubToolOption();
         fabricObjects[page].getObjects().forEach(function (o) {
-            if (o.id === id) {
+            if (o.temporary && o.id === id) {
                 fabricObjects[page].remove(o);
                 fabricObjects[page].renderAll();
             }
@@ -1381,7 +1388,8 @@ const PDFViewer = props => {
             dispatch(ActionCreators.clearHistory());
             Object.keys(fabricObjects).map(key => {
                 fabricObjects[key].getObjects().forEach(function (o) {
-                    if (o.type !== types.IMAGE_TOOL) fabricObjects[key].remove(o);
+                    if (o.temporary === false) return;
+                    fabricObjects[key].remove(o);
                 });
             });
         } catch (e) {
@@ -1458,7 +1466,7 @@ const PDFViewer = props => {
 
     const handleZoom = zoom => {
         setIsScroll(false);
-        
+
         let control_data = {
             content_id: content.id,
             mode: types.ZOOM_TOOL,

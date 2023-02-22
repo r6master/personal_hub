@@ -679,7 +679,7 @@ const ImageViewer = props => {
     };
 
     const eventConvertData = e => {
-        if(!colorCodeToColor(e.target.stroke) || !colorCodeToColor(e.target.stroke).type) return;
+        if (!colorCodeToColor(e.target.stroke) || !colorCodeToColor(e.target.stroke).type) return;
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {
@@ -757,14 +757,15 @@ const ImageViewer = props => {
                         strokeLineCap: 'round',
                         strokeLineJoin: 'round',
                         fill: null,
+                        temporary: true,
                     },
                 );
                 fabricObject.add(path);
                 path.animate('opacity', '0', {
-                    duration: 300,
+                    duration: 200,
                     onChange: fabricObject.renderAll.bind(fabricObject),
                     onComplete: function () {
-                        fabricObject.remove(path);
+                        if (path.temporary === true) fabricObject.remove(path);
                     },
                 });
                 fabricObject.renderAll();
@@ -1024,7 +1025,7 @@ const ImageViewer = props => {
     const removeObject = id => {
         initTextSubToolOption();
         fabricObject.getObjects().forEach(function (o) {
-            if (o.id === id) {
+            if (o.temporary && o.id === id) {
                 fabricObject.remove(o);
                 fabricObject.renderAll();
             }
