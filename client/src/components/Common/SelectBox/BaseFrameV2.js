@@ -5,12 +5,13 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickColor } = props;
+    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickColor, clear } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
     const [selectionItem, setSelectionItem] = React.useState({});
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isClear, setIsClear] = React.useState(true);
 
     let arrowDefaultColor = '#9E9EA7'
     let arrowClickDefaultColor = '#FFFFFF'
@@ -22,6 +23,11 @@ const BaseFrame = props => {
             setSelectionItem({});
         };
     }, []);
+
+    React.useEffect(() => {
+        setIsClear(clear)
+        console.log(isClear)
+    }, [clear])
 
     React.useEffect(() => {
         if (value) setSelectionItem(item.find(element => element.type === value));
@@ -38,7 +44,7 @@ const BaseFrame = props => {
         if (isOpen) {
             result = result + ' On';
         }
-        if (selectionItem.name && title !== selectionItem.name) {
+        if (selectionItem.name && title !== selectionItem.name && isClear !== false) {
             result = result + ' Selected';
         }
         return result;
@@ -62,7 +68,7 @@ const BaseFrame = props => {
             result.push({
                 title: (
                     <div key={i}>
-                        <label className="Body1">{item[i].name.toLowerCase()}</label>
+                        <label className="Body1">{item[i].name}</label>
                     </div>
                 ),
                 onClick: () => handleClick(item[i]),
@@ -82,21 +88,26 @@ const BaseFrame = props => {
                 }}
             >
                 <label className="ButtonText4" style={color ? { color: color } : null}>
-                    {selectionItem.name ? selectionItem.name.toLowerCase() : title}
+                    {selectionItem.name ? selectionItem.name : title}
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
                         <ChevronDownIcon color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor} />
                     </div>
                 ) : (
-                    <SearchClearButton
-                        onClick={e => {
-                            e.stopPropagation();
-                            setSelectionItem({});
+                    isClear === false ?
+                        <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                            <ChevronDownIcon color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor} />
+                        </div>
+                        :
+                        <SearchClearButton
+                            onClick={e => {
+                                e.stopPropagation();
+                                setSelectionItem({});
 
-                            if (onChange) onChange({});
-                        }}
-                    />
+                                if (onChange) onChange({});
+                            }}
+                        />
                 )}
             </button>
             {item && <OptionDropDown
