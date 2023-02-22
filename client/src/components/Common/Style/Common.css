@@ -272,6 +272,14 @@
   color: #FFFFFF;
 }
 
+.InfoNotification .InfoNotificationProgress {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+}
+
 .InfoNotificationCheck {
   display: flex;
   align-items: center;
@@ -1054,11 +1062,16 @@
   align-items: center;
   justify-content: center;
   width: auto;
-  height: auto;
+  height: 36px;
   border: none;
+  background: #F2F2F2;
   border-radius: 8px;
   padding: 8px 16px;
   color: #4C4C4C;
+}
+
+.SelectBoxBaseFrame label {
+  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .On {
@@ -1073,15 +1086,10 @@
 .SelectBoxBaseFrame .Selected {
   border: 2px solid #3E7BFA;
   background-color: #FFFFFF;
-  padding-top: 1.5px;
-  padding-bottom: 1.5px;
-  padding-left: 16px;
-  padding-right: 8px;
 }
 
 .SelectBoxBaseFrame .Selected label {
   color: #000000;
-  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .SelectBox label {

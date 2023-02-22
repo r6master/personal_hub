@@ -37,7 +37,7 @@ const AutoChapterCapturingModal = props => {
         if (is_success) {
             setInformationData(
                 'data:text/json;charset=utf-8,' +
-                    encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
+                encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
             );
         }
     };
@@ -71,17 +71,17 @@ const AutoChapterCapturingModal = props => {
                                 {isResultStatus.is_success ? 'Completed' : 'Failed  to capture'}
                             </label>
                         ) : (
-                            <label className="SmallTitle Message">Capturing Chapters...</label>
+                            <label className="Body2 Message">Loading</label>
                         )}
                     </div>
                     <div className="ButtonBox">
                         <a
-                            className="ButtonText DownloadButton"
+                            className="ButtonText3 DownloadButton"
                             disabled={informationData ? false : true}
                             href={informationData}
                             download={file.name.split('.')[0] + '.json'}
                         >
-                            <DownloadIcon size={16} color="#B8BEC5" />
+                            <DownloadIcon size={16} color={informationData ? "#FFFFFF" : '#B2B2B2'} />
                             Download
                         </a>
                     </div>
@@ -93,14 +93,14 @@ const AutoChapterCapturingModal = props => {
     return (
         <>
             <BaseFrameModal
-                title={'Auto Chapter Capturing'}
+                title={'Auto Cut'}
                 confirmButtonText={''}
                 contents={renderContent}
                 isOpen={isOpen}
                 isRightClose={true}
                 onClick={onClose}
                 onConfirm={null}
-                width={'40.813rem'}
+                width={'40.5rem'}
                 action={null}
                 isDisabled={null}
             />
