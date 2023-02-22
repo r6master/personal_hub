@@ -83,6 +83,7 @@ const LocalVideo = props => {
                                 height: height,
                             });
                         } else {
+                            track.enabled = false;
                             setOriginSize({
                                 width: width,
                                 height: height,
