@@ -19,7 +19,7 @@ import Image2 from '../../Common/Icon/Image2';
 import { getBase64Async } from '../../../utils/getBase64Async';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import numberFormatter from '../../../utils/numberFormatter';
-import ContentCutIcon from '@mui/icons-material/ContentCut';
+import ContentCut from '../../Common/Icon/ContentCut';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -84,14 +84,16 @@ const ContentUploadModal = props => {
     const thumbnailRef = React.useRef(null);
 
     const selectFileButtonStyle = {
-        color: '#4C4C4C',
+        boxSizing: 'border-box',
         border: `1px solid #E6E6E6`,
         borderRadius: '.5rem',
-        padding: '0.5rem 1rem',
+        padding: '12px 16px',
         display: 'flex',
         gap: '0.5rem',
-        backgroundColor: fileSelectDisabled ? '#E6E6E6' : 'unset',
-        color: fileSelectDisabled ? '#7F7F7F' : ' #4c4c4c',
+        backgroundColor: '#FFFFFF',
+        color: '#7F7F7F',
+        textTransform: 'capitalize',
+        height: '35px',
     };
 
     const descriptionTextareaStyle = { resize: 'none' };
@@ -418,9 +420,15 @@ const ContentUploadModal = props => {
     };
 
     const handleChangeInput = prop => async event => {
+        let val = event.target.value;
+        if (prop === 'description') {
+            if (val.length > 150) {
+                val = val.slice(0, 150)
+            }
+        }
         setContentData({
             ...contentData,
-            [prop]: event.target.value,
+            [prop]: val,
         });
     };
 
@@ -603,10 +611,10 @@ const ContentUploadModal = props => {
                 }}
             >
                 <div className="ButtonText4 CapturingTitle">
-                    <ContentCutIcon size={24} color="#000000" />
+                    <ContentCut size={24} color="#000000" />
                     Use Auto Cut
                 </div>
-                <ChevronBoldRight size={16} color="#000000" ButtonStyle={"CapturingArrow"} />
+                <ChevronBoldRight size={16} color="#000000" />
             </button>
             <hr className="VideoOptionsDivider" />
             {(infoFile.name && infoFile.size) ?

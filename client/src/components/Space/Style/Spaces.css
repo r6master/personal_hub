@@ -376,8 +376,8 @@
 
 .CreateName input {
   height: 2.688rem;
-  padding: 0.688rem 0.438rem;
-  border: 1px solid #E7E9EC;
+  padding: 11px 7px;
+  border: 1px solid #E6E6E6;
   box-sizing: border-box;
   border-radius: .25rem;
   color: #4C4C4C;
@@ -393,19 +393,19 @@
   height: 2.7rem;
   resize: none;
 
-  padding: 0.5rem;
+  padding: 11px 7px;
 
   background: #FFFFFF;
-  border: 1px solid #E7E9EC;
+  border: 1px solid #E6E6E6;
   box-sizing: border-box;
-  border-radius: 8px;
+  border-radius: 4px;
 
-  font-family: Inter;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  color: #28293D;
+  color: #4C4C4C;
+  outline-color: #3E7BFA;
+}
+
+.CreateDescription textarea::-webkit-scrollbar {
+  display: none;
 }
 
 .CreateModal .RadioLayout {

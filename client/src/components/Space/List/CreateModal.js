@@ -6,6 +6,7 @@ import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
 import { resetSpaceUsers } from '../../../actions';
+import { TextareaAutosize } from '@mui/material';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
@@ -35,13 +36,10 @@ const CreateModal = props => {
                 privacy_level: initPrivacyValue.id,
             });
         }
-        // setValues({
-        //     ...values,
-        //     title: '',
-        // });
         setValues({
             ...values,
-            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
+            title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000),
+            description: '',
         });
     }, [isOpen]);
 
@@ -107,10 +105,14 @@ const CreateModal = props => {
     };
 
     const handleChange = prop => path => {
+        let val = path;
         if (prop === 'description') {
-            path = path.replace(/\n/g,' ');
+            val = val.replace(/\n/g, ' ');
+            if (val.length > 150) {
+                val = val.slice(0, 150);
+            };
         }
-        setValues({ ...values, [prop]: path });
+        setValues({ ...values, [prop]: val });
     };
 
     const renderPrivacySettings = () => {
@@ -121,30 +123,30 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Setting</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{ color: '#7F7F7F' }}>Space Setting</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             const selected = values.privacy_level === privacy.id;
                             return (
                                 <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
-                                        <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
-                                            <label className="PrivacyLabel Body1">
-                                                {privacy.level.toLowerCase()}
-                                            </label>
-                                            <span className="PrivacyDescription Caption1">
-                                                {privacy.description && privacy.description}
-                                            </span>
-                                        </div>
-                                        <label htmlFor={privacy.level} className="PrivacyOption">
-                                            <input
-                                                type="radio"
-                                                id={privacy.level}
-                                                value={privacy.level}
-                                                checked={selected}
-                                                onChange={e => handleSettingChange(e, privacy.id)}
-                                            />
-                                            <span className={"PrivacyRadio " + (!selected? "EmptyRadio": '')}></span>
+                                    <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
+                                        <label className="PrivacyLabel Body1">
+                                            {privacy.level.toLowerCase()}
                                         </label>
+                                        <span className="PrivacyDescription Caption1">
+                                            {privacy.description && privacy.description}
+                                        </span>
+                                    </div>
+                                    <label htmlFor={privacy.level} className="PrivacyOption">
+                                        <input
+                                            type="radio"
+                                            id={privacy.level}
+                                            value={privacy.level}
+                                            checked={selected}
+                                            onChange={e => handleSettingChange(e, privacy.id)}
+                                        />
+                                        <span className={"PrivacyRadio " + (!selected ? "EmptyRadio" : '')}></span>
+                                    </label>
                                 </div>
                             );
                         }
@@ -158,7 +160,7 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="InputLayout">
-                    <div className="CreateName Body2" style={{  color: '#7F7F7F' }}>
+                    <div className="CreateName Body2" style={{ color: '#7F7F7F' }}>
                         <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
@@ -167,16 +169,17 @@ const CreateModal = props => {
                         ></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
-                        <textarea
+                        <label className="Label Body2" style={{ color: '#7F7F7F' }}>Description(Optional)</label>
+                        <TextareaAutosize
                             onChange={e => handleChange('description')(e.target.value)}
                             maxLength="150"
-                        ></textarea>
+                            className="Body2"
+                        ></TextareaAutosize>
                     </div>
-                        <div className="DescriptionLen Caption1" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
-                            {values.description.length} / 150
-                            
-                        </div>
+                    <div className="DescriptionLen Caption1" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right' }}>
+                        {values.description.length} / 150
+
+                    </div>
                 </div>
                 {renderPrivacySettings()}
             </div>

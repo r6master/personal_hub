@@ -25,9 +25,9 @@ const ContentTable = props => {
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
             case 'PRIVATE':
-                return <PrivateIcon color="#B8BEC5" />;
+                return <PrivateIcon color="#B8BEC5" size={16} />;
             case 'PUBLIC':
-                return <PublicIcon color="#B8BEC5" />;
+                return <PublicIcon color="#B8BEC5" size={16} />;
             default:
                 return '';
         }
@@ -48,10 +48,10 @@ const ContentTable = props => {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        <div>
+                        <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={24} />
                         </div>
-                        <span className="TextEllipsis Body1">{content.title}</span>
+                        <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>{content.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>

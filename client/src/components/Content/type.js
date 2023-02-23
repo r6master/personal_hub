@@ -9,37 +9,37 @@ export const CONTENT_TYPE = [
 export const COLUMN_LIST = [
     {
         id: 'title',
-        label: 'Title',
+        label: 'Name',
         minWidth: 131,
-        width: '32%',
+        width: '59%',
         align: 'left',
     },
     {
         id: 'company',
         label: 'Company',
         minWidth: 80,
-        width: '23%',
+        width: '12%',
         align: 'left',
     },
     {
         id: 'owner',
         label: 'Owner',
         minWidth: 40,
-        width: '15%',
+        width: '5%',
         align: 'center',
     },
     {
         id: 'time_created',
         label: 'Uploaded at',
         minWidth: 73,
-        width: '15%',
+        width: '12%',
         align: 'left',
     },
     {
         id: 'size',
         label: 'Size',
         minWidth: 131,
-        width: '15%',
+        width: '12%',
         align: 'left',
     },
 ];

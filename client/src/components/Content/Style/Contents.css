@@ -183,6 +183,13 @@
     word-break: break-all;
 }
 
+.ContentIconBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
 .PrivacyIcon {
     margin-top: 8px
 }

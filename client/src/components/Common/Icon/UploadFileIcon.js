@@ -20,7 +20,7 @@ function UploadFileIcon(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox={`0 0 ${iconSize} ${iconSize}`}
+            viewBox="0 0 24 25"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
