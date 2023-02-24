@@ -7,9 +7,10 @@ import CreateBundleContentModal from './CreateBundleContetnModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import Notification from '../../Common/ETC/Notification';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, } from '../../../actions';
+import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, fetchGroupData } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
@@ -43,7 +44,7 @@ const Contents = props => {
     const groupPrivacyLevel = useSelector(state =>
         state.privacy_level.privacy_level.find(item => item.level === 'GROUP'),
     );
-
+    const current_user = useSelector(state => state.current_user);
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
@@ -57,10 +58,17 @@ const Contents = props => {
     const [privacyLevel, setPrivacyLevel] = React.useState({});
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [estimatedTime, setEstimatedTime] = React.useState(0);
-    const [isUploading, setIsUploading] = React.useState(false);
-    const [progress, setProgress] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
     const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0
+    })
+    const controller = new AbortController();
 
     React.useEffect(async () => {
         onSearchContents();
@@ -74,6 +82,11 @@ const Contents = props => {
     }, []);
 
     React.useEffect(() => {
+        const { company_id } = current_user.data;
+        dispatch(fetchGroupData(company_id));
+    }, [current_user.data, dispatch]);
+
+    React.useEffect(() => {
         onSearchContents();
     }, [searchParam, contents.page.currentPage]);
 
@@ -84,6 +97,10 @@ const Contents = props => {
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
+
+    const getPrivacyLevelUUID = (level) => {
+        return privacyLevel.find((el) => el.name === level).type
+    }
 
     const onSearchContents = () => {
         dispatch(
@@ -153,11 +170,11 @@ const Contents = props => {
     //     setIsRefreshing(false);
     // };
 
-    const handleNotificationOpen = (message, type) => {
+    const handleNotificationOpen = (values) => {
         setNotification({
             open: true,
-            message: message,
-            type: type,
+            message: values.message,
+            type: values.type,
         });
     };
 
@@ -165,9 +182,18 @@ const Contents = props => {
         setNotification({ ...notification, open: false });
     };
 
+    const handleNotificationStatusClose = (value) => {
+        setNotificationStatus(value)
+    }
+
+    const handleNotificationStatusCancel = () => {
+        console.log('cancel')
+        setNotificationStatus({ ...notificationStatus, open: false })
+        controller.abort();
+    }
+
     const onUploadContent = async values => {
         try {
-            let request;
             let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
                 setNotification({
@@ -178,8 +204,9 @@ const Contents = props => {
                 return;
             }
             // axiosConfig.signal = abortControllerRef.current.signal;
+            // axiosConfig.signal = signal;
 
-            request = await axios.post(
+            const DBrequest = await axios.post(
                 '/api/resource',
                 {
                     company_id: values.company_id,
@@ -194,9 +221,9 @@ const Contents = props => {
                 await checkTokenExpire(),
             );
 
-            const { is_success, result } = request.data;
+            const { is_success, result } = DBrequest.data;
             if (!is_success) {
-                console.log(request.data);
+                console.log(DBrequest.data);
                 setNotification({
                     open: true,
                     message: 'Resource could not be added',
@@ -204,8 +231,9 @@ const Contents = props => {
                 });
                 return;
             }
-
-            setIsUploading(true);
+            setIsContentUploadModal(!isContentUploadModal);
+            setIsDetailDrawerOpen(false);
+            setNotificationStatus({ ...notificationStatus, open: true, text: 'Uploading' });
 
             let formData = new FormData();
             formData.append('file', values.blob);
@@ -215,9 +243,10 @@ const Contents = props => {
 
             if (axiosConfig) {
                 let timestamp = null;
-                abortControllerRef.current = axios.CancelToken.source();
+                // abortControllerRef.current = axios.CancelToken.source();
 
-                axiosConfig.cancelToken = abortControllerRef.current.token;
+                // axiosConfig.cancelToken = abortControllerRef.current.token;
+                axiosConfig.signal = controller.signal;
                 axiosConfig.onUploadProgress = progressEvent => {
                     timestamp = !timestamp ? Date.now() : timestamp;
                     const timeElapsed = Date.now() - timestamp;
@@ -225,64 +254,57 @@ const Contents = props => {
                     setEstimatedTime(
                         ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
                     );
-                    setProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+                    setNotificationStatus({
+                        success: undefined, open: true, text: 'Uploading', progress: value
+                    })
                 };
             }
 
-            request = await axios.post('/api/uploadfile', formData, axiosConfig);
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = request.data.is_success;
+            const upload_is_success = FileRequest.data.is_success;
+            setNotification({ ...notificationStatus, progress: 100 })
 
             if (!upload_is_success) {
-                console.log(request.data);
-                setNotification({
-                    open: true,
-                    message: 'Resource could not be added',
-                    type: 'error',
-                });
-                setIsUploading(false);
-                return;
+                setNotificationStatus({ ...notificationStatus, open: true, success: false, failText: 'Upload failed', progress: 100 });
+                return
             } else {
+                setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
                 onSearchContents();
             }
-            setIsUploading(false);
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
                     '/api/resource_group_info',
                     {
-                        resource_id: request.data.id,
+                        resource_id: FileRequest.data.id,
                         groups: resource_group.data,
                     },
                     await checkTokenExpire(),
                 );
             }
             dispatch(resetContent());
-            setIsDetailDrawerOpen(false);
+
             // handleResourceItemClick(null, { id: result });
             setSelectedRow('');
-            setNotification({
-                open: true,
-                message: 'Resource has been added',
-                type: 'success',
-            });
-
-            setProgress(0);
-            setIsContentUploadModal(!isContentUploadModal);
         } catch (e) {
-            setNotification({
-                open: true,
-                message: e.message,
-                type: 'error',
-            });
-            setIsUploading(false);
+            setNotificationStatus({ ...notificationStatus, open: true, success: false, failText: `${e.message}` })
         }
     };
 
     const handleContentItemClick = async (data) => {
-        if (selectedRow === data.id) return;
-        dispatch(setContentData(data))
-        fetchContentAccess(data.type, data.id);
-        setSelectedRow(data.id);
+        let value = data;
+        if (typeof data === 'string') {
+            const request = await axios.get(`/api/resource?id=${data}`, await checkTokenExpire());
+            const { is_success, result } = request.data;
+            if (is_success) {
+                value = result;
+            };
+        };
+        if (selectedRow === value.id) return;
+        dispatch(setContentData(value))
+        fetchContentAccess(value.type, value.id);
+        setSelectedRow(value.id);
         setIsDetailDrawerOpen(true);
     };
 
@@ -305,7 +327,7 @@ const Contents = props => {
     const renderUploadOptions = () => {
         let result = [];
         result.push({
-            title: <div className="Body1">File Upload</div>,
+            title: <div className="Body1">Upload Content</div>,
             onClick: () => { setIsContentUploadModal(true) }
         },
             {
@@ -318,7 +340,7 @@ const Contents = props => {
 
     return (
         <div className="ContentsPageLayout">
-            <div className="ContentsMainLayout">
+            <div className={"ContentsMainLayout " + (isDetailDrawerOpen ? 'DetailDrawerOpen' : '')}>
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
                     {/* <div className="ButtonContainer"> */}
@@ -368,7 +390,6 @@ const Contents = props => {
                 {isContentUploadModal ? (
                     <ContentUploadModal
                         isOpen={isContentUploadModal}
-                        isUploading={isUploading}
                         onClose={() => setIsContentUploadModal(false)}
                         onUploadContent={onUploadContent}
                         onNotificationOpen={handleNotificationOpen}
@@ -390,10 +411,18 @@ const Contents = props => {
             {isDetailDrawerOpen && contents.content ? (
                 <ContentDetailDrawer
                     isOpen={isDetailDrawerOpen}
-                    onClose={handleDetailClose} />
+                    onClose={handleDetailClose}
+                    onItemClick={handleContentItemClick}
+                    getPrivacyLevelUUID={getPrivacyLevelUUID}
+                />
             )
                 : null
             }
+            <InfoNotification isOpen={notificationStatus.open} progressValue={notificationStatus.progress} text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose} buttonText={'Cancel'}
+                isSuccess={notificationStatus.success} successText={notificationStatus.successText} failText={notificationStatus.failText}
+                onCancel={handleNotificationStatusCancel}
+            />
         </div>
     );
 };

@@ -33,8 +33,8 @@ const ContentTable = props => {
         }
     };
 
-    const handleContentClick = (e, content) => {
-        onRowClick(e, content);
+    const handleContentClick = (content) => {
+        onRowClick(content);
     };
 
     const onIsSelected = id => { };
@@ -48,9 +48,13 @@ const ContentTable = props => {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        <div className="ContentIconBox">
-                            <ContentIcon type={content.type} size={24} />
-                        </div>
+                        {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
+                            <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ width: '24px', height: '24px' }} cross-origin="use-credentials" />
+                            :
+                            <div className="ContentIconBox">
+                                <ContentIcon type={content.type} size={24} />
+                            </div>
+                        }
                         <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>{content.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}

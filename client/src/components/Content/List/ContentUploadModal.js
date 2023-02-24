@@ -98,6 +98,11 @@ const ContentUploadModal = props => {
 
     const descriptionTextareaStyle = { resize: 'none' };
 
+    const pdfThumbnailStyle = {
+        visibility: contentData.blob === '' ? 'hidden' : '',
+        display: 'flex',
+    }
+
     const handleCheckboxState = node => {
         setExpanded(prevExpanded => [...prevExpanded, node.key]);
         setChecked(prevChecked => {
@@ -252,14 +257,13 @@ const ContentUploadModal = props => {
 
     const fetchPdfPage = pdfUrl => {
         return (
-            <div sx={{ visibility: 'hidden' }}>
-                <Document file={`${pdfUrl}`} width={150} height={200} loading="">
+            <div style={pdfThumbnailStyle}>
+                <Document file={`${pdfUrl}`} width={320} height={214} loading="">
                     <Page
                         key={`page_1`}
                         pageNumber={1}
-                        width={150}
-                        height={200}
-                        className={'hidePdf'}
+                        width={320}
+                        height={214}
                     />
                 </Document>
             </div>
