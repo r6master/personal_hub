@@ -77,7 +77,7 @@ const BaseFrame = props => {
                     <div className="SpacesModalHeader">
                         {isClose && (
                             <div className="SpacesModalClose">
-                                <CrossButton onClick={onClick} size="12" color="#4C4C4C" />
+                                <CrossButton onClick={onClick} size="24" color="#4C4C4C" />
                             </div>
                         )}
                         <div className="SpacesModalTitle">

@@ -99,7 +99,7 @@ function ContentDetailDrawer(props) {
                             <ContentIcon type={content.type} size={24} />
                         </div>
                         <div className="ContentDetailTitle SmallTitle">{content.title}</div>
-                        <Cross onClick={onClose} size={12} color="#4C4C4C" />
+                        <Cross onClick={onClose} size={24} color="#4C4C4C" />
                     </div>
                     <div className="ContentDetailList">
                         <div className="ContentThumbnail">
@@ -155,7 +155,7 @@ function ContentDetailDrawer(props) {
                         <div className="ContentDetailItem ContentDescription">
                             <div className="Body2">Description</div>
                             <TextareaAutosize className="DescriptionInput InputText" maxLength={150} minRows={1} value={values.description} onChange={handleChangeInput}
-                                placeholder="Add description..." id="description-input" onBlur={handleFocusEvent}
+                                placeholder={currentUser.data.id === content.creator_id ? "Add description..." : ''} onBlur={handleFocusEvent}
                                 disabled={currentUser.data.id === content.creator_id ? false : true}
                             />
                             {currentUser.data.id === content.creator_id ?

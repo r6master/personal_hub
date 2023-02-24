@@ -1293,46 +1293,30 @@
 }
 
 .ChapterCaptureFrame .Title {
-    color: #596777;
+    color: #4C4C4C;
     margin-bottom: 8px;
 }
 
 .ChapterCaptureFrame .FileBox {
     width: 100%;
     height: 44px;
-    background: #F3F4F5;
+    background: #F2F2F2;
     border-radius: 4px;
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
     padding: 10px 16px;
-}
-
-.ChapterCaptureFrame .FileBox .Info {
-    height: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
     gap: 16px;
 }
 
 .ChapterCaptureFrame .FileBox .Size {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 500;
-    font-size: 12px;
-    line-height: 16px;
-    text-align: center;
-    letter-spacing: 0.2px;
-    color: #838D99;
-    margin: 14px 0px;
+    color: #7F7F7F;
 }
 
-.ChapterCaptureFrame .FileBox .Info .Title {
+.ChapterCaptureFrame .FileBox .Title {
     display: block;
-    width: 439px;
-    color: #12273D;
+    width: 441px;
+    color: #000000;
     overflow: hidden;
     text-overflow: ellipsis;
     text-align: start;
@@ -1346,8 +1330,7 @@
     justify-content: center;
     margin: 32px 0px;
     width: 100%;
-    height: 128px;
-    padding: 8px;
+    gap: 8px;
 }
 
 .ChapterCaptureFrame .LoaderBox .Spinner {
@@ -1356,8 +1339,6 @@
     align-items: center;
     width: 48px;
     height: 48px;
-    padding: 8px;
-    margin-bottom: 8px;
 }
 
 .ChapterCaptureFrame .LoaderBox .Message {

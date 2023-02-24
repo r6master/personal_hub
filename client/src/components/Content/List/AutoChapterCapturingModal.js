@@ -10,6 +10,7 @@ import axios from 'axios';
 const AutoChapterCapturingModal = props => {
     const { isOpen, file, onClose } = props;
     const [informationData, setInformationData] = React.useState(null);
+    const [isLoading, setIsLoading] = React.useState(true);
     const [isResultStatus, setIsResultStatus] = React.useState({
         is_success: false,
         message: null,
@@ -39,6 +40,9 @@ const AutoChapterCapturingModal = props => {
                 'data:text/json;charset=utf-8,' +
                 encodeURIComponent(JSON.stringify(request.data.result, null, 2)),
             );
+            setIsLoading(false);
+        } else {
+            setIsLoading(false);
         }
     };
 
@@ -48,15 +52,13 @@ const AutoChapterCapturingModal = props => {
                 <div className="ChapterCaptureFrame">
                     <label className="Body2 Title">File</label>
                     <div className="FileBox">
-                        <div className="Info">
-                            <ContentIcon type={'video'} size={24} />
-                            <label className="Body1 Title">{file.name}</label>
-                        </div>
-                        <label className="Size">{numberFormatter(file.size)}</label>
+                        <ContentIcon type={'video'} size={24} />
+                        <label className="Body1 Title">{file.name}</label>
+                        <label className="Size Caption1">{numberFormatter(file.size)}</label>
                     </div>
                     <div className="LoaderBox">
                         <div className="Spinner">
-                            {informationData ? (
+                            {!isLoading ? (
                                 isResultStatus.is_success ? (
                                     <img src="/icon/checkMate.svg" />
                                 ) : (
@@ -66,7 +68,7 @@ const AutoChapterCapturingModal = props => {
                                 <CircleLoader />
                             )}
                         </div>
-                        {informationData ? (
+                        {!isLoading ? (
                             <label className="SmallTitle ResultMessage">
                                 {isResultStatus.is_success ? 'Completed' : 'Failed  to capture'}
                             </label>
