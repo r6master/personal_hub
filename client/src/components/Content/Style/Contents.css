@@ -298,9 +298,16 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
     border-radius: 21px;
     z-index: 35000;
+}
+
+.BackDrop {
+    box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
+}
+
+.BackDropNone {
+    box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25);
 }
 
 .ContentsModalHeader {
@@ -358,6 +365,68 @@
 }
 
 /*End Modal Frame*/
+
+/* Rename Modal */
+
+.RenameContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 8px;
+    width: 100%;
+    padding: 0px 45px 32px;
+}
+
+.RenameContent input {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 12px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+}
+
+.RenameContent input:focus {
+    outline: 1.5px solid #3E7BFA;
+}
+
+.RenameAction {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px 45px 32px;
+    gap: 16px;
+}
+
+.RenameAction .CancelBtn {
+    display: flex;
+    background-color: #ffffff;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    color: #7F7F7F;
+    border: none;
+    cursor: pointer;
+}
+
+.RenameAction .SaveBtn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    background: #3E7BFA;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+/* End Rename Modal */
 
 /*Upload Content Modal*/
 .UploadContentModal {

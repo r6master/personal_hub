@@ -386,6 +386,8 @@ const Contents = props => {
                 <ContentTable
                     onRowClick={handleContentItemClick}
                     selectedRow={selectedRow}
+                    onSearchContents={onSearchContents}
+                    getPrivacyLevelUUID={getPrivacyLevelUUID}
                 />
                 {isContentUploadModal ? (
                     <ContentUploadModal

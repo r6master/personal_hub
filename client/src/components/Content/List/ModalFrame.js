@@ -19,9 +19,11 @@ const BaseFrame = props => {
         isDisabled,
         action,
         confirmButtonText,
+        isBackDrop,
     } = props;
     const handleClose = () => { };
     let [isModalHeader, setIsModalHeader] = React.useState(true);
+    let [isModalBackDrop, setIsModalBackDrop] = React.useState(true);
 
     const confirmButtonStyle = {
         textTransform: 'none',
@@ -39,21 +41,34 @@ const BaseFrame = props => {
         opacity: '0.2'
     };
 
+    const modalBackDropNone = {
+        background: '#000000',
+        opacity: '0'
+    }
+
     React.useEffect(() => {
         if (isHeader !== undefined) {
             setIsModalHeader(isHeader);
         }
-
         return () => {
             setIsModalHeader(true);
         };
     }, [isHeader]);
 
+    React.useEffect(() => {
+        if (isBackDrop !== undefined) {
+            setIsModalBackDrop(isBackDrop);
+        }
+        return () => {
+            setIsModalBackDrop(true);
+        };
+    }, [isBackDrop]);
+
     return (
-        <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: modalBackDropStyle }}>
+        <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: isModalBackDrop ? modalBackDropStyle : modalBackDropNone }}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
-                className="ContentsModalFrame"
+                className={"ContentsModalFrame " + (isModalBackDrop === false ? "BackDropNone" : 'BackDrop')}
             >
                 {isModalHeader && (
                     <div className="ContentsModalHeader">
