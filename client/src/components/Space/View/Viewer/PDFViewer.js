@@ -1541,10 +1541,10 @@ const PDFViewer = props => {
                     pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
 
                 const prePagePosition =
-                    (pageNum - 1) * originImages[pageNum].height * (zoom * 0.01) + 10;
+                    (pageNum - 1) * originImages[pageNum].height * (zoom * 0.01);
 
                 const nextPagePosition =
-                    (pageNum - 1) * originImages[pageNum].height * (result * 0.01) + 10;
+                    (pageNum - 1) * originImages[pageNum].height * (result * 0.01);
 
                 const Rh1 = pdfViewerRef.current.clientHeight / 2;
                 const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
