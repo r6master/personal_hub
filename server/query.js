@@ -2904,7 +2904,7 @@ const query = {
               ON US.company_id = C.id
           LEFT OUTER JOIN user_role as UR
               ON US.id = UR.user_id
-          INNER JOIN role as R
+          LEFT OUTER JOIN role as R
               ON UR.role_id = R.id
           WHERE 1=1
             ${company_id ? `AND US.company_id = '${company_id}'` : ""}
