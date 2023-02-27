@@ -1,17 +1,18 @@
 import * as React from 'react';
+import { useHistory } from 'react-router-dom';
 import BaseFrameModal from './SpacesModalFrame';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPrivacyLevelData } from '../../../actions';
-
+import { resetSpaceUsers } from '../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
+    const history = useHistory();
     const dispatch = useDispatch();
     const [values, setValues] = React.useState({
         title: '',
-        description: null,
+        description: '',
         privacy_level: null,
     });
     const privacyLevel = useSelector(state => state.privacy_level.privacy_level);
@@ -23,9 +24,6 @@ const CreateModal = props => {
     });
 
     React.useEffect(() => {
-        if (isOpen) {
-            dispatch(fetchPrivacyLevelData());
-        }
 
         const initPrivacyValue = privacyLevel.find(privacy =>
             isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
@@ -37,6 +35,10 @@ const CreateModal = props => {
                 privacy_level: initPrivacyValue.id,
             });
         }
+        // setValues({
+        //     ...values,
+        //     title: '',
+        // });
         setValues({
             ...values,
             title: 'SPACE-' + Math.floor(100000 + Math.random() * 9000000000)
@@ -77,15 +79,6 @@ const CreateModal = props => {
             return;
         }
 
-        if (values.time_start === '') {
-            setNotification({
-                open: true,
-                message: 'There is no start time',
-                type: 'error',
-            });
-            return;
-        }
-
         const request = await axios.post(
             '/api/space',
             {
@@ -94,10 +87,15 @@ const CreateModal = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, message } = request.data;
+        const { is_success, message, result } = request.data;
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
+            dispatch(resetSpaceUsers());
+            history.push({
+                pathname: `/space/view`,
+                search: `?space_id=${result}`,
+            });
         } else {
             setNotification({ open: true, message: 'Space could not be created', type: 'error' });
             onClose();
@@ -109,6 +107,9 @@ const CreateModal = props => {
     };
 
     const handleChange = prop => path => {
+        if (prop === 'description') {
+            path = path.replace(/\n/g,' ');
+        }
         setValues({ ...values, [prop]: path });
     };
 
@@ -120,13 +121,13 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSetingLabel">Space Settings</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{  color: '#7F7F7F' }}>Space Setting</span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
+                            const selected = values.privacy_level === privacy.id;
                             return (
-                                <div className="PrivacySettings" key={privacy.level}>
-                                    <div className="PriavcyBox" onClick={e => e.stopPropagation()}>
-                                        <div className="PrivacyInfo">
+                                <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
+                                        <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                             <label className="PrivacyLabel Body1">
                                                 {privacy.level.toLowerCase()}
                                             </label>
@@ -138,14 +139,12 @@ const CreateModal = props => {
                                             <input
                                                 type="radio"
                                                 id={privacy.level}
-                                                className="PrivacyRadio"
                                                 value={privacy.level}
-                                                checked={values.privacy_level === privacy.id}
-                                                onClick={e => handleSettingChange(e, privacy.id)}
+                                                checked={selected}
+                                                onChange={e => handleSettingChange(e, privacy.id)}
                                             />
-                                            <span className="CustomRadio"></span>
+                                            <span className={"PrivacyRadio " + (!selected? "EmptyRadio": '')}></span>
                                         </label>
-                                    </div>
                                 </div>
                             );
                         }
@@ -159,8 +158,8 @@ const CreateModal = props => {
         <>
             <div className="CreateModal">
                 <div className="InputLayout">
-                    <div className="CreateName Body2">
-                        <label className="Label">Name</label>
+                    <div className="CreateName Body2" style={{  color: '#7F7F7F' }}>
+                        <label className="Label">Title</label>
                         <input
                             onChange={e => handleChange('title')(e.target.value)}
                             value={values.title}
@@ -168,11 +167,16 @@ const CreateModal = props => {
                         ></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Label Body2">Description(Optional)</label>
+                        <label className="Label Body2" style={{  color: '#7F7F7F' }}>Description(Optional)</label>
                         <textarea
                             onChange={e => handleChange('description')(e.target.value)}
+                            maxLength="150"
                         ></textarea>
                     </div>
+                        <div className="DescriptionLen Caption1" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right'}}>
+                            {values.description.length} / 150
+                            
+                        </div>
                 </div>
                 {renderPrivacySettings()}
             </div>
@@ -189,7 +193,7 @@ const CreateModal = props => {
                 isClose={true}
                 onClick={handleClose}
                 onConfirm={handleCrateSpace}
-                width="43.125rem"
+                width="42.438rem"
                 action={null}
                 isDisabled={values.title ? false : true}
             />

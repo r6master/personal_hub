@@ -267,11 +267,11 @@ const ToolBar = props => {
 
     const handleClickZoomChange = event => {
         let onlyNumber = event.target.value.replace(/[^0-9]/g, '');
-        if (onlyNumber >= 200) {
-            onlyNumber = 200;
+        if (onlyNumber >= 250) {
+            onlyNumber = 250;
         }
-        if (onlyNumber < 10) {
-            onlyNumber = 10;
+        if (onlyNumber < 50) {
+            onlyNumber = 50;
         }
         setCurrentZoom(onlyNumber);
     };
@@ -294,10 +294,26 @@ const ToolBar = props => {
             result -= 10;
         }
 
-        if (result < 10) {
-            result = 10;
+        if (toolType === types.PDF_TOOL) {
+            if (result >= 190) {
+                result = 190;
+            }
+        } else {
+            if (result >= 250) {
+                result = 250;
+            }
         }
-        setCurrentZoom(result);
+
+        if (toolType === types.AR_CAM_TOOL) {
+            if (result < 100) {
+                result = 100;
+            }
+        } else {
+            if (result < 50) {
+                result = 50;
+            }
+        }
+
         onZoom(result);
     };
 
@@ -617,10 +633,7 @@ const ToolBar = props => {
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
                 isActivate={toolBarOption.mode === types.HAND_TOOL}
-                color={
-                    toolType !== types.AR_CAM_TOOL ? ColorTypes.WHITE : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={toolType === types.AR_CAM_TOOL}
+                color={ColorTypes.WHITE}
             />
         </div>
     );
@@ -716,17 +729,12 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <UndoButton
                 color={
-                    contentMarkups.past.length > 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
+                    contentMarkups.past.length > 0 
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    contentMarkups.past.length <= 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
+                    contentMarkups.past.length <= 0
                 }
                 onClick={handleClickUndo}
             />
@@ -737,17 +745,12 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <RedoButton
                 color={
-                    contentMarkups.future.length > 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
+                    contentMarkups.future.length > 0 
                         ? ColorTypes.WHITE
                         : 'rgba(255, 255, 255, 0.5)'
                 }
                 disabled={
-                    contentMarkups.future.length <= 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
+                    contentMarkups.future.length <= 0
                 }
                 onClick={handleClickRedo}
             />
@@ -757,19 +760,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={
-                    markupLength !== 0 ||
-                    ((toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) && !is2DMode)
-                        ? ColorTypes.WHITE
-                        : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={
-                    markupLength === 0 &&
-                    !(
-                        (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) &&
-                        !is2DMode
-                    )
-                }
+                color={ColorTypes.WHITE}
                 onClick={handleClickClean}
             />
         </div>

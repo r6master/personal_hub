@@ -6,13 +6,18 @@ import CrossCircleButton from '../../../Common/Button/CrossCircle';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import InviteMember from './InviteMember';
 import AddInviteUser from './AddInviteUser';
+import {
+    userInvite
+} from '../../socket';
+import { useSelector } from 'react-redux';
 
 const InviteMemberList = props => {
-    const { isOpen, companyID, address, onClose, onOpenNotification, space_id } = props;
+    const { isOpen, companyID, onClose, space_id } = props;
     const [searchText, setSearchText] = React.useState('');
     const [userList, setUserList] = React.useState([]);
     const [inviteUser, setInviteUser] = React.useState([]);
     const [isSaving, setIsSaving] = React.useState(false);
+    const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
         if (!isOpen) {
@@ -63,20 +68,7 @@ const InviteMemberList = props => {
         try {
             setIsSaving(true);
             if (inviteUser.length > 0) {
-                const request = await axios.put(
-                    '/api/space_invite_user',
-                    {
-                        users: inviteUser,
-                        space_id: space_id,
-                        address: address,
-                        password: null,
-                    },
-                    await checkTokenExpire(),
-                );
-                const { is_success } = request.data;
-                if (is_success) {
-                    onOpenNotification('Invitation email has been sent', 'success');
-                }
+                userInvite(space_id, inviteUser);
                 onClose();
             } else {
                 fetchUserList(companyID, searchText);

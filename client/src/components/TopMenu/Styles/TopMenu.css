@@ -1,13 +1,15 @@
 .TopMenu {
+    position: sticky;
+    top: 0;
     width: 100%;
-    height: 88px;
+    height: 5rem;
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 16px 32px;
+    padding: 1.25rem 1rem;
     background: #FFFFFF;
-    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1), 0px 10px 40px rgba(0, 0, 0, 0.06);
+    border: 1px solid #E6E6E6;
     z-index: 1000;
 }
 
@@ -17,54 +19,181 @@
     width: auto;
     height: fit-content;
     align-items: center;
-    gap: 32px;
+    gap: 1.5rem;
 }
 
 .TopMenu .RightContent {
     display: flex;
     flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px;
     width: auto;
     height: fit-content;
+    gap: 0.5rem;
+}
+
+.RightContent .MenuIcon {
+    display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.RightContent .MenuIcon:hover {
+    background-color: #F2F2F2;
+}
+
+.RightContent .ProfileIcon {
+    display: flex;
+    border: 1px solid #E6E6E6;
+    border-radius: 20px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    gap: .75rem;
+    cursor: pointer;
+    margin-left: 0.5rem;
 }
 
 .TopMenu .LeftContent .Logo {
     padding: 0;
     cursor: pointer;
     background-color: transparent;
-    border: none;    
-    width: 150px;
-    height: 55px;
+    border: none;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .TopMenu .LeftContent .Logo img {
-    width: 150px;
-    /* height: 55px; */
+    max-height: 40px;
+    object-fit: cover;
+}
+
+.TopMenu .LeftContent .MenuContainer {
+    display: flex;
+    gap: 8px;
 }
 
 .TopMenu .LeftContent .Menu {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
     cursor: pointer;
-    background-color: transparent;
     border: none;
-    color: #596777
+    background: transparent;
+    padding: 8px 16px 9px;
+    gap: 8px;
+}
+
+.TopMenu .LeftContent .Menu:hover {
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 .TopMenu .LeftContent .Active {
-    color: #3E7BFA
+    color: black;
+    background: #F2F2F2;
+    border-radius: 20px;
 }
 
 /* Notification */
+.NotificationMenu {
+    display: flex;
+    flex-direction: column;
+    padding: 0px;
+    background-color: #ffffff;
+    width: 450px;
+}
+
+.NotificationMenuHeader {
+    padding: 1.5rem 1rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 0.8px solid #e6e6e6;
+}
+
+.NotificationMenuHeader .ReadAllBtn {
+    cursor: pointer;
+    color: #3E7BFA;
+}
+
+.NotificationMenuBody {
+    overflow-y: auto;
+    max-height: 510px;
+}
+
+.NotificationListItem {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-bottom: 1px solid #E6E6E6;
+    gap: 8px;
+}
+
+.unread {
+    cursor: pointer;
+}
+
 .NotificationDescription {
+    width: 100%;
+    display: flex;
+    gap: 0.25rem;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+
+.SenderAvatar {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.DotBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 1rem;
+    height: 1rem;
+}
+
+.DotBadge:after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3E7BFA;
+    ;
+    display: inline-block;
+}
+
+/* .NotificationDescription {
     font-weight: 300;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
     width: 160px;
-}
+} */
 
 .NotificationBtnsContainer {
     margin-top: 1em;
+}
+
+.EmptyNotificationMenu {
+    display: flex;
+    padding: 45px;
+    justify-content: center;
+    color: #7F7F7F;
+    border-top: 0.8px solid #E6E6E6;
 }
 
 /* End Notification */
@@ -78,32 +207,4 @@
 
 .MuiMenu-paper ul li {
     padding: 6px 16px
-}
-
-/* Smartphone Layout */
-@media(max-width: 550px) {
-
-    /* Top menu */
-    .TopMenu {
-        padding: unset;
-    }
-
-    .LogoContainer svg {
-        width: 100px;
-    }
-
-
-    .TopMenu .MenuContainer button {
-        margin-left: .5rem;
-    }
-
-    .TopMenu .RightContent .UserData div:first-child {
-        width: 2rem;
-        height: 2rem;
-    }
-
-    .TopMenu .RightContent .UserData label {
-        margin-left: 4px;
-        font-size: 12px;
-    }
 }

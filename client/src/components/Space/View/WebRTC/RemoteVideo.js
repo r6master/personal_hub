@@ -1,18 +1,26 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '../../Style/Space.css';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
-import { updateSpaceContent } from '../../../../actions';
+import { reconnectWebrtc } from '../../webrtcSocket';
 
 const RemoteVideo = props => {
+    const { user } = props;
     const dispatch = useDispatch();
-    const { user, content } = props;
     const videoStream = useRef(null);
-    const current_content = useRef(content);
+    const currentContent = useRef({});
     const ref = useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
+    const contentControl = useSelector(state => state.content_control);
+    const [isCAM, setIsCAM] = useState(false);
+    const space = useSelector(state => state.spaces.space);
+
+    useEffect(() => {
+        const content = contents.find(element => element.activate);
+        currentContent.current = content;
+    }, [contents]);
 
     useEffect(() => {
         try {
@@ -39,13 +47,13 @@ const RemoteVideo = props => {
             }
             if (stream.video) {
                 videoStream.current.srcObject = stream.video;
-                updateVideoTrack();
+                updateVideoTag();
             }
             if (!videoStream.current.srcObject) return;
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
                     track.enabled = webRTCOption.isSound;
-                    updateVideoTrack();
+                    updateVideoTag();
                 }
             });
         } catch (e) {
@@ -57,67 +65,72 @@ const RemoteVideo = props => {
 
     useEffect(() => {
         try {
-            current_content.current = content;
-            updateVideoTrack();
+            updateVideoTag();
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
         }
     }, [
-        content && content.activate,
+        contents,
         ref && ref.current && ref.current.clientWidth,
         ref && ref.current && ref.clientHeight,
     ]);
 
-    const updateVideoTrack = () => {
-        try {
-            let content = null;
-            let isOpen = false;
+    // control 동기화 logic
+    useEffect(async () => {
+        if (!currentContent.current || contentControl.control.content_id !== currentContent.current.id) return;
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
+            changeZoom(zoom);
+        }
+    }, [contentControl]);
+
+    useEffect(async () => {
+        if (
+            isCAM &&
+            videoStream &&
+            videoStream.current &&
+            videoStream.current.srcObject &&
+            videoStream.current.srcObject.getAudioTracks().length > 0 &&
+            videoStream.current.srcObject.getVideoTracks().length <= 0
+        ) {
+            reconnectWebrtc(dispatch, space.id, user.user_id);
+        }
+    }, [isCAM]);
+
+    const changeZoom = zoom => {
+        // const video = videoStream && videoStream.current;
+        // video.style.transform = `scale(${zoom * 0.01})`;
+    };
+
+    const updateVideoTag = async () => {
+        if (contents) {
             if (contents) {
-                let remoteContents = contents.filter(
+                let remoteContent = contents.find(
                     element =>
                         element.user_id === user.user_id &&
                         ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                            (element.type === types.AR_CAM_TOOL && element.activate === true)),
+                            (element.type === types.AR_CAM_TOOL && element.activate === true) ||
+                            (element.type === types.SCREEN_SHARE_TOOL &&
+                                element.activate === true)),
                 );
 
-                if (remoteContents && remoteContents.length !== 0) {
-                    content = remoteContents.reduce(function (prev, current) {
-                        return prev.last_time_use > current.last_time_use ? prev : current;
+                const video = videoStream && videoStream.current && videoStream.current.srcObject;
+                setIsCAM(remoteContent && remoteContent.activate ? true : false);
+                if (video) {
+                    await video.getTracks().forEach(track => {
+                        if (track.kind === 'video') {
+                            track.enabled = true;
+                        }
                     });
                 }
-            }
-            if (videoStream.current.srcObject.getTracks())
-                videoStream.current.srcObject.getTracks().forEach(track => {
-                    if (track.kind == 'video') {
-                        let activate = content && content.activate ? content.activate : false;
-                        track.enabled = activate;
-                        isOpen = activate;
-                    }
-                });
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
             }
         }
     };
 
-    const renderVideo = () => {
-        if (!contents) return;
-
-        const content = contents.find(
-            element =>
-                element.user_id === user.user_id &&
-                ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                    (element.type === types.AR_CAM_TOOL && element.activate === true)),
-        );
-        if (content && content.activate) return 'Video';
-        else return 'VideoNone';
-    };
-
     return (
-        <div id={'video_' + user.user_id} className={renderVideo()} ref={ref}>
+        <div id={'video_' + user.user_id} className={isCAM ? 'Video' : 'VideoNone'} ref={ref}>
             <video playsInline autoPlay ref={videoStream}></video>
         </div>
     );

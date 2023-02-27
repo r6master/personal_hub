@@ -2884,7 +2884,7 @@ const query = {
   ) => {
     return pool.query(
       `
-        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned
+        SELECT id, email, first_name, last_name, profile_url, time_access, module_name, company_name, status, is_banned, role_name
         FROM
         (
           SELECT 
@@ -2893,7 +2893,8 @@ const query = {
             CASE WHEN US.is_email_auth = FALSE THEN 'Not Authorized'
             WHEN US.is_banned = TRUE THEN 'Suspended'
             ELSE 'Active' END AS status,
-            C.name AS company_name
+            C.name AS company_name,
+            R.name AS role_name
           FROM users AS US
           LEFT OUTER JOIN user_log AS UL
               ON UL.user_id = US.id
@@ -2901,6 +2902,10 @@ const query = {
               ON FT.id = UL.feature_id
           LEFT OUTER JOIN company AS C
               ON US.company_id = C.id
+          LEFT OUTER JOIN user_role as UR
+              ON US.id = UR.user_id
+          INNER JOIN role as R
+              ON UR.role_id = R.id
           WHERE 1=1
             ${company_id ? `AND US.company_id = '${company_id}'` : ""}
             ${
@@ -3148,7 +3153,7 @@ const query = {
   get_space_by_space_id: (space_id) => {
     return pool.query(
       `SELECT s.id, s.title, s.description, u.first_name, u.last_name
-      FROM (select id, title, description from space where id=$1) as s
+      FROM (select id, title, description from space where id=$1 and time_finish is null) as s
       INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
       ON s.id = su.space_id
       INNER JOIN users as u
@@ -3156,13 +3161,20 @@ const query = {
       [space_id]
     );
   },
-  get_space_password: (space_id) => {
+  get_space_info_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT id
-        FROM space
-        WHERE
-          id = $1          
-      `,
+      `SELECT id,
+              title,
+              time_created,
+              time_finish,
+              description,
+              company_id,
+              privacy_level,
+              su.user_id as creator_id
+        from space as s
+        inner join (select space_id, user_id from space_users where space_id=$1 and is_owner = true) as su
+        on s.id = su.space_id
+        where id = $1`,
       [space_id]
     );
   },
@@ -3200,6 +3212,41 @@ const query = {
     WHERE  sc.space_id = $1
             AND ch.time_finish IS NULL`,
       [space_id]
+    );
+  },
+  get_space_content_by_id: (id) => {
+    return pool.query(
+      `SELECT sc.id,
+            sc.space_id,
+            sc.user_id,
+            sc.option,
+            u.first_name,
+            u.last_name,
+            sc.resource_id AS resource_id,
+            rl.title,
+            rl.description,
+            rl.privacy_level,
+            rl.url,
+            rl.thumbnail_url,
+            ct.name as type,
+            sc.time_last_use,
+            m."name" as module_name
+    FROM   space_contents AS sc
+            LEFT OUTER JOIN get_resource_list()
+                    AS rl
+                    ON sc.resource_id = rl.id
+            INNER JOIN content_history ch
+                    ON sc.id = ch.space_content_id
+            INNER JOIN users as u
+            ON sc.user_id = u.id
+            INNER JOIN content_type ct
+            ON sc.type = ct.id
+            INNER JOIN space_users AS su
+            ON sc.space_id = su.space_id and sc.user_id = su.user_id
+            INNER JOIN feature AS m
+            ON su.feature_id = m.id
+    WHERE  sc.id = $1`,
+      [id]
     );
   },
   get_bundle_content: (bundle_id) => {
@@ -3356,7 +3403,7 @@ const query = {
              WHERE CT.name = $3
              Returning *
             )
-            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option
+            SELECT updated.id as id, CT.name as type, users.first_name,users.last_name, updated.time_last_use, updated.option, updated.user_id as user_id
             FROM content_type AS CT
             LEFT OUTER JOIN updated
             on CT.id = updated.type
@@ -3603,7 +3650,9 @@ const query = {
                 FROM space_contents as sc
                 inner join content_type as ct
                 on sc.type = ct.id
-                where (ct."name"='camera' or ct."name"='model') and user_id = $2 and space_id = $1)
+                where (ct."name"='camera' or ct."name"='model' or ct."name"='screen_share') and user_id = $2 and space_id = $1
+                order by time_last_use desc
+                limit 1)
                 RETURNING *
             `,
       [space_id, user_id]
@@ -4010,6 +4059,18 @@ const query = {
       [content_id]
     );
   },
+  get_space_user_module_id: (user_id) =>
+    pool.query(
+      `
+      SELECT 
+      UL.feature_id as id
+      FROM user_log AS UL
+      WHERE UL.user_id = $1
+      order by time_access desc
+      limit 1
+      `,
+      [user_id]
+    ),
 };
 
 module.exports = query;

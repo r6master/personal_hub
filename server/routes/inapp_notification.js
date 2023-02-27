@@ -74,6 +74,9 @@ module.exports = (app) => {
         logger.info(`notification successfully updated: ${noti_id}`);
         return res.status(200).send({
           is_success: true,
+          result:{
+            time_read: data.time_read
+          },
           message: "notification successfully updated",
         });
       } else {

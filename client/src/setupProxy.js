@@ -31,6 +31,7 @@ module.exports = app => {
     );
     app.use(
         createProxyMiddleware('/socket.io/webrtc', {
+            //target: 'ws://test.webrtc.zinnospace.com',
             target: 'ws://localhost:5500',
             changeOrigin: true,
             ws: true,

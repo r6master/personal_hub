@@ -8,7 +8,7 @@ import axios from 'axios';
 import ContentBox from './ContentBox';
 import ContentRow from './ContentRow';
 import { checkTokenExpire } from '../../../utils/auth';
-import * as types from '../../type';
+import * as types from '../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
@@ -34,10 +34,10 @@ function ContentsSearch(props) {
         limit: 12,
     });
 
-    
+
 
     useEffect(() => {
-        setContentType(types.CONTENT_TYPE.filter(element=>element.type !== 'bundle'));
+        setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
     }, []);
 
     useEffect(() => {
@@ -87,7 +87,7 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const resource = result.contents.filter(element=>element.type !== 'bundle');
+        const resource = result.contents.filter(element => element.type !== 'bundle');
         if (is_success) {
             setContents(prev => [...prev, ...resource]);
         }

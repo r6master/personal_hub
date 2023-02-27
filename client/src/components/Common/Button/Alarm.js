@@ -5,14 +5,17 @@ import * as ColorTypes from '../Style/ColorType';
 import EffectBadge from '../ETC/EffectBadge';
 
 const Alarm = props => {
-    const { isNew, color, size } = props;
+    const { isNew, color, size, isDisableRipple } = props;
     // const { isNew, onClick, color, size } = props;
 
-    const handleClick = () => {};
+    let rippleDisable = false;
+    if (isDisableRipple) rippleDisable = isDisableRipple;
+
+    const handleClick = () => { };
 
     return (
         <>
-            <IconButton onClick={handleClick} component="span" sx={{ padding: 'unset !important' }}>
+            <IconButton onClick={handleClick} component="span" sx={{ padding: 'unset !important' }} disableRipple={rippleDisable}>
                 {isNew ? (
                     <EffectBadge
                         color={ColorTypes.RED}

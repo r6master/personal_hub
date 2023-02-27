@@ -31,14 +31,14 @@ import {
 const INITIAL_STATE = {
     spaces: [],
     space: {
-        id: null,
-        title: null,
-        description: null,
-        first_name: null,
-        last_name: null,
-        memos: [],
-        isSpaceSocket: undefined,
-        isWebRTCSocket: undefined,
+        // id: null,
+        // title: null,
+        // description: null,
+        // first_name: null,
+        // last_name: null,
+        // memos: [],
+        // isSpaceSocket: undefined,
+        // isWebRTCSocket: undefined,
     },
     webRTCOption: {
         isMic: true,
@@ -51,9 +51,6 @@ const INITIAL_STATE = {
         messages: [],
     },
     toolBarOption: {},
-    current_page: 0,
-    zoom: 100,
-    error_msg: null,
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -209,7 +206,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             if (payload === undefined || !state.space) return;
 
             let space_contents = state.space.contents ? state.space.contents : [];
-            space_contents = state.space.contents.map(element => {
+            space_contents = space_contents.map(element => {
                 if (element.id !== payload.id) {
                     if (element.activate) {
                         element.activate = false;
@@ -243,6 +240,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 state.space.contents !== null
                     ? state.space.contents.filter(element => element.id !== payload)
                     : null;
+
+            const last_content = space_contents.sort(
+                function (a, b) {
+                return new Date(b.time_last_use).getTime() - new Date(a.time_last_use).getTime();
+            }).reverse()[0];
+
+            space_contents =
+                space_contents !== null
+                    ? space_contents.filter(element => element.id !== last_content.id)
+                    : null;
+
+            if (last_content) {
+                space_contents = [...space_contents, { ...last_content, activate: true }];
+            }
             return {
                 ...state,
                 space: {
@@ -378,7 +389,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case ADD_SPACE_CHAT:
             let result_chat = state.space_chat.messages;
             let message = payload;
-            const userData = state.space.users.find(item => item.user_id === message.user_id);
+            const userData = state.space.users.find(item => item.user_id === message.sender_id);
             message['user_name'] =
                 userData.first_name.charAt(0).toUpperCase() +
                 userData.first_name.slice(1) +

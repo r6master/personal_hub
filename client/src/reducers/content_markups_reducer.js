@@ -44,9 +44,10 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case REMOVE_CONTENT_MARK_UPS: {
-            let content_markups = state.content_markups.filter(
-                element => element.id !== payload,
-            );
+            let content_markups = state.content_markups;
+            for(const id of payload){
+                content_markups = content_markups.filter(element => element.id !== id);
+            }
 
             return {
                 ...state,

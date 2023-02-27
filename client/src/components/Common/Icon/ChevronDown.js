@@ -19,16 +19,16 @@ function ChevronDown(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 24 24"
+            viewBox="0 0 16 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
             <path
-                d="M7 10L12 15L17 10"
+                d="M4 6L7.99161 10L12 6"
                 stroke={iconColor}
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

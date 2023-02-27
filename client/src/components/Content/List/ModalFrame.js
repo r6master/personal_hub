@@ -27,10 +27,11 @@ const BaseFrame = props => {
         textTransform: 'none',
         fontFamily: 'Noto Sans',
         fontSize: '17px',
-        fontWeight: '510',
+        fontWeight: '600',
         lineHeight: '20px',
         letterSpacing: '0em',
-        textAlign: 'left',
+        // textAlign: 'left',
+        padding: 'unset',
     };
 
     React.useEffect(() => {
@@ -52,11 +53,11 @@ const BaseFrame = props => {
                 {isModalHeader && (
                     <div className="ContentsModalHeader">
                         <div className="ContentsModalClose">
-                            {isClose && <CrossButton onClick={onClick} size="24" color="#596777" />}
+                            {isClose && <CrossButton onClick={onClick} size="12" color="#596777" />}
                         </div>
                         <div className="ContentsModalTitle">
                             {icon}
-                            <label className="Headline">{title}</label>
+                            <label className="ButtonText1">{title}</label>
                         </div>
                         {isRightClose ? (
                             <div className="ContentsModalClose">

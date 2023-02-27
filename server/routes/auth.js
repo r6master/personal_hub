@@ -1,4 +1,3 @@
-// const passport = require("passport");
 const query = require("../query");
 const { checkModuleAccessibility, getAccessibleFeature } = require('../services/authorization');
 const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTICATE, AUTHENTICATE_LOCAL, AUTHENTICATE_QR } = require('../services/authentication');
@@ -235,7 +234,7 @@ module.exports = app => {
             //2. Save log info to db
             await query.create_user_log({
                 user_id: id,
-                module_id: moduleID,
+                feature_id: moduleID,
                 ip_address,
                 mac_address,
             });

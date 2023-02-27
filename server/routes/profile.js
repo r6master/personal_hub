@@ -30,6 +30,7 @@ module.exports = (app) => {
           blob,
           id,
           null,
+          true,
           false
         );
         await storage.uploadFile(extractedThumbnailFile);
@@ -48,7 +49,6 @@ module.exports = (app) => {
       if (!is_avatar_changed && !blob) {
         new_profile_url = profile_url;
       }
-
       await query.update_user_info(
         id,
         first_name,
@@ -61,6 +61,7 @@ module.exports = (app) => {
       return res.status(201).send({
         is_success: true,
         message: 'Profile has been updated',
+        url: await storage.convertResourceAddress(new_profile_url),
       });
     } catch (err) {
       logger.error(`Error while updating profile: ${err}`);
@@ -73,41 +74,15 @@ module.exports = (app) => {
 
   app.delete('/api/profile', AUTHENTICATE, async (req, res) => {
     try {
-      const { id, password } = req.body;
+      const { id } = req.user;
 
-      if (!id) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'id is required',
-        });
-      }
-
-      if (!password) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'password is required',
-        });
-      }
-      const user = await query.get_user_by_value('id', id);
-      const match = await bcrypt.compare(password, user.rows[0].password);
-
-      if (match) {
-        logger.info(`Account deleted: ${id}`);
-        await query.delete_user_account(id);
-        return res.status(200).send({
-          is_success: true,
-          message: 'Account has been successfully deleted',
-          description: '',
-        });
-      } else {
-        logger.info('Incorrect password');
-        return res.status(200).send({
-          is_success: false,
-          message: 'Incorrect password',
-          description:
-            'The provided password is incorrect. Please check your password and try again',
-        });
-      }
+      logger.info(`Account deleted: ${id}`);
+      await query.delete_user_account(id);
+      return res.status(200).send({
+        is_success: true,
+        message: 'Account has been successfully deleted',
+        description: '',
+      });
     } catch (err) {
       logger.error(`Error while deleting profile: ${err}`);
       return res.status(200).send({

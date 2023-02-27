@@ -80,13 +80,13 @@ const SignIn = props => {
     };
 
     const handleSubmit = async event => {
-        const ipAddress = await Axios.get('https://api.ipify.org');
+        // const ipAddress = await Axios.get('https://api.ipify.org');
         if (email && password) {
             const formData = {
                 email: email.toLowerCase().trim(),
                 password: password.trim(),
                 module_name: 'zinnoHUB',
-                ip_address: ipAddress.data,
+                // ip_address: ipAddress.data,
                 mac_address: null,
             };
 
@@ -154,8 +154,8 @@ const SignIn = props => {
                     {emailError
                         ? emailError
                         : null || (email && email.length === 0)
-                        ? 'Email is required'
-                        : null}
+                            ? 'Email is required'
+                            : null}
                 </FormHelperText>
             </div>
             <div className="InputBox">
