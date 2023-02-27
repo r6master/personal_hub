@@ -10,13 +10,18 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import TableLayout from '../../Common/ETC/TableLayout';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
     const { onRowClick, onRowDoubleClick, selectedRow } = props;
     const contents = useSelector(state => state.contents.contents);
     const page = useSelector(state => state.contents.page);
+    const currentUser = useSelector(state => state.current_user);
     const columnList = commonTypes.COLUMN_LIST;
+    const [isRightOptionOpen, setIsRightOptionOpen] = React.useState(false);
+    const [anchor, setAnchor] = React.useState(null);
+    const [selectedContent, setSelectedContent] = React.useState({});
 
     React.useEffect(async () => {
         return () => { };
@@ -42,6 +47,47 @@ const ContentTable = props => {
     const handleChangePage = value => {
         dispatch(setContentsPage(value))
     };
+
+    const handleRightClick = (e, content) => {
+        e.preventDefault();
+        console.log(e)
+        setSelectedContent(content);
+        setIsRightOptionOpen(true);
+        setAnchor({
+            top: e.clientY,
+            left: e.clientX
+        })
+        console.log('right')
+        console.log(content)
+    }
+
+    const handleOptionClose = () => {
+        setIsRightOptionOpen(false);
+        setAnchor(null);
+    }
+
+    const handleRenameClick = (content) => {
+        console.log('rename')
+    };
+
+    const handleDeleteClick = (content) => {
+        console.log('delete')
+    }
+
+    const renderMoreOption = () => {
+        let result = [];
+        result.push({
+            title: <span className="Body1">Rename</span>,
+            onClick: () => handleRenameClick(selectedContent)
+        });
+        if (currentUser.data.is_system_admin || currentUser.data.id === selectedContent.creator_id) {
+            result.push({
+                title: <span className="Body1 DeleteBtn">Delete</span>,
+                onClick: () => handleDeleteClick(selectedContent)
+            })
+        };
+        return result;
+    }
 
     const renderContentTable = (column, content) => {
         switch (column.id) {
@@ -99,9 +145,13 @@ const ContentTable = props => {
     };
 
     return (
-        <TableLayout columns={columnList} selectedRow={selectedRow} pageParam={page} handleChangePage={handleChangePage}
-            dataSet={contents} renderContent={renderContentTable} onRowClick={handleContentClick}
-        />
+        <>
+            <TableLayout columns={columnList} selectedRow={selectedRow} pageParam={page} handleChangePage={handleChangePage}
+                dataSet={contents} renderContent={renderContentTable} onRowClick={handleContentClick} onRightClick={handleRightClick}
+            />
+            <OptionDropDown childNodes={renderMoreOption()} anchorMouse={anchor} isMoreOptions={isRightOptionOpen} closeMoreOptions={handleOptionClose}
+                horizontalBoxPosition="left" width={'172px'} />
+        </>
     );
 };
 

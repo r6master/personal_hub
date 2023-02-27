@@ -3,7 +3,7 @@ import { Menu, MenuItem } from '@mui/material';
 import '../Style/Common.css';
 
 const OptionDropDown = props => {
-    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl, subTitles, width, margin, horizontalBoxPosition } = props;
+    const { isMoreOptions, closeMoreOptions, childNodes, anchorEl, anchorMouse, subTitles, width, margin, horizontalBoxPosition } = props;
     const [subTitleList, setSubTitleList] = React.useState([]);
     const [size, setSize] = React.useState('auto')
     const [horizontalPosition, setHorizontalPosition] = React.useState('right');
@@ -13,6 +13,13 @@ const OptionDropDown = props => {
         if (size) setSize(width);
         if (horizontalBoxPosition) setHorizontalPosition(horizontalBoxPosition);
     }, [])
+
+    const renderAnchor = () => {
+        let result = null;
+        if (anchorMouse) result = anchorMouse
+        if (anchorEl) result = anchorEl
+        return result
+    }
 
     const dropDownContainerStyle = (margin, size) => {
         let result = {
@@ -63,8 +70,10 @@ const OptionDropDown = props => {
             MenuListProps={{ className: 'DropDownList', sx: dropDownListStyle }}
             open={isMoreOptions}
             onClose={handleOptionsClose}
-
-            anchorEl={anchorEl}
+            onContextMenu={(e) => { e.preventDefault(); handleOptionsClose() }}
+            anchorReference={anchorMouse ? 'anchorPosition' : 'anchorEl'}
+            anchorEl={anchorEl ? renderAnchor() : () => { }}
+            anchorPosition={anchorMouse ? renderAnchor() : null}
             anchorOrigin={{
                 vertical: 'bottom',
                 horizontal: horizontalPosition
@@ -74,6 +83,7 @@ const OptionDropDown = props => {
                 horizontal: horizontalPosition
             }}
             transitionDuration={{ enter: 300, exit: 0 }}
+            autoFocus={false}
         >
             {subTitleList.length > 0 ?
                 subTitleList.map((subTitle, i) => {

@@ -6,7 +6,7 @@ const TableLayout = props => {
     const { columns, selectedRow,
         pageParam, handleChangePage,
         dataSet, isOpenDetail,
-        onRowClick, renderContent,
+        onRowClick, renderContent, onRightClick
     } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
@@ -47,7 +47,9 @@ const TableLayout = props => {
                             dataSet.map(data => (
                                 <div key={data.id}
                                     className={"CommonTableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
-                                    onClick={() => onRowClick(data)}>
+                                    onClick={() => onRowClick(data)}
+                                    onContextMenu={onRightClick ? (e) => onRightClick(e, data) : () => { }}
+                                >
                                     {columns.map(column => (
                                         <div className="CommonTableCell"
                                             key={column.id}
