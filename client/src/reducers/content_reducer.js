@@ -5,7 +5,6 @@ import {
     RESET_CONTENT,
     SET_CONTENTS_PAGE,
     RESET_CONTENTS_PAGE,
-    DELETE_CONTENT
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -31,14 +30,6 @@ const contentReducer = (state = INITIAL_STATE, { type, payload }) => {
                     totalPage: Math.ceil(payload.total_count / parseInt(payload.limit)),
                     currentPage: parseInt(payload.page),
                 },
-            };
-        case DELETE_CONTENT:
-            return {
-                ...state,
-                contents: state.contents !== [] && [
-                    ...state.contents.filter(content => content.id !== payload)
-                ],
-                content: {},
             };
         case RESET_CONTENTS:
             return {

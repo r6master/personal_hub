@@ -68,11 +68,6 @@ export const resetContent = () => ({
     type: types.RESET_CONTENT,
 })
 
-export const deleteContent = id => ({
-    type: types.DELETE_CONTENT,
-    payload: id,
-})
-
 export const setResource = resource => async dispatch => {
     dispatch({
         type: types.SET_RESOURCE,
