@@ -55,6 +55,12 @@ const CamImageViewer = props => {
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
             setData(null);
+            let control_data = {
+                content_id: content.id,
+                mode: types.ZOOM_TOOL,
+                data: { ratio: 1 },
+            };
+            addControl(types.ZOOM, control_data);
         }
     }, [isPlay]);
 
@@ -87,6 +93,12 @@ const CamImageViewer = props => {
             setIsPlay(contentControl.control.data.isPlay);
             dispatch(
                 updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
+            );
+        }
+
+        if (contentControl.control.mode === types.ZOOM_TOOL) {
+            dispatch(
+                updateSpaceContentControl({ ...contentControl.control, mode: types.ZOOM_TOOL }),
             );
         }
     }, [contentControl]);
@@ -145,6 +157,7 @@ const CamImageViewer = props => {
         canvas.getContext('2d').drawImage(img, 0, 0, resultWidth, resultHeight);
         setData(null);
         setData(canvas.toDataURL());
+        console.log(canvas.toDataURL())
         const now = new Date();
         console.log(
             `${now.toLocaleString() + '.' + now.getMilliseconds()} - [15]. image 사이즈 조정완료 ${

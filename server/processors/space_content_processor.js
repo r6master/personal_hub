@@ -235,7 +235,7 @@ const spaceContentActivate = async (data) => {
                 id: id,
                 markups: space_content_markups.rows,
                 controls: space_content_control.rows,
-                last_time_use: space_content.rows[0].last_time_use
+                time_last_use: space_content.rows[0].time_last_use
                 
             },
             [commonTypes.CONTENT_ACTIVATED]: {

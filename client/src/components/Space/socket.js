@@ -106,6 +106,7 @@ export const subscribeHubSocket = (
                         updateSpaceContent({
                             ...transaction.data.content,
                             is_follow: true,
+                            activate: true,
                         }),
                     );
                     processedUserContentOpen(
@@ -147,7 +148,8 @@ export const subscribeHubSocket = (
                             id: content.id,
                             controls: content.controls,
                             markups: content.markups,
-                            activate: true
+                            activate: true,
+                            time_last_use: content.time_last_use
                         }),
                     );
                 }

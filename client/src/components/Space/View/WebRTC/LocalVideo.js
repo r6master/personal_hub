@@ -84,7 +84,7 @@ const LocalVideo = props => {
                                 height: height,
                             });
                         } else {
-                            track.stop();
+                            track.enabled = false;
                             setOriginSize({
                                 width: width,
                                 height: height,
@@ -93,10 +93,9 @@ const LocalVideo = props => {
                     }
                 });
             }
-            const video = videoStream && videoStream.current;
             subscribeWebRtcSocket(dispatch, spaceID, currentUser);
             joinWebRTC(spaceID, currentUser);
-            peerConnectionSocket(dispatch, currentUser, spaceID, video.srcObject, users);
+            peerConnectionSocket(dispatch, currentUser, spaceID, localStream, users);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
