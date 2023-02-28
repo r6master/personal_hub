@@ -65,13 +65,15 @@ const ContentTable = props => {
 
     const handleRightClick = (e, content) => {
         e.preventDefault();
-        setSelectedContent(content);
-        setNewTitle(content.title);
-        setIsRightOptionOpen(true);
-        setAnchor({
-            top: e.clientY,
-            left: e.clientX
-        })
+        if (currentUser.data.is_system_admin || currentUser.data.id === content.creator_id) {
+            setSelectedContent(content);
+            setNewTitle(content.title);
+            setIsRightOptionOpen(true);
+            setAnchor({
+                top: e.clientY,
+                left: e.clientX
+            })
+        }
     }
 
     const handleOptionClose = () => {
