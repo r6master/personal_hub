@@ -7,12 +7,10 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { useDispatch } from 'react-redux';
-import {
-    resetSpaceUsers,
-} from '../../../actions';
+import { resetSpaceUsers } from '../../../actions';
 
 const InfoModal = props => {
-    const { isOpen, onClose, space, onLoad } = props;
+    const { onClose, space } = props;
     const history = useHistory();
     const dispatch = useDispatch();
 
@@ -29,7 +27,6 @@ const InfoModal = props => {
 
     const handleClick = () => {
         dispatch(resetSpaceUsers());
-        onLoad();
         history.push({
             pathname: `/space/view`,
             search: `?space_id=${space.id}`,
@@ -41,17 +38,17 @@ const InfoModal = props => {
             <div className="SpaceInfos">
                 <label className="Body2 TextClip">{space.company_name}</label>
                 <div className="SpaceTitle Title2">
-                    <span className="TextClip">{space.title}
+                    <span className="TextClip">
+                        {space.title}
                         {checkSpacePrivacy(space.privacy_level)}
                     </span>
-                    
                 </div>
                 <label className="Body2 TextClip">{`Created at ${
                     space.time_created && getLocalTime(space.time_created).daysAgo
                 }`}</label>
-                {space.description &&
+                {space.description && (
                     <label className="Body2 SpaceDescription TextClip">{space.description}</label>
-                }
+                )}
             </div>
             <div className="Users">
                 <div className="Owner">
@@ -60,12 +57,10 @@ const InfoModal = props => {
                 </div>
                 <div className="Attendee">
                     <label className="Title Body2">Attendee</label>
-                    <div className="Avatars">{space.users && 
-                        <UserAvatarGroup 
-                            users={space.users}
-                            size={40}
-                            maxCnt={5}
-                        />}
+                    <div className="Avatars">
+                        {space.users && (
+                            <UserAvatarGroup users={space.users} size={40} maxCnt={5} />
+                        )}
                     </div>
                 </div>
             </div>
@@ -78,7 +73,7 @@ const InfoModal = props => {
                 title="Space Detail"
                 confirmButtonText={'Join'}
                 contents={renderContents}
-                isOpen={isOpen}
+                isOpen={space ? true : false}
                 isClose={true}
                 onClick={onClose}
                 onConfirm={handleClick}
