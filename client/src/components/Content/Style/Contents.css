@@ -289,6 +289,119 @@
 
 /*End ContentTable*/
 
+/* Content Access Setting Modal */
+
+.ContentAccessSetting {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    height: 100%;
+    padding: 0px 45px 32px;
+    gap: 30px;
+}
+
+.ContentAccessSetting .SettingHeader {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 8px;
+    width: 100%;
+    height: 40px;
+}
+
+.ContentAccessSetting .SettingHeader input {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+
+    background: #FFFFFF;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+}
+
+.ContentAccessSetting .SettingHeader input:focus {
+    border: 2px solid #3E7BFA;
+}
+
+.ContentAccessSetting .SettingHeader button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    padding: 8px 16px;
+    gap: 4px;
+    background: #3E7BFA;
+    border: none;
+    border-radius: 8px;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.ContentAccessSetting .SettingContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0px;
+    gap: 24px;
+    color: #000000;
+}
+
+.ContentAccessSetting .SettingContent .AccessSettingList {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    width: 100%;
+    gap: 8px;
+}
+
+.ContentAccessSetting .SettingContent .AccessSettingList .AccessUserItem {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0px;
+    gap: 25px;
+}
+
+.AccessSettingList .AccessUserItem .AccessUserInfoBox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 16px;
+}
+
+.AccessSettingList .AccessUserItem .AccessUserInfoBox .AccessUserInfo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
+}
+
+.AccessSettingList .AccessUserItem .AccessUserStatus {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px;
+}
+
+/* End Content Access Setting Modal */
+
+
 /* Modal Frame */
 .ContentsModalFrame {
     display: flex;
