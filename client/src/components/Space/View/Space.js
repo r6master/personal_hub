@@ -2,15 +2,6 @@ import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import {
-    confirmSpaceChat,
-    resetSpace,
-    resetSpaceChat,
-    setWebRTCOption,
-    resetWebRTCOption,
-    resetSpaceUsers,
-    updateSpaceContent,
-} from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
@@ -29,7 +20,6 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
-    openScreenShare,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -67,14 +57,13 @@ const Space = props => {
     let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
-    const space = useSelector(state => state.spaces.space);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
-    const spaceChat = useSelector(state => state.spaces.space_chat);
-    const pendingTransactions = useSelector(state => state.spaces.pendingTransactions);
+    const space = useSelector(state => state.space);
+    const [spaceChat, setSpaceChat] = React.useState({
+        isNew: false,
+    });
     const currentUser = useSelector(state => state.current_user);
-    const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
-    const [isComponentReset, setIsComponentRest] = React.useState(false);
+    const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
@@ -100,47 +89,26 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
-
-    const handleDisconnect = (e, space_id, user_id) => {
-        e.preventDefault();
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('unexpected space exit detected');
-        }
-        handleExitSpace(space_id);
-    };
-
     const [sampleData, setSampleData] = React.useState(null);
 
+    // initialize space
     React.useEffect(() => {
         try {
+            //1. ping data 생성
             let a = '';
             for (let i = 0; i < 10000; i++) {
                 a += 'a';
             }
             setSampleData(a);
+
+            //2. space join
             joinSpace(currentUser.data.id);
-            setIsComponentRest(false);
 
-            if (
-                space &&
-                space.users &&
-                space.users.find(element => element.user_id === currentUser.data.id)
-            ) {
-                setIsControl(
-                    space.users.find(element => element.user_id === currentUser.data.id)
-                        .has_control,
-                );
-            }
-
-            window.addEventListener('unhandledrejection', event => {
-                console.log(event.reason);
-            });
+            //3. component reset trigger
+            setIsComponentReset(false);
 
             return () => {
-                setIsComponentRest(true);
-                dispatch(resetSpace());
-                dispatch(resetWebRTCOption());
-                dispatch(resetSpaceChat());
+                setIsComponentReset(true);
             };
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -150,6 +118,7 @@ const Space = props => {
         }
     }, []);
 
+    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
         restAPIPingResult = [];
 
@@ -171,6 +140,7 @@ const Space = props => {
         };
     }, [space && space.id]);
 
+    //space socket이 끊겼을때 재 연결 조치
     React.useEffect(() => {
         try {
             if (space && space.id && space.isSpaceSocket === false) {
@@ -185,45 +155,33 @@ const Space = props => {
                     handleJoinCheck,
                     handleClearSpace,
                     currentUser.data.id,
+                    null,
+                    setSpaceChat,
                 );
                 joinHubSocket(space.id);
             }
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
+    //content 변경이 일어났을 때 
     React.useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
-        let contents = space.contents;
-        setIsContents(false);
 
-        for (let i = 0; i < contents.length; i++) {
-            if (contents[i].activate === true) {
-                setIsContents(contents[i].activate);
-                setContent(contents[i]);
-                setIsFollow(contents[i].is_follow);
-                return;
-            }
-        }
-        setIsContents(false);
-        setContent(null);
+        //1. activate content 저장
+
+        //2. follow 버튼 초기화
+
     }, [space && space.contents]);
 
-    React.useEffect(() => {
-        let has_control = false;
-        if (
-            space &&
-            space.users &&
-            space.users.find(element => element.user_id === currentUser.data.id) &&
-            space.users.find(element => element.user_id === currentUser.data.id).has_control
-        ) {
-            has_control = space.users.find(
-                element => element.user_id === currentUser.data.id,
-            ).has_control;
-        }
 
-        setIsControl(has_control);
-    }, [space && space.users]);
+    const handleDisconnect = (e, space_id, user_id) => {
+        e.preventDefault();
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('unexpected space exit detected');
+        }
+        handleExitSpace(space_id);
+    };
 
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
@@ -253,20 +211,21 @@ const Space = props => {
                 handleClearSpace,
                 currentUser.data.id,
                 setSpaceAccessErrorModal,
+                setSpaceChat,
             );
             joinHubSocket(spaceId);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
 
     const handleJoinCheck = isSuccess => {
         if (!isSuccess) {
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
@@ -363,33 +322,21 @@ const Space = props => {
     };
 
     const handleMicClick = () => {
-        let result = webRTCOption.isMic;
-        if (webRTCOption.isMic) {
-            result = false;
-        } else {
-            result = true;
-        }
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isMic: result,
-            }),
-        );
+        // let result = webRTCOption.isMic;
+        // if (webRTCOption.isMic) {
+        //     result = false;
+        // } else {
+        //     result = true;
+        // }
     };
 
     const handleSoundClick = () => {
-        let result = webRTCOption.isSound;
-        if (webRTCOption.isSound) {
-            result = false;
-        } else {
-            result = true;
-        }
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isSound: result,
-            }),
-        );
+        // let result = webRTCOption.isSound;
+        // if (webRTCOption.isSound) {
+        //     result = false;
+        // } else {
+        //     result = true;
+        // }
     };
 
     const handleMemberClick = () => {
@@ -405,20 +352,19 @@ const Space = props => {
     };
 
     const handleExitSpace = space_id => {
-        setIsComponentRest(true);
+        setIsComponentReset(true);
         exitSpace(space_id);
     };
 
     const handleClearSpace = () => {
         try {
-            dispatch(resetSpaceUsers());
             unsubscribeHubSocket();
             leaveWebRtcSokcet(space.id, currentUser.data.id);
             unsubscribeWebRtcSocket(currentUser.data.id);
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         } finally {
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
@@ -475,7 +421,7 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        setIsComponentRest(true);
+        setIsComponentReset(true);
         closeSpace(space.id);
     };
 
@@ -674,7 +620,7 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {space && renderAvatar(space, webRTCUsers)}
+                            {/* {space && renderAvatar(space, webRTCUsers)} */}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
@@ -843,12 +789,6 @@ const Space = props => {
                                     <button
                                         className="FollowButton"
                                         onClick={() => {
-                                            dispatch(
-                                                updateSpaceContent({
-                                                    ...content,
-                                                    is_follow: !isFollow,
-                                                }),
-                                            );
                                             setIsFollow(!isFollow);
                                         }}
                                     >
@@ -875,7 +815,7 @@ const Space = props => {
                                                 content.type === types.AR_CAM_TOOL ||
                                                 content.type === types.SCREEN_SHARE_TOOL)
                                         }
-                                        webRTCOption={webRTCOption}
+                                        // webRTCOption={webRTCOption}
                                         spaceID={space.id}
                                         currentUser={currentUser.data.id}
                                         content={content}
@@ -892,7 +832,7 @@ const Space = props => {
                                 <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
                                     <ChatButton
                                         isNew={spaceChat.isNew}
-                                        onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                        onConfirmMessage={null}
                                         onClick={handleChatClick}
                                     />
                                 </div>

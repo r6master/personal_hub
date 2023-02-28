@@ -11,10 +11,6 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBarOption,
-    updateSpaceContentMarkup,
-    removeSpaceContentMarkup,
-    resetSpaceContentMarkup,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -74,13 +70,6 @@ const ImageViewer = props => {
     }, [fabricObject]);
 
     React.useEffect(() => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
         setIsLoading(true);
         setFabricObject(null);
         initFabric();
@@ -103,13 +92,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (fabricObject === null) return;
         if (isControl) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
+
         } else {
             eventOff();
             fabricObject.discardActiveObject();
@@ -139,17 +122,14 @@ const ImageViewer = props => {
             contentMarkup.content_markup.mode === types.TEXT_TOOL
         ) {
             addObject(fabricObject, contentMarkup.content_markup);
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
             removeObject(contentMarkup.content_markup.id);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         fabricObject.on('object:added', handleAddedObject);
@@ -839,17 +819,6 @@ const ImageViewer = props => {
             }
             handleTextTransform(event);
             handleObjectTransform(event);
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: toolBarOption.mode,
-                    option: {
-                        align: event.target.textAlign,
-                        color: colorCodeToColor(event.target.fill),
-                    },
-                }),
-            );
-
             return;
         }
         initTextSubToolOption();

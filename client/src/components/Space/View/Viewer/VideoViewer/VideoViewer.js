@@ -29,10 +29,6 @@ import {
     addContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBarOption,
-    updateSpaceContentMarkup,
-    removeSpaceContentMarkup,
-    resetSpaceContentMarkup,
 } from '../../../../../actions';
 
 const VideoViewer = props => {
@@ -119,17 +115,14 @@ const VideoViewer = props => {
             contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL
         ) {
             addObject(fabricObject, contentMarkup.content_markup);
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
             removeObject(contentMarkup.content_markup.id);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         fabricObject.on('object:added', handleAddedObject);
@@ -411,17 +404,6 @@ const VideoViewer = props => {
         canvas.renderAll.bind(canvas);
 
         setFabricObject(canvas);
-
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.PEN_TOOL,
-                option: {
-                    weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_GREEN,
-                },
-            }),
-        );
     };
 
     const initVideo = () => {

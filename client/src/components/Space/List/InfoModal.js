@@ -7,7 +7,6 @@ import { getLocalTime } from '../../../utils/getLocalTime';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { useDispatch } from 'react-redux';
-import { resetSpaceUsers } from '../../../actions';
 
 const InfoModal = props => {
     const { onClose, space } = props;
@@ -26,7 +25,6 @@ const InfoModal = props => {
     };
 
     const handleClick = () => {
-        dispatch(resetSpaceUsers());
         history.push({
             pathname: `/space/view`,
             search: `?space_id=${space.id}`,

@@ -10,13 +10,6 @@ import {
     addContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBarOption,
-    updateSpaceContentMarkup,
-    removeSpaceContentMarkup,
-    resetSpaceContentMarkup,
-    setContentMarkUp,
-    updateSpaceContentControl,
-    updateSpaceContent,
 } from '../../../../actions';
 import {
     colorCodeToColor,
@@ -82,13 +75,6 @@ const RemoveCamViewer = props => {
             screen.height,
         );
 
-        dispatch(
-            updateSpaceContent({
-                ...content,
-                width: content.option.width * ratio,
-                height: content.option.height * ratio,
-            }),
-        );
     }, [screen]);
 
     React.useEffect(() => {
@@ -96,13 +82,6 @@ const RemoveCamViewer = props => {
 
         const ratio = getRatio(content.option.width, content.option.height, width, height);
 
-        dispatch(
-            updateSpaceContent({
-                ...content,
-                width: content.option.width * ratio,
-                height: content.option.height * ratio,
-            }),
-        );
     }, [width, height]);
 
     // markup 동기화 logic
@@ -144,17 +123,14 @@ const RemoveCamViewer = props => {
             contentMarkup.content_markup.mode === types.STAMP_TOOL
         ) {
             addObject(fabricObject, contentMarkup.content_markup);
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
             removeObject(contentMarkup.content_markup.id);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
         }
 
         fabricObject.on('object:added', handleAddedObject);
@@ -170,7 +146,6 @@ const RemoveCamViewer = props => {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
             setZoom(zoom);
             changeZoom(fabricObject, zoom);
-            dispatch(updateSpaceContentControl(contentControl.control));
         }
 
         if (
@@ -178,9 +153,6 @@ const RemoveCamViewer = props => {
             contentControl.control.mode === types.ACK_PLAY
         ) {
             setIsPlay(contentControl.control.data.isPlay);
-            dispatch(
-                updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
-            );
         }
     }, [contentControl]);
 
@@ -212,17 +184,6 @@ const RemoveCamViewer = props => {
         if (fabricObject === null) return;
         if (isControl) {
             if (!isPlay) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: types.PEN_TOOL,
-                        option: {
-                            weight: types.SIZE_MIDDLE,
-                            color: types.MARK_UP_COLOR_GREEN,
-                            plane_mode: types.BY_SURFACE,
-                        },
-                    }),
-                );
             }
         } else {
             eventOff();
@@ -233,17 +194,6 @@ const RemoveCamViewer = props => {
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
         } else {
             if (document.getElementById('remote-cam-' + content.id)) {
                 document.getElementById('remote-cam-' + content.id).remove();
@@ -251,13 +201,6 @@ const RemoveCamViewer = props => {
                 if (!isPlay === false) handleReset();
             }
             handleZoom(100);
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
         }
     }, [isPlay]);
 
@@ -503,17 +446,6 @@ const RemoveCamViewer = props => {
         if (saveRatio) {
             changeZoom(canvas, saveRatio * 100);
         }
-
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.PEN_TOOL,
-                option: {
-                    weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_GREEN,
-                },
-            }),
-        );
     };
 
     const eventOff = () => {
@@ -647,12 +579,7 @@ const RemoveCamViewer = props => {
             e.type !== 'mousemove' &&
             toolBarOption.mode !== types.WAND_TOOL
         ) {
-            dispatch(
-                setContentMarkUp({
-                    option: toolBarOption,
-                    pointing: data,
-                }),
-            );
+            
         }
     };
 

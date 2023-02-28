@@ -1,7 +1,6 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
-import { updateSpaceContentControl, resetSpaceContentMarkup } from '../../../../actions';
 import { clear2DMarkups, addControl, clearMarkups } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
 import ImageViewer from '../Viewer/ImageViewer';
@@ -91,15 +90,10 @@ const CamImageViewer = props => {
                 }
             }
             setIsPlay(contentControl.control.data.isPlay);
-            dispatch(
-                updateSpaceContentControl({ ...contentControl.control, mode: types.PLAY_TOOL }),
-            );
         }
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
-            dispatch(
-                updateSpaceContentControl({ ...contentControl.control, mode: types.ZOOM_TOOL }),
-            );
+
         }
     }, [contentControl]);
 
@@ -107,7 +101,7 @@ const CamImageViewer = props => {
     React.useEffect(() => {
         if (contentMarkup.content_markup.content_id !== content.id) return;
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            dispatch(resetSpaceContentMarkup(content.id));
+  
         }
     }, [contentMarkup]);
 

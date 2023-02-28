@@ -1,15 +1,4 @@
 import { io } from 'socket.io-client';
-import {
-    changeSpace,
-    removeSpaceUser,
-    addSpaceChat,
-    updateSpaceUser,
-    updateSpaceContent,
-    removeSpaceContent,
-    setContentMarkUp,
-    setContentControl,
-    addSpaceMemo,
-} from '../../actions';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
 import * as types from './type';
@@ -56,15 +45,7 @@ export const subscribeHubSocket = (
                                 return element;
                             }),
                         );
-                        dispatch(
-                            changeSpace({
-                                ...transaction.data.space,
-                                users: transaction.data.space.users.filter(
-                                    element => element.user_id !== sender_id,
-                                ),
-                                isSpaceSocket: true,
-                            }),
-                        );
+
 
                         const user = transaction.data.space.users.find(
                             element => element.user_id === sender_id,
@@ -85,7 +66,6 @@ export const subscribeHubSocket = (
 
                 if (transaction.event === types.USER_SPACE_JOIN) {
                     if (transaction.data.user !== undefined) {
-                        dispatch(updateSpaceUser(transaction.data.user));
                         processedUserSpaceJoin(
                             transaction.transaction_id,
                             transaction.data.user.user_id,
@@ -102,13 +82,6 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_OPEN) {
-                    dispatch(
-                        updateSpaceContent({
-                            ...transaction.data.content,
-                            is_follow: true,
-                            activate: true,
-                        }),
-                    );
                     processedUserContentOpen(
                         transaction.transaction_id,
                         transaction.data.content.user_id,
@@ -116,12 +89,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CAM_OPEN) {
-                    dispatch(
-                        updateSpaceContent({
-                            ...transaction.data.content,
-                            activate: true,
-                        }),
-                    );
+
                 }
 
                 if (transaction.event === types.SCREEN_SHARED) {
@@ -133,30 +101,15 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_SCREEN_SHARE) {
-                    dispatch(
-                        updateSpaceContent({
-                            ...transaction.data.content,
-                            activate: true,
-                        }),
-                    );
+
                 }
 
                 if (transaction.event === types.USER_CONTENT_ACTIVATE) {
                     const content = transaction.data;
-                    dispatch(
-                        updateSpaceContent({
-                            id: content.id,
-                            controls: content.controls,
-                            markups: content.markups,
-                            activate: true,
-                            time_last_use: content.time_last_use
-                        }),
-                    );
                 }
 
                 if (transaction.event === types.USER_CONTROL_TAKE) {
-                    if (transaction.data.target !== undefined)
-                        dispatch(updateSpaceUser(transaction.data.target));
+                    if (transaction.data.target !== undefined){}
                 }
 
                 if (
@@ -167,7 +120,7 @@ export const subscribeHubSocket = (
                     transaction.event === types.MARKUP_REMOVE ||
                     transaction.event === types.MARKUP_REMOVE_ALL
                 ) {
-                    dispatch(setContentMarkUp(transaction.data.markup_data));
+                    
                 }
 
                 if (
@@ -178,7 +131,7 @@ export const subscribeHubSocket = (
                     transaction.event === types.PLAY_TOOL ||
                     transaction.event === types.SCREEN_SHOT
                 ) {
-                    dispatch(setContentControl(transaction.data.control_data));
+                    
                 }
 
                 if (transaction.event === types.CONTENT_CLOSED) {
@@ -190,7 +143,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
-                    dispatch(removeSpaceContent(transaction.data.content_id));
+                    
                 }
 
                 if (transaction.event === types.SPACE_EXITTED) {
@@ -203,7 +156,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_SPACE_EXIT) {
-                    dispatch(removeSpaceUser(transaction.data.id));
+                    
                 }
 
                 if (transaction.event === types.SPACE_CLOSED) {
@@ -229,7 +182,6 @@ export const subscribeHubSocket = (
 
                 if (transaction.event === types.USER_MEMO_ADD) {
                     const memo = transaction.data.memo_data;
-                    dispatch(addSpaceMemo(memo));
                 }
 
                 if (transaction.event === types.MEMO_ADDED) {
@@ -241,7 +193,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.CHAT) {
-                    dispatch(addSpaceChat(transaction.data));
+                    
                 }
 
                 if (transaction.event === types.ACK_CONTENT_REQUEST) {
@@ -252,22 +204,22 @@ export const subscribeHubSocket = (
                     transaction.event === types.PROCESSED_USER_SPACE_JOIN ||
                     transaction.event === types.PROCESSED_USER_CONTENT_OPEN
                 ) {
-                    const tempPendingTransaction = Object.keys(pendingTransactions).includes(
-                        transaction.transaction_id,
-                    )
-                        ? pendingTransactions[transaction.transaction_id]
-                        : [];
+                    // const tempPendingTransaction = Object.keys(pendingTransactions).includes(
+                    //     transaction.transaction_id,
+                    // )
+                    //     ? pendingTransactions[transaction.transaction_id]
+                    //     : [];
 
-                    const usersLength = store.getState().spaces.space.users.length
-                        ? store.getState().spaces.space.users.length
-                        : 0;
+                    // const usersLength = store.getState().spaces.space.users.length
+                    //     ? store.getState().spaces.space.users.length
+                    //     : 0;
 
-                    if (usersLength <= tempPendingTransaction.length + 1) {
-                        delete pendingTransactions[transaction.transaction_id];
-                    } else {
-                        tempPendingTransaction.push(transaction);
-                        pendingTransactions[transaction.transaction_id] = tempPendingTransaction;
-                    }
+                    // if (usersLength <= tempPendingTransaction.length + 1) {
+                    //     delete pendingTransactions[transaction.transaction_id];
+                    // } else {
+                    //     tempPendingTransaction.push(transaction);
+                    //     pendingTransactions[transaction.transaction_id] = tempPendingTransaction;
+                    // }
                 }
             }),
         );
@@ -303,12 +255,7 @@ export const subscribeHubSocket = (
         }
 
         if (store.getState().spaces.space) {
-            dispatch(
-                changeSpace({
-                    ...store.getState().spaces.space,
-                    isSpaceSocket: false,
-                }),
-            );
+
         }
     });
 

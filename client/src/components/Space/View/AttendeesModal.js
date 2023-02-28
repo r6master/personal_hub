@@ -15,7 +15,6 @@ const AttendeesModal = props => {
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
     const [users, setUsers] = React.useState([]);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
@@ -87,7 +86,7 @@ const AttendeesModal = props => {
                 */
 
             //get user info
-            let webRtcStatus = webRTCUsers.find(element => element.user_id === ncUser[i].user_id);
+            let webRtcStatus = null;
 
             let color = null;
             let status = 'Disconnected';

@@ -1822,110 +1822,6 @@ export const resetProductSelectKey = () => ({
     type: types.RESET_PRODUCT_SELECT_KEY,
 });
 
-export const addSpaceListData = spaces => async dispatch => {
-    dispatch({
-        type: types.ADD_SPACES,
-        payload: spaces,
-    });
-};
-
-export const setSpaceData = space => async dispatch => {
-    dispatch({
-        type: types.SET_SPACE,
-        payload: space,
-    });
-};
-
-export const resetSpaceList = () => ({
-    type: types.RESET_SPACES,
-});
-
-export const changeSpace = space => ({
-    type: types.CHANGE_SPACE,
-    payload: space,
-});
-
-export const updateSpaceUser = user => ({
-    type: types.UPDATE_SPACE_USER,
-    payload: user,
-});
-
-export const removeSpaceUser = user_id => ({
-    type: types.REMOVE_SPACE_USER,
-    payload: user_id,
-});
-
-export const resetSpaceUsers = () => ({
-    type: types.RESET_SPACE_USERS,
-});
-
-export const updateSpaceContent = content => ({
-    type: types.UPDATE_SPACE_CONTENT,
-    payload: content,
-});
-
-export const removeSpaceContent = content_id => ({
-    type: types.REMOVE_SPACE_CONTENT,
-    payload: content_id,
-});
-
-export const updateSpaceContentMarkup = markup => ({
-    type: types.UPDATE_SPACE_CONTENT_MARKUP,
-    payload: markup,
-});
-
-export const removeSpaceContentMarkup = markup => ({
-    type: types.REMOVE_SPACE_CONTENT_MARKUP,
-    payload: markup,
-});
-
-export const resetSpaceContentMarkup = content_id => ({
-    type: types.RESET_SPACE_CONTENT_MARKUP,
-    payload: content_id,
-});
-
-export const updateSpaceContentControl = control => ({
-    type: types.UPDATE_SPACE_CONTENT_CONTROL,
-    payload: control,
-});
-
-export const removeSpaceContentControl = control => ({
-    type: types.REMOVE_SPACE_CONTENT_CONTROL,
-    payload: control,
-});
-
-export const resetSpaceContentControl = content_id => ({
-    type: types.RESET_SPACE_CONTENT_CONTROL,
-    payload: content_id,
-});
-
-export const setIsWebrtcStatus = isWebRTCSocket => ({
-    type: types.SET_WEBRTC_SOCKET_STATUS,
-    payload: isWebRTCSocket,
-});
-
-export const resetSpace = () => ({
-    type: types.RESET_SPACE,
-});
-
-export const addSpaceChat = chat => ({
-    type: types.ADD_SPACE_CHAT,
-    payload: chat,
-});
-
-export const addSpaceMemo = memo => ({
-    type: types.ADD_SPACE_MEMO,
-    payload: memo,
-});
-
-export const confirmSpaceChat = () => ({
-    type: types.CONFIRM_SPACE_CHAT,
-});
-
-export const resetSpaceChat = () => ({
-    type: types.RESET_SPACE_CHAT,
-});
-
 export const fetchPrivacyLevelData = () => async dispatch => {
     const request = await axios.get(`/api/privacy_level`, await checkTokenExpire());
     const { is_success, privacy_level } = request.data;
@@ -1942,45 +1838,9 @@ export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
 });
 
-export const setWebRTCOption = option => ({
-    type: types.SET_SPACE_WEB_RTC_OPTION,
-    payload: option,
-});
-
-export const resetWebRTCOption = () => ({
-    type: types.RESET_SPACE_WEB_RTC_OPTION,
-});
-
-export const setWebRTCUser = user => ({
-    type: types.SET_SPACE_WEB_RTC_USER,
-    payload: user,
-});
-
-export const resetWebRTCUsers = () => ({
-    type: types.RESET_SPACE_WEB_RTC_USERS,
-});
-
-export const setContentMarkUp = mark_up_data => ({
-    type: types.SET_CONTENT_MARK_UP,
-    payload: mark_up_data,
-});
-
-export const resetContentMarkUp = () => ({
-    type: types.RESET_CONTENT_MARK_UP,
-});
-
 export const addContentMarkUps = mark_up_data => ({
     type: types.ADD_CONTENT_MARK_UPS,
     payload: mark_up_data,
-});
-
-export const setSpaceToolBarOption = spaceToolBar => ({
-    type: types.SET_SPACE_TOOL_BAR_OPTION,
-    payload: spaceToolBar,
-});
-
-export const resetSpaceToolBarOption = () => ({
-    type: types.RESET_SPACE_TOOL_BAR_OPTION,
 });
 
 export const updateContentMarkUps = mark_up_data => ({
@@ -1995,15 +1855,6 @@ export const resetContentMarkUps = () => ({
 export const removeContentMarkUps = markup_id => ({
     type: types.REMOVE_CONTENT_MARK_UPS,
     payload: markup_id,
-});
-
-export const setContentControl = controlData => ({
-    type: types.SET_CONTENT_CONTROL,
-    payload: controlData,
-});
-
-export const resetContentControl = () => ({
-    type: types.RESET_CONTENT_CONTROL,
 });
 
 // Users

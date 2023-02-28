@@ -29,7 +29,6 @@ import MarkUpArrowDownIcon from '../../../Common/Icon/MarkUpArrowDown';
 import MarkUpArrowUpIcon from '../../../Common/Icon/MarkUpArrowUp';
 import MarkUpCautionIcon from '../../../Common/Icon/MarkUpCaution';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption } from '../../../../actions';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -69,26 +68,9 @@ const ToolBar = props => {
 
     React.useEffect(() => {
         if (toolType === types.VIDEO_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
+
             return;
         }
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
     }, []);
 
     const handleOpenDrawToolClick = (e, prop) => {
@@ -110,63 +92,24 @@ const ToolBar = props => {
         }
         setIsOptionTool(false);
         if (prop === types.WAND_TOOL || prop === types.HAND_TOOL || prop === types.CURSOR_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: null,
-                }),
-            );
+
         }
 
         if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
+
         }
 
         if (prop === types.ERASER_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: null,
-                }),
-            );
+
         }
 
         if (prop === types.TEXT_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: prop,
-                    option: {
-                        align: types.ALIGN_LEFT,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                }),
-            );
+
         }
 
         if (prop === types.STAMP_TOOL) {
             if (toolBarOption.mode !== types.STAMP_TOOL) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: prop,
-                        option: {
-                            stamp: types.MARK_UP_ARROW_DOWN,
-                        },
-                    }),
-                );
+
             }
         }
     };
@@ -188,41 +131,15 @@ const ToolBar = props => {
     };
 
     const handleStampClick = prop => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    stamp: prop,
-                },
-            }),
-        );
+
     };
 
     const handleSizeClick = prop => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    ...toolBarOption.option,
-                    weight: prop,
-                },
-            }),
-        );
+
     };
 
     const handleAlignClick = prop => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    ...toolBarOption.option,
-                    align: prop,
-                },
-            }),
-        );
+
     };
 
     const handlePageChange = event => {
@@ -241,28 +158,11 @@ const ToolBar = props => {
     };
 
     const handleColorClick = event => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: toolBarOption.mode,
-                option: {
-                    ...toolBarOption.option,
-                    color: JSON.parse(event.target.value),
-                },
-            }),
-        );
+
     };
 
     const handleChangePenDrawType = (e, prop) => {
-        dispatch(
-            setSpaceToolBarOption({
-                ...toolBarOption,
-                option: {
-                    ...toolBarOption.option,
-                    plane_mode: prop,
-                },
-            }),
-        );
+
     };
 
     const handleClickZoomChange = event => {

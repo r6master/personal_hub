@@ -1,11 +1,5 @@
 import * as types from './type';
 import { io } from 'socket.io-client';
-import {
-    setContentMarkUp,
-    setContentControl,
-    setWebRTCUser,
-    setIsWebrtcStatus,
-} from '../../actions';
 import { v4 as uuid_v4 } from 'uuid';
 
 const MAX_RECONNECT = 3;
@@ -48,12 +42,6 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
             console.log('webrtc socket connected');
         }
         globalDispatch = dispatch;
-        dispatch(setIsWebrtcStatus(true));
-        dispatch(
-            setWebRTCUser({
-                user_id: currentUser,
-            }),
-        );
     });
 
     connect.on('joined', data => {
@@ -173,7 +161,6 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webRTC socket disconnected');
         }
-        dispatch(setIsWebrtcStatus(false));
     });
 
     connect.on('error', event => {
@@ -265,7 +252,6 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             };
 
             remoteSteams.push(user);
-            if (user !== undefined) dispatch(setWebRTCUser(user));
         };
 
         const createPeerConnection = (targetUser, localStream) => {
@@ -364,16 +350,6 @@ const updateConnectionStatus = (userID, isUsingTurn) => {
         }
 
         // other user
-        globalDispatch(
-            setWebRTCUser({
-                user_id: userID,
-                isPeerConnection: connectionStatus[userID].isPeerConnection,
-                isDataChannel: connectionStatus[userID].isDataChannel,
-                isUsingTurn: connectionStatus[userID].isUsingTurn,
-                isConnecting: false,
-            }),
-        );
-
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(
                 `user(${userID}) connection status updated : ${JSON.stringify(
@@ -498,51 +474,7 @@ export function sendDataDataChannel(data, user_id) {
 
 function onChannelMessageReceive(event, targetUser) {
     try {
-        if (event.data) {
-            const data = JSON.parse(event.data);
-            if (data.mode === types.PLAY_TOOL) {
-                globalDispatch(setContentControl(data));
-            } else if (data.mode === types.TEST_PING) {
-                sendDataDataChannel(
-                    JSON.stringify({
-                        ...data,
-                        mode: types.TEST_ACK,
-                    }),
-                    targetUser,
-                );
-            } else if (data.mode === types.TEST_ACK) {
-                let resPingTime = new Date();
-                let reqPingTime = data.timestamp;
-                let diffTime = resPingTime.getTime() - reqPingTime;
-
-                if (!pingData[targetUser]) pingData[targetUser] = [];
-                pingData[targetUser].push({
-                    id: data.id,
-                    interval: diffTime,
-                });
-
-                if (pingData[targetUser].length === 5) {
-                    let totalTime = 0;
-                    for (let i = 0; i < pingData[targetUser].length; i++) {
-                        totalTime += pingData[targetUser][i].interval;
-                    }
-                    if (process.env.REACT_APP_START_TYPE === 'development') {
-                        console.log(
-                            'user: ' +
-                                targetUser +
-                                ' datachannel ping time: ' +
-                                totalTime / pingData[targetUser].length +
-                                'ms',
-                        );
-                    }
-                    pingData[targetUser] = [];
-                } else {
-                    testDatachannelPing(data, targetUser);
-                }
-            } else {
-                globalDispatch(setContentMarkUp(data));
-            }
-        }
+        
     } catch (e) {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('(ERROR)' + e.message);
@@ -644,12 +576,6 @@ function onICEConnectionStateChange(spaceID, targetUser) {
 export const reconnectWebrtc = (globalDispatch, spaceID, targetUser) => {
     if(!connect) return;
     connect.emit('check_ready', { spaceID, targetList: [targetUser] });
-    globalDispatch(
-        setWebRTCUser({
-            user_id: targetUser,
-            isConnecting: true,
-        }),
-    );
 };
 
 export const disconnectWebrtc = userID => {
