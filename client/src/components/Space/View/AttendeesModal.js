@@ -18,14 +18,19 @@ const AttendeesModal = props => {
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
+        if (Object.keys(space.users.attendees).length === 0) return;
         setKeyword('');
-        setUsers(space.users);
+
+        let users = [];
+        for (let key in space.users.attendees) {
+            users.push({
+                id: key,
+                ...space.users.attendees[key],
+            });
+        }
+        setUsers(users);
         return () => {};
     }, [isOpen]);
-
-    React.useEffect(() => {
-        setUsers(space.users);
-    }, [space.users]);
 
     const handleClearKeyword = () => {
         setKeyword('');
@@ -56,20 +61,26 @@ const AttendeesModal = props => {
     const renderUsers = () => {
         if (!users) return;
 
-        let cUser = users.find(element => element.user_id === currentUser.data.id);
-        let ncUser = users.filter(element => element.user_id !== currentUser.data.id);
+        let cUser = users.find(element => element.id === currentUser.data.id);
+        let ncUser = users.filter(element => element.id !== currentUser.data.id);
         let result = [];
 
         if (cUser) {
             result.push(
                 <div className="UserList">
-                    <UserAvatar user={cUser} />
+                    <UserAvatar
+                        user={{
+                            first_name: cUser.info.first_name,
+                            last_name: cUser.info.last_name,
+                            profile_url: cUser.info.profileUrl
+                        }}
+                    />
                     <div className="InfoText">
                         <label className="Body1 Name">
-                            {`${cUser.first_name} ${cUser.last_name}`}
+                            {`${cUser.info.first_name} ${cUser.info.last_name}`}
                             <label className="Body1">{'(You)'}</label>
                         </label>
-                        <label className="Caption1">{`${cUser.email}`}</label>
+                        <label className="Caption1">{`${cUser.info.email}`}</label>
                     </div>
                 </div>,
             );
@@ -109,19 +120,21 @@ const AttendeesModal = props => {
 
             result.push(
                 <div className="UserList">
-                    <UserAvatar user={ncUser[i]} color={color} />
+                    <UserAvatar user={{
+                            first_name: ncUser[i].info.first_name,
+                            last_name: ncUser[i].info.last_name,
+                            profile_url: ncUser[i].info.profileUrl
+                        }} color={color} />
                     <div className="InfoText">
                         <label className="Body1 Name">
-                            {`${ncUser[i].first_name} ${ncUser[i].last_name}`}
+                            {`${ncUser[i].info.first_name} ${ncUser[i].info.last_name}`}
                         </label>
-                        <label className="Caption1">
-                            {webRtcStatus && webRtcStatus.isConnecting ? 'Connecting' : status}
-                        </label>
+                        <label className="Caption1">{ncUser[i].status.networkStream}</label>
                     </div>
                     <div className="LeftFrame">
                         <button
                             className="DropdownButtonText ReconnectButton"
-                            onClick={() => testDatachannelPing(sampleData, ncUser[i].user_id)}
+                            onClick={() => testDatachannelPing(sampleData, ncUser[i].info.user_id)}
                         >
                             {webRtcStatus && webRtcStatus.isConnecting ? (
                                 <InfiniteProgress size={20} />
@@ -131,7 +144,9 @@ const AttendeesModal = props => {
                         </button>
                         <button
                             className="DropdownButtonText ReconnectButton"
-                            onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
+                            onClick={() =>
+                                reconnectWebrtc(dispatch, space.id, ncUser[i].info.user_id)
+                            }
                         >
                             {webRtcStatus && webRtcStatus.isConnecting ? (
                                 <InfiniteProgress size={20} />

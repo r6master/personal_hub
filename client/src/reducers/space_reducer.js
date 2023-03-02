@@ -1,6 +1,4 @@
-// import {
-
-// } from '../actions/types';
+import { SET_SPACE, RESET_SPACE, UPDATE_SPACE_USER, SET_SPACE_CONTROLLER } from '../actions/types';
 
 const INITIAL_STATE = {
     info: {
@@ -9,10 +7,10 @@ const INITIAL_STATE = {
         description: null, //text
         address: null, //undefined
         privacyLevel: null, //uuid
+        host: null, //uuid,
     },
     users: {
         controller: null, //uuid
-        host: null, //uuid,
         attendees: {
             // id:{ // uuid
             //     info:{
@@ -115,20 +113,52 @@ const INITIAL_STATE = {
             // },
         ],
     },
-    toolbar:{
+    toolbar: {
         mode: null, //text
-        option:{
+        option: {
             // weight,
             // color,
             // plane_mode,
             // align,
             // stamp
-        }
-    }
+        },
+    },
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
+        case SET_SPACE:
+            return {
+                ...state,
+                ...payload,
+            };
+
+        case RESET_SPACE:
+            return INITIAL_STATE;
+
+        case SET_SPACE_CONTROLLER: {
+            return {
+                ...state,
+                users: {
+                    ...state.users,
+                    controller: payload,
+                },
+            };
+        }
+
+        case UPDATE_SPACE_USER: {
+            let users = state.users;
+            users.attendees = {
+                ...users.attendees,
+                ...payload,
+            };
+
+            return {
+                ...state,
+                users: users,
+            };
+        }
+
         default:
             return state;
     }

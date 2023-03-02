@@ -14,7 +14,6 @@ import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
-    joinHubSocket,
     testPingSocket,
     takeControl,
     closeContent,
@@ -94,15 +93,8 @@ const Space = props => {
     // initialize space
     React.useEffect(() => {
         try {
-            //1. ping data 생성
-            let a = '';
-            for (let i = 0; i < 10000; i++) {
-                a += 'a';
-            }
-            setSampleData(a);
-
-            //2. space join
-            joinSpace(currentUser.data.id);
+            //1. initalize socket
+            initializeSpaceSocket(currentUser.data.id);
 
             //3. component reset trigger
             setIsComponentReset(false);
@@ -125,7 +117,7 @@ const Space = props => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
-
+        //1. window event
         window.addEventListener('beforeunload', e =>
             handleDisconnect(e, space.id, currentUser.data.id),
         );
@@ -147,33 +139,19 @@ const Space = props => {
                 if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 }
-                subscribeHubSocket(
-                    dispatch,
-                    handleOpenCloseSpaceMessage,
-                    sampleData,
-                    handleNotificationOpen,
-                    handleJoinCheck,
-                    handleClearSpace,
-                    currentUser.data.id,
-                    null,
-                    setSpaceChat,
-                );
-                joinHubSocket(space.id);
+                initializeSpaceSocket(currentUser.data.id);
             }
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
-    //content 변경이 일어났을 때 
+    //content 변경이 일어났을 때
     React.useEffect(() => {
         if (!space) return;
         if (!space.contents) return;
 
         //1. activate content 저장
 
-        //2. follow 버튼 초기화
-
     }, [space && space.contents]);
-
 
     const handleDisconnect = (e, space_id, user_id) => {
         e.preventDefault();
@@ -199,21 +177,20 @@ const Space = props => {
         });
     };
 
-    const joinSpace = async user_id => {
+    const initializeSpaceSocket = async user_id => {
         try {
             const spaceId = props.space_id;
             subscribeHubSocket(
                 dispatch,
                 handleOpenCloseSpaceMessage,
-                sampleData,
                 handleNotificationOpen,
                 handleJoinCheck,
                 handleClearSpace,
-                currentUser.data.id,
+                spaceId,
+                user_id,
                 setSpaceAccessErrorModal,
                 setSpaceChat,
             );
-            joinHubSocket(spaceId);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -248,66 +225,73 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRtcStatusList) => {
+    const renderAvatar = space => {
         if (!space.users) return;
 
         try {
             const result = [];
-            let cUser = space.users.find(element => element.user_id === currentUser.data.id);
-            let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
 
-            if (cUser && cUser.user_id) {
-                result.push(
-                    <div key={cUser.user_id} className="Avatar">
-                        <UserAvatar user={cUser} />
-                    </div>,
-                );
-            }
-
-            for (let i = 0; i < ncUser.length; i++) {
-                if (!ncUser[i].hasOwnProperty('first_name')) return;
-
-                //set color for webrtc status
-                /*
-                GREEN : success with STUN
-                BLUE : success with TURN
-                RED : failed peer connection
-                ORANGE : failed data channel
-                NONE : not possible to establish webRTC, probably user authorization issue
-                */
-
-                //get user info
-                let webRtcStatus = webRtcStatusList.find(
-                    element =>
-                        element.user_id === ncUser[i].user_id &&
-                        element.user_id !== currentUser.data.id,
-                );
-
+            for (let key in space.users.attendees) {
                 let color = null;
-
-                if (webRtcStatus) {
-                    if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
-                        if (webRtcStatus.isUsingTurn) {
-                            color = '#3498DB';
-                        } else {
-                            color = '#14B474;';
-                        }
-                    } else if (!webRtcStatus.isPeerConnection) {
+                if (key === currentUser.data.id) {
+                    if (
+                        space.users.attendees[key].status.networkSpace === 'conntected' ||
+                        space.users.attendees[key].status.networkWebrtc === 'conntected'
+                    ) {
+                        color = '#14B474;';
+                    } else {
                         color = '#FF3B3B';
-                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
-                        color = '#FFBB00';
                     }
+
+                    result.push(
+                        <div key={key} className="Avatar">
+                            <UserAvatar
+                                user={{
+                                    first_name: space.users.attendees[key].info.first_name,
+                                    last_name: space.users.attendees[key].info.last_name,
+                                    profile_url: space.users.attendees[key].info.profileUrl,
+                                }}
+                                color={color}
+                            />
+                        </div>,
+                    );
+                } else {
+                    //set color for webrtc status
+                    /*
+                    GREEN : success with STUN
+                    BLUE : success with TURN
+                    RED : failed peer connection
+                    ORANGE : failed data channel
+                    NONE : not possible to establish webRTC, probably user authorization issue
+                    */
+
+                    //get user info
+
+                    if (space.users.attendees[key].status.networkStream === 'conntected') {
+                        color = '#14B474;';
+                    } else {
+                        color = '#FF3B3B';
+                    }
+
+                    let tempAvatar = (
+                        <UserAvatar
+                            user={{
+                                first_name: space.users.attendees[key].info.first_name,
+                                last_name: space.users.attendees[key].info.last_name,
+                                profile_url: space.users.attendees[key].info.profileUrl,
+                            }}
+                            color={color}
+                        />
+                    );
+
+                    tempAvatar = (
+                        <div key={key} className="Avatar">
+                            {tempAvatar}
+                        </div>
+                    );
+
+                    result.push(tempAvatar);
                 }
-
-                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} />;
-
-                tempAvatar = (
-                    <div key={ncUser[i].user_id} className="Avatar">
-                        {tempAvatar}
-                    </div>
-                );
-
-                result.push(tempAvatar);
             }
             return result;
         } catch (e) {
@@ -544,7 +528,7 @@ const Space = props => {
                 <MembersModal
                     isOpen={isMember}
                     address={space.address}
-                    users={space.users}
+                    users={space.users.attendees}
                     companyID={currentUser.data.company_id}
                     onClose={handleMemberClick}
                     onOpenNotification={handleNotificationOpen}
@@ -606,12 +590,16 @@ const Space = props => {
                                 </button>
                                 <div className="Line"></div>
                                 <div>
-                                    <label className="Title3 SpaceTitle">{space.title}</label>
+                                    <label className="Title3 SpaceTitle">{space.info.title}</label>
                                     <button
                                         className="Body2 AttendeesButton"
                                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                     >
-                                        {`${space.users ? space.users.length : 0} Attendees`}
+                                        {`${
+                                            space.users
+                                                ? Object.keys(space.users.attendees).length
+                                                : 0
+                                        } Attendees`}
                                         <div>
                                             <ChevronRightIcon size={16} color="#596777" />
                                         </div>
@@ -620,14 +608,16 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {/* {space && renderAvatar(space, webRTCUsers)} */}
+                            {renderAvatar(space)}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
                                     borderColor={ColorTypes.WHITE_GRAY}
                                     iconColor={ColorTypes.ICON_GRAY}
                                     onClick={handleMemberClick}
-                                    userNumber={space.users && space.users.length}
+                                    userNumber={
+                                        space.users ? Object.keys(space.users.attendees).length : 0
+                                    }
                                 />
                             </div>
                         </div>
@@ -815,7 +805,6 @@ const Space = props => {
                                                 content.type === types.AR_CAM_TOOL ||
                                                 content.type === types.SCREEN_SHARE_TOOL)
                                         }
-                                        // webRTCOption={webRTCOption}
                                         spaceID={space.id}
                                         currentUser={currentUser.data.id}
                                         content={content}

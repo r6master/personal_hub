@@ -10,10 +10,10 @@ import { activateContent } from '../../socket';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
-    const currentUserID= useSelector(state => state.current_user.data.id);
+    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
@@ -41,7 +41,7 @@ const ContentListItem = props => {
                 className={content.activate ? 'ContentContainerActivate' : 'ContentContainer'}
                 onClick={handleActivateContent}
             >
-                <ContentIcon type={content.type} size={20}/>
+                <ContentIcon type={content.type} size={20} />
                 <div className="ContentTitleContainer">
                     <Tooltip title={title}>
                         <div className="TitleFrame">{title}</div>
@@ -55,7 +55,7 @@ const ContentListItem = props => {
                 {content.activate && isActivate && (
                     <div className="ContentCloseModal">
                         <div className="Item" onClick={null}>
-                        <ContentIcon type={content.type} size={20}/>
+                            <ContentIcon type={content.type} size={20} />
                             <Tooltip title={title}>
                                 <div className="Caption1 TitleFrame">{title}</div>
                             </Tooltip>
