@@ -811,7 +811,7 @@ const ContentUploadModal = props => {
                         title={'Privacy Level'}
                         optionType={'privacy_level'}
                         item={privacyLevelItemList}
-                        value={contentData.privacy_level ? contentData.privacy_level.toLowerCase() : contentData.privacy_level}
+                        value={contentData.privacy_level ? contentData.privacy_level : null}
                         onChange={handleChangePrivacyLevel}
                         clear={false}
                     />

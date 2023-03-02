@@ -93,7 +93,7 @@ const Contents = props => {
     React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
+            tempObject.push({ type: element.id, name: element.level.toLowerCase(), description: element.description });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
@@ -293,19 +293,21 @@ const Contents = props => {
     };
 
     const handleContentItemClick = async (data) => {
-        let value = data;
+        let id = '';
         if (typeof data === 'string') {
-            const request = await axios.get(`/api/resource?id=${data}`, await checkTokenExpire());
-            const { is_success, result } = request.data;
-            if (is_success) {
-                value = result;
-            };
+            id = data;
+        } else if (selectedRow === data.id) return
+        else {
+            id = data.id;
+        }
+        const request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch(setContentData(result))
+            fetchContentAccess(result.type, result.id);
+            setSelectedRow(result.id);
+            setIsDetailDrawerOpen(true);
         };
-        if (selectedRow === value.id) return;
-        dispatch(setContentData(value))
-        fetchContentAccess(value.type, value.id);
-        setSelectedRow(value.id);
-        setIsDetailDrawerOpen(true);
     };
 
     const handleDetailClose = () => {
@@ -416,6 +418,8 @@ const Contents = props => {
                     onClose={handleDetailClose}
                     onItemClick={handleContentItemClick}
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
+                    privacyLevelItem={privacyLevel}
+                    fetchContentAccess={fetchContentAccess}
                 />
             )
                 : null

@@ -301,36 +301,61 @@
     gap: 30px;
 }
 
-.ContentAccessSetting .SettingHeader {
+.ContentAccessSetting .SettingInput {
     display: flex;
     flex-direction: row;
     align-items: center;
     padding: 0px;
     gap: 8px;
     width: 100%;
-    height: 40px;
+    height: 100%;
 }
 
-.ContentAccessSetting .SettingHeader input {
+.ContentAccessSetting .SettingInput .AccessSearchBox {
     width: 100%;
     height: 100%;
-
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
-    padding: 8px 16px;
+    gap: 4px;
 
     background: #FFFFFF;
     border: 1px solid #E6E6E6;
     border-radius: 8px;
+    padding: 8px 16px;
+    flex-wrap: wrap;
 }
 
-.ContentAccessSetting .SettingHeader input:focus {
+.ContentAccessSetting .SettingInput .Focus {
     border: 2px solid #3E7BFA;
 }
 
-.ContentAccessSetting .SettingHeader button {
+.ContentAccessSetting .SettingInput .AccessSearchBox .AccessSelectedChip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+    gap: 4px;
+    color: #000000;
+    white-space: nowrap;
+}
+
+.ContentAccessSetting .SettingInput .AccessSearchBox .AccessSearchInput {
+    display: inline;
+    width: fit-content;
+    height: 100%;
+    border: none;
+    appearance: none;
+}
+
+.ContentAccessSetting .SettingInput .AccessSearchBox .AccessSearchInput:focus {
+    outline: none;
+    appearance: none;
+}
+
+.ContentAccessSetting .SettingInput .AddBtn {
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -346,6 +371,48 @@
     cursor: pointer;
 }
 
+.ContentAccessSetting .SettingInput .AddBtn:disabled {
+    background: #B2B2B2;
+    cursor: default;
+}
+
+.ContentAccessSetting .SearchDropBox {
+    width: 533px;
+    position: absolute;
+    top: -22px;
+    z-index: 5;
+    overflow-y: hidden;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0px;
+    background: #FFFFFF;
+    box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+}
+
+.ContentAccessSetting .SearchDropBox .SearchListContainer {
+    width: 100%;
+    height: 100%;
+}
+
+.ContentAccessSetting .SearchDropBox .SearchListItem {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 16px;
+    gap: 16px;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.ContentAccessSetting .SearchDropBox .SearchListItem:hover {
+    background: #F2F2F2
+}
+
 .ContentAccessSetting .SettingContent {
     display: flex;
     flex-direction: column;
@@ -356,7 +423,7 @@
     color: #000000;
 }
 
-.ContentAccessSetting .SettingContent .AccessSettingList {
+.ContentAccessSetting .AccessSettingList {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -365,7 +432,22 @@
     gap: 8px;
 }
 
-.ContentAccessSetting .SettingContent .AccessSettingList .AccessUserItem {
+.ContentAccessSetting .AccessSettingList .AccessUserList {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    max-height: 280px;
+    overflow-y: auto;
+    -ms-overflow-style: none;
+}
+
+.AccessUserList::-webkit-scrollbar {
+    display: none;
+}
+
+.ContentAccessSetting .AccessSettingList .AccessUserItem {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -375,7 +457,7 @@
     gap: 25px;
 }
 
-.AccessSettingList .AccessUserItem .AccessUserInfoBox {
+.ContentAccessSetting .AccessUserInfoBox {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -383,7 +465,7 @@
     gap: 16px;
 }
 
-.AccessSettingList .AccessUserItem .AccessUserInfoBox .AccessUserInfo {
+.ContentAccessSetting .AccessUserInfoBox .AccessUserInfo {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -392,11 +474,39 @@
     gap: 4px;
 }
 
-.AccessSettingList .AccessUserItem .AccessUserStatus {
+.ContentAccessSetting .AccessUserStatus {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    white-space: nowrap;
+    gap: 4px;
+    color: #000000;
+    cursor: pointer;
+}
+
+.ContentAccessSetting .AccessPrivacySetting {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 8px 16px;
+    padding: 10px 0px;
+    gap: 25px;
+    width: 100%;
+    text-transform: capitalize;
+}
+
+.ContentAccessSetting .AccessPrivacySetting .AccessPrivacyInfo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 4px;
+    width: 100%;
+}
+
+.AccessPrivacySetting .AccessPrivacyInfo .PrivacyLevelDescription {
+    color: #7f7f7f;
 }
 
 /* End Content Access Setting Modal */

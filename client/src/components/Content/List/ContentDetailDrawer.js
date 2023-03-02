@@ -1,6 +1,6 @@
-import React, { useState, } from 'react';
+import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { AvatarGroup, TextareaAutosize, Menu, MenuItem } from '@mui/material';
+import { TextareaAutosize } from '@mui/material';
 
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { getBase64Async } from '../../../utils/getBase64Async';
@@ -8,6 +8,8 @@ import { checkTokenExpire } from '../../../utils/auth';
 import numberFormatter from '../../../utils/numberFormatter';
 
 import Cross from '../../Common/Button/Cross';
+import CrossBold from '../../Common/Button/CrossBold';
+import CompanyLevel from '../../Common/Icon/CompanyLevel';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import UserAvatarGroup from '../../Common/ETC/UserAvatarGroup';
 import ContentIcon from '../../Common/ETC/ContentIcon';
@@ -15,11 +17,14 @@ import UsersMore from '../../Common/Icon/UsersMore2';
 import ModalFrame from './ModalFrame';
 
 import InfoNotification from '../../Common/ETC/InfoNotification';
+import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 
 import axios from 'axios';
+import PrivateLevel from '../../Common/Icon/PrivateLevel';
+import GroupLevel from '../../Common/Icon/GroupLevel';
 
 function ContentDetailDrawer(props) {
-    const { isOpen, onClose, onItemClick, getPrivacyLevelUUID } = props;
+    const { isOpen, onClose, onItemClick, getPrivacyLevelUUID, privacyLevelItem, fetchContentAccess } = props;
     const dispatch = useDispatch();
 
     const currentUser = useSelector(state => state.current_user);
@@ -33,51 +38,114 @@ function ContentDetailDrawer(props) {
         success: undefined,
         text: ''
     })
-    const [values, setValues] = React.useState({
+    const [descriptionData, setDescriptionData] = React.useState('');
+    const [isAccessSettingOpen, setIsAccessSettingOpen] = React.useState(false);
+    const [isEditPossible, setIsEditPossible] = React.useState(false);
+    const [privacyLevel, setPrivacyLevel] = React.useState({
+        id: '',
+        level: '',
         description: '',
     });
-    const [isAccessSetting, setIsAccessSetting] = React.useState(false);
-    const [isEditPossible, setIsEditPossible] = React.useState(false);
-    const [privacyLevel, setPrivacyLevel] = React.useState({});
+    const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
     const [searchList, setSearchList] = React.useState([]);
+    const [searchValue, setSearchValue] = React.useState('');
     const [selectedUserList, setSelectedUserList] = React.useState([]);
-    const [searchAnchorEl, setSearchAnchorEl] = useState(null);
+    const [isActive, setIsActive] = React.useState(false);
+    const [isAccessEdit, setIsAccessEdit] = React.useState(false);
+    const searchRef = React.useRef(null);
+    // const [isAccessOptionOpen, setIsAccessOptionOpen] = React.useState(false);
+    // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
 
     React.useEffect(() => {
-        setValues({ ...values, description: content.description })
+        setDescriptionData(content.description)
         setIsEditPossible(currentUser.data.id === content.creator_id || currentUser.data.is_system_admin)
         let tmp = privacyLevelList.find(level => level.level === content.privacy_level)
-        setPrivacyLevel(tmp)
+        setPrivacyLevel({
+            id: tmp.id,
+            level: tmp.level.toLowerCase(),
+            description: tmp.description
+        })
     }, [content])
 
+    React.useEffect(() => {
+        let list = privacyLevelItem.filter(level => level.name !== 'public');
+        setPrivacyLevelItemList(list);
+    }, [])
+
+    const initAccessSettingModal = () => {
+        setIsAccessEdit(false);
+        setSearchValue('');
+        setSelectedUserList([]);
+    }
+
     const handleAccessSettingOpen = () => {
-        setIsAccessSetting(true);
+        initAccessSettingModal();
+        setIsAccessSettingOpen(true);
     }
 
     const handleAccessSettingClose = () => {
-        setIsAccessSetting(false);
+        if (content.privacy_level.toLowerCase() !== privacyLevel.level) {
+            handleSave({ changeType: 'privacy_level', successText: 'Access setting changed', failText: 'Access setting change Failed!' })
+        }
+        else if (isAccessEdit === true) {
+            setNotification({ open: true, success: true, text: 'Access setting changed' });
+        }
+        setIsAccessSettingOpen(false);
+        initAccessSettingModal();
     }
 
     const renderUserInfo = (user) => (
-
         <div className="AccessUserInfoBox">
             <UserAvatar user={user} size={50} isAvatarTooltip={false} />
             <div className='AccessUserInfo'>
                 <div className="Body1">
-                    {user.first_name} {user.last_name} <span style={{ color: '#7F7F7F' }}>(You)</span>
+                    {user.first_name} {user.last_name}
+                    {user.id === currentUser.data.id ?
+                        <span style={{ color: '#7F7F7F' }}>(You)</span>
+                        : null}
                 </div>
                 <div className="Caption1" style={{ color: '#7F7F7F' }}>
                     {user.email}
                 </div>
             </div>
         </div>
-
     )
+
+    // const handleAccessOptionClose = () => {
+    //     setIsAccessOptionOpen(false);
+    //     setAccessAnchorEl(null);
+    // }
+
+    // const handleOptionClick = (e) => {
+    //     setIsAccessOptionOpen(true);
+    //     setAccessAnchorEl(e.currentTarget);
+    // }
+
+    // const handleAccessOptionChange = (value) => {
+    //     console.log(value);
+    // }
+
+    // const renderAccessOptions = () => {
+    //     let result = [];
+    //     result.push({
+    //         title: <div>Can view</div>,
+    //         onClick: () => handleAccessOptionChange('view')
+    //     },
+    //         {
+    //             title: <div>Can edit</div>,
+    //             onClick: () => handleAccessOptionChange('edit')
+    //         }
+    //     );
+    //     return result;
+    // }
 
     const handleAccessSearch = async (e) => {
         let value = e.target.value;
         setSearchList([]);
+        setSearchValue(value);
         if (value === '') return;
+
+        let resultList = [];
         const { headers } = await checkTokenExpire();
 
         let request = await axios.get(`/api/content_assginable_users`, {
@@ -93,74 +161,175 @@ function ContentDetailDrawer(props) {
         const { is_success, result } = request.data;
 
         if (is_success) {
-            setSearchList(result.users);
+            result.users.forEach(user => {
+                if (selectedUserList.some(el => el.id === user.id)) return
+                else if (accessList.some(el => el.id === user.id)) return
+                else {
+                    resultList.push(
+                        <div onClick={() => handleSelectUser(user)} key={user.id} className="SearchListItem">
+                            {renderUserInfo(user)}
+                        </div>
+                    )
+                }
+            })
         }
+        setSearchList(resultList);
     }
 
     const handleChangePrivacyLevel = prop => {
-        setPrivacyLevel(prop);
+        setPrivacyLevel({
+            id: prop.type,
+            level: prop.name,
+            description: prop.description,
+        });
     };
 
-    const handleSearchPress = (e) => {
-        setSearchAnchorEl(e.currentTarget);
-    }
-
-    const handleSearchListClose = () => {
-        setSearchAnchorEl(null);
-    }
+    const renderPrivacyLevelIcon = (level, size) => {
+        let iconSize = 40;
+        if (size) iconSize = size;
+        switch (level) {
+            case 'company':
+                return <CompanyLevel size={iconSize} />
+            case 'private':
+                return <PrivateLevel size={iconSize} />
+            case 'group':
+                return <GroupLevel size={iconSize} />
+        }
+    };
 
     const handleSelectUser = (user) => {
         setSelectedUserList([...selectedUserList, user])
+        setSearchValue('');
+        setSearchList([]);
     }
 
-    const renderSearchList = (list) => (
-        <>
-            {(list && list.length > 0) ?
-                <Menu open={Boolean(searchAnchorEl)} anchorEl={searchAnchorEl} onClose={handleSearchListClose}>
-                    {list.map(user => (
-                        <MenuItem key={user.id} onClick={() => handleSelectUser(user)}>{renderUserInfo(user)}</MenuItem>
-                    ))}
-                </Menu>
-                : null}
-        </>
-    )
+    const grantAccess = async ({ user, flag }) => {
+        const request = await axios.put('/api/contents_additional_access',
+            { type: content.type, content_id: content.id, user_id: user.id },
+            await checkTokenExpire(),
+        );
+        const { is_success, message } = request.data;
+        if (is_success) {
+            setIsAccessEdit(true);
+            fetchContentAccess(content.type, content.id);
+        } else {
+            console.log(message);
+        }
+        flag = is_success;
+    }
+
+    const handleAddUsers = () => {
+        if (!selectedUserList || selectedUserList.length === 0) return
+        let flag = true;
+        for (let i = 0; i < selectedUserList.length; i++) {
+            grantAccess({ user: selectedUserList[i], flag })
+            if (flag === false) break;
+        }
+        if (flag === true) {
+            setSearchValue('');
+            setSelectedUserList([]);
+        }
+    }
+
+    const handleSelectCancel = (user) => {
+        let list = selectedUserList.filter(el => el.id !== user.id);
+        setSelectedUserList(list);
+    }
+
+    const handleSearchBoxClick = () => {
+        if (!searchRef.current) return;
+        setIsActive(true);
+        searchRef.current.focus();
+    }
 
     const renderAccessContents = (
         <div className="ContentAccessSetting">
-            <div className="SettingHeader">
-                <input onChange={(e) => handleAccessSearch(e)} onKeyDown={(e) => handleSearchPress(e)} />
-                <button className="AddBtn ButtonText4">Add</button>
+            <div className="SettingInput" onClick={handleSearchBoxClick}>
+                <div className={"AccessSearchBox " + ((isActive || selectedUserList.length > 0) ? 'Focus' : '')}>
+                    {selectedUserList && selectedUserList.length > 0 && (
+                        <>
+                            {
+                                selectedUserList.map(user => (
+                                    <div className="AccessSelectedChip" key={user.id}>
+                                        <div className="Caption2">
+                                            {user.first_name} {user.last_name}
+                                        </div>
+                                        <CrossBold size={10} onClick={() => handleSelectCancel(user)} />
+                                    </div>
+                                ))
+                            }
+                        </>
+                    )}
+                    <input onChange={(e) => handleAccessSearch(e)} value={searchValue}
+                        ref={searchRef}
+                        className="AccessSearchInput"
+                        onClick={() => setIsActive(true)}
+                        onBlur={() => setIsActive(false)}
+                    />
+                </div>
+                <button className="AddBtn ButtonText4"
+                    disabled={(selectedUserList && selectedUserList.length > 0) ? false : true}
+                    onClick={handleAddUsers}
+                >
+                    Add
+                </button>
             </div>
-
             <div className="SettingContent">
                 <div className="AccessSettingList">
-                    <span className="Body1">Accessible User</span>
-                    <div className='AccessUserItem'>
-                        {renderUserInfo(currentUser.data)}
-                        <div className="AccessUserStatus ButtonText4">
-                            <div>Owner</div>
-                        </div>
-
-                    </div>
-                    {accessList && accessList.map((user) => (
-                        <div className='AccessUserItem'>
-                            {renderUserInfo(user)}
-                            <div>
-                                <div className="AccessUserStatus ButtonText4">
-                                    Can view (tmp)
+                    <div style={{ position: 'relative', width: '100%' }}>
+                        {searchList && searchList.length > 0 && (
+                            <div className="SearchDropBox" >
+                                <div className="SearchListContainer" style={{ maxHeight: `${Math.min(66 * (accessList + 2), 350)}px ` }}>
+                                    {searchList}
                                 </div>
                             </div>
+                        )}
+                    </div>
+                    <span className="Body1">Accessible User</span>
+                    <div className="AccessUserList">
+                        <div className='AccessUserItem'>
+                            {renderUserInfo(currentUser.data)}
+                            <div className="AccessUserStatus ButtonText4">
+                                <div>Owner</div>
+                            </div>
+                            {/* <div style={{ width: '116px', padding: '8px 16px' }}>
+                            {renderStatusSelect()}
+                        </div> */}
                         </div>
-                    ))}
+                        {accessList && accessList.map((user) => (
+                            <div className='AccessUserItem' key={user.id}>
+                                {renderUserInfo(user)}
+                            </div>
+                        ))}
+                    </div>
                 </div>
                 {privacyLevel &&
                     <div className="AccessSettingList">
                         <span className="Body1">Privacy level</span>
-                        <div style={{ textTransform: 'capitalize' }}>{privacyLevel.level && privacyLevel.level.toLowerCase()}</div>
+                        <div className="AccessPrivacySetting">
+                            <div style={{ width: '50px', height: '50px' }}>
+                                {renderPrivacyLevelIcon(privacyLevel.level, 50)}
+                            </div>
+                            {privacyLevel.level &&
+                                <div className="AccessPrivacyInfo">
+                                    <BaseSelectBox
+                                        title={'Privacy level'}
+                                        item={privacyLevelItemList}
+                                        value={privacyLevel.id ? privacyLevel.id : null}
+                                        onChange={handleChangePrivacyLevel}
+                                        clear={false}
+                                    />
+                                    {privacyLevel.description ? (
+                                        <span className="Caption1 PrivacyLevelDescription">
+                                            {privacyLevel.description}
+                                        </span>
+                                    ) : null}
+                                </div>
+                            }
+                        </div>
                     </div>
                 }
             </div>
-            {searchList && renderSearchList(searchList)}
         </div>
     )
 
@@ -170,34 +339,42 @@ function ContentDetailDrawer(props) {
         if (val.length > 150) {
             val = val.slice(0, 150)
         }
-        setValues({ ...values, description: val })
+        setDescriptionData(val)
     }
 
-    const handleSave = async () => {
-        const { description } = values;
-        const { title, id, thumbnail_url, type, privacy_level } = content;
+    const handleSave = async ({ changeType, successText, failText }) => {
+        const { title, id, thumbnail_url, type } = content;
         const thumbnailBase64 = await fetch(thumbnail_url);
         const thumbnailBlob = await thumbnailBase64.blob();
-
-        const data = {
+        let data = {
             title,
-            description,
-            privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
             id,
             type,
+            description: descriptionData,
             thumbnail: thumbnailBlob,
             time_updated: new Date().toUTCString(),
         };
+        if (changeType === 'description') {
+            data = {
+                ...data,
+                privacy_level: getPrivacyLevelUUID(content.privacy_level.toLowerCase())
+            };
+        } else if (changeType === 'privacy_level') {
+            data = {
+                ...data,
+                privacy_level: getPrivacyLevelUUID(privacyLevel.level.toLowerCase()),
+            }
+        }
         const request = await axios.put('/api/resource', data, await checkTokenExpire());
         const { is_success, result } = request.data;
 
         if (is_success) {
             onItemClick(result)
-            setNotification({ open: true, success: true, text: 'Description updated!' });
+            setNotification({ open: true, success: true, text: successText });
 
         } else {
-            setNotification({ open: true, success: false, text: 'Description update Failed!' });
-            setValues({ ...values, description: content.description })
+            setNotification({ open: true, success: false, text: failText });
+            setDescriptionData(content.description)
         }
     }
 
@@ -208,7 +385,7 @@ function ContentDetailDrawer(props) {
     const handleFocusEvent = (e) => {
         let desc = e.target.value;
         if (isEditing === true && desc !== content.description) {
-            handleSave()
+            handleSave({ changeType: 'description', successText: 'Description updated!', failText: 'Description update Failed!' })
         }
     }
 
@@ -248,6 +425,7 @@ function ContentDetailDrawer(props) {
                                 {accessList &&
                                     <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
                                 }
+                                {renderPrivacyLevelIcon(privacyLevel.level)}
                             </div>
                             {isEditPossible ?
                                 <div className="SettingButton" onClick={handleAccessSettingOpen}>
@@ -261,29 +439,29 @@ function ContentDetailDrawer(props) {
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
                                 File details
                             </div>
-                            <div className="FileDetailContent Body2">
+                            <div className="FileDetailContent">
                                 <div className="FileLabel">
-                                    <span>Type:</span>
-                                    <span>Size:</span>
-                                    <span>Uploaded at:</span>
-                                    <span>Download:</span>
+                                    <span className='Body2'>Type:</span>
+                                    <span className='Body2'>Size:</span>
+                                    <span className='Body2'>Uploaded at:</span>
+                                    <span className='Body2'>Download:</span>
                                 </div>
                                 <div className="FileValue">
-                                    <span>{content.type}</span>
-                                    <span>{numberFormatter(content.size)}</span>
-                                    <span>{getLocalTime(content.time_created).fullDate}</span>
-                                    <span>{content.download_count}</span>
+                                    <span className='Body2'>{content.type}</span>
+                                    <span className='Body2'>{numberFormatter(content.size)}</span>
+                                    <span className='Body2'>{getLocalTime(content.time_created).fullDate}</span>
+                                    <span className='Body2'>{content.download_count}</span>
                                 </div>
                             </div>
                         </div>
                         <div className="ContentDetailItem ContentDescription">
                             <div className="Body2">Description</div>
-                            <TextareaAutosize className="DescriptionInput InputText" maxLength={150} minRows={1} value={values.description} onChange={handleChangeInput}
+                            <TextareaAutosize className="DescriptionInput InputText" maxLength={150} minRows={1} value={descriptionData} onChange={handleChangeInput}
                                 placeholder={isEditPossible ? "Add description..." : ''} onBlur={handleFocusEvent}
                                 disabled={isEditPossible ? false : true}
                             />
                             {isEditPossible ?
-                                <span className="Caption1 WordCount">{`${values.description ? values.description.length : 0} / 150`}</span>
+                                <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0} / 150`}</span>
                                 : ''}
                         </div>
 
@@ -295,10 +473,15 @@ function ContentDetailDrawer(props) {
                 isSuccess={notification.success}
                 onOpen={handleNotificationOpen} />
             <ModalFrame
-                isOpen={isAccessSetting} title={"Access Setting"} isRightClose={true} isClose={false} contents={renderAccessContents}
+                isOpen={isAccessSettingOpen} title={"Access Setting"} isRightClose={true} isClose={false} contents={renderAccessContents}
                 onClick={handleAccessSettingClose} confirmButtonText={''} onConfirm={null} action={null}
                 isDisabled={null} width={'692px'}
             />
+            {/* 추후 상세 권한 설정 구현 때 사용 */}
+            {/* <OptionDropDown isMoreOptions={isAccessOptionOpen} closeMoreOptions={handleAccessOptionClose}
+                childNodes={renderAccessOptions()} anchorEl={accessAnchorEl} horizontalBoxPosition="right" width="120px"
+                margin="8px 0px 0px 0px"
+            /> */}
         </>
     );
 }
