@@ -1,5 +1,7 @@
 import * as React from 'react';
 import '../../Style/Space.css';
+import { fabric } from 'fabric';
+import { useDispatch, useSelector } from 'react-redux';
 
 const PDFViewer = props => {
     const { content, isControl, isFollow } = props;

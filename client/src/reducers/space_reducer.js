@@ -1,4 +1,14 @@
-import { SET_SPACE, RESET_SPACE, UPDATE_SPACE_USER, SET_SPACE_CONTROLLER } from '../actions/types';
+import {
+    SET_SPACE,
+    RESET_SPACE,
+    UPDATE_SPACE_USER,
+    SET_SPACE_CONTROLLER,
+    REMOVE_SPACE_USER,
+    UPDATE_SPACE_CONTENT,
+    REMOVE_SPACE_CONTENT,
+    SET_SPACE_ACTIVATED_CONTENT,
+    RESET_SPACE_ACTIVATED_CONTENT
+} from '../actions/types';
 
 const INITIAL_STATE = {
     info: {
@@ -42,7 +52,10 @@ const INITIAL_STATE = {
         //         thumbnailUrl,
         //     },
         //     subContents, //bundle, chapter,
-        //     openBy: uuid,
+        //     openBy: {
+        //          id: uuid,
+        //          name: text
+        //     },
         //     isActivated: bool,
         //     control: {
         //         page,
@@ -83,7 +96,10 @@ const INITIAL_STATE = {
             thumbnailUrl: null, //text
         },
         subContents: null, //bundle, chapter
-        openBy: null, //uuid,
+        openBy: {
+            id: null, //uuid
+            name: null,
+        },
         isActivated: false, //bool
         control: {
             // page,
@@ -156,6 +172,86 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 users: users,
+            };
+        }
+
+        case REMOVE_SPACE_USER: {
+            let users = state.users;
+            delete users.attendees[payload];
+
+            return {
+                ...state,
+                users: users,
+            };
+        }
+
+        case UPDATE_SPACE_CONTENT: {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
+                if (element.id !== payload.id) {
+                    if (element.isActivated) {
+                        element.isActivated = false;
+                        return element;
+                    }
+                }
+                return element;
+            });
+
+            const isNew = contents.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                contents.push(payload);
+            } else {
+                contents[isNew] = {
+                    ...contents[isNew],
+                    ...payload,
+                };
+            }
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT: {
+            let contents =
+                state.contents !== null
+                    ? state.contents.filter(element => element.id !== payload)
+                    : null;
+
+            if (contents[contents.length - 1]) {
+                const last_content = { ...contents[contents.length - 1], isActivated: true };
+                contents =
+                    contents !== null
+                        ? contents.filter(
+                              element => element.id !== contents[contents.length - 1].id,
+                          )
+                        : null;
+
+                contents = [...contents, last_content];
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: last_content,
+                };
+            }
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case SET_SPACE_ACTIVATED_CONTENT: {
+            return {
+                ...state,
+                activatedContent: payload,
+            };
+        }
+
+        case RESET_SPACE_ACTIVATED_CONTENT:{
+            return {
+                ...state,
+                activatedContent: INITIAL_STATE.activatedContent,
             };
         }
 

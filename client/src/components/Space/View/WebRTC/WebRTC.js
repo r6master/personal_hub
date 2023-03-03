@@ -3,58 +3,62 @@ import '../../Style/Spaces.css';
 import LocalVideo from './LocalVideo';
 import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';
+import * as types from '../../type';
 
 const WebRTC = props => {
     const {
-        spaceID,
-        currentUser,
-        webRTCOption,
-        isContents,
+        currentUserID,
         onNotificationOpen,
-        content,
         onOpenShareVideoSteam,
         isShareVideoStream,
-        isControl,
         isComponentReset,
     } = props;
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space);
+    const attendees = useSelector(state => state.space.users.attendees);
+    const content = useSelector(state => state.space.activatedContent);
 
     const renderingRemoteVideo = () => {
-        if (!space.users) return;
+        if (!attendees) return;
 
         let result = [];
 
-        for (let i = 0; i < space.users.length; i++) {
-            if (space.users[i].user_id !== currentUser) {
+        for (let userID of Object.keys(attendees)) {
+            if (userID !== currentUserID) {
                 result.push(
                     <RemoteVideo
-                        key={space.users[i].user_id}
-                        isSound={webRTCOption && webRTCOption.isSound}
-                        user={space.users[i]}
-                        spaceID={spaceID}
+                        spaceID={space.info.id}
+                        userID={userID}
+                        userStatus={attendees[userID].status}
                         content={content}
+                    />,
+                );
+            } else {
+                result.push(
+                    <LocalVideo
+                        onNotificationOpen={onNotificationOpen}
+                        currentUserID={userID}
+                        spaceID={space.info.id}
+                        onOpenShareVideoSteam={onOpenShareVideoSteam}
+                        isShareVideoStream={isShareVideoStream}
+                        content={content}
+                        isComponentReset={isComponentReset}
                     />,
                 );
             }
         }
-
         return result;
     };
 
     return (
-        <div className={isContents ? 'WebRTCContainer' : 'VideoNone'}>
-            <LocalVideo
-                onNotificationOpen={onNotificationOpen}
-                muted
-                currentUser={currentUser}
-                spaceID={spaceID}
-                isSound={false}
-                onOpenShareVideoSteam={onOpenShareVideoSteam}
-                isShareVideoStream={isShareVideoStream}
-                content={content}
-                isControl={isControl}
-                isComponentReset={isComponentReset}
-            />
+        <div
+            className={
+                content.info.type === types.MODEL_TOOL ||
+                content.info.type === types.AR_CAM_TOOL ||
+                content.info.type === types.SCREEN_SHARE_TOOL
+                    ? 'WebRTCContainer'
+                    : 'VideoNone'
+            }
+        >
             {renderingRemoteVideo()}
         </div>
     );

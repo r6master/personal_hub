@@ -1,7 +1,15 @@
 import { io } from 'socket.io-client';
 import { store } from '../../index';
 import { v4 as uuid_v4 } from 'uuid';
-import { setSpace, updateSpaceUser, setSpaceController } from '../../actions';
+import {
+    setSpace,
+    updateSpaceUser,
+    setSpaceController,
+    removeSpaceUser,
+    updateSpaceContent,
+    removeSpaceContent,
+    setSpaceActivatedContent
+} from '../../actions';
 import * as types from './type';
 
 let socket = null;
@@ -24,7 +32,7 @@ export const subscribeHubSocket = (
     spaceID,
     currentUserID,
     setSpaceAccessErrorModal,
-    setSpaceChat,
+    setChatData,
 ) => {
     handleJoinCheck = onJoinCheck;
     sender_id = currentUserID;
@@ -67,8 +75,8 @@ export const subscribeHubSocket = (
                         for (let user of data.users) {
                             attendees[user.user_id] = {
                                 info: {
-                                    first_name: user.first_name,
-                                    last_name: user.last_name,
+                                    firstName: user.first_name,
+                                    lastName: user.last_name,
                                     email: user.email,
                                     profileUrl: user.profile_url,
                                 },
@@ -109,8 +117,11 @@ export const subscribeHubSocket = (
                                     url: content.url,
                                     thumbnailUrl: content.thumbnail_url,
                                 },
-                                openBy: content.user_id,
-                                isActivated: true,
+                                openBy: {
+                                    id: content.user_id,
+                                    name: `${content.first_name} ${content.last_name}`,
+                                },
+                                isActivated: false,
                                 control: {
                                     page: pan && pan.data.page,
                                     pan: pan && pan.data.point_ratio,
@@ -166,13 +177,12 @@ export const subscribeHubSocket = (
                     let user = {
                         [data.user_id]: {
                             info: {
-                                first_name: data.first_name,
-                                last_name: data.last_name,
+                                firstName: data.first_name,
+                                lastName: data.last_name,
                                 email: data.email,
                                 profileUrl: data.profile_url,
                             },
                             status: {
-                                networkSpace: 'connected',
                                 networkWebrtc: null,
                                 speaking: null,
                                 mute: false,
@@ -181,6 +191,16 @@ export const subscribeHubSocket = (
                             },
                         },
                     };
+
+                    if (data.user_id === currentUserID) {
+                        user[data.user_id] = {
+                            ...user[data.user_id],
+                            status: {
+                                ...user[data.user_id].status,
+                                networkSpace: 'connected',
+                            },
+                        };
+                    }
 
                     dispatch(updateSpaceUser(user));
                 }
@@ -194,10 +214,39 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_OPEN) {
-                    processedUserContentOpen(
-                        transaction.transaction_id,
-                        transaction.data.content.user_id,
-                    );
+                    const zoom =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.ZOOM_TOOL,
+                        );
+                    const pan =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.PAN_TOOL,
+                        );
+                    let content = {
+                        id: transaction.data.content.id,
+                        info: {
+                            type: transaction.data.content.type,
+                            title: transaction.data.content.title,
+                            description: transaction.data.content.description,
+                            url: transaction.data.content.url,
+                            thumbnailUrl: transaction.data.content.thumbnail_url,
+                        },
+                        openBy: {
+                            id: transaction.data.content.user_id,
+                            name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
+                        },
+                        isActivated: true,
+                        control: {
+                            page: pan && pan.data.page,
+                            pan: pan && pan.data.point_ratio,
+                            zoom: zoom && zoom.data.ratio,
+                        },
+                        markups: transaction.data.markups,
+                    };
+                    dispatch(setSpaceActivatedContent(content));
+                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.USER_CAM_OPEN) {
@@ -215,11 +264,37 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_ACTIVATE) {
-                    const content = transaction.data;
+                    const data = transaction.data;
+
+                    const activateContent = store
+                        .getState()
+                        .space.contents.find(element => element.id === data.id);
+
+                    const zoom =
+                        data.controls &&
+                        data.controls.find(element => element.mode === types.ZOOM_TOOL);
+                    const pan =
+                        data.controls &&
+                        data.controls.find(element => element.mode === types.PAN_TOOL);
+                    let content = {
+                        ...activateContent,
+                        id: data.id,
+
+                        isActivated: true,
+                        control: {
+                            page: pan && pan.data.page,
+                            pan: pan && pan.data.point_ratio,
+                            zoom: zoom && zoom.data.ratio,
+                        },
+                        markups: data.markups,
+                    };
+                    dispatch(setSpaceActivatedContent(content));
+                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.USER_CONTROL_TAKE) {
                     if (transaction.data.target !== undefined) {
+                        dispatch(setSpaceController(transaction.data.target.user_id));
                     }
                 }
 
@@ -243,15 +318,8 @@ export const subscribeHubSocket = (
                 ) {
                 }
 
-                if (transaction.event === types.CONTENT_CLOSED) {
-                    if (transaction.data.is_success) {
-                        onNotificationOpen(transaction.data.message, 'success');
-                    } else {
-                        onNotificationOpen(transaction.data.message, 'error');
-                    }
-                }
-
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
+                    dispatch(removeSpaceContent(transaction.data.content_id));
                 }
 
                 if (transaction.event === types.SPACE_EXITTED) {
@@ -264,6 +332,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_SPACE_EXIT) {
+                    dispatch(removeSpaceUser(transaction.data.id));
                 }
 
                 if (transaction.event === types.SPACE_CLOSED) {
@@ -300,6 +369,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.CHAT) {
+                    setChatData(transaction.data);
                 }
 
                 if (transaction.event === types.ACK_CONTENT_REQUEST) {

@@ -130,6 +130,7 @@ io.on('connection', (socket) => {
   socket.on('zinno_event', async (transactions) => {
     let responses = [];
     let notifies = [];
+
     await Promise.all(
       transactions.map(async (transaction) => {
         console.log(transaction)

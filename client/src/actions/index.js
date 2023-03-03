@@ -1949,7 +1949,31 @@ export const updateSpaceUser = user => ({
     payload: user,
 });
 
+export const removeSpaceUser = user_id => ({
+    type: types.REMOVE_SPACE_USER,
+    payload: user_id,
+});
+
 export const setSpaceController = space => ({
     type: types.SET_SPACE_CONTROLLER,
     payload: space,
+});
+
+export const updateSpaceContent = content => ({
+    type: types.UPDATE_SPACE_CONTENT,
+    payload: content,
+});
+
+export const removeSpaceContent = content_id => ({
+    type: types.REMOVE_SPACE_CONTENT,
+    payload: content_id,
+});
+
+export const setSpaceActivatedContent = content => ({
+    type: types.SET_SPACE_ACTIVATED_CONTENT,
+    payload: content,
+});
+
+export const resetSpaceActivatedContent = () => ({
+    type: types.RESET_SPACE_ACTIVATED_CONTENT
 });

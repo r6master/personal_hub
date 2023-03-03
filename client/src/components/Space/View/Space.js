@@ -51,6 +51,7 @@ import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -59,6 +60,7 @@ const Space = props => {
     const space = useSelector(state => state.space);
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
+        messages: [],
     });
     const currentUser = useSelector(state => state.current_user);
     const [isExit, setIsExit] = React.useState(false);
@@ -108,6 +110,15 @@ const Space = props => {
             }
             history.push(`/space/lobby`);
         }
+
+        return () => {
+            dispatch(resetSpace());
+            setSpaceChat({
+                isNew: false,
+                messages: [],
+            });
+            dispatch(resetSpaceActivatedContent())
+        };
     }, []);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
@@ -144,21 +155,28 @@ const Space = props => {
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
-    //content 변경이 일어났을 때
-    React.useEffect(() => {
-        if (!space) return;
-        if (!space.contents) return;
+    const setChatData = data => {
+        let messages = spaceChat.messages;
+        messages.push(data);
+        if (isChat) {
+            setSpaceChat({
+                isNew: false,
+                messages: messages,
+            });
+        } else {
+            setSpaceChat({
+                isNew: true,
+                messages: messages,
+            });
+        }
+    };
 
-        //1. activate content 저장
-
-    }, [space && space.contents]);
-
-    const handleDisconnect = (e, space_id, user_id) => {
+    const handleDisconnect = e => {
         e.preventDefault();
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('unexpected space exit detected');
         }
-        handleExitSpace(space_id);
+        handleExitSpace();
     };
 
     const handleOpenCloseSpaceMessage = () => {
@@ -189,7 +207,7 @@ const Space = props => {
                 spaceId,
                 user_id,
                 setSpaceAccessErrorModal,
-                setSpaceChat,
+                setChatData,
             );
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -212,7 +230,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        takeControl(space.id);
+        takeControl(space.info.id);
     };
 
     const handleContentOpen = () => {
@@ -230,32 +248,33 @@ const Space = props => {
 
         try {
             const result = [];
+            let color = null;
 
+            if (
+                space.users.attendees[currentUser.data.id].status.networkSpace === 'connected' ||
+                space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
+            ) {
+                color = '#14B474;';
+            } else {
+                color = '#FF3B3B';
+            }
+
+            result.push(
+                <div key={currentUser.data.id} className="Avatar">
+                    <UserAvatar
+                        user={{
+                            first_name: space.users.attendees[currentUser.data.id].info.firstName,
+                            last_name: space.users.attendees[currentUser.data.id].info.lastName,
+                            profile_url: space.users.attendees[currentUser.data.id].info.profileUrl,
+                        }}
+                        color={color}
+                    />
+                </div>,
+            );
+
+            color = null;
             for (let key in space.users.attendees) {
-                let color = null;
-                if (key === currentUser.data.id) {
-                    if (
-                        space.users.attendees[key].status.networkSpace === 'conntected' ||
-                        space.users.attendees[key].status.networkWebrtc === 'conntected'
-                    ) {
-                        color = '#14B474;';
-                    } else {
-                        color = '#FF3B3B';
-                    }
-
-                    result.push(
-                        <div key={key} className="Avatar">
-                            <UserAvatar
-                                user={{
-                                    first_name: space.users.attendees[key].info.first_name,
-                                    last_name: space.users.attendees[key].info.last_name,
-                                    profile_url: space.users.attendees[key].info.profileUrl,
-                                }}
-                                color={color}
-                            />
-                        </div>,
-                    );
-                } else {
+                if (key !== currentUser.data.id) {
                     //set color for webrtc status
                     /*
                     GREEN : success with STUN
@@ -267,7 +286,7 @@ const Space = props => {
 
                     //get user info
 
-                    if (space.users.attendees[key].status.networkStream === 'conntected') {
+                    if (space.users.attendees[key].status.networkStream === 'connected') {
                         color = '#14B474;';
                     } else {
                         color = '#FF3B3B';
@@ -276,8 +295,8 @@ const Space = props => {
                     let tempAvatar = (
                         <UserAvatar
                             user={{
-                                first_name: space.users.attendees[key].info.first_name,
-                                last_name: space.users.attendees[key].info.last_name,
+                                first_name: space.users.attendees[key].info.firstName,
+                                last_name: space.users.attendees[key].info.lastName,
                                 profile_url: space.users.attendees[key].info.profileUrl,
                             }}
                             color={color}
@@ -306,21 +325,35 @@ const Space = props => {
     };
 
     const handleMicClick = () => {
-        // let result = webRTCOption.isMic;
-        // if (webRTCOption.isMic) {
-        //     result = false;
-        // } else {
-        //     result = true;
-        // }
+        let attendees = space.users.attendees;
+        let user = {
+            [currentUser.data.id]: {
+                ...attendees[currentUser.data.id],
+                status: {
+                    ...attendees[currentUser.data.id].status,
+                    mute: !attendees[currentUser.data.id].status.mute,
+                },
+            },
+        };
+        dispatch(updateSpaceUser(user));
     };
 
     const handleSoundClick = () => {
-        // let result = webRTCOption.isSound;
-        // if (webRTCOption.isSound) {
-        //     result = false;
-        // } else {
-        //     result = true;
-        // }
+        let attendees = space.users.attendees;
+        for (let key of Object.keys(attendees)) {
+            if (key !== currentUser.data.id) {
+                let user = {
+                    [key]: {
+                        ...attendees[key],
+                        status: {
+                            ...attendees[key].status,
+                            mute: !attendees[key].status.mute,
+                        },
+                    },
+                };
+                dispatch(updateSpaceUser(user));
+            }
+        }
     };
 
     const handleMemberClick = () => {
@@ -335,9 +368,9 @@ const Space = props => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = space_id => {
+    const handleExitSpace = () => {
         setIsComponentReset(true);
-        exitSpace(space_id);
+        exitSpace(space.info.id);
     };
 
     const handleClearSpace = () => {
@@ -406,7 +439,7 @@ const Space = props => {
 
     const handleEndSpace = async () => {
         setIsComponentReset(true);
-        closeSpace(space.id);
+        closeSpace(space.info.id);
     };
 
     const renderContents = () => {
@@ -528,7 +561,6 @@ const Space = props => {
                 <MembersModal
                     isOpen={isMember}
                     address={space.address}
-                    users={space.users.attendees}
                     companyID={currentUser.data.company_id}
                     onClose={handleMemberClick}
                     onOpenNotification={handleNotificationOpen}
@@ -707,7 +739,7 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {isControl ? (
+                        {space.users.controller === currentUser.data.id ? (
                             <div className="ContentTopOptionContainer" ref={optionContainerRef}>
                                 <button
                                     className="FixedButtonPosition ContentsOpenButton"
@@ -795,22 +827,12 @@ const Space = props => {
                                 }}
                             >
                                 {renderContents()}
-                                {space && space.id && (
+                                {space && space.info.id && (
                                     <WebRTC
                                         onNotificationOpen={handleNotificationOpen}
-                                        isContents={
-                                            content &&
-                                            content.activate &&
-                                            (content.type === types.MODEL_TOOL ||
-                                                content.type === types.AR_CAM_TOOL ||
-                                                content.type === types.SCREEN_SHARE_TOOL)
-                                        }
-                                        spaceID={space.id}
-                                        currentUser={currentUser.data.id}
-                                        content={content}
+                                        currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
-                                        isControl={isControl}
                                         isComponentReset={isComponentReset}
                                     />
                                 )}
@@ -821,11 +843,15 @@ const Space = props => {
                                 <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
                                     <ChatButton
                                         isNew={spaceChat.isNew}
-                                        onConfirmMessage={null}
+                                        onConfirmMessage={() => {
+                                            setSpaceChat({ ...spaceChat, isNew: false });
+                                        }}
                                         onClick={handleChatClick}
                                     />
                                 </div>
-                                {isChat && <Chat spaceTitle={space.title} />}
+                                {isChat && (
+                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
+                                )}
                             </div>
                         )}
                         {isMemo && (
@@ -852,7 +878,7 @@ const Space = props => {
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
                 onClick={() => {
-                    handleExitSpace(space.id);
+                    handleExitSpace();
                 }}
             />
             <MessageBox
@@ -860,7 +886,7 @@ const Space = props => {
                 description={spaceAccessErrorModal.description}
                 isOpen={spaceAccessErrorModal.isOpen}
                 onClick={() => {
-                    handleExitSpace(space.id);
+                    handleExitSpace();
                 }}
             />
             {!isControl && (
@@ -871,12 +897,12 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={2}
                     onClick={() => {
-                        handleExitSpace(space.id);
+                        handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />
             )}
-            {isControl && (
+            {space.users.controller === currentUser.data.id && (
                 <MessageBox
                     title="End Space"
                     description="Would you like to end the space? If you don’t want, you can just leave the space."
@@ -886,7 +912,7 @@ const Space = props => {
                     buttonCount={3}
                     onClick1={handleEndSpace}
                     onClick2={() => {
-                        handleExitSpace(space.id);
+                        handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />
