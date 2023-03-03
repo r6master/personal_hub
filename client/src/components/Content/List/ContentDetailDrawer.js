@@ -422,10 +422,15 @@ function ContentDetailDrawer(props) {
                                     size={40}
                                 />
                                 <span style={{ borderLeft: '1px solid #E6E6E6', height: '40px' }}></span>
-                                {accessList &&
-                                    <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
+                                {accessList && accessList.length > 0 ?
+                                    <div style={{ width: `${Math.min(40 + 32 * (accessList.length - 1), 168)}px` }}>
+                                        <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
+                                    </div>
+                                    : null
                                 }
-                                {renderPrivacyLevelIcon(privacyLevel.level)}
+                                <div>
+                                    {renderPrivacyLevelIcon(privacyLevel.level)}
+                                </div>
                             </div>
                             {isEditPossible ?
                                 <div className="SettingButton" onClick={handleAccessSettingOpen}>
