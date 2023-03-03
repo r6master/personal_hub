@@ -80,7 +80,6 @@ const Space = props => {
     const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
-    const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
@@ -117,7 +116,7 @@ const Space = props => {
                 isNew: false,
                 messages: [],
             });
-            dispatch(resetSpaceActivatedContent())
+            dispatch(resetSpaceActivatedContent());
         };
     }, []);
 
@@ -448,25 +447,25 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            if (space.contents[i].type === types.IMAGE_TOOL) {
+            // if (space.contents[i].type === types.IMAGE_TOOL) {
+            //     result.push(
+            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+            //             <ImageViewer
+            //                 isFollow={isFollow}
+            //                 content={space.contents[i]}
+            //                 isControl={isControl}
+            //                 width={ref && ref.current && ref.current.clientWidth}
+            //                 height={ref && ref.current && ref.current.clientHeight}
+            //             />
+            //         </div>,
+            //     );
+            // }
+            if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <ImageViewer
-                            isFollow={isFollow}
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                        />
-                    </div>,
-                );
-            }
-            if (space.contents[i].type === types.PDF_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
                         <PDFViewer
                             content={space.contents[i]}
-                            isControl={isControl}
+                            isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
                             width={ref && ref.current && ref.current.clientWidth}
                             height={ref && ref.current && ref.current.clientHeight}
@@ -475,57 +474,57 @@ const Space = props => {
                 );
             }
 
-            if (space.contents[i].type === types.VIDEO_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <VideoViewer content={space.contents[i]} isControl={isControl} />
-                    </div>,
-                );
-            }
+            // if (space.contents[i].type === types.VIDEO_TOOL) {
+            //     result.push(
+            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+            //             <VideoViewer content={space.contents[i]} isControl={isControl} />
+            //         </div>,
+            //     );
+            // }
 
-            if (space.contents[i].type === types.BUNDLE_TOOL) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <BundleViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            onNotificationOpen={handleNotificationOpen}
-                            spaceID={space.id}
-                        />
-                    </div>,
-                );
-            }
+            // if (space.contents[i].type === types.BUNDLE_TOOL) {
+            //     result.push(
+            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+            //             <BundleViewer
+            //                 content={space.contents[i]}
+            //                 isControl={isControl}
+            //                 onNotificationOpen={handleNotificationOpen}
+            //                 spaceID={space.id}
+            //             />
+            //         </div>,
+            //     );
+            // }
 
-            if (
-                space.contents[i].module_name !== 'zinnoGLASS' &&
-                space.contents[i].type === types.AR_CAM_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <CamImageViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                            isFollow={isFollow}
-                        />
-                    </div>,
-                );
-            } else if (
-                space.contents[i].type === types.AR_CAM_TOOL ||
-                space.contents[i].type === types.MODEL_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <RemoveCamViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                        />
-                    </div>,
-                );
-            }
+            // if (
+            //     space.contents[i].module_name !== 'zinnoGLASS' &&
+            //     space.contents[i].type === types.AR_CAM_TOOL
+            // ) {
+            //     result.push(
+            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+            //             <CamImageViewer
+            //                 content={space.contents[i]}
+            //                 isControl={isControl}
+            //                 width={ref && ref.current && ref.current.clientWidth}
+            //                 height={ref && ref.current && ref.current.clientHeight}
+            //                 isFollow={isFollow}
+            //             />
+            //         </div>,
+            //     );
+            // } else if (
+            //     space.contents[i].type === types.AR_CAM_TOOL ||
+            //     space.contents[i].type === types.MODEL_TOOL
+            // ) {
+            //     result.push(
+            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+            //             <RemoveCamViewer
+            //                 content={space.contents[i]}
+            //                 isControl={isControl}
+            //                 width={ref && ref.current && ref.current.clientWidth}
+            //                 height={ref && ref.current && ref.current.clientHeight}
+            //             />
+            //         </div>,
+            //     );
+            // }
         }
 
         return result;
@@ -805,7 +804,7 @@ const Space = props => {
                             )}
                             {content &&
                                 content.activate &&
-                                !isControl &&
+                                !space.users.controller === currentUser.data.id &&
                                 (content.type === types.IMAGE_TOOL ||
                                     content.type === types.PDF_TOOL) && (
                                     <button
@@ -889,7 +888,7 @@ const Space = props => {
                     handleExitSpace();
                 }}
             />
-            {!isControl && (
+            {!space.users.controller === currentUser.data.id && (
                 <MessageBox
                     title="Leave Space"
                     description="Would you like to leave the space?"
