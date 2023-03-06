@@ -8,7 +8,8 @@ import {
     removeSpaceUser,
     updateSpaceContent,
     removeSpaceContent,
-    setSpaceActivatedContent
+    setSpaceActivatedContent,
+    resetSpaceActivatedContent
 } from '../../actions';
 import * as types from './type';
 
@@ -123,9 +124,15 @@ export const subscribeHubSocket = (
                                 },
                                 isActivated: false,
                                 control: {
-                                    page: pan && pan.data.page,
-                                    pan: pan && pan.data.point_ratio,
-                                    zoom: zoom && zoom.data.ratio,
+                                    page: pan && pan.data.page ? pan.data.page : 1,
+                                    pan:
+                                        pan && pan.data.point_ratio
+                                            ? pan.data.point_ratio
+                                            : {
+                                                  x: 0.5,
+                                                  y: 0,
+                                              },
+                                    zoom:  zoom && zoom.data.ratio * 100,
                                 },
                                 markups: content.markups,
                             });
@@ -239,9 +246,15 @@ export const subscribeHubSocket = (
                         },
                         isActivated: true,
                         control: {
-                            page: pan && pan.data.page,
-                            pan: pan && pan.data.point_ratio,
-                            zoom: zoom && zoom.data.ratio,
+                            page: pan && pan.data.page ? pan.data.page : 1,
+                            pan:
+                                pan && pan.data.point_ratio
+                                    ? pan.data.point_ratio
+                                    : {
+                                          x: 0.5,
+                                          y: 0,
+                                      },
+                            zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
                     };
@@ -282,9 +295,15 @@ export const subscribeHubSocket = (
 
                         isActivated: true,
                         control: {
-                            page: pan && pan.data.page,
-                            pan: pan && pan.data.point_ratio,
-                            zoom: zoom && zoom.data.ratio,
+                            page: pan && pan.data.page ? pan.data.page : 1,
+                            pan:
+                                pan && pan.data.point_ratio
+                                    ? pan.data.point_ratio
+                                    : {
+                                          x: 0.5,
+                                          y: 0,
+                                      },
+                            zoom: zoom && zoom.data.ratio * 100 ,
                         },
                         markups: data.markups,
                     };
@@ -319,6 +338,7 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
+                    dispatch(resetSpaceActivatedContent());
                     dispatch(removeSpaceContent(transaction.data.content_id));
                 }
 
@@ -428,7 +448,7 @@ export const subscribeHubSocket = (
             console.log('zinnoHUB socket disconnected');
         }
 
-        if (store.getState().spaces.space) {
+        if (store.getState().space) {
         }
     });
 
@@ -469,21 +489,6 @@ export const chatSocket = message => {
             data: {
                 sender_id,
                 message,
-            },
-        },
-    ]);
-};
-
-export const sendScreenShotSocket = data => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST_SIMPLE,
-            option: {},
-            sender_id: sender_id,
-            event: types.SCREEN_SHOT,
-            data: {
-                ...data,
             },
         },
     ]);

@@ -74,10 +74,8 @@ const Space = props => {
         title: '',
         description: '',
     });
-    const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
-    const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
@@ -795,14 +793,14 @@ const Space = props => {
                         {renderSideToolbar()}
 
                         <div ref={ref} className="ContentsScreen">
-                            {!isContents && (
+                            {space.activatedContent && !space.activatedContent.id && (
                                 <img
                                     alt="temp-screen"
                                     id="EmptyScreen"
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {content &&
+                            {/* {content &&
                                 content.activate &&
                                 !space.users.controller === currentUser.data.id &&
                                 (content.type === types.IMAGE_TOOL ||
@@ -815,7 +813,7 @@ const Space = props => {
                                     >
                                         {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                     </button>
-                                )}
+                                )} */}
                             <div
                                 className="Contents"
                                 style={{
@@ -856,7 +854,7 @@ const Space = props => {
                         {isMemo && (
                             <div className="MemoContainer">
                                 <Memo
-                                    content={content}
+                                    content={space.activatedContent}
                                     onNotificationOpen={handleNotificationOpen}
                                     onClose={() => setIsMemo(!isMemo)}
                                 />

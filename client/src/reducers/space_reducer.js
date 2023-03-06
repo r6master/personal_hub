@@ -7,7 +7,12 @@ import {
     UPDATE_SPACE_CONTENT,
     REMOVE_SPACE_CONTENT,
     SET_SPACE_ACTIVATED_CONTENT,
-    RESET_SPACE_ACTIVATED_CONTENT
+    RESET_SPACE_ACTIVATED_CONTENT,
+    SET_SPACE_TOOL_BAR,
+    RESET_SPACE_TOOL_BAR,
+    SET_SPACE_CONTENT_CONTROL_PAGE,
+    SET_SPACE_CONTENT_CONTROL_PAN,
+    SET_SPACE_CONTENT_CONTROL_ZOOM,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -102,9 +107,12 @@ const INITIAL_STATE = {
         },
         isActivated: false, //bool
         control: {
-            // page,
-            // zoom,
-            // pan
+            page: 1,
+            zoom: null,
+            pan: {
+                x: 0.5,
+                y: 0,
+            },
         },
         markups: [
             // {
@@ -248,10 +256,73 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
-        case RESET_SPACE_ACTIVATED_CONTENT:{
+        case RESET_SPACE_ACTIVATED_CONTENT: {
             return {
                 ...state,
                 activatedContent: INITIAL_STATE.activatedContent,
+            };
+        }
+
+        case SET_SPACE_TOOL_BAR:
+            return {
+                ...state,
+                toolbar: payload,
+            };
+
+        case RESET_SPACE_TOOL_BAR:
+            return {
+                ...state,
+                toolbar: INITIAL_STATE.toolbar,
+            };
+
+        case SET_SPACE_CONTENT_CONTROL_PAGE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    page: payload.page,
+                },
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_PAN: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    pan: payload.pan,
+                },
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_ZOOM: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    zoom: payload.zoom,
+                },
+            };
+
+            return {
+                ...state,
+                contents: contents,
             };
         }
 

@@ -117,8 +117,8 @@ module.exports = (app) => {
         is_success: true,
         result: {
           page: parseInt(page),
-          limit,
-          invite_count: newInvitedCount,
+          limit: parseInt(limit),
+          invite_count: parseInt(newInvitedCount),
           total_count: parseInt(total_count.rows[0].total_count),
           spaces: space_list.rows,
         },

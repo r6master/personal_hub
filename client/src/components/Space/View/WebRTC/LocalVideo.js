@@ -120,7 +120,6 @@ const LocalVideo = props => {
 
     React.useEffect(async () => {
         if (!image) return;
-        // sendScreenShotSocket(image);
         let now = new Date();
         console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [6]. 이미지 생성종료`);
         now = new Date();

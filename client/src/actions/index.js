@@ -1975,5 +1975,38 @@ export const setSpaceActivatedContent = content => ({
 });
 
 export const resetSpaceActivatedContent = () => ({
-    type: types.RESET_SPACE_ACTIVATED_CONTENT
+    type: types.RESET_SPACE_ACTIVATED_CONTENT,
+});
+
+export const setSpaceToolBar = spaceToolBar => ({
+    type: types.SET_SPACE_TOOL_BAR,
+    payload: spaceToolBar,
+});
+
+export const resetSpaceToolBar = () => ({
+    type: types.RESET_SPACE_TOOL_BAR,
+});
+
+export const setSpaceContentControlPage = (contentID, page) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_PAGE,
+    payload: {
+        id: contentID,
+        page: page,
+    },
+});
+
+export const setSpaceContentControlPan = (contentID, pan) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_PAN,
+    payload: {
+        id: contentID,
+        pan: pan,
+    },
+});
+
+export const setSpaceContentControlZoom = (contentID, zoom) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_ZOOM,
+    payload: {
+        id: contentID,
+        zoom: zoom,
+    },
 });
