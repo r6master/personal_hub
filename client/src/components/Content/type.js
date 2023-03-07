@@ -23,7 +23,7 @@ export const COLUMN_LIST = [
     },
     {
         id: 'owner',
-        label: 'Owner',
+        label: 'Host',
         minWidth: 40,
         width: '10%',
         align: 'center',

@@ -1056,11 +1056,11 @@
     display: none;
 }
 
-@media (max-height: 900px) {
+/* @media (max-height: 900px) {
     .CreateBundleFrame {
         height: 439px;
     }
-}
+} */
 
 .CreateBundleFrame .Title {
     color: #4c4c4c;
@@ -1504,6 +1504,7 @@
     cursor: default;
 }
 
+/* 
 @media (max-height: 900px) {
     .ContentsSearchContainer .Table {
         display: flex;
@@ -1520,7 +1521,7 @@
         padding-left: 28.5px;
         padding-right: 28.5px;
     }
-}
+} */
 
 /* invisible scrollbar */
 .ContentList::-webkit-scrollbar {
