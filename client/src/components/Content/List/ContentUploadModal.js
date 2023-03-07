@@ -2,6 +2,7 @@ import React from 'react';
 
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
+import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
 import CrossSmall2 from '../../Common/Icon/CrossSmall2';
@@ -34,7 +35,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 
 const ContentUploadModal = props => {
-    const { isOpen, onClose, onUploadContent, onNotificationOpen } = props;
+    const { isOpen, onClose, onUploadContent, onNotificationOpen, privacyLevelItemList } = props;
 
     const groupsTreeData = useSelector(state => state.groups.tree_data);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -54,7 +55,6 @@ const ContentUploadModal = props => {
     const [contentType, setContentType] = React.useState(null);
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
     const [inputDisabled, setInputDisabled] = React.useState(true);
-    const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
     const [pdfThumbnail, setPdfThumbnail] = React.useState('');
     const [fileName, setFileName] = React.useState('');
@@ -65,6 +65,8 @@ const ContentUploadModal = props => {
     const [infoFileProgress, setInfoFileProgress] = React.useState(0);
     const [isUploadDisabled, setIsUploadDisabled] = React.useState(true);
     const [isAutoCut, setIsAutoCut] = React.useState(false);
+    const [isJsonValid, setIsJsonValid] = React.useState(true);
+    const [isValidConfirmOpen, setIsValidConfirmOpen] = React.useState(false);
     const [isRenderGroupTree, setIsRenderGroupTree] = React.useState(false);
     const [contentData, setContentData] = React.useState({
         company_id: '',
@@ -161,17 +163,6 @@ const ContentUploadModal = props => {
     const initModal = () => {
         setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
 
-        setPrivacyLevelItemList(
-            privacy_level.map(levelInfo => {
-                return {
-                    ...privacyLevelItemList,
-                    type: levelInfo.id,
-                    name: levelInfo.level.toLowerCase(),
-                    description: levelInfo.description,
-                };
-            }),
-        );
-
         setContentData({
             ...contentData,
             company_id: currentUserCompanyID,
@@ -179,6 +170,8 @@ const ContentUploadModal = props => {
             privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
             privacy_level_description: companyPrivacyLevel?.description,
         });
+
+        setIsJsonValid(true);
     };
 
     const resetModal = () => {
@@ -201,6 +194,7 @@ const ContentUploadModal = props => {
 
         setFileName('');
         setThumbnailSrc('');
+        setIsJsonValid(true);
         // dispatch(resetPrivacyLevel);
     };
 
@@ -391,18 +385,21 @@ const ContentUploadModal = props => {
 
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
-            }
 
-            setContentData({
-                ...contentData,
-                chapters: chapters,
-            });
+                setContentData({
+                    ...contentData,
+                    chapters: chapters,
+                });
+                onNotificationOpen({
+                    message: 'Information File has been added successfully',
+                    type: 'success',
+                });
+                setIsJsonValid(true);
+            } else {
+                setIsJsonValid(false);
+            }
             let tmp = event.target.files[0];
             setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
-            onNotificationOpen({
-                message: 'Information File has been added successfully',
-                type: 'success',
-            });
         } catch (e) {
             onNotificationOpen({
                 message: 'Information File could not be added',
@@ -413,6 +410,10 @@ const ContentUploadModal = props => {
 
     const handleUpload = () => {
         if (contentData.type === 'pdf') return uploadPDF();
+        if (isJsonValid === false) {
+            setIsValidConfirmOpen(true);
+            return;
+        }
 
         onUploadContent(contentData);
     };
@@ -548,7 +549,7 @@ const ContentUploadModal = props => {
         // 모든 children checkbox에 따른 parent checkbox의 변화
         const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
         const childrenNodesArray = [...childrenNodes];
-        const parentNode = document.querySelector(`[data-nodeId=${parentId}]`);
+        const parentNode = document.querySelector(`[data-nodeid=${parentId}]`);
 
         if (childrenNodesArray.every(node => node.checked === true)) {
             setChecked(prev => {
@@ -571,7 +572,7 @@ const ContentUploadModal = props => {
         if (!parentId) return;
 
         const childrenNodes = document.querySelectorAll(`.parent-id-${parentId} input`);
-        const parentNode = document.querySelector(`[data-nodeId=${parentId}]`);
+        const parentNode = document.querySelector(`[data-nodeid=${parentId}]`);
         const childrenNodesArray = [...childrenNodes];
         const childrenNodesCheckStatus = childrenNodesArray.map(childNode => {
             return childNode.checked;
@@ -628,9 +629,13 @@ const ContentUploadModal = props => {
                     </div>
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
-                    <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
-                    <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
-                    <div className="RemoveFileButton" onClick={() => setInfoFile({ name: '', size: '' })}>
+                    {(setIsJsonValid === true) ? <>
+                        <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
+                        <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
+                    </> :
+                        <span className="Caption1" style={{ color: '#FF6565', whiteSpace: 'nowrap' }}>invalid file</span>
+                    }
+                    <div className="RemoveFileButton" onClick={() => { setInfoFile({ name: '', size: '' }); setIsJsonValid(true) }}>
                         <CrossSmall2 size={16} color={'#7F7F7F'} />
                     </div>
                 </div>
@@ -841,7 +846,7 @@ const ContentUploadModal = props => {
                     <div className="ThumbnailImg">
                         <img alt="resource-thumbnail" src={thumbnailSrc} />
                         <div className="DeleteThumbnailButton" onClick={handleThumbnailDelete}>
-                            <FilledCrossCircle />
+                            <FilledCrossCircle size={16} />
                         </div>
                     </div>
                 ) : null}
@@ -910,7 +915,7 @@ const ContentUploadModal = props => {
                 onClick={handleClose}
                 onConfirm={handleUpload}
                 width={'43.25rem'}
-                height={'53.125rem'}
+                height={'50.75rem'}
                 action={null}
             // isDisabled={ableToUpload}
             />
@@ -918,6 +923,11 @@ const ContentUploadModal = props => {
                 isOpen={isAutoCut}
                 onClose={() => setIsAutoCut(false)}
                 file={contentData.blob}
+            />
+            <ConfirmMessage isOpen={isValidConfirmOpen} onClose={() => setIsValidConfirmOpen(false)}
+                title="Notice" message="You didn’t select an Information file. This file will be uploaded as a video file without chapters. Is this Okay?"
+                onCancel={() => setIsValidConfirmOpen(false)} onConfirm={() => onUploadContent(contentData)}
+                confirmButtonText="Upload" isBackDrop={true}
             />
         </>
     );
