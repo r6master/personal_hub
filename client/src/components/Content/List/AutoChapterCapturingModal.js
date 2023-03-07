@@ -105,6 +105,7 @@ const AutoChapterCapturingModal = props => {
                 width={'40.5rem'}
                 action={null}
                 isDisabled={null}
+                isHeightLimit={false}
             />
         </>
     );

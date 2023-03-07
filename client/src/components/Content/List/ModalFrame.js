@@ -20,10 +20,16 @@ const BaseFrame = props => {
         action,
         confirmButtonText,
         isBackDrop,
+        isHeightLimit
     } = props;
-    const handleClose = () => { };
+    const handleClose = (event, reason) => {
+        if (reason && reason == 'backdropClick') {
+            onClick();
+        }
+    };
     let [isModalHeader, setIsModalHeader] = React.useState(true);
     let [isModalBackDrop, setIsModalBackDrop] = React.useState(true);
+    let [isLimit, setIsLimit] = React.useState(true);
 
     const confirmButtonStyle = {
         textTransform: 'none',
@@ -64,11 +70,20 @@ const BaseFrame = props => {
         };
     }, [isBackDrop]);
 
+    React.useEffect(() => {
+        if (isHeightLimit !== undefined) {
+            setIsLimit(isHeightLimit);
+        }
+        return () => {
+            setIsLimit(true);
+        }
+    }, [isHeightLimit])
+
     return (
         <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: isModalBackDrop ? modalBackDropStyle : modalBackDropNone }}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
-                className={"ContentsModalFrame " + (isModalBackDrop === false ? "BackDropNone" : 'BackDrop')}
+                className={"ContentsModalFrame " + (isModalBackDrop === false ? "BackDropNone " : 'BackDrop ') + (isLimit === true ? '' : 'SmallFrame')}
             >
                 {isModalHeader && (
                     <div className="ContentsModalHeader">

@@ -62,14 +62,39 @@
 
 /*End content list*/
 
+
+
+@keyframes slideUp {
+    0% {
+        opacity: 0;
+        transform: translateX(30px)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+
+@keyframes slideUpOUT {
+    0% {
+        opacity: 1;
+        transform: translateX(0)
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(30px)
+    }
+}
+
+
+
 /* ContentDetail */
 .ContentsPageLayout .ContentDetail {
     width: 320px;
     min-width: 320px;
     height: 100%;
-}
-
-.ContentsPageLayout .DetailShow {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -79,9 +104,15 @@
     border: 1px solid #E6E6E6;
 }
 
+.ContentsPageLayout .DetailShow {
+    animation: slideUp 300ms ease-in-out forwards;
+}
+
 .ContentsPageLayout .DetailHide {
+    animation: slideUpOUT 300ms ease-in-out forwards;
     display: none;
 }
+
 
 .ContentDetail .ContentDetailHeader {
     display: flex;
@@ -996,6 +1027,10 @@
 
     .ContentsModalContent {
         overflow: auto;
+    }
+
+    .SmallFrame {
+        height: auto !important
     }
 }
 

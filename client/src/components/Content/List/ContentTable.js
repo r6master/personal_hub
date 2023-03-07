@@ -288,7 +288,7 @@ const ContentTable = props => {
             />
             <ModalFrame isOpen={isRenameModalOpen} title="Rename" contents={renderRenameContent} isClose={false} isRightClose={false}
                 onClick={handleRenameClose} onConfirm={null} isHeader={true} action={renderRenameAction} confirmButtonText={''}
-                width={'648px'} isBackDrop={false} />
+                width={'648px'} isHeightLimit={false} />
             <InfoNotification text={notification.text}
                 isOpen={notification.open}
                 isSuccess={notification.success}

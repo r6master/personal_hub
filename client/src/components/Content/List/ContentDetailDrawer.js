@@ -88,7 +88,7 @@ function ContentDetailDrawer(props) {
     }
 
     const handleAccessSettingClose = () => {
-        if (content.privacy_level.toLowerCase() !== privacyLevel.level) {
+        if (content.privacy_level.toLowerCase() !== (content.type === 'bundle' ? privacyLevel.id : privacyLevel.level)) {
             handleSave({ changeType: 'privacy_level', successText: 'Access setting changed', failText: 'Access setting change Failed!' })
         }
         else if (isAccessEdit === true) {
@@ -527,7 +527,7 @@ function ContentDetailDrawer(props) {
             <ModalFrame
                 isOpen={isAccessSettingOpen} title={"Access Setting"} isRightClose={true} isClose={false} contents={renderAccessContents}
                 onClick={handleAccessSettingClose} confirmButtonText={''} onConfirm={null} action={null}
-                isDisabled={null} width={'692px'}
+                isDisabled={null} width={'692px'} isHeightLimit={false}
             />
             {/* 추후 상세 권한 설정 구현 때 사용 */}
             {/* <OptionDropDown isMoreOptions={isAccessOptionOpen} closeMoreOptions={handleAccessOptionClose}
