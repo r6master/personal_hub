@@ -411,26 +411,6 @@ export const subscribeHubSocket = (
                 if (transaction.event === types.ACK_CONTENT_REQUEST) {
                     onNotificationOpen('Open request has been sent', 'success');
                 }
-
-                if (
-                    transaction.event === types.PROCESSED_USER_SPACE_JOIN ||
-                    transaction.event === types.PROCESSED_USER_CONTENT_OPEN
-                ) {
-                    // const tempPendingTransaction = Object.keys(pendingTransactions).includes(
-                    //     transaction.transaction_id,
-                    // )
-                    //     ? pendingTransactions[transaction.transaction_id]
-                    //     : [];
-                    // const usersLength = store.getState().spaces.space.users.length
-                    //     ? store.getState().spaces.space.users.length
-                    //     : 0;
-                    // if (usersLength <= tempPendingTransaction.length + 1) {
-                    //     delete pendingTransactions[transaction.transaction_id];
-                    // } else {
-                    //     tempPendingTransaction.push(transaction);
-                    //     pendingTransactions[transaction.transaction_id] = tempPendingTransaction;
-                    // }
-                }
             }),
         );
     });
