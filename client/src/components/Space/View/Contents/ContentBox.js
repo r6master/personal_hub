@@ -18,7 +18,13 @@ const ContentBox = props => {
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div className="ContentBox">
+                    <div
+                        className={
+                            content.thumbnail_url
+                                ? 'ContentBox ContentBoxWithoutBorder'
+                                : 'ContentBox'
+                        }
+                    >
                         {content.thumbnail_url ? (
                             <img src={content.thumbnail_url} />
                         ) : (
@@ -28,16 +34,16 @@ const ContentBox = props => {
                     <label
                         className={
                             selectContent && selectContent.id === content.id
-                                ? 'Body1 ContentTitle ContentTitleFrameActivate'
-                                : 'Body1 ContentTitle'
+                                ? 'Body2 ContentTitle ContentTitleFrameActivate'
+                                : 'Body2 ContentTitle'
                         }
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption1">{`${
+                    <div className="Info Caption2">{`${
                         getLocalTime(content.time_created).fullDate
                     }`}</div>
-                    <div className="Info Caption1">
+                    <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>
                 </div>
