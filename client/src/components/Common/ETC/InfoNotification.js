@@ -17,7 +17,6 @@ const InfoNotification = props => {
         failText,
     } = props;
 
-    const [isCompleted, setIsCompleted] = React.useState(true);
     const [isHide, setIsHide] = React.useState(false);
     const [success, setSuccess] = React.useState(null);
     const [progress, setProgress] = React.useState(null);
@@ -142,22 +141,22 @@ const InfoNotification = props => {
                     </div>
                 </div>,
             );
-            if (buttonText) {
-                result.push(
-                    <div className="InfoNotificationCancelButton ButtonText4" key='button'>
-                        <div
-                            onClick={onCancel}
-                            style={{
-                                textTransform: 'none',
-                                color: '#FF6565',
-                                cursor: 'pointer',
-                            }}
-                        >
-                            {buttonText}
-                        </div>
-                    </div>,
-                );
-            }
+            // if (buttonText) {
+            //     result.push(
+            //         <div className="InfoNotificationCancelButton ButtonText4" key='button'>
+            //             <div
+            //                 onClick={onCancel}
+            //                 style={{
+            //                     textTransform: 'none',
+            //                     color: '#FF6565',
+            //                     cursor: 'pointer',
+            //                 }}
+            //             >
+            //                 {buttonText}
+            //             </div>
+            //         </div>,
+            //     );
+            // }
             // progress 없음 = only text
         } else if (progress === null || progress === undefined) {
             result.push(<div className="InfoNotificationText Body1" key='text'>{text}</div>);
