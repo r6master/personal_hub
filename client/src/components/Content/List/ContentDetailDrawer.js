@@ -248,36 +248,40 @@ function ContentDetailDrawer(props) {
 
     const renderAccessContents = (
         <div className="ContentAccessSetting">
-            <div className="SettingInput" onClick={handleSearchBoxClick}>
-                <div className={"AccessSearchBox " + ((isActive || selectedUserList.length > 0) ? 'Focus' : '')}>
-                    {selectedUserList && selectedUserList.length > 0 && (
-                        <>
-                            {
-                                selectedUserList.map(user => (
-                                    <div className="AccessSelectedChip" key={user.id}>
-                                        <div className="Caption2">
-                                            {user.first_name} {user.last_name}
+            {(content.type === 'bundle' || content.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') ?
+                null
+                :
+                <div className="SettingInput" onClick={handleSearchBoxClick}>
+                    <div className={"AccessSearchBox " + ((isActive || selectedUserList.length > 0) ? 'Focus' : '')}>
+                        {selectedUserList && selectedUserList.length > 0 && (
+                            <>
+                                {
+                                    selectedUserList.map(user => (
+                                        <div className="AccessSelectedChip" key={user.id}>
+                                            <div className="Caption2">
+                                                {user.first_name} {user.last_name}
+                                            </div>
+                                            <CrossBold size={10} onClick={() => handleSelectCancel(user)} />
                                         </div>
-                                        <CrossBold size={10} onClick={() => handleSelectCancel(user)} />
-                                    </div>
-                                ))
-                            }
-                        </>
-                    )}
-                    <input onChange={(e) => handleAccessSearch(e)} value={searchValue}
-                        ref={searchRef}
-                        className="AccessSearchInput"
-                        onClick={() => setIsActive(true)}
-                        onBlur={() => setIsActive(false)}
-                    />
+                                    ))
+                                }
+                            </>
+                        )}
+                        <input onChange={(e) => handleAccessSearch(e)} value={searchValue}
+                            ref={searchRef}
+                            className="AccessSearchInput"
+                            onClick={() => setIsActive(true)}
+                            onBlur={() => setIsActive(false)}
+                        />
+                    </div>
+                    <button className="AddBtn ButtonText4"
+                        disabled={(selectedUserList && selectedUserList.length > 0) ? false : true}
+                        onClick={handleAddUsers}
+                    >
+                        Add
+                    </button>
                 </div>
-                <button className="AddBtn ButtonText4"
-                    disabled={(selectedUserList && selectedUserList.length > 0) ? false : true}
-                    onClick={handleAddUsers}
-                >
-                    Add
-                </button>
-            </div>
+            }
             <div className="SettingContent">
                 <div className="AccessSettingList">
                     <div style={{ position: 'relative', width: '100%' }}>
