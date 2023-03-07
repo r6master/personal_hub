@@ -34,6 +34,7 @@ const PDFViewer = props => {
     const toolbar = useSelector(state => state.space.toolbar);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [totalPage, setTotalPage] = React.useState(0);
+    const [isLoading, setIsLoading] = React.useState(false);
     const [stdRatio, setStdRatio] = React.useState(1);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -46,11 +47,11 @@ const PDFViewer = props => {
     });
     const originImages = React.useRef({});
     const pdfDoc = React.useRef();
+    const zoom = React.useRef(null);
+    const pan = React.useRef(null);
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
     let pos = { top: 0, left: 0, x: 0, y: 0 };
-    let pdfjsLib = window['pdfjs-dist/build/pdf'];
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '//mozilla.github.io/pdf.js/build/pdf.worker.js';
 
     let pageRendering = false,
         pageNumPending = null,
@@ -66,36 +67,52 @@ const PDFViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
-
-        //2.tool mapping
     }, []);
 
     //control 동기화
     React.useEffect(() => {
         if (isControl) return;
-        if (currentLoacalControl.page !== content.control.page) {
+        if (pageInfo.current.currentPage !== content.control.page) {
             if (totalPage === 0) return;
             queueRenderPage(content.control.page);
         }
-        if (currentLoacalControl.zoom !== content.control.zoom) {
+
+        if (zoom.current !== content.control.zoom) {
+            zoom.current = content.control.zoom;
+            changeZoom(content.control.zoom * stdRatio);
         }
-        if (
-            currentLoacalControl.pan.x !== content.control.pan.x ||
-            currentLoacalControl.pan.y !== content.control.pan.y
-        ) {
+
+        if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
+            syncPan(pageInfo.current.currentPage, content.control.pan, zoom.current * 0.01);
+            pan.current = content.control.pan;
         }
     }, [content.control]);
 
     //pdf가 activate 되었을때
     React.useEffect(() => {
-        //1.page rendering
-        //2.event handler
+        //1. default toolbar 설정
+        dispatch(
+            setSpaceToolBar({
+                mode: types.WAND_TOOL,
+                option: null,
+            }),
+        );
+
+        //2.zoom, pan값 sync
+        zoom.current = content.control.zoom;
+        pan.current = content.control.pan;
+
+        //3.page rendering
+        queueRenderPage(content.control.page);
     }, [content.activate]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
         //1.event handler
-    }, []);
+        for (let key of Object.keys(fabricObjects)) {
+            setToolEventHandler(toolbar, fabricObjects[key]);
+        }
+    }, [toolbar]);
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
@@ -115,12 +132,34 @@ const PDFViewer = props => {
         //2.event handler
     }, [isControl]);
 
+    /** pdf render logic */
+    const getPdfHandler = () => {
+        return window['pdfjs-dist/build/pdf'];
+    };
+
+    const UrlExists = url => {
+        try {
+            let http = new XMLHttpRequest();
+            http.open('HEAD', url, false);
+            http.send();
+            if (http.status != 404) return true;
+            else return false;
+        } catch (e) {
+            console.log('[ERROR] ' + e.message);
+            return false;
+        }
+    };
+
     const initPdfInfo = async () => {
+        if (!UrlExists(content.info.url)) return;
+        setIsLoading(true);
+
         let div = document.createElement('div');
         div.className = `ScrollFrame`;
         div.id = `scroll-${content.id}`;
         pdfViewerRef.current.appendChild(div);
 
+        const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.info.url);
         let images = {};
         loadingTask.promise.then(pdf => {
@@ -130,7 +169,7 @@ const PDFViewer = props => {
             for (let i = 1; i <= pdf.numPages; i++) {
                 pdf.getPage(i).then(element => {
                     try {
-                        const scale = '1';
+                        const scale = '2';
                         const viewport = element.getViewport({
                             scale: scale,
                         });
@@ -177,10 +216,12 @@ const PDFViewer = props => {
                             div.style.zIndex = toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
                             dispatch(setSpaceContentControlZoom(content.id, ratio * 100));
+                            zoom.current = ratio * 100;
 
                             setTimeout(() => {
                                 syncPan(content.control.page, content.control.pan, ratio);
-                            }, [500]);
+                                pan.current = content.control.pan;
+                            }, [1000]);
 
                             let page = null;
                             if (content.control.page) {
@@ -188,7 +229,7 @@ const PDFViewer = props => {
                             } else {
                                 page = 1;
                             }
-                            checkRenderPage(pdf.numPages, page, ratio, false);
+                            checkRenderPage(pdf.numPages, page);
                         }
                     } catch (e) {
                         if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -200,7 +241,7 @@ const PDFViewer = props => {
         });
     };
 
-    const checkRenderPage = async (totalPage, num, ratio, isZoomMode) => {
+    const checkRenderPage = async (totalPage, num) => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         let pageNums = [];
         let currentPage = num;
@@ -235,9 +276,9 @@ const PDFViewer = props => {
             return page;
         });
 
-        let addPage = isZoomMode ? pageNums : pageNums.filter(x => !fabricNums.includes(x));
+        let addPage = pageNums.filter(x => !fabricNums.includes(x));
 
-        let removePage = isZoomMode ? fabricNums : fabricNums.filter(x => !pageNums.includes(x));
+        let removePage = fabricNums.filter(x => !pageNums.includes(x));
 
         for (let key of removePage) {
             if (fabricObjects[key]) {
@@ -254,7 +295,7 @@ const PDFViewer = props => {
         }
 
         for (let key of addPage) {
-            renderPage(key, ratio);
+            renderPage(key, zoom.current * 0.01);
         }
     };
 
@@ -263,7 +304,7 @@ const PDFViewer = props => {
         // Using promise to fetch the page
         if (!pdfDoc.current) return;
         pdfDoc.current.getPage(num).then(async function (page) {
-            var viewport = page.getViewport({ scale: ratio });
+            var viewport = page.getViewport({ scale: 2 });
             const canvas = document.createElement('canvas');
             canvas.id = 'page-' + content.id + '-' + num + '-canvas';
             const ctx = canvas.getContext('2d');
@@ -287,7 +328,7 @@ const PDFViewer = props => {
                 pdfViewerRef.current.appendChild(div);
                 div.appendChild(canvas);
 
-                initFabric(num, canvas, canvas.toDataURL());
+                initFabric(num, canvas, canvas.toDataURL(), ratio);
                 pageRendering = false;
                 if (pageNumPending !== null) {
                     // New page rendering is pending
@@ -299,7 +340,7 @@ const PDFViewer = props => {
     };
 
     // fabric canvas render
-    const initFabric = (num, object, url) => {
+    const initFabric = (num, object, url, ratio) => {
         try {
             let result = fabricObjects;
             let width =
@@ -322,23 +363,33 @@ const PDFViewer = props => {
                     image.set('temporary', false);
 
                     canvas.add(image);
-                    canvas.setWidth(image.width);
-                    canvas.setHeight(image.height);
+                    canvas.setWidth(image.width * ratio);
+                    canvas.setHeight(image.height * ratio);
+
+                    canvas.zoomToPoint(
+                        {
+                            x: 0,
+                            y: 0,
+                        },
+                        ratio,
+                    );
 
                     if (document.getElementById('page-' + content.id + '-' + num)) {
                         document.getElementById('page-' + content.id + '-' + num).style.width =
-                            image.width + 'px';
+                            image.width * ratio + 'px';
                         document.getElementById('page-' + content.id + '-' + num).style.height =
-                            image.height + 'px';
+                            image.height * ratio + 'px';
                         document.getElementById(
                             'page-' + content.id + '-' + num,
-                        ).style.transform = `translateY(${(num - 1) * image.height + num}px)`;
-                        if (width < image.width) {
+                        ).style.transform = `translateY(${
+                            (num - 1) * image.height * ratio + num
+                        }px)`;
+                        if (width < image.width * ratio) {
                             document.getElementById('page-' + content.id + '-' + num).style.left =
                                 '0px';
                         }
 
-                        if (width >= image.width) {
+                        if (width >= image.width * ratio) {
                             document.getElementById('page-' + content.id + '-' + num).style.left =
                                 '50%';
                             document.getElementById(
@@ -354,8 +405,7 @@ const PDFViewer = props => {
                     if (content.markups && content.markups.length > 0) {
                         let markups = content.markups.filter(element => element.data.page === num);
                         markups.map(element => {
-                            let markup =
-                                typeof element === 'string' ? JSON.parse(element) : element;
+                            let markup = element;
                             let markup_data = {
                                 content_id: content.id,
                                 id: markup.id,
@@ -366,7 +416,8 @@ const PDFViewer = props => {
                             addObject(canvas, markup_data, markup.data.page);
                         });
                     }
-                    setToolEventHandler(types.WAND_TOOL, canvas);
+                    let tool = toolbar && toolbar.mode ? toolbar : { mode: types.WAND_TOOL };
+                    setToolEventHandler(tool, canvas);
                     canvas.renderAll();
                     result[num] = canvas;
                     setFabricObjects({ ...result });
@@ -384,7 +435,7 @@ const PDFViewer = props => {
         if (pageRendering) {
             pageNumPending = num;
         } else {
-            checkRenderPage(totalPage, num, content.control.zoom * 0.01, false);
+            checkRenderPage(totalPage, num, zoom.current * 0.01);
         }
     };
 
@@ -529,7 +580,7 @@ const PDFViewer = props => {
                 pdfViewerRef.current.scrollTop =
                     (parseInt(value) - 1) *
                     originImages.current[content.control.page].height *
-                    (content.control.zoom * 0.01);
+                    (zoom.current * 0.01);
             }
 
             if (totalPage > 0) {
@@ -568,7 +619,7 @@ const PDFViewer = props => {
         );
         e.target.set({
             id: uuid_v4(),
-            type: e.target.type,
+            type: toolbar.mode,
             selectable: false,
             selectionLineWidth: 3,
             defaultCursor: 'default',
@@ -592,7 +643,7 @@ const PDFViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: e.target.type,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -601,8 +652,8 @@ const PDFViewer = props => {
                     page: parseInt(page),
                     points: pathToCoordinateRatio(
                         e.target.path,
-                        originImages[page].width,
-                        originImages[page].height,
+                        originImages.current[page].width,
+                        originImages.current[page].height,
                     ),
                 },
             };
@@ -611,7 +662,7 @@ const PDFViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: e.target.type,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -620,8 +671,8 @@ const PDFViewer = props => {
                     page: parseInt(page),
                     points: pathToCoordinateRatio(
                         e.target.path,
-                        originImages[page].width,
-                        originImages[page].height,
+                        originImages.current[page].width,
+                        originImages.current[page].height,
                     ),
                 },
             };
@@ -663,8 +714,8 @@ const PDFViewer = props => {
                 align: target.textAlign,
             },
             data: {
-                x: target.left / originImages[parseInt(page)].width,
-                y: target.top / originImages[parseInt(page)].height,
+                x: target.left / originImages.current[parseInt(page)].width,
+                y: target.top / originImages.current[parseInt(page)].height,
                 text: target.text.split('\n'),
                 pt: target.fontSize * target.scaleX,
                 page: page,
@@ -686,7 +737,7 @@ const PDFViewer = props => {
             dispatch(
                 setSpaceToolBar({
                     type: 'mode',
-                    mode: types.TEXT_TOOL,
+                    mode: toolbar.mode,
                     option: {
                         align: event.target.textAlign,
                         color: colorCodeToColor(event.target.fill),
@@ -695,6 +746,61 @@ const PDFViewer = props => {
             );
             return;
         }
+
+        let target = new fabric.IText('', {
+            id: uuid_v4(),
+            type: toolbar.mode,
+            selectable: true,
+            selectionLineWidth: 3,
+            defaultCursor: 'default',
+            left: event.absolutePointer.x,
+            top: event.absolutePointer.y,
+            fill: toolbar.option.color.colorCode,
+            type: toolbar.mode,
+            borderColor: '#ffffff',
+            textAlign: toolbar.option.align,
+            editingBorderColor: '#ffffff',
+            lockScalingFlip: true,
+            fontFamily: 'Noto Sans',
+            temporary: true,
+        });
+
+        renderObjectConrol(target);
+        fabricObjects[pageInfo.current.currentPage].add(target);
+        fabricObjects[pageInfo.current.currentPage].setActiveObject(target);
+        target.enterEditing();
+
+        target.on('editing:exited', () => {
+            let page = Number(
+                target.canvas
+                    .getElement()
+                    .id.replace('page-' + content.id + '-')
+                    .replace(/[^0-9]/g, ''),
+            );
+            if (target.text !== '' && target.text !== null) {
+                let markup_data = {
+                    content_id: content.id,
+                    id: target.id,
+                    mode: toolbar.mode,
+                    attribute: {
+                        color: colorCodeToColor(target.fill).type,
+                        align: target.textAlign,
+                    },
+                    data: {
+                        x: target.left / originImages.current[parseInt(page)].width,
+                        y: target.top / originImages.current[parseInt(page)].height,
+                        text: target.text.split('\n'),
+                        pt: target.fontSize * target.scaleX,
+                        page: parseInt(page),
+                    },
+                };
+                addMarkup(types.MARKUP_TEXT, markup_data);
+                dispatch(addContentMarkUps(markup_data));
+            } else {
+                fabricObjects[page].remove(target);
+            }
+            fabricObjects[page].renderAll();
+        });
     };
 
     /** remote object control */
@@ -901,23 +1007,21 @@ const PDFViewer = props => {
 
             const scrollY = pdfViewerRef.current.scrollTop;
             const screenHeight = pdfViewerRef.current.clientHeight * 0.3;
-            let currentPage = content.control.page;
+            let currentPage = pageInfo.current.currentPage;
             //let totalPage = totalPage;
 
             const currentPagePosition =
                 (currentPage - 1) *
                     originImages.current[currentPage].height *
-                    (content.control.zoom * 0.01) -
+                    (zoom.current * 0.01) -
                 screenHeight;
             const nextPagePosition =
                 currentPage + 1 >= totalPage
-                    ? currentPage *
-                          originImages.current[totalPage].height *
-                          (content.control.zoom * 0.01) -
+                    ? currentPage * originImages.current[totalPage].height * (zoom.current * 0.01) -
                       screenHeight
                     : currentPage *
                           originImages.current[currentPage + 1].height *
-                          (content.control.zoom * 0.01) -
+                          (zoom.current * 0.01) -
                       screenHeight;
             // 이전의 스크롤 위치 비교
             if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
@@ -933,6 +1037,7 @@ const PDFViewer = props => {
                 };
                 dispatch(setSpaceContentControlPage(content.id, tempPage));
                 queueRenderPage(tempPage);
+                console.log(tempPage);
             }
         } catch (ex) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -944,17 +1049,13 @@ const PDFViewer = props => {
     const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
 
-        let page = content.control.page;
+        let page = pageInfo.current.currentPage;
 
-        const pageHeight =
-            (page - 1) * originImages.current[page].height * content.control.zoom * 0.01;
+        const pageHeight = (page - 1) * originImages.current[page].height * zoom.current * 0.01;
 
-        const imageHeight = originImages.current[page].height * content.control.zoom * 0.01;
+        const imageHeight = originImages.current[page].height * zoom.current * 0.01;
 
         let pointRatioY = (pdfViewerRef.current.scrollTop - pageHeight) / imageHeight;
-        console.log(
-            `(pdfViewerRef.current.scrollTop(${pdfViewerRef.current.scrollTop}) - pageHeight(${pageHeight})) / imageHeight(${imageHeight})`,
-        );
 
         if (pointRatioY > 1) {
             pointRatioY = pointRatioY - 1;
@@ -1085,7 +1186,7 @@ const PDFViewer = props => {
 
             laser.current = pathArray.flat();
 
-            if (laser.current.length > 2) {
+            if (laser.current.length >= 2) {
                 isRendering = true;
 
                 let arrPoint = lastPoint.current.concat(laser.current);
@@ -1093,8 +1194,8 @@ const PDFViewer = props => {
                 let path = new fabric.Path(
                     coordinateToPathRatio(
                         arrPoint,
-                        originImages[page].width,
-                        originImages[page].height,
+                        originImages.current[page].width,
+                        originImages.current[page].height,
                     ),
                     {
                         id: uuid_v4,
@@ -1145,8 +1246,8 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        const x = event.absolutePointer.x / originImages[page].width;
-        const y = event.absolutePointer.y / originImages[page].height;
+        const x = event.absolutePointer.x / originImages.current[page].width;
+        const y = event.absolutePointer.y / originImages.current[page].height;
 
         drawLaserStart(x, y);
 
@@ -1162,8 +1263,8 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        const x = event.absolutePointer.x / originImages[page].width;
-        const y = event.absolutePointer.y / originImages[page].height;
+        const x = event.absolutePointer.x / originImages.current[page].width;
+        const y = event.absolutePointer.y / originImages.current[page].height;
 
         renderingManager({ data: [[x, y]], page });
 
@@ -1203,8 +1304,8 @@ const PDFViewer = props => {
     };
 
     const changeZoom = async result => {
-        let width = originImages.current[content.control.page].width * result * 0.01;
-        let height = originImages.current[content.control.page].height * result * 0.01;
+        let width = originImages.current[pageInfo.current.currentPage].width * result * 0.01;
+        let height = originImages.current[pageInfo.current.currentPage].height * result * 0.01;
 
         if (
             isMobile &&
@@ -1221,7 +1322,7 @@ const PDFViewer = props => {
         setIsScroll(false);
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         document.getElementById(`scroll-${content.id}`).style.width =
-            originImages.current[content.control.page].width * (result * 0.01) + 'px';
+            originImages.current[pageInfo.current.currentPage].width * (result * 0.01) + 'px';
 
         let scrollHeight = 0;
         Object.keys(tempDiv).map((key, value) => {
@@ -1256,21 +1357,17 @@ const PDFViewer = props => {
             }
 
             if (pageInfo.current.currentPage === pageNum) {
-                const currentWidth =
-                    originImages.current[pageNum].width * (content.control.zoom * 0.01);
-                const currentHeight =
-                    originImages.current[pageNum].height * (content.control.zoom * 0.01);
+                const currentWidth = originImages.current[pageNum].width * (zoom.current * 0.01);
+                const currentHeight = originImages.current[pageNum].height * (zoom.current * 0.01);
 
                 pdfViewerRef.current.scrollLeft =
                     pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
 
                 const prePagePosition =
-                    (pageNum - 1) *
-                    originImages.current[pageNum].height *
-                    (content.control.zoom * 0.01);
+                    (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01);
 
                 const nextPagePosition =
-                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01);
+                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01) + 10;
 
                 const Rh1 = pdfViewerRef.current.clientHeight / 2;
                 const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
@@ -1291,9 +1388,24 @@ const PDFViewer = props => {
             originImages.current[totalPage].height * (result * 0.01) +
             'px';
 
-        checkRenderPage(totalPage, content.control.page, result * 0.01, true);
+        Object.keys(fabricObjects).map((key, value) => {
+            let page = Number(key);
+            let width = originImages.current[page].width * (result * 0.01);
+            let height = originImages.current[page].height * (result * 0.01);
 
+            fabricObjects[page].zoomToPoint(
+                {
+                    x: 0,
+                    y: 0,
+                },
+                result * 0.01,
+            );
+            fabricObjects[page].setWidth(width);
+            fabricObjects[page].setHeight(height);
+            fabricObjects[page].renderAll.bind(fabricObjects[page]);
+        });
         dispatch(setSpaceContentControlZoom(content.id, result));
+        zoom.current = result;
     };
 
     return (
@@ -1309,9 +1421,9 @@ const PDFViewer = props => {
                         <ToolBar
                             toolType={types.PDF_TOOL}
                             content={content}
-                            zoom={content.control.zoom}
+                            zoom={zoom.current}
                             totalPage={totalPage}
-                            currentPage={content.control.page}
+                            currentPage={pageInfo.current.currentPage}
                             onPage={handleControlPage}
                             onZoom={handleZoom}
                             onUndo={null}

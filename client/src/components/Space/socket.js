@@ -9,7 +9,10 @@ import {
     updateSpaceContent,
     removeSpaceContent,
     setSpaceActivatedContent,
-    resetSpaceActivatedContent
+    resetSpaceActivatedContent,
+    setSpaceContentControlZoom,
+    setSpaceContentControlPage,
+    setSpaceContentControlPan
 } from '../../actions';
 import * as types from './type';
 
@@ -51,7 +54,6 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transactions => {
         await Promise.all(
             transactions.map(async transaction => {
-                console.log(transaction);
                 if (transaction.event === types.SPACE_JOINED) {
                     if (transaction.data.is_success) {
                         const data = transaction.data.space;
@@ -328,14 +330,28 @@ export const subscribeHubSocket = (
                 }
 
                 if (
-                    transaction.event === types.ZOOM ||
-                    transaction.event === types.PAN ||
+                    transaction.event === types.ZOOM
+                ) {
+                    const data = transaction.data.control_data;
+                    dispatch(setSpaceContentControlZoom(data.content_id, data.data.ratio * 100));
+                }
+
+                if (
+                    transaction.event === types.PAN
+                ) {
+                    const data = transaction.data.control_data;
+                    dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio));
+                    dispatch(setSpaceContentControlPage(data.content_id, data.data.page));
+                }
+
+                if (
                     transaction.event === types.TIMELINE_TOOL ||
                     transaction.event === types.ACK_PLAY ||
                     transaction.event === types.PLAY_TOOL ||
                     transaction.event === types.SCREEN_SHOT
                 ) {
                 }
+
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
                     dispatch(resetSpaceActivatedContent());

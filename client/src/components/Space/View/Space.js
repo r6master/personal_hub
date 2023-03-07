@@ -886,7 +886,7 @@ const Space = props => {
                     handleExitSpace();
                 }}
             />
-            {!space.users.controller === currentUser.data.id && (
+            {space.users.controller !== currentUser.data.id && (
                 <MessageBox
                     title="Leave Space"
                     description="Would you like to leave the space?"
