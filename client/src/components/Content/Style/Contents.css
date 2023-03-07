@@ -98,12 +98,33 @@
 .ContentDetail .ContentDetailHeader .ContentDetailTitle {
     width: 100%;
     word-break: break-all;
+    color: #000000;
 }
 
 .ContentDetail .ContentDetailList {
     display: flex;
     width: 100%;
+    height: 100%;
     flex-direction: column;
+}
+
+.ContentDetail .ContentDetailList .BundleFileListItem {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 24px 16px;
+    gap: 8px;
+    background: #FFFFFF;
+
+    border-bottom: 1px solid #E6E6E6;
+    width: 100%;
+    height: 50px;
+}
+
+.ContentDetail .ContentDetailList .BundleFileListItem .FileTitle {
+    width: 256px;
 }
 
 .ContentDetail .ContentDetailList .ContentDetailItem {
@@ -118,7 +139,7 @@
 .ContentDetail .ContentDetailList .ContentThumbnail {
     border-bottom: 1px solid #E6E6E6;
     width: 100%;
-    height: 100%;
+    height: 214px;
     padding: 0;
     display: flex;
     justify-content: center;
@@ -137,8 +158,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-
-    padding: 41px 40px;
     background: #F2F2F2;
 }
 
@@ -176,14 +195,25 @@
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    border: 10px solid #F2F2F2;
+    border: 5px solid #F2F2F2;
+}
+
+.ContentDetail .ContentDetailList .FileContainer {
+    width: 100%;
+    max-height: 527px;
+    overflow-y: auto;
+    -ms-overflow-style: none;
+}
+
+.ContentDetail .ContentDetailList .FileContainer::-webkit-scrollbar {
+    display: none;
 }
 
 .ContentDetail .ContentDetailList .FileDetail {
     border-top: 1px solid #E6E6E6;
 }
 
-.ContentDetail .ContentDetailList .FileDetail .FileDetailContent {
+.ContentDetail .ContentDetailList .FileDetailContent {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -192,13 +222,13 @@
 
 }
 
-.ContentDetail .ContentDetailList .FileDetail .FileDetailContent .FileLabel {
+.ContentDetail .ContentDetailList .FileDetailContent .FileLabel {
     display: flex;
     flex-direction: column;
     color: #4C4C4C;
 }
 
-.ContentDetail .ContentDetailList .FileDetail .FileDetailContent .FileValue {
+.ContentDetail .ContentDetailList .FileDetailContent .FileValue {
     display: flex;
     flex-direction: column;
     color: #B2B2B2;
@@ -206,11 +236,13 @@
 
 .ContentDetail .ContentDetailList .ContentDescription {
     gap: 8px;
+    border: none;
 }
 
 .ContentDetail .ContentDetailList .ContentDescription .DescriptionInput {
     width: 100%;
     resize: none;
+    height: fit-content;
     padding: 12px 10px;
     color: #4C4C4C;
 
@@ -298,7 +330,7 @@
     width: 100%;
     height: 100%;
     padding: 0px 45px 32px;
-    gap: 30px;
+    gap: 32px;
 }
 
 .ContentAccessSetting .SettingInput {
@@ -419,7 +451,7 @@
     align-items: flex-start;
     width: 100%;
     padding: 0px;
-    gap: 24px;
+    /* gap: 24px; */
     color: #000000;
 }
 
@@ -521,7 +553,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    border-radius: 21px;
+    border-radius: 20px;
     z-index: 35000;
 }
 
@@ -759,7 +791,7 @@
     color: #B2B2B2;
 }
 
-.PrivacyLevelBox .PrivacyLevelDescription {
+.PrivacyLevelDescription {
     color: #B2B2B2;
 }
 
@@ -773,7 +805,7 @@
     color: #4C4C4C;
 }
 
-.UploadContentModal .VersionBox .VersionText {
+.VersionBox .VersionText {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -975,10 +1007,18 @@
 
 /*Add Bundle Content Modal*/
 .CreateBundleFrame {
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    height: 884px;
-    padding: 32px 45px;
+    height: 100%;
+    padding: 0px 45px 32px;
+    gap: 32px;
     overflow-y: auto;
+    -ms-overflow-style: none;
+}
+
+.CreateBundleFrame::-webkit-scrollbar {
+    display: none;
 }
 
 @media (max-height: 900px) {
@@ -988,261 +1028,150 @@
 }
 
 .CreateBundleFrame .Title {
-    color: #596777;
-    margin-bottom: 8px;
+    color: #4c4c4c;
 }
 
-.CreateBundleFrame .BoxFrame:not(:first-of-type) {
-    margin-top: 32px;
+.CreateBundleFrame .AddContentBox .AddContentBtn {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E6E6E6;
+    border-radius: 8px;
+    color: #4c4c4c;
+    width: 146px;
+    height: 44px;
+    cursor: pointer;
 }
 
 .CreateBundleFrame .BoxFrame {
-    width: 100%;
-    height: auto;
     display: flex;
+    width: 100%;
     flex-direction: column;
+    align-items: flex-start;
+    padding: 0px;
+    gap: 8px;
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    border-radius: 4px;
-    border: 1px solid #E7E9EC;
-    margin-bottom: 8px;
-}
-
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem {
-    cursor: pointer;
+.CreateBundleFrame .AddContentBox .SelectContentListItem {
     width: 100%;
     height: 68px;
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
     padding: 12px 16px 12px 8px;
-    gap: 8px;
+    gap: 16px;
     background: #FFFFFF;
-    border-bottom: 1px solid #E7E9EC;
-}
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .RemoveButton {
+    border: 1px solid #E6E6E6;
+    border-radius: 4px 4px 0px 0px;
+
     cursor: pointer;
-    color: #2F5CBC;
-    background-color: transparent;
-    border: none;
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem:last-child {
-    border-bottom: none;
-}
-
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo {
-    display: flex;
-    align-items: center;
-    width: 60%;
-    gap: 8px;
-}
-
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .extensionIconON {
+.CreateBundleFrame .AddContentBox .SelectContentListItem .ContentOn {
     display: flex;
     transition: all ease 0.5s;
     transform: rotate(90deg);
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .extensionIconOFF {
+.CreateBundleFrame .AddContentBox .SelectContentListItem .ContentOff {
     display: flex;
     transition: all ease 0.5s;
 }
 
+.CreateBundleFrame .AddContentBox .SelectContentListItem .SelectContentInfo {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    gap: 8px;
+}
 
+.SelectContentListItem .SelectContentInfo .SelectContentThumbnailBox {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info {
+.SelectContentListItem .SelectContentInfo .SelectContentTitleBox {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    width: 60%;
+    padding: 0px;
     gap: 4px;
+    color: #000000;
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info .Title {
-    width: 100%;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    margin-bottom: 4px;
-    color: #060C19;
-    cursor: pointer;
+.SelectContentListItem .SelectContentInfo .SelectContentTitleBox .SelectContentTitle {
+    width: 458px;
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .SelectContentListItem .SelectContentInfo .Info .Size {
-    color: #8692A6;
-    cursor: pointer;
-}
-
-.CreateBundleFrame .ContentFrame .SelectContentList .Extension {
+.CreateBundleFrame .AddContentBox .Extension {
     display: flex;
     flex-direction: column;
-    padding-top: 16px;
-    padding-left: 16px;
-    padding-right: 16px;
-    width: 100%;
-    height: auto;
-    background: #F3F4F5;
-    border-left: 1px solid #E7E9EC;
-    border-right: 1px solid #E7E9EC;
-    border-bottom: 1px solid #E7E9EC;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 16px;
+
+    background: #F2F2F2;
+    border: 1px solid #E6E6E6;
+
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame {
+.CreateBundleFrame .AddContentBox .Extension .ExtensionButtonContainer {
     display: flex;
+    width: 100%;
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
-    padding-top: 8px;
-    padding-bottom: 16px;
+    padding: 0px;
     gap: 8px;
+    height: 44px;
 }
 
-.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame button {
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
-    height: 100%;
-    width: 96px;
-    height: 43px;
-    color: #596777;
-}
-
-.CreateBundleFrame .ContentFrame .SelectContentList .Extension .ActionFrame button:hover {
-    background: #E7E9EC;
-    border-radius: 8px;
-}
-
-.CreateBundleFrame .ContentFrame .AddButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 142px;
-    height: 43px;
-    background: #FFFFFF;
-    border: 1px solid #E7E9EC;
-    border-radius: 8px;
-    gap: 8px;
-    color: #12273D;
-    cursor: pointer;
-}
-
-.CreateBundleFrame .TitleFrame input {
-    width: 100%;
-    height: 47px;
-    padding: 12px 10px;
-    background: #FFFFFF;
-    border: 1.5px solid #E7E9EC;
-    border-radius: 4px;
-    color: #28293D;
-}
-
-.CreateBundleFrame .DescriptionFrame textarea {
-    width: 100%;
-    height: 47px;
-    resize: none;
-    padding: 12px 10px;
-    background: #FFFFFF;
+.CreateBundleFrame .AddContentBox .Extension .ExtensionButtonContainer .ExtensionCancelBtn {
     box-sizing: border-box;
-    border: 1.5px solid #E7E9EC;
-    border-radius: 4px;
-    color: #28293D;
-}
-
-.CreateBundleFrame .VersionFrame .VersionBox {
-    width: 141px;
-    height: 43px;
-    background: #FFFFFF;
-    border: 1px solid #E7E9EC;
-    border-radius: 4px;
-}
-
-.CreateBundleFrame .VersionFrame .VersionBox {
     display: flex;
     flex-direction: row;
+    justify-content: center;
     align-items: center;
-    width: 141px;
-    height: 43px;
-    background: #FFFFFF;
-    border: 1px solid #E7E9EC;
-    border-radius: 4px;
-}
+    padding: 12px 32px;
 
-.CreateBundleFrame .VersionFrame .VersionBox .Button {
-    display: flex;
-    width: 43px;
-    height: 100%;
+    width: 96px;
+    background-color: inherit;
+    color: #4C4C4C;
+    border-radius: 8px;
     border: none;
-    background: transparent;
-    align-items: center;
-    justify-content: center;
     cursor: pointer;
 }
 
-.CreateBundleFrame .VersionFrame .VersionBox .VersionText {
+.CreateBundleFrame .AddContentBox .Extension .ExtensionButtonContainer .ExtensionSaveBtn {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    color: #12273D;
-}
-
-.CreateBundleFrame .ThumbnailFrame .ThumbnailBox {
-    display: flex;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
-    position: relative;
-    width: 159px;
-    height: 159px;
-    background: #D9D9D9;
-    border-radius: 2px;
-    margin-bottom: 16px;
-}
+    padding: 12px 32px;
+    gap: 10px;
 
-.CreateBundleFrame .ThumbnailFrame .ThumbnailBox img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.CreateBundleFrame .ThumbnailFrame .ThumbnailBox .RemoveThumbnailButton {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 95px;
+    background: #3E7BFA;
+    color: #FFFFFF;
+    border-radius: 8px;
     border: none;
-    background: transparent;
-    width: 24px;
-    height: 24px;
-    top: 0;
-    right: 0px;
-    margin: 4px;
-    z-index: 10;
     cursor: pointer;
 }
 
-.CreateBundleFrame .ThumbnailFrame .ThumbnailUploadButton {
-    width: 159px;
-    height: 44px;
-    background: #FFFFFF;
-    border: 1px solid #E7E9EC;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.CreateBundleFrame .DeleteButton {
-    cursor: pointer;
-    color: red;
-    background-color: transparent;
-    border: none;
-    float: right;
+.CreateBundleFrame .AddContentBox .Extension .ExtensionButtonContainer .ExtensionSaveBtn:disabled {
+    background: #E6E6E6;
+    color: #7F7F7F;
+    cursor: default;
 }
 
 /*End Add Bundle Content Modal*/
@@ -1265,9 +1194,7 @@
     align-items: center;
     width: 122px;
     height: 122px;
-    box-sizing: border-box;
-    background: #E7E9EC;
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
 .ContentBoxFrame .ContentBox img {
@@ -1276,6 +1203,18 @@
     object-fit: contain;
     border-radius: inherit;
     filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.25));
+    border-radius: 2px;
+}
+
+.ContentBoxFrame .ContentBox .ContentThumbnailNone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 100%;
+    border: 1px solid #E6E6E6;
     border-radius: 2px;
 }
 
@@ -1291,18 +1230,17 @@
     -webkit-line-clamp: 2;
     text-align: center;
     margin-top: 8px;
-    margin-bottom: 4px;
+    padding: 1px;
 }
 
 .ContentBoxFrame .Info {
     display: flex;
-
-    margin-bottom: 4px;
+    color: #7f7f7f;
 }
 
 .ContentBoxFrame .ContentTitleFrameActivate {
     background: #3E7BFA;
-    border-radius: 4px;
+    border-radius: 2px;
     color: #FFFFFF;
 }
 
@@ -1320,72 +1258,80 @@
 /*End Content Search Box Style*/
 
 /*Content Search Row Style*/
-.ContentRowFrame {
-    cursor: pointer;
-    display: flex;
-    width: 100%;
-    height: 68px;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 16px;
-    gap: 25px;
+.ContentRowContainer:hover {
+    background: #F2F2F2;
     border-radius: 4px;
 }
 
-.ContentRowFrame:hover {
-    background: #F3F4F5;
+.ContentRowFrame {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 8px;
+    gap: 25px;
+    width: 100%;
+    height: 68px;
     border-radius: 4px;
 }
 
 .Active {
-    background: #F3F4F5;
+    background: #3E7BFA;
+    color: #FFFFFF;
     border-radius: 4px;
 }
 
-.ContentRowFrame .InfoFrame {
+.ContentRowFrame .TitleInfoContainer {
     display: flex;
+    width: 100%;
+    height: 100%;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
+    padding: 0px;
+    gap: 8px;
 }
 
-.ContentRowFrame div {
+.ContentRowFrame .TitleInfoContainer .ContentRowThumbnailBox {
+    width: 32px;
+    height: 32px;
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
 }
 
 .ContentRowFrame .TitleInfoFrame {
     display: flex;
+    width: 100%;
+    height: 100%;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    margin-left: 14px;
+    padding: 0px;
+    gap: 4px;
 }
 
 .ContentRowFrame .TitleInfoFrame .Title {
-    max-width: 242px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    width: 320px;
+}
+
+.TextEllipsis {
     overflow: hidden;
-    color: #000000;
-    margin-bottom: 4px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin: 0;
 }
 
 .ContentRowFrame label {
     cursor: pointer;
-    color: #596777;
 }
 
-.ContentRowFrame .InfoFrame label {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
-    margin-left: 24px;
-    white-space: nowrap;
+.ContentRowFrame .InfoFrame {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px;
+    gap: 24px;
 }
 
 .ContentRowFrame .InfoFrame .Name {
@@ -1405,22 +1351,24 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: auto;
-    padding-top: 32px;
-    padding-left: 45px;
-    padding-right: 45px;
+    height: 100%;
+    padding: 0px 45px 32px;
+    gap: 32px;
 }
 
 .ContentsSearchContainer .ContentsSearchBox {
     display: flex;
     flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
     width: 100%;
     height: 40px;
-    background: #F3F4F5;
-    border: 1px solid #E7E9EC;
-    border-radius: 4px;
-    padding: 8px;
-    align-items: center;
+    background: #FFFFFF;
+
+    border: 1px solid #E6E6E6;
+
+    border-radius: 8px;
 }
 
 .ContentsSearchContainer .FrameActivate {
@@ -1435,8 +1383,11 @@
     padding: 0rem;
     border: none;
     background-color: transparent;
-    margin-left: 8px;
-    color: #838D99;
+    color: #4C4C4C;
+}
+
+.ContentsSearchContainer .ContentsSearchBox input::placeholder {
+    color: #7F7F7F;
 }
 
 .ContentsSearchContainer .ContentsSearchBox input:focus {
@@ -1444,7 +1395,6 @@
 }
 
 .ContentsSearchContainer .ContentsSearchOption {
-    padding-top: 16px;
     align-items: center;
     display: flex;
     flex-direction: row;
@@ -1459,9 +1409,13 @@
     gap: 8px;
 }
 
+.ContentsSearchContainer .ContentsSearchOption .RightItem:hover {
+    background: #E7E9EC;
+    border-radius: 8px;
+}
+
 .ContentsSearchContainer .ContentList {
-    padding-top: 24px;
-    width: 100%;
+    max-height: 536px;
     overflow-y: auto;
     scrollbar-width: none;
     /* Firefox */
@@ -1472,34 +1426,47 @@
 .ContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
-    height: 684px;
+    height: 100%;
     flex-wrap: wrap;
-    gap: 40px;
-    padding-left: 28.5px;
-    padding-right: 28.5px;
+    gap: 16px 38px;
 }
 
 .ContentsSearchContainer .Table {
     display: flex;
+    height: 100%;
+    width: 100%;
     flex-direction: column;
-    height: 684px;
 }
 
 .ContentsSearchContainer .ActionFrame {
     display: flex;
-    width: 100%;
-    height: 75px;
-    align-items: center;
     justify-content: flex-end;
+    width: 100%;
+    height: 44px;
 }
 
 .ContentsSearchContainer .ActionFrame .AddContentButton {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 40px;
+    gap: 8px;
+
     cursor: pointer;
-    background: #E7E9EC;
+    background-color: #3E7BFA;
+    color: #FFFFFF;
+
     border-radius: 8px;
-    width: 166px;
-    height: 43px;
+    width: 163px;
+    height: 40px;
     border: none;
+}
+
+.ContentsSearchContainer .ActionFrame .AddContentButton:disabled {
+    background: #E6E6E6;
+    color: #4C4C4C;
+    cursor: default;
 }
 
 @media (max-height: 900px) {
@@ -1622,6 +1589,8 @@
     justify-content: center;
     margin: 32px 0px;
     width: 100%;
+    height: 113px;
+    padding: 16px;
     gap: 8px;
 }
 
@@ -1647,7 +1616,9 @@
     justify-content: flex-end;
     gap: 16px;
     width: 100%;
-    height: 43px;
+    height: 44px;
+    align-items: center;
+    padding: 0px;
 }
 
 .ChapterCaptureFrame .ButtonBox .DownloadButton {
@@ -1658,13 +1629,12 @@
     justify-content: center;
     color: #FFFFFF;
     width: 124px;
-    height: 43px;
+    height: 44px;
     background: #3E7BFA;
     border: 1px solid #E6E6E6;
     border-radius: 8px;
     gap: 8px;
     padding: 12px 16px;
-    opacity: 1;
 }
 
 .ChapterCaptureFrame .ButtonBox .DownloadButton:disabled,

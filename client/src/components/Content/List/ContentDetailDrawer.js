@@ -22,6 +22,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import axios from 'axios';
 import PrivateLevel from '../../Common/Icon/PrivateLevel';
 import GroupLevel from '../../Common/Icon/GroupLevel';
+import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
 function ContentDetailDrawer(props) {
     const { isOpen, onClose, onItemClick, getPrivacyLevelUUID, privacyLevelItem, fetchContentAccess } = props;
@@ -60,6 +61,9 @@ function ContentDetailDrawer(props) {
         setDescriptionData(content.description)
         setIsEditPossible(currentUser.data.id === content.creator_id || currentUser.data.is_system_admin)
         let tmp = privacyLevelList.find(level => level.level === content.privacy_level)
+        if (content.type === 'bundle') {
+            tmp = privacyLevelList.find(level => level.id === content.privacy_level)
+        }
         setPrivacyLevel({
             id: tmp.id,
             level: tmp.level.toLowerCase(),
@@ -101,7 +105,7 @@ function ContentDetailDrawer(props) {
                 <div className="Body1">
                     {user.first_name} {user.last_name}
                     {user.id === currentUser.data.id ?
-                        <span style={{ color: '#7F7F7F' }}>(You)</span>
+                        <span style={{ color: '#7F7F7F', marginLeft: '5px' }}>(You)</span>
                         : null}
                 </div>
                 <div className="Caption1" style={{ color: '#7F7F7F' }}>
@@ -285,26 +289,30 @@ function ContentDetailDrawer(props) {
                             </div>
                         )}
                     </div>
-                    <span className="Body1">Accessible User</span>
-                    <div className="AccessUserList">
-                        <div className='AccessUserItem'>
-                            {renderUserInfo(currentUser.data)}
+                    {(accessList && accessList.length > 0) &&
+                        <>
+                            <span className="Body1">Accessible User</span>
+                            <div className="AccessUserList">
+                                {/* <div className='AccessUserItem'>
+                                    {renderUserInfo(currentUser.data)}
                             <div className="AccessUserStatus ButtonText4">
                                 <div>Owner</div>
                             </div>
-                            {/* <div style={{ width: '116px', padding: '8px 16px' }}>
+                                    <div style={{ width: '116px', padding: '8px 16px' }}>
                             {renderStatusSelect()}
-                        </div> */}
-                        </div>
-                        {accessList && accessList.map((user) => (
-                            <div className='AccessUserItem' key={user.id}>
-                                {renderUserInfo(user)}
                             </div>
-                        ))}
-                    </div>
+                                </div> */}
+                                {accessList && accessList.map((user) => (
+                                    <div className='AccessUserItem' key={user.id}>
+                                        {renderUserInfo(user)}
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    }
                 </div>
                 {privacyLevel &&
-                    <div className="AccessSettingList">
+                    <div className="AccessSettingList" style={{ marginTop: (accessList && accessList.length > 0) ? '24px' : '0px' }}>
                         <span className="Body1">Privacy level</span>
                         <div className="AccessPrivacySetting">
                             <div style={{ width: '50px', height: '50px' }}>
@@ -343,38 +351,61 @@ function ContentDetailDrawer(props) {
     }
 
     const handleSave = async ({ changeType, successText, failText }) => {
-        const { title, id, thumbnail_url, type } = content;
-        const thumbnailBase64 = await fetch(thumbnail_url);
-        const thumbnailBlob = await thumbnailBase64.blob();
-        let data = {
-            title,
-            id,
-            type,
-            description: descriptionData,
-            thumbnail: thumbnailBlob,
-            time_updated: new Date().toUTCString(),
-        };
-        if (changeType === 'description') {
-            data = {
-                ...data,
-                privacy_level: getPrivacyLevelUUID(content.privacy_level.toLowerCase())
+        if (content.type === 'bundle') {
+            const { id, sub_resource, title, privacy_level, version, thumbnail_url } = content;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+            const data = {
+                id, sub_resource, title, description: descriptionData,
+                privacy_level: changeType === 'privacy_level' ? getPrivacyLevelUUID(privacyLevel.level.toLowerCase()) : privacy_level,
+                version, thumbnail: thumbnailBlob,
+                is_edit_thumbnail: false,
+                is_edit_sub_content: false,
             };
-        } else if (changeType === 'privacy_level') {
-            data = {
-                ...data,
-                privacy_level: getPrivacyLevelUUID(privacyLevel.level.toLowerCase()),
+            const request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
+            const { is_success } = request.data;
+            if (is_success) {
+                onItemClick({ id: content.id, type: 'bundle' })
+                setNotification({ open: true, success: true, text: successText });
+            } else {
+                setNotification({ open: true, success: false, text: failText });
+                setDescriptionData(content.description)
             }
-        }
-        const request = await axios.put('/api/resource', data, await checkTokenExpire());
-        const { is_success, result } = request.data;
-
-        if (is_success) {
-            onItemClick(result)
-            setNotification({ open: true, success: true, text: successText });
-
         } else {
-            setNotification({ open: true, success: false, text: failText });
-            setDescriptionData(content.description)
+            const { title, id, thumbnail_url, type } = content;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+            let data = {
+                title,
+                id,
+                type,
+                description: descriptionData,
+                thumbnail: thumbnailBlob,
+                time_updated: new Date().toUTCString(),
+            };
+            if (changeType === 'description') {
+                data = {
+                    ...data,
+                    privacy_level: getPrivacyLevelUUID(content.privacy_level.toLowerCase())
+                };
+            } else if (changeType === 'privacy_level') {
+                data = {
+                    ...data,
+                    privacy_level: getPrivacyLevelUUID(privacyLevel.level.toLowerCase()),
+                }
+            }
+            const request = await axios.put('/api/resource', data, await checkTokenExpire());
+
+            const { is_success, result } = request.data;
+
+            if (is_success) {
+                onItemClick(result)
+                setNotification({ open: true, success: true, text: successText });
+
+            } else {
+                setNotification({ open: true, success: false, text: failText });
+                setDescriptionData(content.description)
+            }
         }
     }
 
@@ -388,6 +419,13 @@ function ContentDetailDrawer(props) {
             handleSave({ changeType: 'description', successText: 'Description updated!', failText: 'Description update Failed!' })
         }
     }
+
+    const renderBundleList = (content) => (
+        <div className="BundleFileListItem" >
+            <ContentIcon type={content.type} size={24} />
+            <StyledTooltipItem value={content.title} className="Body1 FileTitle" />
+        </div>
+    )
 
     return (
         <>
@@ -411,9 +449,10 @@ function ContentDetailDrawer(props) {
                             }
                         </div>
                         <div className="ContentDetailItem ContentUsers">
-                            <div className="Body2">Accessible user</div>
+                            <div className="Body2" style={{ color: '#4C4C4C' }}>Accessible user</div>
                             <div className="AccessUser">
-                                <UserAvatar
+                                {/* content creator Avatar 기능 */}
+                                {/* <UserAvatar
                                     user={{
                                         first_name: content.first_name,
                                         last_name: content.last_name,
@@ -421,7 +460,7 @@ function ContentDetailDrawer(props) {
                                     }}
                                     size={40}
                                 />
-                                <span style={{ borderLeft: '1px solid #E6E6E6', height: '40px' }}></span>
+                                <span style={{ borderLeft: '1px solid #E6E6E6', height: '40px' }}></span> */}
                                 {accessList && accessList.length > 0 ?
                                     <div style={{ width: `${Math.min(40 + 32 * (accessList.length - 1), 168)}px` }}>
                                         <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
@@ -440,36 +479,40 @@ function ContentDetailDrawer(props) {
                                 : null}
                         </div>
                         <hr className="Divider" />
-                        <div className="ContentDetailItem FileDetail">
-                            <div className="Body2" style={{ color: '#4C4C4C' }}>
-                                File details
+                        <div className="FileContainer">
+                            {content.type === 'bundle' && content.sub_resource.map(element => (
+                                <div key={element.id}>{renderBundleList(element)}</div>
+                            ))}
+                            <div className={"ContentDetailItem " + (content.type === 'bundle' ? '' : 'FileDetail')}>
+                                <div className="Body2" style={{ color: '#4C4C4C' }}>
+                                    File details
+                                </div>
+                                <div className="FileDetailContent">
+                                    <div className="FileLabel">
+                                        <span className='Body2'>Type:</span>
+                                        <span className='Body2'>Size:</span>
+                                        <span className='Body2'>Uploaded at:</span>
+                                        <span className='Body2'>Download:</span>
+                                    </div>
+                                    <div className="FileValue">
+                                        <span className='Body2'>{content.type}</span>
+                                        <span className='Body2'>{content.type === 'bundle' ? 'N/A' : numberFormatter(content.size)}</span>
+                                        <span className='Body2'>{getLocalTime(content.time_created).fullDate}</span>
+                                        <span className='Body2'>{content.type === 'bundle' ? 'N/A' : content.download_count}</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="FileDetailContent">
-                                <div className="FileLabel">
-                                    <span className='Body2'>Type:</span>
-                                    <span className='Body2'>Size:</span>
-                                    <span className='Body2'>Uploaded at:</span>
-                                    <span className='Body2'>Download:</span>
-                                </div>
-                                <div className="FileValue">
-                                    <span className='Body2'>{content.type}</span>
-                                    <span className='Body2'>{numberFormatter(content.size)}</span>
-                                    <span className='Body2'>{getLocalTime(content.time_created).fullDate}</span>
-                                    <span className='Body2'>{content.download_count}</span>
-                                </div>
+                            <div className="ContentDetailItem ContentDescription">
+                                <div className="Body2" style={{ color: '#4C4C4C' }}>Description</div>
+                                <TextareaAutosize className="DescriptionInput InputText" maxLength={150} minRows={1} value={descriptionData} onChange={handleChangeInput}
+                                    placeholder={isEditPossible ? "Add description..." : ''} onBlur={handleFocusEvent}
+                                    disabled={isEditPossible ? false : true}
+                                />
+                                {isEditPossible ?
+                                    <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0} / 150`}</span>
+                                    : ''}
                             </div>
                         </div>
-                        <div className="ContentDetailItem ContentDescription">
-                            <div className="Body2">Description</div>
-                            <TextareaAutosize className="DescriptionInput InputText" maxLength={150} minRows={1} value={descriptionData} onChange={handleChangeInput}
-                                placeholder={isEditPossible ? "Add description..." : ''} onBlur={handleFocusEvent}
-                                disabled={isEditPossible ? false : true}
-                            />
-                            {isEditPossible ?
-                                <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0} / 150`}</span>
-                                : ''}
-                        </div>
-
                     </div>
                 </div>)
             }

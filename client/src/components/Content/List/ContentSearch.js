@@ -12,15 +12,13 @@ import * as types from '../type';
 import { useSelector } from 'react-redux';
 
 function ContentsSearch(props) {
-    const { isAddContentMode, onDoubleClick } = props;
+    const { isAddContentMode, onDoubleClick, privacyLevelItemList } = props;
     const loader = useRef(null);
     const [contents, setContents] = useState([]);
     const [isActivateSearch, setIsActivateSearch] = useState(false);
     const [page, setPage] = useState(0);
-    const [cotentType, setContentType] = React.useState(null);
+    const [contentType, setContentType] = React.useState(null);
     const [keyword, setKeyword] = useState('');
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const [privacyLevel, setPrivacyLevel] = useState({});
     const [isTableView, setIsTableView] = useState(true);
     const [content, setContent] = useState(null);
     const [query, setQuery] = useState({
@@ -56,14 +54,6 @@ function ContentsSearch(props) {
     }, [isAddContentMode]);
 
     useEffect(() => {
-        let tempObject = [];
-        privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level });
-        });
-        setPrivacyLevel(tempObject);
-    }, [privacy_level]);
-
-    useEffect(() => {
         let observer;
         let options = {
             root: null,
@@ -77,8 +67,8 @@ function ContentsSearch(props) {
         return () => observer && observer.disconnect();
     }, [loader.current]);
 
-    const handleClickContent = resource => {
-        setContent(resource);
+    const handleClickContent = value => {
+        setContent(value);
     };
 
     const fetchList = async (objParam, page) => {
@@ -87,9 +77,9 @@ function ContentsSearch(props) {
             await checkTokenExpire(),
         );
         const { is_success, result } = request.data;
-        const resource = result.contents.filter(element => element.type !== 'bundle');
+        const contentList = result.contents.filter(element => element.type !== 'bundle');
         if (is_success) {
-            setContents(prev => [...prev, ...resource]);
+            setContents(prev => [...prev, ...contentList]);
         }
         return is_success;
     };
@@ -106,7 +96,6 @@ function ContentsSearch(props) {
 
     const handleKeyPress = e => {
         if (keyword === '' || keyword === null) return;
-
         if (e.key === 'Enter') {
             setContents([]);
             setQuery({
@@ -154,39 +143,40 @@ function ContentsSearch(props) {
         }
     }, []);
 
-    const renderCardList = contents.map(element =>
-        isTableView ? (
-            <ContentRow
-                key={element.id}
-                content={element}
-                onClick={handleClickContent}
-                onDoubleClick={onDoubleClick}
-                selectContent={content}
-            />
-        ) : (
-            <ContentBox
-                key={element.id}
-                content={element}
-                onClick={handleClickContent}
-                onDoubleClick={onDoubleClick}
-                selectContent={content}
-            />
-        ),
+    const renderCardList = contents.map((element, idx) =>
+        <div key={`${element.id}+${idx}`}>
+            {isTableView ? (
+                <ContentRow
+                    content={element}
+                    onClick={handleClickContent}
+                    onDoubleClick={onDoubleClick}
+                    selectContent={content}
+                />
+            ) : (
+                <ContentBox
+                    content={element}
+                    onClick={handleClickContent}
+                    onDoubleClick={onDoubleClick}
+                    selectContent={content}
+                />
+            )}
+        </div>
     );
 
     return (
         <>
             <div className="ContentsSearchContainer">
                 <div
-                    className={
+                    className={'ContentsSearchBox ' + (
                         isActivateSearch || keyword.length > 0
-                            ? 'FrameActivate ContentsSearchBox'
-                            : 'ContentsSearchBox'
-                    }
+                            ? 'FrameActivate'
+                            : ''
+                    )}
                 >
-                    <SearchIcon size={24} color={'#B8BEC5'} />
+                    <SearchIcon size={24} color={'#838D99'} />
                     <input
-                        onKeyPress={handleKeyPress}
+                        className="InputText"
+                        onKeyDown={handleKeyPress}
                         onChange={handleChange}
                         value={keyword}
                         placeholder="Search"
@@ -196,27 +186,27 @@ function ContentsSearch(props) {
                         onBlur={() => {
                             setIsActivateSearch(false);
                         }}
-                    ></input>
+                    />
                     {keyword.length > 0 && <SearchClearButton onClick={handleClearKeyword} />}
                 </div>
                 <div className="ContentsSearchOption">
                     <div className="LeftItem">
                         <BaseSelectBox
                             title="Type"
-                            item={cotentType}
+                            item={contentType}
                             onChange={handleChangeTypeOption}
                         />
                         <BaseSelectBox
                             title="Privacy Level"
-                            item={privacyLevel}
+                            item={privacyLevelItemList}
                             onChange={handleChangePrivacyLevelOption}
                         />
                     </div>
                     <div className="RightItem">
-                        <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
+                        <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} isDisabledRipple={true} />
                     </div>
                 </div>
-                <div className={isTableView ? 'ContentList Table' : 'ContentList Card'}>
+                <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
                     <>
                         {renderCardList}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
@@ -224,12 +214,11 @@ function ContentsSearch(props) {
                 </div>
                 <div className="ActionFrame">
                     <button
-                        className="AddContentButton ButtonText"
-                        onClick={() => {
-                            if (content) onDoubleClick(content);
-                        }}
+                        disabled={content && content.length > 0 ? false : true}
+                        className="AddContentButton"
+                        onClick={() => onDoubleClick(content)}
                     >
-                        Add Content
+                        <span className="ButtonText3">Add Content</span>
                     </button>
                 </div>
             </div>

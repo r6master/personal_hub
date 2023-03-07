@@ -506,7 +506,6 @@
 
 .SearchContainer .SearchIcon {
   float: right;
-  padding: 0.25rem;
   display: flex;
   margin-right: 16px;
 }
@@ -1004,6 +1003,7 @@
   height: 67px;
   text-align: left;
   gap: 24px;
+  color: #000000;
 }
 
 .CommonTableLayout .CommonTableRow:hover {

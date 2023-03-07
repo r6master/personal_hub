@@ -3,7 +3,7 @@ import '../Style/Contents.css';
 // import Refresh from '../../Common/Icon/Refresh';
 import Dropdown from '../../Common/Icon/Dropdown';
 import Plus from '../../Common/Icon/Plus';
-import CreateBundleContentModal from './CreateBundleContetnModal';
+import CreateBundleContentModal from './CreateBundleContentModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
 import Notification from '../../Common/ETC/Notification';
@@ -55,7 +55,7 @@ const Contents = props => {
     });
     const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
     const [keyword, setKeyword] = React.useState('');
-    const [privacyLevel, setPrivacyLevel] = React.useState({});
+    const [privacyLevel, setPrivacyLevel] = React.useState([]);
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
@@ -192,6 +192,21 @@ const Contents = props => {
         controller.abort();
     }
 
+    const onUploadBundle = async (values) => {
+        console.log(values)
+        const request = await axios.post('/api/bundle_resource', { ...values, sub_resource: values.sub_contents, privacy_level: values.privacy_level.type }, await checkTokenExpire(),);
+        const { is_success } = request.data;
+        setIsCreateBundleModal(!isCreateBundleModal)
+        if (is_success) {
+            setNotificationStatus({
+                success: true, open: true, text: 'Uploaded!',
+            })
+            onSearchContents();
+        } else {
+            setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
+        }
+    }
+
     const onUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
@@ -300,9 +315,20 @@ const Contents = props => {
         else {
             id = data.id;
         }
-        const request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
-        const { is_success, result } = request.data;
+        let request = null;
+        if (typeof data !== 'string' && data.type === 'bundle') {
+            const { headers } = await checkTokenExpire();
+            request = await axios.get('/api/bundle_resource',
+                { params: { id: id }, headers }
+            );
+        } else {
+            request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
+        }
+        let { is_success, result } = request.data;
         if (is_success) {
+            if (result.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') {
+                result.type = 'bundle'
+            }
             dispatch(setContentData(result))
             fetchContentAccess(result.type, result.id);
             setSelectedRow(result.id);
@@ -397,13 +423,15 @@ const Contents = props => {
                         onClose={() => setIsContentUploadModal(false)}
                         onUploadContent={onUploadContent}
                         onNotificationOpen={handleNotificationOpen}
+                        privacyLevelItemList={privacyLevel}
                     />
                 ) : null}
                 <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
                     onNotificationOpen={handleNotificationOpen}
-                    onSearchContents={onSearchContents}
+                    privacyLevelItemList={privacyLevel}
+                    onUploadBundle={onUploadBundle}
                 />
                 <Notification
                     visible={notification.open}

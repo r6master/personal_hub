@@ -63,11 +63,27 @@ const ContentTable = props => {
         dispatch(setContentsPage(value))
     };
 
+    const handleFetchBundle = async (id) => {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.get('/api/bundle_resource',
+            { params: { id: id }, headers }
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setSelectedContent({ ...result, type: 'bundle' });
+            setNewTitle(result.title);
+        }
+    }
+
     const handleRightClick = (e, content) => {
         e.preventDefault();
         if (currentUser.data.is_system_admin || currentUser.data.id === content.creator_id) {
-            setSelectedContent(content);
-            setNewTitle(content.title);
+            if (content.type === 'bundle') {
+                handleFetchBundle(content.id)
+            } else {
+                setSelectedContent(content);
+                setNewTitle(content.title);
+            }
             setIsRightOptionOpen(true);
             setAnchor({
                 top: e.clientY,
@@ -99,20 +115,34 @@ const ContentTable = props => {
     }
 
     const handleSaveTitle = async () => {
-        const { description, id, thumbnail_url, type, privacy_level } = selectedContent;
-        const thumbnailBase64 = await fetch(thumbnail_url);
-        const thumbnailBlob = await thumbnailBase64.blob();
+        let request = null;
+        if (selectedContent.type === 'bundle') {
+            const { id, sub_resource, description, privacy_level, version, thumbnail_url } = selectedContent;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+            const data = {
+                id, sub_resource, title: newTitle, description, privacy_level, version, thumbnail: thumbnailBlob,
+                is_edit_thumbnail: false,
+                is_edit_sub_content: false,
+            };
+            request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
 
-        const data = {
-            title: newTitle,
-            description,
-            privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
-            id,
-            type,
-            thumbnail: thumbnailBlob,
-            time_updated: new Date().toUTCString(),
-        };
-        const request = await axios.put('/api/resource', data, await checkTokenExpire());
+        } else {
+            const { description, id, thumbnail_url, type, privacy_level } = selectedContent;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+
+            const data = {
+                title: newTitle,
+                description,
+                privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
+                id,
+                type,
+                thumbnail: thumbnailBlob,
+                time_updated: new Date().toUTCString(),
+            };
+            request = await axios.put('/api/resource', data, await checkTokenExpire())
+        }
         const { is_success } = request.data;
         if (is_success) {
             setNotification({ open: true, success: true, text: 'Name Changed!' });
@@ -148,10 +178,23 @@ const ContentTable = props => {
     }
 
     const handleDeleteContent = async content => {
-        const request = await axios.delete('/api/resource', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: content.id },
-        });
+        let request = null;
+        if (content.type === 'bundle' || content.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') {
+            request = await axios.delete(
+                '/api/bundle_resource',
+                {
+                    headers: { Authorization: `Bearer ${fetchToken()}` },
+                    data: { id: content.id },
+                },
+                await checkTokenExpire(),
+            );
+
+        } else {
+            request = await axios.delete('/api/resource', {
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { id: content.id },
+            });
+        }
         const { is_success } = request.data;
         if (is_success) {
             onSearchContents();
@@ -180,7 +223,9 @@ const ContentTable = props => {
                 return (
                     <div className="Title isOverFlow">
                         {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
-                            <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ width: '24px', height: '24px' }} cross-origin="use-credentials" />
+                            <div style={{ width: '24px', height: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ maxWidth: '24px', maxHeight: '24px' }} cross-origin="use-credentials" />
+                            </div>
                             :
                             <div className="ContentIconBox">
                                 <ContentIcon type={content.type} size={24} />
@@ -223,7 +268,7 @@ const ContentTable = props => {
                 let size = numberFormatter(content['size'], 2);
                 return (
                     <div className="ContentSize">
-                        <span className="Body1">{size != 0 ? size : '-'}</span>
+                        <span className="Body1">{size != '0 B' ? size : '-'}</span>
                     </div>
                 )
         }
