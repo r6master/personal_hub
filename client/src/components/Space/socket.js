@@ -12,7 +12,11 @@ import {
     resetSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPage,
-    setSpaceContentControlPan
+    setSpaceContentControlPan,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup,
+    cleanSpaceContentMarkup,
+    setSpaceContentMarkupLaser,
 } from '../../actions';
 import * as types from './type';
 
@@ -134,7 +138,7 @@ export const subscribeHubSocket = (
                                                   x: 0.5,
                                                   y: 0,
                                               },
-                                    zoom:  zoom && zoom.data.ratio * 100,
+                                    zoom: zoom && zoom.data.ratio * 100,
                                 },
                                 markups: content.markups,
                             });
@@ -305,7 +309,7 @@ export const subscribeHubSocket = (
                                           x: 0.5,
                                           y: 0,
                                       },
-                            zoom: zoom && zoom.data.ratio * 100 ,
+                            zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: data.markups,
                     };
@@ -322,23 +326,35 @@ export const subscribeHubSocket = (
                 if (
                     transaction.event === types.MARKUP_LINE ||
                     transaction.event === types.MARKUP_TEXT ||
-                    transaction.event === types.MARKUP_LASER ||
-                    transaction.event === types.POINTING_TOOL ||
-                    transaction.event === types.MARKUP_REMOVE ||
-                    transaction.event === types.MARKUP_REMOVE_ALL
+                    transaction.event === types.MARKUP_LASER
                 ) {
+                    dispatch(updateSpaceContentMarkup(transaction.data.markup_data));
                 }
 
-                if (
-                    transaction.event === types.ZOOM
-                ) {
+                if (transaction.event === types.MARKUP_REMOVE) {
+                    dispatch(removeSpaceContentMarkup(transaction.data.markup_data));
+                }
+
+                if (transaction.event === types.MARKUP_REMOVE_ALL) {
+                    dispatch(cleanSpaceContentMarkup(transaction.data.markup_data.content_id));
+                }
+
+                if (transaction.event === types.POINTING_TOOL) {
+                    dispatch(
+                        setSpaceContentMarkupLaser({
+                            content_id: transaction.data.markup_data.content_id,
+                            page: transaction.data.markup_data.page,
+                            data: transaction.data.markup_data.data,
+                        }),
+                    );
+                }
+
+                if (transaction.event === types.ZOOM) {
                     const data = transaction.data.control_data;
                     dispatch(setSpaceContentControlZoom(data.content_id, data.data.ratio * 100));
                 }
 
-                if (
-                    transaction.event === types.PAN
-                ) {
+                if (transaction.event === types.PAN) {
                     const data = transaction.data.control_data;
                     dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio));
                     dispatch(setSpaceContentControlPage(data.content_id, data.data.page));
@@ -351,7 +367,6 @@ export const subscribeHubSocket = (
                     transaction.event === types.SCREEN_SHOT
                 ) {
                 }
-
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
                     dispatch(resetSpaceActivatedContent());
@@ -840,32 +855,6 @@ const userSpaceJoin = (transaction_id, user) => {
                 type: 'join',
                 user: user,
             },
-        },
-    ]);
-};
-
-const processedUserSpaceJoin = (transaction_id, target_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: transaction_id,
-            type: types.DELIVER,
-            option: { target_id: target_id },
-            sender_id: sender_id,
-            event: types.PROCESSED_USER_SPACE_JOIN,
-            data: {},
-        },
-    ]);
-};
-
-const processedUserContentOpen = (transaction_id, target_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: transaction_id,
-            type: types.DELIVER,
-            option: { target_id: target_id },
-            sender_id: sender_id,
-            event: types.PROCESSED_USER_CONTENT_OPEN,
-            data: {},
         },
     ]);
 };

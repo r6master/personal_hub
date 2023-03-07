@@ -2010,3 +2010,27 @@ export const setSpaceContentControlZoom = (contentID, zoom) => ({
         zoom: zoom,
     },
 });
+
+export const updateSpaceContentMarkup = markup => ({
+    type: types.UPDATE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const removeSpaceContentMarkup = markup => ({
+    type: types.REMOVE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const cleanSpaceContentMarkup = contentId => ({
+    type: types.CLEAN_SPACE_CONTENT_MARKUP,
+    payload: contentId,
+});
+
+export const setSpaceContentMarkupLaser = markup => ({
+    type: types.SET_CONTENT_MARK_UP_LASER,
+    payload: markup,
+});
+
+export const resetSpaceContentMarkupLaser = () => ({
+    type: types.RESET_CONTENT_MARK_UP_LASER,
+});

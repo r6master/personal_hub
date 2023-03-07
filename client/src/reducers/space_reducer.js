@@ -13,6 +13,11 @@ import {
     SET_SPACE_CONTENT_CONTROL_PAGE,
     SET_SPACE_CONTENT_CONTROL_PAN,
     SET_SPACE_CONTENT_CONTROL_ZOOM,
+    UPDATE_SPACE_CONTENT_MARKUP,
+    REMOVE_SPACE_CONTENT_MARKUP,
+    SET_CONTENT_MARK_UP_LASER,
+    RESET_CONTENT_MARK_UP_LASER,
+    CLEAN_SPACE_CONTENT_MARKUP
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -136,6 +141,12 @@ const INITIAL_STATE = {
             //     },
             // },
         ],
+        tempData: {
+            laser: {
+                //page,
+                //data
+            },
+        },
     },
     toolbar: {
         mode: null, //text
@@ -317,6 +328,90 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 control: {
                     ...contents[idx].control,
                     zoom: payload.zoom,
+                },
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case UPDATE_SPACE_CONTENT_MARKUP: {
+            let contents = state.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
+
+            let markups = content.markups
+                ? content.markups.filter(element => element.id !== payload.id)
+                : [];
+            content = {
+                ...content,
+                markups: [...markups, payload],
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case REMOVE_SPACE_CONTENT_MARKUP: {
+            let contents = state.contents;
+            const idx = contents.findIndex(element => element.id === payload.content_id);
+            let content = contents[idx];
+            let markups = content.markups.filter(element => element.id !== payload.id);
+            content = {
+                ...content,
+                markups: markups,
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case CLEAN_SPACE_CONTENT_MARKUP: {
+            let contents = state.contents;
+            const idx = contents.findIndex(element => element.id === payload);
+            let content = contents[idx];
+            content = {
+                ...content,
+                markups: [],
+            };
+            contents[idx] = content;
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case SET_CONTENT_MARK_UP_LASER: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    laser: {
+                        page: payload.page,
+                        data: payload.data,
+                    },
+                },
+            };
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+        case RESET_CONTENT_MARK_UP_LASER: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    laser: null,
                 },
             };
 
