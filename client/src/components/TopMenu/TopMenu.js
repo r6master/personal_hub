@@ -207,7 +207,7 @@ const TopMenu = props => {
                                 />
                             </div>
                         )}
-                        <span style={{ marginBottom: '1px' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                        <span style={{ marginBottom: '1px', color: '#4C4C4C' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
                     </div>
                 </StyledToolTip>
             </React.Fragment>

@@ -76,6 +76,7 @@
 .TopMenu .LeftContent .MenuContainer {
     display: flex;
     gap: 8px;
+    color: #2D3E60;
 }
 
 .TopMenu .LeftContent .Menu {

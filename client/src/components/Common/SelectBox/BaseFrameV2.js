@@ -101,6 +101,7 @@ const BaseFrame = props => {
                         </div>
                         :
                         <SearchClearButton
+                            size={16}
                             onClick={e => {
                                 e.stopPropagation();
                                 setSelectionItem({});
