@@ -313,8 +313,6 @@ const PDFViewer = props => {
 
         let removePage = fabricNums.filter(x => !pageNums.includes(x));
 
-        console.log(addPage);
-
         for (let key of removePage) {
             if (fabricObjects[key]) {
                 if (fabricObjects[key].getContext()) {
