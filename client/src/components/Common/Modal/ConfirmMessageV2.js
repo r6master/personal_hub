@@ -9,7 +9,8 @@ const ConfirmMessage = props => {
         onClose,
         onConfirm,
         onCancel,
-        confirmButtonText
+        confirmButtonText,
+        isBackDrop
     } = props;
     const ref = React.useRef(null);
 
@@ -26,8 +27,11 @@ const ConfirmMessage = props => {
         };
     }, []);
 
+    let backdrop = false;
+    if (isBackDrop) backdrop = isBackDrop;
+
     return (
-        <div className={isOpen ? "ConfirmMessageBack" : ''}>
+        <div className={isOpen ? "ConfirmMessageBack" : ''} style={{ backgroundColor: backdrop === true ? 'rgba(0, 0, 0, 0.2)' : '' }}>
             <div className={'ConfirmMessage ' + (isOpen ? 'openModal' : '')} ref={ref}>
                 {isOpen ? (
                     <>

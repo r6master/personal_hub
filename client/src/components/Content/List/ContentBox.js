@@ -6,7 +6,6 @@ import numberFormatter from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
-
     return (
         <>
             {content && (
@@ -19,27 +18,26 @@ const ContentBox = props => {
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
-                        {content.thumbnail_url ? (
-                            <img src={content.thumbnail_url} />
-                        ) : (
-                            <div>
-                                <ContentIcon type={content.type} size={32} />
+                        {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
+                            <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" />
+                            :
+                            <div className="ContentThumbnailNone">
+                                <ContentIcon type={content.type} size={40} />
                             </div>
-                        )}
+                        }
                     </div>
                     <label
-                        className={
+                        className={'Body2 ContentTitle ' + (
                             selectContent && selectContent.id === content.id
-                                ? 'Body1 ContentTitle ContentTitleFrameActivate'
-                                : 'Body1 ContentTitle'
-                        }
+                                ? ' ContentTitleFrameActivate'
+                                : ''
+                        )}
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption1">{`${
-                        getLocalTime(content.time_created).fullDate
-                    }`}</div>
-                    <div className="Info Caption1">
+                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
+                        }`}</div>
+                    <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>
                 </div>
