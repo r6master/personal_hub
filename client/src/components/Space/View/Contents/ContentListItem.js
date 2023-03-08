@@ -13,13 +13,13 @@ const ContentListItem = props => {
     const space = useSelector(state => state.spaces.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
-    const currentUserID= useSelector(state => state.current_user.data.id);
+    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
             content.type !== types.AR_CAM_TOOL && content.type !== types.SCREEN_SHARE_TOOL
                 ? content.title
-                : `${content.first_name} ${content.last_name} Cam`,
+                : `${content.first_name} ${content.last_name}'s Screen`,
         );
     }, [title]);
 
@@ -38,24 +38,26 @@ const ContentListItem = props => {
         <>
             <div
                 key={content.id}
-                className={content.activate ? 'ContentContainerActivate' : 'ContentContainer'}
+                className={"ContentListItemBox " + (content.activate ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
             >
-                <ContentIcon type={content.type} size={20}/>
+                <ContentIcon type={content.type} size={20} />
                 <div className="ContentTitleContainer">
                     <Tooltip title={title}>
-                        <div className="TitleFrame">{title}</div>
+                        <div className="TitleFrame Body2">{title}</div>
                     </Tooltip>
                     <Tooltip title={content.first_name + ' ' + content.last_name}>
                         <label className="Caption2 User">
-                            opened by {content.first_name + ' ' + content.last_name}
+                            opened by {content.user_id === currentUserID ? 'you' :
+                                content.first_name + ' ' + content.last_name
+                            }
                         </label>
                     </Tooltip>
                 </div>
                 {content.activate && isActivate && (
                     <div className="ContentCloseModal">
                         <div className="Item" onClick={null}>
-                        <ContentIcon type={content.type} size={20}/>
+                            <ContentIcon type={content.type} size={20} />
                             <Tooltip title={title}>
                                 <div className="Caption1 TitleFrame">{title}</div>
                             </Tooltip>
