@@ -20,7 +20,7 @@ const TextAlignLeft = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <TextAlignLeftIcon size={22} color={ColorTypes.WHITE} />
+                <TextAlignLeftIcon size={22} color={ColorTypes.BLACK} />
             </IconButton>
         </ThemeProvider>
     );

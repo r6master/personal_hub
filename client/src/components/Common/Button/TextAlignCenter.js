@@ -20,7 +20,7 @@ const TextAlignCenter = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <TextAlignCenterIcon size={22} color={ColorTypes.WHITE} />
+                <TextAlignCenterIcon size={22} color={ColorTypes.BLACK} />
             </IconButton>
         </ThemeProvider>
     );

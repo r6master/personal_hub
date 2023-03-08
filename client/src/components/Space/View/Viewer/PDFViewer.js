@@ -69,6 +69,7 @@ const PDFViewer = props => {
         isView: false,
         object: null,
     });
+    const [activeFabricObject, setActiveFabricObject] = React.useState(null);
 
     React.useEffect(() => {
         return () => {
@@ -1209,7 +1210,7 @@ const PDFViewer = props => {
         fabricObjects[pageInfo.current.currentPage].add(target);
         fabricObjects[pageInfo.current.currentPage].setActiveObject(target);
         target.enterEditing();
-
+        setActiveFabricObject(fabricObjects[pageInfo.current.currentPage].getActiveObject());
         target.on('editing:exited', () => {
             let page = Number(
                 target.canvas
@@ -1783,6 +1784,7 @@ const PDFViewer = props => {
                                 document.getElementsByClassName('ContentsScreen')[0] &&
                                 document.getElementsByClassName('ContentsScreen')[0].clientWidth
                             }
+                            activeObject={activeFabricObject}
                         />
                     </div>
                 )}

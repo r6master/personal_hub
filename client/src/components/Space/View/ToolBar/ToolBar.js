@@ -20,6 +20,7 @@ const ToolBar = props => {
         onRedo,
         onReset,
         onPlay,
+        activeObject,
     } = props;
 
     const toolBarRef = React.useRef();
@@ -44,9 +45,7 @@ const ToolBar = props => {
 
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
 
-        if (
-            content.module_name === 'zinnoGLASS'
-        ) {
+        if (content.module_name === 'zinnoGLASS') {
             result.push(<Tool type={types.STAMP_TOOL} />);
         } else {
             result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
@@ -81,13 +80,14 @@ const ToolBar = props => {
     };
     const renderImage = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} />);
+
         result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
         result.push(<div className="VerticalLine"></div>);
+        result.push(<Tool type={types.WAND_TOOL} />);
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
         result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
         result.push(<Tool type={types.ERASER_TOOL} />);
-        result.push(<Tool type={types.TEXT_TOOL} />);
+        result.push(<Tool type={types.TEXT_TOOL} activeObject={activeObject} />);
         result.push(<div className="VerticalLine"></div>);
         result.push(
             <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
@@ -114,7 +114,7 @@ const ToolBar = props => {
         result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
         result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
         result.push(<Tool type={types.ERASER_TOOL} />);
-        result.push(<Tool type={types.TEXT_TOOL} />);
+        result.push(<Tool type={types.TEXT_TOOL} activeObject={activeObject} />);
         result.push(<div className="VerticalLine"></div>);
         result.push(
             <Tool

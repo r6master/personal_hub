@@ -1231,12 +1231,17 @@
     align-items: center;
     width: auto;
     height: 3rem;
-    background: #12273D;
+    /* background: #12273D; */
+    background: #fff;
+
     border-radius: 0.5rem;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 10;
+    border: 1px solid black;
+    gap: 8px;
+        padding: 0 8px;
 }
 
 .ToolBarOptionContainer {
@@ -1245,12 +1250,14 @@
     align-items: center;
     width: auto;
     height: 3rem;
-    background: #12273D;
-    border-radius: 0.5rem;
+  background: white;
+    border-radius: 20px;
+    
     z-index: 10;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
     top: -61px;
+    
 }
 
 .ToolBarContainer .ToolBarButton,
@@ -1260,8 +1267,8 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    margin-left: 0.5rem;
-    margin-right: 0.5rem;
+    /* margin-left: 0.5rem;
+    margin-right: 0.5rem; */
 }
 
 .ToolBarContainer .VerticalLine,
@@ -1279,8 +1286,8 @@
     justify-content: center;
     width: 46px;
     height: 30px;
-    background: rgba(196, 196, 196, 0.3);
-    border-radius: 4px;
+    background: #E6E6E6;
+    border-radius: 8px;
 }
 
 .ToolBarContainer .ZoomFrame input,
@@ -1294,10 +1301,11 @@
     line-height: 14px;
     text-align: center;
     letter-spacing: 0.2px;
-    color: #FFFFFF;
+    /* color: #FFFFFF; */
     background-color: transparent;
     border: none;
     padding: 0rem;
+    pointer-events: none;
 }
 
 .ToolBarContainer .FitButton {
@@ -1326,7 +1334,7 @@
     line-height: 14px;
     text-align: center;
     letter-spacing: 0.2px;
-    color: #FFFFFF;
+    /* color: #FFFFFF; */
     padding: 0rem;
 }
 
@@ -1334,8 +1342,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     margin-left: 8px;
     background-color: transparent;
     border: none;
@@ -1345,46 +1353,28 @@
     z-index: 1;
 }
 
+.PenSizeFrame button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.innerCircle {
+    width: 19px;
+    height: 19px;
+
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
 button.PenSizeFrame:nth-last-child {
     margin-right: 8px;
 }
 
-.PenSizeFrame #PenSizeSmall {
-    width: 4.5px;
-    height: 4.5px;
-    border-radius: 50%;
-    opacity: 0.5;
-    background-color: #FFFFFF;
-    border: none;
-    padding: 0rem;
-    z-index: 0;
-}
-
-.PenSizeFrame #PenSizeMiddle {
-    width: 7.5px;
-    height: 7.5px;
-    border-radius: 50%;
-    opacity: 0.5;
-    background-color: #FFFFFF;
-    border: none;
-    padding: 0rem;
-    z-index: 0;
-}
-
-.PenSizeFrame #PenSizeBig {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    opacity: 0.5;
-    background-color: #FFFFFF;
-    border: none;
-    padding: 0rem;
-    z-index: 0;
-}
 
 .PenSizeFrame .Color {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: none;
     padding: 0rem;
@@ -1392,13 +1382,23 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .PenSizeFrame .ColorActive {
-    width: 18px;
-    height: 18px;
+ width: 24px;
+    height: 24px;
     border-radius: 50%;
-    border: 1.2px solid #000000;
-    outline: 1.2px solid #FFFFFF;
+    border-width: inherit;
+    /* border: 1.2px solid #000000; */
+    /* outline: 1.2px solid #FFFFFF; */
     padding: 0rem;
     cursor: pointer;
+}
+
+.PenSizeFrame .ColorActive::after{
+    width: 19px;
+    height: 19px;
+    content: "";
+      display: block;
+          border: 2px solid white;
+    border-radius: 50%;
 }
 
 .PageFrameActivate {
@@ -1458,7 +1458,7 @@ button.PenSizeFrame:nth-last-child {
     font-size: 14px;
     line-height: 14px;
     text-align: center;
-    color: #FFFFFF;
+    /* color: #FFFFFF; */
     text-decoration-line: underline;
 }
 
@@ -1469,7 +1469,7 @@ button.PenSizeFrame:nth-last-child {
     font-size: 14px;
     line-height: 14px;
     text-align: center;
-    color: #FFFFFF;
+    /* color: #FFFFFF; */
     opacity: 0.3;
 }
 

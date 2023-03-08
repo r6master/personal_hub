@@ -55,6 +55,7 @@ const ImageViewer = props => {
         isView: false,
         object: null,
     });
+    const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
     let isRendering = false;
     const bufferSendRate = 100; //0.1sec
@@ -227,7 +228,9 @@ const ImageViewer = props => {
                         fabricObject.renderAll(fabricObject);
                     }
                 });
+
                 fabricObject.on('mouse:up', handleAddText);
+
                 // fabricObject.on('object:moving', handleTextTransform);
             }
 
@@ -853,6 +856,7 @@ const ImageViewer = props => {
             return;
         }
         initTextSubToolOption();
+
         let target = new fabric.IText('', {
             id: uuid_v4(),
             type: toolBarOption.mode,
@@ -875,7 +879,7 @@ const ImageViewer = props => {
         fabricObject.add(target);
         fabricObject.setActiveObject(target);
         target.enterEditing();
-
+        setActiveFabricObject(fabricObject.getActiveObject());
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
@@ -893,6 +897,7 @@ const ImageViewer = props => {
                         pt: target.fontSize * target.scaleX,
                     },
                 };
+
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
@@ -1318,6 +1323,7 @@ const ImageViewer = props => {
                             onUndo={handleUndo}
                             onRedo={handleRedo}
                             onReset={handleReset}
+                            activeObject={activeFabricObject}
                         />
                     </div>
                 )}

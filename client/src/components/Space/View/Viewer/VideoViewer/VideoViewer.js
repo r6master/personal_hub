@@ -188,9 +188,9 @@ const VideoViewer = props => {
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
                     let removeMarkupIds = [];
-                    for(const obj of targets){
+                    for (const obj of targets) {
                         fabricObject.remove(obj);
-                        removeMarkupIds.push(obj.id)
+                        removeMarkupIds.push(obj.id);
                     }
                     dispatch(removeContentMarkUps(removeMarkupIds));
                 });
@@ -418,7 +418,7 @@ const VideoViewer = props => {
                 mode: types.PEN_TOOL,
                 option: {
                     weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_GREEN,
+                    color: types.MARK_UP_COLOR_BLUE,
                 },
             }),
         );
@@ -431,10 +431,9 @@ const VideoViewer = props => {
         if (content.controls) {
             control_play =
                 content.controls !== null
-                    ? content.controls
-                          .find(element => {
-                              if (element && element.mode === types.TIMELINE_TOOL) return element;
-                          })
+                    ? content.controls.find(element => {
+                          if (element && element.mode === types.TIMELINE_TOOL) return element;
+                      })
                     : [];
         }
 
@@ -577,7 +576,7 @@ const VideoViewer = props => {
     };
 
     const handleVideoPlay = value => {
-        if(!isControl) return;
+        if (!isControl) return;
         let state = null;
         if (value) {
             state = types.PLAY_TOOL;
