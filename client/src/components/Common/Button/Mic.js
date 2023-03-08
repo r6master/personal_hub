@@ -3,11 +3,10 @@ import Microphone from '../Icon/Microphone';
 import MicrophoneDisabled from '../Icon/MicrophoneDisabled';
 import { IconButton } from '@mui/material';
 import { soundButtonStyle } from '../Style/CommonComponentStyle';
-import * as ColorTypes from '../Style/ColorType';
-// import ChevronDownButton from './ChevronDown';
+import ChevronDownButton from '../Icon/ChevronDownSmall';
 
 const Mic = props => {
-    const { BGColor, iconColor, onClick } = props;
+    const { BGColor, iconColor, slashIconColor, slashBGColor, onClick } = props;
     const [isMic, setIsMic] = React.useState(true);
 
     const handleClick = event => {
@@ -24,22 +23,26 @@ const Mic = props => {
     return (
         <>
             <IconButton
-                className={props.ButtonStyle}
-                style={soundButtonStyle(BGColor)}
+                style={soundButtonStyle(isMic === true ? BGColor : slashBGColor)}
                 onClick={handleClick}
                 component="span"
+                disableRipple
+                disableTouchRipple
             >
-                {isMic ? (
-                    <Microphone color={iconColor} size={20} />
-                ) : (
-                    <MicrophoneDisabled
-                        color={iconColor}
-                        diagonalColor={ColorTypes.RED}
-                        size={20}
-                    />
-                )}
+                <span style={{ display: 'flex', alignItems: 'center', padding: '10px 12px' }}>
+                    {isMic ? (
+                        <Microphone color={iconColor} size={24} />
+                    ) : (
+                        <MicrophoneDisabled
+                            color={slashIconColor}
+                            size={24}
+                        />
+                    )}
+                </span>
+                <span style={{ padding: '10px 4px', display: 'flex', alignItems: 'center' }}>
+                    <ChevronDownButton color={isMic === true ? iconColor : slashIconColor} size={24} />
+                </span>
             </IconButton>
-            {/* <ChevronDownButton iconColor={iconColor} /> */}
         </>
     );
 };
