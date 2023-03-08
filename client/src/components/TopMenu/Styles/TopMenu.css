@@ -208,3 +208,111 @@
 .MuiMenu-paper ul li {
     padding: 6px 16px
 }
+
+/* MyMenu */
+
+.MyMenuList {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px;
+    gap: 8px;
+}
+
+.MyMenuList .UserInfo {
+    display: flex;
+    width: fit-content;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8px;
+    gap: 4px;
+}
+
+.MyMenuList .MyMenuListItem {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.MyMenuList .MyMenuListItem:hover {
+    background-color: #f2f2f2;
+}
+
+/* End MyMenu */
+
+/* QR Code */
+
+.QRModal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 330px;
+    padding: 32px 45px;
+    gap: 32px;
+    background: #FFFFFF;
+    box-shadow: 0px 0px 80px rgba(0, 0, 0, 0.13);
+    border-radius: 20px;
+}
+
+.QRModal .QRHeader {
+    display: flex;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0px;
+    color: #000000;
+}
+
+.QRModal .QRHeader .Title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.QRModal .QRHeader .QRClose {
+    position: absolute;
+    right: 0;
+}
+
+.QRModal .QRLayout {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 0px;
+    gap: 16px;
+    border-radius: 4px;
+    background: #FFFFFF;
+}
+
+.QRLayout .QRContainer {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+    gap: 10px;
+}
+
+.QRLayout .QRDescription {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0px;
+    gap: 8px;
+}
+
+/* End QR Code */
