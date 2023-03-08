@@ -1,20 +1,28 @@
 import React from 'react';
 
 function ScreenShare(props) {
+    const { size, color } = props;
+
+    let iconSize = 24;
+    let iconColor = 'black';
+
+    if (size) iconSize = size;
+    if (color) iconColor = color;
+
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width={iconSize}
+            height={iconSize}
             fill="none"
             viewBox="0 0 24 24"
         >
             <path
-                stroke={props.color}
+                stroke={iconColor}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeWidth="1.5"
-                d="M12 16v4m0 0h4m-4 0H8m8-9.5H8m8 0l-3 3m3-3l-3-3M5 16h14a1 1 0 001-1V6a1 1 0 00-1-1H5a1 1 0 00-1 1v9a1 1 0 001 1z"
+                strokeWidth="1.2"
+                d="M12 16.5V20.5M12 20.5H16M12 20.5H8M16 11L8 11M16 11L13 14M16 11L13 8M5 16.5H19C19.5523 16.5 20 16.0523 20 15.5V6.5C20 5.94772 19.5523 5.5 19 5.5H5C4.44772 5.5 4 5.94771 4 6.5V15.5C4 16.0523 4.44772 16.5 5 16.5Z"
             />
         </svg>
     );
