@@ -54,7 +54,7 @@ const LocalVideo = props => {
                 navigator.mediaDevices
                     .enumerateDevices()
                     .then(function (devices) {
-                        devices.forEach(function (device) {});
+                        devices.forEach(function (device) { });
                     })
                     .catch(function (err) {
                         onNotificationOpen(err.name + ': ' + err.message, 'error');
@@ -192,7 +192,7 @@ const LocalVideo = props => {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space.isWebRTCSocket]);
 
     useEffect(() => {
@@ -402,8 +402,8 @@ const LocalVideo = props => {
             let control_play =
                 content.controls !== null
                     ? content.controls.find(element => {
-                          if (element && element.mode === types.PLAY_TOOL) return element;
-                      })
+                        if (element && element.mode === types.PLAY_TOOL) return element;
+                    })
                     : [];
             const result = control_play && control_play.data ? control_play.data.isPlay : true;
             setIsPlay(result);
@@ -525,32 +525,34 @@ const LocalVideo = props => {
 
         if (stream && video) {
             let videoTrack = stream.getVideoTracks()[0];
-            if(video.srcObject){
-    
+            if (video.srcObject) {
+
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         video.srcObject.removeTrack(track);
                         videoTrack.enabled = true;
                     }
                 });
-    
+
                 setCamTrack(videoTrack);
                 video.srcObject.addTrack(videoTrack);
                 changeTrack(videoTrack);
                 console.log(video.srcObject.getVideoTracks());
             }
-            else{
+            else {
                 video.srcObject = stream;
                 subscribeWebRtcSocket(dispatch, spaceID, currentUser);
                 joinWebRTC(spaceID, currentUser);
                 peerConnectionSocket(dispatch, currentUser, spaceID, stream, users);
             }
-            
+
             openScreenShare(spaceID, currentUser, {
                 width: originSize && originSize.width ? originSize.width : 640,
                 height: originSize && originSize.height ? originSize.height : 480,
             });
             return videoTrack;
+        } else {
+            onOpenShareVideoSteam(false)
         }
     };
 
