@@ -43,7 +43,7 @@ module.exports = (app) => {
             creator_name = apiFilter.validateFilter(creator_name, false);
             company_name = apiFilter.validateFilter(company_name, false);
             privacy_level = apiFilter.validateFilter(privacy_level);
-            
+
             // DURATION AS MINUTE : 60 == 1HR
             duration = apiFilter.validateFilter(duration);
             sort_key = apiFilter.validateSortKey("content", sort_key);
@@ -125,8 +125,8 @@ module.exports = (app) => {
             return res.status(200).send({
                 is_success: true,
                 result: {
-                    page,
-                    limit,
+                    page: parseInt(page),
+                    limit: parseInt(limit),
                     invite_count: newInvitedCount,
                     total_count: parseInt(total_count.rows[0].total_count),
                     spaces: space_list.rows,
