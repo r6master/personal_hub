@@ -11,127 +11,66 @@ const { exportEmitSocket } = require('../gateway/socket/socket_gateway');
 const commonTypes = require('../common_types');
 
 module.exports = (app) => {
-    app.get("/api/spaces", AUTHENTICATE, async (req, res) => {
-        try {
-            const {
-                id
-            } = req.user;
-            let {
-                keyword,
-                creator_name,
-                company_name,
-                privacy_level,
-                duration,
-                sort_key,
-                sort_order,
-                page,
-                limit,
-            } = req.query;
+  app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      let {
+        keyword,
+        creator_name,
+        company_name,
+        privacy_level,
+        duration,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+      } = req.query;
 
-            let total_count;
-            let space_list;
+      let total_count;
+      let space_list;
 
-            // validate filters
-            keyword = apiFilter.validateFilter(keyword, false);
-            creator_name = apiFilter.validateFilter(creator_name, false);
-            company_name = apiFilter.validateFilter(company_name, false);
-            privacy_level = apiFilter.validateFilter(privacy_level);
+      // validate filters
+      keyword = apiFilter.validateFilter(keyword, false);
+      creator_name = apiFilter.validateFilter(creator_name, false);
+      company_name = apiFilter.validateFilter(company_name, false);
+      privacy_level = apiFilter.validateFilter(privacy_level);
 
-            // DURATION AS MINUTE : 60 == 1HR
-            duration = apiFilter.validateFilter(duration);
-            sort_key = apiFilter.validateSortKey("content", sort_key);
-            sort_order = apiFilter.validateSortOrder(sort_order);
+      // DURATION AS MINUTE : 60 == 1HR
+      duration = apiFilter.validateFilter(duration);
+      sort_key = apiFilter.validateSortKey('content', sort_key);
+      sort_order = apiFilter.validateSortOrder(sort_order);
 
-            //1. get space list
-            total_count = await query.get_space_count({
-                user_id: id,
-                keyword,
-                creator_name,
-                company_name,
-                privacy_level,
-                duration,
-            });
+      //1. get space list
+      total_count = await query.get_space_count({
+        user_id: id,
+        keyword,
+        creator_name,
+        company_name,
+        privacy_level,
+        duration,
+      });
 
-            space_list = await query.get_space_list({
-                user_id: id,
-                keyword,
-                creator_name,
-                company_name,
-                privacy_level,
-                duration,
-                sort_key,
-                sort_order,
-                page,
-                limit,
-            });
+      space_list = await query.get_space_list({
+        user_id: id,
+        keyword,
+        creator_name,
+        company_name,
+        privacy_level,
+        duration,
+        sort_key,
+        sort_order,
+        page,
+        limit,
+      });
 
-            //2. map space other info
-            for (let i = 0; i < space_list.rows.length; i++) {
-                let space = space_list.rows[i];
+      //2. map space other info
+      for (let i = 0; i < space_list.rows.length; i++) {
+        let space = space_list.rows[i];
 
-                if (space.thumbnail_url !== null) {
-                    space.thumbnail_url = await storage.convertResourceAddress(
-                        space.thumbnail_url
-                    );
-                }
-
-                let creator = await query.get_user_by_value("id", space.creator_id);
-                if (creator.rows[0].profile_url !== null) {
-                    creator.rows[0].profile_url = await storage.convertResourceAddress(
-                        creator.rows[0].profile_url
-                    );
-                }
-                space["creator"] = {
-                    id: creator.rows[0].id,
-                    profile_url: creator.rows[0].profile_url,
-                    first_name: creator.rows[0].first_name,
-                    last_name: creator.rows[0].last_name,
-                };
-
-                let users = await query.get_space_users(space.id);
-                let user_list = [];
-                await Promise.all(
-                    users.rows.map(async (element) => {
-                        if (element.profile_url !== null) {
-                            element.profile_url = await storage.convertResourceAddress(
-                                element.profile_url
-                            );
-                        }
-                        user_list.push({
-                            id: element.user_id,
-                            profile_url: element.profile_url,
-                            first_name: element.first_name,
-                            last_name: element.last_name,
-                        });
-                    })
-                );
-                space["users"] = user_list;
-
-                let inviteResult = await query.check_user_is_invited(space.id, id);
-                space["is_invited"] = inviteResult.rows[0].is_invited;
-            }
-
-            //3 get new invited space count
-            const newInvitedCountResult = await query.get_new_invited_count(id);
-            const newInvitedCount = newInvitedCountResult.rows[0].new_invited_spaces;
-
-            return res.status(200).send({
-                is_success: true,
-                result: {
-                    page: parseInt(page),
-                    limit: parseInt(limit),
-                    invite_count: newInvitedCount,
-                    total_count: parseInt(total_count.rows[0].total_count),
-                    spaces: space_list.rows,
-                },
-                message: "",
-            });
-        } catch (error) {
-            logger.error(error.message);
-            return res.status(200).send({
-                is_success: false,
-                message: error.message,
-            });
+        if (space.thumbnail_url !== null) {
+          space.thumbnail_url = await storage.convertResourceAddress(
+            space.thumbnail_url
+          );
         }
 
         let creator = await query.get_user_by_value('id', space.creator_id);
