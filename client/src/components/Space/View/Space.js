@@ -39,7 +39,7 @@ import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import PDFViewer from './Viewer/PDFViewer';
-import RemoveCamViewer from './Viewer/RemoteCamViewer';
+
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
@@ -368,6 +368,7 @@ const Space = props => {
     const handleExitSpace = () => {
         setIsComponentReset(true);
         exitSpace(space.info.id);
+        dispatch(resetSpaceActivatedContent())
     };
 
     const handleClearSpace = () => {
@@ -464,9 +465,6 @@ const Space = props => {
                         <PDFViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            isFollow={isFollow}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
                         />
                     </div>,
                 );
@@ -493,36 +491,19 @@ const Space = props => {
             //     );
             // }
 
-            // if (
-            //     space.contents[i].module_name !== 'zinnoGLASS' &&
-            //     space.contents[i].type === types.AR_CAM_TOOL
-            // ) {
-            //     result.push(
-            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-            //             <CamImageViewer
-            //                 content={space.contents[i]}
-            //                 isControl={isControl}
-            //                 width={ref && ref.current && ref.current.clientWidth}
-            //                 height={ref && ref.current && ref.current.clientHeight}
-            //                 isFollow={isFollow}
-            //             />
-            //         </div>,
-            //     );
-            // } else if (
-            //     space.contents[i].type === types.AR_CAM_TOOL ||
-            //     space.contents[i].type === types.MODEL_TOOL
-            // ) {
-            //     result.push(
-            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-            //             <RemoveCamViewer
-            //                 content={space.contents[i]}
-            //                 isControl={isControl}
-            //                 width={ref && ref.current && ref.current.clientWidth}
-            //                 height={ref && ref.current && ref.current.clientHeight}
-            //             />
-            //         </div>,
-            //     );
-            // }
+            if (
+                space.contents[i].info.module_name !== 'zinnoGLASS' &&
+                space.contents[i].info.type === types.AR_CAM_TOOL
+            ) {
+                result.push(
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                        <CamImageViewer
+                            content={space.contents[i]}
+                            isControl={space.users.controller === currentUser.data.id}
+                        />
+                    </div>,
+                );
+            }
         }
 
         return result;

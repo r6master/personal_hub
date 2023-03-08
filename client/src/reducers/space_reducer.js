@@ -17,7 +17,8 @@ import {
     REMOVE_SPACE_CONTENT_MARKUP,
     SET_CONTENT_MARK_UP_LASER,
     RESET_CONTENT_MARK_UP_LASER,
-    CLEAN_SPACE_CONTENT_MARKUP
+    CLEAN_SPACE_CONTENT_MARKUP,
+    SET_SPACE_CONTENT_CONTROL_ISPLAY,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -111,6 +112,11 @@ const INITIAL_STATE = {
             name: null,
         },
         isActivated: false, //bool
+        option: {
+            //width,
+            //height,
+            //isAr
+        },
         control: {
             page: 1,
             zoom: null,
@@ -118,6 +124,7 @@ const INITIAL_STATE = {
                 x: 0.5,
                 y: 0,
             },
+            isPlay: null,
         },
         markups: [
             // {
@@ -297,10 +304,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        page: payload.page,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case SET_SPACE_CONTENT_CONTROL_PAN: {
@@ -313,6 +339,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     pan: payload.pan,
                 },
             };
+
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            }
 
             return {
                 ...state,
@@ -330,6 +359,33 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     zoom: payload.zoom,
                 },
             };
+
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            }
+
+            return {
+                ...state,
+                contents: contents,
+            };
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                info: {
+                    ...contents[idx].info,
+                    url: payload.url,
+                },
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                },
+            };
+
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            }
 
             return {
                 ...state,
