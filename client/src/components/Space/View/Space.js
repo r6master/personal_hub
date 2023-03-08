@@ -18,6 +18,8 @@ import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
 import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
+import Leave from '../../Common/Button/Leave';
+import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import AddUsersButton from '../../Common/Button/AddUsers';
 import ChatButton from '../../Common/Button/Chat';
 import {
@@ -46,7 +48,7 @@ import {
 import ImageViewer from './Viewer/ImageViewer';
 import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
-import SiderbarIcon from '../../Common/Icon/Siderbar';
+import SidebarIcon from '../../Common/Icon/Sidebar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import PDFViewer from './Viewer/PDFViewer';
@@ -55,7 +57,7 @@ import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
-import ChevronRightIcon from '../../Common/Icon/ChevronRight';
+import ChevronRightIcon from '../../Common/Icon/ChevronRightSmall';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import EditIcon from '../../Common/Icon/Edit';
@@ -188,7 +190,7 @@ const Space = props => {
                 );
                 joinHubSocket(space.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     React.useEffect(() => {
@@ -300,13 +302,33 @@ const Space = props => {
             if (cUser && cUser.user_id) {
                 result.push(
                     <div key={cUser.user_id} className="Avatar">
-                        <UserAvatar user={cUser} />
+                        <UserAvatar user={cUser} size={50} />
                     </div>,
                 );
             }
 
+            const limit = 4;
+            const tmp = ncUser.slice(limit - 1,);
+            const userTitle = tmp.map((t, i) =>
+                <div key={i}>
+                    {`${t.first_name} ${t.last_name} \n`}
+                </div>
+            );
+
             for (let i = 0; i < ncUser.length; i++) {
                 if (!ncUser[i].hasOwnProperty('first_name')) return;
+                if (i === (limit - 1) && ncUser.length > limit) {
+                    result.push(
+                        <div key={ncUser[i].user_id}>
+                            <StyledToolTip title={userTitle} arrow>
+                                <div className='CountAvatar'>
+                                    <label className='Text'>+{ncUser.length - (limit - 1)}</label>
+                                </div>
+                            </StyledToolTip>
+                        </div>
+                    );
+                    return result;
+                }
 
                 //set color for webrtc status
                 /*
@@ -340,7 +362,7 @@ const Space = props => {
                     }
                 }
 
-                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} />;
+                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} size={50} />;
 
                 tempAvatar = (
                     <div key={ncUser[i].user_id} className="Avatar">
@@ -631,7 +653,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -641,7 +663,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 
@@ -650,30 +672,26 @@ const Space = props => {
             {space && space !== {} && (
                 <div className="SpaceContainer">
                     <div className="TopBarContainer">
-                        <div className="SpaceInfoLayout">
-                            <div className="SpaceTitle">
+                        <div className="LeftContainer">
+                            <button
+                                className={"SideButton " + (isContentList ? 'SideButtonOn' : 'SideButtonOff')}
+                                onClick={() => setIsContentList(!isContentList)}
+                            >
+                                <SidebarIcon size={32} color={'#2D3E60'} />
+                            </button>
+                            <div className="SpaceInfoBox">
+
+                                <label className="ButtonText1 SpaceTitle">{space.title}</label>
                                 <button
-                                    className="SiderButton"
-                                    onClick={() => setIsContentList(!isContentList)}
+                                    className="Body2 AttendeesButton"
+                                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                 >
-                                    <SiderbarIcon />
+                                    {`${space.users ? space.users.length : 0} Attendees`}
+                                    <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
-                                <div className="Line"></div>
-                                <div>
-                                    <label className="Title3 SpaceTitle">{space.title}</label>
-                                    <button
-                                        className="Body2 AttendeesButton"
-                                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                                    >
-                                        {`${space.users ? space.users.length : 0} Attendees`}
-                                        <div>
-                                            <ChevronRightIcon size={16} color="#596777" />
-                                        </div>
-                                    </button>
-                                </div>
                             </div>
                         </div>
-                        <div className="AvatarList">
+                        {/* <div className="AvatarList">
                             {space && renderAvatar(space, webRTCUsers)}
                             <div className="Avatar">
                                 <AddUsersButton
@@ -684,19 +702,24 @@ const Space = props => {
                                     userNumber={space.users && space.users.length}
                                 />
                             </div>
-                        </div>
-                        <div className="ButtonLayout">
+                        </div> */}
+                        <div className="RightContainer">
+                            <div className="AvatarList">
+                                {space && renderAvatar(space, webRTCUsers)}
+                            </div>
                             <div className="SoundContainer">
                                 <SoundButton
-                                    BGColor={ColorTypes.ICON_BORDER_GRAY}
-                                    iconColor={ColorTypes.ICON_GRAY}
+                                    BGColor={'#D3F5D0'}
+                                    iconColor={'#49D63D'}
+                                    slashIconColor={'#FF0000'}
+                                    slashBGColor={'#FFCFD9'}
                                     onClick={handleSoundClick}
                                 />
-                            </div>
-                            <div className="MicContainer">
                                 <MicButton
-                                    BGColor={ColorTypes.ICON_BORDER_GRAY}
-                                    iconColor={ColorTypes.ICON_GRAY}
+                                    BGColor={'#D3F5D0'}
+                                    iconColor={'#49D63D'}
+                                    slashIconColor={'#FF0000'}
+                                    slashBGColor={'#FFCFD9'}
                                     onClick={handleMicClick}
                                 />
                             </div>
@@ -755,16 +778,11 @@ const Space = props => {
                                         fontSize="10px"
                                     />
                                 )}
-                                <BaseFrameButton
-                                    onClick={toggleExitModal}
-                                    icon={null}
-                                    isOutlined={false}
-                                    isLoading={false}
-                                    width="3.688rem"
-                                    height="1.875rem"
-                                    baseColor={ColorTypes.RED}
-                                    title="End"
-                                    fontSize="12px"
+                                <Leave onClick={toggleExitModal}
+                                    BGColor={'#F2F2F2'}
+                                    iconColor={'#4C4C4C'}
+                                    hoverIconColor={'#FFFFFF'}
+                                    hoverBGColor={'#E12046'}
                                 />
                             </div>
                         </div>
