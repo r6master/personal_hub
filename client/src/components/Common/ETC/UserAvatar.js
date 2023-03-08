@@ -26,10 +26,11 @@ const UserAvatar = props => {
                     <Avatar
                         alt={user.first_name[0] + user.last_name[0]}
                         sx={{
+                            boxSizing: 'border-box',
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
-                            border: '1px solid #E6E6E6'
+                            border: user.has_control === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
                         }}
                     >
                         <span className={iconSize >= 150 ? 'ProfileAvatarText' : 'AvatarText'}>
@@ -41,10 +42,11 @@ const UserAvatar = props => {
             } else {
                 tempAvatar = (
                     <div style={{
+                        boxSizing: 'border-box',
                         backgroundColor: '#ffffff',
                         borderRadius: '50%',
                         tabindex: '-1',
-                        border: 'none'
+                        border: user.has_control === true ? '3px solid #6FCD5F' : 'none'
                     }}>
                         <Avatar
                             alt={user.first_name[0] + user.last_name[0]}
