@@ -20,7 +20,7 @@ import SoundButton from '../../Common/Button/Sound';
 import MicButton from '../../Common/Button/Mic';
 import Leave from '../../Common/Button/Leave';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
-import AddUsersButton from '../../Common/Button/AddUsers';
+import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
@@ -48,9 +48,10 @@ import {
 import ImageViewer from './Viewer/ImageViewer';
 import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
-import SidebarIcon from '../../Common/Icon/Sidebar';
+import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
+import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import CloudIcon from '../../Common/Icon/Cloud';
-import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+import ScreenShare from '../../Common/Icon/ScreenShare';
 import PDFViewer from './Viewer/PDFViewer';
 import RemoveCamViewer from './Viewer/RemoteCamViewer';
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
@@ -93,7 +94,6 @@ const Space = props => {
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isControl, setIsControl] = React.useState(false);
-    const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -279,6 +279,7 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         takeControl(space.id);
+        setIsContentList(true)
     };
 
     const handleContentOpen = () => {
@@ -291,7 +292,7 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRtcStatusList) => {
+    const renderAvatar = (space) => {
         if (!space.users) return;
 
         try {
@@ -307,8 +308,8 @@ const Space = props => {
                 );
             }
 
-            const limit = 4;
-            const tmp = ncUser.slice(limit - 1,);
+            const ncUserLimit = 4;
+            const tmp = ncUser.slice(ncUserLimit - 1,);
             const userTitle = tmp.map((t, i) =>
                 <div key={i}>
                     {`${t.first_name} ${t.last_name} \n`}
@@ -317,12 +318,12 @@ const Space = props => {
 
             for (let i = 0; i < ncUser.length; i++) {
                 if (!ncUser[i].hasOwnProperty('first_name')) return;
-                if (i === (limit - 1) && ncUser.length > limit) {
+                if (i === (ncUserLimit - 1) && ncUser.length >= ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].user_id}>
                             <StyledToolTip title={userTitle} arrow>
                                 <div className='CountAvatar'>
-                                    <label className='Text'>+{ncUser.length - (limit - 1)}</label>
+                                    <label className='Body1'>+{ncUser.length - (ncUserLimit - 1)}</label>
                                 </div>
                             </StyledToolTip>
                         </div>
@@ -330,39 +331,7 @@ const Space = props => {
                     return result;
                 }
 
-                //set color for webrtc status
-                /*
-                GREEN : success with STUN
-                BLUE : success with TURN
-                RED : failed peer connection
-                ORANGE : failed data channel
-                NONE : not possible to establish webRTC, probably user authorization issue
-                */
-
-                //get user info
-                let webRtcStatus = webRtcStatusList.find(
-                    element =>
-                        element.user_id === ncUser[i].user_id &&
-                        element.user_id !== currentUser.data.id,
-                );
-
-                let color = null;
-
-                if (webRtcStatus) {
-                    if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
-                        if (webRtcStatus.isUsingTurn) {
-                            color = '#3498DB';
-                        } else {
-                            color = '#14B474;';
-                        }
-                    } else if (!webRtcStatus.isPeerConnection) {
-                        color = '#FF3B3B';
-                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
-                        color = '#FFBB00';
-                    }
-                }
-
-                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} size={50} />;
+                let tempAvatar = <UserAvatar user={ncUser[i]} size={50} />;
 
                 tempAvatar = (
                     <div key={ncUser[i].user_id} className="Avatar">
@@ -590,10 +559,45 @@ const Space = props => {
         return result;
     };
 
-    const renderSideToolbar = () => {
+    const renderContentsOption = (status) => {
+        let isText = false;
+        if (status === 'textSkip') isText = false;
+        else if (status === 'full') isText = true;
+
         return (
-            <div className={isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
-                <div className="SubScreenBox">
+            <div className="ContentTopOptionContainer">
+                <button className="OptionButton"
+                    style={{ padding: isText ? '6px 41px' : '' }}
+                    onClick={() => {
+                        handleContentOpen();
+                    }}>
+                    <CloudIcon size={24} color={'#000000'} />
+                    {isText === true ?
+                        <label className="Caption1">Open Content</label>
+                        : null}
+                </button>
+                <button className="OptionButton"
+                    style={{ padding: isText ? '6px 41px' : '' }}
+                    onClick={() => {
+                        requestPermissionSafari();
+                        handleOpenShareVideoSteam(true);
+                    }}>
+                    <ScreenShare size={24} color={'#000000'} />
+                    {isText === true ?
+                        <label className="Caption1">Screen Share</label>
+                        : null}
+                </button>
+            </div>
+        )
+    }
+
+    const renderContentList = () => {
+        return (
+            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
+                {isControl === true ?
+                    renderContentsOption('full')
+                    : null}
+                <div className="ContentListBox">
                     {space &&
                         space.contents &&
                         space.contents.map(element => (
@@ -674,38 +678,36 @@ const Space = props => {
                     <div className="TopBarContainer">
                         <div className="LeftContainer">
                             <button
-                                className={"SideButton " + (isContentList ? 'SideButtonOn' : 'SideButtonOff')}
+                                className={"SideButton " + (isContentList ? 'SideButtonOn' : '')}
                                 onClick={() => setIsContentList(!isContentList)}
                             >
-                                <SidebarIcon size={32} color={'#2D3E60'} />
+                                {isContentList ?
+                                    <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                                    :
+                                    <SidebarRightIcon size={32} color={'#2D3E60'} />
+                                }
                             </button>
                             <div className="SpaceInfoBox">
-
-                                <label className="ButtonText1 SpaceTitle">{space.title}</label>
+                                <StyledTooltipItem value={space.title} className="ButtonText1 SpaceTitle " />
                                 <button
                                     className="Body2 AttendeesButton"
                                     onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                 >
-                                    {`${space.users ? space.users.length : 0} Attendees`}
+                                    {space.users && (space.users.length === 1 ? '1 Participant' : `${space.users.length} Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
                         </div>
-                        {/* <div className="AvatarList">
-                            {space && renderAvatar(space, webRTCUsers)}
-                            <div className="Avatar">
-                                <AddUsersButton
-                                    BGColor={ColorTypes.WHITE}
-                                    borderColor={ColorTypes.WHITE_GRAY}
-                                    iconColor={ColorTypes.ICON_GRAY}
-                                    onClick={handleMemberClick}
-                                    userNumber={space.users && space.users.length}
-                                />
-                            </div>
-                        </div> */}
                         <div className="RightContainer">
+                            <button
+                                className="ControlButton"
+                                onClick={handleTakeControlClick}
+                                disabled={isControl}
+                            >
+                                <span className="ButtonText2">Control</span>
+                            </button>
                             <div className="AvatarList">
-                                {space && renderAvatar(space, webRTCUsers)}
+                                {space && renderAvatar(space)}
                             </div>
                             <div className="SoundContainer">
                                 <SoundButton
@@ -789,61 +791,11 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {isControl ? (
-                            <div className="ContentTopOptionContainer" ref={optionContainerRef}>
-                                <button
-                                    className="FixedButtonPosition ContentsOpenButton"
-                                    style={{ background: isContentOption ? '#E7E9EC' : '#FFFFFF' }}
-                                    onClick={() => {
-                                        setIsContentOption(!isContentOption);
-                                    }}
-                                >
-                                    <CloudIcon />
-                                    <label className="Body2">Contents</label>
-                                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                                        <ChevronDownIcon color={'#12273D'} />
-                                    </div>
-                                </button>
-                                {isContentOption && (
-                                    <div class="ContentOpenOption">
-                                        <div
-                                            className={
-                                                isShareVideoStream
-                                                    ? 'Body2 OptionDisabled'
-                                                    : 'Body2 Option'
-                                            }
-                                            onClick={() => {
-                                                requestPermissionSafari();
-                                                setIsContentOption(!isContentOption);
-                                                handleOpenShareVideoSteam(true);
-                                            }}
-                                        >
-                                            {isMobile ? 'Cam' : 'Screen Share'}
-                                        </div>
-                                        <div
-                                            className="Body2 Option"
-                                            onClick={() => {
-                                                setIsContentOption(!isContentOption);
-                                                handleContentOpen();
-                                            }}
-                                        >
-                                            Content
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="ContentTopOptionContainer">
-                                <button
-                                    className="FixedButtonPosition GetConrolButton"
-                                    onClick={handleTakeControlClick}
-                                >
-                                    Get Control
-                                </button>
-                            </div>
-                        )}
+                        {isControl === true && !isShareVideoStream && !isContentList ? (
+                            renderContentsOption('textSkip')
+                        ) : null}
 
-                        {renderSideToolbar()}
+                        {renderContentList()}
 
                         <div ref={ref} className="ContentsScreen">
                             {!isContents && (

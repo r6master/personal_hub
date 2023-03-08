@@ -281,7 +281,7 @@
 
 .TopBarContainer {
     width: 100%;
-    height: 90px;
+    height: 88px;
     background: #FFFFFF;
     border-bottom: 1px solid #EAEAEA;
     display: flex;
@@ -291,6 +291,7 @@
     z-index: 40;
     touch-action: none;
     justify-content: space-between;
+    gap: 40px;
 }
 
 .TopBarContainer .LeftContainer {
@@ -315,27 +316,7 @@
 .TopBarContainer .LeftContainer .SpaceInfoBox .SpaceTitle {
     width: 943px;
     color: #000000;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
-
-/* 
-.SpaceInfoLayout label .tooltip-text {
-    display: none;
-    position: absolute;
-    border: 1px solid;
-    border-radius: 5px;
-    padding: 5px;
-    font-size: 0.8em;
-    color: white;
-    background: #656565;
-    z-index: 1;
-}
-
-.SpaceInfoLayout label:hover .tooltip-text {
-    display: block;
-} */
 
 .TopBarContainer .LeftContainer .SideButton {
     display: flex;
@@ -351,14 +332,8 @@
 }
 
 .TopBarContainer .LeftContainer .SideButtonOn {
-    transition: all ease 0.5s;
-    transform: rotate(-180deg);
     background: #F2F2F2;
     border-radius: 20px;
-}
-
-.TopBarContainer .LeftContainer .SideButtonOff {
-    transition: all ease 0.5s;
 }
 
 .TopBarContainer .LeftContainer .SideButton:hover {
@@ -384,6 +359,26 @@
     height: 100%;
 }
 
+.TopBarContainer .RightContainer .ControlButton {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px 24px;
+    background: #3E7BFA;
+    border-radius: 20px;
+    border: none;
+    width: 109px;
+    height: 50px;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.TopBarContainer .RightContainer .ControlButton:disabled {
+    background: #E6E6E6;
+    cursor: default;
+}
+
 .TopBarContainer .RightContainer .AvatarList {
     display: flex;
     flex-direction: row;
@@ -392,6 +387,7 @@
     padding: 0px;
     gap: 8px;
     margin-right: 40px;
+    margin-left: 16px;
 }
 
 .TopBarContainer .AvatarList::-webkit-scrollbar {
@@ -399,7 +395,18 @@
     /* Chrome, Safari, Opera*/
 }
 
-.TopBarContainer .RightContainer .AvatarList .CountAvatar {}
+.TopBarContainer .RightContainer .AvatarList .CountAvatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    z-index: 1;
+    background-color: #E6E6E6;
+    border: none;
+    color: #4c4c4c;
+}
 
 .TopBarContainer .RightContainer .SoundContainer {
     display: flex;
@@ -412,29 +419,28 @@
 }
 
 
-.ContentsContainer .SideToolbarContainerOn {
+.ContentsContainer .ContentListContainerOn {
     position: absolute;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    min-width: 184px;
+    min-width: 320px;
     height: 100%;
     left: 0rem;
     top: 0rem;
     z-index: 99;
     background-color: #FFFFFF;
-    padding-top: 80px;
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .SideToolbarContainerOff {
+.ContentsContainer .ContentListContainerOff {
     position: relative;
     display: none;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    width: 184px;
+    width: 320px;
     height: 100%;
     left: 0rem;
     top: 0rem;
@@ -443,7 +449,7 @@
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
-.ContentsContainer .SideToolbarContainerOn .TabContainter {
+.ContentsContainer .ContentListContainerOn .TabContainter {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -451,24 +457,24 @@
     margin-bottom: 10px;
 }
 
-.ContentsContainer .SideToolbarContainerOn .TabContainter .ActiveTab {
+.ContentsContainer .ContentListContainerOn .TabContainter .ActiveTab {
     border-top: none;
     border-left: none;
     border-right: none;
     border-bottom: 1px solid #3E7BFA;
 }
 
-.ContentsContainer .SideToolbarContainerOn .TabContainter .DisabledTab {
+.ContentsContainer .ContentListContainerOn .TabContainter .DisabledTab {
     border: none;
 }
 
-.ContentsContainer .SideToolbarContainerOn .TabContainter button {
+.ContentsContainer .ContentListContainerOn .TabContainter button {
     width: 50%;
     cursor: pointer;
     background-color: #FFFFFF;
 }
 
-.SubScreenBox {
+.ContentsContainer .ContentListContainerOn .ContentListBox {
     display: flex;
     overflow: auto;
     flex: 1;
@@ -477,7 +483,7 @@
     -ms-overflow-style: none;
 }
 
-.SideToolbarContainerOn .Note {
+.ContentListContainerOn .Note {
     display: flex;
     width: 100%;
     height: 3.125rem;
@@ -529,109 +535,41 @@
     }
 }
 
-.ContentTopOptionContainer {
-    width: fit-content;
-    margin: 24px 16px;
+.ContentsContainer .ContentTopOptionContainer {
     position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px;
+    width: 320px;
+    box-sizing: border-box;
+}
+
+.ContentsContainer .ContentTopOptionContainer .OptionButton {
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 32px;
+    background: #FFFFFF;
+    gap: 10px;
+
+    border: 1px solid #E6E6E6;
+    cursor: pointer;
+    width: 160px;
+    height: 100%;
     z-index: 100;
 }
 
-.ContentsContainer .ContentsOpenButton {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    justify-content: center;
-    align-items: center;
-    width: 152px;
-    height: 40px;
-    border: 1px solid #E7E9EC;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.ContentsContainer .ContentsOpenButton label {
-    cursor: pointer;
-}
-
-
-.ContentsOpenButton .DropDownOn {
-    display: flex;
-    transition: all ease 0.5s;
-    transform: rotate(-180deg);
-}
-
-.ContentsOpenButton .DropDownOff {
-    display: flex;
-    transition: all ease 0.5s;
-}
-
-.ContentOpenOption {
-    margin-top: 11px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    opacity: 1;
-    background: #FFFFFF;
-    border-radius: 8px;
-    filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
-    transform: rotate(-180deg);
-    width: 152px;
-    height: 78px;
-    animation: slideDown 300ms ease-in-out forwards;
-}
-
-.ContentOpenOption .Option {
-    cursor: pointer;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 152px;
-    height: 31px;
-    padding: 8px 16px;
-}
-
-.ContentOpenOption .OptionDisabled {
-    cursor: not-allowed;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 152px;
-    height: 31px;
-    padding: 8px 16px;
-    color: #E7E9EC;
-}
-
-.ContentOpenOption .Option:hover {
-    background: rgba(18, 39, 61, 0.1);
-}
-
-
-.ContentsContainer .GetConrolButton {
-    cursor: pointer;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    width: 152px;
-    height: 40px;
-    background: linear-gradient(267.39deg, #3E7BFA 1.49%, #0040C6 92.15%);
-    filter: drop-shadow(0px 2px 13px rgba(28, 91, 222, 0.25));
-    border-radius: 8px;
-    border: none;
-
-    font-family: 'Noto Sans';
-    font-style: normal;
-    font-weight: 590;
-    font-size: 13px;
-    line-height: 16px;
-    display: flex;
-    align-items: center;
-    text-align: center;
-    letter-spacing: -0.01em;
+.ContentsContainer .ContentTopOptionContainer .OptionButton label {
     text-transform: capitalize;
-    color: #EDF0F7;
+    white-space: nowrap;
+    width: 100%;
+    cursor: pointer;
+    color: #000000;
 }
 
 .CrownIcon {
