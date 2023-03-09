@@ -923,8 +923,7 @@ const Space = props => {
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
                 onClick={() => {
-                    setIsComponentRest(true);
-                    history.push(`/space/lobby`);
+                    handleExitSpace(space.id);
                 }}
             />
             <MessageBox
@@ -932,8 +931,7 @@ const Space = props => {
                 description={spaceAccessErrorModal.description}
                 isOpen={spaceAccessErrorModal.isOpen}
                 onClick={() => {
-                    setIsComponentRest(true);
-                    history.push(`/space/lobby`);
+                    handleExitSpace(space.id);
                 }}
             />
             {!isControl && (

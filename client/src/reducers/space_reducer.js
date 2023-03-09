@@ -240,6 +240,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 state.space.contents !== null
                     ? state.space.contents.filter(element => element.id !== payload)
                     : null;
+
+            const last_content = space_contents.sort(
+                function (a, b) {
+                return new Date(b.time_last_use).getTime() - new Date(a.time_last_use).getTime();
+            }).reverse()[0];
+
+            space_contents =
+                space_contents !== null
+                    ? space_contents.filter(element => element.id !== last_content.id)
+                    : null;
+
+            if (last_content) {
+                space_contents = [...space_contents, { ...last_content, activate: true }];
+            }
             return {
                 ...state,
                 space: {

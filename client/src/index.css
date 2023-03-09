@@ -162,11 +162,21 @@ body {
   line-height: 1rem;
 }
 
+/* @font-face {
+  font-family: 'Roboto';
+  src: url('./utils/font/Roboto-Bold-webfont.eot');
+  src: url('./utils/font/Roboto-Bold-webfont.eot') format('embedded-opentype'),
+    url('./utils/font/Roboto-Bold-webfont.woff') format('woff'),
+    url('./utils/font/Roboto-Bold-webfont.ttf') format('truetype'),
+    url('./utils/font/Roboto-Bold-webfont.svg') format('svg');
+  font-style: normal;
+} */
+
 .AvatarText {
   font-family: 'Roboto';
   font-style: normal;
-  font-weight: 700;
   font-size: 14px;
+  font-weight: 700;
   position: absolute;
   top: 50%;
   left: 50%;

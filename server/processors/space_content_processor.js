@@ -225,15 +225,18 @@ const spaceContentActivate = async (data) => {
         id
     } = data;
     try {
-        const space_contents_control = await query.get_space_content_controls(id);
+        const space_content_control = await query.get_space_content_controls(id);
         const space_content_markups = await query.get_space_content_markups(id);
+        const space_content = await query.get_space_content_by_id(id);
 
         const result = {
             [commonTypes.USER_CONTENT_ACTIVATE]: {
                 type: 'content_activate',
                 id: id,
                 markups: space_content_markups.rows,
-                controls: space_contents_control.rows,
+                controls: space_content_control.rows,
+                time_last_use: space_content.rows[0].time_last_use
+                
             },
             [commonTypes.CONTENT_ACTIVATED]: {
                 is_success: true,

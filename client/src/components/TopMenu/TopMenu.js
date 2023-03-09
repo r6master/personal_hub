@@ -1,4 +1,6 @@
 import * as React from 'react';
+import QRCode from 'qrcode.react';
+import { Modal } from '@mui/material';
 import './Styles/TopMenu.css';
 import * as commonTypes from './type';
 import ZinnoSpaceLobby from '../Common/Icon/ZinnoSpaceLobby';
@@ -6,11 +8,12 @@ import SpaceActive from '../Common/Icon/SpaceActive';
 import SpaceInactive from '../Common/Icon/SpaceInactive';
 import ContentActive from '../Common/Icon/ContentActive';
 import ContentInactive from '../Common/Icon/ContentInactive';
+import CrossButton from '../Common/Button/Cross';
 import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
-import { extractMenuByNames, extractMenuByID } from '../../utils/auth';
+import { extractMenuByNames, extractMenuByID, setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
@@ -18,6 +21,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import UserAvatar from '../Common/ETC/UserAvatar';
 import { fetchCompanyData, selectModule } from '../../actions';
 import { useLocation } from 'react-router-dom';
+import axios from 'axios';
 
 const notificationMenuStyling = {
     boxShadow: '0px 1px 8px rgba(0, 0, 0, 0.13)',
@@ -25,6 +29,13 @@ const notificationMenuStyling = {
     position: 'absolute',
     borderRadius: '20px',
 };
+
+const myMenuStyling = {
+    boxShadow: '0px 4px 13px rgba(0, 0, 0, 0.25)',
+    borderRadius: '12px',
+    backgroundColor: '#ffffff',
+    marginTop: '8px',
+}
 
 const TopMenu = props => {
     const history = useHistory();
@@ -49,11 +60,16 @@ const TopMenu = props => {
     const [openMenu, setOpenMenu] = React.useState({
         isSettingMenu: false,
         isNotificationMenu: false,
+        isMyMenu: false,
     });
     const [isRemain, setIsRemain] = React.useState(false);
     const notifications = useSelector(state => state.notifications.data);
+    const [isQROpen, setIsQROpen] = React.useState(false);
+    const [qr, setQr] = React.useState(null);
 
     const userToolMenus = extractMenuByNames(level1Menus, ['Setting', 'Notification', 'My']);
+
+    const qrRef = React.useRef(null);
 
     React.useEffect(() => {
         dispatch(fetchCompanyData(current_user.company_id));
@@ -77,6 +93,39 @@ const TopMenu = props => {
         }
     }, [notifications])
 
+    React.useEffect(() => {
+        if (current_user) {
+            fetchQR(current_user.id);
+        }
+        return () => setQr(null);
+    }, [current_user])
+
+    const fetchQR = async id => {
+        const request = await axios.get(`/api/qr?id=${id}`, await checkTokenExpire());
+        let { is_success, result } = request.data;
+        if (is_success) {
+            setQr(result + '&module_name=zinnoHUB');
+        }
+        return is_success;
+    };
+
+    const handleQRClose = () => {
+        setIsQROpen(false);
+    }
+
+    const handleClickOutside = (event) => {
+        if (qrRef.current && !qrRef.current.contains(event.target)) {
+            handleQRClose();
+        }
+    };
+
+    React.useEffect(() => {
+        document.addEventListener('click', handleClickOutside, true);
+        return () => {
+            document.removeEventListener('click', handleClickOutside, true);
+        };
+    }, []);
+
     const handleMenuClick = (menuType, url) => {
         setActivateMenu(menuType);
         history.push(url);
@@ -91,7 +140,7 @@ const TopMenu = props => {
             case 'Notification':
                 return setOpenMenu({ ...openMenu, isNotificationMenu: true });
             case 'My':
-                return history.push('/profile/info');
+                return setOpenMenu({ ...openMenu, isMyMenu: true });
         }
     };
 
@@ -108,7 +157,7 @@ const TopMenu = props => {
 
     const handleClose = () => {
         setAnchorEl(null);
-        setOpenMenu({ isSettingMenu: false, isNotificationMenu: false });
+        setOpenMenu({ isSettingMenu: false, isNotificationMenu: false, isMyMenu: false });
     };
 
     const handleMenuSelect = (module, id) => {
@@ -179,6 +228,24 @@ const TopMenu = props => {
         );
     };
 
+    const handleProfileClick = () => {
+        handleClose();
+        history.push('/profile/info');
+    }
+
+    const handleQRMenuClick = () => {
+        handleClose();
+        setIsQROpen(true);
+    }
+
+    const handleLogoutClick = async () => {
+        await axios.get('/api/logout');
+        setToken('');
+        setRefreshToken('');
+
+        window.location.href = '/';
+    }
+
     const renderMyMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
@@ -210,6 +277,47 @@ const TopMenu = props => {
                         <span style={{ marginBottom: '1px', color: '#4C4C4C' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
                     </div>
                 </StyledToolTip>
+                <Menu
+                    anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'left',
+                    }}
+                    MenuListProps={{
+                        disablePadding: true,
+                    }}
+                    PaperProps={{
+                        sx: myMenuStyling
+                    }}
+                    anchorEl={anchorEl}
+                    open={openMenu.isMyMenu}
+                    onClose={handleClose}
+                >
+                    <div className='MyMenuList'>
+                        <div className="UserInfo">
+                            <div className='ButtonText3' style={{ color: '#4C4C4C' }}>
+                                {current_user.first_name} {current_user.last_name}
+                            </div>
+                            <div className="Caption2" style={{ color: '#7F7F7F' }}>
+                                {current_user.email}
+                            </div>
+                        </div>
+                        <div className='MyMenuListItem Body1' onClick={handleProfileClick}>
+                            Profile
+                        </div>
+                        <div className='MyMenuListItem Body1' onClick={handleQRMenuClick}>
+                            QR Code
+                        </div>
+                        <div className='MyMenuListItem Body1' onClick={handleLogoutClick}>
+                            <div style={{ color: '#FF6565' }}>
+                                Log Out
+                            </div>
+                        </div>
+                    </div>
+                </Menu>
             </React.Fragment>
         );
     };
@@ -267,6 +375,36 @@ const TopMenu = props => {
         )
     }
 
+    const renderQRModal = (
+        <Modal open={isQROpen} onClose={handleQRClose}
+            BackdropProps={{ style: { backgroundColor: 'rgba(0, 0, 0, 0.2)' } }}
+            ref={qrRef}>
+            <div className="QRModal">
+                <div className="QRHeader">
+                    <div className="ButtonText1 Title">
+                        QR Code
+                    </div>
+                    <div className="QRClose">
+                        <CrossButton onClick={() => setIsQROpen(false)} size="12" />
+                    </div>
+                </div>
+                <div className="QRLayout">
+                    <div className="QRContainer" >
+                        {qr && <QRCode value={JSON.stringify(qr)} size={240} />}
+                    </div>
+                    <div className="QRDescription">
+                        <div className="SmallTitle" style={{ color: '#000000' }}>
+                            Sign in with QR Code
+                        </div>
+                        <div className="Caption1" style={{ color: '#4c4c4c' }}>
+                            Scan this with the Scanner app to sign in instantly.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Modal>
+    )
+
     return (
         <>
             {!location.pathname.includes('/space/view') && (
@@ -322,6 +460,7 @@ const TopMenu = props => {
                     </div>
                 </div>
             )}
+            {renderQRModal}
         </>
     );
 };

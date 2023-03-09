@@ -184,6 +184,7 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
 };
 
 export const joinWebRTC = (spaceID, userID) => {
+    if(!connect) return;
     if (process.env.REACT_APP_START_TYPE === 'development') {
         console.log('joining space');
     }
@@ -306,6 +307,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
 };
 
 export const leaveWebRtcSokcet = (spaceID, userID) => {
+    if(!connect) return;
     if (process.env.REACT_APP_START_TYPE === 'development') {
         console.log('leaving space');
     }
@@ -640,6 +642,7 @@ function onICEConnectionStateChange(spaceID, targetUser) {
 }
 
 export const reconnectWebrtc = (globalDispatch, spaceID, targetUser) => {
+    if(!connect) return;
     connect.emit('check_ready', { spaceID, targetList: [targetUser] });
     globalDispatch(
         setWebRTCUser({
@@ -733,6 +736,7 @@ export const changeTrack = videoTrack => {
 
 export const testReconnectWebrtc = spaceID => {
     try {
+        if(!connect) return;
         let targetList = [];
         for (const userID in connectionStatus) {
             if (userID !== selfID) {
