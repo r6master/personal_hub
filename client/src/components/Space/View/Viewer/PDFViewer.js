@@ -257,7 +257,6 @@ const PDFViewer = props => {
                             syncPan(content.control.page, content.control.pan, ratio);
                             pan.current = content.control.pan;
             
-
                             let page = null;
                             if (content.control.page) {
                                 page = content.control.page;
@@ -363,7 +362,7 @@ const PDFViewer = props => {
             const addPage = renderingWindow.filter(x => !oldWindow.includes(x));
             const removePage = oldWindow.filter(x => !renderingWindow.includes(x));
     
-            console.log(`target page : ${targetPage} old window : ${oldWindow.toString()} -> rendering page : [${renderingWindow.toString()}](added page : [${addPage.toString()}], deleted page : [${removePage.toString()}])`);
+            // console.log(`target page : ${targetPage} old window : ${oldWindow.toString()} -> rendering page : [${renderingWindow.toString()}](added page : [${addPage.toString()}], deleted page : [${removePage.toString()}])`);
     
             // remove pages
             for (let i=0; i<removePage.length; i++) {
@@ -1085,61 +1084,51 @@ const PDFViewer = props => {
         handleRemoveObject({ target: target });
     }
 
-    const handleScrollPage = e => {
-        pageInfo.current = {
-            ...pageInfo.current,
-            currentScrollY: pdfViewerRef.current.scrollTop,
-        };
+    const getScrollPage = (screen) => {
+        const verticalScrollCenter = screen.scrollTop + screen.clientHeight * 0.5;
 
-        try {
-            if (!isScroll) {
-                setIsScroll(true);
-                return;
-            }
+        let pageBoundIndex = 0;
+        let page;
 
-            if (isControl) {
-                sendPanData();
-            }
-
-            const scrollY = pdfViewerRef.current.scrollTop;
-            const screenHeight = pdfViewerRef.current.clientHeight * 0.3;
-            let currentPage = pageInfo.current.currentPage;
-            //let totalPage = totalPage;
-
-            const currentPagePosition =
-                (currentPage - 1) *
-                    originImages.current[currentPage].height *
-                    (zoom.current * 0.01) -
-                screenHeight;
-            const nextPagePosition =
-                currentPage + 1 >= totalPage
-                    ? currentPage * originImages.current[totalPage].height * (zoom.current * 0.01) -
-                      screenHeight
-                    : currentPage *
-                          originImages.current[currentPage + 1].height *
-                          (zoom.current * 0.01) -
-                      screenHeight;
-            // 이전의 스크롤 위치 비교
-            if (!(scrollY > currentPagePosition && scrollY < nextPagePosition)) {
-                let tempPage = currentPage;
-                if (scrollY >= nextPagePosition) {
-                    tempPage = currentPage >= totalPage ? totalPage : currentPage + 1;
+        // make page boundary index
+        for (let i=1; i <=totalPage; i++) {
+            if(originImages.current[i]) {
+                const targetPageSize = originImages.current[i].height * (zoom.current * 0.01);
+                
+                if (verticalScrollCenter >= pageBoundIndex && verticalScrollCenter < (pageBoundIndex + targetPageSize)) {
+                    page = i;
+                    break;
                 } else {
-                    tempPage = currentPage <= 1 ? 1 : currentPage - 1;
+                    pageBoundIndex += targetPageSize;
                 }
-                pageInfo.current = {
-                    ...pageInfo.current,
-                    currentPage: tempPage,
-                };
-                dispatch(setSpaceContentControlPage(content.id, tempPage));
-                queueRenderPage(tempPage);
             }
+        }
 
-            console.log(`scroll : ${scrollY}, page : ${currentPage}`)
-        } catch (ex) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
+        return page;
+    }
+
+    const handleScrollPage = () => {
+        const scrollPage = getScrollPage(pdfViewerRef.current);
+
+        console.log(`previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`);
+
+        if (scrollPage && scrollPage != pageInfo.current) {
+            //update page info
+            pageInfo.current = {
+                ...pageInfo.current,
+                currentPage: scrollPage,
+                currentScrollY: pdfViewerRef.current.scrollTop,
+            };
+
+            //request to render
+            dispatch(setSpaceContentControlPage(content.id, scrollPage));
+            queueRenderPage(scrollPage);
+        } else {
+            // update scroll info
+            pageInfo.current = {
+                ...pageInfo.current,
+                currentScrollY: pdfViewerRef.current.scrollTop,
+            };
         }
     };
 
