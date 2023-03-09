@@ -8,6 +8,10 @@ import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
 import { reconnectWebrtc, testDatachannelPing } from '../webrtcSocket';
+import InviteUser from '../../Common/Icon/InviteUser';
+import UserInviteModal from './UserInviteModal';
+// import ArrowLeft from '../../Common/Button/ArrowLeft';
+// import Cross from '../../Common/Button/Cross';
 
 const AttendeesModal = props => {
     const { isOpen, space, onClose, sampleData } = props;
@@ -15,6 +19,7 @@ const AttendeesModal = props => {
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
     const [users, setUsers] = React.useState([]);
+    const [isInviteModalOpen, setIsInviteModalOpen] = React.useState(false);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const currentUser = useSelector(state => state.current_user);
 
@@ -63,8 +68,8 @@ const AttendeesModal = props => {
 
         if (cUser) {
             result.push(
-                <div className="UserList">
-                    <UserAvatar user={cUser} />
+                <div className="UserList ModalRow">
+                    <UserAvatar user={cUser} size={50} />
                     <div className="InfoText">
                         <label className="Body1 Name">
                             {`${cUser.first_name} ${cUser.last_name}`}
@@ -109,8 +114,8 @@ const AttendeesModal = props => {
             }
 
             result.push(
-                <div className="UserList">
-                    <UserAvatar user={ncUser[i]} color={color} />
+                <div className="UserList ModalRow">
+                    <UserAvatar user={ncUser[i]} color={color} size={50} />
                     <div className="InfoText">
                         <label className="Body1 Name">
                             {`${ncUser[i].first_name} ${ncUser[i].last_name}`}
@@ -148,6 +153,11 @@ const AttendeesModal = props => {
         return result;
     };
 
+    const handleInviteUserButton = () => {
+        setIsInviteModalOpen(true);
+        setKeyword('');
+    };
+
     const renderContents = (
         <div className="AttendeesModalFrame">
             <div
@@ -155,7 +165,7 @@ const AttendeesModal = props => {
                     isActivateSearch || keyword.length > 0 ? 'FrameActivate SearchBox' : 'SearchBox'
                 }
             >
-                <SearchIcon size={24} color={'#B8BEC5'} />
+                <SearchIcon size={24} color={'#7F7F7F'} />
                 <input
                     onKeyPress={handleKeyPress}
                     onChange={handleChange}
@@ -176,21 +186,40 @@ const AttendeesModal = props => {
                     If the connection is bad, press the button on the right to reconnect.
                 </label>
             </div>
+            <div className="ModalRow InviteUserButton" onClick={handleInviteUserButton}>
+                <InviteUser />
+                <span className="ButtonText4">Invite user</span>
+            </div>
             <div>{renderUsers()}</div>
         </div>
     );
 
+    const handleInviteModalClose = () => {
+        setIsInviteModalOpen(false);
+    };
+
+    const renderInviteModal = () => {
+        if (isInviteModalOpen) {
+            return (
+                <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} />
+            );
+        }
+    };
+
     return (
-        <BaseFrameModal
-            title={'Attendee'}
-            isOpen={isOpen}
-            isRightClose={true}
-            onClick={onClose}
-            contents={renderContents}
-            action={null}
-            width={'705px'}
-            height={'auto'}
-        />
+        <>
+            <BaseFrameModal
+                title={'Attendee'}
+                isOpen={isOpen}
+                isRightClose={true}
+                isHeader={isInviteModalOpen ? false : true}
+                onClick={onClose}
+                contents={isInviteModalOpen ? renderInviteModal() : renderContents}
+                action={null}
+                width={'705px'}
+                height={'auto'}
+            />
+        </>
     );
 };
 
