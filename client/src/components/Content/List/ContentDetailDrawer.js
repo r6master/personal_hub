@@ -376,6 +376,7 @@ function ContentDetailDrawer(props) {
             const { title, id, thumbnail_url, type } = content;
             const thumbnailBase64 = await fetch(thumbnail_url);
             const thumbnailBlob = await thumbnailBase64.blob();
+            console.log(typeof thumbnailBase64, typeof thumbnailBlob)
             let data = {
                 title,
                 id,
