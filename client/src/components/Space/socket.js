@@ -9,7 +9,6 @@ import {
     updateSpaceContent,
     removeSpaceContent,
     setSpaceActivatedContent,
-    resetSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPage,
     setSpaceContentControlPan,
@@ -379,8 +378,6 @@ export const subscribeHubSocket = (
                     let content = {
                         ...activateContent,
                         id: data.id,
-
-                        isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
                             pan:
@@ -395,7 +392,6 @@ export const subscribeHubSocket = (
                         markups: data.markups,
                     };
                     dispatch(setSpaceActivatedContent(content));
-                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.USER_CONTROL_TAKE) {
@@ -459,7 +455,6 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
-                    dispatch(resetSpaceActivatedContent());
                     dispatch(removeSpaceContent(transaction.data.content_id));
                 }
 
@@ -677,7 +672,6 @@ export const openCam = (space_id, sender_id, option) => {
             },
         },
     ];
-    console.log(data);
     socket.emit('zinno_event', data);
 };
 

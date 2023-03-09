@@ -118,10 +118,10 @@ const LocalVideo = props => {
     }, [isComponentReset]);
 
     React.useEffect(async () => {
-        if (isPlay !== content.control.isPlay) {
+        if (content.control.isPlay !== null && isPlay !== content.control.isPlay) {
             setIsPlay(content.control.isPlay);
         }
-    }, [content.control]);
+    }, [content && content.control]);
 
     React.useEffect(async () => {
         if (!image) return;

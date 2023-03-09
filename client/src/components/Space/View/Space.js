@@ -65,7 +65,6 @@ const Space = props => {
     const currentUser = useSelector(state => state.current_user);
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(true);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
@@ -446,19 +445,17 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            // if (space.contents[i].type === types.IMAGE_TOOL) {
-            //     result.push(
-            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-            //             <ImageViewer
-            //                 isFollow={isFollow}
-            //                 content={space.contents[i]}
-            //                 isControl={isControl}
-            //                 width={ref && ref.current && ref.current.clientWidth}
-            //                 height={ref && ref.current && ref.current.clientHeight}
-            //             />
-            //         </div>,
-            //     );
-            // }
+            if (space.contents[i].info.type === types.IMAGE_TOOL) {
+                result.push(
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                        <ImageViewer
+                            content={space.contents[i]}
+                            isControl={space.users.controller === currentUser.data.id}
+                        />
+                    </div>,
+                );
+            }
+
             if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
                     <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
@@ -517,9 +514,7 @@ const Space = props => {
                         space.contents &&
                         space.contents.map(element => (
                             <ContentListItem
-                                key={element.id}
                                 content={element}
-                                currentUser={currentUser.data.id}
                                 onClick={handleContentCloseClick}
                                 handleNotificationOpen={handleNotificationOpen}
                             />

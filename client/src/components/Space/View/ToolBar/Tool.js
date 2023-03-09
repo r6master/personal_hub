@@ -593,7 +593,7 @@ const ToolBar = props => {
         return (
             <>
                 <div
-                    className="toolbarContainer"
+                    className="ToolBarOptionContainer"
                     style={{
                         left: xPosition,
                     }}
