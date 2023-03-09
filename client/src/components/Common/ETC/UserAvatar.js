@@ -29,7 +29,7 @@ const UserAvatar = props => {
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
-                            border: '1px solid #E6E6E6'
+                            border: '1px solid #E6E6E6',
                         }}
                     >
                         <span className={iconSize >= 150 ? 'ProfileAvatarText' : 'AvatarText'}>
@@ -40,12 +40,14 @@ const UserAvatar = props => {
                 );
             } else {
                 tempAvatar = (
-                    <div style={{
-                        backgroundColor: '#ffffff',
-                        borderRadius: '50%',
-                        tabindex: '-1',
-                        border: 'none'
-                    }}>
+                    <div
+                        style={{
+                            backgroundColor: '#ffffff',
+                            borderRadius: '50%',
+                            tabindex: '-1',
+                            border: 'none',
+                        }}
+                    >
                         <Avatar
                             alt={user.first_name[0] + user.last_name[0]}
                             src={user.profile_url}
@@ -60,8 +62,10 @@ const UserAvatar = props => {
 
             if (isTooltip === true) {
                 tempAvatar = (
-                    <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>{tempAvatar}</StyledToolTip>
-                )
+                    <StyledToolTip title={`${user.first_name} ${user.last_name}`} arrow>
+                        {tempAvatar}
+                    </StyledToolTip>
+                );
             }
 
             if (color) {

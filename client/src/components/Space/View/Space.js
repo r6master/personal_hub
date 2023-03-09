@@ -62,6 +62,8 @@ import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import NoteIcon from '../../Common/Icon/NoteIcon';
+import ChatIcon from '../../Common/Icon/Chat';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -358,8 +360,17 @@ const Space = props => {
         }
     };
 
-    const handleChatClick = isChat => {
-        setIsChat(isChat);
+    const handleChatClick = () => {
+        setIsChat(!isChat);
+        if (isMemo) {
+            setIsMemo(false);
+        }
+    };
+    const handleMemoClick = () => {
+        setIsMemo(!isMemo);
+        if (isChat) {
+            setIsChat(false);
+        }
     };
 
     const handleMicClick = () => {
@@ -887,7 +898,43 @@ const Space = props => {
                                 )}
                             </div>
                         </div>
-                        {!isMemo && (
+
+                        <div className="RightSidebarContainer">
+                            <div className="ControlButtonsContainer">
+                                <div
+                                    className={
+                                        isChat
+                                            ? 'ControlButton ControlButtonActive'
+                                            : 'ControlButton'
+                                    }
+                                    onClick={handleChatClick}
+                                >
+                                    <ChatIcon color={isChat ? '#ffffff' : null} />
+                                </div>
+                                <div
+                                    className={
+                                        isMemo
+                                            ? 'ControlButtonActive ControlButton'
+                                            : 'ControlButton'
+                                    }
+                                    onClick={handleMemoClick}
+                                >
+                                    <NoteIcon color={isMemo ? '#ffffff' : null} />
+                                </div>
+                            </div>
+                            {isChat && <Chat spaceTitle={space.title} />}
+                            {isMemo && (
+                                <div className="MemoContainer">
+                                    <Memo
+                                        content={content}
+                                        onNotificationOpen={handleNotificationOpen}
+                                        onClose={() => setIsMemo(!isMemo)}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* {!isMemo && (
                             <div className="ChatContainer">
                                 <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
                                     <ChatButton
@@ -898,8 +945,8 @@ const Space = props => {
                                 </div>
                                 {isChat && <Chat spaceTitle={space.title} />}
                             </div>
-                        )}
-                        {isMemo && (
+                        )} */}
+                        {/* {isMemo && (
                             <div className="MemoContainer">
                                 <Memo
                                     content={content}
@@ -907,7 +954,7 @@ const Space = props => {
                                     onClose={() => setIsMemo(!isMemo)}
                                 />
                             </div>
-                        )}
+                        )} */}
                         {renderModal()}
                     </div>
                 </div>

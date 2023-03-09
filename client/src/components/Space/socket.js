@@ -149,7 +149,7 @@ export const subscribeHubSocket = (
                             controls: content.controls,
                             markups: content.markups,
                             activate: true,
-                            time_last_use: content.time_last_use
+                            time_last_use: content.time_last_use,
                         }),
                     );
                 }
@@ -338,7 +338,7 @@ export const closeContent = (space_id, content_id) => {
     ]);
 };
 
-export const chatSocket = message => {
+export const chatSocket = (message, sender) => {
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -349,6 +349,7 @@ export const chatSocket = message => {
             data: {
                 sender_id,
                 message,
+                sender,
             },
         },
     ]);
