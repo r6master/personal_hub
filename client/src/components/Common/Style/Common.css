@@ -946,15 +946,6 @@
   flex: 1;
 }
 
-.CommonTableLayout .CommonTableContainer {
-  overflow: auto;
-  -ms-overflow-style: none;
-}
-
-.CommonTableLayout .CommonTableContainer::-webkit-scrollbar {
-  display: none;
-}
-
 .CommonTableLayout .CommonTableBox {
   display: flex;
   flex-direction: column;
@@ -987,7 +978,7 @@
   align-items: center;
   margin: 0;
   padding: 16px 24px 8px;
-  border-bottom: 2px solid #E6E6E6;
+  border-bottom: 1px solid #E6E6E6;
   border-radius: 4px 4px 0px 0px;
   gap: 24px;
 }

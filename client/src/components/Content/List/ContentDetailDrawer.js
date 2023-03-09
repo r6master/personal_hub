@@ -22,6 +22,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import axios from 'axios';
 import PrivateLevel from '../../Common/Icon/PrivateLevel';
 import GroupLevel from '../../Common/Icon/GroupLevel';
+import PublicLevel from '../../Common/Icon/PublicLevel';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
 function ContentDetailDrawer(props) {
@@ -47,7 +48,6 @@ function ContentDetailDrawer(props) {
         level: '',
         description: '',
     });
-    const [privacyLevelItemList, setPrivacyLevelItemList] = React.useState([]);
     const [searchList, setSearchList] = React.useState([]);
     const [searchValue, setSearchValue] = React.useState('');
     const [selectedUserList, setSelectedUserList] = React.useState([]);
@@ -70,11 +70,6 @@ function ContentDetailDrawer(props) {
             description: tmp.description
         })
     }, [content])
-
-    React.useEffect(() => {
-        let list = privacyLevelItem.filter(level => level.name !== 'public');
-        setPrivacyLevelItemList(list);
-    }, [])
 
     const initAccessSettingModal = () => {
         setIsAccessEdit(false);
@@ -198,6 +193,8 @@ function ContentDetailDrawer(props) {
                 return <PrivateLevel size={iconSize} />
             case 'group':
                 return <GroupLevel size={iconSize} />
+            case 'public':
+                return <PublicLevel size={iconSize} />
         }
     };
 
@@ -326,7 +323,7 @@ function ContentDetailDrawer(props) {
                                 <div className="AccessPrivacyInfo">
                                     <BaseSelectBox
                                         title={'Privacy level'}
-                                        item={privacyLevelItemList}
+                                        item={privacyLevelItem}
                                         value={privacyLevel.id ? privacyLevel.id : null}
                                         onChange={handleChangePrivacyLevel}
                                         clear={false}

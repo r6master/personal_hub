@@ -92,9 +92,9 @@ const Pagination = props => {
                     <IconButton
                         onClick={handleMovePrevPage}
                         className="Arrow Left"
-                        disabled={lastPresentPage < 5 ? true : false}
+                        disabled={(lastPresentPage < 5 || page.currentPage === 0) ? true : false}
                     >
-                        <ChevronLeft size={24} color={lastPresentPage < 5 ? '#E7E9EC' : null} />
+                        <ChevronLeft size={24} color={(lastPresentPage < 5 || page.currentPage === 0) ? '#E7E9EC' : null} />
                     </IconButton>
                 </li>
                 {renderPage()}
