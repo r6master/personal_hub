@@ -568,10 +568,10 @@ const Space = props => {
         return result;
     };
 
-    const renderSideToolbar = () => {
+    const renderContentList = () => {
         return (
-            <div className={isContentList ? 'SideToolbarContainerOn' : 'SideToolbarContainerOff'}>
-                <div className="SubScreenBox">
+            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
+                <div className="ContentListBox" style={{ marginTop: isControl === true ? '72px' : '' }}>
                     {space &&
                         space.contents &&
                         space.contents.map(element => (
@@ -824,7 +824,7 @@ const Space = props => {
                             </div>
                         )}
 
-                        {renderSideToolbar()}
+                        {renderContentList()}
 
                         <div ref={ref} className="ContentsScreen">
                             {!isContents && (
