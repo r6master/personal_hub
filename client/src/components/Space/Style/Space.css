@@ -484,7 +484,6 @@
     flex-direction: column;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    margin-top: 72px;
     width: 100%;
 }
 

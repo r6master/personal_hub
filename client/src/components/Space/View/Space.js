@@ -567,7 +567,7 @@ const Space = props => {
         return (
             <div className="ContentTopOptionContainer">
                 <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '' }}
+                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
                     onClick={() => {
                         handleContentOpen();
                     }}>
@@ -577,7 +577,7 @@ const Space = props => {
                         : null}
                 </button>
                 <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '' }}
+                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
@@ -597,7 +597,7 @@ const Space = props => {
                 {isControl === true ?
                     renderContentsOption('full')
                     : null}
-                <div className="ContentListBox">
+                <div className="ContentListBox" style={{ marginTop: isControl === true ? '72px' : '' }}>
                     {space &&
                         space.contents &&
                         space.contents.map(element => (
