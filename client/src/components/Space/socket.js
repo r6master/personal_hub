@@ -16,7 +16,7 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentMarkupLaser,
-    setSpaceContentControlIsPlay
+    setSpaceContentControlIsPlay,
 } from '../../actions';
 import * as types from './type';
 
@@ -128,6 +128,12 @@ export const subscribeHubSocket = (
                                     id: content.user_id,
                                     name: `${content.first_name} ${content.last_name}`,
                                 },
+                                subContents:
+                                    content.data &&
+                                    ((Object.keys(content.data).includes('sub-resources') &&
+                                        content.data['sub-resources']) ||
+                                        (Object.keys(content.data).includes('chpaters') &&
+                                            content.data['chpaters'])),
                                 isActivated: false,
                                 control: {
                                     page: pan && pan.data.page ? pan.data.page : 1,
@@ -250,6 +256,14 @@ export const subscribeHubSocket = (
                             id: transaction.data.content.user_id,
                             name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
                         },
+                        subContents:
+                            transaction.data.content.data &&
+                            ((Object.keys(transaction.data.content.data).includes(
+                                'sub-resources',
+                            ) &&
+                                transaction.data.content.data['sub-resources']) ||
+                                (Object.keys(transaction.data.content.data).includes('chapters') &&
+                                    transaction.data.content.data['chapters'])),
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,

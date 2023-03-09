@@ -36,13 +36,11 @@ const VideoViewer = props => {
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const contentControl = useSelector(state => state.content_control);
+    const toolbar = useSelector(state => state.space.toolbar);
     const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
-    const currentUser = useSelector(state => state.current_user);
     const [timeLine, setTimeLine] = React.useState({
-        state: types.PAUSE_TOOL,
+        state: false,
         currentTime: 0,
         totalTime: 0,
     });
@@ -51,7 +49,6 @@ const VideoViewer = props => {
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
-    const resizeContentInfo = React.useRef(content);
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
@@ -132,12 +129,11 @@ const VideoViewer = props => {
 
     //control
     React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id || isControl) return;
-
-        if (contentControl.control.mode === types.TIMELINE_TOOL) {
-            applyControl(contentControl.control);
+        if (isControl) return;
+        if (content.control.timeline === timeLine.currentTime) {
+            applyControl(content.control);
         }
-    }, [contentControl]);
+    }, [content.control]);
 
     React.useEffect(() => {
         if (!isPlay) {
@@ -158,32 +154,32 @@ const VideoViewer = props => {
             fabricObject.on('object:added', handleAddedObject);
             fabricObject.on('object:removed', hadleRemoveObject);
 
-            if (toolBarOption.mode === types.PEN_TOOL) {
+            if (toolbar.mode === types.PEN_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
                 let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorCode;
-                brush.width = toolBarOption.option.weight * 4 + 5;
+                brush.color = toolbar.option.color.colorCode;
+                brush.width = toolbar.option.weight * 4 + 5;
             }
 
-            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
+            if (toolbar.mode === types.HIGHLIGHT_TOOL) {
                 fabricObject.isDrawingMode = true;
                 fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
                 let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorACode;
-                brush.width = toolBarOption.option.weight * 4 + 15;
+                brush.color = toolbar.option.color.colorACode;
+                brush.width = toolbar.option.weight * 4 + 15;
             }
 
-            if (toolBarOption.mode === types.ERASER_TOOL) {
+            if (toolbar.mode === types.ERASER_TOOL) {
                 fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
                 fabricObject.freeDrawingBrush.width = 5;
                 fabricObject.freeDrawingBrush.color = 'white';
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
                     let removeMarkupIds = [];
-                    for(const obj of targets){
+                    for (const obj of targets) {
                         fabricObject.remove(obj);
-                        removeMarkupIds.push(obj.id)
+                        removeMarkupIds.push(obj.id);
                     }
                     dispatch(removeContentMarkUps(removeMarkupIds));
                 });
@@ -193,7 +189,7 @@ const VideoViewer = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [toolBarOption]);
+    }, [toolbar]);
 
     const eventOff = () => {
         fabricObject.defaultCursor = 'default';
@@ -218,7 +214,7 @@ const VideoViewer = props => {
     const handleAddedObject = e => {
         e.target.set({
             id: uuid_v4(),
-            type: toolBarOption.mode,
+            type: toolbar.mode,
             selectable: false,
             selectionLineWidth: 3,
             defaultCursor: 'default',
@@ -238,7 +234,7 @@ const VideoViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -256,7 +252,7 @@ const VideoViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -413,10 +409,9 @@ const VideoViewer = props => {
         if (content.controls) {
             control_play =
                 content.controls !== null
-                    ? content.controls
-                          .find(element => {
-                              if (element && element.mode === types.TIMELINE_TOOL) return element;
-                          })
+                    ? content.controls.find(element => {
+                          if (element && element.mode === types.TIMELINE_TOOL) return element;
+                      })
                     : [];
         }
 
@@ -559,12 +554,12 @@ const VideoViewer = props => {
     };
 
     const handleVideoPlay = value => {
-        if(!isControl) return;
+        if (!isControl) return;
         let state = null;
         if (value) {
-            state = types.PLAY_TOOL;
+            state = true;
         } else {
-            state = types.PAUSE_TOOL;
+            state = false;
         }
         setIsPlay(value);
         setTimeLine({
@@ -584,12 +579,12 @@ const VideoViewer = props => {
     const applyControl = element => {
         const observedVideoElement = ref && ref.current;
 
-        if (element.data.state === types.PLAY_TOOL) {
-            observedVideoElement.currentTime = element.data.timeline;
+        if (element.isPlay === true) {
+            observedVideoElement.currentTime = element.timeline;
             observedVideoElement.play();
             setIsPlay(true);
-        } else if (element.data.state === types.PAUSE_TOOL) {
-            observedVideoElement.currentTime = element.data.timeline;
+        } else if (element.isPlay === false) {
+            observedVideoElement.currentTime = element.timeline;
             observedVideoElement.pause();
             setIsPlay(false);
         }
@@ -616,7 +611,7 @@ const VideoViewer = props => {
                 content_id: content.id,
                 mode: types.TIMELINE_TOOL,
                 data: {
-                    state: !observedVideoElement.paused ? types.PLAY_TOOL : types.PAUSE_TOOL,
+                    isPlay: !observedVideoElement.paused,
                     timeline: timeLine.currentTime,
                 },
             };
@@ -636,7 +631,7 @@ const VideoViewer = props => {
             content_id: content.id,
             mode: types.TIMELINE_TOOL,
             data: {
-                state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
+                state: timeLine.state,
                 timeline: changeTime,
             },
         };
@@ -668,7 +663,7 @@ const VideoViewer = props => {
         setIsPlay(false);
         setTimeLine({
             ...timeLine,
-            state: types.PAUSE_TOOL,
+            state: false,
         });
         observedVideoElement.pause();
     };
@@ -687,7 +682,7 @@ const VideoViewer = props => {
                 content_id: content.id,
                 mode: types.TIMELINE_TOOL,
                 data: {
-                    state: types.PLAY_TOOL,
+                    state: true,
                     timeline: observedVideoElement.currentTime,
                 },
             };
@@ -795,7 +790,7 @@ const VideoViewer = props => {
                             </button>
                         )}
                         {!isPlay
-                            ? Object.keys(toolBarOption).length !== 0 &&
+                            ? Object.keys(toolbar).length !== 0 &&
                               isControl && (
                                   <ToolBar
                                       toolType={types.VIDEO_TOOL}

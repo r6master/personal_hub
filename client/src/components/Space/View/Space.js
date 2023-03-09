@@ -367,7 +367,7 @@ const Space = props => {
     const handleExitSpace = () => {
         setIsComponentReset(true);
         exitSpace(space.info.id);
-        dispatch(resetSpaceActivatedContent())
+        dispatch(resetSpaceActivatedContent());
     };
 
     const handleClearSpace = () => {
@@ -467,26 +467,28 @@ const Space = props => {
                 );
             }
 
-            // if (space.contents[i].type === types.VIDEO_TOOL) {
+            // if (space.contents[i].info.type === types.VIDEO_TOOL) {
             //     result.push(
-            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-            //             <VideoViewer content={space.contents[i]} isControl={isControl} />
-            //         </div>,
-            //     );
-            // }
-
-            // if (space.contents[i].type === types.BUNDLE_TOOL) {
-            //     result.push(
-            //         <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-            //             <BundleViewer
+            //         <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+            //             <VideoViewer
             //                 content={space.contents[i]}
-            //                 isControl={isControl}
-            //                 onNotificationOpen={handleNotificationOpen}
-            //                 spaceID={space.id}
+            //                 isControl={space.users.controller === currentUser.data.id}
             //             />
             //         </div>,
             //     );
             // }
+
+            if (space.contents[i].info.type === types.BUNDLE_TOOL) {
+                result.push(
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                        <BundleViewer
+                            content={space.contents[i]}
+                            isControl={space.users.controller === currentUser.data.id}
+                            spaceID={space.info.id}
+                        />
+                    </div>,
+                );
+            }
 
             if (
                 space.contents[i].info.module_name !== 'zinnoGLASS' &&
