@@ -79,6 +79,7 @@ const PDFViewer = props => {
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
+        console.log(pdfViewerRef)
         initPdfInfo();
         setIsFollow(true);
     }, []);
@@ -194,7 +195,7 @@ const PDFViewer = props => {
         div.id = `scroll-${content.id}`;
         pdfViewerRef.current.appendChild(div);
 
-        const pdfjsLib = await getPdfHandler();
+        const pdfjsLib = getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.info.url);
         let images = {};
         loadingTask.promise.then(async (pdf) => {
@@ -253,10 +254,9 @@ const PDFViewer = props => {
                             dispatch(setSpaceContentControlZoom(content.id, ratio * 100));
                             zoom.current = ratio * 100;
 
-                            setTimeout(() => {
-                                syncPan(content.control.page, content.control.pan, ratio);
-                                pan.current = content.control.pan;
-                            }, [1000]);
+                            syncPan(content.control.page, content.control.pan, ratio);
+                            pan.current = content.control.pan;
+            
 
                             let page = null;
                             if (content.control.page) {
@@ -276,6 +276,19 @@ const PDFViewer = props => {
             }
         });
     };
+
+    function removeDOM(targetID) {
+        return new Promise((resolve, reject) => {
+            let domObject = document.getElementById(targetID);
+            if (domObject) {
+                domObject.remove();
+                resolve();
+            } else {
+                console.log(`${targetID} DOM remove failed`);
+                // reject(new Error(`${targetID} DOM remove failed`));
+            }
+        });
+    }
 
     function removeDOM(targetID) {
         return new Promise((resolve, reject) => {
