@@ -826,7 +826,7 @@ const Space = props => {
 
                         {renderContentList()}
 
-                        <div ref={ref} className="ContentsScreen">
+                        <div ref={ref} className="ContentsScreen" style={{ marginLeft: isContentList === true ? '320px' : '' }}>
                             {!isContents && (
                                 <img
                                     alt="temp-screen"
