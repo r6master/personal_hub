@@ -134,14 +134,9 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
-        if (isControl) {
-            for (let key of Object.keys(fabricObjects)) {
-                setToolEventHandler({ mode: types.WAND_TOOL }, fabricObjects[key]);
-            }
-        } else {
-            for (let key of Object.keys(fabricObjects)) {
-                eventOff(fabricObjects[key]);
-            }
+        
+        for (let key of Object.keys(fabricObjects)) {
+            setToolEventHandler({ mode: types.WAND_TOOL }, fabricObjects[key]);
         }
     }, [isControl]);
 
@@ -303,15 +298,14 @@ const PDFViewer = props => {
         });
     }
 
-    function removeDOM(targetID) {
+    function displseFabric(targetID) {
         return new Promise((resolve, reject) => {
-            let domObject = document.getElementById(targetID);
-            if (domObject) {
-                domObject.remove();
+            try {
+                fabricObjects[targetID].dispose();
+                delete fabricObjects[targetID];
                 resolve();
-            } else {
-                console.log(`${targetID} DOM remove failed`);
-                // reject(new Error(`${targetID} DOM remove failed`));
+            } catch {
+                reject(`${targetID} dispose failed`);
             }
         });
     }
@@ -323,8 +317,7 @@ const PDFViewer = props => {
                 domObject.remove();
                 resolve();
             } else {
-                console.log(`${targetID} DOM remove failed`);
-                // reject(new Error(`${targetID} DOM remove failed`));
+                reject(`${targetID} DOM remove failed`);
             }
         });
     }
@@ -389,15 +382,18 @@ const PDFViewer = props => {
             const addPage = renderingWindow.filter(x => !oldWindow.includes(x));
             const removePage = oldWindow.filter(x => !renderingWindow.includes(x));
 
+            console.log(`rendering (${targetPage} page), target window : [${renderingWindow.toString()}] removed page : [${removePage.toString()}] added page : [${addPage.toString()}]`)
+
             // remove pages
             for (let i = 0; i < removePage.length; i++) {
                 const key = removePage[i];
-                if (fabricObjects[key]) {
-                    fabricObjects[key].dispose();
-                    delete fabricObjects[key];
-                }
+                displseFabric(key)
+                .then()
+                .catch((error) =>{console.log(error)});
 
-                await removeDOM('page-' + content.id + '-' + key);
+                removeDOM('page-' + content.id + '-' + key)
+                .then()
+                .catch((error) =>{console.log(error)});
             }
 
             // add pages
@@ -566,7 +562,7 @@ const PDFViewer = props => {
         const currentPageSize = originImages.current[page];
 
         if (currentPageSize) {
-            console.log('SCROLL TOP UPDATED - applyPage');
+            // console.log('SCROLL TOP UPDATED - applyPage');
 
             //update variable
             pageInfo.current = {
@@ -591,7 +587,7 @@ const PDFViewer = props => {
             // update dom
             pdfViewerRef.current.scrollTop = scrollTop;
 
-            console.log('SCROLL TOP UPDATED - applyPan' + pdfViewerRef.current.scrollTop);
+            // console.log('SCROLL TOP UPDATED - applyPan' + pdfViewerRef.current.scrollTop);
 
             //update variable
             pageInfo.current = {
@@ -621,8 +617,8 @@ const PDFViewer = props => {
                 `current scrolltop ${pdfViewerRef.current.scrollTop}, updated top ${scrollTop}`,
             );
 
-            await updateScrollTop(pdfViewerRef.current, scrollTop);
-            // pdfViewerRef.current.scrollTop = scrollTop;
+            // await updateScrollTop(pdfViewerRef.current, scrollTop);
+            pdfViewerRef.current.scrollTop = scrollTop;
             pdfViewerRef.current.scrollLeft =
                 (point_ratio.x - rtCenterW) * pdfViewerRef.current.scrollWidth;
 
@@ -631,81 +627,83 @@ const PDFViewer = props => {
                 currentPage: currentPage,
                 currentScrollY: pdfViewerRef.current.scrollTop,
             };
-            console.log('SCROLL TOP UPDATED - syncPan' + pdfViewerRef.current.scrollTop);
+            // console.log('SCROLL TOP UPDATED - syncPan' + pdfViewerRef.current.scrollTop);
         }
     };
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
-            eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                     toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
-            if (tool.mode !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-            }
+            if (isControl) {
+                if (tool.mode !== types.TEXT_TOOL) {
+                    fCanvas.discardActiveObject();
+                }
 
-            if (tool.mode === types.WAND_TOOL) {
-                fCanvas.defaultCursor = 'crosshair';
-                fCanvas.selection = false;
-                fCanvas.on('mouse:up', handleLaserEnd);
-                fCanvas.on('mouse:down', handleLaserStart);
-                fCanvas.on('mouse:move', handleLaser);
-            } else {
-                fCanvas.on('object:added', handleAddedObject);
-                fCanvas.on('object:removed', handleRemoveObject);
-            }
+                if (tool.mode === types.WAND_TOOL) {
+                    fCanvas.defaultCursor = 'crosshair';
+                    fCanvas.selection = false;
+                    fCanvas.on('mouse:up', handleLaserEnd);
+                    fCanvas.on('mouse:down', handleLaserStart);
+                    fCanvas.on('mouse:move', handleLaser);
+                } else {
+                    fCanvas.on('object:added', handleAddedObject);
+                    fCanvas.on('object:removed', handleRemoveObject);
+                }
 
             if (tool.mode === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
                 document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
                 document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
             }
+                if (tool.mode === types.PEN_TOOL) {
+                    fCanvas.isDrawingMode = true;
+                    fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                    let brush = fCanvas.freeDrawingBrush;
+                    brush.color = tool.option.color.colorCode;
+                    brush.width = tool.option.weight * 4 + 5;
+                }
 
-            if (tool.mode === types.PEN_TOOL) {
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
-                let brush = fCanvas.freeDrawingBrush;
-                brush.color = tool.option.color.colorCode;
-                brush.width = tool.option.weight * 4 + 5;
-            }
+                if (tool.mode === types.HIGHLIGHT_TOOL) {
+                    fCanvas.isDrawingMode = true;
+                    fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                    let brush = fCanvas.freeDrawingBrush;
+                    brush.color = tool.option.color.colorACode;
+                    brush.width = tool.option.weight * 4 + 15;
+                }
 
-            if (tool.mode === types.HIGHLIGHT_TOOL) {
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
-                let brush = fCanvas.freeDrawingBrush;
-                brush.color = tool.option.color.colorACode;
-                brush.width = tool.option.weight * 4 + 15;
-            }
+                if (tool.mode === types.TEXT_TOOL) {
+                    fCanvas.off('object:added');
+                    fCanvas.off('object:removed');
+                    fCanvas.getObjects().forEach(function (o) {
+                        if (o.type === types.TEXT_TOOL) {
+                            o.set({
+                                defaultCursor: 'move',
+                                selectable: true,
+                            });
+                            fCanvas.renderAll(fCanvas);
+                        }
+                    });
+                    fCanvas.on('mouse:up', handleAddText);
+                }
 
-            if (tool.mode === types.TEXT_TOOL) {
-                fCanvas.off('object:added');
-                fCanvas.off('object:removed');
-                fCanvas.getObjects().forEach(function (o) {
-                    if (o.type === types.TEXT_TOOL) {
-                        o.set({
-                            defaultCursor: 'move',
-                            selectable: true,
-                        });
-                        fCanvas.renderAll(fCanvas);
-                    }
-                });
-                fCanvas.on('mouse:up', handleAddText);
-            }
-
-            if (tool.mode === types.ERASER_TOOL) {
-                fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
-                fCanvas.freeDrawingBrush.width = 5;
-                fCanvas.isDrawingMode = true;
-                fCanvas.freeDrawingBrush.globalCompositeOperation = 'destination-out';
-                fCanvas.on('erasing:end', ({ targets, drawables }) => {
-                    let removeMarkupIds = [];
-                    for (const obj of targets) {
-                        fCanvas.remove(obj);
-                        removeMarkupIds.push(obj.id);
-                    }
-                    dispatch(removeContentMarkUps(removeMarkupIds));
-                });
+                if (tool.mode === types.ERASER_TOOL) {
+                    fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
+                    fCanvas.freeDrawingBrush.width = 5;
+                    fCanvas.isDrawingMode = true;
+                    fCanvas.freeDrawingBrush.globalCompositeOperation = 'destination-out';
+                    fCanvas.on('erasing:end', ({ targets, drawables }) => {
+                        let removeMarkupIds = [];
+                        for (const obj of targets) {
+                            fCanvas.remove(obj);
+                            removeMarkupIds.push(obj.id);
+                        }
+                        dispatch(removeContentMarkUps(removeMarkupIds));
+                    });
+                }
+            } else {
+                eventOff(fCanvas);
             }
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -743,8 +741,12 @@ const PDFViewer = props => {
             };
 
             if (document.getElementById('page-' + content.id + '-' + value)) {
+                //move to header of page directly
                 window.location.href = '#page-' + content.id + '-' + value;
             } else {
+                //scroll to page
+                const scrolTop = getCumulatedHeight(value);
+                pdfViewerRef.current.scrollTop = scrolTop;
             }
 
             if (totalPage > 0) {
@@ -1202,16 +1204,13 @@ const PDFViewer = props => {
             return;
         }
 
-        console.log(`entered scolling event, current scroll top ${pdfViewerRef.current.scrollTop}`);
         const scrollPage = getScrollPage(pdfViewerRef.current);
 
         if (scrollPage && pdfViewerRef.current.scrollTop != 1) {
-            console.log(
-                `previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}, scroll info : ${pdfViewerRef.current.scrollTop}`,
-            );
+            console.log(`scroll updated previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`);
 
             if (scrollPage != pageInfo.current.currentPage) {
-                console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
+                // console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
                 //update page info
                 pageInfo.current = {
                     ...pageInfo.current,
@@ -1223,7 +1222,7 @@ const PDFViewer = props => {
                 dispatch(setSpaceContentControlPage(content.id, scrollPage));
                 queueRenderPage(scrollPage);
             } else if (pageInfo.current.currentScrollY != pdfViewerRef.current.scrollTop) {
-                console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
+                // console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
                 // update scroll info
                 pageInfo.current = {
                     ...pageInfo.current,
@@ -1239,7 +1238,6 @@ const PDFViewer = props => {
     };
 
     const sendPan = () => {
-        // const scrollAdjustedHeight = getCumulatedHeight(pageInfo.current.currentPage);
         const totalAdjustedHeight = getCumulatedHeight(totalPage + 1);
 
         const scrollRatio = pdfViewerRef.current.scrollTop / totalAdjustedHeight;
@@ -1252,7 +1250,7 @@ const PDFViewer = props => {
             },
         };
 
-        console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
+        // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         addControl(types.PAN2, control_data);
     };
 
@@ -1343,7 +1341,6 @@ const PDFViewer = props => {
             dy = e.clientY - pos.y;
         }
 
-        console.log('SCROLL TOP UPDATED - mouse move');
         // Scroll the element
         pdfViewerRef.current.scrollTop = pos.top - dy;
         pdfViewerRef.current.scrollLeft = pos.left - dx;
@@ -1463,9 +1460,9 @@ const PDFViewer = props => {
                 fabricObjects[page].renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
-                console.log(
-                    `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
-                );
+                // console.log(
+                //     `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
+                // );
 
                 laser.current = [];
                 isRendering = false;
@@ -1628,7 +1625,7 @@ const PDFViewer = props => {
 
                 const R2 = height * Rate1;
 
-                console.log('SCROLL TOP UPDATED - change zoom');
+                // console.log('SCROLL TOP UPDATED - change zoom');
                 pdfViewerRef.current.scrollTop =
                     nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
             }
