@@ -638,6 +638,8 @@ const PDFViewer = props => {
     const setToolEventHandler = (tool, fCanvas) => {
         try {
             eventOff(fCanvas);
+            document.getElementById(`scroll-${content.id}`).style.zIndex =
+                    toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             if (tool.mode !== types.TEXT_TOOL) {
                 fCanvas.discardActiveObject();
@@ -656,8 +658,6 @@ const PDFViewer = props => {
 
             if (tool.mode === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.id}`).style.zIndex =
-                    toolbar.mode === types.HAND_TOOL ? 2 : 0;
                 document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
                 document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
             }

@@ -15,7 +15,21 @@ const WebRTC = props => {
     } = props;
     const space = useSelector(state => state.space);
     const attendees = useSelector(state => state.space.users.attendees);
-    const content = useSelector(state => state.space.activatedContent);
+    const [isCAM, setIsCAM] = React.useState(false);
+
+    React.useEffect(async () => {
+        let contents = space.contents.filter(
+            element =>
+                element.isActivated &&
+                (element.info.type === types.SCREEN_SHARE_TOOL ||
+                    element.info.type === types.AR_CAM_TOOL),
+        );
+        if (contents && contents.length > 0) {
+            setIsCAM(true);
+        } else {
+            setIsCAM(false);
+        }
+    }, [space.contents]);
 
     const renderingRemoteVideo = () => {
         if (!attendees) return;
@@ -23,6 +37,13 @@ const WebRTC = props => {
         let result = [];
 
         for (let userID of Object.keys(attendees)) {
+            let content = space.contents.find(
+                element =>
+                    (element.openBy.id === userID &&
+                        element.info.type === types.SCREEN_SHARE_TOOL) ||
+                    (element.openBy.id === userID && element.info.type === types.AR_CAM_TOOL),
+            );
+
             if (userID !== currentUserID) {
                 result.push(
                     <RemoteVideo
@@ -49,19 +70,6 @@ const WebRTC = props => {
         return result;
     };
 
-    return (
-        <div
-            className={
-                content &&
-                (content.info.type === types.MODEL_TOOL ||
-                    content.info.type === types.AR_CAM_TOOL ||
-                    content.info.type === types.SCREEN_SHARE_TOOL)
-                    ? 'WebRTCContainer'
-                    : 'VideoNone'
-            }
-        >
-            {renderingRemoteVideo()}
-        </div>
-    );
+    return <div className={isCAM ? 'WebRTCContainer' : 'VideoNone'}>{renderingRemoteVideo()}</div>;
 };
 export default WebRTC;

@@ -155,25 +155,10 @@ const LocalVideo = props => {
     React.useEffect(async () => {
         if (isShareVideoStream) {
             if (isMobile) {
-                const video = videoStream && videoStream.current;
-                const track = video.srcObject
-                    .getVideoTracks()
-                    .find(track => track.kind === 'video');
-
-                if (
-                    !(
-                        (content.openBy.id === currentUserID &&
-                            content.info.type === types.AR_CAM_TOOL) ||
-                        (content.openBy.id === currentUserID &&
-                            content.info.type === types.SCREEN_SHARE_TOOL)
-                    ) &&
-                    track
-                ) {
-                    openCam(spaceID, currentUserID, {
-                        width: originSize.width,
-                        height: originSize.height,
-                    });
-                }
+                openCam(spaceID, currentUserID, {
+                    width: originSize.width,
+                    height: originSize.height,
+                });
             } else {
                 await shareScreen(true);
             }
@@ -273,35 +258,6 @@ const LocalVideo = props => {
         getImage();
     };
 
-    const changeImageStream = () => {
-        const video = videoStream && videoStream.current;
-        const canvas = document.createElement('canvas');
-        let img = new Image();
-        img.onload = async () => {
-            drawCanvas(canvas, img);
-            const stream = canvas.captureStream(25); // 25 FPS
-            stream.getVideoTracks()[0].requestFrame();
-            const tempImageTrack = stream.getVideoTracks()[0];
-            setImageTrack(tempImageTrack.clone());
-
-            await video.srcObject.getTracks().forEach(track => {
-                if (track.kind === 'video') {
-                    setCamTrack(track.clone());
-                    if (track.constructor.name === 'BrowserCaptureMediaStreamTrack') {
-                        video.srcObject.removeTrack(track);
-                    }
-                    if (track.constructor.name === 'MediaStreamTrack') {
-                        track.stop();
-                    }
-                }
-            });
-
-            video.srcObject.addTrack(tempImageTrack);
-            changeTrack(tempImageTrack);
-        };
-        img.src = image;
-    };
-
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
 
@@ -372,37 +328,21 @@ const LocalVideo = props => {
     };
 
     const updateVideoTrack = async () => {
-        if (
-            ((content.openBy.id === currentUserID &&
-                content.info.type === types.SCREEN_SHARE_TOOL) ||
-                (content.openBy.id === currentUserID && content.info.type === types.AR_CAM_TOOL)) &&
-            content.isActivated &&
-            !camTrack
-        ) {
+        if (content && content.isActivated) {
             if (isMobile) {
                 const video = videoStream && videoStream.current;
-                let localStream = await getLocalStream();
-                await localStream.getTracks().forEach(track => {
+                await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.enabled = true;
-                        video.srcObject.addTrack(track);
                         setCamTrack(track);
                         changeTrack(track);
                     }
                 });
                 init2DMode();
-            } else {
-                const video = videoStream && videoStream.current;
-                await video.srcObject.getTracks().forEach(track => {
-                    if (track.kind === 'video') {
-                        if (isMobile) {
-                            track.enabled = false;
-                        } else {
-                            track.stop();
-                        }
-                    }
-                });
             }
+            setIsCAM(true);
+        } else {
+            setIsCAM(false);
         }
     };
 
@@ -442,6 +382,9 @@ const LocalVideo = props => {
                     });
                 }
             }
+        }
+        else{
+            onOpenShareVideoSteam(false);
         }
     };
 
