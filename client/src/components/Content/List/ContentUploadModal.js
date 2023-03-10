@@ -308,6 +308,7 @@ const ContentUploadModal = props => {
 
     const handleParseJsonFile = async event => {
         try {
+            console.log('sssss');
             if (!contentData.blob) {
                 onNotificationOpen({
                     message: 'There is no video file.',
@@ -335,10 +336,7 @@ const ContentUploadModal = props => {
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        onNotificationOpen({
-                            message: 'There is no timestamp value',
-                            type: 'error',
-                        });
+                        onNotificationOpen('There is no timestamp value', 'error');
                         return;
                     }
 
@@ -373,15 +371,9 @@ const ContentUploadModal = props => {
                 ...contentData,
                 chapters: chapters,
             });
-            onNotificationOpen({
-                message: 'Information File has been added successfully',
-                type: 'success',
-            });
+            onNotificationOpen('Information File has been added successfully', 'success');
         } catch (e) {
-            onNotificationOpen({
-                message: 'Information File could not be added',
-                type: 'error',
-            });
+            onNotificationOpen('Information File could not be added', 'error');
         }
     };
 
@@ -751,7 +743,7 @@ const ContentUploadModal = props => {
                         defaultCollapseIcon={<ExpandMore />}
                         defaultExpandIcon={<ChevronRight />}
                         onNodeToggle={handleTreeItemToggle}
-                    // sx={{ overflowY: 'auto' }}
+                        // sx={{ overflowY: 'auto' }}
                     >
                         {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
                     </TreeView>
@@ -847,7 +839,7 @@ const ContentUploadModal = props => {
                 width={'43.25rem'}
                 height={'53.125rem'}
                 action={null}
-            // isDisabled={ableToUpload}
+                // isDisabled={ableToUpload}
             />
             <AutoChapterCapturingModal
                 isOpen={isAutoCut}

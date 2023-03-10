@@ -34,9 +34,10 @@ import {
     removeSpaceContentMarkup,
     resetSpaceContentMarkup,
 } from '../../../../../actions';
+import Play from '../../../../Common/Icon/Play';
 
 const VideoViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, isChapterOpen, onClickChapterButton } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -51,10 +52,11 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
+    // const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const [fabricObject, setFabricObject] = React.useState(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
+    const [isControlIcon, setIsControlIcon] = React.useState(false);
     const resizeContentInfo = React.useRef(content);
     const [screen, setScreen] = React.useState({
         width: 0,
@@ -85,6 +87,7 @@ const VideoViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!content.activate) {
+            setIsControlIcon(false);
             if (document.getElementById('video-' + content.id)) {
                 setFabricObject(null);
                 document.getElementById('video-' + content.id).remove();
@@ -104,7 +107,7 @@ const VideoViewer = props => {
     }, [ref.current]);
 
     React.useEffect(() => {
-        initFabric();
+        // initFabric();
     }, [screen]);
 
     // markup 동기화 logic
@@ -148,7 +151,7 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
-            initFabric();
+            // initFabric();
         } else {
             if (document.getElementById('video-' + content.id)) {
                 document.getElementById('video-' + content.id).remove();
@@ -446,7 +449,7 @@ const VideoViewer = props => {
         }
 
         if (!isPlay) {
-            initFabric();
+            // initFabric();
         }
     };
 
@@ -577,6 +580,7 @@ const VideoViewer = props => {
 
     const handleVideoPlay = value => {
         if (!isControl) return;
+        setIsControlIcon(true);
         let state = null;
         if (value) {
             state = types.PLAY_TOOL;
@@ -690,10 +694,6 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    const handleTimeStampOpen = () => {
-        setIsChapterOpen(!isChapterOpen);
-    };
-
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
@@ -722,7 +722,7 @@ const VideoViewer = props => {
                     setIsToolBar(!isToolBar);
                 }}
             >
-                {content.data.chapters && content.data.chapters.length > 0 && (
+                {/* {content.data.chapters && content.data.chapters.length > 0 && (
                     <button
                         className="TimeStampButton"
                         onClick={e => {
@@ -732,19 +732,36 @@ const VideoViewer = props => {
                     >
                         <Bookmark color={'#596777'} size={28} />
                     </button>
-                )}
+                )} */}
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
-                        onClose={handleTimeStampOpen}
+                        onClose={onClickChapterButton}
                         time={ref.current.currentTime}
                     />
                 )}
 
-                <div className="Video" ref={videoViewerRef}>
-                    {isControl && isPlay && isToolBar && (
+                <div
+                    className="Video"
+                    ref={videoViewerRef}
+                    onClick={e => {
+                        handleVideoPlay(!isPlay);
+                    }}
+                >
+                    {isControl && isPlay && isControlIcon && (
+                        <button
+                            className="PauseButton"
+                            onClick={e => {
+                                handleVideoPlay();
+                                e.stopPropagation();
+                            }}
+                        >
+                            <Play size={50} color="#FFFFFF" />
+                        </button>
+                    )}
+                    {isControl && !isPlay && isControlIcon && (
                         <button
                             className="PauseButton"
                             onClick={e => {
@@ -752,7 +769,7 @@ const VideoViewer = props => {
                                 e.stopPropagation();
                             }}
                         >
-                            <PauseIcon size={100} color="#FFFFFF" />
+                            <PauseIcon size={50} color="#FFFFFF" />
                         </button>
                     )}
                     <video
@@ -811,7 +828,12 @@ const VideoViewer = props => {
                                 <label className="ButtonText3">Previous</label>
                             </button>
                         )}
-                        {!isPlay
+
+                        <label className="Body1 ChapterTitle">
+                            {selectedChapter && selectedChapter.title}
+                        </label>
+
+                        {/* {!isPlay
                             ? Object.keys(toolBarOption).length !== 0 &&
                               isControl && (
                                   <ToolBar
@@ -829,7 +851,7 @@ const VideoViewer = props => {
                                   <label className="Body1 ChapterTitle">
                                       {selectedChapter && selectedChapter.title}
                                   </label>
-                              )}
+                              )} */}
                         {isToolBar && isControl && isPlay && (
                             <button
                                 className="Button"

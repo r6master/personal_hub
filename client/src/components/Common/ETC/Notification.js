@@ -1,30 +1,24 @@
 import * as React from 'react';
-import {
-    Snackbar,
-    Alert
-} from '@mui/material';
+import { Snackbar, Alert } from '@mui/material';
 
 const Notification = props => {
+    console.log(props);
     const { visible, type, message, onClose } = props;
     const handleNotificationClose = () => {
         onClose();
-    }
+    };
 
     return (
         <Snackbar
-                open={visible}
-                autoHideDuration={6000}
-                onClose={handleNotificationClose}
-                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-                <Alert
-                    onClose={handleNotificationClose}
-                    severity={type}
-                    sx={{ width: '100%' }}
-                >
-                    {message}
-                </Alert>
-            </Snackbar>
+            open={visible}
+            autoHideDuration={6000}
+            onClose={handleNotificationClose}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+            <Alert onClose={handleNotificationClose} severity={type} sx={{ width: '100%' }}>
+                {message}
+            </Alert>
+        </Snackbar>
     );
 };
 

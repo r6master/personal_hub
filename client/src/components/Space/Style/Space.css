@@ -158,6 +158,7 @@
     align-items: center;
     width: 100%;
     height: 3.5rem;
+    border-top: 1px solid #E6E6E6;
     border-bottom: 0.063rem solid #E6E6E6;
     padding: 1rem;
 }
@@ -290,6 +291,7 @@
 .ContentsContainer .Memo .Content .MemoCard .UserName {
     color: #000000;
     margin-bottom: 2px;
+    margin-top: 2px;
 }
 
 .ContentsContainer .Memo .Content .MemoCard .TimeCreated {
@@ -808,7 +810,7 @@
     position: relative;
     width: 26.438rem;
     height: 100%;
-
+    border-left: 1px solid #E6E6E6;
     background-color: white;
 
 }
@@ -924,9 +926,10 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 5.625rem;
+    padding: 16px 0;
     border-radius: 0rem 0rem 1rem 1rem;
-    border-top: 0.063rem solid #C4C4C4;
+    border-top: 1px solid #E6E6E6;
+
 }
 
 .SpaceChat .SendLayout .SendContainer {
@@ -934,9 +937,8 @@
     align-items: center;
     width: 24.688rem;
     background: #FFFFFF;
-    border: 0.063rem solid #C4C4C4;
+    border: 1px solid #E6E6E6;
     box-sizing: border-box;
-    box-shadow: 0rem 0.25rem 8.375rem rgba(0, 0, 0, 0.25);
     border-radius: 0.5rem;
     padding: 0 0.5rem;
 }
@@ -1261,7 +1263,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 10;
-    border: 1px solid black;
+    box-shadow: 0px 4px 30px 3px rgba(0,0,0,0.1);
     gap: 8px;
         padding: 0 8px;
 }
@@ -1291,6 +1293,10 @@
     height: 2rem;
     /* margin-left: 0.5rem;
     margin-right: 0.5rem; */
+}
+
+.ToolBarButton:hover{
+    background-color: #F2F2F2;
 }
 
 .ToolBarContainer .VerticalLine,
@@ -2150,8 +2156,9 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    /* transform: translate(-50%, -50%); */
     z-index: 13;
+       animation: fadeout .5s linear 1 normal forwards;
 }
 
 .VideoViewer .Video .video-canvas {
@@ -2277,6 +2284,16 @@ button.PenSizeFrame:nth-last-child {
     margin: 16px 24px;
 }
 
+@keyframes fadeout{
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+
+        transform: scale(2);
+    }
+}
 
 @keyframes fadeinout {
     50% {
@@ -2947,15 +2964,16 @@ button.PenSizeFrame:nth-last-child {
     height: 56px;
     background: #FFFFFF;
     border-radius: 20px;
+    box-shadow: 0px 4px 30px 3px rgba(0,0,0,0.1);
     cursor: pointer;
 }
 
 .ControlButton:hover{
-    background-color: rgba(0,0,0,.12);
+    background-color: rgba(0,0,0,.3);
 }
 
 .ControlButton:active{
-    background-color: rgba(0,0,0,.26);
+    background-color: rgba(0,0,0,.4);
 }
 
 .ControlButtonActive{

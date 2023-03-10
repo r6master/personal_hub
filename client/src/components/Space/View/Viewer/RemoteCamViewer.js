@@ -310,9 +310,9 @@ const RemoveCamViewer = props => {
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
                     let removeMarkupIds = [];
-                    for(const obj of targets){
+                    for (const obj of targets) {
                         fabricObject.remove(obj);
-                        removeMarkupIds.push(obj.id)
+                        removeMarkupIds.push(obj.id);
                     }
                     dispatch(removeContentMarkUps(removeMarkupIds));
                 });
@@ -1046,7 +1046,7 @@ const RemoveCamViewer = props => {
     };
 
     const changeZoom = (canvas, zoom) => {
-        if(!canvas) return;
+        if (!canvas) return;
         setZoom(zoom);
         canvas.setWidth((content.width + 10) * zoom * 0.01);
         canvas.setHeight((content.height + 10) * zoom * 0.01);

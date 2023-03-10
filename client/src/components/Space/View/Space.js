@@ -46,30 +46,34 @@ import {
 import ImageViewer from './Viewer/ImageViewer';
 import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
-import SiderbarIcon from '../../Common/Icon/Siderbar';
-import CloudIcon from '../../Common/Icon/Cloud';
-import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+
 import PDFViewer from './Viewer/PDFViewer';
 import RemoveCamViewer from './Viewer/RemoteCamViewer';
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
-import FollowIcon from '../../Common/Icon/Follow';
-import UnFollowIcon from '../../Common/Icon/UnFollow';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import EditIcon from '../../Common/Icon/Edit';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import ChatIcon from '../../Common/Icon/Chat';
+import FollowIcon from '../../Common/Icon/Follow';
+import UnFollowIcon from '../../Common/Icon/UnFollow';
+import SiderbarIcon from '../../Common/Icon/Siderbar';
+import CloudIcon from '../../Common/Icon/Cloud';
+import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+import SideToolButton from './SideToolButton';
+import Bookmark from '../../Common/Icon/Bookmark';
 
 const Space = props => {
     let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
+    const contentControl = useSelector(state => state.content_control.control);
     const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const spaceChat = useSelector(state => state.spaces.space_chat);
     const pendingTransactions = useSelector(state => state.spaces.pendingTransactions);
@@ -95,6 +99,7 @@ const Space = props => {
     const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
+
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -102,6 +107,12 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
+
+    const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
+
+    const handleChapterFrameOpen = () => {
+        setIsVideoChapterOpen(!isVideoChapterOpen);
+    };
 
     const handleDisconnect = (e, space_id, user_id) => {
         e.preventDefault();
@@ -526,7 +537,12 @@ const Space = props => {
             if (space.contents[i].type === types.VIDEO_TOOL) {
                 result.push(
                     <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <VideoViewer content={space.contents[i]} isControl={isControl} />
+                        <VideoViewer
+                            content={space.contents[i]}
+                            isControl={isControl}
+                            isChapterOpen={isVideoChapterOpen}
+                            onClickChapterButton={handleChapterFrameOpen}
+                        />
                     </div>,
                 );
             }
@@ -653,6 +669,12 @@ const Space = props => {
                 });
         } else {
             window.addEventListener('devicemotion', () => {});
+        }
+    };
+
+    const disableButtonsOnPlay = () => {
+        if (contentControl.mode === 'timeline' && contentControl.data.state === 'play') {
+            return true;
         }
     };
 
@@ -846,26 +868,7 @@ const Space = props => {
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {content &&
-                                content.activate &&
-                                !isControl &&
-                                (content.type === types.IMAGE_TOOL ||
-                                    content.type === types.PDF_TOOL) && (
-                                    <button
-                                        className="FollowButton"
-                                        onClick={() => {
-                                            dispatch(
-                                                updateSpaceContent({
-                                                    ...content,
-                                                    is_follow: !isFollow,
-                                                }),
-                                            );
-                                            setIsFollow(!isFollow);
-                                        }}
-                                    >
-                                        {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                                    </button>
-                                )}
+
                             <div
                                 className="Contents"
                                 style={{
@@ -901,26 +904,61 @@ const Space = props => {
 
                         <div className="RightSidebarContainer">
                             <div className="ControlButtonsContainer">
-                                <div
-                                    className={
-                                        isChat
-                                            ? 'ControlButton ControlButtonActive'
-                                            : 'ControlButton'
-                                    }
+                                <SideToolButton
                                     onClick={handleChatClick}
-                                >
-                                    <ChatIcon color={isChat ? '#ffffff' : null} />
-                                </div>
-                                <div
-                                    className={
-                                        isMemo
-                                            ? 'ControlButtonActive ControlButton'
-                                            : 'ControlButton'
-                                    }
+                                    isActive={isChat}
+                                    activeColor={'#2D3E60'}
+                                    icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                                />
+                                <SideToolButton
                                     onClick={handleMemoClick}
-                                >
-                                    <NoteIcon color={isMemo ? '#ffffff' : null} />
-                                </div>
+                                    disabled={disableButtonsOnPlay()}
+                                    isActive={isMemo}
+                                    activeColor={'#2D3E60'}
+                                    icon={
+                                        <NoteIcon
+                                            color={isMemo ? '#ffffff' : null}
+                                            opacity={disableButtonsOnPlay() ? '0.5' : null}
+                                        />
+                                    }
+                                />
+                                {content &&
+                                    content.activate &&
+                                    !isControl &&
+                                    (content.type === types.IMAGE_TOOL ||
+                                        content.type === types.PDF_TOOL) && (
+                                        <SideToolButton
+                                            onClick={() => {
+                                                dispatch(
+                                                    updateSpaceContent({
+                                                        ...content,
+                                                        is_follow: !isFollow,
+                                                    }),
+                                                );
+                                                setIsFollow(!isFollow);
+                                            }}
+                                            isActive={isFollow}
+                                            activeColor={'#FF6565'}
+                                            icon={
+                                                <FollowIcon color={isFollow ? '#ffffff' : null} />
+                                            }
+                                        />
+                                    )}
+                                {content?.data?.chapters && content?.data.chapters.length > 0 && (
+                                    <SideToolButton
+                                        onClick={e => {
+                                            handleChapterFrameOpen();
+                                            e.stopPropagation();
+                                        }}
+                                        isActive={isVideoChapterOpen}
+                                        activeColor={'#3E7BFA'}
+                                        icon={
+                                            <Bookmark
+                                                color={isVideoChapterOpen ? '#ffffff' : null}
+                                            />
+                                        }
+                                    />
+                                )}
                             </div>
                             {isChat && <Chat spaceTitle={space.title} />}
                             {isMemo && (
@@ -933,28 +971,6 @@ const Space = props => {
                                 </div>
                             )}
                         </div>
-
-                        {/* {!isMemo && (
-                            <div className="ChatContainer">
-                                <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                                    <ChatButton
-                                        isNew={spaceChat.isNew}
-                                        onConfirmMessage={() => dispatch(confirmSpaceChat())}
-                                        onClick={handleChatClick}
-                                    />
-                                </div>
-                                {isChat && <Chat spaceTitle={space.title} />}
-                            </div>
-                        )} */}
-                        {/* {isMemo && (
-                            <div className="MemoContainer">
-                                <Memo
-                                    content={content}
-                                    onNotificationOpen={handleNotificationOpen}
-                                    onClose={() => setIsMemo(!isMemo)}
-                                />
-                            </div>
-                        )} */}
                         {renderModal()}
                     </div>
                 </div>
