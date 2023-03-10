@@ -360,6 +360,11 @@ export const subscribeHubSocket = (
                     dispatch(setSpaceContentControlPage(data.content_id, data.data.page));
                 }
 
+                if (transaction.event === types.PAN2) {
+                    const data = transaction.data.control_data;
+                    dispatch(setSpaceContentControlPan(data.content_id, data.data.scroll_ratio));
+                }
+
                 if (
                     transaction.event === types.TIMELINE_TOOL ||
                     transaction.event === types.ACK_PLAY ||

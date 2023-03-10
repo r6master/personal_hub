@@ -74,7 +74,7 @@ const PDFViewer = props => {
     const RENDER_WINDOW_SIZE = 5;
     const oldRenderPage = React.useRef(0);
 
-    const [isScroll, setIsScroll] = React.useState(true);
+    const [isSendPan, setIsSendPan] = React.useState(true);
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -87,19 +87,25 @@ const PDFViewer = props => {
     //control 동기화
     React.useEffect(() => {
         if (!isFollow || isControl) return;
-        if (pageInfo.current.currentPage !== content.control.page) {
-            pageInfo.current.currentPage = content.control.page;
-        }
 
         if (zoom.current !== content.control.zoom) {
+            console.log(`zoom changed : ${JSON.stringify(content.control)}`);
             changeZoom(content.control.zoom);
         }
+    }, [content.control.zoom]);
+    React.useEffect(() => {
+        if (!isFollow || isControl) return;
 
-        if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
-            syncPan(pageInfo.current.currentPage, content.control.pan, zoom.current * 0.01);
-            pan.current = content.control.pan;
-        }
-    }, [content.control]);
+        console.log(`pan changed : ${JSON.stringify(content.control)}`);
+        applyPan(content.control.pan, zoom.current * 0.01);
+
+    }, [content.control.pan]);
+    React.useEffect(() => {
+        if (!isFollow || isControl) return;
+
+        console.log(`page changed : ${JSON.stringify(content.control)}`);
+        handleControlPage(content.control.page);
+    }, [content.control.page]);
 
     //pdf가 activate 되었을때
     React.useEffect(() => {
@@ -131,7 +137,7 @@ const PDFViewer = props => {
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
-        if (isControl) return;
+        if (isControl || !content.markups) return;
         if (content.markups.length === 0) {
             cleanObject();
         } else {
@@ -275,6 +281,19 @@ const PDFViewer = props => {
             }
         });
     };
+
+    function updateScrollTop(dom, value){
+        return Promise.resolve()
+        .then(function() {
+      
+          // update the DOM
+          setTimeout(function() {
+            dom.scrollTop = value;
+          }, 100);
+      
+          return value;
+        });
+      }
 
     function removeDOM(targetID) {
         return new Promise((resolve, reject) => {
@@ -538,29 +557,76 @@ const PDFViewer = props => {
         }
     };
 
-    const syncPan = (currentPage, point_ratio, ratio) => {
-        handleControlPage(currentPage);
+    const applyPage = (page) => {
+        const currentPageSize = originImages.current[page];
 
-        const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
+        if (currentPageSize) {
+            console.log('SCROLL TOP UPDATED - applyPage');
 
-        let scrollTop =
-            (currentPage - 1) * originImages.current[currentPage].height * ratio +
-            currentPage +
-            point_ratio.y * originImages.current[currentPage].height * ratio;
+            //update variable
+            pageInfo.current = {
+                ...pageInfo.current,
+                currentPage: page,
+            };
 
-        if (scrollTop < 0) {
-            scrollTop = 0;
+            dispatch(setSpaceContentControlPage(content.id, page));
         }
+    }
 
-        pdfViewerRef.current.scrollTop = scrollTop;
-        pdfViewerRef.current.scrollLeft =
-            (point_ratio.x - rtCenterW) * pdfViewerRef.current.scrollWidth;
+    const applyPan = (pan, zoomRatio) => {
+        // const currentPageSize = originImages.current[pageInfo.current.currentPage];
 
-        pageInfo.current = {
-            ...pageInfo.current,
-            currentPage: currentPage,
-            currentScrollY: pdfViewerRef.current.scrollTop,
-        };
+        //calculate total hegit by target page
+        const cumulatedTotalHeight = getCumulatedHeight(totalPage+1);
+
+        if (cumulatedTotalHeight) {
+
+
+            //calculate scroll position
+            const scrollTop = cumulatedTotalHeight * pan
+
+            // update dom
+            pdfViewerRef.current.scrollTop = scrollTop;
+
+            console.log('SCROLL TOP UPDATED - applyPan' + pdfViewerRef.current.scrollTop);
+
+            //update variable
+            pageInfo.current = {
+                ...pageInfo.current,
+                currentScrollY: scrollTop,
+            };
+        }
+    }
+
+    const syncPan = async (currentPage, point_ratio, ratio) => {
+        if(originImages.current[currentPage]) {
+            handleControlPage(currentPage);
+
+            const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
+    
+            let scrollTop =
+                (currentPage - 1) * originImages.current[currentPage].height * ratio +
+                currentPage +
+                point_ratio.y * originImages.current[currentPage].height * ratio;
+    
+            if (scrollTop < 0) {
+                scrollTop = 0;
+            }
+    
+            console.log(`current scrolltop ${pdfViewerRef.current.scrollTop}, updated top ${scrollTop}`)
+
+            await updateScrollTop(pdfViewerRef.current, scrollTop);
+            // pdfViewerRef.current.scrollTop = scrollTop;
+            pdfViewerRef.current.scrollLeft =
+                (point_ratio.x - rtCenterW) * pdfViewerRef.current.scrollWidth;
+    
+            pageInfo.current = {
+                ...pageInfo.current,
+                currentPage: currentPage,
+                currentScrollY: pdfViewerRef.current.scrollTop,
+            };
+            console.log('SCROLL TOP UPDATED - syncPan' + pdfViewerRef.current.scrollTop)
+        }
     };
 
     const setToolEventHandler = (tool, fCanvas) => {
@@ -663,7 +729,8 @@ const PDFViewer = props => {
 
     const handleControlPage = value => {
         try {
-            setIsScroll(false);
+            setIsSendPan(false);
+            
             pageInfo.current = {
                 ...pageInfo.current,
                 currentPage: parseInt(value),
@@ -672,10 +739,6 @@ const PDFViewer = props => {
             if (document.getElementById('page-' + content.id + '-' + value)) {
                 window.location.href = '#page-' + content.id + '-' + value;
             } else {
-                pdfViewerRef.current.scrollTop =
-                    (parseInt(value) - 1) *
-                    originImages.current[content.control.page].height *
-                    (zoom.current * 0.01);
             }
 
             if (totalPage > 0) {
@@ -684,11 +747,15 @@ const PDFViewer = props => {
 
             dispatch(setSpaceContentControlPage(content.id, value));
 
+            // setIsSendPan(false);
+
             if (isControl) sendSyncPageControl(parseInt(value));
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
+
+            // setIsSendPan(false);
         }
     };
 
@@ -1107,30 +1174,77 @@ const PDFViewer = props => {
         return page;
     }
 
+    const getCumulatedHeight = (page) => {
+        let height = 0;
+
+        for (let i=1; i <page; i++) {
+            if(originImages.current[i]) {
+                const targetPageSize = originImages.current[i].height * (zoom.current * 0.01);
+                
+                height += targetPageSize;
+            }
+        }
+
+        return height;
+    }
+
     const handleScrollPage = () => {
+        if (!isSendPan) {
+            setIsSendPan(true);
+            return;
+        }
+
+        console.log(`entered scolling event, current scroll top ${pdfViewerRef.current.scrollTop}`);
         const scrollPage = getScrollPage(pdfViewerRef.current);
 
-        console.log(`previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`);
+        if (scrollPage && pdfViewerRef.current.scrollTop != 1) {
+            console.log(`previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}, scroll info : ${pdfViewerRef.current.scrollTop}`);
 
-        if (scrollPage && scrollPage != pageInfo.current) {
-            //update page info
-            pageInfo.current = {
-                ...pageInfo.current,
-                currentPage: scrollPage,
-                currentScrollY: pdfViewerRef.current.scrollTop,
-            };
+            if(scrollPage != pageInfo.current.currentPage) {
+                console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop)
+                //update page info
+                pageInfo.current = {
+                    ...pageInfo.current,
+                    currentPage: scrollPage,
+                    currentScrollY: pdfViewerRef.current.scrollTop,
+                };
 
-            //request to render
-            dispatch(setSpaceContentControlPage(content.id, scrollPage));
-            queueRenderPage(scrollPage);
-        } else {
-            // update scroll info
-            pageInfo.current = {
-                ...pageInfo.current,
-                currentScrollY: pdfViewerRef.current.scrollTop,
-            };
+                //request to render
+                dispatch(setSpaceContentControlPage(content.id, scrollPage));
+                queueRenderPage(scrollPage);
+            } else if(pageInfo.current.currentScrollY != pdfViewerRef.current.scrollTop) {
+                console.log('SCROLL TOP UPDATED - handleScroll'+ pdfViewerRef.current.scrollTop)
+                // update scroll info
+                pageInfo.current = {
+                    ...pageInfo.current,
+                    currentScrollY: pdfViewerRef.current.scrollTop,
+                };
+            }
+
+            if (isControl) {
+                // sendPanData();
+                sendPan();
+            }
         }
     };
+
+    const sendPan = () => {
+        // const scrollAdjustedHeight = getCumulatedHeight(pageInfo.current.currentPage);
+        const totalAdjustedHeight = getCumulatedHeight(totalPage+1);
+        
+        const scrollRatio = pdfViewerRef.current.scrollTop / totalAdjustedHeight;
+
+        let control_data = {
+            content_id: content.id,
+            mode: types.PAN2,
+            data: {
+                scroll_ratio:scrollRatio
+            }
+        };
+
+        console.log(`propagate data : ${JSON.stringify(control_data.data)}`)
+        addControl(types.PAN2, control_data);
+    }
 
     const sendPanData = () => {
         const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
@@ -1161,6 +1275,8 @@ const PDFViewer = props => {
                 },
             },
         };
+
+        console.log(`propagate data : ${JSON.stringify(control_data.data)}`)
         addControl(types.PAN, control_data);
     };
 
@@ -1217,6 +1333,7 @@ const PDFViewer = props => {
             dy = e.clientY - pos.y;
         }
 
+        console.log('SCROLL TOP UPDATED - mouse move')
         // Scroll the element
         pdfViewerRef.current.scrollTop = pos.top - dy;
         pdfViewerRef.current.scrollLeft = pos.left - dx;
@@ -1405,18 +1522,18 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = zoom => {
-        setIsScroll(false);
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.ZOOM_TOOL,
-            data: { ratio: zoom * 0.01 },
-        };
-
-        addControl(types.ZOOM, control_data);
-
-        if (isControl || (!isControl && !isFollow)) {
-            changeZoom(zoom);
+        if (zoom != content.control.zoom) {
+            let control_data = {
+                content_id: content.id,
+                mode: types.ZOOM_TOOL,
+                data: { ratio: zoom * 0.01 },
+            };
+    
+            addControl(types.ZOOM, control_data);
+    
+            if (isControl || (!isControl && !isFollow)) {
+                changeZoom(zoom);
+            }
         }
     };
 
@@ -1442,7 +1559,7 @@ const PDFViewer = props => {
             return;
         }
 
-        setIsScroll(false);
+        // setIsScroll(false);
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         document.getElementById(`scroll-${content.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * (result * 0.01) + 'px';
@@ -1501,6 +1618,7 @@ const PDFViewer = props => {
 
                 const R2 = height * Rate1;
 
+                console.log('SCROLL TOP UPDATED - change zoom')
                 pdfViewerRef.current.scrollTop =
                     nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
             }
