@@ -84,11 +84,6 @@ const RemoteVideo = props => {
         }
     }, [isCAM]);
 
-    const changeZoom = zoom => {
-        // const video = videoStream && videoStream.current;
-        // video.style.transform = `scale(${zoom * 0.01})`;
-    };
-
     const updateVideoTag = async () => {
         if (content) {
             const video = videoStream && videoStream.current && videoStream.current.srcObject;

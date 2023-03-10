@@ -633,9 +633,10 @@ const PDFViewer = props => {
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
-            if (isControl) {
-                // eventOff(fCanvas);
+            document.getElementById(`scroll-${content.id}`).style.zIndex =
+                    toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
+            if (isControl) {
                 if (tool.mode !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
                 }
@@ -651,14 +652,11 @@ const PDFViewer = props => {
                     fCanvas.on('object:removed', handleRemoveObject);
                 }
 
-                if (tool.mode === types.HAND_TOOL) {
-                    fCanvas.discardActiveObject();
-                    document.getElementById(`scroll-${content.id}`).style.zIndex =
-                        toolbar.mode === types.HAND_TOOL ? 2 : 0;
-                    document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
-                    document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
-                }
-
+            if (tool.mode === types.HAND_TOOL) {
+                fCanvas.discardActiveObject();
+                document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
+                document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
+            }
                 if (tool.mode === types.PEN_TOOL) {
                     fCanvas.isDrawingMode = true;
                     fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
