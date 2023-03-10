@@ -1,25 +1,22 @@
 import * as React from 'react';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import '../Style/Spaces.css';
 import LockRoundIcon from '../../Common/Icon/LockRound';
 import InvitationIcon from '../../Common/Icon/Invitation';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import { Avatar, AvatarGroup } from '@mui/material';
-import { setSpaceData } from '../../../actions';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import MoreOption from '../../Common/Button/MoreOption';
 
 const LobbyCard = props => {
     const { space, onRefresh, onClick, isInvited } = props;
-    const dispatch = useDispatch();
     const [isMoreOption, setIsMoreOption] = React.useState(false);
     const currentUser = useSelector(state => state.current_user);
 
     const handleClick = () => {
         onClick();
-        dispatch(setSpaceData(space));
     };
 
     const renderAvatar = () => {

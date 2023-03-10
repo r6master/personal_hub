@@ -1,7 +1,6 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
-import { useSelector } from 'react-redux';
 import Tool from './Tool';
 
 const ToolBar = props => {
@@ -21,19 +20,8 @@ const ToolBar = props => {
         onReset,
         onPlay,
     } = props;
-
+    
     const toolBarRef = React.useRef();
-    const contentMarkup = useSelector(state => state.content_markup);
-
-    React.useEffect(() => {
-        if (contentMarkup.content_markup.type === 'pause') {
-            if (contentMarkup.content_markup.content_id !== content.id) return;
-        }
-
-        if (contentMarkup.content_markup.type === 'resume') {
-            if (contentMarkup.content_markup.content_id !== content.id) return;
-        }
-    }, [contentMarkup]);
 
     const renderRemoteCam = () => {
         let result = [];

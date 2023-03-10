@@ -127,7 +127,7 @@ const ChapterToolBar = props => {
                 />
             </div>
             <div className="ChaptersContainer">
-                {content.data.chapters && renderChapters(content.data.chapters)}
+                {content.subContents && renderChapters(content.subContents)}
             </div>
         </div>
     );
