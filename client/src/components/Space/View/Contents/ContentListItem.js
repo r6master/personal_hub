@@ -19,7 +19,7 @@ const ContentListItem = props => {
         setTitle(
             content.info.type !== types.AR_CAM_TOOL && content.info.type !== types.SCREEN_SHARE_TOOL
                 ? content.info.title
-                : `${content.info.first_name} ${content.info.last_name} Cam`,
+                : `${content.openBy.name} Cam`,
         );
     }, [title]);
 

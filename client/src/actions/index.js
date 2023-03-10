@@ -2034,3 +2034,21 @@ export const setSpaceContentMarkupLaser = markup => ({
 export const resetSpaceContentMarkupLaser = () => ({
     type: types.RESET_CONTENT_MARK_UP_LASER,
 });
+
+export const setSpaceContentControlIsPlay = (content_id, isPlay, url) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_ISPLAY,
+    payload: {
+        id: content_id,
+        isPlay,
+        url,
+    },
+});
+
+export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    payload: {
+        id: content_id,
+        isPlay,
+        timeline,
+    },
+});

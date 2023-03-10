@@ -9,7 +9,6 @@ import {
     updateSpaceContent,
     removeSpaceContent,
     setSpaceActivatedContent,
-    resetSpaceActivatedContent,
     setSpaceContentControlZoom,
     setSpaceContentControlPage,
     setSpaceContentControlPan,
@@ -17,6 +16,8 @@ import {
     removeSpaceContentMarkup,
     cleanSpaceContentMarkup,
     setSpaceContentMarkupLaser,
+    setSpaceContentControlIsPlay,
+    setSpaceContentControlTimeline,
 } from '../../actions';
 import * as types from './type';
 
@@ -115,6 +116,18 @@ export const subscribeHubSocket = (
                                 element => element.mode === types.PAN_TOOL,
                             );
 
+                            let subContents = [];
+                            if (
+                                content.data &&
+                                Object.keys(content.data).includes('sub-resources')
+                            ) {
+                                subContents = content.data['sub-resources'];
+                            }
+
+                            if (content.data && Object.keys(content.data).includes('chapters')) {
+                                subContents = content.data.chapters;
+                            }
+
                             contents.push({
                                 id: content.id,
                                 info: {
@@ -128,6 +141,7 @@ export const subscribeHubSocket = (
                                     id: content.user_id,
                                     name: `${content.first_name} ${content.last_name}`,
                                 },
+                                subContents: subContents,
                                 isActivated: false,
                                 control: {
                                     page: pan && pan.data.page ? pan.data.page : 1,
@@ -250,6 +264,14 @@ export const subscribeHubSocket = (
                             id: transaction.data.content.user_id,
                             name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
                         },
+                        subContents:
+                            transaction.data.content.data &&
+                            ((Object.keys(transaction.data.content.data).includes('sub-resources')
+                                ? transaction.data.content.data['sub-resources']
+                                : []) ||
+                                (Object.keys(transaction.data.content.data).includes('chapters')
+                                    ? transaction.data.content.data['chapters']
+                                    : [])),
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
@@ -269,6 +291,46 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_CAM_OPEN) {
+                    const zoom =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.ZOOM_TOOL,
+                        );
+                    const pan =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.PAN_TOOL,
+                        );
+                    let content = {
+                        id: transaction.data.content.id,
+                        info: {
+                            type: transaction.data.content.type,
+                            title: transaction.data.content.title,
+                            description: transaction.data.content.description,
+                            url: transaction.data.content.url,
+                            thumbnailUrl: transaction.data.content.thumbnail_url,
+                        },
+                        openBy: {
+                            id: transaction.data.content.user_id,
+                            name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
+                        },
+                        isActivated: true,
+                        option: transaction.data.content.option,
+                        control: {
+                            page: pan && pan.data.page ? pan.data.page : 1,
+                            pan:
+                                pan && pan.data.point_ratio
+                                    ? pan.data.point_ratio
+                                    : {
+                                          x: 0.5,
+                                          y: 0,
+                                      },
+                            zoom: zoom && zoom.data.ratio * 100,
+                        },
+                        markups: transaction.data.markups,
+                    };
+                    dispatch(setSpaceActivatedContent(content));
+                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.SCREEN_SHARED) {
@@ -280,6 +342,46 @@ export const subscribeHubSocket = (
                 }
 
                 if (transaction.event === types.USER_SCREEN_SHARE) {
+                    const zoom =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.ZOOM_TOOL,
+                        );
+                    const pan =
+                        transaction.data.content.controls &&
+                        transaction.data.content.controls.find(
+                            element => element.mode === types.PAN_TOOL,
+                        );
+                    let content = {
+                        id: transaction.data.content.id,
+                        info: {
+                            type: transaction.data.content.type,
+                            title: transaction.data.content.title,
+                            description: transaction.data.content.description,
+                            url: transaction.data.content.url,
+                            thumbnailUrl: transaction.data.content.thumbnail_url,
+                        },
+                        openBy: {
+                            id: transaction.data.content.user_id,
+                            name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
+                        },
+                        isActivated: true,
+                        option: transaction.data.content.option,
+                        control: {
+                            page: pan && pan.data.page ? pan.data.page : 1,
+                            pan:
+                                pan && pan.data.point_ratio
+                                    ? pan.data.point_ratio
+                                    : {
+                                          x: 0.5,
+                                          y: 0,
+                                      },
+                            zoom: zoom && zoom.data.ratio * 100,
+                        },
+                        markups: transaction.data.markups,
+                    };
+                    dispatch(setSpaceActivatedContent(content));
+                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.USER_CONTENT_ACTIVATE) {
@@ -298,8 +400,6 @@ export const subscribeHubSocket = (
                     let content = {
                         ...activateContent,
                         id: data.id,
-
-                        isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
                             pan:
@@ -314,7 +414,6 @@ export const subscribeHubSocket = (
                         markups: data.markups,
                     };
                     dispatch(setSpaceActivatedContent(content));
-                    dispatch(updateSpaceContent(content));
                 }
 
                 if (transaction.event === types.USER_CONTROL_TAKE) {
@@ -360,16 +459,25 @@ export const subscribeHubSocket = (
                     dispatch(setSpaceContentControlPage(data.content_id, data.data.page));
                 }
 
-                if (
-                    transaction.event === types.TIMELINE_TOOL ||
-                    transaction.event === types.ACK_PLAY ||
-                    transaction.event === types.PLAY_TOOL ||
-                    transaction.event === types.SCREEN_SHOT
-                ) {
+                if (transaction.event === types.TIMELINE_TOOL) {
+                    const content_id = transaction.data.control_data.content_id;
+                    const isPlay = transaction.data.control_data.data.isPlay;
+                    const timeline = transaction.data.control_data.data.timeline;
+
+                    dispatch(setSpaceContentControlTimeline(content_id, isPlay, timeline));
+                }
+
+                if (transaction.event === types.ACK_PLAY || transaction.event === types.PLAY_TOOL) {
+                    const content_id = transaction.data.control_data.content_id;
+                    const isPlay = transaction.data.control_data.data.isPlay;
+                    const url = transaction.data.control_data.data.url
+                        ? transaction.data.control_data.data.url
+                        : null;
+
+                    dispatch(setSpaceContentControlIsPlay(content_id, isPlay, url));
                 }
 
                 if (transaction.event === types.USER_CONTENT_CLOSE) {
-                    dispatch(resetSpaceActivatedContent());
                     dispatch(removeSpaceContent(transaction.data.content_id));
                 }
 
@@ -587,7 +695,6 @@ export const openCam = (space_id, sender_id, option) => {
             },
         },
     ];
-    console.log(data);
     socket.emit('zinno_event', data);
 };
 

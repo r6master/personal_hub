@@ -17,7 +17,9 @@ import {
     REMOVE_SPACE_CONTENT_MARKUP,
     SET_CONTENT_MARK_UP_LASER,
     RESET_CONTENT_MARK_UP_LASER,
-    CLEAN_SPACE_CONTENT_MARKUP
+    CLEAN_SPACE_CONTENT_MARKUP,
+    SET_SPACE_CONTENT_CONTROL_ISPLAY,
+    SET_SPACE_CONTENT_CONTROL_TIMELINE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -111,6 +113,11 @@ const INITIAL_STATE = {
             name: null,
         },
         isActivated: false, //bool
+        option: {
+            //width,
+            //height,
+            //isAr
+        },
         control: {
             page: 1,
             zoom: null,
@@ -118,6 +125,7 @@ const INITIAL_STATE = {
                 x: 0.5,
                 y: 0,
             },
+            isPlay: null,
         },
         markups: [
             // {
@@ -219,17 +227,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const isNew = contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
                 contents.push(payload);
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: payload,
+                };
             } else {
                 contents[isNew] = {
                     ...contents[isNew],
                     ...payload,
                 };
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: contents[isNew],
+                };
             }
-
-            return {
-                ...state,
-                contents: contents,
-            };
         }
 
         case REMOVE_SPACE_CONTENT: {
@@ -257,19 +270,52 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 contents: contents,
+                activatedContent: INITIAL_STATE.activatedContent,
             };
         }
 
         case SET_SPACE_ACTIVATED_CONTENT: {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
+                if (element.id !== payload.id) {
+                    if (element.isActivated) {
+                        element.isActivated = false;
+                        return element;
+                    }
+                }
+                return element;
+            });
+
+            const isNew = contents.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                contents.push(payload);
+            } else {
+                contents[isNew] = {
+                    ...contents[isNew],
+                    isActivated: true,
+                };
+            }
+
             return {
                 ...state,
-                activatedContent: payload,
+                contents: contents,
+                activatedContent: contents[isNew],
             };
         }
 
         case RESET_SPACE_ACTIVATED_CONTENT: {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
+                if (element.isActivated) {
+                    element.isActivated = false;
+                    return element;
+                }
+                return element;
+            });
+
             return {
                 ...state,
+                contents: contents,
                 activatedContent: INITIAL_STATE.activatedContent,
             };
         }
@@ -297,10 +343,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        page: payload.page,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case SET_SPACE_CONTENT_CONTROL_PAN: {
@@ -314,10 +379,29 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        pan: payload.pan,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case SET_SPACE_CONTENT_CONTROL_ZOOM: {
@@ -331,10 +415,111 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        zoom: payload.zoom,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+        
+        case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                info: {
+                    ...contents[idx].info,
+                    url: payload.url,
+                },
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                },
             };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    info: {
+                        ...contents[idx].info,
+                        url: payload.url,
+                    },
+                    control: {
+                        ...contents[idx].control,
+                        isPlay: payload.isPlay,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_TIMELINE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                    timeline: payload.timeline,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        isPlay: payload.isPlay,
+                        timeline: payload.timeline,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
@@ -350,10 +535,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: [...markups, payload],
             };
             contents[idx] = content;
-            return {
-                ...state,
-                contents: contents,
-            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
@@ -366,10 +567,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: markups,
             };
             contents[idx] = content;
-            return {
-                ...state,
-                contents: contents,
-            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case CLEAN_SPACE_CONTENT_MARKUP: {
@@ -381,10 +598,26 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: [],
             };
             contents[idx] = content;
-            return {
-                ...state,
-                contents: contents,
-            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case SET_CONTENT_MARK_UP_LASER: {
@@ -400,11 +633,27 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
+
         case RESET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
@@ -415,10 +664,25 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 },
             };
 
-            return {
-                ...state,
-                contents: contents,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         default:
