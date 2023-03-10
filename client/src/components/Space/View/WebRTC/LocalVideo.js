@@ -30,7 +30,6 @@ const LocalVideo = props => {
     const videoStream = useRef(null);
     const attendees = useSelector(state => state.space.users.attendees);
     const [isPlay, setIsPlay] = React.useState(true);
-    const contentControl = useSelector(state => state.content_control);
     const [image, takeScreenShot] = useScreenshot({
         type: 'image/jpeg',
         quality: 0.75,
@@ -119,13 +118,18 @@ const LocalVideo = props => {
     }, [isComponentReset]);
 
     React.useEffect(async () => {
+        if (
+            content &&
+            content.control &&
+            content.control.isPlay !== undefined &&
+            isPlay !== content.control.isPlay
+        ) {
+            setIsPlay(content.control.isPlay);
+        }
+    }, [content && content.control]);
+
+    React.useEffect(async () => {
         if (!image) return;
-        let now = new Date();
-        console.log(`${now.toLocaleString() + '.' + now.getMilliseconds()} - [6]. 이미지 생성종료`);
-        now = new Date();
-        console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [7]. 이미지 upload api 호출`,
-        );
         const request = await axios.post(
             '/api/cam_image_upload',
             {
@@ -136,10 +140,6 @@ const LocalVideo = props => {
         );
         const { is_success, result } = request.data;
         if (is_success) {
-            now = new Date();
-            console.log(
-                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [8]. 이미지 url 리턴`,
-            );
             let control_data = {
                 content_id: content.id,
                 mode: types.PLAY_TOOL,
@@ -148,10 +148,6 @@ const LocalVideo = props => {
                     url: result,
                 },
             };
-            now = new Date();
-            console.log(
-                `${now.toLocaleString() + '.' + now.getMilliseconds()} - [9]. 이미지 url broadcast`,
-            );
             updateControl(types.PLAY_TOOL, control_data);
         }
     }, [image]);
@@ -213,13 +209,9 @@ const LocalVideo = props => {
     useEffect(() => {
         if (!content || videoStream.current.srcObject === null) return;
         updateVideoTrack();
-    }, [content && content.activate]);
+    }, [content && content.isActivated]);
 
     React.useEffect(async () => {
-        const now = new Date();
-        console.log(
-            `${now.toLocaleString() + '.' + now.getMilliseconds()} - [4-1]. isPlay:` + isPlay,
-        );
         if (!isPlay) {
             stopVideo();
         }
@@ -381,9 +373,10 @@ const LocalVideo = props => {
 
     const updateVideoTrack = async () => {
         if (
-            ((content.user_id === currentUserID && content.type === types.SCREEN_SHARE_TOOL) ||
-                (content.user_id === currentUserID && content.type === types.AR_CAM_TOOL)) &&
-            content.activate &&
+            ((content.openBy.id === currentUserID &&
+                content.info.type === types.SCREEN_SHARE_TOOL) ||
+                (content.openBy.id === currentUserID && content.info.type === types.AR_CAM_TOOL)) &&
+            content.isActivated &&
             !camTrack
         ) {
             if (isMobile) {
@@ -428,21 +421,26 @@ const LocalVideo = props => {
                 video.getVideoTracks()[0].onended = () => {
                     closeContent(spaceID, content.id);
                 };
-                setIsCAM(false);
-            } else {
-                setIsCAM(false);
-            }
-
-            onOpenShareVideoSteam(false);
-            if (video) {
-                await video.getTracks().forEach(track => {
+                video.getTracks().forEach(track => {
                     if (track.kind === 'video') {
-                        track.stop();
-                        track.enabled = false;
+                        track.enabled = true;
                         changeTrack(track);
-                        setCamTrack(null);
                     }
                 });
+                setIsCAM(true);
+            } else {
+                setIsCAM(false);
+                onOpenShareVideoSteam(false);
+                if (video) {
+                    video.getTracks().forEach(track => {
+                        if (track.kind === 'video') {
+                            track.stop();
+                            track.enabled = false;
+                            changeTrack(track);
+                            setCamTrack(null);
+                        }
+                    });
+                }
             }
         }
     };
@@ -503,7 +501,6 @@ const LocalVideo = props => {
                 setCamTrack(videoTrack);
                 video.srcObject.addTrack(videoTrack);
                 changeTrack(videoTrack);
-                console.log(video.srcObject.getVideoTracks());
             } else {
                 video.srcObject = stream;
                 subscribeWebRtcSocket(dispatch, spaceID, currentUserID);
@@ -516,6 +513,8 @@ const LocalVideo = props => {
                 height: originSize && originSize.height ? originSize.height : 480,
             });
             return videoTrack;
+        } else {
+            onOpenShareVideoSteam(false);
         }
     };
 

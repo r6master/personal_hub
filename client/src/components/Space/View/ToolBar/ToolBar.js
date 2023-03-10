@@ -2,8 +2,6 @@ import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
 import Tool from './Tool';
-import { useDispatch} from 'react-redux';
-import { setSpaceToolBar } from '../../../../actions';
 
 const ToolBar = props => {
     const {
@@ -23,32 +21,7 @@ const ToolBar = props => {
         onPlay,
     } = props;
     
-    const dispatch = useDispatch();
     const toolBarRef = React.useRef();
-
-    React.useEffect(() => {
-        if (toolType === types.VIDEO_TOOL) {
-            dispatch(
-                setSpaceToolBar({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
-            return;
-        }
-        dispatch(
-            setSpaceToolBar({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
-    }, []);
 
     const renderRemoteCam = () => {
         let result = [];

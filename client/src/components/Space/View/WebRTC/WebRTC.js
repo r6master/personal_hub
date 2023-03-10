@@ -52,9 +52,10 @@ const WebRTC = props => {
     return (
         <div
             className={
-                content.info.type === types.MODEL_TOOL ||
-                content.info.type === types.AR_CAM_TOOL ||
-                content.info.type === types.SCREEN_SHARE_TOOL
+                content &&
+                (content.info.type === types.MODEL_TOOL ||
+                    content.info.type === types.AR_CAM_TOOL ||
+                    content.info.type === types.SCREEN_SHARE_TOOL)
                     ? 'WebRTCContainer'
                     : 'VideoNone'
             }
