@@ -467,16 +467,16 @@ const Space = props => {
                 );
             }
 
-            // if (space.contents[i].info.type === types.VIDEO_TOOL) {
-            //     result.push(
-            //         <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
-            //             <VideoViewer
-            //                 content={space.contents[i]}
-            //                 isControl={space.users.controller === currentUser.data.id}
-            //             />
-            //         </div>,
-            //     );
-            // }
+            if (space.contents[i].info.type === types.VIDEO_TOOL) {
+                result.push(
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                        <VideoViewer
+                            content={space.contents[i]}
+                            isControl={space.users.controller === currentUser.data.id}
+                        />
+                    </div>,
+                );
+            }
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(

@@ -126,6 +126,17 @@ const PDFViewer = props => {
         }
     }, [toolbar]);
 
+    React.useEffect(() => {
+        if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
+        if (isControl) {
+            for (let key of Object.keys(fabricObjects)) {
+                setToolEventHandler({ mode: types.WAND_TOOL }, fabricObjects[key]);
+            }
+        } else {
+            eventOff();
+        }
+    }, [isControl]);
+
     //markup 변경이 일어났을때
     React.useEffect(() => {
         if (isControl) return;
@@ -195,7 +206,7 @@ const PDFViewer = props => {
         const pdfjsLib = await getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.info.url);
         let images = {};
-        loadingTask.promise.then(async (pdf) => {
+        loadingTask.promise.then(async pdf => {
             pdfDoc.current = pdf;
             setTotalPage(pdf.numPages);
 
@@ -246,7 +257,7 @@ const PDFViewer = props => {
                                 document.getElementsByClassName('ContentsScreen')[0].clientWidth +
                                     'px';
                             div.style.height = totalHeight * ratio + 'px';
-                            div.style.zIndex = toolbar.mode === types.HAND_TOOL ? 2 : 0;
+                            div.style.zIndex = 0;
 
                             dispatch(setSpaceContentControlZoom(content.id, ratio * 100));
                             zoom.current = ratio * 100;
@@ -294,46 +305,46 @@ const PDFViewer = props => {
         if (targetPage) {
             const halfWindow = Math.floor(RENDER_WINDOW_SIZE / 2);
             const minPage = 1;
-    
+
             let leftWindow, rightWindow;
             //calculaet left window
             leftWindow = targetPage - halfWindow;
-    
-            if(leftWindow < minPage) {
+
+            if (leftWindow < minPage) {
                 //adjust left
                 leftWindow = minPage;
-    
+
                 //calculate right
                 rightWindow = leftWindow + RENDER_WINDOW_SIZE - 1;
             } else {
                 //calculate right
                 rightWindow = targetPage + halfWindow;
-    
+
                 if (rightWindow > maxPage) {
                     //adjust right
-                    rightWindow  = maxPage;
-    
+                    rightWindow = maxPage;
+
                     //calculate left
                     leftWindow = rightWindow - RENDER_WINDOW_SIZE;
-                } 
+                }
             }
 
             rightWindow = Math.min(maxPage, rightWindow);
-    
+
             if (leftWindow && rightWindow) {
                 //create window
-                for(let i=leftWindow; i<=rightWindow; i++) {
+                for (let i = leftWindow; i <= rightWindow; i++) {
                     renderingWindow.push(i);
                 }
             } else {
-                for(let i=minPage; i<=RENDER_WINDOW_SIZE; i++) {
+                for (let i = minPage; i <= RENDER_WINDOW_SIZE; i++) {
                     renderingWindow.push(i);
                 }
             }
-        } 
-     
+        }
+
         return renderingWindow;
-    }
+    };
 
     const renderPages = async (maxPage, targetPage) => {
         if (maxPage && targetPage && !isRendering) {
@@ -347,22 +358,24 @@ const PDFViewer = props => {
             //get add/remove target pages
             const addPage = renderingWindow.filter(x => !oldWindow.includes(x));
             const removePage = oldWindow.filter(x => !renderingWindow.includes(x));
-    
-            console.log(`target page : ${targetPage} old window : ${oldWindow.toString()} -> rendering page : [${renderingWindow.toString()}](added page : [${addPage.toString()}], deleted page : [${removePage.toString()}])`);
-    
+
+            console.log(
+                `target page : ${targetPage} old window : ${oldWindow.toString()} -> rendering page : [${renderingWindow.toString()}](added page : [${addPage.toString()}], deleted page : [${removePage.toString()}])`,
+            );
+
             // remove pages
-            for (let i=0; i<removePage.length; i++) {
+            for (let i = 0; i < removePage.length; i++) {
                 const key = removePage[i];
                 if (fabricObjects[key]) {
                     fabricObjects[key].dispose();
                     delete fabricObjects[key];
                 }
-    
+
                 await removeDOM('page-' + content.id + '-' + key);
             }
-    
+
             // add pages
-            for (let i=0; i<addPage.length; i++) {
+            for (let i = 0; i < addPage.length; i++) {
                 const key = addPage[i];
                 await renderPage(key, zoom.current * 0.01);
             }
@@ -371,9 +384,8 @@ const PDFViewer = props => {
             isRendering = false;
             oldRenderPage.current = targetPage;
         } else {
-            console.log(`something is rendering... skipping current request : ${targetPage}`)
+            console.log(`something is rendering... skipping current request : ${targetPage}`);
         }
-     
     };
 
     const renderPage = async (num, ratio) => {
@@ -1120,7 +1132,7 @@ const PDFViewer = props => {
                 queueRenderPage(tempPage);
             }
 
-            console.log(`scroll : ${scrollY}, page : ${currentPage}`)
+            console.log(`scroll : ${scrollY}, page : ${currentPage}`);
         } catch (ex) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
@@ -1593,7 +1605,7 @@ const PDFViewer = props => {
         for (let key of Object.keys(fabricObjects)) {
             fabricObjects[key].on('object:added', handleAddedObject);
             fabricObjects[key].on('object:removed', handleRemoveObject);
-            fabricObjects[key].renderAll()
+            fabricObjects[key].renderAll();
         }
     };
 

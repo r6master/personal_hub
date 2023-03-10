@@ -52,17 +52,16 @@ const CamImageViewer = props => {
                 dispatch(ActionCreators.clearHistory());
             }
             setData(null);
-            let control_data = {
-                content_id: content.id,
-                mode: types.ZOOM_TOOL,
-                data: { ratio: 1 },
-            };
-            addControl(types.ZOOM, control_data);
         }
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (content.control.isPlay === isPlay) {
+        if (
+            (content.control.isPlay !== undefined && content.control.isPlay !== isPlay) ||
+            (content.control.isPlay === false &&
+                content.info.url !== undefined &&
+                content.info.url !== imageUrl)
+        ) {
             if (!content.control.isPlay) {
                 setIsLoading(true);
                 if (content.info.url) {
@@ -179,6 +178,7 @@ const CamImageViewer = props => {
                                         mode: types.PLAY_TOOL,
                                         data: {
                                             isPlay: false,
+                                            url: null,
                                         },
                                     };
 
@@ -195,10 +195,12 @@ const CamImageViewer = props => {
                             isFollow={true}
                             content={{
                                 id: content.id,
-                                url: data,
-                                type: types.AR_CAM_TOOL,
+                                info: {
+                                    url: data,
+                                    type: types.AR_CAM_TOOL,
+                                },
                                 markups: content.markups ? content.markups : [],
-                                controls: content.controls ? content.controls : [],
+                                control: content.control,
                             }}
                             isControl={isControl}
                             width={

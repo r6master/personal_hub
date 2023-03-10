@@ -2043,3 +2043,12 @@ export const setSpaceContentControlIsPlay = (content_id, isPlay, url) => ({
         url,
     },
 });
+
+export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    payload: {
+        id: content_id,
+        isPlay,
+        timeline,
+    },
+});

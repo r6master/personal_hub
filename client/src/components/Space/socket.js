@@ -17,6 +17,7 @@ import {
     cleanSpaceContentMarkup,
     setSpaceContentMarkupLaser,
     setSpaceContentControlIsPlay,
+    setSpaceContentControlTimeline,
 } from '../../actions';
 import * as types from './type';
 
@@ -115,6 +116,18 @@ export const subscribeHubSocket = (
                                 element => element.mode === types.PAN_TOOL,
                             );
 
+                            let subContents = [];
+                            if (
+                                content.data &&
+                                Object.keys(content.data).includes('sub-resources')
+                            ) {
+                                subContents = content.data['sub-resources'];
+                            }
+
+                            if (content.data && Object.keys(content.data).includes('chapters')) {
+                                subContents = content.data.chapters;
+                            }
+
                             contents.push({
                                 id: content.id,
                                 info: {
@@ -128,12 +141,7 @@ export const subscribeHubSocket = (
                                     id: content.user_id,
                                     name: `${content.first_name} ${content.last_name}`,
                                 },
-                                subContents:
-                                    content.data &&
-                                    ((Object.keys(content.data).includes('sub-resources') &&
-                                        content.data['sub-resources']) ||
-                                        (Object.keys(content.data).includes('chpaters') &&
-                                            content.data['chpaters'])),
+                                subContents: subContents,
                                 isActivated: false,
                                 control: {
                                     page: pan && pan.data.page ? pan.data.page : 1,
@@ -258,12 +266,12 @@ export const subscribeHubSocket = (
                         },
                         subContents:
                             transaction.data.content.data &&
-                            ((Object.keys(transaction.data.content.data).includes(
-                                'sub-resources',
-                            ) &&
-                                transaction.data.content.data['sub-resources']) ||
-                                (Object.keys(transaction.data.content.data).includes('chapters') &&
-                                    transaction.data.content.data['chapters'])),
+                            ((Object.keys(transaction.data.content.data).includes('sub-resources')
+                                ? transaction.data.content.data['sub-resources']
+                                : []) ||
+                                (Object.keys(transaction.data.content.data).includes('chapters')
+                                    ? transaction.data.content.data['chapters']
+                                    : [])),
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
@@ -451,11 +459,12 @@ export const subscribeHubSocket = (
                     dispatch(setSpaceContentControlPage(data.content_id, data.data.page));
                 }
 
-                if (
-                    transaction.event === types.TIMELINE_TOOL ||
-                    transaction.event === types.ACK_PLAY ||
-                    transaction.event === types.PLAY_TOOL
-                ) {
+                if (transaction.event === types.TIMELINE_TOOL) {
+                    const content_id = transaction.data.control_data.content_id;
+                    const isPlay = transaction.data.control_data.data.isPlay;
+                    const timeline = transaction.data.control_data.data.timeline;
+
+                    dispatch(setSpaceContentControlTimeline(content_id, isPlay, timeline));
                 }
 
                 if (transaction.event === types.ACK_PLAY || transaction.event === types.PLAY_TOOL) {

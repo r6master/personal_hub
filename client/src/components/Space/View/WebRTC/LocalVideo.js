@@ -118,7 +118,12 @@ const LocalVideo = props => {
     }, [isComponentReset]);
 
     React.useEffect(async () => {
-        if (content.control.isPlay && isPlay !== content.control.isPlay) {
+        if (
+            content &&
+            content.control &&
+            content.control.isPlay !== undefined &&
+            isPlay !== content.control.isPlay
+        ) {
             setIsPlay(content.control.isPlay);
         }
     }, [content && content.control]);
@@ -416,12 +421,18 @@ const LocalVideo = props => {
                 video.getVideoTracks()[0].onended = () => {
                     closeContent(spaceID, content.id);
                 };
+                video.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.enabled = true;
+                        changeTrack(track);
+                    }
+                });
                 setIsCAM(true);
             } else {
                 setIsCAM(false);
                 onOpenShareVideoSteam(false);
                 if (video) {
-                    await video.getTracks().forEach(track => {
+                    video.getTracks().forEach(track => {
                         if (track.kind === 'video') {
                             track.stop();
                             track.enabled = false;

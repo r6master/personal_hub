@@ -19,6 +19,7 @@ import {
     RESET_CONTENT_MARK_UP_LASER,
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
+    SET_SPACE_CONTENT_CONTROL_TIMELINE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -226,17 +227,22 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const isNew = contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
                 contents.push(payload);
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: payload,
+                };
             } else {
                 contents[isNew] = {
                     ...contents[isNew],
                     ...payload,
                 };
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: contents[isNew],
+                };
             }
-
-            return {
-                ...state,
-                contents: contents,
-            };
         }
 
         case REMOVE_SPACE_CONTENT: {
@@ -433,7 +439,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 };
             }
         }
-
+        
         case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.id);
@@ -460,6 +466,44 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     control: {
                         ...contents[idx].control,
                         isPlay: payload.isPlay,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_TIMELINE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                    timeline: payload.timeline,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        isPlay: payload.isPlay,
+                        timeline: payload.timeline,
                     },
                 };
             }
