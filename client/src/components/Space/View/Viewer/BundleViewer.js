@@ -26,7 +26,7 @@ const BundleViewer = props => {
                     </div>
                     <label className="Body2 Title">Contents</label>
                     <div className="BoxContainer">
-                        {content.subContent &&
+                        {content.subContents &&
                             content.subContents.map(element => {
                                 return (
                                     <div

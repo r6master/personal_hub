@@ -68,14 +68,6 @@ const VideoViewer = props => {
         initFabric();
     }, [screen]);
 
-    React.useEffect(() => {
-        return () => {
-            if (fabricObject.current) {
-                fabricObject.current.dispose();
-            }
-        };
-    }, []);
-
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
         if (!fabricObject.current) return;

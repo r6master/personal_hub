@@ -12,7 +12,7 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceContentControlZoom,
-    setSpaceToolBar
+    setSpaceToolBar,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -67,14 +67,11 @@ const ImageViewer = props => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
         setIsFollow(true);
-        return () => {
-            if (fabricObject) fabricObject.current.dispose();
-        };
     }, []);
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl) return;
+        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
         if (zoom.current !== content.control.zoom) {
             changeZoom(fabricObject.current, content.control.zoom);
@@ -90,7 +87,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current) return;
         if (content.control.zoom) {
-            zoom.current = content.control.zoom * stdRatio;
+            zoom.current = content.control.zoom;
             changeZoom(fabricObject.current, zoom.current);
         }
 
@@ -115,7 +112,7 @@ const ImageViewer = props => {
 
     //markup 변경이 일어났을때
     React.useEffect(() => {
-        if (isControl || !fabricObject.current) return;
+        if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
         if (content.markups.length === 0) {
@@ -276,7 +273,13 @@ const ImageViewer = props => {
     };
 
     const syncPan = (point_ratio, ratio) => {
-        if (imageRef.current.clientWidth === 0 || imageRef.current.clientHeight === 0) return;
+        if (
+            !imageRef ||
+            !imageRef.current ||
+            imageRef.current.clientWidth === 0 ||
+            imageRef.current.clientHeight === 0
+        )
+            return;
         const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
         const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
@@ -636,6 +639,7 @@ const ImageViewer = props => {
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
+                console.log('[Laser]' + arrPoint);
 
                 let path = null;
 
