@@ -13,7 +13,6 @@ const ContentListItem = props => {
     const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
-    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
@@ -21,7 +20,7 @@ const ContentListItem = props => {
                 ? content.info.title
                 : `${content.openBy.name} Cam`,
         );
-    }, [title]);
+    }, [title, content]);
 
     React.useEffect(() => {
         setIsActivate(false);
