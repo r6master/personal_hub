@@ -58,8 +58,7 @@ const PDFViewer = props => {
     });
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
-    // const lastPoint = React.useRef([]);
-
+    
     let pos = { top: 0, left: 0, x: 0, y: 0 };
     let pageRendering = false,
         pageNumPending = null,
