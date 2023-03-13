@@ -12,7 +12,7 @@ const TableLayout = props => {
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
     const [toolTipContent, setToolTipContent] = React.useState('');
 
-    const handleShowToolTip = (e) => {
+    const handleShowToolTip = e => {
         var target = e.target;
         setIsToolTipShow(false);
         setToolTipContent('');
@@ -21,10 +21,11 @@ const TableLayout = props => {
             setIsToolTipShow(true);
             setToolTipContent(target.textContent);
         }
-    }
+    };
 
     const renderTableHeader = columns.map(column => (
-        <div key={column.label}
+        <div
+            key={column.label}
             style={{
                 minWidth: column.minWidth,
                 width: column.width,
@@ -39,9 +40,7 @@ const TableLayout = props => {
         <div className="CommonTableLayout">
             <div className="CommonTableContainer">
                 <div className="CommonTableBox">
-                    <div className="CommonTableHeader">
-                        {renderTableHeader}
-                    </div>
+                    <div className="CommonTableHeader">{renderTableHeader}</div>
                     <div className="CommonTableBody">
                         {dataSet &&
                             dataSet.map(data => (
@@ -51,7 +50,8 @@ const TableLayout = props => {
                                     onContextMenu={onRightClick ? (e) => onRightClick(e, data) : () => { }}
                                 >
                                     {columns.map(column => (
-                                        <div className="CommonTableCell"
+                                        <div
+                                            className="CommonTableCell"
                                             key={column.id}
                                             style={{
                                                 minWidth: column.minWidth,
@@ -59,26 +59,19 @@ const TableLayout = props => {
                                             }}
                                             onMouseOver={e => handleShowToolTip(e)}
                                         >
-                                            {isToolTipShow ?
-                                                (<>
+                                            {isToolTipShow ? (
+                                                <>
                                                     <StyledToolTip title={toolTipContent} arrow>
-                                                        <div>
-                                                            {renderContent(column, data)}
-                                                        </div>
+                                                        <div>{renderContent(column, data)}</div>
                                                     </StyledToolTip>
                                                 </>
-                                                ) : (
-                                                    <>
-                                                        {renderContent(column, data)}
-                                                    </>
-                                                )
-                                            }
+                                            ) : (
+                                                <>{renderContent(column, data)}</>
+                                            )}
                                         </div>
-                                    )
-                                    )}
+                                    ))}
                                 </div>
-                            ))
-                        }
+                            ))}
                     </div>
                 </div>
             </div>
@@ -88,7 +81,6 @@ const TableLayout = props => {
                     <Pagination page={pageParam} onChangePage={handleChangePage} />
                 )}
             </div>
-
         </div>
     );
 };

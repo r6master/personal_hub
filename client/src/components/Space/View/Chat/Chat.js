@@ -8,8 +8,8 @@ import ChatBoxOther from './ChatBoxOther';
 import ChatBoxMy from './ChatBoxMy';
 
 const Chat = props => {
+    const { spaceChat } = props;
     const [chatText, setChatText] = React.useState('');
-    const spaceChat = useSelector(state => state.spaces.space_chat);
     const current_user = useSelector(state => state.current_user);
     const scrollRef = React.useRef();
 

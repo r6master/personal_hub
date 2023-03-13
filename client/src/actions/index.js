@@ -17,33 +17,33 @@ export const fetchContents =
         page,
         limit,
     ) =>
-        async dispatch => {
-            const { headers } = await checkTokenExpire();
-            const request = await axios.get(`/api/contents`, {
-                params: {
-                    type: type,
-                    keyword: keyword,
-                    creator_name: creator_name,
-                    company_name: company_name,
-                    privacy_level: privacy_level,
-                    duration: duration,
-                    sort_key: sort_key,
-                    sort_order: sort_order,
-                    page: page,
-                    limit: limit,
-                },
-                headers,
-            });
+    async dispatch => {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.get(`/api/contents`, {
+            params: {
+                type: type,
+                keyword: keyword,
+                creator_name: creator_name,
+                company_name: company_name,
+                privacy_level: privacy_level,
+                duration: duration,
+                sort_key: sort_key,
+                sort_order: sort_order,
+                page: page,
+                limit: limit,
+            },
+            headers,
+        });
 
-            const { is_success, result, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.SET_CONTENTS,
-                    payload: result,
-                });
-            }
-            return { is_success, result, message };
-        };
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.SET_CONTENTS,
+                payload: result,
+            });
+        }
+        return { is_success, result, message };
+    };
 
 export const resetContents = () => ({
     type: types.RESET_CONTENTS,
@@ -186,23 +186,23 @@ export const fetchModules = () => async dispatch => {
 
 export const fetchGuideList =
     ({ keyword, type, privacy_level, page, limit }) =>
-        async dispatch => {
-            dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
-            const request = await axios.get(
-                `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
-                await checkTokenExpire(),
-            );
-            const { is_success, result, message } = request.data;
-            if (is_success) {
-                dispatch({
-                    type: types.FETCH_GUIDE_LIST_SUCCESS,
-                    payload: result,
-                });
-                return result;
-            } else {
-                dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
-            }
-        };
+    async dispatch => {
+        dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
+        const request = await axios.get(
+            `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
+            await checkTokenExpire(),
+        );
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.FETCH_GUIDE_LIST_SUCCESS,
+                payload: result,
+            });
+            return result;
+        } else {
+            dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
+        }
+    };
 
 export const resetGuideList = () => ({
     type: types.RESET_GUIDE_LIST,
@@ -734,34 +734,55 @@ export const deleteCompanyLogoUrl = () => ({
     type: types.DELETE_COMPANY_LOGO_URL,
 });
 
-export const changeUserProfileUrl = ({ imageFile, is_avatar_changed, currentUser }) => async dispatch => {
-    const request = await axios.put(
-        '/api/profile',
-        { blob: imageFile, profile_url: currentUser.profile_url, id: currentUser.id, is_avatar_changed, first_name: currentUser.first_name, last_name: currentUser.last_name, title: currentUser.title, telephone: currentUser.telephone },
-        await checkTokenExpire(),
-    );
-    const { is_success, url, message } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.CHANGE_USER_PROFILE_URL,
-            payload: url,
-        });
-    }
-}
+export const changeUserProfileUrl =
+    ({ imageFile, is_avatar_changed, currentUser }) =>
+    async dispatch => {
+        const request = await axios.put(
+            '/api/profile',
+            {
+                blob: imageFile,
+                profile_url: currentUser.profile_url,
+                id: currentUser.id,
+                is_avatar_changed,
+                first_name: currentUser.first_name,
+                last_name: currentUser.last_name,
+                title: currentUser.title,
+                telephone: currentUser.telephone,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, url, message } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.CHANGE_USER_PROFILE_URL,
+                payload: url,
+            });
+        }
+    };
 
-export const deleteUserProfileUrl = ({ currentUser }) => async dispatch => {
-    const request = await axios.put(
-        '/api/profile',
-        { id: currentUser.id, is_avatar_changed: true, profile_url: currentUser.profile_url, first_name: currentUser.first_name, last_name: currentUser.last_name, title: currentUser.title, telephone: currentUser.telephone },
-        await checkTokenExpire(),
-    );
-    const { is_success } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.DELETE_USER_PROFILE_URL,
-        });
-    }
-};
+export const deleteUserProfileUrl =
+    ({ currentUser }) =>
+    async dispatch => {
+        const request = await axios.put(
+            '/api/profile',
+            {
+                id: currentUser.id,
+                is_avatar_changed: true,
+                profile_url: currentUser.profile_url,
+                first_name: currentUser.first_name,
+                last_name: currentUser.last_name,
+                title: currentUser.title,
+                telephone: currentUser.telephone,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.DELETE_USER_PROFILE_URL,
+            });
+        }
+    };
 
 export const changeCompanyGroupLevel = level => ({
     type: types.CHANGE_COMPANY_GROUP_LEVEL,
@@ -959,24 +980,26 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
     }
 };
 
-export const updateNotifications = ({ notification_id, is_read, is_read_all }) => async dispatch => {
-    const request = await axios.put(
-        '/api/inapp_noti',
-        { noti_id: notification_id, is_read, is_read_all },
-        await checkTokenExpire(),
-    );
-    const { is_success, result } = request.data;
-    if (is_success) {
-        dispatch({
-            type: types.UPDATE_NOTIFICATIONS,
-            payload: {
-                id: notification_id,
-                time_read: result.time_read,
-                is_read_all: is_read_all,
-            }
-        });
-    }
-}
+export const updateNotifications =
+    ({ notification_id, is_read, is_read_all }) =>
+    async dispatch => {
+        const request = await axios.put(
+            '/api/inapp_noti',
+            { noti_id: notification_id, is_read, is_read_all },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            dispatch({
+                type: types.UPDATE_NOTIFICATIONS,
+                payload: {
+                    id: notification_id,
+                    time_read: result.time_read,
+                    is_read_all: is_read_all,
+                },
+            });
+        }
+    };
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
@@ -1832,110 +1855,6 @@ export const resetProductSelectKey = () => ({
     type: types.RESET_PRODUCT_SELECT_KEY,
 });
 
-export const addSpaceListData = spaces => async dispatch => {
-    dispatch({
-        type: types.ADD_SPACES,
-        payload: spaces,
-    });
-};
-
-export const setSpaceData = space => async dispatch => {
-    dispatch({
-        type: types.SET_SPACE,
-        payload: space,
-    });
-};
-
-export const resetSpaceList = () => ({
-    type: types.RESET_SPACES,
-});
-
-export const changeSpace = space => ({
-    type: types.CHANGE_SPACE,
-    payload: space,
-});
-
-export const updateSpaceUser = user => ({
-    type: types.UPDATE_SPACE_USER,
-    payload: user,
-});
-
-export const removeSpaceUser = user_id => ({
-    type: types.REMOVE_SPACE_USER,
-    payload: user_id,
-});
-
-export const resetSpaceUsers = () => ({
-    type: types.RESET_SPACE_USERS,
-});
-
-export const updateSpaceContent = content => ({
-    type: types.UPDATE_SPACE_CONTENT,
-    payload: content,
-});
-
-export const removeSpaceContent = content_id => ({
-    type: types.REMOVE_SPACE_CONTENT,
-    payload: content_id,
-});
-
-export const updateSpaceContentMarkup = markup => ({
-    type: types.UPDATE_SPACE_CONTENT_MARKUP,
-    payload: markup,
-});
-
-export const removeSpaceContentMarkup = markup => ({
-    type: types.REMOVE_SPACE_CONTENT_MARKUP,
-    payload: markup,
-});
-
-export const resetSpaceContentMarkup = content_id => ({
-    type: types.RESET_SPACE_CONTENT_MARKUP,
-    payload: content_id,
-});
-
-export const updateSpaceContentControl = control => ({
-    type: types.UPDATE_SPACE_CONTENT_CONTROL,
-    payload: control,
-});
-
-export const removeSpaceContentControl = control => ({
-    type: types.REMOVE_SPACE_CONTENT_CONTROL,
-    payload: control,
-});
-
-export const resetSpaceContentControl = content_id => ({
-    type: types.RESET_SPACE_CONTENT_CONTROL,
-    payload: content_id,
-});
-
-export const setIsWebrtcStatus = isWebRTCSocket => ({
-    type: types.SET_WEBRTC_SOCKET_STATUS,
-    payload: isWebRTCSocket,
-});
-
-export const resetSpace = () => ({
-    type: types.RESET_SPACE,
-});
-
-export const addSpaceChat = chat => ({
-    type: types.ADD_SPACE_CHAT,
-    payload: chat,
-});
-
-export const addSpaceMemo = memo => ({
-    type: types.ADD_SPACE_MEMO,
-    payload: memo,
-});
-
-export const confirmSpaceChat = () => ({
-    type: types.CONFIRM_SPACE_CHAT,
-});
-
-export const resetSpaceChat = () => ({
-    type: types.RESET_SPACE_CHAT,
-});
-
 export const fetchPrivacyLevelData = () => async dispatch => {
     const request = await axios.get(`/api/privacy_level`, await checkTokenExpire());
     const { is_success, privacy_level } = request.data;
@@ -1952,45 +1871,9 @@ export const resetPrivacyLevel = () => ({
     type: types.RESET_PRIVACY_LEVEL_DATA,
 });
 
-export const setWebRTCOption = option => ({
-    type: types.SET_SPACE_WEB_RTC_OPTION,
-    payload: option,
-});
-
-export const resetWebRTCOption = () => ({
-    type: types.RESET_SPACE_WEB_RTC_OPTION,
-});
-
-export const setWebRTCUser = user => ({
-    type: types.SET_SPACE_WEB_RTC_USER,
-    payload: user,
-});
-
-export const resetWebRTCUsers = () => ({
-    type: types.RESET_SPACE_WEB_RTC_USERS,
-});
-
-export const setContentMarkUp = mark_up_data => ({
-    type: types.SET_CONTENT_MARK_UP,
-    payload: mark_up_data,
-});
-
-export const resetContentMarkUp = () => ({
-    type: types.RESET_CONTENT_MARK_UP,
-});
-
 export const addContentMarkUps = mark_up_data => ({
     type: types.ADD_CONTENT_MARK_UPS,
     payload: mark_up_data,
-});
-
-export const setSpaceToolBarOption = spaceToolBar => ({
-    type: types.SET_SPACE_TOOL_BAR_OPTION,
-    payload: spaceToolBar,
-});
-
-export const resetSpaceToolBarOption = () => ({
-    type: types.RESET_SPACE_TOOL_BAR_OPTION,
 });
 
 export const updateContentMarkUps = mark_up_data => ({
@@ -2005,15 +1888,6 @@ export const resetContentMarkUps = () => ({
 export const removeContentMarkUps = markup_id => ({
     type: types.REMOVE_CONTENT_MARK_UPS,
     payload: markup_id,
-});
-
-export const setContentControl = controlData => ({
-    type: types.SET_CONTENT_CONTROL,
-    payload: controlData,
-});
-
-export const resetContentControl = () => ({
-    type: types.RESET_CONTENT_CONTROL,
 });
 
 // Users
@@ -2068,4 +1942,123 @@ export const setPlans = plans => ({
 
 export const resetPlans = () => ({
     type: types.RESET_PLANS,
+});
+
+// Space
+export const setSpace = space => ({
+    type: types.SET_SPACE,
+    payload: space,
+});
+
+export const resetSpace = () => ({
+    type: types.RESET_SPACE,
+});
+
+export const updateSpaceUser = user => ({
+    type: types.UPDATE_SPACE_USER,
+    payload: user,
+});
+
+export const removeSpaceUser = user_id => ({
+    type: types.REMOVE_SPACE_USER,
+    payload: user_id,
+});
+
+export const setSpaceController = space => ({
+    type: types.SET_SPACE_CONTROLLER,
+    payload: space,
+});
+
+export const updateSpaceContent = content => ({
+    type: types.UPDATE_SPACE_CONTENT,
+    payload: content,
+});
+
+export const removeSpaceContent = content_id => ({
+    type: types.REMOVE_SPACE_CONTENT,
+    payload: content_id,
+});
+
+export const setSpaceActivatedContent = content => ({
+    type: types.SET_SPACE_ACTIVATED_CONTENT,
+    payload: content,
+});
+
+export const resetSpaceActivatedContent = () => ({
+    type: types.RESET_SPACE_ACTIVATED_CONTENT,
+});
+
+export const setSpaceToolBar = spaceToolBar => ({
+    type: types.SET_SPACE_TOOL_BAR,
+    payload: spaceToolBar,
+});
+
+export const resetSpaceToolBar = () => ({
+    type: types.RESET_SPACE_TOOL_BAR,
+});
+
+export const setSpaceContentControlPage = (contentID, page) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_PAGE,
+    payload: {
+        id: contentID,
+        page: page,
+    },
+});
+
+export const setSpaceContentControlPan = (contentID, pan) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_PAN,
+    payload: {
+        id: contentID,
+        pan: pan,
+    },
+});
+
+export const setSpaceContentControlZoom = (contentID, zoom) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_ZOOM,
+    payload: {
+        id: contentID,
+        zoom: zoom,
+    },
+});
+
+export const updateSpaceContentMarkup = markup => ({
+    type: types.UPDATE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const removeSpaceContentMarkup = markup => ({
+    type: types.REMOVE_SPACE_CONTENT_MARKUP,
+    payload: markup,
+});
+
+export const cleanSpaceContentMarkup = contentId => ({
+    type: types.CLEAN_SPACE_CONTENT_MARKUP,
+    payload: contentId,
+});
+
+export const setSpaceContentMarkupLaser = markup => ({
+    type: types.SET_CONTENT_MARK_UP_LASER,
+    payload: markup,
+});
+
+export const resetSpaceContentMarkupLaser = () => ({
+    type: types.RESET_CONTENT_MARK_UP_LASER,
+});
+
+export const setSpaceContentControlIsPlay = (content_id, isPlay, url) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_ISPLAY,
+    payload: {
+        id: content_id,
+        isPlay,
+        url,
+    },
+});
+
+export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => ({
+    type: types.SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    payload: {
+        id: content_id,
+        isPlay,
+        timeline,
+    },
 });

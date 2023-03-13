@@ -89,7 +89,6 @@ const CreateModal = props => {
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
-            dispatch(resetSpaceUsers());
             history.push({
                 pathname: `/space/view`,
                 search: `?space_id=${result}`,

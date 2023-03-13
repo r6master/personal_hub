@@ -1,7 +1,5 @@
-import React, { useState, } from 'react';
+import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-
-import { setSpaceData } from '../../../actions';
 import { getLocalTime } from '../../../utils/getLocalTime';
 import { checkTokenExpire } from '../../../utils/auth';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -15,13 +13,17 @@ import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 
 function LobbyTable(props) {
-    const { onRowClick, selectedRow,
-        onOpenSpace, onRefresh,
-        isSpaceInfo,
-        pageParam, handleChangePage } = props;
+    const {
+        spaces,
+        onRowClick,
+        selectedRow,
+        onOpenSpace,
+        onRefresh,
+        pageParam,
+        handleChangePage,
+    } = props;
 
     const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces.spaces);
     const currentUser = useSelector(state => state.current_user);
     const columns = types.COLUMNS;
 
@@ -29,15 +31,14 @@ function LobbyTable(props) {
     const [selectedSpace, setSelectedSpace] = useState('');
 
 
-    const handleDetailClick = (space) => {
-        onOpenSpace();
-        dispatch(setSpaceData(space));
-    }
+    const handleDetailClick = space => {
+        onOpenSpace(space);
+    };
 
-    const handleDeleteClick = (space) => {
-        setSelectedSpace(space)
+    const handleDeleteClick = space => {
+        setSelectedSpace(space);
         setIsDeleteModalOpen(true);
-    }
+    };
 
     const handleDeleteModalClose = () => {
         setIsDeleteModalOpen(false);
@@ -45,8 +46,7 @@ function LobbyTable(props) {
 
     const handleRowClick = (space) => {
         onRowClick(space);
-        onOpenSpace();
-        dispatch(setSpaceData(space));
+        onOpenSpace(space);
     };
 
     const handleDeleteSpace = async space => {
@@ -60,7 +60,7 @@ function LobbyTable(props) {
             onRefresh();
         }
         setIsDeleteModalOpen(false);
-    }
+    };
 
     const checkSpacePrivacy = level => {
         switch (level) {
@@ -79,14 +79,12 @@ function LobbyTable(props) {
                 return (
                     <div className="Title isOverFlow">
                         <span className="TextEllipsis Body1">{space.title}</span>
-                        <div className="PrivacyIcon">
-                            {checkSpacePrivacy(space.privacy_level)}
-                        </div>
+                        <div className="PrivacyIcon">{checkSpacePrivacy(space.privacy_level)}</div>
                     </div>
                 );
             case 'company_name':
                 return (
-                    <div className="CompanyName isOverFlow" >
+                    <div className="CompanyName isOverFlow">
                         <p className="TextEllipsis Body1">{space.company_name}</p>
                     </div>
                 );
@@ -119,38 +117,42 @@ function LobbyTable(props) {
                 );
             case 'more_option':
                 return (
-                    <MoreOptionDropDown onMoreOptionClick={() => onRowClick(space)}
+                    <MoreOptionDropDown
+                        onMoreOptionClick={() => onRowClick(space)}
                         childNodes={renderMoreOption(space)}
                     />
-                )
+                );
         }
     };
 
-    const renderMoreOption = (space) => {
+    const renderMoreOption = space => {
         let result = [];
-        result.push(
-            {
-                title: <span className="Body1">Detail</span>,
-                onClick: () => handleDetailClick(space)
-            },
-        );
-        if (currentUser.data.is_system_admin || currentUser.data.is_company_admin ||
-            space.creator_id === currentUser.data.id) {
-            result.push(
-                {
-                    title: <span className="Body1 DeleteBtn">Delete</span>,
-                    onClick: () => handleDeleteClick(space)
-                },
-            );
-        };
+        result.push({
+            title: <span className="Body1">Detail</span>,
+            onClick: () => handleDetailClick(space),
+        });
+        if (
+            currentUser.data.is_system_admin ||
+            currentUser.data.is_company_admin ||
+            space.creator_id === currentUser.data.id
+        ) {
+            result.push({
+                title: <span className="Body1 DeleteBtn">Delete</span>,
+                onClick: () => handleDeleteClick(space),
+            });
+        }
         return result;
-    }
+    };
 
     return (
         <>
-            <TableLayout columns={columns} selectedRow={selectedRow}
-                pageParam={pageParam} handleChangePage={handleChangePage}
-                dataSet={spaces} isOpenDetail={isSpaceInfo} onRowClick={handleRowClick}
+            <TableLayout
+                columns={columns}
+                selectedRow={selectedRow}
+                pageParam={pageParam}
+                handleChangePage={handleChangePage}
+                dataSet={spaces}
+                onRowClick={handleRowClick}
                 renderContent={renderSpaceTableContent}
             />
             <ConfirmMessage isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
