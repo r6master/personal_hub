@@ -7,7 +7,6 @@ import ToolBar from '../ToolBar/ToolBar';
 import { addControl, removeMarkup, addMarkup, updateMarkup, clearMarkups } from '../../socket';
 import {
     setSpaceContentControlPage,
-    setSpaceContentControlZoom,
     removeContentMarkUps,
     addContentMarkUps,
     updateContentMarkUps,
@@ -37,6 +36,7 @@ const PDFViewer = props => {
 
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [totalPage, setTotalPage] = React.useState(0);
+    const [stdRatio, setStdRatio] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
     const [notification, setNotification] = React.useState({
@@ -58,13 +58,13 @@ const PDFViewer = props => {
     });
     const pdfViewerRef = React.useRef();
     const laser = React.useRef([]);
-    
+    const isRendering = React.useRef(false);
+
     let pos = { top: 0, left: 0, x: 0, y: 0 };
     let pageRendering = false,
         pageNumPending = null,
         totalHeight = 0;
     let isDrag = false;
-    let isRendering = false;
     const bufferSendRate = 100; //0.1sec
     let laserBuffer = React.useRef({});
 
@@ -92,9 +92,9 @@ const PDFViewer = props => {
     }, [content.control.zoom]);
     React.useEffect(() => {
         if (!isFollow || isControl) return;
-
-        console.log(`pan changed : ${JSON.stringify(content.control)}`);
-        applyPan(content.control.pan, zoom.current * 0.01);
+        
+        // console.log(`pan changed : ${JSON.stringify(content.control)}`);
+        applyPan(content.control.pan);
     }, [content.control.pan]);
     React.useEffect(() => {
         if (!isFollow || isControl) return;
@@ -133,7 +133,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
-        
+
         for (let key of Object.keys(fabricObjects)) {
             setToolEventHandler({ mode: types.WAND_TOOL }, fabricObjects[key]);
         }
@@ -210,7 +210,7 @@ const PDFViewer = props => {
         const pdfjsLib = getPdfHandler();
         const loadingTask = pdfjsLib.getDocument(content.info.url);
         let images = {};
-        loadingTask.promise.then(async pdf => {
+        await loadingTask.promise.then(async pdf => {
             pdfDoc.current = pdf;
             setTotalPage(pdf.numPages);
 
@@ -251,6 +251,7 @@ const PDFViewer = props => {
                                     ratio = width / originImages.current[1].width;
                                 }
                             }
+                            setStdRatio(ratio);
 
                             if (content.control.zoom) {
                                 ratio = ratio * (content.control.zoom * 0.01);
@@ -263,7 +264,6 @@ const PDFViewer = props => {
                             div.style.height = totalHeight * ratio + 'px';
                             div.style.zIndex = 0;
 
-                            dispatch(setSpaceContentControlZoom(content.id, ratio * 100));
                             zoom.current = ratio * 100;
 
                             syncPan(content.control.page, content.control.pan, ratio);
@@ -371,8 +371,8 @@ const PDFViewer = props => {
     };
 
     const renderPages = async (maxPage, targetPage) => {
-        if (maxPage && targetPage && !isRendering) {
-            isRendering = true;
+        if (maxPage && targetPage && !isRendering.current) {
+            isRendering.current = true;
 
             //get old window
             const oldWindow = calculateRenderWindow(maxPage, oldRenderPage.current);
@@ -383,18 +383,28 @@ const PDFViewer = props => {
             const addPage = renderingWindow.filter(x => !oldWindow.includes(x));
             const removePage = oldWindow.filter(x => !renderingWindow.includes(x));
 
-            console.log(`rendering (${targetPage} page), target window : [${renderingWindow.toString()}] removed page : [${removePage.toString()}] added page : [${addPage.toString()}]`)
+            console.log(
+                `rendering (${targetPage} pag e), target window : [${renderingWindow.toString()}] removed page : [${removePage.toString()}] added page : [${addPage.toString()}]`,
+            );
 
             // remove pages
             for (let i = 0; i < removePage.length; i++) {
                 const key = removePage[i];
-                displseFabric(key)
-                .then()
-                .catch((error) =>{console.log(error)});
+                await displseFabric(key)
+                    .then(()=>{
+                        console.log(key);
+                    })
+                    .catch(error => {
+                        console.log(error);
+                    });
 
-                removeDOM('page-' + content.id + '-' + key)
-                .then()
-                .catch((error) =>{console.log(error)});
+                await removeDOM('page-' + content.id + '-' + key)
+                    .then(() => {
+                        console.log(key);
+                    })
+                    .catch(error => {
+                        console.log(error);
+                    });
             }
 
             // add pages
@@ -404,7 +414,7 @@ const PDFViewer = props => {
             }
 
             // reset params
-            isRendering = false;
+            isRendering.current = false;
             oldRenderPage.current = targetPage;
         } else {
             console.log(`something is rendering... skipping current request : ${targetPage}`);
@@ -432,7 +442,7 @@ const PDFViewer = props => {
             // Wait for rendering to finish
             renderTask.promise.then(function () {
                 let div = document.createElement('div');
-                div.className = `pdf-canvas`;
+                div.className = `pdf-canvas pdf-canvas-${content.id}`;
                 div.id = 'page-' + content.id + '-' + num;
                 div.style.transform = `translateY(${
                     (num - 1) * originImages.current[num].height * ratio
@@ -558,7 +568,6 @@ const PDFViewer = props => {
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering) {
-                // console.log(`request to render ${lastPoint ? lastPoint.toString():[]}->${newPoint.toString()}`)
                 drawLaser(object.data, object.page);
             } else {
                 console.log('currently something is rendering, skipping it');
@@ -569,26 +578,31 @@ const PDFViewer = props => {
         }
     };
 
-    const applyPan = (pan, zoomRatio) => {
-        // const currentPageSize = originImages.current[pageInfo.current.currentPage];
-
+    const applyPan = pan => {
         //calculate total hegit by target page
         const cumulatedTotalHeight = getCumulatedHeight(totalPage + 1);
+        const cumulateMaxWidth = getMaxWidth(totalPage + 1);
 
         if (cumulatedTotalHeight) {
             //calculate scroll position
-            const scrollTop = cumulatedTotalHeight * pan;
+            const scrollTop = cumulatedTotalHeight * pan.y;
 
             // update dom
             pdfViewerRef.current.scrollTop = scrollTop;
-
-            // console.log('SCROLL TOP UPDATED - applyPan' + pdfViewerRef.current.scrollTop);
 
             //update variable
             pageInfo.current = {
                 ...pageInfo.current,
                 currentScrollY: scrollTop,
             };
+        }
+
+        if (cumulateMaxWidth) {
+            //calculate scroll position
+            const scrollLeft = cumulateMaxWidth * pan.x;
+
+            // update dom
+            pdfViewerRef.current.scrollLeft = scrollLeft;
         }
     };
 
@@ -629,9 +643,11 @@ const PDFViewer = props => {
     const setToolEventHandler = (tool, fCanvas) => {
         try {
             document.getElementById(`scroll-${content.id}`).style.zIndex =
-                    toolbar.mode === types.HAND_TOOL ? 2 : 0;
+                toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             if (isControl) {
+                eventOff(fCanvas);
+
                 if (tool.mode !== types.TEXT_TOOL) {
                     fCanvas.discardActiveObject();
                 }
@@ -647,11 +663,11 @@ const PDFViewer = props => {
                     fCanvas.on('object:removed', handleRemoveObject);
                 }
 
-            if (tool.mode === types.HAND_TOOL) {
-                fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
-                document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
-            }
+                if (tool.mode === types.HAND_TOOL) {
+                    fCanvas.discardActiveObject();
+                    document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
+                    document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
+                }
                 if (tool.mode === types.PEN_TOOL) {
                     fCanvas.isDrawingMode = true;
                     fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
@@ -742,23 +758,14 @@ const PDFViewer = props => {
                 //scroll to page
                 const scrolTop = getCumulatedHeight(value);
                 pdfViewerRef.current.scrollTop = scrolTop;
+                queueRenderPage(parseInt(value));
             }
 
-            if (totalPage > 0) {
-                queueRenderPage(value);
-            }
-
-            dispatch(setSpaceContentControlPage(content.id, value));
-
-            // setIsSendPan(false);
-
-            if (isControl) sendSyncPageControl(parseInt(value));
+            if (isControl) sendPan();
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
-
-            // setIsSendPan(false);
         }
     };
 
@@ -843,22 +850,6 @@ const PDFViewer = props => {
             };
         }
         return result;
-    };
-
-    const sendSyncPageControl = value => {
-        let control_data = {
-            content_id: content.id,
-            id: null,
-            mode: types.PAN,
-            data: {
-                page: value,
-                point_ratio: {
-                    x: 0,
-                    y: 0,
-                },
-            },
-        };
-        addControl(types.PAN, control_data);
     };
 
     const handleObjectTransform = e => {
@@ -1193,6 +1184,20 @@ const PDFViewer = props => {
         return height;
     };
 
+    const getMaxWidth = page => {
+        let width = 0;
+
+        for (let i = 1; i < page; i++) {
+            if (originImages.current[i]) {
+                const targetPageSize = originImages.current[i].width * (zoom.current * 0.01);
+
+                width = targetPageSize >= width ? targetPageSize : width;
+            }
+        }
+
+        return width;
+    };
+
     const handleScrollPage = () => {
         if (!isSendPan) {
             setIsSendPan(true);
@@ -1202,7 +1207,9 @@ const PDFViewer = props => {
         const scrollPage = getScrollPage(pdfViewerRef.current);
 
         if (scrollPage && pdfViewerRef.current.scrollTop != 1) {
-            console.log(`scroll updated previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`);
+            console.log(
+                `scroll updated previsous page : ${pageInfo.current.currentPage}, scrolled page : ${scrollPage}`,
+            );
 
             if (scrollPage != pageInfo.current.currentPage) {
                 // console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
@@ -1226,7 +1233,6 @@ const PDFViewer = props => {
             }
 
             if (isControl) {
-                // sendPanData();
                 sendPan();
             }
         }
@@ -1234,52 +1240,23 @@ const PDFViewer = props => {
 
     const sendPan = () => {
         const totalAdjustedHeight = getCumulatedHeight(totalPage + 1);
+        const maxAdjustedWidth = getMaxWidth(totalPage + 1);
 
-        const scrollRatio = pdfViewerRef.current.scrollTop / totalAdjustedHeight;
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.PAN2,
-            data: {
-                scroll_ratio: scrollRatio,
-            },
-        };
-
-        // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
-        addControl(types.PAN2, control_data);
-    };
-
-    const sendPanData = () => {
-        const rtCenterW = pdfViewerRef.current.clientWidth / pdfViewerRef.current.scrollWidth / 2;
-
-        let page = pageInfo.current.currentPage;
-
-        const pageHeight = (page - 1) * originImages.current[page].height * zoom.current * 0.01;
-
-        const imageHeight = originImages.current[page].height * zoom.current * 0.01;
-
-        let pointRatioY = (pdfViewerRef.current.scrollTop - pageHeight) / imageHeight;
-
-        if (pointRatioY > 1) {
-            pointRatioY = pointRatioY - 1;
-            page += 1;
-        }
+        const scrollTopRatio = pdfViewerRef.current.scrollTop / totalAdjustedHeight;
+        const scrollLeftRatio = pdfViewerRef.current.scrollLeft / maxAdjustedWidth;
 
         let control_data = {
             content_id: content.id,
             mode: types.PAN,
             data: {
-                page: page,
-                point_ratio: {
-                    x:
-                        pdfViewerRef.current.scrollLeft / pdfViewerRef.current.scrollWidth +
-                        rtCenterW,
-                    y: pointRatioY,
+                scroll_ratio: {
+                    x: scrollLeftRatio,
+                    y: scrollTopRatio,
                 },
             },
         };
 
-        console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
+        // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
         addControl(types.PAN, control_data);
     };
 
@@ -1343,7 +1320,7 @@ const PDFViewer = props => {
             ...pageInfo.current,
             currentScrollY: pdfViewerRef.current.scrollTop,
         };
-        sendPanData();
+        sendPan();
     };
 
     /**laser 기능*/
@@ -1422,7 +1399,7 @@ const PDFViewer = props => {
             laser.current = pathArray.flat();
 
             if (laser.current.length >= 2) {
-                isRendering = true;
+                isRendering.current = true;
 
                 let arrPoint = laserBuffer.lastPoint.concat(laser.current);
 
@@ -1459,10 +1436,10 @@ const PDFViewer = props => {
                 // console.log(`handed path ${pathArray.toString()}, path ${arrPoint.toString()}`);
 
                 laser.current = [];
-                isRendering = false;
+                isRendering.current = false;
             }
         } catch (error) {
-            isRendering = false;
+            isRendering.current = false;
             console.log(error.message);
         }
     };
@@ -1523,7 +1500,7 @@ const PDFViewer = props => {
     /** end laser 기능 */
 
     const handleZoom = zoom => {
-        if (zoom != content.control.zoom) {
+        if (zoom != zoom.current) {
             let control_data = {
                 content_id: content.id,
                 mode: types.ZOOM_TOOL,
@@ -1608,7 +1585,7 @@ const PDFViewer = props => {
                     (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01);
 
                 const nextPagePosition =
-                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01) + 10;
+                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01);
 
                 const Rh1 = pdfViewerRef.current.clientHeight / 2;
                 const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
@@ -1646,7 +1623,6 @@ const PDFViewer = props => {
             fabricObjects[page].setHeight(height);
             fabricObjects[page].renderAll.bind(fabricObjects[page]);
         });
-        dispatch(setSpaceContentControlZoom(content.id, result));
         zoom.current = result;
     };
 

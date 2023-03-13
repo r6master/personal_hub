@@ -447,6 +447,8 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
+            if(!space.contents[i]) return;
+            
             if (space.contents[i].info.type === types.IMAGE_TOOL) {
                 result.push(
                     <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
