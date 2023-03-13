@@ -105,6 +105,7 @@ const Space = props => {
                 console.log('[ERROR] ' + e.message);
             }
             history.push(`/space/lobby`);
+            dispatch(resetSpaceActivatedContent());
         }
 
         return () => {
@@ -375,6 +376,7 @@ const Space = props => {
             unsubscribeHubSocket();
             leaveWebRtcSokcet(space.id, currentUser.data.id);
             unsubscribeWebRtcSocket(currentUser.data.id);
+            dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         } finally {
