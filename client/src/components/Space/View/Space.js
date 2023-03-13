@@ -70,6 +70,7 @@ import Bookmark from '../../Common/Icon/Bookmark';
 
 const Space = props => {
     let restAPIPingResult = [];
+    const sideToolbarContainer = React.useRef();
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
@@ -109,7 +110,16 @@ const Space = props => {
     const optionContainerRef = React.useRef(null);
 
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
+    // const [rightSideToolbar, setRightSideToolbar] = React.useState([])
+    const [camViewer2DButton, setCamViewer2DButton] = React.useState({});
 
+    React.useEffect(() => {
+        console.log(camViewer2DButton);
+    }, [camViewer2DButton]);
+    const handleCamViewer2DButton = button => {
+        setCamViewer2DButton(button);
+        console.log(button);
+    };
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
     };
@@ -576,6 +586,8 @@ const Space = props => {
                     </div>,
                 );
             } else if (
+                // 'camera' === types.AR_CAM_TOOL ||
+                // space.contents[i].type === types.MODEL_TOOL
                 space.contents[i].type === types.AR_CAM_TOOL ||
                 space.contents[i].type === types.MODEL_TOOL
             ) {
@@ -583,9 +595,11 @@ const Space = props => {
                     <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
                         <RemoveCamViewer
                             content={space.contents[i]}
-                            isControl={isControl}
+                            isControl={true}
+                            // isControl={isControl}
                             width={ref && ref.current && ref.current.clientWidth}
                             height={ref && ref.current && ref.current.clientHeight}
+                            camViewer2DButton={handleCamViewer2DButton}
                         />
                     </div>,
                 );
@@ -903,7 +917,7 @@ const Space = props => {
                         </div>
 
                         <div className="RightSidebarContainer">
-                            <div className="ControlButtonsContainer">
+                            <div className="ControlButtonsContainer" ref={sideToolbarContainer}>
                                 <SideToolButton
                                     onClick={handleChatClick}
                                     isActive={isChat}
@@ -960,6 +974,15 @@ const Space = props => {
                                         }
                                     />
                                 )}
+                                {camViewer2DButton?.icon ? (
+                                    <SideToolButton
+                                        onClick={camViewer2DButton.onClick}
+                                        isActive={camViewer2DButton.isActive}
+                                        //  activeColor={camViewer2DButton.activeColor}
+                                        icon={camViewer2DButton.icon}
+                                        activeColor={'#2D3E60'}
+                                    />
+                                ) : null}
                             </div>
                             {isChat && <Chat spaceTitle={space.title} />}
                             {isMemo && (

@@ -37,7 +37,7 @@ import {
 import NoteIcon from '../../../Common/Icon/Note';
 
 const RemoveCamViewer = props => {
-    const { content, isControl, width, height } = props;
+    const { content, isControl, width, height, camViewer2DButton } = props;
     const touchRef = React.useRef(null);
     const contents = useSelector(state => state.spaces.space.contents);
     const toolBarOption = useSelector(state => state.spaces.toolBarOption);
@@ -72,6 +72,46 @@ const RemoveCamViewer = props => {
                 document.getElementById('video_' + content.user_id).clientHeight,
         });
     };
+
+    const handle2DModeDone = () => {
+        let control_data = {
+            content_id: content.id,
+            mode: types.PLAY_TOOL,
+            data: {
+                isPlay: true,
+            },
+        };
+        addControl(types.PLAY_TOOL, control_data);
+        clear2DMarkups(types.MARKUP_REMOVE_ALL, {
+            content_id: content.id,
+            id: null,
+            mode: types.CLEAN_TOOL,
+            attribute: null,
+            data: null,
+        });
+    };
+
+    const handle2DModeStart = () => {
+        let control_data = {
+            content_id: content.id,
+            mode: types.PLAY_TOOL,
+            data: {
+                isPlay: false,
+            },
+        };
+
+        addControl(types.PLAY_TOOL, control_data);
+    };
+
+    React.useEffect(() => {
+        if (isControl) {
+            camViewer2DButton({
+                isActive: isPlay,
+                icon: <NoteIcon size={32} color={isPlay ? '#ffffff' : '#2D3E60'} />,
+                onClick: isPlay ? handle2DModeStart : handle2DModeDone,
+            });
+        }
+    }, [isPlay]);
 
     React.useEffect(() => {
         if (content.activate === false) return;
@@ -1063,54 +1103,6 @@ const RemoveCamViewer = props => {
 
     return (
         <div className="RemoteViewer">
-            {isControl &&
-                (!isPlay ? (
-                    <button
-                        className="ButtonText ModeDone2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: true,
-                                    },
-                                };
-
-                                addControl(types.PLAY_TOOL, control_data);
-
-                                clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-                                    content_id: content.id,
-                                    id: null,
-                                    mode: types.CLEAN_TOOL,
-                                    attribute: null,
-                                    data: null,
-                                });
-                            }
-                        }}
-                    >
-                        Done
-                    </button>
-                ) : (
-                    <button
-                        className="Mode2DButton"
-                        onClick={() => {
-                            if (isControl) {
-                                let control_data = {
-                                    content_id: content.id,
-                                    mode: types.PLAY_TOOL,
-                                    data: {
-                                        isPlay: false,
-                                    },
-                                };
-
-                                addControl(types.PLAY_TOOL, control_data);
-                            }
-                        }}
-                    >
-                        <NoteIcon size={32} color="#FFFFFF" />
-                    </button>
-                ))}
             <div
                 className="ContentTouchScreen"
                 ref={touchRef}
