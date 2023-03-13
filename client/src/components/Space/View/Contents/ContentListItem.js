@@ -10,17 +10,18 @@ import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
     const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
-    const currentUserID = useSelector(state => state.current_user.data.id);
     const ref = React.useRef(null);
+    const [isActivate, setIsActivate] = React.useState(false);
+    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
-            content.type !== types.AR_CAM_TOOL && content.type !== types.SCREEN_SHARE_TOOL
-                ? content.title
-                : `${content.first_name} ${content.last_name}'s Screen`,
+            content.info.type !== types.AR_CAM_TOOL && content.info.type !== types.SCREEN_SHARE_TOOL
+                ? content.info.title
+                : `${content.openBy.name}'s Screen`,
         );
     }, [title]);
 
@@ -28,8 +29,16 @@ const ContentListItem = props => {
         setIsCloseDropDown(false);
     }, [content]);
 
+
+    React.useEffect(() => {
+        setIsActivate(false);
+    }, [content && content.isActivated]);
+
     const handleActivateContent = async () => {
-        activateContent(space.id, content.id);
+        if (content.isActivated) {
+            setIsActivate(!isActivate);
+        }
+        activateContent(space.info.id, content.id);
     };
 
     const handleOpenCloseModal = (e) => {
@@ -54,13 +63,13 @@ const ContentListItem = props => {
     }, []);
 
     const renderThumbnail = (
-        (content.thumbnail_url || (content.type === 'image' && content.url)) ?
+        (content.info.thumbnailUrl || (content.info.type === 'image' && content.info.url)) ?
             <div style={{ width: '24px', height: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ maxWidth: '24px', maxHeight: '24px' }} cross-origin="use-credentials" />
+                <img src={content.info.type === 'image' ? content.info.url : content.info.thumbnailUrl} alt="thumbnail_image" style={{ maxWidth: '24px', maxHeight: '24px' }} cross-origin="use-credentials" />
             </div>
             :
             <div className="ContentIconBox">
-                <ContentIcon type={content.type} size={24} />
+                <ContentIcon type={content.info.type} size={24} />
             </div>
     )
 
@@ -68,7 +77,7 @@ const ContentListItem = props => {
         <>
             <div
                 key={content.id}
-                className={"ContentListItemBox " + (content.activate ? 'ContentActivate' : '')}
+                className={"ContentListItemBox " + (content.isActivated ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
                 onContextMenu={(e) => handleOpenCloseModal(e)}
             >
@@ -76,9 +85,9 @@ const ContentListItem = props => {
                 <div className="ContentTitleContainer">
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
-                        value={`opened by ${content.user_id === currentUserID ? 'you' :
-                            content.first_name + ' ' + content.last_name}`}
-                        className={"Caption2 " + (content.activate === true ? 'UserSelect' : 'User')} />
+                        value={`opened by ${content.openBy.id === currentUserID ? 'you' :
+                            content.openBy.name}`}
+                        className={"Caption2 " + (content.isActivated === true ? 'UserSelect' : 'User')} />
                 </div>
                 {isCloseDropDown && (
                     <div className="ContentCloseModal" ref={ref}>
@@ -86,16 +95,21 @@ const ContentListItem = props => {
                             {renderThumbnail}
                             <div className="Caption1 TitleFrame">{title}</div>
                         </div>
-                        <div className="CloseDivider"></div>
-                        <div
-                            className="Body1 CloseButton"
-                            onClick={e => {
-                                e.stopPropagation();
-                                onClick(content.id);
-                            }}
-                        >
-                            Close
-                        </div>
+                        {space.users.controller === currentUserID ? (
+                            <>
+                                <div className="CloseDivider"></div>
+                                <div
+                                    className="Body1 CloseButton"
+                                    onClick={e => {
+                                        e.stopPropagation();
+                                        onClick(content.id);
+                                    }}
+                                >
+                                    Close
+                                </div>
+                            </>
+                        ) : null
+                        }
                     </div>
                 )}
             </div>

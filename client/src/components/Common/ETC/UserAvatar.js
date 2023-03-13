@@ -5,7 +5,7 @@ import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 
 const UserAvatar = props => {
-    const { user, size, color, isAvatarTooltip } = props;
+    const { user, size, color, isAvatarTooltip, isController } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
     const [isTooltip, setIsTooltip] = React.useState(true);
@@ -19,9 +19,10 @@ const UserAvatar = props => {
 
     const renderAvatar = user => {
         try {
+            if (!user.first_name || !user.last_name) return;
             let tempAvatar = null;
 
-            if (user.profile_url === null) {
+            if (!user.profile_url) {
                 tempAvatar = (
                     <Avatar
                         alt={user.first_name[0] + user.last_name[0]}
@@ -30,7 +31,7 @@ const UserAvatar = props => {
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
-                            border: user.has_control === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
+                            border: isController === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
                         }}
                     >
                         <span className={iconSize >= 150 ? 'ProfileAvatarText' : 'AvatarText'}>
@@ -46,7 +47,7 @@ const UserAvatar = props => {
                         backgroundColor: '#ffffff',
                         borderRadius: '50%',
                         tabindex: '-1',
-                        border: user.has_control === true ? '3px solid #6FCD5F' : 'none'
+                        border: isController === true ? '3px solid #6FCD5F' : 'none'
                     }}>
                         <Avatar
                             alt={user.first_name[0] + user.last_name[0]}
@@ -86,7 +87,7 @@ const UserAvatar = props => {
         }
     };
 
-    return renderAvatar(user);
+    return (<>{user && renderAvatar(user)}</>);
 };
 
 export default UserAvatar;

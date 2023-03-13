@@ -6,7 +6,7 @@ import MemberList from './MemeberList';
 import InviteMemberList from './InviteMemberList';
 
 const MembersModal = props => {
-    const { isOpen, users, companyID, onClose, address, onOpenNotification, space_id } = props;
+    const { isOpen, companyID, onClose, address, onOpenNotification, space_id } = props;
     const [isInviteUser, setIsInviteUser] = React.useState(true);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -50,7 +50,6 @@ const MembersModal = props => {
                     ) : (
                         <MemberList
                             isOpen={isInviteUser}
-                            users={users}
                             onClick={handleInviteOpenClick}
                         />
                     )

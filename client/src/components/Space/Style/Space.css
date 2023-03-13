@@ -1938,11 +1938,11 @@ button.PenSizeFrame:nth-last-child {
 
 .FollowButton {
     cursor: pointer;
-    position: sticky;
+    position: absolute;
     width: 68px;
     height: 68px;
-    float: right;
     top: 0;
+    right: 0;
     margin: 29px 24px;
     background: #FFFFFF;
     border-radius: 50%;
@@ -1994,22 +1994,6 @@ button.PenSizeFrame:nth-last-child {
     bottom: 50px;
     z-index: 100;
 }
-
-.FollowButton {
-    cursor: pointer;
-    position: sticky;
-    width: 68px;
-    height: 68px;
-    float: right;
-    top: 0;
-    margin: 29px 24px;
-    background: #FFFFFF;
-    border-radius: 50%;
-    border: none;
-    filter: drop-shadow(0px 0px 80px rgba(0, 0, 0, 0.13));
-    z-index: 10;
-}
-
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
