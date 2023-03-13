@@ -188,7 +188,7 @@ const Space = props => {
                 );
                 joinHubSocket(space.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     React.useEffect(() => {
@@ -515,7 +515,7 @@ const Space = props => {
             if (space.contents[i].type === types.VIDEO_TOOL) {
                 result.push(
                     <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <VideoViewer content={space.contents[i]} isControl={isControl} />
+                        <VideoViewer content={space.contents[i]} isControl={isControl} setIsContentList={setIsContentList} isContentList={isContentList} />
                     </div>,
                 );
             }
@@ -631,7 +631,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -641,7 +641,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 

@@ -9,6 +9,7 @@ import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
+import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PauseIcon from '../../../../Common/Icon/Pause';
@@ -36,7 +37,7 @@ import {
 } from '../../../../../actions';
 
 const VideoViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, setIsContentList, isContentList } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -60,6 +61,10 @@ const VideoViewer = props => {
         width: 0,
         height: 0,
     });
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        text: '',
+    })
 
     const handleResize = () => {
         setScreen({
@@ -71,6 +76,10 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.id).clientHeight,
         });
     };
+
+    React.useEffect(() => {
+        if (isContentList === true) setIsChapterOpen(false);
+    }, [isContentList])
 
     React.useEffect(() => {
         return () => {
@@ -188,7 +197,7 @@ const VideoViewer = props => {
                 fabricObject.isDrawingMode = true;
                 fabricObject.on('erasing:end', ({ targets, drawables }) => {
                     let removeMarkupIds = [];
-                    for(const obj of targets){
+                    for (const obj of targets) {
                         fabricObject.remove(obj);
                         removeMarkupIds.push(obj.id)
                     }
@@ -432,9 +441,9 @@ const VideoViewer = props => {
             control_play =
                 content.controls !== null
                     ? content.controls
-                          .find(element => {
-                              if (element && element.mode === types.TIMELINE_TOOL) return element;
-                          })
+                        .find(element => {
+                            if (element && element.mode === types.TIMELINE_TOOL) return element;
+                        })
                     : [];
         }
 
@@ -577,7 +586,7 @@ const VideoViewer = props => {
     };
 
     const handleVideoPlay = value => {
-        if(!isControl) return;
+        if (!isControl) return;
         let state = null;
         if (value) {
             state = types.PLAY_TOOL;
@@ -692,8 +701,16 @@ const VideoViewer = props => {
     };
 
     const handleTimeStampOpen = () => {
+        setIsContentList(false);
         setIsChapterOpen(!isChapterOpen);
     };
+
+    const handleVideoChapterNotificationOpen = (title) => {
+        setNotificationStatus({
+            open: true,
+            text: `Move to ${title}`
+        })
+    }
 
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
@@ -715,6 +732,10 @@ const VideoViewer = props => {
         }
     };
 
+    const handleNotificationStatusClose = (value) => {
+        setNotificationStatus({ ...notificationStatus, open: value })
+    }
+
     return (
         <>
             <div
@@ -722,6 +743,7 @@ const VideoViewer = props => {
                 onClick={() => {
                     setIsToolBar(!isToolBar);
                 }}
+                style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
             >
                 {content.data.chapters && content.data.chapters.length > 0 && (
                     <button
@@ -741,6 +763,7 @@ const VideoViewer = props => {
                         onChangeTime={handleChangeTime}
                         onClose={handleTimeStampOpen}
                         time={ref.current.currentTime}
+                        handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                     />
                 )}
 
@@ -772,7 +795,7 @@ const VideoViewer = props => {
                         e.stopPropagation();
                     }}
                 >
-                    <div className="TimeLine">
+                    <div className="Body2 TimeLine">
                         {timeLine.currentTime && (
                             <div className="current">
                                 {`${new Date(timeLine.currentTime * 1000)
@@ -814,23 +837,23 @@ const VideoViewer = props => {
                         )}
                         {!isPlay
                             ? Object.keys(toolBarOption).length !== 0 &&
-                              isControl && (
-                                  <ToolBar
-                                      toolType={types.VIDEO_TOOL}
-                                      content={content}
-                                      timeLine={timeLine}
-                                      onPlay={handleVideoPlay}
-                                      isPlay={isPlay}
-                                      onUndo={handleUndo}
-                                      onRedo={handleRedo}
-                                      onReset={handleReset}
-                                  />
-                              )
+                            isControl && (
+                                <ToolBar
+                                    toolType={types.VIDEO_TOOL}
+                                    content={content}
+                                    timeLine={timeLine}
+                                    onPlay={handleVideoPlay}
+                                    isPlay={isPlay}
+                                    onUndo={handleUndo}
+                                    onRedo={handleRedo}
+                                    onReset={handleReset}
+                                />
+                            )
                             : isToolBar && (
-                                  <label className="Body1 ChapterTitle">
-                                      {selectedChapter && selectedChapter.title}
-                                  </label>
-                              )}
+                                <label className="Body1 ChapterTitle">
+                                    {selectedChapter && selectedChapter.title}
+                                </label>
+                            )}
                         {isToolBar && isControl && isPlay && (
                             <button
                                 className="Button"
@@ -845,6 +868,7 @@ const VideoViewer = props => {
                         )}
                     </>
                 </div>
+                <InfoNotification isOpen={notificationStatus.open} text={notificationStatus.text} onOpen={handleNotificationStatusClose} />
             </div>
         </>
     );
