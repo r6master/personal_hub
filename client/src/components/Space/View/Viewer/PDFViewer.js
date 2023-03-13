@@ -567,7 +567,7 @@ const PDFViewer = props => {
         const lastPoint = laserBuffer.lastPoint;
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
-            if (!isRendering) {
+            if (!isRendering.current) {
                 drawLaser(object.data, object.page);
             } else {
                 console.log('currently something is rendering, skipping it');
