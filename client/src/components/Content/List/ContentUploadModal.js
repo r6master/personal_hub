@@ -5,7 +5,7 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import { Button, Checkbox, FormControlLabel, TextareaAutosize } from '@mui/material';
 import Plus from '../../Common/Icon/Plus';
-import CrossSmall2 from '../../Common/Icon/CrossSmall2';
+import CrossSmall from '../../Common/Icon/CrossSmall';
 import * as commonTypes from '../type';
 import { useSelector } from 'react-redux';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
@@ -348,6 +348,9 @@ const ContentUploadModal = props => {
             let data = await event.target.files[0].text();
             const chapters = JSON.parse(data).chapters;
             if (chapters) {
+                setIsJsonValid(true);
+                let tmp = event.target.files[0];
+                setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 for (let i = 0; i < chapters.length; i++) {
                     if (
                         !chapters[i].timestamp ||
@@ -385,7 +388,6 @@ const ContentUploadModal = props => {
 
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
-
                 setContentData({
                     ...contentData,
                     chapters: chapters,
@@ -394,12 +396,11 @@ const ContentUploadModal = props => {
                     message: 'Information File has been added successfully',
                     type: 'success',
                 });
-                setIsJsonValid(true);
             } else {
+                let tmp = event.target.files[0];
+                setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 setIsJsonValid(false);
             }
-            let tmp = event.target.files[0];
-            setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
         } catch (e) {
             onNotificationOpen({
                 message: 'Information File could not be added',
@@ -629,14 +630,14 @@ const ContentUploadModal = props => {
                     </div>
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
-                    {(setIsJsonValid === true) ? <>
+                    {(isJsonValid === true) ? <>
                         <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
                         <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
                     </> :
                         <span className="Caption1" style={{ color: '#FF6565', whiteSpace: 'nowrap' }}>invalid file</span>
                     }
                     <div className="RemoveFileButton" onClick={() => { setInfoFile({ name: '', size: '' }); setIsJsonValid(true) }}>
-                        <CrossSmall2 size={16} color={'#7F7F7F'} />
+                        <CrossSmall size={24} color={'#B2B2B2'} />
                     </div>
                 </div>
                 :
@@ -671,7 +672,7 @@ const ContentUploadModal = props => {
                 <span className="FileName Body1">{fileName}</span>
                 <span className="Caption1 FileSize">{numberFormatter(contentData.size, 2)}</span>
                 <div className="RemoveFileButton" onClick={resetFileData}>
-                    <CrossSmall2 size={16} color={'#7F7F7F'} />
+                    <CrossSmall size={24} color={'#B2B2B2'} />
                 </div>
             </div>
             {contentData?.type === 'video' ? renderVideoOptions : null}
