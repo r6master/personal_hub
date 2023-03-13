@@ -65,6 +65,7 @@ const VideoViewer = props => {
         open: false,
         text: '',
     })
+    const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
 
     const handleResize = () => {
         setScreen({
@@ -767,7 +768,8 @@ const VideoViewer = props => {
                     />
                 )}
 
-                <div className="Video" ref={videoViewerRef}>
+                <div className="Video" ref={videoViewerRef} onMouseEnter={() => setIsTimeDisplay(true)}
+                    onMouseLeave={() => setIsTimeDisplay(false)}>
                     {isControl && isPlay && isToolBar && (
                         <button
                             className="PauseButton"
@@ -788,14 +790,8 @@ const VideoViewer = props => {
                         onEnded={handleEnded}
                     ></video>
                 </div>
-
-                <div
-                    className="VideoSliderArea"
-                    onClick={e => {
-                        e.stopPropagation();
-                    }}
-                >
-                    <div className="Body2 TimeLine">
+                {isTimeDisplay === true ? (
+                    <div className="ButtonText3 TimeLine">
                         {timeLine.currentTime && (
                             <div className="current">
                                 {`${new Date(timeLine.currentTime * 1000)
@@ -812,14 +808,18 @@ const VideoViewer = props => {
                             </div>
                         )}
                     </div>
-                    <VideoSiderBar
-                        isControl={isControl}
-                        isThumb={isToolBar}
-                        onPlayChange={handlePlayChange}
-                        onPlayChangeCommitted={handlePlayChangeCommitted}
-                        value={(timeLine.currentTime / timeLine.totalTime) * 100}
-                    />
-                </div>
+                )
+                    : null}
+                <VideoSiderBar
+                    isControl={isControl}
+                    isThumb={true}
+                    onPlayChange={handlePlayChange}
+                    onPlayChangeCommitted={handlePlayChangeCommitted}
+                    value={(timeLine.currentTime / timeLine.totalTime) * 100}
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
+                />
 
                 <div className="BottomFrame">
                     <>
