@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, FormHelperText } from '@mui/material';
+import { Alert, Checkbox, FormHelperText } from '@mui/material';
 import axios from 'axios';
 import EmailVerificationModal from '../../Modals/EmailVerificationModal';
 import { Snackbar } from '@material-ui/core';
@@ -8,8 +8,8 @@ import ModalBaseFrame from '../../Common/Modal/BaseFrame';
 import ButtonBaseFrame from '../../Common/Button/BaseFrame';
 
 const EMAIL = 'Email';
-const FIRST_NAME = 'First Name';
-const LAST_NAME = 'Last Name';
+const FIRST_NAME = 'First name';
+const LAST_NAME = 'Last name';
 const PASSWORD = 'Password';
 const PASSWORD_CONFIRM = 'Password Confirm';
 const AGREEMENT = 'Agreement';
@@ -25,16 +25,16 @@ const SignUp = props => {
 
     const [inputValues, setInputValues] = React.useState({
         Email: '',
-        'First Name': '',
-        'Last Name': '',
+        'First name': '',
+        'Last name': '',
         Password: '',
         'Password Confirm': '',
     });
 
     const [errorMessages, setErrorMessages] = React.useState({
         Email: '',
-        'First Name': '',
-        'Last Name': '',
+        'First name': '',
+        'Last name': '',
         Password: '',
         'Password Confirm': '',
         Agreement: '',
@@ -46,15 +46,15 @@ const SignUp = props => {
             setAgreement(false);
             setInputValues({
                 Email: '',
-                'First Name': '',
-                'Last Name': '',
+                'First name': '',
+                'Last name': '',
                 Password: '',
                 'Password Confirm': '',
             });
             setErrorMessages({
                 Email: '',
-                'First Name': '',
-                'Last Name': '',
+                'First name': '',
+                'Last name': '',
                 Password: '',
                 'Password Confirm': '',
                 Agreement: '',
@@ -62,19 +62,27 @@ const SignUp = props => {
         };
     }, []);
 
+    // check for password validity
     React.useEffect(() => {
         if (inputValues[PASSWORD] && inputValues[PASSWORD].length < 6) {
             setErrorMessages(errorMessages => {
                 return {
                     ...errorMessages,
-                    [PASSWORD]: 'Password must be at least 6 characters in length',
+                    [PASSWORD]: 'Password must be at least 6 characters',
                 };
             });
         }
 
-        if (inputValues[PASSWORD] !== inputValues[PASSWORD_CONFIRM]) {
+        if (
+            inputValues[PASSWORD] !== inputValues[PASSWORD_CONFIRM] &&
+            inputValues[PASSWORD_CONFIRM].length !== 0
+        ) {
             setErrorMessages(errorMessages => {
-                return { ...errorMessages, [PASSWORD_CONFIRM]: 'Please match the password' };
+                return { ...errorMessages, [PASSWORD_CONFIRM]: 'Please match the passwords.' };
+            });
+        } else {
+            setErrorMessages(errorMessages => {
+                return { ...errorMessages, [PASSWORD_CONFIRM]: '' };
             });
         }
     }, [inputValues[PASSWORD], inputValues[PASSWORD_CONFIRM]]);
@@ -267,22 +275,20 @@ const SignUp = props => {
                 </div>
             </div>
             <div className="OptionBoxPolicy">
-                <div className="FormHelperTextContainer ">
-                    <p class="chk_box">
-                        <input
-                            type="checkbox"
-                            id="chk_top"
-                            checked={agreement}
-                            onChange={handleCheckBox}
-                        />
-                        <label for="chk_top" className="Body1">
-                            I have read and agree to the &nbsp;
-                            {<a className="Policy">Privacy Policy</a>}. Our &nbsp;
-                            {<a className="Policy">{`Terms & Conditions`}</a>} &nbsp; apply.
-                        </label>
-                    </p>
-                    <FormHelperText error={true}>{errorMessages[AGREEMENT]}</FormHelperText>
+                <div className="SignupCheckBox ">
+                    <Checkbox
+                        checked={agreement}
+                        onChange={handleCheckBox}
+                        size="small"
+                        sx={{ padding: '2px 17px' }}
+                    />
+                    <span className="Body1">
+                        {' '}
+                        I have read and agree to the <a className="Policy">Privacy Policy</a>. Our{' '}
+                        <a className="Policy">Terms & Conditions</a> apply
+                    </span>
                 </div>
+                <FormHelperText error={true}>{errorMessages[AGREEMENT]}</FormHelperText>
             </div>
             {
                 <EmailVerificationModal

@@ -113,7 +113,7 @@ p.chk_box {
 input#chk_top+label {
     cursor: pointer;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
 }
 
 /*input 바로 다음의 label:before 에 체크하기 전 CSS 설정*/
@@ -176,4 +176,9 @@ input#chk_top:checked+label:before {
     cursor: pointer;
     width: fit-content;
     margin-top: 1.563rem;
+}
+
+.SignupCheckBox{
+    display: flex;
+    align-items: flex-start;
 }
