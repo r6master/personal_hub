@@ -909,6 +909,7 @@ const Space = props => {
                                     isActive={isChat}
                                     activeColor={'#2D3E60'}
                                     icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                                    isNotification={spaceChat.isNew}
                                 />
                                 <SideToolButton
                                     onClick={handleMemoClick}

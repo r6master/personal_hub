@@ -2,7 +2,6 @@ import * as React from 'react';
 import { Snackbar, Alert } from '@mui/material';
 
 const Notification = props => {
-    console.log(props);
     const { visible, type, message, onClose } = props;
     const handleNotificationClose = () => {
         onClose();

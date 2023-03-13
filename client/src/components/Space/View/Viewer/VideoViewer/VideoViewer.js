@@ -677,7 +677,7 @@ const VideoViewer = props => {
             mode: types.TIMELINE_TOOL,
             data: {
                 state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
-                timeline: changeTime,
+                timeline: observedVideoElement.currentTime,
             },
         };
         updateControl(types.TIMELINE_TOOL, control_data);
@@ -691,6 +691,16 @@ const VideoViewer = props => {
             ...timeLine,
             state: types.PAUSE_TOOL,
         });
+
+        let control_data = {
+            content_id: content.id,
+            mode: types.TIMELINE_TOOL,
+            data: {
+                state: types.PAUSE_TOOL,
+            },
+        };
+
+        updateControl(types.TIMELINE_TOOL, control_data);
         observedVideoElement.pause();
     };
 
