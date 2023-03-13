@@ -17,7 +17,6 @@ const InviteMemberList = props => {
     const [userList, setUserList] = React.useState([]);
     const [inviteUser, setInviteUser] = React.useState([]);
     const [isSaving, setIsSaving] = React.useState(false);
-    const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
         if (!isOpen) {

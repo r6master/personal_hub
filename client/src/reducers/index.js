@@ -37,9 +37,7 @@ import spaceReducer from './space_reducer';
 import companyUsageReducer from './company_usage_reducer';
 import personalUsageReducer from './personal_usage_reducer';
 import privacyLevelReducer from './privacy_level_reducer';
-import contentMarkupReducer from './content_markup_reducer';
 import contentMarkupsReducer from './content_markups_reducer';
-import contentControlReducer from './content_control_reducer';
 import planReducer from './plan_reducer';
 import contentReducer from './content_reducer';
 
@@ -89,11 +87,9 @@ const rootReducer = combineReducers({
     users: usersReducer,
     groups: groupReducer,
     products: productReducer,
-    spaces: spaceReducer,
+    space: spaceReducer,
     privacy_level: privacyLevelReducer,
-    content_markup: contentMarkupReducer,
     content_markups: contentMarkupsReducer,
-    content_control: contentControlReducer,
     plans: planReducer,
     contents: contentReducer,
 });

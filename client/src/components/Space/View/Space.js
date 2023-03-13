@@ -2,15 +2,6 @@ import * as React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
-import {
-    confirmSpaceChat,
-    resetSpace,
-    resetSpaceChat,
-    setWebRTCOption,
-    resetWebRTCOption,
-    resetSpaceUsers,
-    updateSpaceContent,
-} from '../../../actions';
 import { useHistory } from 'react-router-dom';
 import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
@@ -23,13 +14,11 @@ import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
-    joinHubSocket,
     testPingSocket,
     takeControl,
     closeContent,
     exitSpace,
     closeSpace,
-    openScreenShare,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -50,7 +39,7 @@ import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import PDFViewer from './Viewer/PDFViewer';
-import RemoveCamViewer from './Viewer/RemoteCamViewer';
+
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import FollowIcon from '../../Common/Icon/Follow';
@@ -62,20 +51,20 @@ import EditIcon from '../../Common/Icon/Edit';
 import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
 
 const Space = props => {
     let restAPIPingResult = [];
     const dispatch = useDispatch();
     const history = useHistory();
-    const space = useSelector(state => state.spaces.space);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
-    const spaceChat = useSelector(state => state.spaces.space_chat);
-    const pendingTransactions = useSelector(state => state.spaces.pendingTransactions);
+    const space = useSelector(state => state.space);
+    const [spaceChat, setSpaceChat] = React.useState({
+        isNew: false,
+        messages: [],
+    });
     const currentUser = useSelector(state => state.current_user);
-    const webRTCOption = useSelector(state => state.spaces.webRTCOption);
     const [isExit, setIsExit] = React.useState(false);
-    const [isComponentReset, setIsComponentRest] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(true);
+    const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
@@ -84,13 +73,10 @@ const Space = props => {
         title: '',
         description: '',
     });
-    const [isContents, setIsContents] = React.useState(false);
     const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
-    const [content, setContent] = React.useState(null);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
-    const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [notification, setNotification] = React.useState({
@@ -100,63 +86,46 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
-
-    const handleDisconnect = (e, space_id, user_id) => {
-        e.preventDefault();
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('unexpected space exit detected');
-        }
-        handleExitSpace(space_id);
-    };
-
     const [sampleData, setSampleData] = React.useState(null);
 
+    // initialize space
     React.useEffect(() => {
         try {
-            let a = '';
-            for (let i = 0; i < 10000; i++) {
-                a += 'a';
-            }
-            setSampleData(a);
-            joinSpace(currentUser.data.id);
-            setIsComponentRest(false);
+            //1. initalize socket
+            initializeSpaceSocket(currentUser.data.id);
 
-            if (
-                space &&
-                space.users &&
-                space.users.find(element => element.user_id === currentUser.data.id)
-            ) {
-                setIsControl(
-                    space.users.find(element => element.user_id === currentUser.data.id)
-                        .has_control,
-                );
-            }
-
-            window.addEventListener('unhandledrejection', event => {
-                console.log(event.reason);
-            });
+            //3. component reset trigger
+            setIsComponentReset(false);
 
             return () => {
-                setIsComponentRest(true);
-                dispatch(resetSpace());
-                dispatch(resetWebRTCOption());
-                dispatch(resetSpaceChat());
+                setIsComponentReset(true);
             };
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
             history.push(`/space/lobby`);
+            dispatch(resetSpaceActivatedContent());
         }
+
+        return () => {
+            dispatch(resetSpace());
+            setSpaceChat({
+                isNew: false,
+                messages: [],
+            });
+            dispatch(resetSpaceActivatedContent());
+        };
     }, []);
 
+    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
         restAPIPingResult = [];
 
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('add unexpected space exit event handling');
         }
-
+        //1. window event
         window.addEventListener('beforeunload', e =>
             handleDisconnect(e, space.id, currentUser.data.id),
         );
@@ -171,59 +140,41 @@ const Space = props => {
         };
     }, [space && space.id]);
 
+    //space socket이 끊겼을때 재 연결 조치
     React.useEffect(() => {
         try {
             if (space && space.id && space.isSpaceSocket === false) {
                 if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 }
-                subscribeHubSocket(
-                    dispatch,
-                    handleOpenCloseSpaceMessage,
-                    sampleData,
-                    handleNotificationOpen,
-                    handleJoinCheck,
-                    handleClearSpace,
-                    currentUser.data.id,
-                );
-                joinHubSocket(space.id);
+                initializeSpaceSocket(currentUser.data.id);
             }
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
-    React.useEffect(() => {
-        if (!space) return;
-        if (!space.contents) return;
-        let contents = space.contents;
-        setIsContents(false);
-
-        for (let i = 0; i < contents.length; i++) {
-            if (contents[i].activate === true) {
-                setIsContents(contents[i].activate);
-                setContent(contents[i]);
-                setIsFollow(contents[i].is_follow);
-                return;
-            }
+    const setChatData = data => {
+        let messages = spaceChat.messages;
+        messages.push(data);
+        if (isChat) {
+            setSpaceChat({
+                isNew: false,
+                messages: messages,
+            });
+        } else {
+            setSpaceChat({
+                isNew: true,
+                messages: messages,
+            });
         }
-        setIsContents(false);
-        setContent(null);
-    }, [space && space.contents]);
+    };
 
-    React.useEffect(() => {
-        let has_control = false;
-        if (
-            space &&
-            space.users &&
-            space.users.find(element => element.user_id === currentUser.data.id) &&
-            space.users.find(element => element.user_id === currentUser.data.id).has_control
-        ) {
-            has_control = space.users.find(
-                element => element.user_id === currentUser.data.id,
-            ).has_control;
+    const handleDisconnect = e => {
+        e.preventDefault();
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('unexpected space exit detected');
         }
-
-        setIsControl(has_control);
-    }, [space && space.users]);
+        handleExitSpace();
+    };
 
     const handleOpenCloseSpaceMessage = () => {
         setIsEndSpace(true);
@@ -241,32 +192,32 @@ const Space = props => {
         });
     };
 
-    const joinSpace = async user_id => {
+    const initializeSpaceSocket = async user_id => {
         try {
             const spaceId = props.space_id;
             subscribeHubSocket(
                 dispatch,
                 handleOpenCloseSpaceMessage,
-                sampleData,
                 handleNotificationOpen,
                 handleJoinCheck,
                 handleClearSpace,
-                currentUser.data.id,
+                spaceId,
+                user_id,
                 setSpaceAccessErrorModal,
+                setChatData,
             );
-            joinHubSocket(spaceId);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log('[ERROR] ' + e.message);
             }
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
 
     const handleJoinCheck = isSuccess => {
         if (!isSuccess) {
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
@@ -276,7 +227,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        takeControl(space.id);
+        takeControl(space.info.id);
     };
 
     const handleContentOpen = () => {
@@ -289,66 +240,74 @@ const Space = props => {
         setIsOpenContentSearch(result);
     };
 
-    const renderAvatar = (space, webRtcStatusList) => {
+    const renderAvatar = space => {
         if (!space.users) return;
 
         try {
             const result = [];
-            let cUser = space.users.find(element => element.user_id === currentUser.data.id);
-            let ncUser = space.users.filter(element => element.user_id !== currentUser.data.id);
+            let color = null;
 
-            if (cUser && cUser.user_id) {
-                result.push(
-                    <div key={cUser.user_id} className="Avatar">
-                        <UserAvatar user={cUser} />
-                    </div>,
-                );
+            if (
+                space.users.attendees[currentUser.data.id].status.networkSpace === 'connected' ||
+                space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
+            ) {
+                color = '#14B474;';
+            } else {
+                color = '#FF3B3B';
             }
 
-            for (let i = 0; i < ncUser.length; i++) {
-                if (!ncUser[i].hasOwnProperty('first_name')) return;
+            result.push(
+                <div key={currentUser.data.id} className="Avatar">
+                    <UserAvatar
+                        user={{
+                            first_name: space.users.attendees[currentUser.data.id].info.firstName,
+                            last_name: space.users.attendees[currentUser.data.id].info.lastName,
+                            profile_url: space.users.attendees[currentUser.data.id].info.profileUrl,
+                        }}
+                        color={color}
+                    />
+                </div>,
+            );
 
-                //set color for webrtc status
-                /*
-                GREEN : success with STUN
-                BLUE : success with TURN
-                RED : failed peer connection
-                ORANGE : failed data channel
-                NONE : not possible to establish webRTC, probably user authorization issue
-                */
+            color = null;
+            for (let key in space.users.attendees) {
+                if (key !== currentUser.data.id) {
+                    //set color for webrtc status
+                    /*
+                    GREEN : success with STUN
+                    BLUE : success with TURN
+                    RED : failed peer connection
+                    ORANGE : failed data channel
+                    NONE : not possible to establish webRTC, probably user authorization issue
+                    */
 
-                //get user info
-                let webRtcStatus = webRtcStatusList.find(
-                    element =>
-                        element.user_id === ncUser[i].user_id &&
-                        element.user_id !== currentUser.data.id,
-                );
+                    //get user info
 
-                let color = null;
-
-                if (webRtcStatus) {
-                    if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
-                        if (webRtcStatus.isUsingTurn) {
-                            color = '#3498DB';
-                        } else {
-                            color = '#14B474;';
-                        }
-                    } else if (!webRtcStatus.isPeerConnection) {
+                    if (space.users.attendees[key].status.networkStream === 'connected') {
+                        color = '#14B474;';
+                    } else {
                         color = '#FF3B3B';
-                    } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
-                        color = '#FFBB00';
                     }
+
+                    let tempAvatar = (
+                        <UserAvatar
+                            user={{
+                                first_name: space.users.attendees[key].info.firstName,
+                                last_name: space.users.attendees[key].info.lastName,
+                                profile_url: space.users.attendees[key].info.profileUrl,
+                            }}
+                            color={color}
+                        />
+                    );
+
+                    tempAvatar = (
+                        <div key={key} className="Avatar">
+                            {tempAvatar}
+                        </div>
+                    );
+
+                    result.push(tempAvatar);
                 }
-
-                let tempAvatar = <UserAvatar user={ncUser[i]} color={color} />;
-
-                tempAvatar = (
-                    <div key={ncUser[i].user_id} className="Avatar">
-                        {tempAvatar}
-                    </div>
-                );
-
-                result.push(tempAvatar);
             }
             return result;
         } catch (e) {
@@ -363,33 +322,35 @@ const Space = props => {
     };
 
     const handleMicClick = () => {
-        let result = webRTCOption.isMic;
-        if (webRTCOption.isMic) {
-            result = false;
-        } else {
-            result = true;
-        }
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isMic: result,
-            }),
-        );
+        let attendees = space.users.attendees;
+        let user = {
+            [currentUser.data.id]: {
+                ...attendees[currentUser.data.id],
+                status: {
+                    ...attendees[currentUser.data.id].status,
+                    mute: !attendees[currentUser.data.id].status.mute,
+                },
+            },
+        };
+        dispatch(updateSpaceUser(user));
     };
 
     const handleSoundClick = () => {
-        let result = webRTCOption.isSound;
-        if (webRTCOption.isSound) {
-            result = false;
-        } else {
-            result = true;
+        let attendees = space.users.attendees;
+        for (let key of Object.keys(attendees)) {
+            if (key !== currentUser.data.id) {
+                let user = {
+                    [key]: {
+                        ...attendees[key],
+                        status: {
+                            ...attendees[key].status,
+                            mute: !attendees[key].status.mute,
+                        },
+                    },
+                };
+                dispatch(updateSpaceUser(user));
+            }
         }
-        dispatch(
-            setWebRTCOption({
-                ...webRTCOption,
-                isSound: result,
-            }),
-        );
     };
 
     const handleMemberClick = () => {
@@ -404,21 +365,22 @@ const Space = props => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = space_id => {
-        setIsComponentRest(true);
-        exitSpace(space_id);
+    const handleExitSpace = () => {
+        setIsComponentReset(true);
+        exitSpace(space.info.id);
+        dispatch(resetSpaceActivatedContent());
     };
 
     const handleClearSpace = () => {
         try {
-            dispatch(resetSpaceUsers());
             unsubscribeHubSocket();
             leaveWebRtcSokcet(space.id, currentUser.data.id);
             unsubscribeWebRtcSocket(currentUser.data.id);
+            dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
         } finally {
-            setIsComponentRest(true);
+            setIsComponentReset(true);
             history.push(`/space/lobby`);
         }
     };
@@ -475,8 +437,8 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        setIsComponentRest(true);
-        closeSpace(space.id);
+        setIsComponentReset(true);
+        closeSpace(space.info.id);
     };
 
     const renderContents = () => {
@@ -485,80 +447,60 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            if (space.contents[i].type === types.IMAGE_TOOL) {
+            if (space.contents[i].info.type === types.IMAGE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
                         <ImageViewer
-                            isFollow={isFollow}
                             content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
+                            isControl={space.users.controller === currentUser.data.id}
                         />
                     </div>,
                 );
             }
-            if (space.contents[i].type === types.PDF_TOOL) {
+
+            if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
                         <PDFViewer
                             content={space.contents[i]}
-                            isControl={isControl}
-                            isFollow={isFollow}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
+                            isControl={space.users.controller === currentUser.data.id}
                         />
                     </div>,
                 );
             }
 
-            if (space.contents[i].type === types.VIDEO_TOOL) {
+            if (space.contents[i].info.type === types.VIDEO_TOOL) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <VideoViewer content={space.contents[i]} isControl={isControl} />
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                        <VideoViewer
+                            content={space.contents[i]}
+                            isControl={space.users.controller === currentUser.data.id}
+                        />
                     </div>,
                 );
             }
 
-            if (space.contents[i].type === types.BUNDLE_TOOL) {
+            if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
                         <BundleViewer
                             content={space.contents[i]}
-                            isControl={isControl}
-                            onNotificationOpen={handleNotificationOpen}
-                            spaceID={space.id}
+                            isControl={space.users.controller === currentUser.data.id}
+                            spaceID={space.info.id}
                         />
                     </div>,
                 );
             }
 
             if (
-                space.contents[i].module_name !== 'zinnoGLASS' &&
-                space.contents[i].type === types.AR_CAM_TOOL
+                space.contents[i].info.module_name !== 'zinnoGLASS' &&
+                space.contents[i].info.type === types.AR_CAM_TOOL
             ) {
                 result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
                         <CamImageViewer
                             content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
-                            isFollow={isFollow}
-                        />
-                    </div>,
-                );
-            } else if (
-                space.contents[i].type === types.AR_CAM_TOOL ||
-                space.contents[i].type === types.MODEL_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].activate ? 'ContentOn' : 'ContentOff'}>
-                        <RemoveCamViewer
-                            content={space.contents[i]}
-                            isControl={isControl}
-                            width={ref && ref.current && ref.current.clientWidth}
-                            height={ref && ref.current && ref.current.clientHeight}
+                            isControl={space.users.controller === currentUser.data.id}
                         />
                     </div>,
                 );
@@ -576,9 +518,7 @@ const Space = props => {
                         space.contents &&
                         space.contents.map(element => (
                             <ContentListItem
-                                key={element.id}
                                 content={element}
-                                currentUser={currentUser.data.id}
                                 onClick={handleContentCloseClick}
                                 handleNotificationOpen={handleNotificationOpen}
                             />
@@ -598,7 +538,6 @@ const Space = props => {
                 <MembersModal
                     isOpen={isMember}
                     address={space.address}
-                    users={space.users}
                     companyID={currentUser.data.company_id}
                     onClose={handleMemberClick}
                     onOpenNotification={handleNotificationOpen}
@@ -660,12 +599,16 @@ const Space = props => {
                                 </button>
                                 <div className="Line"></div>
                                 <div>
-                                    <label className="Title3 SpaceTitle">{space.title}</label>
+                                    <label className="Title3 SpaceTitle">{space.info.title}</label>
                                     <button
                                         className="Body2 AttendeesButton"
                                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                     >
-                                        {`${space.users ? space.users.length : 0} Attendees`}
+                                        {`${
+                                            space.users
+                                                ? Object.keys(space.users.attendees).length
+                                                : 0
+                                        } Attendees`}
                                         <div>
                                             <ChevronRightIcon size={16} color="#596777" />
                                         </div>
@@ -674,14 +617,16 @@ const Space = props => {
                             </div>
                         </div>
                         <div className="AvatarList">
-                            {space && renderAvatar(space, webRTCUsers)}
+                            {renderAvatar(space)}
                             <div className="Avatar">
                                 <AddUsersButton
                                     BGColor={ColorTypes.WHITE}
                                     borderColor={ColorTypes.WHITE_GRAY}
                                     iconColor={ColorTypes.ICON_GRAY}
                                     onClick={handleMemberClick}
-                                    userNumber={space.users && space.users.length}
+                                    userNumber={
+                                        space.users ? Object.keys(space.users.attendees).length : 0
+                                    }
                                 />
                             </div>
                         </div>
@@ -771,7 +716,7 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {isControl ? (
+                        {space.users.controller === currentUser.data.id ? (
                             <div className="ContentTopOptionContainer" ref={optionContainerRef}>
                                 <button
                                     className="FixedButtonPosition ContentsOpenButton"
@@ -828,33 +773,27 @@ const Space = props => {
                         {renderSideToolbar()}
 
                         <div ref={ref} className="ContentsScreen">
-                            {!isContents && (
+                            {space.activatedContent && !space.activatedContent.id && (
                                 <img
                                     alt="temp-screen"
                                     id="EmptyScreen"
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {content &&
+                            {/* {content &&
                                 content.activate &&
-                                !isControl &&
+                                !space.users.controller === currentUser.data.id &&
                                 (content.type === types.IMAGE_TOOL ||
                                     content.type === types.PDF_TOOL) && (
                                     <button
                                         className="FollowButton"
                                         onClick={() => {
-                                            dispatch(
-                                                updateSpaceContent({
-                                                    ...content,
-                                                    is_follow: !isFollow,
-                                                }),
-                                            );
                                             setIsFollow(!isFollow);
                                         }}
                                     >
                                         {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                                     </button>
-                                )}
+                                )} */}
                             <div
                                 className="Contents"
                                 style={{
@@ -865,23 +804,12 @@ const Space = props => {
                                 }}
                             >
                                 {renderContents()}
-                                {space && space.id && (
+                                {space && space.info.id && (
                                     <WebRTC
                                         onNotificationOpen={handleNotificationOpen}
-                                        isContents={
-                                            content &&
-                                            content.activate &&
-                                            (content.type === types.MODEL_TOOL ||
-                                                content.type === types.AR_CAM_TOOL ||
-                                                content.type === types.SCREEN_SHARE_TOOL)
-                                        }
-                                        webRTCOption={webRTCOption}
-                                        spaceID={space.id}
-                                        currentUser={currentUser.data.id}
-                                        content={content}
+                                        currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
-                                        isControl={isControl}
                                         isComponentReset={isComponentReset}
                                     />
                                 )}
@@ -892,17 +820,21 @@ const Space = props => {
                                 <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
                                     <ChatButton
                                         isNew={spaceChat.isNew}
-                                        onConfirmMessage={() => dispatch(confirmSpaceChat())}
+                                        onConfirmMessage={() => {
+                                            setSpaceChat({ ...spaceChat, isNew: false });
+                                        }}
                                         onClick={handleChatClick}
                                     />
                                 </div>
-                                {isChat && <Chat spaceTitle={space.title} />}
+                                {isChat && (
+                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
+                                )}
                             </div>
                         )}
                         {isMemo && (
                             <div className="MemoContainer">
                                 <Memo
-                                    content={content}
+                                    content={space.activatedContent}
                                     onNotificationOpen={handleNotificationOpen}
                                     onClose={() => setIsMemo(!isMemo)}
                                 />
@@ -923,7 +855,7 @@ const Space = props => {
                 description="The Master has ended this space. Please return to the lobby."
                 isOpen={isEndSpace}
                 onClick={() => {
-                    handleExitSpace(space.id);
+                    handleExitSpace();
                 }}
             />
             <MessageBox
@@ -931,10 +863,10 @@ const Space = props => {
                 description={spaceAccessErrorModal.description}
                 isOpen={spaceAccessErrorModal.isOpen}
                 onClick={() => {
-                    handleExitSpace(space.id);
+                    handleExitSpace();
                 }}
             />
-            {!isControl && (
+            {space.users.controller !== currentUser.data.id && (
                 <MessageBox
                     title="Leave Space"
                     description="Would you like to leave the space?"
@@ -942,12 +874,12 @@ const Space = props => {
                     isOpen={isExit}
                     buttonCount={2}
                     onClick={() => {
-                        handleExitSpace(space.id);
+                        handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />
             )}
-            {isControl && (
+            {space.users.controller === currentUser.data.id && (
                 <MessageBox
                     title="End Space"
                     description="Would you like to end the space? If you don’t want, you can just leave the space."
@@ -957,7 +889,7 @@ const Space = props => {
                     buttonCount={3}
                     onClick1={handleEndSpace}
                     onClick2={() => {
-                        handleExitSpace(space.id);
+                        handleExitSpace();
                     }}
                     onCancel={toggleExitModal}
                 />

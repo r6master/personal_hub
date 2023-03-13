@@ -6,7 +6,7 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { openContent } from '../../socket';
 
 const BundleViewer = props => {
-    const { content, onNotificationOpen, spaceID, isControl } = props;
+    const { content, spaceID, isControl } = props;
     const [values, setValues] = React.useState([]);
     const [openDescription, setOpenDescription] = React.useState({});
 
@@ -32,84 +32,92 @@ const BundleViewer = props => {
                         </div>
 
                         <div className="BoxContainer">
-                            {content.data['sub-resources'].map(element => {
-                                return (
-                                    <div className="Box">
-                                        <div className={'Item'}>
-                                            <div className="Left">
-                                                <input
-                                                    type="checkbox"
-                                                    id={'check' + element.id}
-                                                    checked={values.includes(element.id)}
-                                                    disabled={
-                                                        element.type === types.AR_CAM_TOOL ||
-                                                        element.type === types.MODEL_TOOL
-                                                    }
-                                                    onClick={() => {
-                                                        values.includes(element.id)
-                                                            ? setValues(
-                                                                  values.filter(
-                                                                      item => item !== element.id,
-                                                                  ),
-                                                              )
-                                                            : setValues([...values, element.id]);
-                                                    }}
-                                                />
-                                                <label for={'check' + element.id}></label>
-                                                <div className="Icon">
-                                                    <ContentIcon type={element.type} size={38} />
+                            {content.subContents &&
+                                content.subContents.map(element => {
+                                    return (
+                                        <div className="Box">
+                                            <div className={'Item'}>
+                                                <div className="Left">
+                                                    <input
+                                                        type="checkbox"
+                                                        id={'check' + element.id}
+                                                        checked={values.includes(element.id)}
+                                                        disabled={
+                                                            element.type === types.AR_CAM_TOOL ||
+                                                            element.type === types.MODEL_TOOL
+                                                        }
+                                                        onClick={() => {
+                                                            values.includes(element.id)
+                                                                ? setValues(
+                                                                      values.filter(
+                                                                          item =>
+                                                                              item !== element.id,
+                                                                      ),
+                                                                  )
+                                                                : setValues([
+                                                                      ...values,
+                                                                      element.id,
+                                                                  ]);
+                                                        }}
+                                                    />
+                                                    <label for={'check' + element.id}></label>
+                                                    <div className="Icon">
+                                                        <ContentIcon
+                                                            type={element.type}
+                                                            size={38}
+                                                        />
+                                                    </div>
+                                                    <div
+                                                        className="InfoBox"
+                                                        onDoubleClick={() => {
+                                                            openContent(spaceID, element.id);
+                                                        }}
+                                                    >
+                                                        <label className="Body1 Name">
+                                                            {element.name}
+                                                        </label>
+                                                        <label className="Caption1 Size">
+                                                            {element.info.size &&
+                                                                `${(
+                                                                    element.info.size * 0.001
+                                                                ).toFixed(2)} KB`}
+                                                        </label>
+                                                    </div>
                                                 </div>
                                                 <div
-                                                    className="InfoBox"
-                                                    onDoubleClick={() => {
-                                                        openContent(spaceID, element.id);
+                                                    className={
+                                                        openDescription.id === element.id &&
+                                                        openDescription.isOpen
+                                                            ? 'DropDownOn'
+                                                            : 'DropDownOff'
+                                                    }
+                                                    onClick={() => {
+                                                        setOpenDescription({
+                                                            id: element.id,
+                                                            isOpen:
+                                                                openDescription.id === element.id
+                                                                    ? !openDescription.isOpen
+                                                                    : true,
+                                                        });
                                                     }}
                                                 >
-                                                    <label className="Body1 Name">
-                                                        {element.name}
-                                                    </label>
-                                                    <label className="Caption1 Size">
-                                                        {element.info.size &&
-                                                            `${(element.info.size * 0.001).toFixed(
-                                                                2,
-                                                            )} KB`}
-                                                    </label>
+                                                    <ChevronDownIcon size={16} color="#12273D" />
                                                 </div>
                                             </div>
-                                            <div
-                                                className={
-                                                    openDescription.id === element.id &&
-                                                    openDescription.isOpen
-                                                        ? 'DropDownOn'
-                                                        : 'DropDownOff'
-                                                }
-                                                onClick={() => {
-                                                    setOpenDescription({
-                                                        id: element.id,
-                                                        isOpen:
-                                                            openDescription.id === element.id
-                                                                ? !openDescription.isOpen
-                                                                : true,
-                                                    });
-                                                }}
-                                            >
-                                                <ChevronDownIcon size={16} color="#12273D" />
-                                            </div>
+                                            {openDescription.id === element.id &&
+                                                openDescription.isOpen && (
+                                                    <>
+                                                        <label className="Body2 Title">
+                                                            Description
+                                                        </label>
+                                                        <div className="InputText Description">
+                                                            {element.description}
+                                                        </div>
+                                                    </>
+                                                )}
                                         </div>
-                                        {openDescription.id === element.id &&
-                                            openDescription.isOpen && (
-                                                <>
-                                                    <label className="Body2 Title">
-                                                        Description
-                                                    </label>
-                                                    <div className="InputText Description">
-                                                        {element.description}
-                                                    </div>
-                                                </>
-                                            )}
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
                         </div>
                         <div className="BundleButtons">
                             {isControl && (
