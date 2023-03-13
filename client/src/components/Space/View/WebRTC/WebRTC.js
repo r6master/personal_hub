@@ -3,60 +3,73 @@ import '../../Style/Spaces.css';
 import LocalVideo from './LocalVideo';
 import RemoteVideo from './RemoteVideo';
 import { useSelector } from 'react-redux';
+import * as types from '../../type';
 
 const WebRTC = props => {
     const {
-        spaceID,
-        currentUser,
-        webRTCOption,
-        isContents,
+        currentUserID,
         onNotificationOpen,
-        content,
         onOpenShareVideoSteam,
         isShareVideoStream,
-        isControl,
         isComponentReset,
     } = props;
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space);
+    const attendees = useSelector(state => state.space.users.attendees);
+    const [isCAM, setIsCAM] = React.useState(false);
+
+    React.useEffect(async () => {
+        let contents = space.contents.filter(
+            element =>
+                element.isActivated &&
+                (element.info.type === types.SCREEN_SHARE_TOOL ||
+                    element.info.type === types.AR_CAM_TOOL),
+        );
+        if (contents && contents.length > 0) {
+            setIsCAM(true);
+        } else {
+            setIsCAM(false);
+        }
+    }, [space.contents]);
 
     const renderingRemoteVideo = () => {
-        if (!space.users) return;
+        if (!attendees) return;
 
         let result = [];
 
-        for (let i = 0; i < space.users.length; i++) {
-            if (space.users[i].user_id !== currentUser) {
+        for (let userID of Object.keys(attendees)) {
+            let content = space.contents.find(
+                element =>
+                    (element.openBy.id === userID &&
+                        element.info.type === types.SCREEN_SHARE_TOOL) ||
+                    (element.openBy.id === userID && element.info.type === types.AR_CAM_TOOL),
+            );
+
+            if (userID !== currentUserID) {
                 result.push(
                     <RemoteVideo
-                        key={space.users[i].user_id}
-                        isSound={webRTCOption && webRTCOption.isSound}
-                        user={space.users[i]}
-                        spaceID={spaceID}
+                        spaceID={space.info.id}
+                        userID={userID}
+                        userStatus={attendees[userID].status}
                         content={content}
+                    />,
+                );
+            } else {
+                result.push(
+                    <LocalVideo
+                        onNotificationOpen={onNotificationOpen}
+                        currentUserID={userID}
+                        spaceID={space.info.id}
+                        onOpenShareVideoSteam={onOpenShareVideoSteam}
+                        isShareVideoStream={isShareVideoStream}
+                        content={content}
+                        isComponentReset={isComponentReset}
                     />,
                 );
             }
         }
-
         return result;
     };
 
-    return (
-        <div className={isContents ? 'WebRTCContainer' : 'VideoNone'}>
-            <LocalVideo
-                onNotificationOpen={onNotificationOpen}
-                muted
-                currentUser={currentUser}
-                spaceID={spaceID}
-                isSound={false}
-                onOpenShareVideoSteam={onOpenShareVideoSteam}
-                isShareVideoStream={isShareVideoStream}
-                content={content}
-                isControl={isControl}
-                isComponentReset={isComponentReset}
-            />
-            {renderingRemoteVideo()}
-        </div>
-    );
+    return <div className={isCAM ? 'WebRTCContainer' : 'VideoNone'}>{renderingRemoteVideo()}</div>;
 };
 export default WebRTC;

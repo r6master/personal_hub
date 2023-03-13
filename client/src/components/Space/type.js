@@ -112,6 +112,7 @@ export const MARKUP_3D_REMOVE = 'markup_3d_remove'
 
 export const ZOOM = 'zoom';
 export const PAN = 'pan';
+export const PAN2 = 'pan2';
 export const PLAY = 'play';
 export const ACK_PLAY = 'ack_play';
 
