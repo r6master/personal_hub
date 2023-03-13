@@ -604,7 +604,6 @@ const Space = props => {
                             <ContentListItem
                                 key={element.id}
                                 content={element}
-                                currentUser={currentUser.data.id}
                                 onClick={handleContentCloseClick}
                                 handleNotificationOpen={handleNotificationOpen}
                             />
@@ -797,7 +796,7 @@ const Space = props => {
 
                         {renderContentList()}
 
-                        <div ref={ref} className="ContentsScreen">
+                        <div ref={ref} className="ContentsScreen" style={{ marginLeft: isContentList === true ? '320px' : '' }}>
                             {!isContents && (
                                 <img
                                     alt="temp-screen"
