@@ -5,7 +5,6 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 import Notification from '../../Common/ETC/Notification';
 import { useDispatch, useSelector } from 'react-redux';
-import { resetSpaceUsers } from '../../../actions';
 const CreateModal = props => {
     const { isOpen, onCreate, onClose } = props;
     const history = useHistory();
@@ -91,7 +90,6 @@ const CreateModal = props => {
         if (is_success) {
             setNotification({ open: true, message: message, type: 'success' });
             onCreate();
-            dispatch(resetSpaceUsers());
             history.push({
                 pathname: `/space/view`,
                 search: `?space_id=${result}`,

@@ -3,27 +3,32 @@ import BaseFrameButton from '../../../Common/Button/BaseFrame';
 import UserPlus from '../../../Common/Icon/UserPlus';
 import * as ColorTypes from '../../../Common/Style/ColorType';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
+import { useSelector } from 'react-redux';
 
 const MemberList = props => {
-    const { users, onClick } = props;
+    const { onClick } = props;
+    const attendees = useSelector(state => state.space.users.attendees);
 
     const renderAvatar = () => {
-        if (!users) return;
-
         const result = [];
-        for (let i = 0; i < users.length; i++) {
+        for(let key of Object.keys(attendees)){
             let tempAvatar = null;
-            tempAvatar = <UserAvatar user={users[i]} />;
+            tempAvatar = <UserAvatar user={{
+                first_name: attendees[key].info.firstName,
+                last_name: attendees[key].info.lastName,
+                profile_url: attendees[key].info.profileUrl,
+            }} />;
 
             tempAvatar = (
-                <div className="Avatar" key={users[i].user_id}>
+                <div className="Avatar" key={key}>
                     {tempAvatar}
-                    <label>{`${users[i].first_name}`}</label>
-                    <label>{`${users[i].last_name}`}</label>
+                    <label>{`${attendees[key].info.firstName}`}</label>
+                    <label>{`${attendees[key].info.lastName}`}</label>
                 </div>
             );
 
             result.push(tempAvatar);
+
         }
         return result;
     };
