@@ -512,7 +512,7 @@
 }
 
 /* invisible scrollbar */
-.SubScreenBox::-webkit-scrollbar {
+.ContentListBox::-webkit-scrollbar {
     /* WebKit */
     width: 0;
     height: 0;

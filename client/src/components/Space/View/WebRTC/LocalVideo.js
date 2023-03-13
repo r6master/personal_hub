@@ -458,6 +458,7 @@ const LocalVideo = props => {
             if (video && localCamContent && localCamContent.activate) {
                 video.getVideoTracks()[0].onended = () => {
                     closeContent(space.id, localCamContent.id);
+                    // onOpenShareVideoSteam(false);
                 };
             }
 
@@ -478,6 +479,9 @@ const LocalVideo = props => {
                 }
             }
         }
+        // else {
+        //     onOpenShareVideoSteam(false);
+        // }
     };
 
     const getLocalStream = async inputType => {
