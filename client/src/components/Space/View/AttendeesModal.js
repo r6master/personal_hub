@@ -20,18 +20,22 @@ const AttendeesModal = props => {
     const [keyword, setKeyword] = React.useState('');
     const [users, setUsers] = React.useState([]);
     const [isInviteModalOpen, setIsInviteModalOpen] = React.useState(false);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
+        if (Object.keys(space.users.attendees).length === 0) return;
         setKeyword('');
-        setUsers(space.users);
+
+        let users = [];
+        for (let key in space.users.attendees) {
+            users.push({
+                id: key,
+                ...space.users.attendees[key],
+            });
+        }
+        setUsers(users);
         return () => {};
     }, [isOpen]);
-
-    React.useEffect(() => {
-        setUsers(space.users);
-    }, [space.users]);
 
     const handleClearKeyword = () => {
         setKeyword('');
@@ -40,14 +44,14 @@ const AttendeesModal = props => {
 
     const handleKeyPress = e => {
         if (keyword === '' || keyword === null) return;
-
+        let attendees = Object.values(space.users.attendees);
         if (e.key === 'Enter') {
             setUsers(
-                space.users.filter(element => {
+                attendees.filter(element => {
                     if (
-                        element.first_name.includes(keyword) ||
-                        element.last_name.includes(keyword) ||
-                        element.email.includes(keyword)
+                        element.info.firstName.includes(keyword) ||
+                        element.info.lastName.includes(keyword) ||
+                        element.info.email.includes(keyword)
                     )
                         return element;
                 }),
@@ -62,20 +66,26 @@ const AttendeesModal = props => {
     const renderUsers = () => {
         if (!users) return;
 
-        let cUser = users.find(element => element.user_id === currentUser.data.id);
-        let ncUser = users.filter(element => element.user_id !== currentUser.data.id);
+        let cUser = users.find(element => element.id === currentUser.data.id);
+        let ncUser = users.filter(element => element.id !== currentUser.data.id);
         let result = [];
 
         if (cUser) {
             result.push(
                 <div className="UserList ModalRow">
-                    <UserAvatar user={cUser} size={50} />
+                    <UserAvatar
+                        user={{
+                            first_name: cUser.info?.firstName,
+                            last_name: cUser.info?.lastName,
+                            profile_url: cUser.info?.profileUrl,
+                        }}
+                    />
                     <div className="InfoText">
                         <label className="Body1 Name">
-                            {`${cUser.first_name} ${cUser.last_name}`}
+                            {`${cUser.info.firstName} ${cUser.info.lastName}`}
                             <label className="Body1">{'(You)'}</label>
                         </label>
-                        <label className="Caption1">{`${cUser.email}`}</label>
+                        <label className="Caption1">{`${cUser.info.email}`}</label>
                     </div>
                 </div>,
             );
@@ -92,7 +102,7 @@ const AttendeesModal = props => {
                 */
 
             //get user info
-            let webRtcStatus = webRTCUsers.find(element => element.user_id === ncUser[i].user_id);
+            let webRtcStatus = null;
 
             let color = null;
             let status = 'Disconnected';
@@ -115,19 +125,24 @@ const AttendeesModal = props => {
 
             result.push(
                 <div className="UserList ModalRow">
-                    <UserAvatar user={ncUser[i]} color={color} size={50} />
+                    <UserAvatar
+                        user={{
+                            first_name: ncUser[i].info?.firstName,
+                            last_name: ncUser[i].info?.lastName,
+                            profile_url: ncUser[i].info?.profileUrl,
+                        }}
+                        color={color}
+                    />
                     <div className="InfoText">
                         <label className="Body1 Name">
-                            {`${ncUser[i].first_name} ${ncUser[i].last_name}`}
+                            {`${ncUser[i].info.firstName} ${ncUser[i].info.lastName}`}
                         </label>
-                        <label className="Caption1">
-                            {webRtcStatus && webRtcStatus.isConnecting ? 'Connecting' : status}
-                        </label>
+                        <label className="Caption1">{ncUser[i].status.networkStream}</label>
                     </div>
                     <div className="LeftFrame">
                         <button
                             className="DropdownButtonText ReconnectButton"
-                            onClick={() => testDatachannelPing(sampleData, ncUser[i].user_id)}
+                            onClick={() => testDatachannelPing(sampleData, ncUser[i].info.user_id)}
                         >
                             {webRtcStatus && webRtcStatus.isConnecting ? (
                                 <InfiniteProgress size={20} />
@@ -137,7 +152,9 @@ const AttendeesModal = props => {
                         </button>
                         <button
                             className="DropdownButtonText ReconnectButton"
-                            onClick={() => reconnectWebrtc(dispatch, space.id, ncUser[i].user_id)}
+                            onClick={() =>
+                                reconnectWebrtc(dispatch, space.id, ncUser[i].info.user_id)
+                            }
                         >
                             {webRtcStatus && webRtcStatus.isConnecting ? (
                                 <InfiniteProgress size={20} />
@@ -209,7 +226,7 @@ const AttendeesModal = props => {
     return (
         <>
             <BaseFrameModal
-                title={'Attendee'}
+                title={'Participants'}
                 isOpen={isOpen}
                 isRightClose={true}
                 isHeader={isInviteModalOpen ? false : true}

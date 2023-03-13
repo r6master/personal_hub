@@ -299,13 +299,6 @@ const spaceClose = async (space_id, user_id, isAccess) => {
 
 const spaceInviteUser = async (space_id, user_id, users) => {
   try {
-    if (!space_id) {
-      return res.status(200).send({
-        is_success: false,
-        message:
-          'Can not find an active space matchig the requested information',
-      });
-    }
 
     //2-1. send inviation
     let success_count = 0;

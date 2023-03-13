@@ -11,7 +11,7 @@ import { userInvite } from '../socket';
 
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
-    const spaceID = useSelector(state => state.spaces.space.id);
+    const spaceID = useSelector(state => state.spaces?.space.id);
     const { onClose, onInviteModalClose } = props;
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [searchedUserList, setSearchedUserList] = React.useState([]);
@@ -114,10 +114,18 @@ function UserInviteModal(props) {
     };
 
     const renderSearchedUser = user => {
+        console.log(user);
         return (
             <div className="SearchedUser" key={user.id} onClick={() => handleUserClick(user)}>
                 <div className="SearchedUserAvatar">
-                    <UserAvatar user={user} size={50} />
+                    <UserAvatar
+                        user={{
+                            first_name: user.first_name,
+                            last_name: user.last_name,
+                            profile_url: user.profile_url,
+                        }}
+                        size={50}
+                    />
                 </div>
                 <div className="SearchedUserDescription">
                     <span className="Body1">{`${user.first_name} ${user.last_name}`}</span>
