@@ -523,6 +523,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
+            if(!payload.content_id) return;
             let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];

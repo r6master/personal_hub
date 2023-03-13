@@ -14,7 +14,6 @@ const AttendeesModal = props => {
     const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
-    const [users, setUsers] = React.useState([]);
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
@@ -28,29 +27,18 @@ const AttendeesModal = props => {
                 ...space.users.attendees[key],
             });
         }
-        setUsers(users);
         return () => {};
     }, [isOpen]);
 
     const handleClearKeyword = () => {
         setKeyword('');
-        setUsers(space.users);
     };
 
     const handleKeyPress = e => {
         if (keyword === '' || keyword === null) return;
 
         if (e.key === 'Enter') {
-            setUsers(
-                space.users.filter(element => {
-                    if (
-                        element.first_name.includes(keyword) ||
-                        element.last_name.includes(keyword) ||
-                        element.email.includes(keyword)
-                    )
-                        return element;
-                }),
-            );
+            
         }
     };
 
@@ -59,104 +47,127 @@ const AttendeesModal = props => {
     };
 
     const renderUsers = () => {
-        if (!users) return;
+        if (
+            !space ||
+            !space.users ||
+            !space.users.attendees ||
+            Object.keys(space.users.attendees).length <= 0
+        )
+            return;
 
-        let cUser = users.find(element => element.id === currentUser.data.id);
-        let ncUser = users.filter(element => element.id !== currentUser.data.id);
         let result = [];
-
-        if (cUser) {
-            result.push(
-                <div className="UserList">
-                    <UserAvatar
-                        user={{
-                            first_name: cUser.info.first_name,
-                            last_name: cUser.info.last_name,
-                            profile_url: cUser.info.profileUrl
-                        }}
-                    />
-                    <div className="InfoText">
-                        <label className="Body1 Name">
-                            {`${cUser.info.first_name} ${cUser.info.last_name}`}
-                            <label className="Body1">{'(You)'}</label>
-                        </label>
-                        <label className="Caption1">{`${cUser.info.email}`}</label>
-                    </div>
-                </div>,
-            );
-        }
-
-        for (let i = 0; i < ncUser.length; i++) {
-            //set color for webrtc status
-            /*
-                GREEN : success with STUN
-                BLUE : success with TURN
-                RED : failed peer connection
-                ORANGE : failed data channel
-                NONE : not possible to establish webRTC, probably user authorization issue
-                */
-
-            //get user info
-            let webRtcStatus = null;
-
+        for (let key of Object.keys(space.users.attendees)) {
             let color = null;
-            let status = 'Disconnected';
+            let status = null;
 
-            if (webRtcStatus) {
-                if (webRtcStatus.isPeerConnection && webRtcStatus.isDataChannel) {
-                    if (webRtcStatus.isUsingTurn) {
-                        color = '#3498DB';
-                        status = 'Connected';
-                    } else {
-                        color = '#14B474;';
-                        status = 'Connected';
-                    }
-                } else if (!webRtcStatus.isPeerConnection) {
+            if (key === currentUser.data.id) {
+                if (
+                    space.users.attendees[currentUser.data.id].status.networkSpace ===
+                        'connected' ||
+                    space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
+                ) {
+                    color = '#14B474;';
+                } else {
                     color = '#FF3B3B';
-                } else if (webRtcStatus.isPeerConnection && !webRtcStatus.isDataChannel) {
-                    color = '#FFBB00';
                 }
-            }
 
-            result.push(
-                <div className="UserList">
-                    <UserAvatar user={{
-                            first_name: ncUser[i].info.first_name,
-                            last_name: ncUser[i].info.last_name,
-                            profile_url: ncUser[i].info.profileUrl
-                        }} color={color} />
-                    <div className="InfoText">
-                        <label className="Body1 Name">
-                            {`${ncUser[i].info.first_name} ${ncUser[i].info.last_name}`}
-                        </label>
-                        <label className="Caption1">{ncUser[i].status.networkStream}</label>
-                    </div>
-                    <div className="LeftFrame">
-                        <button
-                            className="DropdownButtonText ReconnectButton"
-                            onClick={() => testDatachannelPing(sampleData, ncUser[i].info.user_id)}
-                        >
-                            {webRtcStatus && webRtcStatus.isConnecting ? (
-                                <InfiniteProgress size={20} />
-                            ) : (
-                                'Ping'
-                            )}
-                        </button>
-                        <button
-                            className="DropdownButtonText ReconnectButton"
-                            onClick={() =>
-                                reconnectWebrtc(dispatch, space.id, ncUser[i].info.user_id)
-                            }
-                        >
-                            {webRtcStatus && webRtcStatus.isConnecting ? (
-                                <InfiniteProgress size={20} />
-                            ) : (
-                                'Reconnect'
-                            )}
-                        </button>
-                    </div>
-                </div>,
-            );
+                if (
+                    space.users.attendees[currentUser.data.id].status.networkSpace === 'connected'
+                ) {
+                    status = 'SpaceSocketConnected';
+                } else {
+                    status = 'SpaceSocketDisconnected';
+                }
+
+                if (
+                    space.users.attendees[currentUser.data.id].status.networkWebrtc === 'connected'
+                ) {
+                    status += ' WebRTCConnected';
+                } else {
+                    status += ' WebRTCDisconnected';
+                }
+                result.push(
+                    <div className="UserList">
+                        <UserAvatar
+                            user={{
+                                first_name: space.users.attendees[key].info.firstName,
+                                last_name: space.users.attendees[key].info.lastName,
+                                profile_url: space.users.attendees[key].info.profileUrl,
+                            }}
+                            color={color}
+                        />
+                        <div className="InfoText">
+                            <label className="Body1 Name">
+                                {`${space.users.attendees[key].info.firstName} ${space.users.attendees[key].info.lastName}`}
+                                <label className="Body1">{'(You)'}</label>
+                            </label>
+                            <label className="Caption1">{`${space.users.attendees[key].info.email}`}</label>
+                        </div>
+                    </div>,
+                );
+            } else {
+                if (space.users.attendees[key].status.networkStream === 'connected') {
+                    color = '#14B474;';
+                    status = 'StreamConnected';
+                } else {
+                    color = '#FF3B3B';
+                    status = 'StreamDisconnected';
+                }
+
+                result.push(
+                    <div className="UserList">
+                        <UserAvatar
+                            user={{
+                                first_name: space.users.attendees[key].info.firstName,
+                                last_name: space.users.attendees[key].info.lastName,
+                                profile_url: space.users.attendees[key].info.profileUrl,
+                            }}
+                            color={color}
+                        />
+                        <div className="InfoText">
+                            <label className="Body1 Name">
+                                {`${space.users.attendees[key].info.firstName} ${space.users.attendees[key].info.lastName}`}
+                            </label>
+                            <label className="Caption1">{status}</label>
+                        </div>
+                        <div className="LeftFrame">
+                            <button
+                                className="DropdownButtonText ReconnectButton"
+                                onClick={() =>
+                                    testDatachannelPing(
+                                        sampleData,
+                                        space.users.attendees[key].info.user_id,
+                                    )
+                                }
+                            >
+                                {space.users.attendees[key].status.networkStream ===
+                                'connecting' ? (
+                                    <InfiniteProgress size={20} />
+                                ) : (
+                                    'Ping'
+                                )}
+                            </button>
+                            <button
+                                className="DropdownButtonText ReconnectButton"
+                                onClick={() =>
+                                    reconnectWebrtc(
+                                        dispatch,
+                                        space.id,
+                                        space.users.attendees[key].info.user_id,
+                                    )
+                                }
+                            >
+                                {space.users.attendees[key].status.networkStream ===
+                                'connecting' ? (
+                                    <InfiniteProgress size={20} />
+                                ) : (
+                                    'Reconnect'
+                                )}
+                            </button>
+                        </div>
+                    </div>,
+                );
+            }
         }
 
         return result;
