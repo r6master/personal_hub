@@ -106,14 +106,25 @@ const PDFViewer = props => {
                     option: null,
                 }),
             );
-
-            //2.zoom, pan값 sync
-            zoom.current = content.control.zoom;
-            pan.current = content.control.pan;
         }
 
-        //3.page rendering
-        queueRenderPage(content.control.page);
+        //2.zoom, pan값 sync
+        zoom.current = content.control.zoom ? content.control.zoom : stdRatio * 100;
+        pan.current = content.control.pan
+            ? content.control.pan
+            : {
+                  x: 0,
+                  y: 0,
+              };
+
+        applyPan(pan.current);
+
+        const scrollPage = getScrollPage(pdfViewerRef.current);
+        pageInfo.current = {
+            ...pageInfo.current,
+            currentPage: scrollPage,
+        };
+        queueRenderPage(scrollPage);
     }, [content.isActivated]);
 
     //toolbar 변경이 일어났을때
@@ -624,8 +635,8 @@ const PDFViewer = props => {
 
                 if (tool.mode === types.HAND_TOOL) {
                     fCanvas.discardActiveObject();
-                    document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
-                    document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
+                    document.getElementById(`scroll-${content.id}`).onmousedown = handleMouseDown;
+                    document.getElementById(`scroll-${content.id}`).ontouchstart = handleMouseDown;
                 }
                 if (tool.mode === types.PEN_TOOL) {
                     fCanvas.isDrawingMode = true;
@@ -1049,7 +1060,7 @@ const PDFViewer = props => {
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
-            mouseUpHandler: deleteObject,
+            handleMouseUp: deleteObject,
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
@@ -1219,16 +1230,16 @@ const PDFViewer = props => {
         addControl(types.PAN, control_data);
     };
 
-    const mouseUpHandler = function () {
-        document.removeEventListener('mousemove', mouseMoveHandler);
-        document.removeEventListener('mouseup', mouseUpHandler);
-        document.removeEventListener('touchmove', mouseMoveHandler);
-        document.removeEventListener('touchend', mouseUpHandler);
+    const handleMouseUp = function () {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('touchmove', handleMouseMove);
+        document.removeEventListener('touchend', handleMouseUp);
 
         document.getElementById(`scroll-${content.id}`).style.cursor = 'grab';
     };
 
-    const mouseDownHandler = function (e) {
+    const handleMouseDown = function (e) {
         document.getElementById(`scroll-${content.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
@@ -1242,8 +1253,8 @@ const PDFViewer = props => {
                     x: e.targetTouches[0].clientX,
                     y: e.targetTouches[0].clientY,
                 };
-                document.addEventListener('touchmove', mouseMoveHandler, false);
-                document.addEventListener('touchend', mouseUpHandler, false);
+                document.addEventListener('touchmove', handleMouseMove, false);
+                document.addEventListener('touchend', handleMouseUp, false);
             }
         } else {
             pos = {
@@ -1254,12 +1265,12 @@ const PDFViewer = props => {
                 x: e.clientX,
                 y: e.clientY,
             };
-            document.addEventListener('mousemove', mouseMoveHandler);
-            document.addEventListener('mouseup', mouseUpHandler);
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
         }
     };
 
-    const mouseMoveHandler = function (e) {
+    const handleMouseMove = function (e) {
         // How far the mouse has been moved
         let dx = 0;
         let dy = 0;
@@ -1558,17 +1569,23 @@ const PDFViewer = props => {
             fabricObjects[page].renderAll.bind(fabricObjects[page]);
         });
 
-        const currentWidth = originImages.current[pageInfo.current.currentPage].width * (zoom.current * 0.01);
-        const currentHeight = originImages.current[pageInfo.current.currentPage].height * (zoom.current * 0.01);
+        const currentWidth =
+            originImages.current[pageInfo.current.currentPage].width * (zoom.current * 0.01);
+        const currentHeight =
+            originImages.current[pageInfo.current.currentPage].height * (zoom.current * 0.01);
 
         pdfViewerRef.current.scrollLeft =
             pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
 
         const prePagePosition =
-            (pageInfo.current.currentPage - 1) * originImages.current[pageInfo.current.currentPage].height * (zoom.current * 0.01);
+            (pageInfo.current.currentPage - 1) *
+            originImages.current[pageInfo.current.currentPage].height *
+            (zoom.current * 0.01);
 
         const nextPagePosition =
-            (pageInfo.current.currentPage - 1) * originImages.current[pageInfo.current.currentPage].height * (result * 0.01);
+            (pageInfo.current.currentPage - 1) *
+            originImages.current[pageInfo.current.currentPage].height *
+            (result * 0.01);
 
         const Rh1 = pdfViewerRef.current.clientHeight / 2;
         const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
