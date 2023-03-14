@@ -26,8 +26,8 @@ const BundleViewer = props => {
                                 <ContentIcon type={'bundle'} size={32} />
                             </div>
                             <div className="TitleDescription">
-                                <label className="Body1">{content.title}</label>
-                                <label className="Caption1 Name">{`${content.first_name} ${content.last_name}`}</label>
+                                <label className="Body1">{content.info.title}</label>
+                                <label className="Caption1 Name">{content.openBy.name}</label>
                             </div>
                         </div>
 
@@ -126,7 +126,7 @@ const BundleViewer = props => {
                                         className="AllOpenButton ButtonText3"
                                         onClick={() => {
                                             handleOpenContent(
-                                                content.data['sub-resources']
+                                                content.subContents
                                                     .filter(
                                                         a =>
                                                             a.type !== types.AR_CAM_TOOL &&
