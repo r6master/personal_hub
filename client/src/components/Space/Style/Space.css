@@ -422,6 +422,10 @@
     margin-right: 24px;
 }
 
+.TopBarContainer .RightContainer .ExitContainer {
+    display: flex;
+    flex-direction: row;
+}
 
 .ContentsContainer .ContentListContainerOn {
     position: absolute;
@@ -1994,6 +1998,7 @@ button.PenSizeFrame:nth-last-child {
     bottom: 50px;
     z-index: 100;
 }
+
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
