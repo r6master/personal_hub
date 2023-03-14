@@ -445,11 +445,11 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            if(!space.contents[i]) return;
-            
+            if (!space.contents[i]) return;
+
             if (space.contents[i].info.type === types.IMAGE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
                         <ImageViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -460,7 +460,7 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
                         <PDFViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -471,7 +471,7 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.VIDEO_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
                         <VideoViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -482,7 +482,7 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
                         <BundleViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -497,7 +497,7 @@ const Space = props => {
                 space.contents[i].info.type === types.AR_CAM_TOOL
             ) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
+                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
                         <CamImageViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -553,6 +553,7 @@ const Space = props => {
                         space.contents &&
                         space.contents.map(element => (
                             <ContentListItem
+                                key={element.id}
                                 content={element}
                                 onClick={handleContentCloseClick}
                                 handleNotificationOpen={handleNotificationOpen}

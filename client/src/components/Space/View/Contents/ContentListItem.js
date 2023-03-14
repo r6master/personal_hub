@@ -15,6 +15,7 @@ const ContentListItem = props => {
     const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
+    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
@@ -41,7 +42,6 @@ const ContentListItem = props => {
     };
 
     const handleOpenCloseModal = (e) => {
-        console.log(e);
         e.preventDefault();
         setIsCloseDropDown(true);
     }
