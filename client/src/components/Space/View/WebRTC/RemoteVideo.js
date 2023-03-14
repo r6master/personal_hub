@@ -67,6 +67,7 @@ const RemoteVideo = props => {
         }
     }, [
         content,
+        content && content.isActivated,
         ref && ref.current && ref.current.clientWidth,
         ref && ref.current && ref.clientHeight,
     ]);
@@ -102,9 +103,12 @@ const RemoteVideo = props => {
                 await video.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.enabled = true;
+                        if (track.readyState === 'ended') video.removeTrack(track);
                     }
                 });
             }
+        } else {
+            setIsCAM(false);
         }
     };
 
