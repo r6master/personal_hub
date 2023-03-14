@@ -69,6 +69,29 @@ const ImageViewer = props => {
         // setIsFollow(true);
     }, []);
 
+    React.useEffect(() => {
+        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        try {
+            if (toolbar.mode === types.TEXT_TOOL) {
+                if (
+                    textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
+                    textSubToolOption.object.textAlign !== toolbar.option.align
+                ) {
+                    textSubToolOption.object.set({
+                        fill: toolbar.option.color.colorCode,
+                        textAlign: toolbar.option.align,
+                    });
+                    fabricObject.renderAll();
+                    handleObjectTransform({ target: textSubToolOption.object });
+                }
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    }, [toolbar.option]);
+
     //control 동기화
     React.useEffect(() => {
         if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
@@ -484,15 +507,15 @@ const ImageViewer = props => {
 
     /**local object add function */
     const handleObjectTransform = e => {
-        if (!e.target) return;
         let target = e.target;
+        if (!target.text) return;
         console.log(target);
         let markup_data = {
             content_id: content.id,
             id: target.id,
             mode: toolbar.mode,
             attribute: {
-                color: colorCodeToColor(target.fill)?.type,
+                color: colorCodeToColor(target.fill).type,
                 align: target.textAlign,
             },
             data: {
@@ -743,6 +766,7 @@ const ImageViewer = props => {
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
+
             return;
         }
         let target = new fabric.IText('', {
@@ -754,7 +778,6 @@ const ImageViewer = props => {
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
             fill: toolbar.option.color.colorCode,
-            type: toolbar.mode,
             borderColor: '#ffffff',
             textAlign: toolbar.option.align,
             editingBorderColor: '#ffffff',
@@ -762,7 +785,7 @@ const ImageViewer = props => {
             lockScalingFlip: true,
             temporary: true,
         });
-
+        console.log(target);
         renderObjectConrol(target);
         fabricObject.current.add(target);
         fabricObject.current.setActiveObject(target);
@@ -880,7 +903,7 @@ const ImageViewer = props => {
                 object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color).colorCode,
+                    fill: colorTypeToColor(markup.attribute.color)?.colorACode,
                     top: markup.data.y * originImage.current.height,
                     left: markup.data.x * originImage.current.width,
                     borderColor: '#ffffff',

@@ -3,9 +3,9 @@ import {
     ADD_CONTENT_MARK_UPS,
     UPDATE_CONTENT_MARK_UPS,
     RESET_CONTENT_MARK_UPS,
-    REMOVE_CONTENT_MARK_UPS
+    REMOVE_CONTENT_MARK_UPS,
 } from '../actions/types';
-import * as types from '../components/Space/type'
+import * as types from '../components/Space/type';
 
 const INITIAL_STATE = {
     content_markups: [],
@@ -13,7 +13,7 @@ const INITIAL_STATE = {
 const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case ADD_CONTENT_MARK_UPS: {
-            let markups = [...state.content_markups, payload]
+            let markups = [...state.content_markups, payload];
             return {
                 ...state,
                 content_markups: markups,
@@ -21,13 +21,14 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_CONTENT_MARK_UPS: {
+            console.log(payload);
             let content_markup = state.content_markups.find(element => element.id === payload.id);
 
             if (!content_markup) {
                 content_markup = {};
             }
 
-            if(payload.mode === types.CURSOR_TOOL){
+            if (payload.mode === types.CURSOR_TOOL) {
                 payload.mode = content_markup.mode;
             }
 
@@ -45,7 +46,7 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_CONTENT_MARK_UPS: {
             let content_markups = state.content_markups;
-            for(const id of payload){
+            for (const id of payload) {
                 content_markups = content_markups.filter(element => element.id !== id);
             }
 
