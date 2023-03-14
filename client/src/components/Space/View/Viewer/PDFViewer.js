@@ -705,10 +705,11 @@ const PDFViewer = props => {
     const handleControlPage = value => {
         try {
             setIsSendPan(false);
-
+            const scrolTop = getCumulatedHeight(value);
             pageInfo.current = {
                 ...pageInfo.current,
                 currentPage: parseInt(value),
+                currentScrollY: scrolTop,
             };
 
             if (document.getElementById('page-' + content.id + '-' + value)) {
@@ -716,7 +717,6 @@ const PDFViewer = props => {
                 window.location.href = '#page-' + content.id + '-' + value;
             } else {
                 //scroll to page
-                const scrolTop = getCumulatedHeight(value);
                 pdfViewerRef.current.scrollTop = scrolTop;
                 queueRenderPage(parseInt(value));
             }
@@ -1482,7 +1482,7 @@ const PDFViewer = props => {
             pageInfo.current.currentPage === 0
         )
             return;
-        setIsSendPan(false)
+
         let width = originImages.current[pageInfo.current.currentPage].width * result * 0.01;
         let height = originImages.current[pageInfo.current.currentPage].height * result * 0.01;
 
@@ -1498,7 +1498,6 @@ const PDFViewer = props => {
             return;
         }
 
-        // setIsScroll(false);
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         document.getElementById(`scroll-${content.id}`).style.width =
             originImages.current[pageInfo.current.currentPage].width * (result * 0.01) + 'px';
@@ -1534,33 +1533,6 @@ const PDFViewer = props => {
                 tempDiv[value].style.transform =
                     tempDiv[value].style.transform + ' translateX(-50%)';
             }
-
-            if (pageInfo.current.currentPage === pageNum) {
-                const currentWidth = originImages.current[pageNum].width * (zoom.current * 0.01);
-                const currentHeight = originImages.current[pageNum].height * (zoom.current * 0.01);
-
-                pdfViewerRef.current.scrollLeft =
-                    pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
-
-                const prePagePosition =
-                    (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01);
-
-                const nextPagePosition =
-                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01);
-
-                const Rh1 = pdfViewerRef.current.clientHeight / 2;
-                const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
-
-                const R1 = Rh1 + Rh2;
-
-                const Rate1 = R1 / currentHeight;
-
-                const R2 = height * Rate1;
-
-                // console.log('SCROLL TOP UPDATED - change zoom');
-                pdfViewerRef.current.scrollTop =
-                    nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
-            }
         });
 
         document.getElementById(`scroll-${content.id}`).style.height =
@@ -1586,6 +1558,31 @@ const PDFViewer = props => {
             fabricObjects[page].setHeight(height);
             fabricObjects[page].renderAll.bind(fabricObjects[page]);
         });
+
+        const currentWidth = originImages.current[pageInfo.current.currentPage].width * (zoom.current * 0.01);
+        const currentHeight = originImages.current[pageInfo.current.currentPage].height * (zoom.current * 0.01);
+
+        pdfViewerRef.current.scrollLeft =
+            pdfViewerRef.current.scrollLeft + (width - currentWidth) / 2;
+
+        const prePagePosition =
+            (pageInfo.current.currentPage - 1) * originImages.current[pageInfo.current.currentPage].height * (zoom.current * 0.01);
+
+        const nextPagePosition =
+            (pageInfo.current.currentPage - 1) * originImages.current[pageInfo.current.currentPage].height * (result * 0.01);
+
+        const Rh1 = pdfViewerRef.current.clientHeight / 2;
+        const Rh2 = pageInfo.current.currentScrollY - prePagePosition;
+
+        const R1 = Rh1 + Rh2;
+
+        const Rate1 = R1 / currentHeight;
+
+        const R2 = height * Rate1;
+
+        pdfViewerRef.current.scrollTop =
+            nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
+
         zoom.current = result;
     };
 
