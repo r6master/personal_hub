@@ -19,6 +19,7 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
+    activateContent
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -227,7 +228,9 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
+        const content = space.contents.find(element=>element.isActivated === true)
         takeControl(space.info.id);
+        activateContent(space.info.id, content.id)
     };
 
     const handleContentOpen = () => {
@@ -447,6 +450,8 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
+            if(!space.contents[i]) return;
+            
             if (space.contents[i].info.type === types.IMAGE_TOOL) {
                 result.push(
                     <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}>
@@ -524,10 +529,10 @@ const Space = props => {
                             />
                         ))}
                 </div>
-                <button className="Note" onClick={() => setIsMemo(true)}>
+                {/* <button className="Note" onClick={() => setIsMemo(true)}>
                     <EditIcon color="#3E7BFA" size={18} />
                     Note
-                </button>
+                </button> */}
             </div>
         );
     };
