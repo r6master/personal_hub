@@ -70,11 +70,11 @@ const Contents = props => {
     })
     const controller = new AbortController();
 
-    React.useEffect(async () => {
+    React.useEffect(() => {
         onSearchContents();
-
         return () => {
             dispatch(resetContents());
+            dispatch(resetContentsPage());
             if (abortControllerRef.current) {
                 abortControllerRef.current.cancel();
             }
