@@ -201,6 +201,7 @@ const CamImageViewer = props => {
                                 },
                                 markups: content.markups ? content.markups : [],
                                 control: content.control,
+                                tempData: content.tempData
                             }}
                             isControl={isControl}
                             width={
