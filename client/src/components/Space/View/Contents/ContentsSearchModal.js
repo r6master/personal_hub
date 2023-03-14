@@ -92,43 +92,54 @@ const ContentsSearchModal = props => {
                 )
             }
             action={
-                isContentUser ? (
-                    <>
-                        <div className="ContentsSearchButton">
-                            <button
-                                className="OpenButton ButtonText"
-                                disabled={selectedUser === null}
-                                onClick={() => handleRequestOpenContent(selectedUser)}
-                            >
-                                Send Request
-                            </button>
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        <div className="ContentsSearchButton">
-                            <button
-                                className="OpenRequestButton DropdownButtonText"
-                                disabled={selectContent === null}
-                                onClick={() => {
-                                    setIsContentUser(!isContentUser);
-                                }}
-                            >
-                                Open Request
-                            </button>
-                            <button
-                                className="OpenButton ButtonText"
-                                disabled={
-                                    selectContent === null ||
-                                    selectContent.type === types.MODEL_TOOL
-                                }
-                                onClick={() => handleOpenContent(selectContent.id)}
-                            >
-                                Open
-                            </button>
-                        </div>
-                    </>
-                )
+                <div className="ContentsSearchButton">
+                    <button
+                        className="OpenButton ButtonText"
+                        disabled={selectContent === null || selectContent.type === types.MODEL_TOOL}
+                        onClick={() => handleOpenContent(selectContent.id)}
+                    >
+                        Open
+                    </button>
+                </div>
+
+                // action={
+                //     isContentUser ? (
+                //         <>
+                //             <div className="ContentsSearchButton">
+                //                 <button
+                //                     className="OpenButton ButtonText"
+                //                     disabled={selectedUser === null}
+                //                     onClick={() => handleRequestOpenContent(selectedUser)}
+                //                 >
+                //                     Send Request
+                //                 </button>
+                //             </div>
+                //         </>
+                //     ) : (
+                //         <>
+                //             <div className="ContentsSearchButton">
+                //                 <button
+                //                     className="OpenRequestButton DropdownButtonText"
+                //                     disabled={selectContent === null}
+                //                     onClick={() => {
+                //                         setIsContentUser(!isContentUser);
+                //                     }}
+                //                 >
+                //                     Open Request
+                //                 </button>
+                //                 <button
+                //                     className="OpenButton ButtonText"
+                //                     disabled={
+                //                         selectContent === null ||
+                //                         selectContent.type === types.MODEL_TOOL
+                //                     }
+                //                     onClick={() => handleOpenContent(selectContent.id)}
+                //                 >
+                //                     Open
+                //                 </button>
+                //             </div>
+                //         </>
+                //     )
             }
             width={'705px'}
             height={'auto'}
