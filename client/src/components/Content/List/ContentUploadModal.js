@@ -81,7 +81,7 @@ const ContentUploadModal = props => {
         blob: '',
         type: '',
         version: 0.1,
-        chapter: null,
+        chapters: null,
     });
     const thumbnailRef = React.useRef(null);
 
@@ -189,7 +189,7 @@ const ContentUploadModal = props => {
             blob: '',
             updator_id: '',
             version: 0.1,
-            chapter: null,
+            chapters: null,
         });
 
         setFileName('');
@@ -210,7 +210,7 @@ const ContentUploadModal = props => {
             size: '',
             thumbnail_file: '',
             blob: '',
-            chapter: null,
+            chapters: null,
             title: '',
         });
         setFileName('');
