@@ -76,7 +76,6 @@ const PDFViewer = props => {
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
-        console.log(pdfViewerRef);
         initPdfInfo();
         setIsFollow(true);
     }, []);
