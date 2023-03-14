@@ -2634,8 +2634,8 @@ button.PenSizeFrame:nth-last-child {
     height: 40px;
     margin: 24px 0px;
     padding: 8px 16px;
-    background: #F3F4F5;
-    border-radius: 4px;
+    background: rgba(62, 123, 250, 0.1);
+    border-radius: 8px;
 }
 
 .AttendeesModalFrame .InformationBox label {

@@ -94,6 +94,7 @@ const AttendeesModal = props => {
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
+                            size={50}
                             user={{
                                 first_name: space.users.attendees[key].info.firstName,
                                 last_name: space.users.attendees[key].info.lastName,
