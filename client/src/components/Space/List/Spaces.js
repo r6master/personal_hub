@@ -65,9 +65,9 @@ const Spaces = props => {
                 ...initParam,
                 pageParam: {
                     ...initParam.pageParam,
-                    limit: 7
-                }
-            }
+                    limit: 7,
+                },
+            };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
@@ -112,7 +112,7 @@ const Spaces = props => {
                 totalPage: totalPage,
                 currentPage: currentPage,
             });
-            setSearchParam(paramSearch)
+            setSearchParam(paramSearch);
             dispatch(addSpaceListData(result.spaces));
             return true;
         }
@@ -184,7 +184,7 @@ const Spaces = props => {
         return result;
     };
 
-    const handleRowClick = (data) => {
+    const handleRowClick = data => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
     };
@@ -232,7 +232,7 @@ const Spaces = props => {
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
-            privacy_level: element.name ? element.name.toUpperCase() : null
+            privacy_level: element.name ? element.name.toUpperCase() : null,
         };
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
@@ -245,19 +245,21 @@ const Spaces = props => {
                     <Button
                         variant="contained"
                         className="SpacesCreateBtn"
-                        onClick={handleOpenCreateSpaceClick}>
+                        onClick={handleOpenCreateSpaceClick}
+                    >
                         <div className="CreatePlusBtn">
                             <ThickPlus color="#fff" size="16" />
                         </div>
-                        <div className="ButtonText1 CreateText">
-                            New Space
-                        </div>
+                        <div className="ButtonText1 CreateText">New Space</div>
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={[{ type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' }, { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' }]}
+                        item={[
+                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
+                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
+                        ]}
                         onChange={handleChangePrivacyOption}
                         arrowColor={'#9E9EA7'}
                         arrowClickcolor={'#FFFFFF'}
@@ -301,8 +303,7 @@ const Spaces = props => {
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />
                             )}
                         </div>
-                    ))
-                }
+                    ))}
                 {spaces.space !== null && (
                     <InfoModal
                         isOpen={isSpaceInfo}

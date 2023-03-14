@@ -70,7 +70,7 @@ import Bookmark from '../../Common/Icon/Bookmark';
 
 const Space = props => {
     let restAPIPingResult = [];
-    const sideToolbarContainer = React.useRef();
+
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.spaces.space);
@@ -100,7 +100,8 @@ const Space = props => {
     const [isControl, setIsControl] = React.useState(false);
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
-
+    const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
+    const [camViewer2DButton, setCamViewer2DButton] = React.useState({});
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -109,16 +110,14 @@ const Space = props => {
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
 
-    const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    // const [rightSideToolbar, setRightSideToolbar] = React.useState([])
-    const [camViewer2DButton, setCamViewer2DButton] = React.useState({});
-
     React.useEffect(() => {
-        console.log(camViewer2DButton);
-    }, [camViewer2DButton]);
+        if (contentControl.mode === 'timeline' && contentControl.data.state === 'play') {
+            setIsMemo(false);
+        }
+    }, [contentControl]);
+
     const handleCamViewer2DButton = button => {
         setCamViewer2DButton(button);
-        console.log(button);
     };
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -389,6 +388,9 @@ const Space = props => {
     };
     const handleMemoClick = () => {
         setIsMemo(!isMemo);
+        if (isContentList) {
+            setIsContentList(false);
+        }
         if (isChat) {
             setIsChat(false);
         }
@@ -686,9 +688,17 @@ const Space = props => {
         }
     };
 
-    const disableButtonsOnPlay = () => {
+    const isVideoPlaying = () => {
         if (contentControl.mode === 'timeline' && contentControl.data.state === 'play') {
             return true;
+        }
+        return false;
+    };
+
+    const handleContentListOpen = () => {
+        setIsContentList(!isContentList);
+        if (isMemo) {
+            setIsMemo(false);
         }
     };
 
@@ -699,10 +709,7 @@ const Space = props => {
                     <div className="TopBarContainer">
                         <div className="SpaceInfoLayout">
                             <div className="SpaceTitle">
-                                <button
-                                    className="SiderButton"
-                                    onClick={() => setIsContentList(!isContentList)}
-                                >
+                                <button className="SiderButton" onClick={handleContentListOpen}>
                                     <SiderbarIcon />
                                 </button>
                                 <div className="Line"></div>
@@ -916,8 +923,11 @@ const Space = props => {
                             </div>
                         </div>
 
-                        <div className="RightSidebarContainer">
-                            <div className="ControlButtonsContainer" ref={sideToolbarContainer}>
+                        <div
+                            className="RightSidebarContainer"
+                            style={{ height: isMemo || isChat ? '100%' : null }}
+                        >
+                            <div className="ControlButtonsContainer">
                                 <SideToolButton
                                     onClick={handleChatClick}
                                     isActive={isChat}
@@ -927,13 +937,13 @@ const Space = props => {
                                 />
                                 <SideToolButton
                                     onClick={handleMemoClick}
-                                    disabled={disableButtonsOnPlay()}
+                                    disabled={isVideoPlaying()}
                                     isActive={isMemo}
                                     activeColor={'#2D3E60'}
                                     icon={
                                         <NoteIcon
                                             color={isMemo ? '#ffffff' : null}
-                                            opacity={disableButtonsOnPlay() ? '0.5' : null}
+                                            opacity={isVideoPlaying() ? '0.5' : null}
                                         />
                                     }
                                 />
@@ -985,7 +995,7 @@ const Space = props => {
                                 ) : null}
                             </div>
                             {isChat && <Chat spaceTitle={space.title} />}
-                            {isMemo && (
+                            {isMemo && !isVideoPlaying() && (
                                 <div className="MemoContainer">
                                     <Memo
                                         content={content}

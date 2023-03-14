@@ -610,7 +610,7 @@ const VideoViewer = props => {
             observedVideoElement.play();
             setIsPlay(true);
         } else if (element.data.state === types.PAUSE_TOOL) {
-            observedVideoElement.currentTime = element.data.timeline;
+            observedVideoElement.currentTime = element.data.timeline ? element.data.timeline : null;
             observedVideoElement.pause();
             setIsPlay(false);
         }

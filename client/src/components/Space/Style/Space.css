@@ -1314,7 +1314,8 @@
     justify-content: center;
     width: 46px;
     height: 30px;
-    background: #E6E6E6;
+    background: #2D3E60;
+    color: white;
     border-radius: 8px;
 }
 
@@ -2147,13 +2148,14 @@ button.PenSizeFrame:nth-last-child {
     position: relative;
     display: flex;
     flex: 1;
+    justify-content: center;
+    align-items: center;
 }
 
 .VideoViewer .Video .PauseButton {
     background-color: transparent;
     border: none;
-    cursor: pointer;
-    position: absolute;
+    /* position: absolute; */
     top: 50%;
     left: 50%;
     /* transform: translate(-50%, -50%); */
@@ -2943,7 +2945,7 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     display: flex;
     flex-direction: row;
-    height: 75%;
+    /* height: 100%; */
     z-index: 11;
 }
 

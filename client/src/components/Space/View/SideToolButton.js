@@ -3,10 +3,6 @@ import React from 'react';
 
 function SideToolButton(props) {
     const { onClick, icon, isActive, activeColor, disabled, isNotification } = props;
-    React.useEffect(() => {
-        console.log(icon);
-        console.log(isNotification);
-    }, [isNotification]);
 
     return (
         <div
