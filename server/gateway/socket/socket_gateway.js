@@ -51,20 +51,21 @@ exports.exportEmitSocket = ({ socket_id, space_id, responseType, result }) => {
   }
 };
 
-
-exports.banSpaceUser = (space_id, user_id) =>{
-  io.sockets.in(space_id).emit('zinno_event', [{
-    transaction_id: uuidv4(),
-    option: {},
-    type: commonTypes.NOTIFY,
-    sender_id: commonTypes.SERVER_ID,
-    event: commonTypes.USER_SPACE_EXIT,
-    data: {
-      type: 'exit',
-      id: user_id,
+exports.banSpaceUser = (space_id, user_id) => {
+  io.sockets.in(space_id).emit('zinno_event', [
+    {
+      transaction_id: uuidv4(),
+      option: {},
+      type: commonTypes.NOTIFY,
+      sender_id: commonTypes.SERVER_ID,
+      event: commonTypes.USER_SPACE_EXIT,
+      data: {
+        type: 'exit',
+        id: user_id,
+      },
     },
-  }]);
-}
+  ]);
+};
 
 const joinUser = async (spaceID, userID, socketID, hasControl) => {
   if (!spaces[spaceID]) {
@@ -130,9 +131,10 @@ io.on('connection', (socket) => {
   socket.on('zinno_event', async (transactions) => {
     let responses = [];
     let notifies = [];
+
     await Promise.all(
       transactions.map(async (transaction) => {
-        console.log(transaction)
+        console.log(transaction);
         if (transaction.type === commonTypes.DELIVER) {
           const user = findUser(socket.space_id, transaction.option.target_id);
           responses.push({
@@ -146,7 +148,11 @@ io.on('connection', (socket) => {
             if (transaction.event === commonTypes.PLAY) {
               const now = new Date();
               if (!transaction.data.control_data.data.isPlay)
-                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [2]. pause 버튼 클릭`)
+                console.log(
+                  `${
+                    now.toLocaleString() + '.' + now.getMilliseconds()
+                  } - [2]. pause 버튼 클릭`
+                );
             }
 
             // const user = findUser(space_id, user_id);
@@ -481,7 +487,7 @@ io.on('connection', (socket) => {
                 },
               };
 
-              if (user.hasControl === true) {
+              if (user && user.hasControl === true) {
                 notifies.push(data);
               } else {
                 responses.push({
@@ -691,7 +697,7 @@ io.on('connection', (socket) => {
             transaction.event === commonTypes.MARKUP_LINE ||
             transaction.event === commonTypes.MARKUP_TEXT
           ) {
-            if(transaction.data.markup_data === null) return;
+            if (transaction.data.markup_data === null) return;
             await spaceContentProcessor.spaceContentAddMarkup(
               transaction.data.markup_data
             );
@@ -723,15 +729,20 @@ io.on('connection', (socket) => {
 
           if (transaction.event === commonTypes.PLAY) {
             const now = new Date();
-            if (!transaction.data.control_data.data.isPlay){
-              console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [3]. pause 버튼 클릭`);
-              if (transaction.data.control_data.data.url){
-                console.log(`${now.toLocaleString() +'.' + now.getMilliseconds()} - [10]. url broadcast`);
+            if (!transaction.data.control_data.data.isPlay) {
+              console.log(
+                `${
+                  now.toLocaleString() + '.' + now.getMilliseconds()
+                } - [3]. pause 버튼 클릭`
+              );
+              if (transaction.data.control_data.data.url) {
+                console.log(
+                  `${
+                    now.toLocaleString() + '.' + now.getMilliseconds()
+                  } - [10]. url broadcast`
+                );
               }
             }
-              
-
-
           }
 
           notifies.push(transaction);

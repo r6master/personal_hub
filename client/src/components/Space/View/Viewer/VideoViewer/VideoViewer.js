@@ -29,10 +29,7 @@ import {
     addContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBarOption,
-    updateSpaceContentMarkup,
-    removeSpaceContentMarkup,
-    resetSpaceContentMarkup,
+    setSpaceToolBar,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 
@@ -41,23 +38,18 @@ const VideoViewer = props => {
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const contentControl = useSelector(state => state.content_control);
-    const contentMarkup = useSelector(state => state.content_markup);
+    const toolbar = useSelector(state => state.space.toolbar);
     const contentMarkups = useSelector(state => state.content_markups);
-    const currentUser = useSelector(state => state.current_user);
     const [timeLine, setTimeLine] = React.useState({
-        state: types.PAUSE_TOOL,
         currentTime: 0,
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
     // const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
-    const [fabricObject, setFabricObject] = React.useState(null);
+    const fabricObject = React.useRef(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
-    const resizeContentInfo = React.useRef(content);
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
@@ -75,21 +67,21 @@ const VideoViewer = props => {
     };
 
     React.useEffect(() => {
-        return () => {
-            if (fabricObject && fabricObject.getContext()) {
-                fabricObject.setWidth(1);
-                fabricObject.setHeight(1);
-                fabricObject.getContext().clearRect(0, 0, 1, 1);
-            }
-        };
-    }, [fabricObject]);
+        initFabric();
+    }, [screen]);
+
+    //toolbar 변경이 일어났을때
+    React.useEffect(() => {
+        if (!fabricObject.current) return;
+        setToolEventHandler(toolbar, fabricObject.current);
+    }, [toolbar]);
 
     // initialize
     React.useEffect(() => {
-        if (!content.activate) {
+        if (!content.isActivated) {
             setIsControlIcon(false);
             if (document.getElementById('video-' + content.id)) {
-                setFabricObject(null);
+                fabricObject.current = null;
                 document.getElementById('video-' + content.id).remove();
             }
             const observedVideoElement = ref && ref.current;
@@ -97,7 +89,34 @@ const VideoViewer = props => {
         } else {
             initVideo();
         }
-    }, [content.activate]);
+    }, [content.isActivated]);
+
+    //markup 변경이 일어났을때
+    React.useEffect(() => {
+        if (isControl || !fabricObject.current) return;
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        if (content.markups.length === 0) {
+            cleanObject();
+        } else {
+            const markups = fabricObject.current
+                .getObjects()
+                .filter(element => element.temporary === true);
+
+            for (let markup of markups) {
+                let data = content.markups.find(element => element.id === markup.id);
+                if (!data) {
+                    removeObject(markup.id);
+                }
+            }
+
+            for (let markup of content.markups) {
+                addObject(fabricObject.current, markup);
+            }
+        }
+        fabricObject.current.on('object:added', handleAddedObject);
+        fabricObject.current.on('object:removed', handleRemoveObject);
+    }, [content.markups]);
 
     React.useEffect(() => {
         window.addEventListener('resize', handleResize);
@@ -106,48 +125,13 @@ const VideoViewer = props => {
         };
     }, [ref.current]);
 
-    React.useEffect(() => {
-        // initFabric();
-    }, [screen]);
-
-    // markup 동기화 logic
-    React.useEffect(() => {
-        if (fabricObject === null) return;
-        if (contentMarkup.content_markup.content_id !== content.id) return;
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
-
-        if (
-            contentMarkup.content_markup.mode === types.PEN_TOOL ||
-            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL
-        ) {
-            addObject(fabricObject, contentMarkup.content_markup);
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
-        }
-
-        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
-            removeObject(contentMarkup.content_markup.id);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        fabricObject.on('object:added', handleAddedObject);
-        fabricObject.on('object:removed', hadleRemoveObject);
-        fabricObject.renderAll();
-    }, [contentMarkup]);
-
     //control
     React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id || isControl) return;
-
-        if (contentControl.control.mode === types.TIMELINE_TOOL) {
-            applyControl(contentControl.control);
+        if (isControl) return;
+        if (content.control.timeline !== timeLine.currentTime) {
+            applyControl(content.control);
         }
-    }, [contentControl]);
+    }, [content.control]);
 
     React.useEffect(() => {
         if (!isPlay) {
@@ -160,39 +144,56 @@ const VideoViewer = props => {
         }
     }, [isPlay]);
 
-    //toolbar option이 변경되었을때 tool option 설정
     React.useEffect(() => {
-        if (fabricObject === null || !isControl) return;
-        try {
+        if (!fabricObject.current) return;
+        if (isControl) {
+            setToolEventHandler(
+                {
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_GREEN,
+                    },
+                },
+                fabricObject.current,
+            );
+        } else {
             eventOff();
-            fabricObject.on('object:added', handleAddedObject);
-            fabricObject.on('object:removed', hadleRemoveObject);
+        }
+    }, [isControl]);
 
-            if (toolBarOption.mode === types.PEN_TOOL) {
-                fabricObject.isDrawingMode = true;
-                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorCode;
-                brush.width = toolBarOption.option.weight * 4 + 5;
+    //toolbar option이 변경되었을때 tool option 설정
+    const setToolEventHandler = (tool, fCanvas) => {
+        try {
+            eventOff(fCanvas);
+            fCanvas.on('object:added', handleAddedObject);
+            fCanvas.on('object:removed', handleRemoveObject);
+
+            if (tool.mode === types.PEN_TOOL) {
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                let brush = fCanvas.freeDrawingBrush;
+                brush.color = tool.option.color.colorCode;
+                brush.width = tool.option.weight * 4 + 5;
             }
 
-            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
-                fabricObject.isDrawingMode = true;
-                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorACode;
-                brush.width = toolBarOption.option.weight * 4 + 15;
+            if (tool.mode === types.HIGHLIGHT_TOOL) {
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                let brush = fCanvas.freeDrawingBrush;
+                brush.color = tool.option.color.colorACode;
+                brush.width = tool.option.weight * 4 + 15;
             }
 
-            if (toolBarOption.mode === types.ERASER_TOOL) {
-                fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
-                fabricObject.freeDrawingBrush.width = 5;
-                fabricObject.freeDrawingBrush.color = 'white';
-                fabricObject.isDrawingMode = true;
-                fabricObject.on('erasing:end', ({ targets, drawables }) => {
+            if (tool.mode === types.ERASER_TOOL) {
+                fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
+                fCanvas.freeDrawingBrush.width = 5;
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush.globalCompositeOperation = 'destination-out';
+                fCanvas.on('erasing:end', ({ targets, drawables }) => {
                     let removeMarkupIds = [];
                     for (const obj of targets) {
-                        fabricObject.remove(obj);
+                        fCanvas.remove(obj);
                         removeMarkupIds.push(obj.id);
                     }
                     dispatch(removeContentMarkUps(removeMarkupIds));
@@ -203,20 +204,20 @@ const VideoViewer = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [toolBarOption]);
+    };
 
     const eventOff = () => {
-        fabricObject.defaultCursor = 'default';
-        fabricObject.off('mouse:up');
-        fabricObject.off('mouse:down');
-        fabricObject.off('mouse:move');
-        fabricObject.off('erasing:end');
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
-        fabricObject.requestRenderAll();
-        fabricObject.isDrawingMode = false;
-        fabricObject.selection = false;
-        fabricObject.getObjects().forEach(function (o) {
+        fabricObject.current.defaultCursor = 'default';
+        fabricObject.current.off('mouse:up');
+        fabricObject.current.off('mouse:down');
+        fabricObject.current.off('mouse:move');
+        fabricObject.current.off('erasing:end');
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        fabricObject.current.requestRenderAll();
+        fabricObject.current.isDrawingMode = false;
+        fabricObject.current.selection = false;
+        fabricObject.current.getObjects().forEach(function (o) {
             o.set({
                 defaultCursor: 'default',
                 selectable: false,
@@ -228,14 +229,14 @@ const VideoViewer = props => {
     const handleAddedObject = e => {
         e.target.set({
             id: uuid_v4(),
-            type: toolBarOption.mode,
+            type: toolbar.mode,
             selectable: false,
             selectionLineWidth: 3,
             defaultCursor: 'default',
             absolutePositioned: true,
         });
 
-        fabricObject.renderAll();
+        fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
         addMarkup(types.MARKUP_LINE, markup_data);
@@ -248,7 +249,7 @@ const VideoViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -256,8 +257,8 @@ const VideoViewer = props => {
                 data: {
                     points: pathToCoordinateRatio(
                         e.target.path,
-                        fabricObject.getWidth(),
-                        fabricObject.getHeight(),
+                        fabricObject.current.getWidth(),
+                        fabricObject.current.getHeight(),
                     ),
                 },
             };
@@ -266,7 +267,7 @@ const VideoViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -274,8 +275,8 @@ const VideoViewer = props => {
                 data: {
                     points: pathToCoordinateRatio(
                         e.target.path,
-                        fabricObject.getWidth(),
-                        fabricObject.getHeight(),
+                        fabricObject.current.getWidth(),
+                        fabricObject.current.getHeight(),
                     ),
                 },
             };
@@ -350,10 +351,10 @@ const VideoViewer = props => {
     };
 
     const removeObject = id => {
-        fabricObject.getObjects().forEach(function (o) {
+        fabricObject.current.getObjects().forEach(function (o) {
             if (o.id === id) {
-                fabricObject.remove(o);
-                fabricObject.renderAll();
+                fabricObject.current.remove(o);
+                fabricObject.current.renderAll();
             }
         });
     };
@@ -386,8 +387,10 @@ const VideoViewer = props => {
         }
 
         let div = document.createElement('div');
-        div.className = `video-canvas video-canvas-${content.id}`;
+        div.className = `video-canvas`;
         div.id = 'video-' + content.id;
+        div.width = ref.current.videoWidth * ratio + 'px';
+        div.height = ref.current.videoHeight * ratio + 'px';
         videoViewerRef.current.appendChild(div);
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'video-' + content.id + '-canvas';
@@ -396,52 +399,51 @@ const VideoViewer = props => {
             e.stopPropagation();
         };
 
-        const canvas = new fabric.Canvas(originCanvas.id);
+        const canvas = new fabric.Canvas(originCanvas.id, {
+            width: ref.current.videoWidth * ratio,
+            height: ref.current.videoHeight * ratio,
+        });
+        fabricObject.current = canvas;
 
-        canvas.setWidth(ref.current.videoWidth * ratio);
-        canvas.setHeight(ref.current.videoHeight * ratio);
-
-        dispatch(resetContentMarkUps());
-        dispatch(ActionCreators.clearHistory());
-
-        if (content.markups.length !== 0) {
-            for (let i = 0; i < content.markups.length; i++) {
-                dispatch(addContentMarkUps(content.markups[i]));
-                addObject(canvas, content.markups[i]);
-            }
+        if (isControl) {
+            canvas.on('object:added', handleAddedObject);
+            canvas.on('object:removed', handleRemoveObject);
+            canvas.renderAll();
+            setToolEventHandler(
+                {
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_BLUE,
+                    },
+                },
+                canvas,
+            );
         }
 
-        canvas.renderAll.bind(canvas);
+        syncMarkups(canvas);
+    };
 
-        setFabricObject(canvas);
-
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.PEN_TOOL,
-                option: {
-                    weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_BLUE,
-                },
-            }),
-        );
+    const syncMarkups = canvas => {
+        canvas.off('object:added');
+        canvas.off('object:removed');
+        dispatch(resetContentMarkUps());
+        if (content.markups && content.markups.length !== 0) {
+            for (let element of content.markups) {
+                dispatch(addContentMarkUps(element));
+                addObject(canvas, element);
+            }
+        }
+        dispatch(ActionCreators.clearHistory());
+        canvas.on('object:added', handleAddedObject);
+        canvas.on('object:removed', handleRemoveObject);
     };
 
     const initVideo = () => {
         const observedVideoElement = ref && ref.current;
-        let control_play = null;
-
-        if (content.controls) {
-            control_play =
-                content.controls !== null
-                    ? content.controls.find(element => {
-                          if (element && element.mode === types.TIMELINE_TOOL) return element;
-                      })
-                    : [];
-        }
 
         if (observedVideoElement) {
-            if (control_play) applyControl(control_play);
+            applyControl({ isPlay: isPlay, timeline: timeLine.currentTime });
             setTimeLine({
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
@@ -449,15 +451,25 @@ const VideoViewer = props => {
         }
 
         if (!isPlay) {
-            // initFabric();
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_GREEN,
+                    },
+                }),
+            );
+            initFabric();
         }
     };
 
     /** undo, redo, clean */
     const cleanObject = () => {
         try {
-            fabricObject.getObjects().forEach(function (o) {
-                if (o.type !== types.IMAGE_TOOL) fabricObject.remove(o);
+            fabricObject.current.getObjects().forEach(function (o) {
+                if (o.temporary === false) return;
+                fabricObject.current.remove(o);
             });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -466,34 +478,40 @@ const VideoViewer = props => {
         }
     };
 
-    const objectCompareProcess = (sourceArray, targetArray, mode) => {
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
+    const objectCompareProcess = (sourceArray, targetArray) => {
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        fabricObject.current.discardActiveObject();
         if (
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            targetArray.filter(element => {
-                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
+            for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
+                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 addMarkup(event, element);
-                addObject(fabricObject, element);
-            });
+                addObject(fabricObject.current, element);
+            }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
-            removeArray.forEach(element => {
-                removeMarkup(types.MARKUP_REMOVE, { ...element, mode: types.ERASER_TOOL });
+            for (let element of removeArray) {
+                removeMarkup(types.MARKUP_REMOVE, {
+                    ...element,
+                    mode: types.ERASER_TOOL,
+                });
                 removeObject(element.id);
-            });
+            }
         } else if (sourceArray.length === targetArray.length) {
-            targetArray.forEach(element => {
+            for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
+                if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 updateMarkup(event, element);
-                addObject(fabricObject, element);
-            });
+                addObject(fabricObject.current, element);
+            }
         }
-        fabricObject.on('object:added', handleAddedObject);
-        fabricObject.on('object:removed', hadleRemoveObject);
+        fabricObject.current.on('object:added', handleAddedObject);
+        fabricObject.current.on('object:removed', handleRemoveObject);
+        fabricObject.current.renderAll();
     };
 
     const handleUndo = () => {
@@ -501,7 +519,7 @@ const VideoViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
-        fabricObject.discardActiveObject();
+        fabricObject.current.discardActiveObject();
     };
 
     const handleRedo = () => {
@@ -509,10 +527,11 @@ const VideoViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
-        fabricObject.discardActiveObject();
+        fabricObject.current.discardActiveObject();
     };
 
     const handleReset = () => {
+        cleanObject();
         clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
@@ -544,7 +563,7 @@ const VideoViewer = props => {
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime, content.data.chapters);
+            checkActiveChapter(observedVideoElement.currentTime, content.subContents);
 
             if (
                 isControl &&
@@ -554,7 +573,7 @@ const VideoViewer = props => {
                 let control_data = {
                     content_id: content.id,
                     mode: types.TIMELINE_TOOL,
-                    data: { state: timeLine.state, timeline: observedVideoElement.currentTime },
+                    data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
                 };
                 updateControl(types.TIMELINE_TOOL, control_data);
             }
@@ -566,7 +585,7 @@ const VideoViewer = props => {
         }
     };
 
-    const hadleRemoveObject = e => {
+    const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
             content_id: content.id,
@@ -581,36 +600,28 @@ const VideoViewer = props => {
     const handleVideoPlay = value => {
         if (!isControl) return;
         setIsControlIcon(true);
-        let state = null;
-        if (value) {
-            state = types.PLAY_TOOL;
-        } else {
-            state = types.PAUSE_TOOL;
-        }
         setIsPlay(value);
         setTimeLine({
             ...timeLine,
-            state,
         });
 
         let control_data = {
             content_id: content.id,
             mode: types.TIMELINE_TOOL,
-            data: { state: state, timeline: timeLine.currentTime },
+            data: { isPlay: value, timeline: timeLine.currentTime },
         };
         updateControl(types.TIMELINE_TOOL, control_data);
-        applyControl(control_data);
+        applyControl({ isPlay: value, timeline: timeLine.currentTime });
     };
 
     const applyControl = element => {
         const observedVideoElement = ref && ref.current;
-
-        if (element.data.state === types.PLAY_TOOL) {
-            observedVideoElement.currentTime = element.data.timeline;
+        if (element.isPlay === true) {
+            observedVideoElement.currentTime = element.timeline;
             observedVideoElement.play();
             setIsPlay(true);
-        } else if (element.data.state === types.PAUSE_TOOL) {
-            observedVideoElement.currentTime = element.data.timeline ? element.data.timeline : null;
+        } else if (element.isPlay === false) {
+            observedVideoElement.currentTime = element.timeline;
             observedVideoElement.pause();
             setIsPlay(false);
         }
@@ -637,7 +648,7 @@ const VideoViewer = props => {
                 content_id: content.id,
                 mode: types.TIMELINE_TOOL,
                 data: {
-                    state: !observedVideoElement.paused ? types.PLAY_TOOL : types.PAUSE_TOOL,
+                    isPlay: isPlay,
                     timeline: timeLine.currentTime,
                 },
             };
@@ -657,7 +668,7 @@ const VideoViewer = props => {
             content_id: content.id,
             mode: types.TIMELINE_TOOL,
             data: {
-                state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
+                isPlay: isPlay,
                 timeline: changeTime,
             },
         };
@@ -676,8 +687,8 @@ const VideoViewer = props => {
             content_id: content.id,
             mode: types.TIMELINE_TOOL,
             data: {
-                state: timeLine.state === types.PAUSE_TOOL ? types.PAUSE_TOOL : types.PLAY_TOOL,
-                timeline: observedVideoElement.currentTime,
+                isPlay: isPlay,
+                timeline: changeTime,
             },
         };
         updateControl(types.TIMELINE_TOOL, control_data);
@@ -687,22 +698,12 @@ const VideoViewer = props => {
     const handleEnded = () => {
         const observedVideoElement = ref && ref.current;
         setIsPlay(false);
-        setTimeLine({
-            ...timeLine,
-            state: types.PAUSE_TOOL,
-        });
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.TIMELINE_TOOL,
-            data: {
-                state: types.PAUSE_TOOL,
-            },
-        };
-
-        updateControl(types.TIMELINE_TOOL, control_data);
         observedVideoElement.pause();
     };
+
+    // const handleTimeStampOpen = () => {
+    //     setIsChapterOpen(!isChapterOpen);
+    // };
 
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
@@ -714,7 +715,7 @@ const VideoViewer = props => {
                 content_id: content.id,
                 mode: types.TIMELINE_TOOL,
                 data: {
-                    state: types.PLAY_TOOL,
+                    state: true,
                     timeline: observedVideoElement.currentTime,
                 },
             };
@@ -784,7 +785,7 @@ const VideoViewer = props => {
                     )}
                     <video
                         id={'VideoViewer_' + content.id}
-                        src={content.url}
+                        src={content.info.url}
                         ref={ref}
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
@@ -838,13 +839,8 @@ const VideoViewer = props => {
                                 <label className="ButtonText3">Previous</label>
                             </button>
                         )}
-
-                        <label className="Body1 ChapterTitle">
-                            {selectedChapter && selectedChapter.title}
-                        </label>
-
-                        {/* {!isPlay
-                            ? Object.keys(toolBarOption).length !== 0 &&
+                        {!isPlay
+                            ? Object.keys(toolbar).length !== 0 &&
                               isControl && (
                                   <ToolBar
                                       toolType={types.VIDEO_TOOL}
@@ -861,7 +857,7 @@ const VideoViewer = props => {
                                   <label className="Body1 ChapterTitle">
                                       {selectedChapter && selectedChapter.title}
                                   </label>
-                              )} */}
+                              )}
                         {isToolBar && isControl && isPlay && (
                             <button
                                 className="Button"

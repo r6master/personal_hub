@@ -9,11 +9,9 @@ import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
-import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import { addSpaceListData, resetSpaceList } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
@@ -38,21 +36,16 @@ let initParam = {
 };
 
 const Spaces = props => {
-    const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces);
+    const [spaces, setSpaces] = useState([]);
+    const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const [privacyLevel, setPrivacyLevel] = useState({});
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
-    const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
-    const [isRefreshing, setIsRefreshing] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -76,14 +69,6 @@ const Spaces = props => {
         };
     }, []);
 
-    useEffect(() => {
-        let tempObject = [];
-        privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
-        });
-        setPrivacyLevel(tempObject);
-    }, [privacy_level]);
-
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
             `/api/spaces?privacy_level=${searchParam.privacy_level}&company_name=${searchParam.company_name}&content_type=${searchParam.content_type}&keyword=${searchParam.keyword}&creator_name=${searchParam.creator_name}&is_invited=${searchParam.is_invited}&duration=${searchParam.duration}&sort_key=${searchParam.sort_key}&sort_order=${searchParam.sort_order}&page=${page.currentPage}&limit=${page.limit}`,
@@ -92,12 +77,7 @@ const Spaces = props => {
         return request.data;
     };
 
-    const handlePageLoad = () => {
-        setIsLoading(prev => !prev);
-    };
-
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
-        dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
         const { is_success, result, message } = spacesData;
         if (is_success) {
@@ -113,7 +93,7 @@ const Spaces = props => {
                 currentPage: currentPage,
             });
             setSearchParam(paramSearch);
-            dispatch(addSpaceListData(result.spaces));
+            setSpaces(result.spaces);
             return true;
         }
         console.error('Error cannot fetch space list');
@@ -143,7 +123,6 @@ const Spaces = props => {
     };
 
     const handleRefresh = async () => {
-        setIsRefreshing(true);
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -151,9 +130,6 @@ const Spaces = props => {
         };
 
         const spaceList = await handleSearchSpaceList(searchOption, pageParam);
-        if (spaceList) {
-            setIsRefreshing(false);
-        }
     };
 
     const handleChangePage = value => {
@@ -161,22 +137,22 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        dispatch(resetSpaceList());
+        setSpaces([]);
         handleSearchSpaceList(searchParam, result);
         setPageParam(result);
     };
 
     const renderCard = () => {
-        if (spaces.spaces.length === 0) return;
+        if (spaces.length === 0) return;
 
         const result = [];
-        for (let i = 0; i < spaces.spaces.length; i++) {
+        for (let i = 0; i < spaces.length; i++) {
             result.push(
                 <LobbyCard
-                    key={spaces.spaces[i].id}
-                    space={spaces.spaces[i]}
-                    isInvited={spaces.spaces[i].is_invited}
-                    onClick={() => setIsSpaceInfo(true)}
+                    key={spaces[i].id}
+                    space={spaces[i]}
+                    isInvited={spaces[i].is_invited}
+                    onClick={() => setSpace(spaces[i])}
                     onRefresh={handleRefresh}
                 />,
             );
@@ -190,7 +166,7 @@ const Spaces = props => {
     };
 
     const handleCloseClickSpace = () => {
-        setIsSpaceInfo(false);
+        setSpace(null);
         setSelectedRow('');
     };
 
@@ -279,11 +255,11 @@ const Spaces = props => {
                 {spaces.length !== 0 &&
                     (isTableView ? (
                         <LobbyTable
+                            spaces={spaces}
                             onRowClick={handleRowClick}
                             selectedRow={selectedRow}
-                            onOpenSpace={() => setIsSpaceInfo(true)}
+                            onOpenSpace={space => setSpace(space)}
                             onRefresh={handleRefresh}
-                            isSpaceInfo={isSpaceInfo}
                             pageParam={pageParam}
                             handleChangePage={handleChangePage}
                         />
@@ -304,14 +280,12 @@ const Spaces = props => {
                             )}
                         </div>
                     ))}
-                {spaces.space !== null && (
+                {space && (
                     <InfoModal
-                        isOpen={isSpaceInfo}
-                        space={spaces.space}
+                        space={space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
                         onNotificationOpen={handleNotificationOpen}
-                        onLoad={handlePageLoad}
                     />
                 )}
                 <CreateModal

@@ -5,9 +5,7 @@ import PlusSlimIcon from '../../Common/Icon/PlusSlim';
 import CrossIcon from '../../Common/Icon/Cross';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import {
-    addMemo
-} from '../socket';
+import { addMemo } from '../socket';
 
 const Memo = props => {
     const { content, onNotificationOpen, onClose } = props;
@@ -16,7 +14,7 @@ const Memo = props => {
         content: null,
         data: '',
     };
-    const space = useSelector(state => state.spaces.space);
+    const spaceID = useSelector(state => state.space.info.id);
     const memos = useSelector(state => state.spaces.space.memos);
     const [values, setValues] = React.useState(initValues);
     const [isCreateMode, setIsCreateMode] = React.useState(false);
@@ -24,7 +22,7 @@ const Memo = props => {
 
     React.useEffect(() => {
         setValues({
-            space_id: space.id,
+            space_id: spaceID,
             content: content,
             data: '',
         });

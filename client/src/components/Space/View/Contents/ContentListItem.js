@@ -10,52 +10,51 @@ import { activateContent } from '../../socket';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
     const [isActivate, setIsActivate] = React.useState(false);
-    const currentUserID= useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
-            content.type !== types.AR_CAM_TOOL && content.type !== types.SCREEN_SHARE_TOOL
-                ? content.title
-                : `${content.first_name} ${content.last_name} Cam`,
+            content.info.type !== types.AR_CAM_TOOL && content.info.type !== types.SCREEN_SHARE_TOOL
+                ? content.info.title
+                : `${content.openBy.name} Cam`,
         );
-    }, [title]);
+    }, [title, content]);
 
     React.useEffect(() => {
         setIsActivate(false);
-    }, [content && content.activate]);
+    }, [content && content.isActivated]);
 
     const handleActivateContent = async () => {
-        if (content.activate) {
+        if (content.isActivated) {
             setIsActivate(!isActivate);
         }
-        activateContent(space.id, content.id);
+        activateContent(space.info.id, content.id);
     };
 
     return (
         <>
             <div
                 key={content.id}
-                className={content.activate ? 'ContentContainerActivate' : 'ContentContainer'}
+                className={content.isActivated ? 'ContentContainerActivate' : 'ContentContainer'}
                 onClick={handleActivateContent}
             >
-                <ContentIcon type={content.type} size={20}/>
+                <ContentIcon type={content.info.type} size={20} />
                 <div className="ContentTitleContainer">
                     <Tooltip title={title}>
                         <div className="TitleFrame">{title}</div>
                     </Tooltip>
-                    <Tooltip title={content.first_name + ' ' + content.last_name}>
+                    <Tooltip title={content.openBy.name}>
                         <label className="Caption2 User">
-                            opened by {content.first_name + ' ' + content.last_name}
+                            opened by {content.openBy.name}
                         </label>
                     </Tooltip>
                 </div>
-                {content.activate && isActivate && (
+                {content.isActivated && isActivate && (
                     <div className="ContentCloseModal">
                         <div className="Item" onClick={null}>
-                        <ContentIcon type={content.type} size={20}/>
+                            <ContentIcon type={content.info.type} size={20} />
                             <Tooltip title={title}>
                                 <div className="Caption1 TitleFrame">{title}</div>
                             </Tooltip>
