@@ -1459,18 +1459,18 @@ const PDFViewer = props => {
     };
     /** end laser 기능 */
 
-    const handleZoom = zoom => {
-        if (zoom != zoom.current) {
+    const handleZoom = result => {
+        if (result != zoom.current) {
             let control_data = {
                 content_id: content.id,
                 mode: types.ZOOM_TOOL,
-                data: { ratio: (zoom * 0.01) / stdRatio },
+                data: { ratio: (result * 0.01) / stdRatio },
             };
 
             addControl(types.ZOOM, control_data);
 
             if (isControl || (!isControl && !isFollow)) {
-                changeZoom(zoom);
+                changeZoom(result);
             }
         }
     };
@@ -1482,6 +1482,7 @@ const PDFViewer = props => {
             pageInfo.current.currentPage === 0
         )
             return;
+        setIsSendPan(false)
         let width = originImages.current[pageInfo.current.currentPage].width * result * 0.01;
         let height = originImages.current[pageInfo.current.currentPage].height * result * 0.01;
 
