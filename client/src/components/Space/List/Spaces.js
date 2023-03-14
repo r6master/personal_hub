@@ -220,6 +220,7 @@ const Spaces = props => {
                     <label className="LargeTitle Title">Space</label>
                     <Button
                         variant="contained"
+                        disableElevation
                         className="SpacesCreateBtn"
                         onClick={handleOpenCreateSpaceClick}>
                         <div className="CreatePlusBtn">
@@ -251,7 +252,7 @@ const Spaces = props => {
                 {spaces.length !== 0 &&
                     (isTableView ? (
                         <LobbyTable
-                        spaces={spaces}
+                            spaces={spaces}
                             onRowClick={handleRowClick}
                             selectedRow={selectedRow}
                             onOpenSpace={(space) => setSpace(space)}

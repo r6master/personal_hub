@@ -94,7 +94,7 @@ const Pagination = props => {
                         className="Arrow Left"
                         disabled={(lastPresentPage < 5 || page.currentPage === 0) ? true : false}
                     >
-                        <ChevronLeft size={24} color={(lastPresentPage < 5 || page.currentPage === 0) ? '#E7E9EC' : null} />
+                        <ChevronLeft size={24} color={(lastPresentPage < 5 || page.currentPage < 5) ? '#E7E9EC' : null} />
                     </IconButton>
                 </li>
                 {renderPage()}

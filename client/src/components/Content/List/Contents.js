@@ -10,7 +10,7 @@ import Notification from '../../Common/ETC/Notification';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, fetchGroupData } from '../../../actions';
+import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, resetContentsPage, setUsers, fetchGroupData } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
@@ -163,6 +163,7 @@ const Contents = props => {
 
     const handleResetKeyword = () => {
         setKeyword('');
+        handleSearch('');
     };
 
     // const handleRefresh = () => {
@@ -201,7 +202,7 @@ const Contents = props => {
             setNotificationStatus({
                 success: true, open: true, text: 'Uploaded!',
             })
-            onSearchContents();
+            dispatch(resetContentsPage());
         } else {
             setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
@@ -286,7 +287,7 @@ const Contents = props => {
                 return
             } else {
                 setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
-                onSearchContents();
+                dispatch(resetContentsPage());
             }
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(

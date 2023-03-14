@@ -452,26 +452,31 @@ function ContentDetailDrawer(props) {
                         </div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>Accessible user</div>
-                            <div className="AccessUser">
-                                {/* content creator Avatar 기능 */}
-                                {/* <UserAvatar
+                            <div style={{ display: 'flex', gap: '8px', flexDirection: 'column', width: '100%' }}>
+                                <div className="AccessUser">
+                                    {/* content creator Avatar 기능 */}
+                                    {/* <UserAvatar
                                     user={{
                                         first_name: content.first_name,
                                         last_name: content.last_name,
                                         profile_url: content.profile_url,
                                     }}
                                     size={40}
-                                />
+                                    />
                                 <span style={{ borderLeft: '1px solid #E6E6E6', height: '40px' }}></span> */}
-                                {accessList && accessList.length > 0 ?
-                                    <div style={{ width: `${Math.min(40 + 32 * (accessList.length - 1), 168)}px` }}>
-                                        <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
-                                    </div>
-                                    : null
-                                }
-                                <div>
+                                    {accessList && accessList.length > 0 ?
+                                        <div style={{ width: `${Math.min(40 + 32 * (accessList.length - 1), 168)}px` }}>
+                                            <UserAvatarGroup users={accessList} size={40} maxCnt={5} />
+                                        </div>
+                                        : null
+                                    }
                                     {renderPrivacyLevelIcon(privacyLevel.level)}
                                 </div>
+                                {privacyLevel.description ? (
+                                    <div className="Caption1 PrivacyLevelDescription">
+                                        {privacyLevel.description}
+                                    </div>
+                                ) : null}
                             </div>
                             {isEditPossible ?
                                 <div className="SettingButton" onClick={handleAccessSettingOpen}>

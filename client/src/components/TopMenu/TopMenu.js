@@ -385,7 +385,7 @@ const TopMenu = props => {
                         QR Code
                     </div>
                     <div className="QRClose">
-                        <CrossButton onClick={() => setIsQROpen(false)} size="12" />
+                        <CrossButton onClick={() => setIsQROpen(false)} size={24} />
                     </div>
                 </div>
                 <div className="QRLayout">
