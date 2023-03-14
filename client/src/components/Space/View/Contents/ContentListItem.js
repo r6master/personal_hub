@@ -15,7 +15,6 @@ const ContentListItem = props => {
     const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
-    const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
         setTitle(
@@ -23,7 +22,7 @@ const ContentListItem = props => {
                 ? content.info.title
                 : `${content.openBy.name}'s Screen`,
         );
-    }, [title]);
+    }, [title, content]);
 
     React.useEffect(() => {
         setIsCloseDropDown(false);

@@ -334,8 +334,6 @@ const LocalVideo = props => {
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.enabled = true;
-                        setCamTrack(track);
-                        changeTrack(track);
                     }
                 });
                 init2DMode();
@@ -382,9 +380,23 @@ const LocalVideo = props => {
                     });
                 }
             }
-        }
-        else {
+        } else {
             onOpenShareVideoSteam(false);
+            setIsCAM(false);
+            const video = videoStream && videoStream.current && videoStream.current.srcObject;
+            if (video) {
+                video.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        if (!isMobile) {
+                            track.stop();
+                        }
+                        track.enabled = false;
+                        changeTrack(track);
+                        setCamTrack(null);
+                    } else {
+                    }
+                });
+            }
         }
     };
 
