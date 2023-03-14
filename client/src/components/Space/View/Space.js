@@ -526,10 +526,10 @@ const Space = props => {
                             />
                         ))}
                 </div>
-                <button className="Note" onClick={() => setIsMemo(true)}>
+                {/* <button className="Note" onClick={() => setIsMemo(true)}>
                     <EditIcon color="#3E7BFA" size={18} />
                     Note
-                </button>
+                </button> */}
             </div>
         );
     };

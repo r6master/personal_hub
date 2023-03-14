@@ -455,7 +455,7 @@ export const subscribeHubSocket = (
 
                 if (transaction.event === types.PAN) {
                     const data = transaction.data.control_data;
-                    dispatch(setSpaceContentControlPan(data.content_id, data.data.scroll_ratio));
+                    dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio));
                 }
 
                 if (transaction.event === types.TIMELINE_TOOL) {
