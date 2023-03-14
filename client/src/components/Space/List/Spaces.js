@@ -137,7 +137,6 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        setSpaces([]);
         handleSearchSpaceList(searchParam, result);
         setPageParam(result);
     };

@@ -76,8 +76,8 @@ const Pagination = props => {
             return onChangePage(page.totalPage - (page.totalPage % 5));
         }
         // 다음 페이지가 5장 일 때
+        onChangePage(lastPresentPage);
         setLastPresentPage(lastPresentPage + 5);
-        onChangePage(page.currentPage + 5);
     };
 
     return (
@@ -92,7 +92,7 @@ const Pagination = props => {
                     <IconButton
                         onClick={handleMovePrevPage}
                         className="Arrow Left"
-                        disabled={(lastPresentPage < 5 || page.currentPage === 0) ? true : false}
+                        disabled={(lastPresentPage < 5 || page.currentPage < 5) ? true : false}
                     >
                         <ChevronLeft size={24} color={(lastPresentPage < 5 || page.currentPage < 5) ? '#E7E9EC' : null} />
                     </IconButton>
