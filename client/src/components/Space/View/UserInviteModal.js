@@ -11,7 +11,7 @@ import { userInvite } from '../socket';
 
 function UserInviteModal(props) {
     const currentUser = useSelector(state => state.current_user.data);
-    const spaceID = useSelector(state => state.spaces?.space.id);
+    const spaceID = useSelector(state => state.space?.info.id);
     const { onClose, onInviteModalClose } = props;
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [searchedUserList, setSearchedUserList] = React.useState([]);
@@ -19,7 +19,7 @@ function UserInviteModal(props) {
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
         status: 'all',
-        keyword: null,
+        keyword: '',
         sort_key: 'first_name',
         sort_order: 'asc',
     });
@@ -114,7 +114,6 @@ function UserInviteModal(props) {
     };
 
     const renderSearchedUser = user => {
-        console.log(user);
         return (
             <div className="SearchedUser" key={user.id} onClick={() => handleUserClick(user)}>
                 <div className="SearchedUserAvatar">
