@@ -150,7 +150,7 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
@@ -480,6 +480,7 @@ const Space = props => {
                         <VideoViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
+                            setIsContentList={setIsContentList} isContentList={isContentList}
                         />
                     </div>,
                 );
@@ -575,7 +576,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -585,7 +586,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 
@@ -609,11 +610,10 @@ const Space = props => {
                                         className="Body2 AttendeesButton"
                                         onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                     >
-                                        {`${
-                                            space.users
+                                        {`${space.users
                                                 ? Object.keys(space.users.attendees).length
                                                 : 0
-                                        } Attendees`}
+                                            } Attendees`}
                                         <div>
                                             <ChevronRightIcon size={16} color="#596777" />
                                         </div>
