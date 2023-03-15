@@ -228,11 +228,13 @@ const Space = props => {
         setIsShareVideoStream(isOpen);
     };
 
-    const handleTakeControlClick = async () => {
+    const handleTakeControlClick = () => {
         setIsContentList(true)
-        const content = space.contents.find(element => element.isActivated === true)
         takeControl(space.info.id);
-        activateContent(space.info.id, content.id)
+        const content = space.contents.find(element => element.isActivated === true)
+        if (content) {
+            activateContent(space.info.id, content.id)
+        }
     };
 
     const handleContentOpen = () => {
