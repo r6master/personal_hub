@@ -165,10 +165,16 @@ export const crossButtonStyle = {
     padding: '0rem',
 };
 
-export const soundButtonStyle = borderColor => ({
-    border: `1px solid ${borderColor}`,
-    boxSizing: 'border-box',
-    borderRadius: '8px',
+export const soundButtonStyle = BGColor => ({
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '45px',
+    width: '80px',
+    background: BGColor,
+    borderRadius: '20px',
+    padding: '0',
 });
 
 export const arrowUpButtonStyle = (width, height) => ({

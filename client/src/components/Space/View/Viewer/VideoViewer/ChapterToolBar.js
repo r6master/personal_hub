@@ -5,7 +5,8 @@ import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen } = props;
+    const { content, onClose, onChangeTime, time, isControl, renderContentsOption, handleVideoChapterNotificationOpen } = props;
+    const [activeChapter, setActiveChapter] = React.useState(null);
     const [isExpandChapter, setIsExpandChapter] = React.useState(null);
     const [isSnapShotError, setIsSnapShotError] = React.useState(false);
 
@@ -134,6 +135,7 @@ const ChapterToolBar = props => {
 
     return (
         <div className="ChaptersLayout" style={{ paddingTop: isControl === true ? '72px' : '' }}>
+            {isControl === true ? renderContentsOption('full') : ''}
             <div className="TopBorder"></div>
             <div className="Header">
                 <label className="Body1">Chapter</label>

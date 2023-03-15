@@ -1,4 +1,5 @@
 import React from 'react';
+
 function ChevronDownSmall(props) {
     const { color, size } = props;
 
@@ -19,6 +20,7 @@ function ChevronDownSmall(props) {
             width={iconSize}
             height={iconSize}
             viewBox="0 0 16 17"
+
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
