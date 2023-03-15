@@ -594,9 +594,7 @@
     }
 }
 
-.ContentTopOptionContainer {
-    width: fit-content;
-    margin: 24px 16px;
+.ContentsContainer .ContentTopOptionContainer {
     position: absolute;
     top: 0;
     left: 0;
@@ -606,7 +604,6 @@
     padding: 0px;
     width: 320px;
     box-sizing: border-box;
-    border-bottom: 1px solid #E6E6E6;
 }
 
 .ContentsContainer .ContentTopOptionContainer .OptionButton {
@@ -619,22 +616,11 @@
     background: #FFFFFF;
     gap: 10px;
 
-    border: none;
+    border: 1px solid #E6E6E6;
     cursor: pointer;
     width: 160px;
     height: 100%;
     z-index: 100;
-}
-
-.ContentsContainer .LongBorder {
-    height: 48px;
-    width: 1px;
-    margin: 0;
-    background-color: #E6E6E6;
-}
-
-.ContentsContainer .ContentTopOptionContainer .OptionButton:hover {
-    background: #F2F2F2;
 }
 
 .ContentsContainer .ContentTopOptionContainer .OptionButton label {

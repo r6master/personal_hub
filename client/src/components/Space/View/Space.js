@@ -38,6 +38,8 @@ import {
 import ImageViewer from './Viewer/ImageViewer';
 import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
+import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
+import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import ScreenShare from '../../Common/Icon/ScreenShare';
 import Cam from '../../Common/Icon/Cam';
 import PDFViewer from './Viewer/PDFViewer';
@@ -564,12 +566,9 @@ const Space = props => {
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
+            <div className="ContentTopOptionContainer">
                 <button className="OptionButton"
-                    style={{
-                        padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px',
-                        borderRight: isText === false ? '1px solid #E6E6E6' : '',
-                    }}
+                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
                     onClick={() => {
                         handleContentOpen();
                     }}>
@@ -578,7 +577,6 @@ const Space = props => {
                         <label className="Caption1">Open Content</label>
                         : null}
                 </button>
-                <div className={isText === true ? 'LongBorder' : ''} />
                 <button className="OptionButton"
                     style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
                     onClick={() => {
@@ -701,32 +699,39 @@ const Space = props => {
             {space && space !== {} && (
                 <div className="SpaceContainer">
                     <div className="TopBarContainer">
-                        <div className="SpaceInfoLayout">
-                            <div className="SpaceTitle">
-                                <button className="SiderButton" onClick={handleContentListOpen}>
-                                    <SiderbarIcon />
+                        <div className="LeftContainer">
+                            <button
+                                className={"SideButton " + (isContentList ? 'SideButtonOn' : '')}
+                                onClick={handleContentListOpen}
+                            >
+                                {isContentList ?
+                                    <SidebarLeftIcon size={32} color={'#2D3E60'} />
+                                    :
+                                    <SidebarRightIcon size={32} color={'#2D3E60'} />
+                                }
+                            </button>
+                            <div className="SpaceInfoBox">
+                                <StyledTooltipItem value={space.info.title} className="ButtonText1 SpaceTitle " />
+                                <button
+                                    className="Body2 AttendeesButton"
+                                    onClick={() => setIsAttendeesModal(!isAttendeesModal)}
+                                >
+                                    {space.users.attendees && (Object.keys(space.users.attendees).length === 1 ? '1 Participant' : `${Object.keys(space.users.attendees).length} Participants`)}
+                                    <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
-                                <div className="Line"></div>
-                                <div>
-                                    <label className="Title3 SpaceTitle">{space.info.title}</label>
-                                    <button
-                                        className="Body2 AttendeesButton"
-                                        onClick={() => setIsAttendeesModal(!isAttendeesModal)}
-                                    >
-                                        {`${
-                                            space.users
-                                                ? Object.keys(space.users.attendees).length
-                                                : 0
-                                        } Attendees`}
-                                        <div>
-                                            <ChevronRightIcon size={16} color="#596777" />
-                                        </div>
-                                    </button>
-                                </div>
+                            </div >
+                        </div >
+                        <div className="RightContainer">
+                            <button
+                                className="ControlButton"
+                                onClick={handleTakeControlClick}
+                                disabled={space.users.controller === currentUser.data.id}
+                            >
+                                <span className="ButtonText2">Control</span>
+                            </button>
+                            <div className="AvatarList">
+                                {space && renderAvatar(space)}
                             </div>
-                        </div>
-                        <div className="AvatarList">
-                            {renderAvatar(space)}
                             <div className="SoundContainer">
                                 <SoundButton
                                     BGColor={'#D3F5D0'}

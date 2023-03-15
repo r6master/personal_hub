@@ -66,27 +66,26 @@
   color: #000000;
 }
 
-.SpacesCreateBtn,
-.SpacesCreateBtn:hover {
-  display: flex;
-  height: 48px;
-  border-radius: 20px;
-  background-color: #3E7BFA;
-  color: white;
-  box-shadow: none;
-  text-transform: none;
-  justify-content: center;
-  align-items: center;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
-}
-
-.SpacesCreateBtn .CreatePlusBtn {
-  float: right;
-  padding: 0.25rem;
-  display: flex;
-  margin-right: 8px;
-}
+.SpacesCreateBtn {
+    display: flex;
+    height: 48px;
+    border-radius: 20px;
+    background-color: #3E7BFA;
+    color: white;
+    box-shadow: none;
+    text-transform: none;
+    justify-content: center;
+    align-items: center;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  
+  .SpacesCreateBtn .CreatePlusBtn {
+    float: right;
+    padding: 0.25rem;
+    display: flex;
+    margin-right: 8px;
+  }
 
 .SpacesHeaderBottom {
   display: flex;
