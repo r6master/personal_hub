@@ -730,9 +730,9 @@ const VideoViewer = props => {
         <>
             <div
                 className="VideoViewer"
-                onClick={() => {
-                    setIsToolBar(!isToolBar);
-                }}
+                // onClick={() => {
+                //     setIsToolBar(!isToolBar);
+                // }}
             >
                 {/* {content.data.chapters && content.data.chapters.length > 0 && (
                     <button
@@ -840,7 +840,12 @@ const VideoViewer = props => {
                                 <label className="ButtonText3">Previous</label>
                             </button>
                         )}
-                        {!isPlay
+                        (
+                        <label className="Body1 ChapterTitle">
+                            {selectedChapter && selectedChapter.title}
+                        </label>
+                        )
+                        {/* {!isPlay
                             ? Object.keys(toolbar).length !== 0 &&
                               isControl && (
                                   <ToolBar
@@ -858,7 +863,7 @@ const VideoViewer = props => {
                                   <label className="Body1 ChapterTitle">
                                       {selectedChapter && selectedChapter.title}
                                   </label>
-                              )}
+                              )} */}
                         {isToolBar && isControl && isPlay && (
                             <button
                                 className="Button"
