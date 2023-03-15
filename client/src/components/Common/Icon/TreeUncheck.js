@@ -1,11 +1,11 @@
 import React from 'react';
 
-function TreeCheck(props) {
+function TreeUnCheck(props) {
     const { color, size } = props;
 
     //default data
     let iconColor = '#3E7BFA';
-    let iconSize = 20;
+    let iconSize = 18;
 
     if (color) {
         iconColor = color;
@@ -18,22 +18,13 @@ function TreeCheck(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 20 20"
+            viewBox="0 0 18 18"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <rect
-                x="2.75"
-                y="2.75"
-                width="14.5"
-                height="14.5"
-                rx="3.25"
-                fill="white"
-                stroke="#B2B2B2"
-                stroke-width="1.5"
-            />
+            <rect x="1" y="0.802734" width={iconSize} height={iconSize} rx="4" stroke={iconColor} />
         </svg>
     );
 }
 
-export default TreeCheck;
+export default TreeUnCheck;

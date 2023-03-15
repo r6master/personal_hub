@@ -5,13 +5,14 @@ import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import EffectBadge from './EffectBadge';
 
 const UserAvatar = props => {
-    const { user, size, color, isAvatarTooltip } = props;
+    const { user, size, color, isAvatarTooltip, isController } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
     const [isTooltip, setIsTooltip] = React.useState(true);
 
     React.useEffect(() => {
         setIconSize(size);
+        console.log(user);
         if (isAvatarTooltip === false) {
             setIsTooltip(false);
         }
@@ -19,13 +20,15 @@ const UserAvatar = props => {
 
     const renderAvatar = user => {
         try {
+            if (!user.first_name || !user.last_name) return;
             let tempAvatar = null;
 
-            if (user.profile_url === null) {
+            if (!user.profile_url) {
                 tempAvatar = (
                     <Avatar
                         alt={user.first_name[0] + user.last_name[0]}
                         sx={{
+                            boxSizing: 'border-box',
                             width: `${iconSize}px`,
                             height: `${iconSize}px`,
                             bgcolor: randomColor(user.first_name + user.last_name),
@@ -83,12 +86,13 @@ const UserAvatar = props => {
             return tempAvatar;
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log(e.message);
+                console.log(user);
+                console.log(e.message, e);
             }
         }
     };
 
-    return renderAvatar(user);
+    return (<>{user && renderAvatar(user)}</>);
 };
 
 export default UserAvatar;

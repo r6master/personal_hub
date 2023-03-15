@@ -15,7 +15,7 @@ export const COLUMNS = [
     },
     {
         id: 'creator',
-        label: 'Owner',
+        label: 'Host',
         minWidth: 40,
         width: '15%',
         align: 'center',
@@ -29,7 +29,7 @@ export const COLUMNS = [
     },
     {
         id: 'users',
-        label: 'Attendee',
+        label: 'Participants',
         minWidth: 168,
         width: '15%',
         align: 'left',

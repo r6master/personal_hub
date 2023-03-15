@@ -3,11 +3,10 @@ import SpeakerDisabled from '../Icon/SpeakerDisabled';
 import * as React from 'react';
 import { IconButton } from '@mui/material';
 import { soundButtonStyle } from '../Style/CommonComponentStyle';
-import * as ColorTypes from '../Style/ColorType';
-// import ChevronDownButton from './ChevronDown';
+import ChevronDownButton from '../Icon/ChevronDownSmall';
 
 const Sound = props => {
-    const { BGColor, iconColor, onClick } = props;
+    const { BGColor, iconColor, slashIconColor, slashBGColor, onClick } = props;
     // const { BGColor, iconColor, isOption, onClick } = props;
     const [isSpeaker, setIsSpeaker] = React.useState(true);
 
@@ -23,18 +22,23 @@ const Sound = props => {
     return (
         <>
             <IconButton
-                className={props.ButtonStyle}
-                style={soundButtonStyle(BGColor)}
+                style={soundButtonStyle(isSpeaker === true ? BGColor : slashBGColor)}
                 onClick={handleClick}
                 component="span"
+                disableRipple
+                disableTouchRipple
             >
-                {isSpeaker ? (
-                    <Speaker color={iconColor} size={20} />
-                ) : (
-                    <SpeakerDisabled color={iconColor} diagonalColor={ColorTypes.RED} size={20} />
-                )}
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 12px' }}>
+                    {isSpeaker ? (
+                        <Speaker color={iconColor} size={24} />
+                    ) : (
+                        <SpeakerDisabled color={slashIconColor} size={24} />
+                    )}
+                </span>
+                {/* <span style={{ padding: '10px 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ChevronDownButton color={isSpeaker === true ? iconColor : slashIconColor} size={24} />
+                </span> */}
             </IconButton>
-            {/* <ChevronDownButton iconColor={iconColor} /> */}
         </>
     );
 };

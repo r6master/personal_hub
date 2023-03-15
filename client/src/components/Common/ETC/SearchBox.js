@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import FilledCrossCircle from '../Icon/FilledCrossCircle';
+import SearchClear from '../Button/SearchClear';
 import Search from '../Icon/Search';
 import '../Style/Common.css';
 
@@ -55,18 +55,18 @@ const SearchBox = props => {
                 }}
             >
                 <div className="SearchIcon">
-                    <Search size={16} color="#7F7F7F" />
+                    <Search size={24} color="#7F7F7F" />
                 </div>
                 <input
                     className="SearchInput InputText"
                     placeholder={`${searchType}`}
-                    onKeyPress={handleKeyPress}
+                    onKeyDown={handleKeyPress}
                     onChange={handleChange}
                     value={keyword}
                 />
-                <div onClick={onResetKeyword} className="ResetKeywordButton">
+                <div className="ResetKeywordButton">
                     <span className={keyword.length > 0 || isTyping ? 'ShowResetButton' : 'HideResetButton'}>
-                        <FilledCrossCircle size={24} color="#FFFFFF" BGColor="#B2B2B2" />
+                        <SearchClear onClick={onResetKeyword} />
                     </span>
                 </div>
                 {/* 상세 검색기능이 필요없으면 삭제  */}

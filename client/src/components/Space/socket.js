@@ -149,9 +149,9 @@ export const subscribeHubSocket = (
                                         pan && pan.data.point_ratio
                                             ? pan.data.point_ratio
                                             : {
-                                                  x: 0.5,
-                                                  y: 0,
-                                              },
+                                                x: 0.5,
+                                                y: 0,
+                                            },
                                     zoom: zoom && zoom.data.ratio * 100,
                                 },
                                 markups: content.markups,
@@ -268,10 +268,10 @@ export const subscribeHubSocket = (
                             transaction.data.content.data &&
                             ((Object.keys(transaction.data.content.data).includes('sub-resources')
                                 ? transaction.data.content.data['sub-resources']
-                                : []) ||
-                                (Object.keys(transaction.data.content.data).includes('chapters')
+                                : (Object.keys(transaction.data.content.data).includes('chapters')
                                     ? transaction.data.content.data['chapters']
-                                    : [])),
+                                    : [])
+                            )),
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
@@ -279,9 +279,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                          x: 0.5,
-                                          y: 0,
-                                      },
+                                        x: 0.5,
+                                        y: 0,
+                                    },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -322,9 +322,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                          x: 0.5,
-                                          y: 0,
-                                      },
+                                        x: 0.5,
+                                        y: 0,
+                                    },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -373,9 +373,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                          x: 0.5,
-                                          y: 0,
-                                      },
+                                        x: 0.5,
+                                        y: 0,
+                                    },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -406,9 +406,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                          x: 0.5,
-                                          y: 0,
-                                      },
+                                        x: 0.5,
+                                        y: 0,
+                                    },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: data.markups,

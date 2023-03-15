@@ -169,7 +169,7 @@ function ContentsSearch(props) {
                             : 'ContentsSearchBox'
                     }
                 >
-                    <SearchIcon size={24} color={'#B8BEC5'} />
+                    <SearchIcon size={16} color={'#B8BEC5'} />
                     <input
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}
@@ -201,7 +201,7 @@ function ContentsSearch(props) {
                         <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} />
                     </div>
                 </div>
-                <div className={isTableView ? "ContentList Table" : "ContentList Card"}>
+                <div className={isTableView ? 'ContentList Table' : 'ContentList Card'}>
                     <>
                         {renderCardList}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />

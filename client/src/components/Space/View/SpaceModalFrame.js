@@ -55,7 +55,7 @@ const BaseFrame = props => {
                         )}
                         <div className="SpaceModalTitle">
                             {icon}
-                            <label className="Headline">{title}</label>
+                            <label className="ButtonText1">{title}</label>
                         </div>
                         {isRightClose ? (
                             isBack ? (

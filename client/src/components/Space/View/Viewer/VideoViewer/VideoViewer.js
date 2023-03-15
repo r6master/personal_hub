@@ -71,9 +71,6 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.id).clientHeight,
         });
     };
-    // React.useEffect(() => {
-    //     if (isContentList === true) setIsChapterOpen(false);
-    // }, [isContentList]);
 
     React.useEffect(() => {
         // initFabric();
@@ -711,10 +708,6 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    // const handleTimeStampOpen = () => {
-    //     setIsChapterOpen(!isChapterOpen);
-    // };
-
     const handleVideoChapterNotificationOpen = title => {
         setNotificationStatus({
             open: true,
@@ -760,6 +753,7 @@ const VideoViewer = props => {
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime}
+                        renderContentsOption={renderContentsOption}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                     />
                 )}
