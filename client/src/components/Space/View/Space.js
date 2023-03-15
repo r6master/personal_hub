@@ -21,6 +21,7 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
+    activateContent
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -229,7 +230,9 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         setIsContentList(true)
+        const content = space.contents.find(element => element.isActivated === true)
         takeControl(space.info.id);
+        activateContent(space.info.id, content.id)
     };
 
     const handleContentOpen = () => {
