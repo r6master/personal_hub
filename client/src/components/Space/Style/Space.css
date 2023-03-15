@@ -562,7 +562,21 @@
     }
 }
 
-.ContentsContainer .ContentTopOptionContainer {
+@keyframes slideDown {
+    0% {
+        opacity: 0;
+        transform: translateY(0)
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0px)
+    }
+}
+
+.ContentTopOptionContainer {
+    width: fit-content;
+    margin: 24px 16px;
     position: absolute;
     top: 0;
     left: 0;
@@ -2605,8 +2619,8 @@ button.PenSizeFrame:nth-last-child {
     height: 40px;
     margin: 24px 0px;
     padding: 8px 16px;
-    background: #F3F4F5;
-    border-radius: 4px;
+    background: rgba(62, 123, 250, 0.1);
+    border-radius: 8px;
 }
 
 .AttendeesModalFrame .InformationBox label {
@@ -2614,20 +2628,22 @@ button.PenSizeFrame:nth-last-child {
     color: #3F5061;
 }
 
-.AttendeesModalFrame .UserList {
+.AttendeesModalFrame .ModalRow {
     display: flex;
     flex-direction: row;
     align-items: center;
     width: 100%;
-    padding: 10px 0px;
+    padding: 10px 16px;
+    gap: 16px;
 }
 
+.AttendeesModalFrame .InviteUserButton {
+    cursor: pointer;
+}
 
 .AttendeesModalFrame .UserList .InfoText {
     display: flex;
     flex-direction: column;
-    margin-left: 16px;
-    justify-content: flex-start;
     flex: 1;
 }
 
@@ -2885,12 +2901,118 @@ button.PenSizeFrame:nth-last-child {
     color: white;
     margin-left: 16px;
     cursor: pointer;
-    border: unset;
 }
 
-.BundleViewer .OpenButton:disabled {
-    background: #B2B2B2;
-    color: white;
-    border: unset;
-    cursor: unset;
+/* Invite User Modal */
+.InviteModalFrame {
+    width: 100%;
+    padding: 32px 45px;
 }
+
+.InviteModalHeader {
+    display: flex;
+    justify-content: space-between;
+    
+}
+
+.UserSearchInputBox{
+    display: flex;
+    position: relative;
+    align-items: center;
+    border: 1.2px solid #E6E6E6;
+    margin: 32px 0;
+    width:100%;
+    border-radius: 8px;
+    padding: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.UserSearchInput {
+    display: inline;
+flex: auto;
+    width: fit-content;
+    height: 100%;
+    border: none;
+    appearance: none;
+}
+
+.ActiveUserSearch{
+    border: 1px solid #3E7BFA;
+}
+
+.UserSearchInput:focus {
+    outline: none;
+    appearance: none;
+}
+
+.SearchedUserListBox{
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: white;
+    top: 112%;
+    left: 0;
+    width: 100%;
+    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
+    border-radius: 8px;
+    animation: slideDown 300ms ease-in-out forwards;
+}
+
+.SearchedUser{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 16px;
+    cursor: pointer;
+}
+
+.SearchedUser:hover{
+    background: #F2F2F2;
+}
+
+.SearchedUserDescription{
+    display: flex;
+    flex-direction: column;
+}
+
+.InviteListBox{
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.InvitingUser{
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-width: 90px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.InviteModalAction {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.SpaceModalButton{
+    cursor: pointer;
+    padding: 8.5px 24px;
+    height: 43px;
+    border: none;
+    background: #3E7BFA;
+    border-radius: 8px;
+    color: #FFFFFF;
+    pointer-events: auto;
+}
+
+.SpaceModalButton:disabled {
+    background: #B8BEC5;
+    border-radius: 8px;
+    color: #FFFFFF;
+    pointer-events: none;
+}
+/* End Invite User Modal */

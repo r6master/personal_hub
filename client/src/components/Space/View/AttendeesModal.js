@@ -8,18 +8,25 @@ import SearchClearButton from '../../Common/Button/SearchClear';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import InfiniteProgress from '../../Common/ETC/InfiniteProgress';
 import { reconnectWebrtc, testDatachannelPing } from '../webrtcSocket';
+import InviteUser from '../../Common/Icon/InviteUser';
+import UserInviteModal from './UserInviteModal';
+// import ArrowLeft from '../../Common/Button/ArrowLeft';
+// import Cross from '../../Common/Button/Cross';
 
 const AttendeesModal = props => {
     const { isOpen, space, onClose, sampleData } = props;
     const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
+    const [participantList, setParticipantList] = React.useState({});
+
+    const [isInviteModalOpen, setIsInviteModalOpen] = React.useState(false);
     const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
         if (Object.keys(space.users.attendees).length === 0) return;
         setKeyword('');
-
+        setParticipantList(space.users.attendees);
         let users = [];
         for (let key in space.users.attendees) {
             users.push({
@@ -34,11 +41,30 @@ const AttendeesModal = props => {
         setKeyword('');
     };
 
-    const handleKeyPress = e => {
-        if (keyword === '' || keyword === null) return;
+    const searchParticipant = () => {
+        const participantsArray = Object.keys(space.users.attendees);
+        let searchResultObj = {};
 
+        participantsArray.filter(participantID => {
+            const { firstName, lastName } = space.users.attendees[participantID].info;
+            const userName = `${firstName} ${lastName}`;
+            if (userName.toLowerCase().includes(keyword)) {
+                searchResultObj = {
+                    ...searchResultObj,
+                    [participantID]: participantID,
+                };
+            }
+        });
+        setParticipantList(searchResultObj);
+    };
+
+    const handleKeyDown = e => {
         if (e.key === 'Enter') {
-            
+            if (keyword === '' || keyword === null) {
+                return setParticipantList(space.users.attendees);
+            }
+
+            searchParticipant();
         }
     };
 
@@ -56,7 +82,7 @@ const AttendeesModal = props => {
             return;
 
         let result = [];
-        for (let key of Object.keys(space.users.attendees)) {
+        for (let key of Object.keys(participantList)) {
             let color = null;
             let status = null;
 
@@ -87,8 +113,9 @@ const AttendeesModal = props => {
                     status += ' WebRTCDisconnected';
                 }
                 result.push(
-                    <div className="UserList">
+                    <div className="UserList ModalRow">
                         <UserAvatar
+                            size={50}
                             user={{
                                 first_name: space.users.attendees[key].info.firstName,
                                 last_name: space.users.attendees[key].info.lastName,
@@ -115,8 +142,9 @@ const AttendeesModal = props => {
                 }
 
                 result.push(
-                    <div className="UserList">
+                    <div className="UserList ModalRow">
                         <UserAvatar
+                            size={50}
                             user={{
                                 first_name: space.users.attendees[key].info.firstName,
                                 last_name: space.users.attendees[key].info.lastName,
@@ -133,12 +161,7 @@ const AttendeesModal = props => {
                         <div className="LeftFrame">
                             <button
                                 className="DropdownButtonText ReconnectButton"
-                                onClick={() =>
-                                    testDatachannelPing(
-                                        sampleData,
-                                        space.users.attendees[key].info.user_id,
-                                    )
-                                }
+                                onClick={() => testDatachannelPing(sampleData, key)}
                             >
                                 {space.users.attendees[key].status.networkStream ===
                                 'connecting' ? (
@@ -149,13 +172,7 @@ const AttendeesModal = props => {
                             </button>
                             <button
                                 className="DropdownButtonText ReconnectButton"
-                                onClick={() =>
-                                    reconnectWebrtc(
-                                        dispatch,
-                                        space.id,
-                                        space.users.attendees[key].info.user_id,
-                                    )
-                                }
+                                onClick={() => reconnectWebrtc(dispatch, space.info.id, key)}
                             >
                                 {space.users.attendees[key].status.networkStream ===
                                 'connecting' ? (
@@ -173,6 +190,11 @@ const AttendeesModal = props => {
         return result;
     };
 
+    const handleInviteUserButton = () => {
+        setIsInviteModalOpen(true);
+        setKeyword('');
+    };
+
     const renderContents = (
         <div className="AttendeesModalFrame">
             <div
@@ -180,9 +202,9 @@ const AttendeesModal = props => {
                     isActivateSearch || keyword.length > 0 ? 'FrameActivate SearchBox' : 'SearchBox'
                 }
             >
-                <SearchIcon size={24} color={'#B8BEC5'} />
+                <SearchIcon size={24} color={'#7F7F7F'} />
                 <input
-                    onKeyPress={handleKeyPress}
+                    onKeyDown={handleKeyDown}
                     onChange={handleChange}
                     value={keyword}
                     placeholder="Search"
@@ -201,21 +223,38 @@ const AttendeesModal = props => {
                     If the connection is bad, press the button on the right to reconnect.
                 </label>
             </div>
+            <div className="ModalRow InviteUserButton" onClick={handleInviteUserButton}>
+                <InviteUser />
+                <span className="ButtonText4">Invite user</span>
+            </div>
             <div>{renderUsers()}</div>
         </div>
     );
 
+    const handleInviteModalClose = () => {
+        setIsInviteModalOpen(false);
+    };
+
+    const renderInviteModal = () => {
+        if (!isInviteModalOpen) return;
+
+        return <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} />;
+    };
+
     return (
-        <BaseFrameModal
-            title={'Attendee'}
-            isOpen={isOpen}
-            isRightClose={true}
-            onClick={onClose}
-            contents={renderContents}
-            action={null}
-            width={'705px'}
-            height={'auto'}
-        />
+        <>
+            <BaseFrameModal
+                title={'Participants'}
+                isOpen={isOpen}
+                isRightClose={true}
+                isHeader={isInviteModalOpen ? false : true}
+                onClick={onClose}
+                contents={isInviteModalOpen ? renderInviteModal() : renderContents}
+                action={null}
+                width={'705px'}
+                height={'auto'}
+            />
+        </>
     );
 };
 

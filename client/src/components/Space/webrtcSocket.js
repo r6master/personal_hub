@@ -200,7 +200,7 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log(JSON.stringify(data), 'requesting peer connection');
         }
-
+        console.log({ data });
         let other = data.other;
         globalDispatch = dispatch;
 
