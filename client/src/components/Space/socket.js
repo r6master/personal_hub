@@ -73,6 +73,8 @@ export const subscribeHubSocket = (
                                 title: data.title,
                                 description: data.description,
                                 host: host && host.user_id,
+                                privacyLevel: data.privacy_level,
+                                companyId: data.company_id
                             },
                         };
 

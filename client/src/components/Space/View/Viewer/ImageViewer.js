@@ -1,11 +1,19 @@
 import * as React from 'react';
+import axios from 'axios';
 import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
+import {
+    addMarkup,
+    updateMarkup,
+    removeMarkup,
+    clearMarkups,
+    addControl,
+    openContent,
+} from '../../socket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
@@ -24,14 +32,18 @@ import {
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
+import html2canvas from 'html2canvas';
+import { checkTokenExpire } from '../../../../utils/auth';
 import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
 
 const ImageViewer = props => {
-    const { content, isControl, isFollow } = props;
+    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
+        props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
+    const space = useSelector(state => state.space.info);
 
     const imageRef = React.useRef();
     const fabricObject = React.useRef();
@@ -46,6 +58,14 @@ const ImageViewer = props => {
     // const [isFollow, setIsFollow] = React.useState(true);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -1027,12 +1047,9 @@ const ImageViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const handleNotificationStatus = isOpen => {
-        setNotification({
-            ...notification,
-            open: isOpen,
-        });
-    };
+    const handleNotificationStatusClose = (value) => {
+        setNotificationStatus(value)
+    }
 
     //zoom option 변경
     const handleZoom = zoom => {
@@ -1218,10 +1235,122 @@ const ImageViewer = props => {
         }
     };
 
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                text: 'Uploading',
+                success: null,
+            });
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
+    React.useEffect(() => {
+        if (content.isActivated && isQuickCapture) {
+            html2canvas(imageRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    const date = new Date();
+                    const dateText =
+                        ('00' + date.getFullYear()).slice(-2) +
+                        ('00' + (date.getMonth() + 1)).slice(-2) +
+                        ('00' + date.getDate()).slice(-2) +
+                        ('00' + date.getHours()).slice(-2) +
+                        ('00' + date.getMinutes()).slice(-2) +
+                        ('00' + date.getSeconds()).slice(-2);
+
+                    handleUploadContent({
+                        title: `qc-${content.info.title}-${dateText}`,
+                        size: blob.size,
+                        blob: blob,
+                    });
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
+
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}
@@ -1248,10 +1377,14 @@ const ImageViewer = props => {
             )} */}
             {isLoading && <PageLoading />}
             <InfoNotification
-                isOpen={notification.open}
-                text={notification.message}
-                onOpen={handleNotificationStatus}
-                isSuccess={notification.isSuccess}
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
             />
         </>
     );
