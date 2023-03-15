@@ -532,6 +532,10 @@
     .TopBarContainer .RightContainer .SoundContainer {
         margin-right: 24px;
     }
+
+    .TopBarContainer {
+        gap: 24px;
+    }
 }
 
 @keyframes slideUp {
