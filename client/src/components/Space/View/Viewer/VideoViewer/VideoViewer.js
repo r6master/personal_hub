@@ -34,7 +34,7 @@ import {
 } from '../../../../../actions';
 
 const VideoViewer = props => {
-    const { content, isControl, onChapterOpen, isChapterOpen, renderContentsOption } = props;
+    const { content, isControl, isChapterOpen, renderContentsOption, onClickChapterButton, onChapterOpen } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -755,7 +755,7 @@ const VideoViewer = props => {
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
-                        onClose={onChapterOpen}
+                        onClose={onClickChapterButton}
                         time={ref.current.currentTime}
                         renderContentsOption={renderContentsOption}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}

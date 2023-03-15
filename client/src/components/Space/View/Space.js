@@ -90,7 +90,7 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const [sampleData, setSampleData] = React.useState(null);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
+    const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
 
     // initialize space
     React.useEffect(() => {
@@ -231,6 +231,7 @@ const Space = props => {
     };
 
     const handleTakeControlClick = () => {
+        if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true)
         takeControl(space.info.id);
         const content = space.contents.find(element => element.isActivated === true)
@@ -482,9 +483,10 @@ const Space = props => {
                         <VideoViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            onChapterOpen={handleChapterOpen}
-                            isChapterOpen={isChapterOpen}
+                            isChapterOpen={isVideoChapterOpen}
                             renderContentsOption={renderContentsOption}
+                            onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            onChapterOpen={handleChapterOpen}
                             setIsContentList={setIsContentList} isContentList={isContentList}
                         />
                     </div>,
@@ -523,12 +525,14 @@ const Space = props => {
 
     const handleChapterOpen = () => {
         if (isContentList === true) setIsContentList(false);
-        setIsChapterOpen(!isChapterOpen);
+        setIsVideoChapterOpen(!isVideoChapterOpen);
     }
 
     const handleContentListOpen = () => {
-        if (isChapterOpen === true) setIsChapterOpen(false);
-        setIsContentList(!isContentList)
+        setIsContentList(!isContentList);
+        if (isVideoChapterOpen) {
+            setIsVideoChapterOpen(false);
+        }
     }
 
     const renderContentsOption = (status) => {
@@ -779,7 +783,7 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {
-                            space.users.controller === currentUser.data.id && !isShareVideoStream && !isContentList && !isChapterOpen ? (
+                            space.users.controller === currentUser.data.id && !isShareVideoStream && !isContentList && !isVideoChapterOpen ? (
                                 renderContentsOption('textSkip')
                             ) : null
                         }
