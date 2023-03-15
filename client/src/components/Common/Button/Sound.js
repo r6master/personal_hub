@@ -28,17 +28,16 @@ const Sound = props => {
                 disableRipple
                 disableTouchRipple
             >
-                <span style={{ display: 'flex', alignItems: 'center', padding: '10px 12px' }}>
-
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px 12px' }}>
                     {isSpeaker ? (
                         <Speaker color={iconColor} size={24} />
                     ) : (
                         <SpeakerDisabled color={slashIconColor} size={24} />
                     )}
                 </span>
-                <span style={{ padding: '10px 4px', display: 'flex', alignItems: 'center' }}>
+                {/* <span style={{ padding: '10px 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ChevronDownButton color={isSpeaker === true ? iconColor : slashIconColor} size={24} />
-                </span>
+                </span> */}
             </IconButton>
         </>
     );

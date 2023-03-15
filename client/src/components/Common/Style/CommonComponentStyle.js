@@ -171,6 +171,7 @@ export const soundButtonStyle = BGColor => ({
     justifyContent: 'center',
     alignItems: 'center',
     height: '45px',
+    width: '80px',
     background: BGColor,
     borderRadius: '20px',
     padding: '0',
