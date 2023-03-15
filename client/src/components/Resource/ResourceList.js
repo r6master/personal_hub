@@ -155,8 +155,7 @@ const ResourceList = props => {
             <ContentTable
                 onRowClick={handleResourceItemClick}
                 onRowDoubleClick={handleDoubleClick}
-                onSearchContents={onSearchContents}
-                onNotificationOpen={handleNotificationOpen}
+                selectedRow={selectedRow}
             />
 
             <AssignGroupModal

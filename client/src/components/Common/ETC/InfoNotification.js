@@ -60,7 +60,7 @@ const InfoNotification = props => {
     React.useEffect(() => {
         if (!isOpenNotification) return;
         setSuccess(null)
-        if (isSuccess) setSuccess(isSuccess);
+        if (isSuccess !== null || isSuccess !== undefined) setSuccess(isSuccess);
         if (progressValue || progressValue === 0) setProgress(progressValue);
         else {
             setProgress(null);
@@ -112,13 +112,13 @@ const InfoNotification = props => {
         if (success !== null) {
             result.push(
                 <div className="InfoNotificationCheck" key='success'>
-                    {success ? <ConfirmCheck /> : <Fail />}
+                    {success === true ? <ConfirmCheck /> : <Fail />}
                 </div>,
             );
             if (progress !== null) {
                 result.push(
                     <div className="InfoNotificationText Body1" key='successFail'>
-                        {success ? successText : failText}
+                        {success === true ? successText : failText}
                     </div>,
                 );
             }

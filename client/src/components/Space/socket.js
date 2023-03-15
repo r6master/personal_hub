@@ -268,10 +268,10 @@ export const subscribeHubSocket = (
                             transaction.data.content.data &&
                             ((Object.keys(transaction.data.content.data).includes('sub-resources')
                                 ? transaction.data.content.data['sub-resources']
-                                :
-                                (Object.keys(transaction.data.content.data).includes('chapters')
+                                : (Object.keys(transaction.data.content.data).includes('chapters')
                                     ? transaction.data.content.data['chapters']
-                                    : []))),
+                                    : [])
+                            )),
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,

@@ -137,7 +137,6 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        setSpaces([]);
         handleSearchSpaceList(searchParam, result);
         setPageParam(result);
     };
@@ -183,18 +182,6 @@ const Spaces = props => {
         setIsCreateSpace(false);
     };
 
-    const handleNotificationOpen = (message, type) => {
-        setNotification({
-            open: true,
-            message: message,
-            type: type,
-        });
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
     const handleChangeKeyword = value => {
         setKeyword(value);
     };
@@ -220,6 +207,7 @@ const Spaces = props => {
                     <label className="LargeTitle Title">Space</label>
                     <Button
                         variant="contained"
+                        disableElevation
                         className="SpacesCreateBtn"
                         onClick={handleOpenCreateSpaceClick}>
                         <div className="CreatePlusBtn">
@@ -235,8 +223,6 @@ const Spaces = props => {
                         title="Privacy level"
                         item={[{ type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' }, { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' }]}
                         onChange={handleChangePrivacyOption}
-                        arrowColor={'#9E9EA7'}
-                        arrowClickcolor={'#FFFFFF'}
                     />
                     <SearchBox
                         height="3rem"
@@ -253,7 +239,7 @@ const Spaces = props => {
                 {spaces.length !== 0 &&
                     (isTableView ? (
                         <LobbyTable
-                        spaces={spaces}
+                            spaces={spaces}
                             onRowClick={handleRowClick}
                             selectedRow={selectedRow}
                             onOpenSpace={(space) => setSpace(space)}
@@ -284,7 +270,6 @@ const Spaces = props => {
                         space={space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
-                        onNotificationOpen={handleNotificationOpen}
                     />
                 )}
                 <CreateModal
@@ -293,12 +278,6 @@ const Spaces = props => {
                     onClose={handleCloseCreateSpaceClick}
                 />
             </div>
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
         </div>
     );
 };

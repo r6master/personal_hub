@@ -19,15 +19,12 @@ const BaseFrame = props => {
         action,
         confirmButtonText,
     } = props;
-    const handleClose = () => { };
-    let [isModalHeader, setIsModalHeader] = React.useState(true);
-    const ref = React.useRef(null);
-
-    const handleClickOutside = (event) => {
-        if (ref.current && !ref.current.contains(event.target)) {
+    const handleClose = (event, reason) => {
+        if (reason && reason == 'backdropClick') {
             onClick();
         }
     };
+    let [isModalHeader, setIsModalHeader] = React.useState(true);
 
     const confirmButtonStyle = {
         textTransform: 'none',
@@ -59,25 +56,17 @@ const BaseFrame = props => {
         };
     }, [isHeader]);
 
-    React.useEffect(() => {
-        document.addEventListener('click', handleClickOutside, true);
-        return () => {
-            document.removeEventListener('click', handleClickOutside, true);
-        };
-    }, []);
-
     return (
         <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: modalBackDropStyle }}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
                 className="SpacesModalFrame"
-                ref={ref}
             >
                 {isModalHeader && (
                     <div className="SpacesModalHeader">
                         {isClose && (
                             <div className="SpacesModalClose">
-                                <CrossButton onClick={onClick} size="12" color="#4C4C4C" />
+                                <CrossButton onClick={onClick} size="24" color="#4C4C4C" />
                             </div>
                         )}
                         <div className="SpacesModalTitle">
