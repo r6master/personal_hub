@@ -31,7 +31,7 @@ const ContentBox = props => {
                             selectContent && selectContent.id === content.id
                                 ? 'Body2 ContentTitle ContentTitleFrameActivate'
                                 : 'Body2 ContentTitle'
-                        }
+                        )}
                     >
                         {content.title}
                     </label>

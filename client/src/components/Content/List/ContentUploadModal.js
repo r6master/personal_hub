@@ -27,6 +27,7 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import { TreeView } from '@mui/lab';
+import { ChevronRight, ExpandMore } from '@mui/icons-material';
 
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
@@ -352,7 +353,7 @@ const ContentUploadModal = props => {
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        onNotificationOpen('There is no timestamp value', 'error');
+                        setNotificationStatus({ open: true, success: false, text: 'There is no timestamp value' });
                         return;
                     }
 
@@ -394,9 +395,9 @@ const ContentUploadModal = props => {
                 ...contentData,
                 chapters: chapters,
             });
-            onNotificationOpen('Information File has been added successfully', 'success');
+            setNotificationStatus({open: true, success: true, text: 'Information File has been added successfully'});
         } catch (e) {
-            onNotificationOpen('Information File could not be added', 'error');
+            setNotificationStatus({open: true, success: false, text: 'Information File could not be added'});
         }
     };
 

@@ -753,7 +753,6 @@ const VideoViewer = props => {
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime}
-                        renderContentsOption={renderContentsOption}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                     />
                 )}

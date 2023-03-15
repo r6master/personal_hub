@@ -38,6 +38,8 @@ import {
 import ImageViewer from './Viewer/ImageViewer';
 import CamImageViewer from './Viewer/CamImageViewer';
 import BundleViewer from './Viewer/BundleViewer';
+import ScreenShare from '../../Common/Icon/ScreenShare';
+import Cam from '../../Common/Icon/Cam';
 import PDFViewer from './Viewer/PDFViewer';
 
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
@@ -106,7 +108,6 @@ const Space = props => {
         }
     };
     const [sampleData, setSampleData] = React.useState(null);
-    const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
 
     // initialize space
     React.useEffect(() => {
@@ -557,13 +558,6 @@ const Space = props => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
     }
 
-    const handleContentListOpen = () => {
-        setIsContentList(!isContentList);
-        if (isVideoChapterOpen) {
-            setIsVideoChapterOpen(false);
-        }
-    }
-
     const renderContentsOption = (status) => {
         let isText = false;
         if (status === 'textSkip') isText = false;
@@ -697,9 +691,6 @@ const Space = props => {
 
     const handleContentListOpen = () => {
         setIsContentList(!isContentList);
-        // if (isMemo) {
-        //     setIsMemo(false);
-        // }
         if (isVideoChapterOpen) {
             setIsVideoChapterOpen(false);
         }
@@ -736,17 +727,6 @@ const Space = props => {
                         </div>
                         <div className="AvatarList">
                             {renderAvatar(space)}
-                            <div className="Avatar">
-                                <AddUsersButton
-                                    BGColor={ColorTypes.WHITE}
-                                    borderColor={ColorTypes.WHITE_GRAY}
-                                    iconColor={ColorTypes.ICON_GRAY}
-                                    onClick={handleMemberClick}
-                                    userNumber={
-                                        space.users ? Object.keys(space.users.attendees).length : 0
-                                    }
-                                />
-                            </div>
                             <div className="SoundContainer">
                                 <SoundButton
                                     BGColor={'#D3F5D0'}
