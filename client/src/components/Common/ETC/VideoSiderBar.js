@@ -2,17 +2,20 @@ import * as React from 'react';
 import { styled } from '@mui/material/styles';
 import Slider from '@mui/material/Slider';
 
-const VideoSiderBarStyle = styled(Slider)({
+const VideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
+    padding: '0px',
     color: '#FFFFFF',
     width: '100%',
-    height: 3,
+    height: 4,
     '& .MuiSlider-track': {
         border: 'none',
     },
     '& .MuiSlider-thumb': {
-        height: 8,
-        width: 8,
+        height: 12,
+        width: 12,
         backgroundColor: '#fff',
+        boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.25)',
+        visibility: isHover === true ? 'visible' : 'hidden',
         '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
             boxShadow: 'inherit',
         },
@@ -39,20 +42,22 @@ const VideoSiderBarStyle = styled(Slider)({
             transform: 'rotate(45deg)',
         },
     },
-});
+}));
 
-const ThumbNoneVideoSiderBarStyle = styled(Slider)({
+const ThumbNoneVideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
+    padding: '0px',
     color: '#FFFFFF',
     width: '100%',
-    height: 3,
+    height: 4,
     '& .MuiSlider-track': {
         border: 'none',
     },
     '& .MuiSlider-thumb': {
-        display: 'none',
-        height: 8,
-        width: 8,
+        height: 12,
+        width: 12,
         backgroundColor: '#fff',
+        boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.25)',
+        display: 'none',
         '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
             boxShadow: 'inherit',
         },
@@ -79,10 +84,12 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)({
             transform: 'rotate(45deg)',
         },
     },
-});
+}));
 
 const VideoSiderBar = props => {
     const { value, onPlayChange, onPlayChangeCommitted, isThumb, isControl } = props;
+
+    const [isHover, setIsHover] = React.useState(false);
 
     const handleChange = e => {
         onPlayChange(e.target.value);
@@ -92,20 +99,25 @@ const VideoSiderBar = props => {
         onPlayChangeCommitted();
     };
 
+    const handleHover = (value) => {
+        setIsHover(value);
+    }
+
     return (
         <>
             {isControl && isThumb ? (
                 <VideoSiderBarStyle
-                    componentsProps={{ '.MuiSlider-thumb': { display: 'none' } }}
                     valueLabelDisplay="off"
                     aria-label="pretto slider"
                     value={value}
                     onChange={handleChange}
                     onChangeCommitted={handleChangeCommitted}
+                    isHover={isHover}
+                    onMouseEnter={() => handleHover(true)}
+                    onMouseLeave={() => handleHover(false)}
                 />
             ) : (
                 <ThumbNoneVideoSiderBarStyle
-                    componentsProps={{ '.MuiSlider-thumb': { display: 'none' } }}
                     valueLabelDisplay="off"
                     aria-label="pretto slider"
                     value={value}

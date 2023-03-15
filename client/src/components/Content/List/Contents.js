@@ -33,7 +33,7 @@ const initParam = {
 const Contents = props => {
     const dispatch = useDispatch();
     // const [isRefreshing, setIsRefreshing] = React.useState(false);
-    const abortControllerRef = React.useRef();
+    // const abortControllerRef = React.useRef();
 
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
     const resource_group = useSelector(state => state.resource_group);
@@ -60,15 +60,15 @@ const Contents = props => {
         text: '',
         progress: 0
     })
-    const controller = new AbortController();
+    // const controller = new AbortController();
 
     React.useEffect(() => {
         return () => {
             dispatch(resetContents());
             dispatch(setContentsPage(0));
-            if (abortControllerRef.current) {
-                abortControllerRef.current.cancel();
-            }
+            // if (abortControllerRef.current) {
+            //     abortControllerRef.current.cancel();
+            // }
         };
     }, []);
 
@@ -166,11 +166,11 @@ const Contents = props => {
         setNotificationStatus(value)
     }
 
-    const handleNotificationStatusCancel = () => {
-        console.log('cancel')
-        setNotificationStatus({ ...notificationStatus, open: false })
-        controller.abort();
-    }
+    // const handleNotificationStatusCancel = () => {
+    //     console.log('cancel')
+    //     setNotificationStatus({ ...notificationStatus, open: false })
+    //     controller.abort();
+    // }
 
     const onUploadBundle = async (values) => {
         const request = await axios.post('/api/bundle_resource', { ...values, sub_resource: values.sub_contents, privacy_level: values.privacy_level.type }, await checkTokenExpire(),);
@@ -233,7 +233,7 @@ const Contents = props => {
                 // abortControllerRef.current = axios.CancelToken.source();
 
                 // axiosConfig.cancelToken = abortControllerRef.current.token;
-                axiosConfig.signal = controller.signal;
+                // axiosConfig.signal = controller.signal;
                 axiosConfig.onUploadProgress = progressEvent => {
                     timestamp = !timestamp ? Date.now() : timestamp;
                     const timeElapsed = Date.now() - timestamp;
@@ -420,7 +420,7 @@ const Contents = props => {
             <InfoNotification isOpen={notificationStatus.open} progressValue={notificationStatus.progress} text={notificationStatus.text}
                 onOpen={handleNotificationStatusClose} buttonText={'Cancel'}
                 isSuccess={notificationStatus.success} successText={notificationStatus.successText} failText={notificationStatus.failText}
-                onCancel={handleNotificationStatusCancel}
+            // onCancel={handleNotificationStatusCancel}
             />
         </div>
     );
