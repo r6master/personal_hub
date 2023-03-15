@@ -726,25 +726,14 @@ const VideoViewer = props => {
         }
     };
 
+    const videoSidebarValue = () => {
+        if (!timeLine.currentTime || !timeLine.totalTime) return 0;
+        return (timeLine.currentTime / timeLine.totalTime) * 100;
+    };
+
     return (
         <>
-            <div
-                className="VideoViewer"
-                // onClick={() => {
-                //     setIsToolBar(!isToolBar);
-                // }}
-            >
-                {/* {content.data.chapters && content.data.chapters.length > 0 && (
-                    <button
-                        className="TimeStampButton"
-                        onClick={e => {
-                            handleTimeStampOpen();
-                            e.stopPropagation();
-                        }}
-                    >
-                        <Bookmark color={'#596777'} size={28} />
-                    </button>
-                )} */}
+            <div className="VideoViewer">
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
@@ -822,13 +811,13 @@ const VideoViewer = props => {
                         isThumb={isToolBar}
                         onPlayChange={handlePlayChange}
                         onPlayChangeCommitted={handlePlayChangeCommitted}
-                        value={(timeLine.currentTime / timeLine.totalTime) * 100}
+                        value={videoSidebarValue()}
                     />
                 </div>
 
                 <div className="BottomFrame">
                     <>
-                        {isToolBar && isControl && isPlay && (
+                        {isControl && isPlay && (
                             <button
                                 className="Button"
                                 onClick={e => {
@@ -840,31 +829,12 @@ const VideoViewer = props => {
                                 <label className="ButtonText3">Previous</label>
                             </button>
                         )}
-                        (
+
                         <label className="Body1 ChapterTitle">
                             {selectedChapter && selectedChapter.title}
                         </label>
-                        )
-                        {/* {!isPlay
-                            ? Object.keys(toolbar).length !== 0 &&
-                              isControl && (
-                                  <ToolBar
-                                      toolType={types.VIDEO_TOOL}
-                                      content={content}
-                                      timeLine={timeLine}
-                                      onPlay={handleVideoPlay}
-                                      isPlay={isPlay}
-                                      onUndo={handleUndo}
-                                      onRedo={handleRedo}
-                                      onReset={handleReset}
-                                  />
-                              )
-                            : isToolBar && (
-                                  <label className="Body1 ChapterTitle">
-                                      {selectedChapter && selectedChapter.title}
-                                  </label>
-                              )} */}
-                        {isToolBar && isControl && isPlay && (
+
+                        {isControl && isPlay && (
                             <button
                                 className="Button"
                                 onClick={e => {

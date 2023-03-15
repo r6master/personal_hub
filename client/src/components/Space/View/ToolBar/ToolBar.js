@@ -21,7 +21,7 @@ const ToolBar = props => {
         onPlay,
         activeObject,
     } = props;
-    
+
     const toolBarRef = React.useRef();
 
     const renderRemoteCam = () => {

@@ -19,7 +19,7 @@ import {
     closeContent,
     exitSpace,
     closeSpace,
-    activateContent
+    activateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -87,7 +87,7 @@ const Space = props => {
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [camViewer2DButton, setCamViewer2DButton] = React.useState({});
+
     const [isFollow, setIsFollow] = React.useState(true);
     const [notification, setNotification] = React.useState({
         open: false,
@@ -104,9 +104,6 @@ const Space = props => {
     //     }
     // }, [contentControl]);
 
-    const handleCamViewer2DButton = button => {
-        setCamViewer2DButton(button);
-    };
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
     };
@@ -252,9 +249,9 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        const content = space.contents.find(element=>element.isActivated === true)
+        const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
-        activateContent(space.info.id, content.id)
+        activateContent(space.info.id, content.id);
     };
 
     const handleContentOpen = () => {
@@ -575,10 +572,6 @@ const Space = props => {
                             />
                         ))}
                 </div>
-                {/* <button className="Note" onClick={() => setIsMemo(true)}>
-                    <EditIcon color="#3E7BFA" size={18} />
-                    Note
-                </button> */}
             </div>
         );
     };
@@ -891,7 +884,8 @@ const Space = props => {
                                     icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                                     isNotification={spaceChat.isNew}
                                 />
-                                <SideToolButton
+                                {/* Note 기능 추가할때 까지 임시 제거 */}
+                                {/* <SideToolButton
                                     onClick={handleMemoClick}
                                     disabled={isVideoPlaying()}
                                     isActive={isMemo}
@@ -902,12 +896,11 @@ const Space = props => {
                                             opacity={isVideoPlaying() ? '0.5' : null}
                                         />
                                     }
-                                />
-                                {space.activatedContent &&
-                                    space.activatedContent.isActivated &&
+                                /> */}
+                                {activatedContent?.isActivated &&
                                     space.users.controller !== currentUser.data.id &&
-                                    (space.activatedContent.info.type === types.IMAGE_TOOL ||
-                                        space.activatedContent.info.type === types.PDF_TOOL) && (
+                                    (activatedContent.info.type === types.IMAGE_TOOL ||
+                                        activatedContent.info.type === types.PDF_TOOL) && (
                                         <SideToolButton
                                             onClick={() => {
                                                 setIsFollow(!isFollow);
@@ -935,15 +928,6 @@ const Space = props => {
                                             }
                                         />
                                     )}
-                                {camViewer2DButton?.icon ? (
-                                    <SideToolButton
-                                        onClick={camViewer2DButton.onClick}
-                                        isActive={camViewer2DButton.isActive}
-                                        //  activeColor={camViewer2DButton.activeColor}
-                                        icon={camViewer2DButton.icon}
-                                        activeColor={'#2D3E60'}
-                                    />
-                                ) : null}
                             </div>
                             {isChat && <Chat spaceTitle={space.title} />}
                             {/* {isMemo && !isVideoPlaying() && (
@@ -958,29 +942,11 @@ const Space = props => {
                         </div>
                         {!isMemo && (
                             <div className="ChatContainer">
-                                {/* <div className={isChat ? 'activeChatButton' : 'ChatButton'}>
-                                    <ChatButton
-                                        isNew={spaceChat.isNew}
-                                        onConfirmMessage={() => {
-                                            setSpaceChat({ ...spaceChat, isNew: false });
-                                        }}
-                                        onClick={handleChatClick}
-                                    />
-                                </div> */}
                                 {isChat && (
                                     <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
                                 )}
                             </div>
                         )}
-                        {/* {isMemo && (
-                            <div className="MemoContainer">
-                                <Memo
-                                    content={space.activatedContent}
-                                    onNotificationOpen={handleNotificationOpen}
-                                    onClose={() => setIsMemo(!isMemo)}
-                                />
-                            </div>
-                        )} */}
                         {renderModal()}
                     </div>
                 </div>
