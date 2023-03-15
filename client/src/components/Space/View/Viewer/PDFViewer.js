@@ -131,7 +131,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         //1.event handler
         for (let key of Object.keys(fabricObjects)) {
-            setToolEventHandler(toolbar, fabricObjects[key]);
+            setToolEvent(toolbar, fabricObjects[key]);
         }
     }, [toolbar]);
 
@@ -139,7 +139,7 @@ const PDFViewer = props => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
 
         for (let key of Object.keys(fabricObjects)) {
-            setToolEventHandler({ mode: types.WAND_TOOL }, fabricObjects[key]);
+            setToolEvent({ mode: types.WAND_TOOL }, fabricObjects[key]);
         }
     }, [isControl]);
 
@@ -543,7 +543,7 @@ const PDFViewer = props => {
                         });
                     }
                     let tool = toolbar && toolbar.mode ? toolbar : { mode: types.WAND_TOOL };
-                    setToolEventHandler(tool, canvas);
+                    setToolEvent(tool, canvas);
                     canvas.renderAll();
                     result[num] = canvas;
                     setFabricObjects({ ...result });
@@ -610,7 +610,7 @@ const PDFViewer = props => {
         }
     };
 
-    const setToolEventHandler = (tool, fCanvas) => {
+    const setToolEvent = (tool, fCanvas) => {
         try {
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
