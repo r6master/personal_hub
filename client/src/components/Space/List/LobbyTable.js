@@ -10,6 +10,7 @@ import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import * as types from './types';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
+import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 
 function LobbyTable(props) {
     const {
@@ -28,20 +29,7 @@ function LobbyTable(props) {
 
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState('');
-    const ref = React.useRef(null);
 
-    const handleClickOutside = event => {
-        if (ref.current && !ref.current.contains(event.target)) {
-            setIsDeleteModalOpen(false);
-        }
-    };
-
-    React.useEffect(() => {
-        document.addEventListener('click', handleClickOutside, true);
-        return () => {
-            document.removeEventListener('click', handleClickOutside, true);
-        };
-    }, []);
 
     const handleDetailClick = space => {
         onOpenSpace(space);
@@ -52,7 +40,11 @@ function LobbyTable(props) {
         setIsDeleteModalOpen(true);
     };
 
-    const handleRowClick = space => {
+    const handleDeleteModalClose = () => {
+        setIsDeleteModalOpen(false);
+    }
+
+    const handleRowClick = (space) => {
         onRowClick(space);
         onOpenSpace(space);
     };
@@ -152,37 +144,6 @@ function LobbyTable(props) {
         return result;
     };
 
-    const renderMessage = space => (
-        <div className={isDeleteModalOpen ? 'ConfirmMessageBack' : ''}>
-            <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')} ref={ref}>
-                {isDeleteModalOpen ? (
-                    <>
-                        <div className="MessageContent">
-                            <div className="Title ButtonText1">Delete</div>
-                            <div className="Description Body2">
-                                Would you like to delete the space?
-                            </div>
-                        </div>
-                        <div className="MessageButton">
-                            <div
-                                className="ButtonText2 CancelBtn"
-                                onClick={() => setIsDeleteModalOpen(false)}
-                            >
-                                Cancel
-                            </div>
-                            <div
-                                className="ButtonText1 ConfirmBtn"
-                                onClick={() => handleDeleteSpace(space)}
-                            >
-                                Delete
-                            </div>
-                        </div>
-                    </>
-                ) : null}
-            </div>
-        </div>
-    );
-
     return (
         <>
             <TableLayout
@@ -194,7 +155,11 @@ function LobbyTable(props) {
                 onRowClick={handleRowClick}
                 renderContent={renderSpaceTableContent}
             />
-            {renderMessage(selectedSpace)}
+            <ConfirmMessage isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
+                title="Delete" message="Would you like to delete the space?"
+                onCancel={handleDeleteModalClose} onConfirm={() => handleDeleteSpace(selectedSpace)}
+                confirmButtonText="Delete"
+            />
         </>
     );
 }

@@ -19,9 +19,17 @@ const BaseFrame = props => {
         isDisabled,
         action,
         confirmButtonText,
+        isBackDrop,
+        isHeightLimit
     } = props;
-    const handleClose = () => {};
+    const handleClose = (event, reason) => {
+        if (reason && reason == 'backdropClick') {
+            onClick();
+        }
+    };
     let [isModalHeader, setIsModalHeader] = React.useState(true);
+    let [isModalBackDrop, setIsModalBackDrop] = React.useState(true);
+    let [isLimit, setIsLimit] = React.useState(true);
 
     const confirmButtonStyle = {
         textTransform: 'none',
@@ -34,26 +42,53 @@ const BaseFrame = props => {
         padding: 'unset',
     };
 
+    const modalBackDropStyle = {
+        background: '#000000',
+        opacity: '0.2'
+    };
+
+    const modalBackDropNone = {
+        background: '#000000',
+        opacity: '0'
+    }
+
     React.useEffect(() => {
         if (isHeader !== undefined) {
             setIsModalHeader(isHeader);
         }
-
         return () => {
             setIsModalHeader(true);
         };
     }, [isHeader]);
 
+    React.useEffect(() => {
+        if (isBackDrop !== undefined) {
+            setIsModalBackDrop(isBackDrop);
+        }
+        return () => {
+            setIsModalBackDrop(true);
+        };
+    }, [isBackDrop]);
+
+    React.useEffect(() => {
+        if (isHeightLimit !== undefined) {
+            setIsLimit(isHeightLimit);
+        }
+        return () => {
+            setIsLimit(true);
+        }
+    }, [isHeightLimit])
+
     return (
-        <Modal open={isOpen} onClose={handleClose}>
+        <Modal open={isOpen} onClose={handleClose} BackdropProps={{ style: isModalBackDrop ? modalBackDropStyle : modalBackDropNone }}>
             <div
                 style={{ width: width, height: height ? height : 'auto' }}
-                className="ContentsModalFrame"
+                className={"ContentsModalFrame " + (isModalBackDrop === false ? "BackDropNone " : 'BackDrop ') + (isLimit === true ? '' : 'SmallFrame')}
             >
                 {isModalHeader && (
                     <div className="ContentsModalHeader">
                         <div className="ContentsModalClose">
-                            {isClose && <CrossButton onClick={onClick} size="12" color="#596777" />}
+                            {isClose && <CrossButton onClick={onClick} size="24" color="#596777" />}
                         </div>
                         <div className="ContentsModalTitle">
                             {icon}

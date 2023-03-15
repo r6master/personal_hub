@@ -9,7 +9,7 @@
     align-items: center;
     padding: 1.25rem 1rem;
     background: #FFFFFF;
-    border: 1px solid #E6E6E6;
+    border-bottom: 1px solid #E6E6E6;
     z-index: 1000;
 }
 
@@ -76,6 +76,7 @@
 .TopMenu .LeftContent .MenuContainer {
     display: flex;
     gap: 8px;
+    color: #2D3E60;
 }
 
 .TopMenu .LeftContent .Menu {

@@ -165,10 +165,16 @@ export const crossButtonStyle = {
     padding: '0rem',
 };
 
-export const soundButtonStyle = borderColor => ({
-    border: `1px solid ${borderColor}`,
-    boxSizing: 'border-box',
-    borderRadius: '8px',
+export const soundButtonStyle = BGColor => ({
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '45px',
+    width: '80px',
+    background: BGColor,
+    borderRadius: '20px',
+    padding: '0',
 });
 
 export const arrowUpButtonStyle = (width, height) => ({
@@ -291,9 +297,9 @@ export const StyledToolTip = styled(({ className, ...props }) => (
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        alignItems: 'center',
-        padding: '4px 8px 5px',
-        gap: '4px',
+        alignItems: 'flex-start',
+        padding: '7px 8px 8px',
+        gap: '8px',
         borderRadius: '2px',
 
         backgroundColor: '#2D3E60',
@@ -301,9 +307,9 @@ export const StyledToolTip = styled(({ className, ...props }) => (
         filter: 'drop-shadow(0px 4px 80px rgba(0, 0, 0, 0.1))',
         fontFamily: 'Noto Sans',
         fontStyle: 'normal',
-        fontWeight: '400',
-        fontSize: '10px',
-        lineHeight: '14px',
+        fontWeight: '500',
+        fontSize: '12px',
+        lineHeight: '16px',
         textAlign: 'center',
         whiteSpace: 'pre-line',
         wordWrap: 'break-word',

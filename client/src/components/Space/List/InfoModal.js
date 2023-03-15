@@ -41,24 +41,25 @@ const InfoModal = props => {
                         {checkSpacePrivacy(space.privacy_level)}
                     </span>
                 </div>
-                <label className="Body2 TextClip">{`Created at ${
-                    space.time_created && getLocalTime(space.time_created).daysAgo
-                }`}</label>
+                <label className="Body2 TextClip">{`Created at ${space.time_created && getLocalTime(space.time_created).daysAgo
+                    }`}</label>
                 {space.description && (
                     <label className="Body2 SpaceDescription TextClip">{space.description}</label>
                 )}
             </div>
             <div className="Users">
                 <div className="Owner">
-                    <label className="Title Body2">Owner</label>
+                    <label className="Title Body2">Host</label>
                     <UserAvatar user={space.creator} size={40} />
                 </div>
                 <div className="Attendee">
-                    <label className="Title Body2">Attendee</label>
-                    <div className="Avatars">
-                        {space.users && (
-                            <UserAvatarGroup users={space.users} size={40} maxCnt={5} />
-                        )}
+                    <label className="Title Body2">Participants</label>
+                    <div className="Avatars">{space.users &&
+                        <UserAvatarGroup
+                            users={space.users}
+                            size={40}
+                            maxCnt={5}
+                        />}
                     </div>
                 </div>
             </div>

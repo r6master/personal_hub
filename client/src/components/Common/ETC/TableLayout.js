@@ -3,14 +3,10 @@ import Pagination from './Pagination';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
 
 const TableLayout = props => {
-    const {
-        columns,
-        selectedRow,
-        pageParam,
-        handleChangePage,
-        dataSet,
-        onRowClick,
-        renderContent,
+    const { columns, selectedRow,
+        pageParam, handleChangePage,
+        dataSet, isOpenDetail,
+        onRowClick, renderContent, onRightClick
     } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
@@ -48,15 +44,10 @@ const TableLayout = props => {
                     <div className="CommonTableBody">
                         {dataSet &&
                             dataSet.map(data => (
-                                <div
-                                    key={data.id}
-                                    className={
-                                        'CommonTableRow ' +
-                                        (selectedRow === data.id
-                                            ? 'SelectedRow'
-                                            : '')
-                                    }
+                                <div key={data.id}
+                                    className={"CommonTableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
                                     onClick={() => onRowClick(data)}
+                                    onContextMenu={onRightClick ? (e) => onRightClick(e, data) : () => { }}
                                 >
                                     {columns.map(column => (
                                         <div

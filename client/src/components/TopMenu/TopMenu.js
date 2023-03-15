@@ -274,7 +274,7 @@ const TopMenu = props => {
                                 />
                             </div>
                         )}
-                        <span style={{ marginBottom: '1px' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                        <span style={{ marginBottom: '1px', color: '#4C4C4C' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -385,7 +385,7 @@ const TopMenu = props => {
                         QR Code
                     </div>
                     <div className="QRClose">
-                        <CrossButton onClick={() => setIsQROpen(false)} size="12" />
+                        <CrossButton onClick={() => setIsQROpen(false)} size={24} />
                     </div>
                 </div>
                 <div className="QRLayout">

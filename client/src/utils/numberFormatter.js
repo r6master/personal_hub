@@ -3,7 +3,7 @@
 
 const formatter = (num, digits) => {
   const si = [
-    { value: 1, symbol: '' },
+    { value: 1, symbol: 'B' },
     { value: 1e3, symbol: 'KB' },
     { value: 1e6, symbol: 'MB' },
     { value: 1e9, symbol: 'GB' },
@@ -18,7 +18,7 @@ const formatter = (num, digits) => {
       break;
     }
   }
-  return (num / si[i].value).toFixed(digits).replace(rx, '$1') + si[i].symbol;
+  return (num / si[i].value).toFixed(digits).replace(rx, '$1') + ' ' + si[i].symbol;
 };
 
 export default formatter;
