@@ -35,7 +35,7 @@ const BundleViewer = props => {
                             {content.subContents &&
                                 content.subContents.map(element => {
                                     return (
-                                        <div className="Box">
+                                        <div key={element.id} className="Box">
                                             <div className={'Item'}>
                                                 <div className="Left">
                                                     <input
@@ -46,7 +46,7 @@ const BundleViewer = props => {
                                                             element.type === types.AR_CAM_TOOL ||
                                                             element.type === types.MODEL_TOOL
                                                         }
-                                                        onClick={() => {
+                                                        onChange={() => {
                                                             values.includes(element.id)
                                                                 ? setValues(
                                                                       values.filter(
