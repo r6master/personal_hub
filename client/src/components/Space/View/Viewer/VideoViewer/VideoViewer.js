@@ -69,7 +69,7 @@ const VideoViewer = props => {
         });
     };
     React.useEffect(() => {
-        if (isContentList === true) setIsChapterOpen(false);
+        if (isContentList === true) onChapterOpen(false);
     }, [isContentList])
 
     React.useEffect(() => {
@@ -746,6 +746,7 @@ const VideoViewer = props => {
                     <button
                         className="TimeStampButton"
                         onClick={e => {
+                            if (isContentList === true) setIsContentList(false);
                             onChapterOpen();
                             e.stopPropagation();
                         }}

@@ -171,6 +171,10 @@ const Space = props => {
         }
     };
 
+    React.useEffect(() => {
+        if (isContentList === true && isChapterOpen === true) setIsContentList(false);
+    }, [isChapterOpen])
+
     const handleDisconnect = e => {
         e.preventDefault();
         if (process.env.REACT_APP_START_TYPE === 'development') {
