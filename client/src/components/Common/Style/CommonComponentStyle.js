@@ -198,10 +198,16 @@ export const addUserButtonStyle = (BGColor, borderColor) => ({
     borderRadius: '40px',
 });
 
-export const chatButtonStyle = BGColor => ({
+export const controlButtonStyle = BGColor => ({
     background: BGColor,
-    boxShadow: '0px 0px 13px rgba(0, 0, 0, 0.13)',
-    borderRadius: '8px 0px 0px 8px',
+    borderRadius: '20px',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: ' 0px',
+    width: '56px',
+    height: '56px',
 });
 
 export const chevronRightButtonStyle = BGColor => ({
@@ -216,7 +222,7 @@ export const ToolBarButtonStyle = BGColor =>
             MuiIconButton: {
                 styleOverrides: {
                     root: {
-                        background: BGColor,
+                        // background: BGColor,
                         width: '32px',
                         height: '32px',
                         padding: '0px',
@@ -269,7 +275,7 @@ export const BaseButtonBorderNoneButtonStyle = color => ({
 export const PlayButtonStyle = backgroundColor => ({
     width: '3rem',
     height: '3rem',
-    background: backgroundColor === null ? '#FFFFFF' : backgroundColor,
+    // background: backgroundColor === null ? '#FFFFFF' : backgroundColor,
     borderRadius: '8px 0px 0px 8px',
 });
 
@@ -291,7 +297,7 @@ export const StyledToolTip = styled(({ className, ...props }) => (
     [`& .${tooltipClasses.arrow}`]: {
         color: '#2D3E60',
         width: '16px',
-        height: '9px'
+        height: '9px',
     },
     [`& .${tooltipClasses.tooltip}`]: {
         display: 'flex',
@@ -314,6 +320,5 @@ export const StyledToolTip = styled(({ className, ...props }) => (
         whiteSpace: 'pre-line',
         wordWrap: 'break-word',
         wordBreak: 'break-all',
-
-    }
+    },
 }));

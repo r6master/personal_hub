@@ -28,16 +28,16 @@ import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
 
 const PDFViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, isFollow } = props;
     const dispatch = useDispatch();
 
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
-
+    const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(true);
+
     const [notification, setNotification] = React.useState({
         open: false,
         message: null,
@@ -77,7 +77,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
-        setIsFollow(true);
+        // setIsFollow(true);
     }, []);
 
     //control 동기화
@@ -895,7 +895,7 @@ const PDFViewer = props => {
         fabricObjects[pageInfo.current.currentPage].add(target);
         fabricObjects[pageInfo.current.currentPage].setActiveObject(target);
         target.enterEditing();
-
+        setActiveFabricObject(fabricObjects[pageInfo.current.currentPage].getActiveObject());
         target.on('editing:exited', () => {
             let page = Number(
                 target.canvas
@@ -1492,7 +1492,6 @@ const PDFViewer = props => {
             pageInfo.current.currentPage === 0
         )
             return;
-
         let width = originImages.current[pageInfo.current.currentPage].width * result * 0.01;
         let height = originImages.current[pageInfo.current.currentPage].height * result * 0.01;
 
@@ -1724,11 +1723,12 @@ const PDFViewer = props => {
                                 document.getElementsByClassName('ContentsScreen')[0] &&
                                 document.getElementsByClassName('ContentsScreen')[0].clientWidth
                             }
+                            activeObject={activeFabricObject}
                         />
                     </div>
                 )}
             </div>
-            {!isControl && (
+            {/* {!isControl && (
                 <button
                     className="FollowButton"
                     onClick={() => {
@@ -1737,7 +1737,7 @@ const PDFViewer = props => {
                 >
                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                 </button>
-            )}
+            )} */}
             {isLoading && <PageLoading />}
             <InfoNotification
                 isOpen={notification.open}

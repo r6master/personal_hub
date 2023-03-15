@@ -596,7 +596,8 @@ export const closeContent = (space_id, content_id) => {
     ]);
 };
 
-export const chatSocket = message => {
+export const chatSocket = (message, sender) => {
+    const { first_name, last_name, profile_url } = sender;
     socket.emit('zinno_event', [
         {
             transaction_id: uuid_v4(),
@@ -607,6 +608,7 @@ export const chatSocket = message => {
             data: {
                 sender_id,
                 message,
+                sender: { first_name, last_name, profile_url },
             },
         },
     ]);

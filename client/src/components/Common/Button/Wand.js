@@ -7,7 +7,7 @@ import { ThemeProvider } from '@mui/material/styles';
 
 const Wand = props => {
     const { onClick, isActivate, type } = props;
-    const handleClick = prop => (e) => {
+    const handleClick = prop => e => {
         onClick(e, prop);
     };
 
@@ -20,7 +20,7 @@ const Wand = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <WandIcon size={22} color={ColorTypes.WHITE} />
+                <WandIcon size={22} color={isActivate ? ColorTypes.MAINBLUE : ColorTypes.BLACK} />
             </IconButton>
         </ThemeProvider>
     );

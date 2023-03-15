@@ -18,7 +18,7 @@ export const ICON_YELLOW = '#EFCC5D';
 export const SELECT_GRAY = '#282828';
 
 // ToolBar Color
-export const TOOL_BAR_COLOR = '#12273D';
+export const TOOL_BAR_COLOR = '#ffffff';
 export const PEN_COLOR_BLACK = '#000000';
 export const PEN_COLOR_WHITE = '#FFFFFF';
 export const PEN_COLOR_BLUE = '#3E7BFA';

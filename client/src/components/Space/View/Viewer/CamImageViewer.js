@@ -140,7 +140,8 @@ const CamImageViewer = props => {
     return (
         <>
             <div className="RemoteViewer" id={'remote-cam-' + content.id} ref={CamImageRef}>
-                {isControl &&
+                {/* cam 2D mode 제거 확인 후 삭제 */}
+                {/* {isControl &&
                     (!isPlay ? (
                         <button
                             className="ButtonText ModeDone2DButton"
@@ -188,7 +189,7 @@ const CamImageViewer = props => {
                         >
                             <NoteIcon size={32} color="#FFFFFF" />
                         </button>
-                    ))}
+                    ))} */}
                 {!isPlay && data && (
                     <div className={'CamImageViewer'}>
                         <ImageViewer
@@ -201,7 +202,7 @@ const CamImageViewer = props => {
                                 },
                                 markups: content.markups ? content.markups : [],
                                 control: content.control,
-                                tempData: content.tempData
+                                tempData: content.tempData,
                             }}
                             isControl={isControl}
                             width={

@@ -28,7 +28,7 @@ import FollowIcon from '../../../Common/Icon/Follow';
 import UnFollowIcon from '../../../Common/Icon/UnFollow';
 
 const ImageViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, isFollow } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -43,7 +43,7 @@ const ImageViewer = props => {
     });
 
     const [stdRatio, setStdRatio] = React.useState(1);
-    const [isFollow, setIsFollow] = React.useState(true);
+    // const [isFollow, setIsFollow] = React.useState(true);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [notification, setNotification] = React.useState({
@@ -54,7 +54,7 @@ const ImageViewer = props => {
         isView: false,
         object: null,
     });
-
+    const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
     let isRendering = false;
     const bufferSendRate = 100; //0.1sec
@@ -66,8 +66,31 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        setIsFollow(true);
+        // setIsFollow(true);
     }, []);
+
+    React.useEffect(() => {
+        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        try {
+            if (toolbar.mode === types.TEXT_TOOL) {
+                if (
+                    textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
+                    textSubToolOption.object.textAlign !== toolbar.option.align
+                ) {
+                    textSubToolOption.object.set({
+                        fill: toolbar.option.color.colorCode,
+                        textAlign: toolbar.option.align,
+                    });
+                    fabricObject.renderAll();
+                    handleObjectTransform({ target: textSubToolOption.object });
+                }
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    }, [toolbar.option]);
 
     //control 동기화
     React.useEffect(() => {
@@ -291,7 +314,7 @@ const ImageViewer = props => {
         try {
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
-                    toolbar.mode === types.HAND_TOOL ? 2 : 0;
+                toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             if (tool.mode !== types.TEXT_TOOL) {
                 fCanvas.discardActiveObject();
@@ -485,6 +508,8 @@ const ImageViewer = props => {
     /**local object add function */
     const handleObjectTransform = e => {
         let target = e.target;
+        if (!target.text) return;
+
         let markup_data = {
             content_id: content.id,
             id: target.id,
@@ -741,6 +766,7 @@ const ImageViewer = props => {
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
+
             return;
         }
         let target = new fabric.IText('', {
@@ -752,7 +778,6 @@ const ImageViewer = props => {
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
             fill: toolbar.option.color.colorCode,
-            type: toolbar.mode,
             borderColor: '#ffffff',
             textAlign: toolbar.option.align,
             editingBorderColor: '#ffffff',
@@ -765,7 +790,7 @@ const ImageViewer = props => {
         fabricObject.current.add(target);
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
-
+        setActiveFabricObject(fabricObject.current.getActiveObject());
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
@@ -783,6 +808,7 @@ const ImageViewer = props => {
                         pt: target.fontSize * target.scaleX,
                     },
                 };
+
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
@@ -877,7 +903,7 @@ const ImageViewer = props => {
                 object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color).colorCode,
+                    fill: colorTypeToColor(markup.attribute.color)?.colorCode,
                     top: markup.data.y * originImage.current.height,
                     left: markup.data.x * originImage.current.width,
                     borderColor: '#ffffff',
@@ -1205,11 +1231,12 @@ const ImageViewer = props => {
                             onUndo={handleUndo}
                             onRedo={handleRedo}
                             onReset={handleReset}
+                            activeObject={activeFabricObject}
                         />
                     </div>
                 )}
             </div>
-            {!isControl && (
+            {/* {!isControl && (
                 <button
                     className="FollowButton"
                     onClick={() => {
@@ -1218,7 +1245,7 @@ const ImageViewer = props => {
                 >
                     {isFollow ? <UnFollowIcon /> : <FollowIcon />}
                 </button>
-            )}
+            )} */}
             {isLoading && <PageLoading />}
             <InfoNotification
                 isOpen={notification.open}

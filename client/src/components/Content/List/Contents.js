@@ -214,8 +214,11 @@ const Contents = props => {
 
             const { is_success, result } = DBrequest.data;
             if (!is_success) {
-                console.log(DBrequest.data);
-                setNotificationStatus({ open: true, success: false, text: 'Resource could not be added' });
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
                 return;
             }
             setIsContentUploadModal(!isContentUploadModal);
@@ -253,8 +256,13 @@ const Contents = props => {
             const upload_is_success = FileRequest.data.is_success;
 
             if (!upload_is_success) {
-                setNotificationStatus({ ...notificationStatus, open: true, success: false, failText: 'Upload failed', progress: 100 });
-                return
+                setNotification({
+                    open: true,
+                    message: 'Resource could not be added',
+                    type: 'error',
+                });
+                setIsUploading(false);
+                return;
             } else {
                 setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
                 if (contents.page.currentPage === 0) onSearchContents();

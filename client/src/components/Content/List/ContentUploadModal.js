@@ -352,7 +352,7 @@ const ContentUploadModal = props => {
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        setNotificationStatus({ open: true, success: false, text: 'There is no timestamp value' });
+                        onNotificationOpen('There is no timestamp value', 'error');
                         return;
                     }
 
@@ -390,9 +390,13 @@ const ContentUploadModal = props => {
                 setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 setIsJsonValid(false);
             }
+            setContentData({
+                ...contentData,
+                chapters: chapters,
+            });
+            onNotificationOpen('Information File has been added successfully', 'success');
         } catch (e) {
-            setNotificationStatus({ open: true, success: false, text: 'Error!' });
-            event.target.value = '';
+            onNotificationOpen('Information File could not be added', 'error');
         }
     };
 
@@ -786,16 +790,18 @@ const ContentUploadModal = props => {
 
     const renderGroupTree = (
         <>
-            <div className="GroupTreeBox BoxStyle">
-                <TreeView
-                    expanded={expanded}
-                    defaultCollapseIcon={<ChevronDownSmall size={16} />}
-                    defaultExpandIcon={<ChevronRightSmall size={16} />}
-                    onNodeToggle={handleTreeItemToggle}
-                    className="GroupTreeView"
-                >
-                    {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
-                </TreeView>
+            <div className="BoxStyle GroupTreeBox">
+                <div>
+                    <TreeView
+                        expanded={expanded}
+                        defaultCollapseIcon={<ExpandMore />}
+                        defaultExpandIcon={<ChevronRight />}
+                        onNodeToggle={handleTreeItemToggle}
+                        // sx={{ overflowY: 'auto' }}
+                    >
+                        {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
+                    </TreeView>
+                </div>
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view
@@ -915,7 +921,7 @@ const ContentUploadModal = props => {
                 width={'43.25rem'}
                 height={'50.75rem'}
                 action={null}
-            // isDisabled={ableToUpload}
+                // isDisabled={ableToUpload}
             />
             <AutoChapterCapturingModal
                 isOpen={isAutoCut}

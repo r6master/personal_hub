@@ -35,9 +35,11 @@ export const BY_CAMERA = 'by_camera';
 export const TEST_PING = 'test_ping';
 export const TEST_ACK = 'test_ack';
 
-export const SIZE_SMALL = 0;
-export const SIZE_MIDDLE = 1;
-export const SIZE_BIG = 2;
+export const SIZE_EXTRA_SMALL = 0;
+export const SIZE_SMALL = 1;
+export const SIZE_MIDDLE = 2;
+export const SIZE_BIG = 3;
+export const SIZE_EXTRA_BIG = 4;
 
 export const ALIGN_LEFT = 'left';
 export const ALIGN_CENTER = 'center';
@@ -108,7 +110,7 @@ export const MARKUP_STAMP = 'markup_stamp';
 export const D3_MARKUP_LINE = '3d_markup_line';
 export const D3_MARKUP_STAMP = '3d_markup_stamp';
 export const MARKUP_3D_REMOVE_ALL = 'markup_3d_remove_all';
-export const MARKUP_3D_REMOVE = 'markup_3d_remove'
+export const MARKUP_3D_REMOVE = 'markup_3d_remove';
 
 export const ZOOM = 'zoom';
 export const PAN = 'pan';
@@ -116,26 +118,25 @@ export const PAN2 = 'pan2';
 export const PLAY = 'play';
 export const ACK_PLAY = 'ack_play';
 
-
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';
 
-export const CONTENT_OPEN ='content_open';
-export const CONTENT_OPENED ='content_opened';
-export const USER_CONTENT_OPEN ='user_content_open';
+export const CONTENT_OPEN = 'content_open';
+export const CONTENT_OPENED = 'content_opened';
+export const USER_CONTENT_OPEN = 'user_content_open';
 
-export const CAM_OPEN ='cam_open';
-export const CAM_OPENED ='cam_opened';
-export const USER_CAM_OPEN ='user_cam_open';
+export const CAM_OPEN = 'cam_open';
+export const CAM_OPENED = 'cam_opened';
+export const USER_CAM_OPEN = 'user_cam_open';
 
-export const CONTENT_ACTIVATE ='content_activate';
-export const CONTENT_ACTIVATED ='content_activated';
-export const USER_CONTENT_ACTIVATE ='user_content_activate';
+export const CONTENT_ACTIVATE = 'content_activate';
+export const CONTENT_ACTIVATED = 'content_activated';
+export const USER_CONTENT_ACTIVATE = 'user_content_activate';
 
-export const CONTROL_TAKE ='control_take';
-export const CONTROL_TAKEN ='control_taken';
-export const USER_CONTROL_TAKE ='user_control_take';
+export const CONTROL_TAKE = 'control_take';
+export const CONTROL_TAKEN = 'control_taken';
+export const USER_CONTROL_TAKE = 'user_control_take';
 
 export const CONTENT_CLOSE = 'content_close';
 export const CONTENT_CLOSED = 'content_closed';
@@ -151,16 +152,16 @@ export const USER_SPACE_CLOSE = 'user_space_close';
 export const USER_INVITE = 'user_invite';
 export const USER_INVITED = 'user_invited';
 
-export const MEMO_ADD='memo_add';
-export const MEMO_ADDED='memo_added';
-export const USER_MEMO_ADD='user_memo_add'
+export const MEMO_ADD = 'memo_add';
+export const MEMO_ADDED = 'memo_added';
+export const USER_MEMO_ADD = 'user_memo_add';
 
-export const CHAT='chat';
-export const CONTENT_REQUEST='content_request';
-export const ACK_CONTENT_REQUEST='ack_content_request';
+export const CHAT = 'chat';
+export const CONTENT_REQUEST = 'content_request';
+export const ACK_CONTENT_REQUEST = 'ack_content_request';
 
-export const PROCESSED_USER_SPACE_JOIN='processed_user_space_join';
-export const PROCESSED_USER_CONTENT_OPEN='processed_user_content_open';
+export const PROCESSED_USER_SPACE_JOIN = 'processed_user_space_join';
+export const PROCESSED_USER_CONTENT_OPEN = 'processed_user_content_open';
 
 export const SCREEN_SHARE = 'screen_share';
 export const SCREEN_SHARED = 'screen_shared';

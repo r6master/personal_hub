@@ -30,11 +30,12 @@ import {
     addContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBar
+    setSpaceToolBar,
 } from '../../../../../actions';
+import Play from '../../../../Common/Icon/Play';
 
 const VideoViewer = props => {
-    const { content, isControl, isChapterOpen, renderContentsOption, onClickChapterButton, onChapterOpen } = props;
+    const { content, isControl, isChapterOpen, onClickChapterButton } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -45,9 +46,11 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
+    // const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
+    const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
@@ -55,7 +58,7 @@ const VideoViewer = props => {
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         text: '',
-    })
+    });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
 
     const handleResize = () => {
@@ -70,7 +73,7 @@ const VideoViewer = props => {
     };
 
     React.useEffect(() => {
-        initFabric();
+        // initFabric();
     }, [screen]);
 
     //toolbar 변경이 일어났을때
@@ -82,6 +85,7 @@ const VideoViewer = props => {
     // initialize
     React.useEffect(() => {
         if (!content.isActivated) {
+            setIsControlIcon(false);
             if (document.getElementById('video-' + content.id)) {
                 fabricObject.current = null;
                 document.getElementById('video-' + content.id).remove();
@@ -137,7 +141,7 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
-            initFabric();
+            // // initFabric();
         } else {
             if (document.getElementById('video-' + content.id)) {
                 document.getElementById('video-' + content.id).remove();
@@ -411,13 +415,16 @@ const VideoViewer = props => {
             canvas.on('object:added', handleAddedObject);
             canvas.on('object:removed', handleRemoveObject);
             canvas.renderAll();
-            setToolEventHandler({
-                mode: types.PEN_TOOL,
-                option: {
-                    weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_GREEN,
+            setToolEventHandler(
+                {
+                    mode: types.PEN_TOOL,
+                    option: {
+                        weight: types.SIZE_MIDDLE,
+                        color: types.MARK_UP_COLOR_BLUE,
+                    },
                 },
-            }, canvas);
+                canvas,
+            );
         }
 
         syncMarkups(canvas);
@@ -459,7 +466,7 @@ const VideoViewer = props => {
                     },
                 }),
             );
-            initFabric();
+            // initFabric();
         }
     };
 
@@ -598,6 +605,8 @@ const VideoViewer = props => {
 
     const handleVideoPlay = value => {
         if (!isControl) return;
+
+        setIsControlIcon(true);
         setIsPlay(value);
         setTimeLine({
             ...timeLine,
@@ -699,12 +708,12 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    const handleVideoChapterNotificationOpen = (title) => {
+    const handleVideoChapterNotificationOpen = title => {
         setNotificationStatus({
             open: true,
-            text: `Move to ${title}`
-        })
-    }
+            text: `Move to ${title}`,
+        });
+    };
 
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
@@ -726,30 +735,17 @@ const VideoViewer = props => {
         }
     };
 
-    const handleNotificationStatusClose = (value) => {
-        setNotificationStatus({ ...notificationStatus, open: value })
-    }
+    const videoSidebarValue = () => {
+        if (!timeLine.currentTime || !timeLine.totalTime) return 0;
+        return (timeLine.currentTime / timeLine.totalTime) * 100;
+    };
 
+    const handleNotificationStatusClose = value => {
+        setNotificationStatus({ ...notificationStatus, open: value });
+    };
     return (
         <>
-            <div
-                className="VideoViewer"
-                onClick={() => {
-                    setIsToolBar(!isToolBar);
-                }}
-                style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
-            >
-                {content.subContents && content.subContents.length > 0 && (
-                    <button
-                        className="TimeStampButton"
-                        onClick={e => {
-                            onChapterOpen();
-                            e.stopPropagation();
-                        }}
-                    >
-                        <Bookmark color={'#596777'} size={28} />
-                    </button>
-                )}
+            <div className="VideoViewer">
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
@@ -762,17 +758,35 @@ const VideoViewer = props => {
                     />
                 )}
 
-                <div className="Video" ref={videoViewerRef} onMouseEnter={() => setIsTimeDisplay(true)}
-                    onMouseLeave={() => setIsTimeDisplay(false)}>
-                    {isControl && isPlay && isToolBar && (
+                <div
+                    className="Video"
+                    ref={videoViewerRef}
+                    onClick={e => {
+                        handleVideoPlay(!isPlay);
+                    }}
+                    onMouseEnter={() => setIsTimeDisplay(true)}
+                    onMouseLeave={() => setIsTimeDisplay(false)}
+                >
+                    {isControl && isPlay && isControlIcon && (
                         <button
-                            className="PauseButton"
+                            className="VideoControlButton Play"
                             onClick={e => {
-                                handleVideoPlay(!isPlay);
+                                handleVideoPlay(false);
                                 e.stopPropagation();
                             }}
                         >
-                            <PauseIcon size={100} color="#FFFFFF" />
+                            <Play size={50} color="#FFFFFF" />
+                        </button>
+                    )}
+                    {isControl && !isPlay && isControlIcon && (
+                        <button
+                            className="VideoControlButton Pause"
+                            onClick={e => {
+                                handleVideoPlay(true);
+                                e.stopPropagation();
+                            }}
+                        >
+                            <PauseIcon size={50} color="#FFFFFF" />
                         </button>
                     )}
                     <video
@@ -802,14 +816,13 @@ const VideoViewer = props => {
                             </div>
                         )}
                     </div>
-                )
-                    : null}
+                ) : null}
                 <VideoSiderBar
                     isControl={isControl}
                     isThumb={true}
                     onPlayChange={handlePlayChange}
                     onPlayChangeCommitted={handlePlayChangeCommitted}
-                    value={(timeLine.currentTime / timeLine.totalTime) * 100}
+                    value={videoSidebarValue()}
                     onClick={e => {
                         e.stopPropagation();
                     }}
@@ -817,7 +830,7 @@ const VideoViewer = props => {
 
                 <div className="BottomFrame">
                     <>
-                        {isToolBar && isControl && isPlay && (
+                        {isControl && isPlay && (
                             <button
                                 className="Button"
                                 onClick={e => {
@@ -829,26 +842,12 @@ const VideoViewer = props => {
                                 <label className="ButtonText3">Previous</label>
                             </button>
                         )}
-                        {!isPlay
-                            ? Object.keys(toolbar).length !== 0 &&
-                            isControl && (
-                                <ToolBar
-                                    toolType={types.VIDEO_TOOL}
-                                    content={content}
-                                    timeLine={timeLine}
-                                    onPlay={handleVideoPlay}
-                                    isPlay={isPlay}
-                                    onUndo={handleUndo}
-                                    onRedo={handleRedo}
-                                    onReset={handleReset}
-                                />
-                            )
-                            : isToolBar && (
-                                <label className="Body1 ChapterTitle">
-                                    {selectedChapter && selectedChapter.title}
-                                </label>
-                            )}
-                        {isToolBar && isControl && isPlay && (
+
+                        <label className="Body1 ChapterTitle">
+                            {selectedChapter && selectedChapter.title}
+                        </label>
+
+                        {isControl && isPlay && (
                             <button
                                 className="Button"
                                 onClick={e => {
@@ -862,7 +861,11 @@ const VideoViewer = props => {
                         )}
                     </>
                 </div>
-                <InfoNotification isOpen={notificationStatus.open} text={notificationStatus.text} onOpen={handleNotificationStatusClose} />
+                <InfoNotification
+                    isOpen={notificationStatus.open}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                />
             </div>
         </>
     );
