@@ -33,7 +33,7 @@ import {
 } from '../../../../../actions';
 
 const VideoViewer = props => {
-    const { content, isControl } = props;
+    const { content, isControl, onChapterOpen, isChapterOpen, renderContentsOption } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -44,7 +44,6 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
@@ -694,10 +693,6 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    const handleTimeStampOpen = () => {
-        setIsChapterOpen(!isChapterOpen);
-    };
-
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
@@ -730,7 +725,7 @@ const VideoViewer = props => {
                     <button
                         className="TimeStampButton"
                         onClick={e => {
-                            handleTimeStampOpen();
+                            onChapterOpen();
                             e.stopPropagation();
                         }}
                     >
@@ -742,8 +737,9 @@ const VideoViewer = props => {
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
-                        onClose={handleTimeStampOpen}
+                        onClose={onChapterOpen}
                         time={ref.current.currentTime}
+                        renderContentsOption={renderContentsOption}
                     />
                 )}
 
@@ -817,23 +813,23 @@ const VideoViewer = props => {
                         )}
                         {!isPlay
                             ? Object.keys(toolbar).length !== 0 &&
-                              isControl && (
-                                  <ToolBar
-                                      toolType={types.VIDEO_TOOL}
-                                      content={content}
-                                      timeLine={timeLine}
-                                      onPlay={handleVideoPlay}
-                                      isPlay={isPlay}
-                                      onUndo={handleUndo}
-                                      onRedo={handleRedo}
-                                      onReset={handleReset}
-                                  />
-                              )
+                            isControl && (
+                                <ToolBar
+                                    toolType={types.VIDEO_TOOL}
+                                    content={content}
+                                    timeLine={timeLine}
+                                    onPlay={handleVideoPlay}
+                                    isPlay={isPlay}
+                                    onUndo={handleUndo}
+                                    onRedo={handleRedo}
+                                    onReset={handleReset}
+                                />
+                            )
                             : isToolBar && (
-                                  <label className="Body1 ChapterTitle">
-                                      {selectedChapter && selectedChapter.title}
-                                  </label>
-                              )}
+                                <label className="Body1 ChapterTitle">
+                                    {selectedChapter && selectedChapter.title}
+                                </label>
+                            )}
                         {isToolBar && isControl && isPlay && (
                             <button
                                 className="Button"

@@ -89,6 +89,7 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const [sampleData, setSampleData] = React.useState(null);
+    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
 
     // initialize space
     React.useEffect(() => {
@@ -480,6 +481,9 @@ const Space = props => {
                         <VideoViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
+                            onChapterOpen={handleChapterOpen}
+                            isChapterOpen={isChapterOpen}
+                            renderContentsOption={renderContentsOption}
                         />
                     </div>,
                 );
@@ -514,6 +518,10 @@ const Space = props => {
 
         return result;
     };
+
+    const handleChapterOpen = () => {
+        setIsChapterOpen(!isChapterOpen);
+    }
 
     const renderContentsOption = (status) => {
         let isText = false;
@@ -746,7 +754,7 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {
-                            space.users.controller === currentUser.data.id && !isShareVideoStream && !isContentList ? (
+                            space.users.controller === currentUser.data.id && !isShareVideoStream && !isContentList && !isChapterOpen ? (
                                 renderContentsOption('textSkip')
                             ) : null
                         }

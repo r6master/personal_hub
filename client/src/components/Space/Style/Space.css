@@ -2211,9 +2211,8 @@ button.PenSizeFrame:nth-last-child {
     left: 0;
     right: 0;
     z-index: 10;
-    width: 360px;
+    width: 320px;
     height: 100%;
-    padding-top: 80px;
     flex-direction: column;
     flex: 1;
     background: #FFFFFF;

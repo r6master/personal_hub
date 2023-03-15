@@ -5,7 +5,7 @@ import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDown';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl } = props;
+    const { content, onClose, onChangeTime, time, isControl, renderContentsOption } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     const renderKeyword = (chapterID, keywords) => {
@@ -113,23 +113,26 @@ const ChapterToolBar = props => {
     };
 
     return (
-        <div className="ChaptersLayout">
-            <div className="TopBorder"></div>
-            <div className="Header">
-                <label className="Body1">Chapter Marked Video</label>
-                <CrossButton
-                    size={24}
-                    color="#596777"
-                    onClick={e => {
-                        onClose();
-                        e.stopPropagation();
-                    }}
-                />
+        <>
+            {isControl === true ? renderContentsOption('full') : renderContentsOption('textSkip')}
+            <div className="ChaptersLayout" style={{ marginTop: isControl === true ? '72px' : '36px' }}>
+                <div className="TopBorder"></div>
+                <div className="Header">
+                    <label className="Body1">Chapter Marked Video</label>
+                    <CrossButton
+                        size={24}
+                        color="#596777"
+                        onClick={e => {
+                            onClose();
+                            e.stopPropagation();
+                        }}
+                    />
+                </div>
+                <div className="ChaptersContainer">
+                    {content.subContents && renderChapters(content.subContents)}
+                </div>
             </div>
-            <div className="ChaptersContainer">
-                {content.subContents && renderChapters(content.subContents)}
-            </div>
-        </div>
+        </>
     );
 };
 
