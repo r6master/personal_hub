@@ -18,18 +18,17 @@ function Cross(props) {
     }
 
     return (
-        <svg 
-            width={iconSize} 
-            height={iconSize} 
-            viewBox="0 0 14 14" 
-            fill="none" 
+        <svg
+            width={iconSize}
+            height={iconSize}
+            viewBox="0 0 24 24"
+            fill="none"
             xmlns="http://www.w3.org/2000/svg">
-            <path 
-            d="M1 1L7 6.99896L13 1L1 13L7.0005 7L13 13" 
-            stroke={iconColor} 
-            strokeWidth="1.5" 
-            strokeLinecap="round" 
-            strokeLinejoin="round"/>
+            <path
+                d="M6 6L12 11.999L18 6L6 18L12.0005 12L18 18"
+                stroke={iconColor}
+                strokeLinecap="round"
+                strokeLinejoin="round" />
         </svg>
     );
 }

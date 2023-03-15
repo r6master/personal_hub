@@ -1,98 +1,42 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import { setContentsPage, deleteResource } from '../../../actions';
+import { setContentsPage } from '../../../actions';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
+import * as commonTypes from '../type';
 import { useDispatch, useSelector } from 'react-redux';
-import { Table, TableHead, TableCell, TableRow, TableBody, TableContainer } from '@mui/material';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { getLocalTime } from '../../../utils/getLocalTime';
+import { getBase64Async } from '../../../utils/getBase64Async';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import Pagination from '../../Common/ETC/Pagination';
-import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
+import TableLayout from '../../Common/ETC/TableLayout';
+import OptionDropDown from '../../Common/ETC/OptionDropDown';
+import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
+import ModalFrame from './ModalFrame';
+import InfoNotification from '../../Common/ETC/InfoNotification';
+
 import axios from 'axios';
-
-const columnEllipsis = {
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    maxWidth: '50px',
-};
-
-const columnList = [
-    {
-        id: 'title',
-        label: 'Title',
-        minWidth: 300,
-        maxWidth: 300,
-        width: '27%',
-        align: 'left',
-    },
-    {
-        id: 'company',
-        label: 'Company',
-        minWidth: 150,
-        maxWidth: 150,
-        width: '23%',
-        align: 'center',
-    },
-    {
-        id: 'owner',
-        label: 'Owner',
-        maxWidth: 80,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'created',
-        label: 'Created at',
-        maxWidth: 150,
-        minWidth: 150,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'size',
-        label: 'Size',
-        maxWidth: 100,
-        minWidth: 100,
-        width: '15%',
-        align: 'center',
-    },
-    {
-        id: 'more_option',
-        label: '',
-        minWidth: 32,
-        maxWidth: 50,
-        width: '5%',
-        align: 'center',
-    },
-];
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, onRowDoubleClick, onSearchContents, onNotificationOpen } = props;
+    const { onRowClick, onRowDoubleClick, selectedRow, onSearchContents, getPrivacyLevelUUID } = props;
     const contents = useSelector(state => state.contents.contents);
-    const selectedContent = useSelector(state => state.resources.resource);
     const page = useSelector(state => state.contents.page);
-    const ref = React.useRef(null);
+    const currentUser = useSelector(state => state.current_user);
+    const columnList = commonTypes.COLUMN_LIST;
+    const [isRightOptionOpen, setIsRightOptionOpen] = React.useState(false);
+    const [anchor, setAnchor] = React.useState(null);
+    const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-
-    const handleClickOutside = (event) => {
-        if (ref.current && !ref.current.contains(event.target)) {
-            setIsDeleteModalOpen(false);
-        }
-    };
-
-    React.useEffect(() => {
-        document.addEventListener('click', handleClickOutside, true);
-        return () => {
-            document.removeEventListener('click', handleClickOutside, true);
-        };
-    }, []);
+    const [isRenameModalOpen, setIsRenameModalOpen] = React.useState(false);
+    const [newTitle, setNewTitle] = React.useState('');
+    const [notification, setNotification] = React.useState({
+        open: false,
+        success: undefined,
+        text: ''
+    })
 
     React.useEffect(async () => {
         return () => { };
@@ -101,16 +45,16 @@ const ContentTable = props => {
     const checkSpacePrivacy = privacyLevel => {
         switch (privacyLevel) {
             case 'PRIVATE':
-                return <PrivateIcon color="#B8BEC5" />;
+                return <PrivateIcon color="#B8BEC5" size={16} />;
             case 'PUBLIC':
-                return <PublicIcon color="#B8BEC5" />;
+                return <PublicIcon color="#B8BEC5" size={16} />;
             default:
                 return '';
         }
     };
 
-    const handleContentClick = (e, content) => {
-        onRowClick(e, content);
+    const handleContentClick = (content) => {
+        onRowClick(content);
     };
 
     const onIsSelected = id => { };
@@ -119,171 +63,236 @@ const ContentTable = props => {
         dispatch(setContentsPage(value))
     };
 
-    const renderTableCell = content => {
-        return (
-            <>
-                <TableCell key={'title'} align={'left'} sx={columnEllipsis}>
-                    <div className="TableCellContent">
-                        <ContentIcon type={content.type} size={24} />
-                        <span className="TableCellTitle Body1">{content['title']}</span>
+    const handleFetchBundle = async (id) => {
+        const { headers } = await checkTokenExpire();
+        const request = await axios.get('/api/bundle_resource',
+            { params: { id: id }, headers }
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            setSelectedContent({ ...result, type: 'bundle' });
+            setNewTitle(result.title);
+        }
+    }
+
+    const handleRightClick = (e, content) => {
+        e.preventDefault();
+        if (currentUser.data.is_system_admin || currentUser.data.id === content.creator_id) {
+            if (content.type === 'bundle') {
+                handleFetchBundle(content.id)
+            } else {
+                setSelectedContent(content);
+                setNewTitle(content.title);
+            }
+            setIsRightOptionOpen(true);
+            setAnchor({
+                top: e.clientY,
+                left: e.clientX
+            })
+        }
+    }
+
+    const handleOptionClose = () => {
+        setIsRightOptionOpen(false);
+        setAnchor(null);
+    }
+
+    const handleRenameClick = () => {
+        setIsRenameModalOpen(true);
+    };
+
+    const handleRenameClose = () => {
+        setIsRenameModalOpen(false);
+    }
+
+    const handleChangeTitle = (e) => {
+        let value = e.target.value;
+        setNewTitle(value);
+    }
+
+    const handleNotificationOpen = (value) => {
+        setNotification({ ...notification, open: value });
+    }
+
+    const handleSaveTitle = async () => {
+        let request = null;
+        if (selectedContent.type === 'bundle') {
+            const { id, sub_resource, description, privacy_level, version, thumbnail_url } = selectedContent;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+            const data = {
+                id, sub_resource, title: newTitle, description, privacy_level, version, thumbnail: thumbnailBlob,
+                is_edit_thumbnail: false,
+                is_edit_sub_content: false,
+            };
+            request = await axios.put('/api/bundle_resource', data, await checkTokenExpire());
+
+        } else {
+            const { description, id, thumbnail_url, type, privacy_level } = selectedContent;
+            const thumbnailBase64 = await fetch(thumbnail_url);
+            const thumbnailBlob = await thumbnailBase64.blob();
+
+            const data = {
+                title: newTitle,
+                description,
+                privacy_level: getPrivacyLevelUUID(privacy_level.toLowerCase()),
+                id,
+                type,
+                thumbnail: thumbnailBlob,
+                time_updated: new Date().toUTCString(),
+            };
+            request = await axios.put('/api/resource', data, await checkTokenExpire())
+        }
+        const { is_success } = request.data;
+        if (is_success) {
+            setNotification({ open: true, success: true, text: 'Name Changed!' });
+            onSearchContents();
+        } else {
+            setNotification({ open: true, success: false, text: 'Name Change Failed!' });
+            setNewTitle(selectedContent.title)
+        }
+        handleRenameClose();
+    }
+
+    const renderRenameContent = (
+        <div className="RenameContent">
+            <span className="Body2">Name</span>
+            <input className="InputText" value={newTitle} onChange={(e) => handleChangeTitle(e)} />
+        </div>
+    )
+
+    const renderRenameAction = (
+        <div className="RenameAction">
+            <button className="CancelBtn ButtonText4" onClick={handleRenameClose}>Cancel</button>
+            <button className="SaveBtn ButtonText3" onClick={handleSaveTitle}>Save</button>
+        </div>
+    );
+
+
+    const handleDeleteClick = () => {
+        setIsDeleteModalOpen(true);
+    }
+
+    const handleDeleteModalClose = () => {
+        setIsDeleteModalOpen(false);
+    }
+
+    const handleDeleteContent = async content => {
+        let request = null;
+        if (content.type === 'bundle' || content.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') {
+            request = await axios.delete(
+                '/api/bundle_resource',
+                {
+                    headers: { Authorization: `Bearer ${fetchToken()}` },
+                    data: { id: content.id },
+                },
+                await checkTokenExpire(),
+            );
+
+        } else {
+            request = await axios.delete('/api/resource', {
+                headers: { Authorization: `Bearer ${fetchToken()}` },
+                data: { id: content.id },
+            });
+        }
+        const { is_success } = request.data;
+        if (is_success) {
+            onSearchContents();
+        }
+        handleDeleteModalClose();
+    }
+
+    const renderMoreOption = () => {
+        let result = [];
+        result.push({
+            title: <span className="Body1">Rename</span>,
+            onClick: () => handleRenameClick()
+        });
+        if (currentUser.data.is_system_admin || currentUser.data.id === selectedContent.creator_id) {
+            result.push({
+                title: <span className="Body1 DeleteBtn">Delete</span>,
+                onClick: () => handleDeleteClick()
+            })
+        };
+        return result;
+    }
+
+    const renderContentTable = (column, content) => {
+        switch (column.id) {
+            case 'title':
+                return (
+                    <div className="Title isOverFlow">
+                        {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
+                            <div style={{ width: '24px', height: '24px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ maxWidth: '24px', maxHeight: '24px' }} cross-origin="use-credentials" />
+                            </div>
+                            :
+                            <div className="ContentIconBox">
+                                <ContentIcon type={content.type} size={24} />
+                            </div>
+                        }
+                        <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>{content.title}</span>
                         <div className="PrivacyIcon">
                             {checkSpacePrivacy(content.privacy_level)}
                         </div>
                     </div>
-                </TableCell>
-                <TableCell key={'company_name'} align={'center'} sx={columnEllipsis}>
-                    <span className="Body1">{content['company_name']}</span>
-                </TableCell>
-                <TableCell key={'creator'} align="center">
-                    <div className="AvatarFrame">
+                );
+            case 'company':
+                return (
+                    <div className="CompanyName isOverFlow" >
+                        <p className="TextEllipsis Body1">{content.company_name}</p>
+                    </div>
+                );
+            case 'owner':
+                return (
+                    <div className="Creator">
                         <UserAvatar
                             user={{
                                 first_name: content.first_name,
                                 last_name: content.last_name,
                                 profile_url: content.profile_url,
                             }}
-                            size={36}
+                            size={40}
                         />
                     </div>
-                </TableCell>
-                <TableCell key={'created'} align="center">
-                    {getLocalTime(content.time_created).daysAgo}
-                </TableCell>
-                <TableCell key={'size'} align="center">
-                    <span className="Body1">{numberFormatter(content['size'], 2)}</span>
-                </TableCell>
-                <TableCell key={'more_option'} align="center">
-                    <MoreOptionDropDown onMoreOptionClick={() => onRowClick(null, content)} childNodes={renderMoreOption(content)} />
-                </TableCell>
-
-            </>
-        );
-    };
-
-    const renderMoreOption = (content) => {
-        let result = [];
-        result.push(
-            {
-                title: <span className="Body1 DeleteBtn">Delete</span>,
-                onClick: () => setIsDeleteModalOpen(true)
-            },
-        );
-        return result
-    }
-
-    const handleDeleteContent = async (content) => {
-        const request = await axios.delete('/api/resource', {
-            headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: content.id },
-        });
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch(deleteResource(result));
-            onNotificationOpen({
-                open: true,
-                message: 'Resource has been deleted successfully',
-                type: 'success',
-            });
-            onSearchContents();
-        } else {
-            onNotificationOpen({
-                open: true,
-                message: 'Resource could not be deleted',
-                type: 'error',
-            });
+                );
+            case 'time_created':
+                return (
+                    <div className="CreatedTime isOverFlow">
+                        <span className="TextEllipsis Body1">
+                            {getLocalTime(content.time_created).daysAgo}
+                        </span>
+                    </div>
+                );
+            case 'size':
+                let size = numberFormatter(content['size'], 2);
+                return (
+                    <div className="ContentSize">
+                        <span className="Body1">{size != '0 B' ? size : '-'}</span>
+                    </div>
+                )
         }
-        setIsDeleteModalOpen(false);
-
-    }
-
-    const renderMessage = (content) => (
-        <div className={isDeleteModalOpen ? "ConfirmMessageBack" : ''}>
-            <div className={'ConfirmMessage ' + (isDeleteModalOpen ? 'openModal' : '')} ref={ref}>
-                {isDeleteModalOpen ? (
-                    <>
-                        <div className='MessageContent'>
-                            <div className="Title ButtonText1">
-                                Delete
-                            </div>
-                            <div className="Description Body2">
-                                Would you like to delete the content?
-                            </div>
-                        </div>
-                        <div className="MessageButton">
-                            <div className='ButtonText2 CancelBtn'
-                                onClick={() => setIsDeleteModalOpen(false)}>
-                                Cancel
-                            </div>
-                            <div className='ButtonText1 ConfirmBtn'
-                                onClick={() => handleDeleteContent(content)}>
-                                Delete
-                            </div>
-                        </div>
-                    </>
-                ) : null}
-            </div>
-        </div>
-    )
-
-
-
-    const renderTableHeader = columnList => {
-        return (
-            <>
-                <TableHead>
-                    <TableRow>
-                        {columnList.map(column => (
-                            <TableCell
-                                key={column.id}
-                                align={column.align}
-                                style={{
-                                    minWidth: column.minWidth,
-                                    maxWidth: column.maxWidth,
-                                    width: column.width,
-                                    padding: '1rem 2rem',
-                                    color: '#A0ABC0',
-                                }}
-                            >
-                                <span className="Body2">{column.label}</span>
-                            </TableCell>
-                        ))}
-                    </TableRow>
-                </TableHead>
-            </>
-        );
     };
 
     return (
         <>
-            <div className="ContentTableLayout">
-                <TableContainer sx={{ overflow: 'auto', maxHeight: '150ox' }}>
-                    <Table stickyHeader size={'small'}>
-                        {renderTableHeader(columnList)}
-                        <TableBody>
-                            {contents &&
-                                contents.map(row => {
-                                    const isItemSelected = onIsSelected(row.id);
-                                    return (
-                                        <TableRow
-                                            key={row.id}
-                                            sx={{ height: '68px' }}
-                                            hover
-                                            onClick={event => handleContentClick(event, row)}
-                                            onDoubleClick={() => onRowDoubleClick(row.id, row.type)}
-                                            selected={isItemSelected}
-                                        >
-                                            {renderTableCell(row)}
-                                        </TableRow>
-                                    );
-                                })}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-                {page.totalPage > 0 && (
-                    <Pagination page={page} onChangePage={handleChangePage} />
-                )}
-            </div>
-            {renderMessage(selectedContent)}
+            <TableLayout columns={columnList} selectedRow={selectedRow} pageParam={page} handleChangePage={handleChangePage}
+                dataSet={contents} renderContent={renderContentTable} onRowClick={handleContentClick} onRightClick={handleRightClick}
+            />
+            <OptionDropDown childNodes={renderMoreOption()} anchorMouse={anchor} isMoreOptions={isRightOptionOpen} closeMoreOptions={handleOptionClose}
+                horizontalBoxPosition="left" width={'172px'} />
+            <ConfirmMessage isOpen={isDeleteModalOpen} onClose={handleDeleteModalClose}
+                title="Delete" message="Would you like to delete the content?"
+                onCancel={handleDeleteModalClose} onConfirm={() => handleDeleteContent(selectedContent)}
+                confirmButtonText="Delete"
+            />
+            <ModalFrame isOpen={isRenameModalOpen} title="Rename" contents={renderRenameContent} isClose={false} isRightClose={false}
+                onClick={handleRenameClose} onConfirm={null} isHeader={true} action={renderRenameAction} confirmButtonText={''}
+                width={'648px'} isHeightLimit={false} />
+            <InfoNotification text={notification.text}
+                isOpen={notification.open}
+                isSuccess={notification.success}
+                onOpen={handleNotificationOpen} />
         </>
     );
 };

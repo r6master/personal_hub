@@ -1,10 +1,15 @@
 import React from 'react';
 
-function SearchClear(props) {
-    const { size } = props;
+function ChevronDownSmall(props) {
+    const { color, size } = props;
 
     //default data
-    let iconSize = 16;
+    let iconColor = '#4c4c4c';
+    let iconSize = 24;
+
+    if (color) {
+        iconColor = color;
+    }
 
     if (size) {
         iconSize = size;
@@ -14,14 +19,14 @@ function SearchClear(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 16 16"
+            viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <circle cx="8.00024" cy="7.99994" r="8" fill="#B8BEC5" />
             <path
-                d="M10.6668 5.33313L5.3335 10.6665M5.33351 5.33313L10.6668 10.6665"
-                stroke="white"
+                d="M7 10L12 15L17 10"
+                stroke={iconColor}
+                strokeWidth="1.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
@@ -29,4 +34,4 @@ function SearchClear(props) {
     );
 }
 
-export default SearchClear;
+export default ChevronDownSmall;

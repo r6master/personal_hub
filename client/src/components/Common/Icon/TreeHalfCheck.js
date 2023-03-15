@@ -1,11 +1,11 @@
 import React from 'react';
 
-function TreeCheck(props) {
+function TreeHalfCheck(props) {
     const { color, size } = props;
 
     //default data
     let iconColor = '#3E7BFA';
-    let iconSize = 20;
+    let iconSize = 18;
 
     if (color) {
         iconColor = color;
@@ -18,20 +18,33 @@ function TreeCheck(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 20 20"
+            viewBox="0 0 18 18"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <rect x="2" y="2" width="16" height="16" rx="4" fill="#3E7BFA" />
-            <path
-                d="M5 10L15 10"
-                stroke="white"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
+            <rect x="1" y="0.802734" width={iconSize} height={iconSize} rx="4" fill={iconColor} />
+            <g filter="url(#filter0_dd_1545_39588)">
+                <rect x="4" y="7.55273" width="10" height="2.5" rx="1" fill="white" />
+            </g>
+            <rect x="1" y="0.802734" width={iconSize} height={iconSize} rx="4" stroke={iconColor} />
+            <defs>
+                <filter id="filter0_dd_1545_39588" x="0" y="5.55273" width="18" height="10.5" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                    <feFlood floodOpacity="0" result="BackgroundImageFix" />
+                    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+                    <feOffset dy="2" />
+                    <feGaussianBlur stdDeviation="2" />
+                    <feColorMatrix type="matrix" values="0 0 0 0 0.376471 0 0 0 0 0.380392 0 0 0 0 0.439216 0 0 0 0.2 0" />
+                    <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1545_39588" />
+                    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" />
+                    <feOffset dy="1" />
+                    <feGaussianBlur stdDeviation="1" />
+                    <feColorMatrix type="matrix" values="0 0 0 0 0.156863 0 0 0 0 0.160784 0 0 0 0 0.239216 0 0 0 0.4 0" />
+                    <feBlend mode="normal" in2="effect1_dropShadow_1545_39588" result="effect2_dropShadow_1545_39588" />
+                    <feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_1545_39588" result="shape" />
+                </filter>
+            </defs>
         </svg>
     );
 }
 
-export default TreeCheck;
+export default TreeHalfCheck;
