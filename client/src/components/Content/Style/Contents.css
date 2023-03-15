@@ -62,6 +62,12 @@
 
 /*End content list*/
 
+@media(max-width: 1536px) {
+    .ContentsMainLayout {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+    }
+}
 
 
 @keyframes slideUp {
@@ -1304,7 +1310,7 @@
     flex-direction: row;
     align-items: center;
     padding: 10px 8px;
-    gap: 25px;
+    gap: 24px;
     width: 100%;
     height: 68px;
     border-radius: 4px;
@@ -1346,7 +1352,7 @@
 }
 
 .ContentRowFrame .TitleInfoFrame .Title {
-    width: 320px;
+    width: 306px;
 }
 
 .TextEllipsis {
@@ -1367,6 +1373,7 @@
     align-items: center;
     padding: 0px;
     gap: 24px;
+    width: 100%;
 }
 
 .ContentRowFrame .InfoFrame .Name {

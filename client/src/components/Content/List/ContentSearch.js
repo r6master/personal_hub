@@ -32,8 +32,6 @@ function ContentsSearch(props) {
         limit: 12,
     });
 
-
-
     useEffect(() => {
         setContentType(types.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
     }, []);
@@ -214,7 +212,7 @@ function ContentsSearch(props) {
                 </div>
                 <div className="ActionFrame">
                     <button
-                        disabled={content && content.length > 0 ? false : true}
+                        disabled={content !== null ? false : true}
                         className="AddContentButton"
                         onClick={() => onDoubleClick(content)}
                     >
