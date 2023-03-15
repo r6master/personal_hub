@@ -134,27 +134,25 @@ const ChapterToolBar = props => {
     };
 
     return (
-        <>
+        <div className="ChaptersLayout" style={{ paddingTop: isControl === true ? '72px' : '' }}>
             {isControl === true ? renderContentsOption('full') : ''}
-            <div className="ChaptersLayout" style={{ paddingTop: isControl === true ? '72px' : '' }}>
-                <div className="TopBorder"></div>
-                <div className="Header">
-                    <label className="Body1">Chapter</label>
-                    <div onClick={e => {
-                        onClose();
-                        e.stopPropagation();
-                    }} style={{ cursor: 'pointer', width: '24px', height: '24px' }}>
-                        <CrossButton
-                            size={24}
-                            color="#4C4C4C"
-                        />
-                    </div>
-                </div>
-                <div className="ChaptersContainer">
-                    {content.subContents && renderChapters(content.subContents)}
+            <div className="TopBorder"></div>
+            <div className="Header">
+                <label className="Body1">Chapter</label>
+                <div onClick={e => {
+                    onClose();
+                    e.stopPropagation();
+                }} style={{ cursor: 'pointer', width: '24px', height: '24px' }}>
+                    <CrossButton
+                        size={24}
+                        color="#4C4C4C"
+                    />
                 </div>
             </div>
-        </>
+            <div className="ChaptersContainer">
+                {content.subContents && renderChapters(content.subContents)}
+            </div>
+        </div>
     );
 };
 

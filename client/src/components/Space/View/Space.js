@@ -537,9 +537,12 @@ const Space = props => {
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer">
+            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
                 <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
+                    style={{
+                        padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px',
+                        borderRight: isText === false ? '1px solid #E6E6E6' : '',
+                    }}
                     onClick={() => {
                         handleContentOpen();
                     }}>
@@ -548,6 +551,7 @@ const Space = props => {
                         <label className="Caption1">Open Content</label>
                         : null}
                 </button>
+                <div className={isText === true ? 'LongBorder' : ''} />
                 <button className="OptionButton"
                     style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
                     onClick={() => {
