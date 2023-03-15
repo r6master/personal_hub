@@ -182,6 +182,7 @@ const Contents = props => {
                 success: true, open: true, text: 'Uploaded!',
             })
             dispatch(resetContentsPage());
+            onSearchContents();
         } else {
             setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
@@ -258,6 +259,7 @@ const Contents = props => {
             } else {
                 setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
                 dispatch(resetContentsPage());
+                onSearchContents();
             }
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
