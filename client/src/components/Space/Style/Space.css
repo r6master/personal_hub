@@ -1443,7 +1443,7 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     width: 100%;
     height: auto;
-    padding: 0px 20px;
+    /* padding: 0px 20px; */
 }
 
 .ContentsSearchContainer .ContentsSearchBox {
@@ -1451,8 +1451,8 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: row;
     width: 100%;
     height: 40px;
-    background: #F3F4F5;
-    border: 1px solid #E7E9EC;
+    /* background: #F3F4F5; */
+    border: 1px solid #E6E6E6;
     border-radius: 8px;
     padding: 8px;
     align-items: center;
@@ -1479,7 +1479,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .ContentsSearchContainer .ContentsSearchOption {
-    padding-top: 16px;
+    padding: 16px 0;
     align-items: center;
     display: flex;
     flex-direction: row;
@@ -1510,8 +1510,8 @@ button.PenSizeFrame:nth-last-child {
     height: 684px;
     flex-wrap: wrap;
     gap: 40px;
-    padding-left: 28.5px;
-    padding-right: 28.5px;
+    /* padding-left: 28.5px;
+    padding-right: 28.5px; */
 }
 
 .ContentsSearchContainer .Table {
@@ -1533,8 +1533,8 @@ button.PenSizeFrame:nth-last-child {
         height: 439px;
         flex-wrap: wrap;
         gap: 40px;
-        padding-left: 28.5px;
-        padding-right: 28.5px;
+        /* padding-left: 28.5px;
+        padding-right: 28.5px; */
     }
 }
 
@@ -1548,12 +1548,13 @@ button.PenSizeFrame:nth-last-child {
 .ContentsSearchButton {
     display: flex;
     width: 100%;
-    height: 75px;
+    /* height: 75px; */
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
     gap: 16px;
-    padding: 0rem 45px;
+    margin-top: 16px;
+    margin-bottom: 32px;
 }
 
 .ContentsSearchButton .OpenRequestButton {
@@ -1612,8 +1613,12 @@ button.PenSizeFrame:nth-last-child {
     width: 122px;
     height: 122px;
     box-sizing: border-box;
-    background: #E7E9EC;
+    border: 1px solid #E6E6E6;
     border-radius: 4px;
+}
+
+.ContentBoxFrame .ContentBoxWithoutBorder{
+    border: unset;
 }
 
 .ContentBoxFrame .ContentBox img {
@@ -1643,7 +1648,6 @@ button.PenSizeFrame:nth-last-child {
 .ContentBoxFrame .Info {
     display: flex;
 
-    margin-bottom: 4px;
 }
 
 .ContentBoxFrame .ContentTitleFrameActivate {
@@ -2463,6 +2467,7 @@ button.PenSizeFrame:nth-last-child {
     border-radius: 9px;
     top: 50%;
     left: 50%;
+    padding: 0px 45px;
     transform: translate(-50%, -50%);
     box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
     z-index: 35000;
@@ -2480,10 +2485,10 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     width: 100%;
     height: 82px;
-    padding-top: 32px;
+    /* padding-top: 32px;
     padding-left: 20px;
     padding-right: 20px;
-    padding-bottom: 16px;
+    padding-bottom: 16px; */
 }
 
 .SpaceModalTitle {
@@ -2583,10 +2588,10 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .AttendeesModalFrame .ContentList {
-    padding-top: 24px;
     width: 100%;
     overflow-y: auto;
     scrollbar-width: none;
+    /* padding-top: 24px; */
     /* Firefox */
     -ms-overflow-style: none;
     /* Internet Explorer 10+ */

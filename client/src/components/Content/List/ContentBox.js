@@ -29,9 +29,9 @@ const ContentBox = props => {
                     <label
                         className={'Body2 ContentTitle ' + (
                             selectContent && selectContent.id === content.id
-                                ? ' ContentTitleFrameActivate'
-                                : ''
-                        )}
+                                ? 'Body2 ContentTitle ContentTitleFrameActivate'
+                                : 'Body2 ContentTitle'
+                        }
                     >
                         {content.title}
                     </label>
