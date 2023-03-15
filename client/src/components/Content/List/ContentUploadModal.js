@@ -35,7 +35,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 
 const ContentUploadModal = props => {
-    const { isOpen, onClose, onUploadContent, onNotificationOpen, privacyLevelItemList } = props;
+    const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
 
     const groupsTreeData = useSelector(state => state.groups.tree_data);
     const privacy_level = useSelector(state => state.privacy_level.privacy_level);
@@ -327,10 +327,8 @@ const ContentUploadModal = props => {
     const handleParseJsonFile = async event => {
         try {
             if (!contentData.blob) {
-                onNotificationOpen({
-                    message: 'There is no video file.',
-                    type: 'error',
-                });
+                setNotificationStatus({ open: true, success: false, text: 'There is no video file.' });
+                event.target.value = '';
                 return;
             }
 
@@ -338,10 +336,8 @@ const ContentUploadModal = props => {
                 !event.target.files[0].type.includes('json') &&
                 !event.target.files[0].type.includes('text/plain')
             ) {
-                onNotificationOpen({
-                    message: 'The file format is invalid.',
-                    type: 'error',
-                });
+                setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                event.target.value = '';
                 return;
             }
 
@@ -356,10 +352,7 @@ const ContentUploadModal = props => {
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
-                        onNotificationOpen({
-                            message: 'There is no timestamp value',
-                            type: 'error',
-                        });
+                        setNotificationStatus({ open: true, success: false, text: 'There is no timestamp value' });
                         return;
                     }
 
@@ -370,10 +363,8 @@ const ContentUploadModal = props => {
                     ) {
                         chapters[i].info.keywords.map(item => {
                             if (typeof item !== 'string') {
-                                onNotificationOpen({
-                                    message: 'Keyword is not a string',
-                                    type: 'error',
-                                });
+                                setNotificationStatus({ open: true, success: false, text: 'Keyword is not a string' });
+                                event.target.value = '';
                                 return;
                             }
                         });
@@ -388,26 +379,29 @@ const ContentUploadModal = props => {
 
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
-                setContentData({
-                    ...contentData,
-                    chapters: chapters,
-                });
-                onNotificationOpen({
-                    message: 'Information File has been added successfully',
-                    type: 'success',
-                });
+                setTimeout(() => {
+                    setContentData({
+                        ...contentData,
+                        chapters: chapters,
+                    });
+                }, 300);
             } else {
                 let tmp = event.target.files[0];
                 setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 setIsJsonValid(false);
             }
         } catch (e) {
-            onNotificationOpen({
-                message: 'Information File could not be added',
-                type: 'error',
-            });
+            setNotificationStatus({ open: true, success: false, text: 'Error!' });
+            event.target.value = '';
         }
     };
+
+    const handleRemoveInfoFile = () => {
+        setInfoFile({ name: '', size: '' });
+        setIsJsonValid(true);
+        setContentData({ ...contentData, chapters: null });
+        setInfoFileProgress(0);
+    }
 
     const handleUpload = () => {
         if (contentData.type === 'pdf') return uploadPDF();
@@ -630,13 +624,16 @@ const ContentUploadModal = props => {
                     </div>
 
                     <span className="FileName ButtonText4">{infoFile.name}</span>
-                    {(isJsonValid === true) ? <>
-                        <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
-                        <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
-                    </> :
+                    {(isJsonValid === true) ?
+                        !contentData.chapters ? (
+                            <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
+                        ) : (
+                            <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
+                        )
+                        :
                         <span className="Caption1" style={{ color: '#FF6565', whiteSpace: 'nowrap' }}>invalid file</span>
                     }
-                    <div className="RemoveFileButton" onClick={() => { setInfoFile({ name: '', size: '' }); setIsJsonValid(true) }}>
+                    <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
                         <CrossSmall size={24} color={'#B2B2B2'} />
                     </div>
                 </div>

@@ -34,7 +34,7 @@ const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
 
 const CreateBundleContentModal = props => {
-    const { isOpen, onClose, onNotificationOpen, privacyLevelItemList, onUploadBundle } = props;
+    const { isOpen, onClose, privacyLevelItemList, onUploadBundle } = props;
     const dispatch = useDispatch();
     const groupsTreeData = useSelector(state => state.groups.tree_data);
     const currentUser = useSelector(state => state.current_user.data);

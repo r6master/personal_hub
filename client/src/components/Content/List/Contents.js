@@ -48,11 +48,6 @@ const Contents = props => {
     const [isCreateBundleModal, setIsCreateBundleModal] = React.useState(false);
     const [isUploadOption, setIsUploadOption] = React.useState(false);
     const [anchorEl, setAnchorEl] = React.useState(null);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        message: null,
-        type: null,
-    });
     const [searchParam, setSearchParam] = React.useState(initParam.searchParam);
     const [keyword, setKeyword] = React.useState('');
     const [privacyLevel, setPrivacyLevel] = React.useState([]);
@@ -170,18 +165,6 @@ const Contents = props => {
     //     setIsRefreshing(false);
     // };
 
-    const handleNotificationOpen = (values) => {
-        setNotification({
-            open: true,
-            message: values.message,
-            type: values.type,
-        });
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
     const handleNotificationStatusClose = (value) => {
         setNotificationStatus(value)
     }
@@ -211,11 +194,7 @@ const Contents = props => {
         try {
             let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
-                setNotification({
-                    open: true,
-                    message: 'You must select at least one group for this resource',
-                    type: 'warning',
-                });
+                setNotificationStatus({ open: true, success: false, text: 'You must select at least one group for this resource' });
                 return;
             }
             // axiosConfig.signal = abortControllerRef.current.signal;
@@ -239,16 +218,12 @@ const Contents = props => {
             const { is_success, result } = DBrequest.data;
             if (!is_success) {
                 console.log(DBrequest.data);
-                setNotification({
-                    open: true,
-                    message: 'Resource could not be added',
-                    type: 'error',
-                });
+                setNotificationStatus({ open: true, success: false, text: 'Resource could not be added' });
                 return;
             }
             setIsContentUploadModal(!isContentUploadModal);
             setIsDetailDrawerOpen(false);
-            setNotificationStatus({ ...notificationStatus, open: true, text: 'Uploading' });
+            setNotificationStatus({ ...notificationStatus, open: true, text: 'Uploading', success: null });
 
             let formData = new FormData();
             formData.append('file', values.blob);
@@ -279,7 +254,6 @@ const Contents = props => {
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
             const upload_is_success = FileRequest.data.is_success;
-            setNotification({ ...notificationStatus, progress: 100 })
 
             if (!upload_is_success) {
                 setNotificationStatus({ ...notificationStatus, open: true, success: false, failText: 'Upload failed', progress: 100 });
@@ -422,22 +396,15 @@ const Contents = props => {
                         isOpen={isContentUploadModal}
                         onClose={() => setIsContentUploadModal(false)}
                         onUploadContent={onUploadContent}
-                        onNotificationOpen={handleNotificationOpen}
                         privacyLevelItemList={privacyLevel}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 ) : null}
                 <CreateBundleContentModal
                     isOpen={isCreateBundleModal}
                     onClose={() => setIsCreateBundleModal(!isCreateBundleModal)}
-                    onNotificationOpen={handleNotificationOpen}
                     privacyLevelItemList={privacyLevel}
                     onUploadBundle={onUploadBundle}
-                />
-                <Notification
-                    visible={notification.open}
-                    type={notification.type}
-                    message={notification.message}
-                    onClose={handleNotificationClose}
                 />
             </div>
             {isDetailDrawerOpen && contents.content ? (
