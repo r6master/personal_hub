@@ -49,7 +49,7 @@ const LocalVideo = props => {
                 navigator.mediaDevices
                     .enumerateDevices()
                     .then(function (devices) {
-                        devices.forEach(function (device) {});
+                        devices.forEach(function (device) { });
                     })
                     .catch(function (err) {
                         onNotificationOpen(err.name + ': ' + err.message, 'error');
@@ -174,7 +174,7 @@ const LocalVideo = props => {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUserID);
                 joinWebRTC(spaceID, currentUserID);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [attendees && attendees[currentUserID].networkWebrtc]);
 
     useEffect(() => {
@@ -317,8 +317,8 @@ const LocalVideo = props => {
             let control_play =
                 content.controls !== null
                     ? content.controls.find(element => {
-                          if (element && element.mode === types.PLAY_TOOL) return element;
-                      })
+                        if (element && element.mode === types.PLAY_TOOL) return element;
+                    })
                     : [];
             const result = control_play && control_play.data ? control_play.data.isPlay : true;
             setIsPlay(result);

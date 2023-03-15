@@ -34,7 +34,7 @@ import {
 } from '../../../../../actions';
 
 const VideoViewer = props => {
-    const { content, isControl, setIsContentList, isContentList } = props;
+    const { content, isControl, isChapterOpen, renderContentsOption, onClickChapterButton, onChapterOpen } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -45,7 +45,6 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
     const [isToolBar, setIsToolBar] = React.useState(false);
@@ -69,9 +68,6 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.id).clientHeight,
         });
     };
-    React.useEffect(() => {
-        if (isContentList === true) setIsChapterOpen(false);
-    }, [isContentList])
 
     React.useEffect(() => {
         initFabric();
@@ -703,11 +699,6 @@ const VideoViewer = props => {
         observedVideoElement.pause();
     };
 
-    const handleTimeStampOpen = () => {
-        setIsContentList(false);
-        setIsChapterOpen(!isChapterOpen);
-    };
-
     const handleVideoChapterNotificationOpen = (title) => {
         setNotificationStatus({
             open: true,
@@ -752,7 +743,7 @@ const VideoViewer = props => {
                     <button
                         className="TimeStampButton"
                         onClick={e => {
-                            handleTimeStampOpen();
+                            onChapterOpen();
                             e.stopPropagation();
                         }}
                     >
@@ -764,8 +755,9 @@ const VideoViewer = props => {
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
-                        onClose={handleTimeStampOpen}
+                        onClose={onClickChapterButton}
                         time={ref.current.currentTime}
+                        renderContentsOption={renderContentsOption}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                     />
                 )}

@@ -806,11 +806,6 @@
   align-items: center;
 }
 
-.MuiAvatar-img {
-  border: 1px solid #E6E6E6;
-  border-radius: 40px;
-}
-
 .UserAvatarGroup {
   position: relative;
   display: flex;
@@ -1206,7 +1201,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25);
   z-index: 35000;
   display: flex;
   flex-direction: column;
@@ -1224,7 +1219,6 @@
   width: 100%;
   padding: 20px 16px;
   border-radius: 14px 14px 0px 0px;
-  border-bottom: 0.5px solid #E6E6E6;
   gap: 2px;
 }
 
@@ -1240,6 +1234,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  border-top: 0.5px solid #B2B2B2;
 }
 
 .MessageBox .MessageBoxHorizonButtons {
@@ -1247,6 +1242,7 @@
   flex-direction: row;
   width: 100%;
   height: 44px;
+  border-top: 0.5px solid #E6E6E6;
 }
 
 .MessageBox .MessageBoxHorizonButtons .CancelButton {
@@ -1276,7 +1272,7 @@
   align-items: center;
   width: 100%;
   height: 100%;
-  color: #007AFF;
+  color: #3E7BFA;
   cursor: pointer;
 }
 
@@ -1287,7 +1283,7 @@
   width: 100%;
   height: 45px;
   color: #FF6565;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  border-bottom: 0.5px solid #B2B2B2;
   cursor: pointer;
 }
 
@@ -1297,8 +1293,8 @@
   align-items: center;
   width: 100%;
   height: 45px;
-  color: #007AFF;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  color: #3E7BFA;
+  border-bottom: 0.5px solid #B2B2B2;
   cursor: pointer;
 }
 
@@ -1308,7 +1304,7 @@
   align-items: center;
   width: 100%;
   height: 45px;
-  color: #007AFF;
+  color: #3E7BFA;
   cursor: pointer;
 }
 
