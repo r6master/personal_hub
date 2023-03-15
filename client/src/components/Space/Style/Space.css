@@ -2724,7 +2724,8 @@ button.PenSizeFrame:nth-last-child {
 
 .BundleViewer .Viewer {
     display: flex;
-    width: 967px;
+    min-width: 967px;
+    width: 100%;
     height: 100%;
     background: #F3F4F5;
     padding: 32px 45px;
@@ -2733,15 +2734,38 @@ button.PenSizeFrame:nth-last-child {
     overflow: auto;
 }
 
-.BundleViewer .Viewer .TitleBox {
+.Viewer .BundleContainer{
     display: flex;
     flex-direction: column;
+    height: 100%;
+    min-width: 550px;
+    max-width: 700px;
+    width: 45%;
+    margin: 0 auto;
+}
+
+.BundleContainer .BundleButtons {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.BundleViewer .Viewer .TitleBox {
+    display: flex;
+    /* flex-direction: column; */
     width: 100%;
-    height: 87px;
     background: #FFFFFF;
     border-radius: 8px;
-    padding: 16px;
+    padding: 10px 8px;
     margin-bottom: 24px;
+    align-items: center;
+    gap: 8px;
+}
+
+.TitleBox .TitleDescription {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .BundleViewer .Viewer .TitleBox .Title {
@@ -2766,6 +2790,8 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .Viewer .BoxContainer {
     width: 100%;
     height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden
 }
 
 .BundleViewer .Viewer .BoxContainer div:first-child {
@@ -2784,8 +2810,8 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     background: #FFFFFF;
     border-bottom: #E7E9EC solid 1px;
-    padding: 10px 16px;
-    min-height: 68px;
+    padding: 10px;
+    /* min-height: 68px; */
 }
 
 .BundleViewer .Viewer .BoxContainer .Box .Item {
@@ -2899,19 +2925,26 @@ button.PenSizeFrame:nth-last-child {
 .BundleViewer .AllOpenButton {
     width: 166px;
     height: 43px;
-    background: #12273D;
+    background: #ffffff;
     border: 1px solid #EBEBEB;
     border-radius: 8px;
-    color: #FFFFFF;
     cursor: pointer;
 }
 
 .BundleViewer .OpenButton {
     width: 166px;
     height: 43px;
-    background: #FFFFFF;
     border-radius: 8px;
-    color: #12273D;
+    background: #3E7BFA;
+    color: white;
     margin-left: 16px;
     cursor: pointer;
+    border: unset;
+}
+
+.BundleViewer .OpenButton:disabled {
+    background: #B2B2B2;
+    color: white;
+    border: unset;
+    cursor: unset;
 }
