@@ -1,7 +1,7 @@
 import * as React from 'react';
 import BaseFrameModal from '../SpaceModalFrame';
 import ContentsSearch from './ContentsSearch';
-import ContentOpenRequest from './ContentOpenRequest';
+// import ContentOpenRequest from './ContentOpenRequest';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
@@ -74,22 +74,31 @@ const ContentsSearchModal = props => {
             isBack={isContentUser}
             onClick={handleCloseModal}
             contents={
-                isContentUser ? (
-                    <ContentOpenRequest
-                        onClick={handleUserSelect}
-                        onDoubleClick={handleRequestOpenContent}
-                        selectUser={selectedUser}
-                    />
-                ) : (
-                    <ContentsSearch
-                        spaceID={spaceID}
-                        onClose={onClose}
-                        onClickContent={onClickContent}
-                        onNotificationOpen={onNotificationOpen}
-                        selectContent={selectContent}
-                        onDoubleClick={handleDoubleClick}
-                    />
-                )
+                <ContentsSearch
+                    spaceID={spaceID}
+                    onClose={onClose}
+                    onClickContent={onClickContent}
+                    onNotificationOpen={onNotificationOpen}
+                    selectContent={selectContent}
+                    onDoubleClick={handleDoubleClick}
+                />
+
+                // isContentUser ? (
+                //     <ContentOpenRequest
+                //         onClick={handleUserSelect}
+                //         onDoubleClick={handleRequestOpenContent}
+                //         selectUser={selectedUser}
+                //     />
+                // ) : (
+                //     <ContentsSearch
+                //         spaceID={spaceID}
+                //         onClose={onClose}
+                //         onClickContent={onClickContent}
+                //         onNotificationOpen={onNotificationOpen}
+                //         selectContent={selectContent}
+                //         onDoubleClick={handleDoubleClick}
+                //     />
+                // )
             }
             action={
                 <div className="ContentsSearchButton">

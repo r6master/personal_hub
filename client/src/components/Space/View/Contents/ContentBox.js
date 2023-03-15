@@ -13,8 +13,9 @@ const ContentBox = props => {
                 <div
                     className={'ContentBoxFrame'}
                     onClick={() => {
-                        if (selectContent) onClick(null);
-                        else onClick(content);
+                        // if (selectContent) onClick(null);
+                        // else onClick(content);
+                        onClick(content);
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
