@@ -18,6 +18,7 @@ const AttendeesModal = props => {
     const dispatch = useDispatch();
     const [isActivateSearch, setIsActivateSearch] = React.useState(false);
     const [keyword, setKeyword] = React.useState('');
+    const [participantList, setParticipantList] = React.useState({});
 
     const [isInviteModalOpen, setIsInviteModalOpen] = React.useState(false);
     const currentUser = useSelector(state => state.current_user);
@@ -25,7 +26,7 @@ const AttendeesModal = props => {
     React.useEffect(() => {
         if (Object.keys(space.users.attendees).length === 0) return;
         setKeyword('');
-
+        setParticipantList(space.users.attendees);
         let users = [];
         for (let key in space.users.attendees) {
             users.push({
@@ -40,12 +41,32 @@ const AttendeesModal = props => {
         setKeyword('');
     };
 
-    // const handleKeyPress = e => {
-    //     if (keyword === '' || keyword === null) return;
+    const searchParticipant = () => {
+        const participantsArray = Object.keys(space.users.attendees);
+        let searchResultObj = {};
 
-    //     if (e.key === 'Enter') {
-    //     }
-    // };
+        participantsArray.filter(participantID => {
+            const { firstName, lastName } = space.users.attendees[participantID].info;
+            const userName = `${firstName} ${lastName}`;
+            if (userName.toLowerCase().includes(keyword)) {
+                searchResultObj = {
+                    ...searchResultObj,
+                    [participantID]: participantID,
+                };
+            }
+        });
+        setParticipantList(searchResultObj);
+    };
+
+    const handleKeyDown = e => {
+        if (e.key === 'Enter') {
+            if (keyword === '' || keyword === null) {
+                return setParticipantList(space.users.attendees);
+            }
+
+            searchParticipant();
+        }
+    };
 
     const handleChange = event => {
         setKeyword(event.target.value);
@@ -61,7 +82,7 @@ const AttendeesModal = props => {
             return;
 
         let result = [];
-        for (let key of Object.keys(space.users.attendees)) {
+        for (let key of Object.keys(participantList)) {
             let color = null;
             let status = null;
 
@@ -123,6 +144,7 @@ const AttendeesModal = props => {
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
+                            size={50}
                             user={{
                                 first_name: space.users.attendees[key].info.firstName,
                                 last_name: space.users.attendees[key].info.lastName,
@@ -182,7 +204,7 @@ const AttendeesModal = props => {
             >
                 <SearchIcon size={24} color={'#7F7F7F'} />
                 <input
-                    // onKeyPress={handleKeyPress}
+                    onKeyDown={handleKeyDown}
                     onChange={handleChange}
                     value={keyword}
                     placeholder="Search"
@@ -214,11 +236,9 @@ const AttendeesModal = props => {
     };
 
     const renderInviteModal = () => {
-        if (isInviteModalOpen) {
-            return (
-                <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} />
-            );
-        }
+        if (!isInviteModalOpen) return;
+
+        return <UserInviteModal onClose={onClose} onInviteModalClose={handleInviteModalClose} />;
     };
 
     return (

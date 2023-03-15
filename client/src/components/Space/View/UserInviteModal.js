@@ -127,7 +127,10 @@ function UserInviteModal(props) {
                     />
                 </div>
                 <div className="SearchedUserDescription">
-                    <span className="Body1">{`${user.first_name} ${user.last_name}`}</span>
+                    <span
+                        className="Body1"
+                        style={{ color: 'black' }}
+                    >{`${user.first_name} ${user.last_name}`}</span>
                     <span className="Caption1">{user.email}</span>
                 </div>
             </div>
