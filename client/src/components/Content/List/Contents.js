@@ -1,12 +1,9 @@
 import * as React from 'react';
 import '../Style/Contents.css';
 // import Refresh from '../../Common/Icon/Refresh';
-import Dropdown from '../../Common/Icon/Dropdown';
-import Plus from '../../Common/Icon/Plus';
 import CreateBundleContentModal from './CreateBundleContentModal';
 import ContentTable from './ContentTable';
 import ContentDetailDrawer from './ContentDetailDrawer';
-import Notification from '../../Common/ETC/Notification';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';

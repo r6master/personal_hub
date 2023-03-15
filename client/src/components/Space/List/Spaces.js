@@ -182,18 +182,6 @@ const Spaces = props => {
         setIsCreateSpace(false);
     };
 
-    const handleNotificationOpen = (message, type) => {
-        setNotification({
-            open: true,
-            message: message,
-            type: type,
-        });
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
     const handleChangeKeyword = value => {
         setKeyword(value);
     };
@@ -282,7 +270,6 @@ const Spaces = props => {
                         space={space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
-                        onNotificationOpen={handleNotificationOpen}
                     />
                 )}
                 <CreateModal
@@ -291,12 +278,6 @@ const Spaces = props => {
                     onClose={handleCloseCreateSpaceClick}
                 />
             </div>
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
         </div>
     );
 };
