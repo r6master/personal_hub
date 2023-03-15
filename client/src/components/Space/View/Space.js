@@ -484,6 +484,7 @@ const Space = props => {
                             onChapterOpen={handleChapterOpen}
                             isChapterOpen={isChapterOpen}
                             renderContentsOption={renderContentsOption}
+                            setIsContentList={setIsContentList} isContentList={isContentList}
                         />
                     </div>,
                 );
