@@ -133,7 +133,7 @@ const Contents = props => {
     //     setIsRefreshing(false);
     // };
 
-    const handleNotificationOpen = (message, type) => {
+    const handleNotificationOpen = ({ message, type }) => {
         setNotification({
             open: true,
             message: message,

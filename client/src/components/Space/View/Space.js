@@ -106,6 +106,9 @@ const Space = props => {
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
+        if (isContentList) {
+            setIsContentList(false);
+        }
     };
 
     const [sampleData, setSampleData] = React.useState(null);
@@ -522,7 +525,8 @@ const Space = props => {
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
-                            onClickChapterButton={handleChapterFrameOpen}
+                            onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            // setIsContentList={setIsContentList} isContentList={isContentList}
                         />
                     </div>,
                 );
@@ -638,8 +642,11 @@ const Space = props => {
 
     const handleContentListOpen = () => {
         setIsContentList(!isContentList);
-        if (isMemo) {
-            setIsMemo(false);
+        // if (isMemo) {
+        //     setIsMemo(false);
+        // }
+        if (isVideoChapterOpen) {
+            setIsVideoChapterOpen(false);
         }
     };
 

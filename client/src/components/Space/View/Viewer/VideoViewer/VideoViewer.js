@@ -9,6 +9,7 @@ import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
 import ChapterToolBar from './ChapterToolBar';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
+import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PauseIcon from '../../../../Common/Icon/Pause';
@@ -54,6 +55,11 @@ const VideoViewer = props => {
         width: 0,
         height: 0,
     });
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        text: '',
+    });
+    const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
 
     const handleResize = () => {
         setScreen({
@@ -65,6 +71,9 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.id).clientHeight,
         });
     };
+    // React.useEffect(() => {
+    //     if (isContentList === true) setIsChapterOpen(false);
+    // }, [isContentList]);
 
     React.useEffect(() => {
         // initFabric();
@@ -706,6 +715,13 @@ const VideoViewer = props => {
     //     setIsChapterOpen(!isChapterOpen);
     // };
 
+    const handleVideoChapterNotificationOpen = title => {
+        setNotificationStatus({
+            open: true,
+            text: `Move to ${title}`,
+        });
+    };
+
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
@@ -731,6 +747,9 @@ const VideoViewer = props => {
         return (timeLine.currentTime / timeLine.totalTime) * 100;
     };
 
+    const handleNotificationStatusClose = value => {
+        setNotificationStatus({ ...notificationStatus, open: value });
+    };
     return (
         <>
             <div className="VideoViewer">
@@ -741,6 +760,7 @@ const VideoViewer = props => {
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime}
+                        handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                     />
                 )}
 
@@ -750,6 +770,8 @@ const VideoViewer = props => {
                     onClick={e => {
                         handleVideoPlay(!isPlay);
                     }}
+                    onMouseEnter={() => setIsTimeDisplay(true)}
+                    onMouseLeave={() => setIsTimeDisplay(false)}
                 >
                     {isControl && isPlay && isControlIcon && (
                         <button
@@ -782,14 +804,8 @@ const VideoViewer = props => {
                         onEnded={handleEnded}
                     ></video>
                 </div>
-
-                <div
-                    className="VideoSliderArea"
-                    onClick={e => {
-                        e.stopPropagation();
-                    }}
-                >
-                    <div className="TimeLine">
+                {isTimeDisplay === true ? (
+                    <div className="ButtonText3 TimeLine">
                         {timeLine.currentTime && (
                             <div className="current">
                                 {`${new Date(timeLine.currentTime * 1000)
@@ -806,14 +822,17 @@ const VideoViewer = props => {
                             </div>
                         )}
                     </div>
-                    <VideoSiderBar
-                        isControl={isControl}
-                        isThumb={isToolBar}
-                        onPlayChange={handlePlayChange}
-                        onPlayChangeCommitted={handlePlayChangeCommitted}
-                        value={videoSidebarValue()}
-                    />
-                </div>
+                ) : null}
+                <VideoSiderBar
+                    isControl={isControl}
+                    isThumb={true}
+                    onPlayChange={handlePlayChange}
+                    onPlayChangeCommitted={handlePlayChangeCommitted}
+                    value={videoSidebarValue()}
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
+                />
 
                 <div className="BottomFrame">
                     <>
@@ -848,6 +867,11 @@ const VideoViewer = props => {
                         )}
                     </>
                 </div>
+                <InfoNotification
+                    isOpen={notificationStatus.open}
+                    text={notificationStatus.text}
+                    onOpen={handleNotificationStatusClose}
+                />
             </div>
         </>
     );
