@@ -21,7 +21,6 @@ const contentMarkupsReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_CONTENT_MARK_UPS: {
-            console.log(payload);
             let content_markup = state.content_markups.find(element => element.id === payload.id);
 
             if (!content_markup) {

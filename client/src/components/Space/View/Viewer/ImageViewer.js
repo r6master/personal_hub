@@ -509,7 +509,7 @@ const ImageViewer = props => {
     const handleObjectTransform = e => {
         let target = e.target;
         if (!target.text) return;
-        console.log(target);
+
         let markup_data = {
             content_id: content.id,
             id: target.id,
@@ -785,7 +785,7 @@ const ImageViewer = props => {
             lockScalingFlip: true,
             temporary: true,
         });
-        console.log(target);
+
         renderObjectConrol(target);
         fabricObject.current.add(target);
         fabricObject.current.setActiveObject(target);
@@ -903,7 +903,7 @@ const ImageViewer = props => {
                 object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color)?.colorACode,
+                    fill: colorTypeToColor(markup.attribute.color)?.colorCode,
                     top: markup.data.y * originImage.current.height,
                     left: markup.data.x * originImage.current.width,
                     borderColor: '#ffffff',

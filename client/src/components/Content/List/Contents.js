@@ -176,7 +176,6 @@ const Contents = props => {
 
             const { is_success, result } = request.data;
             if (!is_success) {
-                console.log(request.data);
                 setNotification({
                     open: true,
                     message: 'Resource could not be added',
@@ -214,7 +213,6 @@ const Contents = props => {
             const upload_is_success = request.data.is_success;
 
             if (!upload_is_success) {
-                console.log(request.data);
                 setNotification({
                     open: true,
                     message: 'Resource could not be added',

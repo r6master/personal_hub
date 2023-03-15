@@ -900,7 +900,8 @@ const Space = props => {
                                         />
                                     }
                                 />
-                                {space.activatedContent.isActivated &&
+                                {space.activatedContent &&
+                                    space.activatedContent.isActivated &&
                                     space.users.controller !== currentUser.data.id &&
                                     (space.activatedContent.info.type === types.IMAGE_TOOL ||
                                         space.activatedContent.info.type === types.PDF_TOOL) && (
@@ -915,8 +916,8 @@ const Space = props => {
                                             }
                                         />
                                     )}
-                                {activatedContent.subContents &&
-                                    activatedContent.subContents.length > 0 && (
+                                {activatedContent?.subContents &&
+                                    activatedContent?.subContents.length > 0 && (
                                         <SideToolButton
                                             onClick={e => {
                                                 handleChapterFrameOpen();

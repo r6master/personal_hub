@@ -67,7 +67,7 @@ const VideoViewer = props => {
     };
 
     React.useEffect(() => {
-        initFabric();
+        // initFabric();
     }, [screen]);
 
     //toolbar 변경이 일어났을때
@@ -135,7 +135,7 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (!isPlay) {
-            // initFabric();
+            // // initFabric();
         } else {
             if (document.getElementById('video-' + content.id)) {
                 document.getElementById('video-' + content.id).remove();
@@ -460,7 +460,7 @@ const VideoViewer = props => {
                     },
                 }),
             );
-            initFabric();
+            // initFabric();
         }
     };
 
@@ -599,6 +599,7 @@ const VideoViewer = props => {
 
     const handleVideoPlay = value => {
         if (!isControl) return;
+
         setIsControlIcon(true);
         setIsPlay(value);
         setTimeLine({
@@ -763,9 +764,9 @@ const VideoViewer = props => {
                 >
                     {isControl && isPlay && isControlIcon && (
                         <button
-                            className="PauseButton"
+                            className="VideoControlButton Play"
                             onClick={e => {
-                                handleVideoPlay();
+                                handleVideoPlay(false);
                                 e.stopPropagation();
                             }}
                         >
@@ -774,9 +775,9 @@ const VideoViewer = props => {
                     )}
                     {isControl && !isPlay && isControlIcon && (
                         <button
-                            className="PauseButton"
+                            className="VideoControlButton Pause"
                             onClick={e => {
-                                handleVideoPlay(!isPlay);
+                                handleVideoPlay(true);
                                 e.stopPropagation();
                             }}
                         >

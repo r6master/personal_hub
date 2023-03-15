@@ -9,9 +9,6 @@ const Chat = props => {
     const { isNew, onClick } = props;
     const [isChat, setIsChat] = React.useState(false);
 
-    React.useEffect(() => {
-        console.log(isNew);
-    }, [isNew]);
     const handleClick = () => {
         let result = isChat;
         if (isChat) {

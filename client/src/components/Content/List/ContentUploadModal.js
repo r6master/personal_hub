@@ -308,7 +308,6 @@ const ContentUploadModal = props => {
 
     const handleParseJsonFile = async event => {
         try {
-            console.log('sssss');
             if (!contentData.blob) {
                 onNotificationOpen({
                     message: 'There is no video file.',
