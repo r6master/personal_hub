@@ -7,7 +7,7 @@ import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, resetContentsPage, setUsers, fetchGroupData } from '../../../actions';
+import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, fetchGroupData } from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
@@ -65,7 +65,7 @@ const Contents = props => {
     React.useEffect(() => {
         return () => {
             dispatch(resetContents());
-            dispatch(resetContentsPage());
+            dispatch(setContentsPage(0));
             if (abortControllerRef.current) {
                 abortControllerRef.current.cancel();
             }
@@ -173,7 +173,6 @@ const Contents = props => {
     }
 
     const onUploadBundle = async (values) => {
-        console.log(values)
         const request = await axios.post('/api/bundle_resource', { ...values, sub_resource: values.sub_contents, privacy_level: values.privacy_level.type }, await checkTokenExpire(),);
         const { is_success } = request.data;
         setIsCreateBundleModal(!isCreateBundleModal)
@@ -181,8 +180,8 @@ const Contents = props => {
             setNotificationStatus({
                 success: true, open: true, text: 'Uploaded!',
             })
-            dispatch(resetContentsPage());
-            onSearchContents();
+            if (contents.page.currentPage === 0) onSearchContents();
+            else dispatch(setContentsPage(0));
         } else {
             setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
@@ -258,8 +257,8 @@ const Contents = props => {
                 return
             } else {
                 setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
-                dispatch(resetContentsPage());
-                onSearchContents();
+                if (contents.page.currentPage === 0) onSearchContents();
+                else dispatch(setContentsPage(0));
             }
             if (values.privacy_level === groupPrivacyLevel) {
                 await axios.post(
