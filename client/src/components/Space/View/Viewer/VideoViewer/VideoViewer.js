@@ -34,7 +34,7 @@ import {
 } from '../../../../../actions';
 
 const VideoViewer = props => {
-    const { content, isControl, onChapterOpen, isChapterOpen, renderContentsOption, setIsContentList, isContentList } = props;
+    const { content, isControl, onChapterOpen, isChapterOpen, renderContentsOption } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -68,9 +68,6 @@ const VideoViewer = props => {
                 document.getElementById('video-' + content.id).clientHeight,
         });
     };
-    React.useEffect(() => {
-        if (isContentList === true) onChapterOpen(false);
-    }, [isContentList])
 
     React.useEffect(() => {
         initFabric();
@@ -746,7 +743,6 @@ const VideoViewer = props => {
                     <button
                         className="TimeStampButton"
                         onClick={e => {
-                            if (isContentList === true) setIsContentList(false);
                             onChapterOpen();
                             e.stopPropagation();
                         }}

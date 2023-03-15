@@ -18,11 +18,15 @@ const ContentListItem = props => {
     const currentUserID = useSelector(state => state.current_user.data.id);
 
     React.useEffect(() => {
-        setTitle(
-            content.info.type !== types.AR_CAM_TOOL && content.info.type !== types.SCREEN_SHARE_TOOL
-                ? content.info.title
-                : `${content.openBy.name}'s Screen`,
-        );
+        let title = '';
+        if (content.info.type === types.AR_CAM_TOOL) {
+            title = `${content.openBy.name}'s Cam`
+        } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
+            title = `${content.openBy.name}'s Screen`
+        } else {
+            title = content.info.title
+        }
+        setTitle(title);
     }, [title, content]);
 
     React.useEffect(() => {

@@ -42,6 +42,7 @@ import SidebarRightIcon from '../../Common/Icon/SidebarRightArrow';
 import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import CloudIcon from '../../Common/Icon/Cloud';
 import ScreenShare from '../../Common/Icon/ScreenShare';
+import Cam from '../../Common/Icon/Cam';
 import PDFViewer from './Viewer/PDFViewer';
 
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
@@ -170,10 +171,6 @@ const Space = props => {
             });
         }
     };
-
-    React.useEffect(() => {
-        if (isContentList === true && isChapterOpen === true) setIsContentList(false);
-    }, [isChapterOpen])
 
     const handleDisconnect = e => {
         e.preventDefault();
@@ -525,7 +522,13 @@ const Space = props => {
     };
 
     const handleChapterOpen = () => {
+        if (isContentList === true) setIsContentList(false);
         setIsChapterOpen(!isChapterOpen);
+    }
+
+    const handleContentListOpen = () => {
+        if (isChapterOpen === true) setIsChapterOpen(false);
+        setIsContentList(!isContentList)
     }
 
     const renderContentsOption = (status) => {
@@ -551,10 +554,23 @@ const Space = props => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
                     }}>
-                    <ScreenShare size={24} color={'#000000'} />
-                    {isText === true ?
-                        <label className="Caption1">Screen Share</label>
-                        : null}
+                    {
+                        isMobile === true ? (
+                            <>
+                                <Cam size={24} color={'#000000'} />
+                                {isText === true ?
+                                    <label className="Caption1">Camera</label>
+                                    : null}
+                            </>
+                        ) : (
+                            <>
+                                <ScreenShare size={24} color={'#000000'} />
+                                {isText === true ?
+                                    <label className="Caption1">Screen Share</label>
+                                    : null}
+                            </>
+                        )
+                    }
                 </button>
             </div>
         )
@@ -646,7 +662,7 @@ const Space = props => {
                         <div className="LeftContainer">
                             <button
                                 className={"SideButton " + (isContentList ? 'SideButtonOn' : '')}
-                                onClick={() => setIsContentList(!isContentList)}
+                                onClick={handleContentListOpen}
                             >
                                 {isContentList ?
                                     <SidebarLeftIcon size={32} color={'#2D3E60'} />
