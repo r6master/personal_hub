@@ -30,6 +30,8 @@ const INITIAL_STATE = {
         address: null, //undefined
         privacyLevel: null, //uuid
         host: null, //uuid,
+        privacyLevel: null,
+        companyId: null
     },
     users: {
         controller: null, //uuid

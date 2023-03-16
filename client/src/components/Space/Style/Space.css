@@ -457,7 +457,7 @@
     height: 100%;
     left: 0rem;
     top: 0rem;
-    z-index: 99;
+    z-index: 101;
     background-color: #FFFFFF;
     animation: slideUp 300ms ease-in-out forwards;
     border-left: 1px solid #E6E6E6;
