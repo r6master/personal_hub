@@ -12,6 +12,8 @@ const WebRTC = props => {
         onOpenShareVideoSteam,
         isShareVideoStream,
         isComponentReset,
+        isQuickCapture,
+        setIsQuickCapture,
     } = props;
     const space = useSelector(state => state.space);
     const attendees = useSelector(state => state.space.users.attendees);
@@ -51,6 +53,9 @@ const WebRTC = props => {
                         userID={userID}
                         userStatus={attendees[userID].status}
                         content={content}
+                        isQuickCapture={isQuickCapture}
+                        setIsQuickCapture={setIsQuickCapture}
+                        currentUserID={userID}
                     />,
                 );
             } else {
@@ -63,6 +68,8 @@ const WebRTC = props => {
                         isShareVideoStream={isShareVideoStream}
                         content={content}
                         isComponentReset={isComponentReset}
+                        isQuickCapture={isQuickCapture}
+                        setIsQuickCapture={setIsQuickCapture}
                     />,
                 );
             }

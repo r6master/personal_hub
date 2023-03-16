@@ -6,7 +6,7 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl, closeContent } from '../../socket';
+import { openScreenShare, openCam, updateControl, closeContent, openContent } from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
@@ -14,6 +14,8 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -25,19 +27,30 @@ const LocalVideo = props => {
         isShareVideoStream,
         isComponentReset,
         content,
+        isQuickCapture,
+        setIsQuickCapture,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
-    const videoStream = useRef(null);
+    const ref = useRef(null);
     const attendees = useSelector(state => state.space.users.attendees);
+    const space = useSelector(state => state.space.info);
     const [isPlay, setIsPlay] = React.useState(true);
     const [image, takeScreenShot] = useScreenshot({
         type: 'image/jpeg',
         quality: 0.75,
     });
     const [camTrack, setCamTrack] = React.useState(null);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
-    const getImage = () => takeScreenShot(videoStream.current);
+    const getImage = () => takeScreenShot(ref.current);
 
     useEffect(async () => {
         try {
@@ -55,7 +68,7 @@ const LocalVideo = props => {
                         onNotificationOpen(err.name + ': ' + err.message, 'error');
                     });
 
-                const video = videoStream && videoStream.current;
+                const video = ref && ref.current;
                 localStream = await getLocalStream();
                 setCamTrack(null);
 
@@ -97,7 +110,7 @@ const LocalVideo = props => {
             }
         }
         return async () => {
-            const video = videoStream && videoStream.current;
+            const video = ref && ref.current;
             await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
                     track.stop();
@@ -107,7 +120,7 @@ const LocalVideo = props => {
     }, []);
 
     useEffect(async () => {
-        const videoSrcObject = videoStream && videoStream.current && videoStream.current.srcObject;
+        const videoSrcObject = ref && ref.current && ref.current.srcObject;
         if (isComponentReset && videoSrcObject) {
             await videoSrcObject.getTracks().forEach(track => {
                 if (track.kind === 'video') {
@@ -178,9 +191,9 @@ const LocalVideo = props => {
     }, [attendees && attendees[currentUserID].networkWebrtc]);
 
     useEffect(() => {
-        if (videoStream.current.srcObject === null) return;
+        if (ref.current.srcObject === null) return;
 
-        videoStream.current.srcObject.getTracks().forEach(track => {
+        ref.current.srcObject.getTracks().forEach(track => {
             if (track.kind === 'audio') {
                 track.enabled = !attendees[currentUserID].status.mute;
             }
@@ -192,7 +205,7 @@ const LocalVideo = props => {
     }, [content]);
 
     useEffect(() => {
-        if (!content || videoStream.current.srcObject === null) return;
+        if (!content || ref.current.srcObject === null) return;
         updateVideoTrack();
     }, [content && content.isActivated]);
 
@@ -202,15 +215,29 @@ const LocalVideo = props => {
         }
     }, [isPlay]);
 
+    React.useEffect(() => {
+        if (content && content.isActivated && isQuickCapture) {
+            const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight, ref.current.clientWidth, ref.current.clientHeight);
+            const canvas = document.createElement('canvas');
+            canvas.width = ref.current.videoWidth * ratio;
+            canvas.height = ref.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                const date = new Date();
+                handleUploadContent({
+                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(date)}`,
+                    size: blob.size,
+                    blob: blob,
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
+
     const changeImageTrack = async isPlay => {
-        if (
-            !videoStream ||
-            !videoStream.current ||
-            !videoStream.current.srcObject ||
-            content.user_id !== currentUserID
-        )
+        if (!ref || !ref.current || !ref.current.srcObject || content.user_id !== currentUserID)
             return;
-        const video = videoStream && videoStream.current;
+        const video = ref && ref.current;
 
         if (!isPlay) {
             if (imageTrack) {
@@ -222,7 +249,7 @@ const LocalVideo = props => {
                 video.srcObject.addTrack(imageTrack);
                 changeTrack(imageTrack);
             } else {
-                stopVideo(videoStream.current);
+                stopVideo(ref.current);
             }
         } else {
             await video.srcObject.getTracks().forEach(track => {
@@ -242,7 +269,7 @@ const LocalVideo = props => {
     };
 
     useEffect(async () => {
-        const video = videoStream && videoStream.current;
+        const video = ref && ref.current;
         if (video.srcObject)
             await video.srcObject.getTracks().forEach(track => {
                 if (track.kind === 'video' && track.readyState === 'live') {
@@ -278,7 +305,7 @@ const LocalVideo = props => {
 
     let intervalID = null;
     function drawCanvas(canvas, img) {
-        const video = videoStream && videoStream.current;
+        const video = ref && ref.current;
         let ratio = getRatio(
             content.option.width,
             content.option.height,
@@ -330,7 +357,7 @@ const LocalVideo = props => {
     const updateVideoTrack = async () => {
         if (content && content.isActivated) {
             if (isMobile) {
-                const video = videoStream && videoStream.current;
+                const video = ref && ref.current;
                 await video.srcObject.getTracks().forEach(track => {
                     if (track.kind === 'video') {
                         track.enabled = true;
@@ -346,7 +373,7 @@ const LocalVideo = props => {
 
     const updateVideoTag = async () => {
         if (content) {
-            const video = videoStream && videoStream.current && videoStream.current.srcObject;
+            const video = ref && ref.current && ref.current.srcObject;
 
             if (
                 video &&
@@ -383,7 +410,7 @@ const LocalVideo = props => {
         } else {
             onOpenShareVideoSteam(false);
             setIsCAM(false);
-            const video = videoStream && videoStream.current && videoStream.current.srcObject;
+            const video = ref && ref.current && ref.current.srcObject;
             if (video) {
                 video.getTracks().forEach(track => {
                     if (track.kind === 'video') {
@@ -423,7 +450,7 @@ const LocalVideo = props => {
         }
 
         let stream = await navigator.mediaDevices.getUserMedia(constraints);
-        videoStream.current.srcObject = stream;
+        ref.current.srcObject = stream;
         return stream;
     };
     const getConnectedDevices = async type => {
@@ -440,7 +467,7 @@ const LocalVideo = props => {
     };
 
     const shareScreen = async () => {
-        const video = videoStream && videoStream.current;
+        const video = ref && ref.current;
         const stream = await openScreen();
 
         if (stream && video) {
@@ -473,10 +500,108 @@ const LocalVideo = props => {
         }
     };
 
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
+    const handleNotificationStatusClose = value => {
+        setNotificationStatus({ ...notificationStatus, open: value });
+    };
+
     return (
-        <div id={'video_' + currentUserID} className={isCAM ? 'Video' : 'VideoNone'}>
-            <video playsInline autoPlay muted ref={videoStream}></video>
-        </div>
+        <>
+            <div id={'video_' + currentUserID} className={isCAM ? 'Video' : 'VideoNone'}>
+                <video playsInline autoPlay muted ref={ref} crossOrigin="anonymous"></video>
+            </div>
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
+            />
+        </>
     );
 };
 export default LocalVideo;

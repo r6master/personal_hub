@@ -523,6 +523,9 @@ const Space = props => {
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -539,6 +542,9 @@ const Space = props => {
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -559,22 +565,22 @@ const Space = props => {
                 );
             }
 
-            if (
-                space.contents[i].info.module_name !== 'zinnoGLASS' &&
-                space.contents[i].info.type === types.AR_CAM_TOOL
-            ) {
-                result.push(
-                    <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
-                        key={space.contents[i].id}
-                    >
-                        <CamImageViewer
-                            content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
-                        />
-                    </div>,
-                );
-            }
+            // if (
+            //     space.contents[i].info.module_name !== 'zinnoGLASS' &&
+            //     space.contents[i].info.type === types.AR_CAM_TOOL
+            // ) {
+            //     result.push(
+            //         <div
+            //             className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+            //             key={space.contents[i].id}
+            //         >
+            //             <CamImageViewer
+            //                 content={space.contents[i]}
+            //                 isControl={space.users.controller === currentUser.data.id}
+            //             />
+            //         </div>,
+            //     );
+            // }
         }
 
         return result;
@@ -907,6 +913,8 @@ const Space = props => {
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
+                                        isQuickCapture={isQuickCapture}
+                                        setIsQuickCapture={setIsQuickCapture}
                                     />
                                 )}
                             </div>
@@ -936,16 +944,19 @@ const Space = props => {
                                         />
                                     }
                                 /> */}
-                                <SideToolButton
-                                    onClick={() => setIsQuickCapture(true)}
-                                    isActive={isQuickCapture}
-                                    activeColor={'#2D3E60'}
-                                    icon={
-                                        <QuickCaptureIcon
-                                            color={isQuickCapture ? '#ffffff' : null}
+                                {activatedContent?.isActivated &&
+                                    space.users.controller === currentUser.data.id && (
+                                        <SideToolButton
+                                            onClick={() => setIsQuickCapture(true)}
+                                            isActive={isQuickCapture}
+                                            activeColor={'#2D3E60'}
+                                            icon={
+                                                <QuickCaptureIcon
+                                                    color={isQuickCapture ? '#ffffff' : null}
+                                                />
+                                            }
                                         />
-                                    }
-                                />
+                                    )}
                                 {activatedContent?.isActivated &&
                                     space.users.controller !== currentUser.data.id &&
                                     (activatedContent.info.type === types.IMAGE_TOOL ||

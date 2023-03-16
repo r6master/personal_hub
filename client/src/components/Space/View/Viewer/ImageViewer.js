@@ -5,6 +5,7 @@ import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { v4 as uuid_v4 } from 'uuid';
 import {
     addMarkup,
@@ -34,8 +35,6 @@ import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
-import FollowIcon from '../../../Common/Icon/Follow';
-import UnFollowIcon from '../../../Common/Icon/UnFollow';
 
 const ImageViewer = props => {
     const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
@@ -55,7 +54,6 @@ const ImageViewer = props => {
     });
 
     const [stdRatio, setStdRatio] = React.useState(1);
-    // const [isFollow, setIsFollow] = React.useState(true);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
@@ -65,10 +63,6 @@ const ImageViewer = props => {
         failText: '',
         text: '',
         progress: 0,
-    });
-    const [notification, setNotification] = React.useState({
-        open: false,
-        message: null,
     });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
@@ -129,6 +123,16 @@ const ImageViewer = props => {
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current) return;
+        if (isControl) {
+            //1. default toolbar 설정
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
+        }
+
         if (content.control.zoom) {
             zoom.current = content.control.zoom;
             changeZoom(fabricObject.current, zoom.current);
@@ -194,6 +198,23 @@ const ImageViewer = props => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
         drawLaser(content.tempData.laser.data);
     }, [content.tempData && content.tempData.laser]);
+
+    React.useEffect(() => {
+        if (content.isActivated && isQuickCapture) {
+            html2canvas(imageRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    const date = new Date();
+
+                    handleUploadContent({
+                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                        size: blob.size,
+                        blob: blob,
+                    });
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -1047,9 +1068,9 @@ const ImageViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const handleNotificationStatusClose = (value) => {
-        setNotificationStatus(value)
-    }
+    const handleNotificationStatusClose = value => {
+        setNotificationStatus(value);
+    };
 
     //zoom option 변경
     const handleZoom = zoom => {
@@ -1075,10 +1096,10 @@ const ImageViewer = props => {
                 isMobile &&
                 width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
             ) {
-                setNotification({
+                setNotificationStatus({
+                    success: false,
                     open: true,
-                    isSuccess: false,
-                    message: 'The maximum zoom size has been exceeded.',
+                    text: 'The maximum zoom size has been exceeded.',
                 });
                 return;
             }
@@ -1262,12 +1283,6 @@ const ImageViewer = props => {
                 });
                 return;
             }
-            setNotificationStatus({
-                ...notificationStatus,
-                open: true,
-                text: 'Uploading',
-                success: null,
-            });
 
             let formData = new FormData();
             formData.append('file', values.blob);
@@ -1322,30 +1337,6 @@ const ImageViewer = props => {
             });
         }
     };
-
-    React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
-            html2canvas(imageRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
-                    const date = new Date();
-                    const dateText =
-                        ('00' + date.getFullYear()).slice(-2) +
-                        ('00' + (date.getMonth() + 1)).slice(-2) +
-                        ('00' + date.getDate()).slice(-2) +
-                        ('00' + date.getHours()).slice(-2) +
-                        ('00' + date.getMinutes()).slice(-2) +
-                        ('00' + date.getSeconds()).slice(-2);
-
-                    handleUploadContent({
-                        title: `qc-${content.info.title}-${dateText}`,
-                        size: blob.size,
-                        blob: blob,
-                    });
-                });
-                setIsQuickCapture(false);
-            });
-        }
-    }, [isQuickCapture]);
 
     return (
         <>
