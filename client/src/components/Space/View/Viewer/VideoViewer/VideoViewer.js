@@ -35,7 +35,7 @@ import {
 import Play from '../../../../Common/Icon/Play';
 
 const VideoViewer = props => {
-    const { content, isControl, isChapterOpen, onClickChapterButton } = props;
+    const { content, isControl, isChapterOpen, onClickChapterButton, renderContentsOption } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
@@ -754,6 +754,7 @@ const VideoViewer = props => {
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
+                        renderContentsOption={renderContentsOption}
                     />
                 )}
 
