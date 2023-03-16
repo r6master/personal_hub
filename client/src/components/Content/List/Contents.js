@@ -169,8 +169,15 @@ const Contents = props => {
         handleSearch('');
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus(value);
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const onUploadBundle = async values => {

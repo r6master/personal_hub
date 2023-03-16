@@ -260,8 +260,15 @@ const RemoteVideo = props => {
         }
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus({ ...notificationStatus, open: value });
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     return (

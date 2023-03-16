@@ -708,8 +708,15 @@ const PDFViewer = props => {
         }
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus(value);
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const eventOff = canvas => {
