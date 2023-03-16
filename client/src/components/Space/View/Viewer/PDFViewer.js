@@ -452,7 +452,6 @@ const PDFViewer = props => {
                 div.style.transform = `translateY(${
                     (num - 1) * originImages.current[num].height * ratio
                 }px)`;
-                console.log(pdfViewerRef.current);
                 pdfViewerRef.current.appendChild(div);
                 div.appendChild(canvas);
 
