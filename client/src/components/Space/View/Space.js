@@ -51,6 +51,9 @@ import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
+import EditIcon from '../../Common/Icon/Edit';
+import NoteIcon from '../../Common/Icon/NoteIcon';
+import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
@@ -78,6 +81,8 @@ const Space = props => {
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
+    const [isQuickCapture, setIsQuickCapture] = React.useState(false);
+    const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
         isOpen: false,
@@ -354,6 +359,7 @@ const Space = props => {
             setIsMemo(false);
         }
     };
+
     const handleMemoClick = () => {
         setIsMemo(!isMemo);
         if (isContentList) {
@@ -502,6 +508,9 @@ const Space = props => {
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -517,6 +526,9 @@ const Space = props => {
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -533,6 +545,9 @@ const Space = props => {
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -553,22 +568,22 @@ const Space = props => {
                 );
             }
 
-            if (
-                space.contents[i].info.module_name !== 'zinnoGLASS' &&
-                space.contents[i].info.type === types.AR_CAM_TOOL
-            ) {
-                result.push(
-                    <div
-                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
-                        key={space.contents[i].id}
-                    >
-                        <CamImageViewer
-                            content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
-                        />
-                    </div>,
-                );
-            }
+            // if (
+            //     space.contents[i].info.module_name !== 'zinnoGLASS' &&
+            //     space.contents[i].info.type === types.AR_CAM_TOOL
+            // ) {
+            //     result.push(
+            //         <div
+            //             className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+            //             key={space.contents[i].id}
+            //         >
+            //             <CamImageViewer
+            //                 content={space.contents[i]}
+            //                 isControl={space.users.controller === currentUser.data.id}
+            //             />
+            //         </div>,
+            //     );
+            // }
         }
 
         return result;
@@ -883,6 +898,8 @@ const Space = props => {
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
+                                        isQuickCapture={isQuickCapture}
+                                        setIsQuickCapture={setIsQuickCapture}
                                     />
                                 )}
                             </div>
@@ -912,6 +929,19 @@ const Space = props => {
                                         />
                                     }
                                 /> */}
+                                {activatedContent?.isActivated &&
+                                    space.users.controller === currentUser.data.id && (
+                                        <SideToolButton
+                                            onClick={() => setIsQuickCapture(true)}
+                                            isActive={isQuickCapture}
+                                            activeColor={'#2D3E60'}
+                                            icon={
+                                                <QuickCaptureIcon
+                                                    color={isQuickCapture ? '#ffffff' : null}
+                                                />
+                                            }
+                                        />
+                                    )}
                                 {activatedContent?.isActivated &&
                                     space.users.controller !== currentUser.data.id &&
                                     (activatedContent.info.type === types.IMAGE_TOOL ||

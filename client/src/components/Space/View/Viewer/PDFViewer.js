@@ -4,7 +4,7 @@ import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
-import { addControl, removeMarkup, addMarkup, updateMarkup, clearMarkups } from '../../socket';
+import { addControl, removeMarkup, addMarkup, updateMarkup, clearMarkups, openContent } from '../../socket';
 import {
     setSpaceContentControlPage,
     removeContentMarkUps,
@@ -24,23 +24,28 @@ import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { ActionCreators } from 'redux-undo';
-import FollowIcon from '../../../Common/Icon/Follow';
-import UnFollowIcon from '../../../Common/Icon/UnFollow';
+import html2canvas from 'html2canvas';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 
 const PDFViewer = props => {
-    const { content, isControl, isFollow } = props;
+    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } = props;
     const dispatch = useDispatch();
-
+    const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
-
-    const [notification, setNotification] = React.useState({
+    const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
-        message: null,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
     });
 
     const pageInfo = React.useRef({
@@ -177,6 +182,23 @@ const PDFViewer = props => {
         drawLaser(content.tempData.laser.data, content.tempData.laser.page);
     }, [content.tempData && content.tempData.laser]);
 
+    React.useEffect(() => {
+        if (content.isActivated && isQuickCapture) {
+            html2canvas(pdfViewerRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    const date = new Date();
+
+                    handleUploadContent({
+                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                        size: blob.size,
+                        blob: blob,
+                    });
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
+
     /** pdf render logic */
     const getPdfHandler = () => {
         return window['pdfjs-dist/build/pdf'];
@@ -193,13 +215,6 @@ const PDFViewer = props => {
             console.log('[ERROR] ' + e.message);
             return false;
         }
-    };
-
-    const handleNotificationStatus = isOpen => {
-        setNotification({
-            ...notification,
-            open: isOpen,
-        });
     };
 
     const initPdfInfo = async () => {
@@ -692,6 +707,10 @@ const PDFViewer = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
+    };
+
+    const handleNotificationStatusClose = value => {
+        setNotificationStatus(value);
     };
 
     const eventOff = canvas => {
@@ -1500,10 +1519,10 @@ const PDFViewer = props => {
             isMobile &&
             width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
         ) {
-            setNotification({
+            setNotificationStatus({
+                success: false,
                 open: true,
-                isSuccess: false,
-                message: 'The maximum zoom size has been exceeded.',
+                text: 'The maximum zoom size has been exceeded.',
             });
             return;
         }
@@ -1699,6 +1718,88 @@ const PDFViewer = props => {
         });
     };
 
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
     return (
         <>
             <div
@@ -1707,7 +1808,7 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScrollPage}
             >
-                {Object.keys(toolbar).length !== 0 && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.PDF_TOOL}
@@ -1741,10 +1842,14 @@ const PDFViewer = props => {
             )} */}
             {isLoading && <PageLoading />}
             <InfoNotification
-                isOpen={notification.open}
-                text={notification.message}
-                onOpen={handleNotificationStatus}
-                isSuccess={notification.isSuccess}
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
             />
         </>
     );

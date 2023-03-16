@@ -25,6 +25,7 @@ import {
     removeMarkup,
     clearMarkups,
     updateControl,
+    openContent,
 } from '../../../socket';
 import {
     addContentMarkUps,
@@ -33,14 +34,26 @@ import {
     setSpaceToolBar,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
+import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../../utils/auth';
 
 const VideoViewer = props => {
-    const { content, isControl, isChapterOpen, onClickChapterButton } = props;
+    const {
+        content,
+        isControl,
+        isChapterOpen,
+        onClickChapterButton,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+    } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
     const videoViewerRef = React.useRef(null);
     const toolbar = useSelector(state => state.space.toolbar);
     const contentMarkups = useSelector(state => state.content_markups);
+    const space = useSelector(state => state.space.info);
     const [timeLine, setTimeLine] = React.useState({
         currentTime: 0,
         totalTime: 0,
@@ -57,7 +70,11 @@ const VideoViewer = props => {
     });
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
         text: '',
+        progress: 0,
     });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
 
@@ -149,6 +166,43 @@ const VideoViewer = props => {
             }
         }
     }, [isPlay]);
+
+    // React.useEffect(() => {
+    //     if (!fabricObject.current) return;
+    //     if (isControl) {
+    //         setToolEventHandler(
+    //             {
+    //                 mode: types.PEN_TOOL,
+    //                 option: {
+    //                     weight: types.SIZE_MIDDLE,
+    //                     color: types.MARK_UP_COLOR_GREEN,
+    //                 },
+    //             },
+    //             fabricObject.current,
+    //         );
+    //     } else {
+    //         eventOff();
+    //     }
+    // }, [isControl]);
+
+    React.useEffect(() => {
+        if (content.isActivated && isQuickCapture) {
+            const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
+            const canvas = document.createElement('canvas');
+            canvas.width = ref.current.videoWidth * ratio;
+            canvas.height = ref.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                const date = new Date();
+                handleUploadContent({
+                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    size: blob.size,
+                    blob: blob,
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
 
     //toolbar option이 변경되었을때 tool option 설정
     const setToolEventHandler = (tool, fCanvas) => {
@@ -712,6 +766,89 @@ const VideoViewer = props => {
     const handleNotificationStatusClose = value => {
         setNotificationStatus({ ...notificationStatus, open: value });
     };
+
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
     return (
         <>
             <div className="VideoViewer">
@@ -735,7 +872,7 @@ const VideoViewer = props => {
                     onMouseEnter={() => setIsTimeDisplay(true)}
                     onMouseLeave={() => setIsTimeDisplay(false)}
                 >
-                    {isControl && isPlay && isControlIcon && (
+                    {!isQuickCapture && isControl && isPlay && isControlIcon && (
                         <button
                             className="VideoControlButton Play"
                             onClick={e => {
@@ -746,7 +883,7 @@ const VideoViewer = props => {
                             <Play size={50} color="#FFFFFF" />
                         </button>
                     )}
-                    {isControl && !isPlay && isControlIcon && (
+                    {!isQuickCapture && isControl && !isPlay && isControlIcon && (
                         <button
                             className="VideoControlButton Pause"
                             onClick={e => {
@@ -760,6 +897,7 @@ const VideoViewer = props => {
                     <video
                         id={'VideoViewer_' + content.id}
                         src={content.info.url}
+                        crossOrigin="anonymous"
                         ref={ref}
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
@@ -831,8 +969,13 @@ const VideoViewer = props => {
                 </div>
                 <InfoNotification
                     isOpen={notificationStatus.open}
+                    progressValue={notificationStatus.progress}
                     text={notificationStatus.text}
                     onOpen={handleNotificationStatusClose}
+                    buttonText={'Cancel'}
+                    isSuccess={notificationStatus.success}
+                    successText={notificationStatus.successText}
+                    failText={notificationStatus.failText}
                 />
             </div>
         </>
