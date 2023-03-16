@@ -55,6 +55,7 @@ import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import EditIcon from '../../Common/Icon/Edit';
 import NoteIcon from '../../Common/Icon/NoteIcon';
+import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import UnFollowIcon from '../../Common/Icon/UnFollow';
@@ -79,6 +80,7 @@ const Space = props => {
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
+    const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -274,9 +276,11 @@ const Space = props => {
                 <div key={space.users.controller} className="Avatar">
                     <UserAvatar
                         user={{
-                            first_name: space.users.attendees[space.users.controller].info.firstName,
+                            first_name:
+                                space.users.attendees[space.users.controller].info.firstName,
                             last_name: space.users.attendees[space.users.controller].info.lastName,
-                            profile_url: space.users.attendees[space.users.controller].info.profileUrl,
+                            profile_url:
+                                space.users.attendees[space.users.controller].info.profileUrl,
                         }}
                         size={50}
                         isController={true}
@@ -287,40 +291,42 @@ const Space = props => {
             let ncUser = [];
             for (let key in space.users.attendees) {
                 if (key !== space.users.controller) {
-                    ncUser.push({ ...space.users.attendees[key].info, id: key })
+                    ncUser.push({ ...space.users.attendees[key].info, id: key });
                 }
             }
 
             const ncUserLimit = 4;
-            const tmp = ncUser.slice(ncUserLimit - 1,);
-            const userTitle = tmp.map((t, i) =>
-                <div key={i}>
-                    {`${t.firstName} ${t.lastName} \n`}
-                </div>
-            );
+            const tmp = ncUser.slice(ncUserLimit - 1);
+            const userTitle = tmp.map((t, i) => (
+                <div key={i}>{`${t.firstName} ${t.lastName} \n`}</div>
+            ));
 
             for (let i = 0; i < ncUser.length; i++) {
-                if (i === (ncUserLimit - 1) && ncUser.length >= ncUserLimit) {
+                if (i === ncUserLimit - 1 && ncUser.length >= ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].id}>
                             <StyledToolTip title={userTitle} arrow>
-                                <div className='CountAvatar'>
-                                    <label className='Body1'>+{ncUser.length - (ncUserLimit - 1)}</label>
+                                <div className="CountAvatar">
+                                    <label className="Body1">
+                                        +{ncUser.length - (ncUserLimit - 1)}
+                                    </label>
                                 </div>
                             </StyledToolTip>
-                        </div>
+                        </div>,
                     );
                     return result;
                 }
 
                 let tempAvatar = (
-                    <UserAvatar user={{
-                        first_name: ncUser[i].firstName,
-                        last_name: ncUser[i].lastName,
-                        profile_url: ncUser[i].profileUrl,
-                    }}
-                        size={50} />
-                )
+                    <UserAvatar
+                        user={{
+                            first_name: ncUser[i].firstName,
+                            last_name: ncUser[i].lastName,
+                            profile_url: ncUser[i].profileUrl,
+                        }}
+                        size={50}
+                    />
+                );
 
                 tempAvatar = (
                     <div key={ncUser[i].id} className="Avatar">
@@ -350,6 +356,7 @@ const Space = props => {
             setIsMemo(false);
         }
     };
+
     const handleMemoClick = () => {
         setIsMemo(!isMemo);
         if (isContentList) {
@@ -490,11 +497,17 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.IMAGE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
+                    <div
+                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        key={space.contents[i].id}
+                    >
                         <ImageViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -502,11 +515,17 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.PDF_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
+                    <div
+                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        key={space.contents[i].id}
+                    >
                         <PDFViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isFollow={isFollow}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -514,12 +533,18 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.VIDEO_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
+                    <div
+                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        key={space.contents[i].id}
+                    >
                         <VideoViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            isQuickCapture={isQuickCapture}
+                            setIsQuickCapture={setIsQuickCapture}
+                            currentUserID={currentUser.data.id}
                         />
                     </div>,
                 );
@@ -527,7 +552,10 @@ const Space = props => {
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
+                    <div
+                        className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+                        key={space.contents[i].id}
+                    >
                         <BundleViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
@@ -537,19 +565,22 @@ const Space = props => {
                 );
             }
 
-            if (
-                space.contents[i].info.module_name !== 'zinnoGLASS' &&
-                space.contents[i].info.type === types.AR_CAM_TOOL
-            ) {
-                result.push(
-                    <div className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'} key={space.contents[i].id}>
-                        <CamImageViewer
-                            content={space.contents[i]}
-                            isControl={space.users.controller === currentUser.data.id}
-                        />
-                    </div>,
-                );
-            }
+            // if (
+            //     space.contents[i].info.module_name !== 'zinnoGLASS' &&
+            //     space.contents[i].info.type === types.AR_CAM_TOOL
+            // ) {
+            //     result.push(
+            //         <div
+            //             className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
+            //             key={space.contents[i].id}
+            //         >
+            //             <CamImageViewer
+            //                 content={space.contents[i]}
+            //                 isControl={space.users.controller === currentUser.data.id}
+            //             />
+            //         </div>,
+            //     );
+            // }
         }
 
         return result;
@@ -558,60 +589,69 @@ const Space = props => {
     const handleChapterOpen = () => {
         if (isContentList === true) setIsContentList(false);
         setIsVideoChapterOpen(!isVideoChapterOpen);
-    }
+    };
 
-    const renderContentsOption = (status) => {
+    const renderContentsOption = status => {
         let isText = false;
         if (status === 'textSkip') isText = false;
         else if (status === 'full') isText = true;
 
         return (
             <div className="ContentTopOptionContainer">
-                <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
+                <button
+                    className="OptionButton"
+                    style={{
+                        padding: isText ? '6px 41px' : '6px 32px',
+                        height: isText ? '72px' : '36px',
+                    }}
                     onClick={() => {
                         handleContentOpen();
-                    }}>
+                    }}
+                >
                     <CloudIcon size={24} color={'#000000'} />
-                    {isText === true ?
-                        <label className="Caption1">Open Content</label>
-                        : null}
+                    {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
-                <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
+                <button
+                    className="OptionButton"
+                    style={{
+                        padding: isText ? '6px 41px' : '6px 32px',
+                        height: isText ? '72px' : '36px',
+                    }}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
-                    }}>
-                    {
-                        isMobile === true ? (
-                            <>
-                                <Cam size={24} color={'#000000'} />
-                                {isText === true ?
-                                    <label className="Caption1">Camera</label>
-                                    : null}
-                            </>
-                        ) : (
-                            <>
-                                <ScreenShare size={24} color={'#000000'} />
-                                {isText === true ?
-                                    <label className="Caption1">Screen Share</label>
-                                    : null}
-                            </>
-                        )
-                    }
+                    }}
+                >
+                    {isMobile === true ? (
+                        <>
+                            <Cam size={24} color={'#000000'} />
+                            {isText === true ? <label className="Caption1">Camera</label> : null}
+                        </>
+                    ) : (
+                        <>
+                            <ScreenShare size={24} color={'#000000'} />
+                            {isText === true ? (
+                                <label className="Caption1">Screen Share</label>
+                            ) : null}
+                        </>
+                    )}
                 </button>
             </div>
-        )
-    }
+        );
+    };
 
     const renderContentList = () => {
         return (
             <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
-                {space.users.controller === currentUser.data.id ?
-                    renderContentsOption('full')
+                {space.users.controller === currentUser.data.id
+                    ? renderContentsOption('full')
                     : null}
-                <div className="ContentListBox" style={{ marginTop: space.users.controller === currentUser.data.id ? '72px' : '' }}>
+                <div
+                    className="ContentListBox"
+                    style={{
+                        marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
+                    }}
+                >
                     {space &&
                         space.contents &&
                         space.contents.map(element => (
@@ -701,26 +741,34 @@ const Space = props => {
                     <div className="TopBarContainer">
                         <div className="LeftContainer">
                             <button
-                                className={"SideButton " + (isContentList ? 'SideButtonOn' : '')}
+                                className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
                                 onClick={handleContentListOpen}
                             >
-                                {isContentList ?
+                                {isContentList ? (
                                     <SidebarLeftIcon size={32} color={'#2D3E60'} />
-                                    :
+                                ) : (
                                     <SidebarRightIcon size={32} color={'#2D3E60'} />
-                                }
+                                )}
                             </button>
                             <div className="SpaceInfoBox">
-                                <StyledTooltipItem value={space.info.title} className="ButtonText1 SpaceTitle " />
+                                <StyledTooltipItem
+                                    value={space.info.title}
+                                    className="ButtonText1 SpaceTitle "
+                                />
                                 <button
                                     className="Body2 AttendeesButton"
                                     onClick={() => setIsAttendeesModal(!isAttendeesModal)}
                                 >
-                                    {space.users.attendees && (Object.keys(space.users.attendees).length === 1 ? '1 Participant' : `${Object.keys(space.users.attendees).length} Participants`)}
+                                    {space.users.attendees &&
+                                        (Object.keys(space.users.attendees).length === 1
+                                            ? '1 Participant'
+                                            : `${
+                                                  Object.keys(space.users.attendees).length
+                                              } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
-                            </div >
-                        </div >
+                            </div>
+                        </div>
                         <div className="RightContainer">
                             <button
                                 className="ControlButton"
@@ -729,9 +777,7 @@ const Space = props => {
                             >
                                 <span className="ButtonText2">Control</span>
                             </button>
-                            <div className="AvatarList">
-                                {space && renderAvatar(space)}
-                            </div>
+                            <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
                                 <SoundButton
                                     BGColor={'#D3F5D0'}
@@ -803,7 +849,8 @@ const Space = props => {
                                         fontSize="10px"
                                     />
                                 )}
-                                <Leave onClick={toggleExitModal}
+                                <Leave
+                                    onClick={toggleExitModal}
                                     BGColor={'#F2F2F2'}
                                     iconColor={'#4C4C4C'}
                                     hoverIconColor={'#FFFFFF'}
@@ -811,18 +858,23 @@ const Space = props => {
                                 />
                             </div>
                         </div>
-                    </div >
+                    </div>
 
                     <div className="ContentsContainer">
-                        {
-                            space.users.controller === currentUser.data.id && !isShareVideoStream && !isContentList && !isVideoChapterOpen ? (
-                                renderContentsOption('textSkip')
-                            ) : null
-                        }
+                        {space.users.controller === currentUser.data.id &&
+                        !isShareVideoStream &&
+                        !isContentList &&
+                        !isVideoChapterOpen
+                            ? renderContentsOption('textSkip')
+                            : null}
 
                         {renderContentList()}
 
-                        <div ref={ref} className="ContentsScreen" style={{ marginLeft: isContentList === true ? '320px' : '' }}>
+                        <div
+                            ref={ref}
+                            className="ContentsScreen"
+                            style={{ marginLeft: isContentList === true ? '320px' : '' }}
+                        >
                             {space.activatedContent && !space.activatedContent.id && (
                                 <img
                                     alt="temp-screen"
@@ -861,6 +913,8 @@ const Space = props => {
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
+                                        isQuickCapture={isQuickCapture}
+                                        setIsQuickCapture={setIsQuickCapture}
                                     />
                                 )}
                             </div>
@@ -890,6 +944,19 @@ const Space = props => {
                                         />
                                     }
                                 /> */}
+                                {activatedContent?.isActivated &&
+                                    space.users.controller === currentUser.data.id && (
+                                        <SideToolButton
+                                            onClick={() => setIsQuickCapture(true)}
+                                            isActive={isQuickCapture}
+                                            activeColor={'#2D3E60'}
+                                            icon={
+                                                <QuickCaptureIcon
+                                                    color={isQuickCapture ? '#ffffff' : null}
+                                                />
+                                            }
+                                        />
+                                    )}
                                 {activatedContent?.isActivated &&
                                     space.users.controller !== currentUser.data.id &&
                                     (activatedContent.info.type === types.IMAGE_TOOL ||
@@ -941,8 +1008,8 @@ const Space = props => {
                             </div>
                         )}
                         {renderModal()}
-                    </div >
-                </div >
+                    </div>
+                </div>
             )}
             <Notification
                 visible={notification.open}
@@ -966,38 +1033,34 @@ const Space = props => {
                     handleExitSpace();
                 }}
             />
-            {
-                space.users.controller !== currentUser.data.id && (
-                    <MessageBox
-                        title="Leave Space"
-                        description="Would you like to leave the space?"
-                        buttonText1="Leave"
-                        isOpen={isExit}
-                        buttonCount={2}
-                        onClick={() => {
-                            handleExitSpace();
-                        }}
-                        onCancel={toggleExitModal}
-                    />
-                )
-            }
-            {
-                space.users.controller === currentUser.data.id && (
-                    <MessageBox
-                        title="End Space"
-                        description="Would you like to end the space? If you don’t want, you can just leave the space."
-                        buttonText1="End"
-                        buttonText2="Leave"
-                        isOpen={isExit}
-                        buttonCount={3}
-                        onClick1={handleEndSpace}
-                        onClick2={() => {
-                            handleExitSpace();
-                        }}
-                        onCancel={toggleExitModal}
-                    />
-                )
-            }
+            {space.users.controller !== currentUser.data.id && (
+                <MessageBox
+                    title="Leave Space"
+                    description="Would you like to leave the space?"
+                    buttonText1="Leave"
+                    isOpen={isExit}
+                    buttonCount={2}
+                    onClick={() => {
+                        handleExitSpace();
+                    }}
+                    onCancel={toggleExitModal}
+                />
+            )}
+            {space.users.controller === currentUser.data.id && (
+                <MessageBox
+                    title="End Space"
+                    description="Would you like to end the space? If you don’t want, you can just leave the space."
+                    buttonText1="End"
+                    buttonText2="Leave"
+                    isOpen={isExit}
+                    buttonCount={3}
+                    onClick1={handleEndSpace}
+                    onClick2={() => {
+                        handleExitSpace();
+                    }}
+                    onCancel={toggleExitModal}
+                />
+            )}
         </>
     );
 };
