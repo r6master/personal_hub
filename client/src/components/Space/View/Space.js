@@ -153,6 +153,7 @@ const Space = props => {
         return () => {
             dispatch(resetSpace());
             dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
             window.removeEventListener('beforeunload', e =>
                 handleDisconnect(e, space.id, currentUser.data.id),
             );

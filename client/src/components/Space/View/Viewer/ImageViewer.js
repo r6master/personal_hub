@@ -68,6 +68,10 @@ const ImageViewer = props => {
         initFabric();
         // setIsFollow(true);
     }, []);
+    React.useEffect(() => {
+        console.log(toolbar);
+        console.log({ content });
+    }, [toolbar]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null) return;

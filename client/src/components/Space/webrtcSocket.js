@@ -237,14 +237,14 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             }
 
             let attendees = store.getState().space.users.attendees;
-            if (!attendees[targetID]) return;
+
             let user = null;
             if (event.track.kind === 'audio') {
                 user = {
                     [targetID]: {
                         ...attendees[targetID],
                         status: {
-                            ...attendees[targetID].status,
+                            ...attendees[targetID]?.status,
                             audioTrack: event.track,
                         },
                     },
