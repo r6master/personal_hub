@@ -445,12 +445,14 @@ const PDFViewer = props => {
             var renderTask = page.render(renderContext);
             // Wait for rendering to finish
             renderTask.promise.then(function () {
+                if (!pdfViewerRef.current) return;
                 let div = document.createElement('div');
                 div.className = `pdf-canvas pdf-canvas-${content.id}`;
                 div.id = 'page-' + content.id + '-' + num;
                 div.style.transform = `translateY(${
                     (num - 1) * originImages.current[num].height * ratio
                 }px)`;
+                console.log(pdfViewerRef.current);
                 pdfViewerRef.current.appendChild(div);
                 div.appendChild(canvas);
 

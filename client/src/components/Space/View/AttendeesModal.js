@@ -133,7 +133,9 @@ const AttendeesModal = props => {
                     </div>,
                 );
             } else {
-                if (space.users.attendees[key].status.networkStream === 'connected') {
+                console.log(space.users.attendees[key]);
+                if (space.users.attendees[key] === undefined) return;
+                if (space.users.attendees[key]?.status.networkStream === 'connected') {
                     color = '#14B474;';
                     status = 'StreamConnected';
                 } else {

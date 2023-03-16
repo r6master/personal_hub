@@ -19,7 +19,7 @@ import {
     RESET_CONTENT_MARK_UP_LASER,
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
-    SET_SPACE_CONTENT_CONTROL_TIMELINE
+    SET_SPACE_CONTENT_CONTROL_TIMELINE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -439,7 +439,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 };
             }
         }
-        
+
         case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.id);
@@ -490,7 +490,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = {
                 ...contents[idx],
                 control: {
-                    ...contents[idx].control,
+                    ...contents[idx]?.control,
                     isPlay: payload.isPlay,
                     timeline: payload.timeline,
                 },
@@ -523,7 +523,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
-            if(!payload.content_id) return;
+            if (!payload.content_id) return;
             let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
