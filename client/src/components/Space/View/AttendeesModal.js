@@ -112,6 +112,8 @@ const AttendeesModal = props => {
                 } else {
                     status += ' WebRTCDisconnected';
                 }
+
+                if (space.users.attendees[key] === undefined) return;
                 result.push(
                     <div className="UserList ModalRow">
                         <UserAvatar
@@ -133,7 +135,6 @@ const AttendeesModal = props => {
                     </div>,
                 );
             } else {
-                console.log(space.users.attendees[key]);
                 if (space.users.attendees[key] === undefined) return;
                 if (space.users.attendees[key]?.status.networkStream === 'connected') {
                     color = '#14B474;';

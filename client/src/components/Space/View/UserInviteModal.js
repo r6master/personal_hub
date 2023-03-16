@@ -142,7 +142,7 @@ function UserInviteModal(props) {
             <div className="InviteModalHeader">
                 <ArrowLeft size="24" onClick={handleArrowBack} />
                 <label className="ButtonText1">Invite user</label>
-                <Cross size="12" onClick={handleModalClose} />
+                <Cross size="24" onClick={handleModalClose} />
             </div>
             <div className="InviteModalContent">
                 <div

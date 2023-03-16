@@ -35,10 +35,10 @@ const InfoNotification = props => {
                 failText: failText,
                 text: text,
                 progress: 0,
-            })
+            });
         }
-        setIsOpenNotification(false)
-    }
+        setIsOpenNotification(false);
+    };
 
     React.useEffect(() => {
         if (isOpen === false && text) {
@@ -53,13 +53,13 @@ const InfoNotification = props => {
 
     React.useEffect(() => {
         if (isOpenNotification !== isOpen) {
-            setIsOpenNotification(isOpen)
+            setIsOpenNotification(isOpen);
         }
     }, [isOpen]);
 
     React.useEffect(() => {
         if (!isOpenNotification) return;
-        setSuccess(null)
+        setSuccess(null);
         if (isSuccess !== null || isSuccess !== undefined) setSuccess(isSuccess);
         if (progressValue || progressValue === 0) setProgress(progressValue);
         else {
@@ -70,27 +70,24 @@ const InfoNotification = props => {
         }
     }, [isOpenNotification]);
 
-
     React.useEffect(() => {
-        if (isSuccess !== undefined) setSuccess(isSuccess)
+        if (isSuccess !== undefined) setSuccess(isSuccess);
     }, [isSuccess]);
 
     React.useEffect(() => {
         if (isSuccess && success === true) {
             setTimeout(() => {
                 handleClose();
-            }, 1000)
+            }, 1000);
         }
-    }, [success])
-
-
-    React.useEffect(() => {
-        console.log(text, progressValue, buttonText, isSuccess)
-        if (progressValue || progressValue === 0) setProgress(progressValue)
-    }, [progressValue])
+    }, [success]);
 
     React.useEffect(() => {
-        if (progress === null) return
+        if (progressValue || progressValue === 0) setProgress(progressValue);
+    }, [progressValue]);
+
+    React.useEffect(() => {
+        if (progress === null) return;
         // if (progress >= 100) {
         //     setIsCompleted(true);
         //     setTimeout(() => {
@@ -111,13 +108,13 @@ const InfoNotification = props => {
         // 성공 여부 존재
         if (success !== null) {
             result.push(
-                <div className="InfoNotificationCheck" key='success'>
+                <div className="InfoNotificationCheck" key="success">
                     {success === true ? <ConfirmCheck /> : <Fail />}
                 </div>,
             );
             if (progress !== null) {
                 result.push(
-                    <div className="InfoNotificationText Body1" key='successFail'>
+                    <div className="InfoNotificationText Body1" key="successFail">
                         {success === true ? successText : failText}
                     </div>,
                 );
@@ -127,7 +124,14 @@ const InfoNotification = props => {
         if (progress !== null && success === null && progress !== undefined) {
             result.push(
                 <div key="progress" className="InfoNotificationProgress">
-                    <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                    <div
+                        style={{
+                            position: 'relative',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
                         <CircularProgress
                             sx={{
                                 color: '#3E7BFA',
@@ -159,23 +163,26 @@ const InfoNotification = props => {
             // }
             // progress 없음 = only text
         } else if (progress === null || progress === undefined) {
-            result.push(<div className="InfoNotificationText Body1" key='text'>{text}</div>);
+            result.push(
+                <div className="InfoNotificationText Body1" key="text">
+                    {text}
+                </div>,
+            );
         }
-        if (result === []) return
+        if (result === []) return;
         return result;
     };
 
     return (
         <div
             // className={'InfoNotification Body1 ' + (isOpenNotification ? 'Show' : (isHide ? 'Hide' : ''))
-            className={'InfoNotification Body1 ' + (isOpenNotification ? 'Show' : '')
-            }
+            className={'InfoNotification Body1 ' + (isOpenNotification ? 'Show' : '')}
             style={{
                 gap: success ? '8px' : '16px',
             }}
         >
             {renderItem()}
-        </div >
+        </div>
     );
 };
 

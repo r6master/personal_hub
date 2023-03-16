@@ -130,11 +130,11 @@ const Space = props => {
 
         return () => {
             dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
             setSpaceChat({
                 isNew: false,
                 messages: [],
             });
-            dispatch(resetSpaceActivatedContent());
         };
     }, []);
 
@@ -151,6 +151,8 @@ const Space = props => {
         );
         window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
         return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
             window.removeEventListener('beforeunload', e =>
                 handleDisconnect(e, space.id, currentUser.data.id),
             );
@@ -655,18 +657,22 @@ const Space = props => {
         if (!space) return;
         return (
             <>
-                <ContentsSearchModal
-                    isOpen={isOpenContentSearch}
-                    onClose={handleContentOpen}
-                    onNotificationOpen={handleNotificationOpen}
-                    spaceID={space.id}
-                />
-                <AttendeesModal
-                    isOpen={isAttendeesModal}
-                    space={space}
-                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                    sampleData={sampleData}
-                />
+                {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={handleContentOpen}
+                        onNotificationOpen={handleNotificationOpen}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                {isAttendeesModal ? (
+                    <AttendeesModal
+                        isOpen={isAttendeesModal}
+                        space={space}
+                        onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        sampleData={sampleData}
+                    />
+                ) : null}
             </>
         );
     };
