@@ -170,9 +170,12 @@ const ContentUploadModal = props => {
             updator_id: currentUserID,
             privacy_level: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769',
             privacy_level_description: companyPrivacyLevel?.description,
+            chapters: null,
         });
 
         setIsJsonValid(true);
+        setInfoFile({ name: '', size: '' });
+        setInfoFileProgress(0);
     };
 
     const resetModal = () => {
@@ -196,6 +199,8 @@ const ContentUploadModal = props => {
         setFileName('');
         setThumbnailSrc('');
         setIsJsonValid(true);
+        setInfoFile({ name: '', size: '' });
+        setInfoFileProgress(0);
         // dispatch(resetPrivacyLevel);
     };
 
@@ -216,6 +221,8 @@ const ContentUploadModal = props => {
         });
         setFileName('');
         setThumbnailSrc('');
+        setInfoFile({ name: '', size: '' });
+        setInfoFileProgress(0);
     };
 
     const getAcceptedFileTypes = () => {
@@ -325,11 +332,17 @@ const ContentUploadModal = props => {
         });
     };
 
+    const InfoFileUploadFail = () => {
+        setInfoFile({ name: '', size: '' });
+        setInfoFileProgress(0);
+    }
+
     const handleParseJsonFile = async event => {
         try {
             if (!contentData.blob) {
                 setNotificationStatus({ open: true, success: false, text: 'There is no video file.' });
                 event.target.value = '';
+                InfoFileUploadFail()
                 return;
             }
 
@@ -339,21 +352,24 @@ const ContentUploadModal = props => {
             ) {
                 setNotificationStatus({ open: true, success: false, text: 'Error!' });
                 event.target.value = '';
+                InfoFileUploadFail()
                 return;
             }
 
             let data = await event.target.files[0].text();
             const chapters = JSON.parse(data).chapters;
+            let tmp = event.target.files[0];
+            setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
             if (chapters) {
                 setIsJsonValid(true);
-                let tmp = event.target.files[0];
-                setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 for (let i = 0; i < chapters.length; i++) {
                     if (
                         !chapters[i].timestamp ||
                         !moment(chapters[i].timestamp, 'HH:mm:ss', true).isValid()
                     ) {
                         setNotificationStatus({ open: true, success: false, text: 'There is no timestamp value' });
+                        event.target.value = '';
+                        InfoFileUploadFail()
                         return;
                     }
 
@@ -362,13 +378,14 @@ const ContentUploadModal = props => {
                         chapters[i].info.keywords &&
                         chapters[i].info.keywords.length > 0
                     ) {
-                        chapters[i].info.keywords.map(item => {
+                        for (let item of chapters[i].info.keywords) {
                             if (typeof item !== 'string') {
                                 setNotificationStatus({ open: true, success: false, text: 'Keyword is not a string' });
                                 event.target.value = '';
-                                return;
+                                InfoFileUploadFail()
+                                return
                             }
-                        });
+                        }
                     }
 
                     let a = chapters[i].timestamp.split(':');
@@ -385,19 +402,15 @@ const ContentUploadModal = props => {
                         ...contentData,
                         chapters: chapters,
                     });
+                    setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
                 }, 300);
             } else {
-                let tmp = event.target.files[0];
-                setInfoFile({ name: tmp.name.normalize('NFC'), size: tmp.size });
                 setIsJsonValid(false);
+                setNotificationStatus({ open: true, success: false, text: 'Error!' });
             }
-            setContentData({
-                ...contentData,
-                chapters: chapters,
-            });
-            setNotificationStatus({open: true, success: true, text: 'Information File has been added successfully'});
         } catch (e) {
-            setNotificationStatus({open: true, success: false, text: 'Information File could not be added'});
+            setNotificationStatus({ open: true, success: false, text: 'Failed' });
+            InfoFileUploadFail()
         }
     };
 
@@ -798,7 +811,7 @@ const ContentUploadModal = props => {
                         defaultCollapseIcon={<ExpandMore />}
                         defaultExpandIcon={<ChevronRight />}
                         onNodeToggle={handleTreeItemToggle}
-                        // sx={{ overflowY: 'auto' }}
+                    // sx={{ overflowY: 'auto' }}
                     >
                         {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
                     </TreeView>
@@ -922,7 +935,7 @@ const ContentUploadModal = props => {
                 width={'43.25rem'}
                 height={'50.75rem'}
                 action={null}
-                // isDisabled={ableToUpload}
+            // isDisabled={ableToUpload}
             />
             <AutoChapterCapturingModal
                 isOpen={isAutoCut}
