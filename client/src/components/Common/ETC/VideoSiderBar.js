@@ -7,6 +7,7 @@ const VideoSiderBarStyle = styled(Slider)(({ props }) => ({
     color: '#FFFFFF',
     width: '100%',
     height: 4,
+    zIndex: '50',
     '& .MuiSlider-track': {
         border: 'none',
     },
@@ -49,6 +50,7 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)(() => ({
     color: '#FFFFFF',
     width: '100%',
     height: 4,
+    zIndex: '50',
     '& .MuiSlider-track': {
         border: 'none',
     },

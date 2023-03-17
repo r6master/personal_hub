@@ -93,7 +93,7 @@ const ChapterToolBar = props => {
                                     className={'Caption1 Time ' + (isActivate ? 'NowTime' : '')}
                                     style={{ cursor: isControl ? 'pointer' : 'default' }}
                                 >
-                                    {formatTimeHIS(nowSeconds, true)}
+                                    {formatTimeHIS(nowSeconds, true).length === 4 ? `0${formatTimeHIS(nowSeconds, true)}` : formatTimeHIS(nowSeconds, true)}
                                 </label>
                                 <label className="Title Body2" style={{ color: isActivate ? '#3E7BFA' : '', cursor: isControl ? 'pointer' : 'default' }}>
                                     {chapters[i].title}
