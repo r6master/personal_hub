@@ -87,7 +87,7 @@ const PDFViewer = props => {
 
     const [isSendPan, setIsSendPan] = React.useState(true);
 
-    const resizePosition = () =>{
+    const resizePosition = () => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         Object.keys(tempDiv).map((key, value) => {
             let pageNum = Number(
@@ -95,38 +95,47 @@ const PDFViewer = props => {
             );
 
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
-            const height = originImages.current[pageNum].height * (zoom.current * 0.01);
 
+            tempDiv[value].style.transform = `translateY(${
+                (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
+            }px)`;
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
             ) {
+                tempDiv[value].style.transform = tempDiv[value].style.transform + ' translateX(0%)';
                 tempDiv[value].style.left = '0px';
             }
 
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth > width
             ) {
                 tempDiv[value].style.left = '50%';
                 tempDiv[value].style.transform =
                     tempDiv[value].style.transform + ' translateX(-50%)';
             }
         });
-    }
+    };
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-        document.addEventListener('resize',resizePosition);
 
         return () => {
-            document.removeEventListener('resize',resizePosition);
             clearIntervals();
         };
     }, []);
+
+    React.useEffect(() => {
+        resizePosition();
+        console.log('resize')
+    }, [
+        document.getElementById(`pdfViewer_${content.id}`) &&
+            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
+    ]);
 
     //control 동기화
     React.useEffect(() => {
@@ -150,7 +159,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(originImages.current).length == 0) return;
 
-        if(content.isActivated) {
+        if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -160,7 +169,7 @@ const PDFViewer = props => {
                     }),
                 );
             }
-    
+
             //2.zoom, pan값 sync
             zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
             pan.current = content.control.pan
@@ -169,16 +178,15 @@ const PDFViewer = props => {
                       x: 0,
                       y: 0,
                   };
-    
+
             applyPan(pan.current);
-    
+
             const scrollPage = getScrollPage(pdfViewerRef.current);
             renderPages(scrollPage);
             garbageCollector();
         } else {
             clearIntervals();
         }
-        
     }, [content.isActivated]);
 
     //toolbar 변경이 일어났을때
@@ -186,7 +194,6 @@ const PDFViewer = props => {
         if (content.isActivated) {
             setToolEvents(toolbar);
         }
-        
     }, [toolbar]);
 
     React.useEffect(() => {
@@ -865,20 +872,19 @@ const PDFViewer = props => {
         }
     };
 
-    const setToolEvents = (toolbar) => {
+    const setToolEvents = toolbar => {
         const maxPage = pageInfo.current.totalPage;
         const currentPage = pageInfo.current.currentPage;
         const currentWindow = calculateRenderWindow(maxPage, currentPage);
 
-        currentWindow.map(page =>{
-            if(fabricObjects[page]) {
+        currentWindow.map(page => {
+            if (fabricObjects[page]) {
                 setToolEvent(toolbar, fabricObjects[page]);
             } else {
                 console.log(`[${page}] failed to set tool bar`);
             }
-            
-        })
-    }
+        });
+    };
 
     const setToolEvent = (tool, fCanvas) => {
         try {
@@ -1221,7 +1227,7 @@ const PDFViewer = props => {
                     canvas.remove(o);
                 }
             });
-    
+
             if (object === null) {
                 if (markup.mode === types.WAND_TOOL) {
                     object = new fabric.Path(
@@ -1250,7 +1256,7 @@ const PDFViewer = props => {
                         },
                     });
                 }
-    
+
                 if (markup.mode === types.PEN_TOOL) {
                     object = new fabric.Path(
                         coordinateToPathRatio(
@@ -1271,7 +1277,7 @@ const PDFViewer = props => {
                         },
                     );
                 }
-    
+
                 if (markup.mode === types.HIGHLIGHT_TOOL) {
                     object = new fabric.Path(
                         coordinateToPathRatio(
@@ -1292,7 +1298,7 @@ const PDFViewer = props => {
                         },
                     );
                 }
-    
+
                 if (markup.mode === types.TEXT_TOOL) {
                     object = new fabric.Text(markup.data.text.join('\n'), {
                         id: markup.id,
@@ -1312,22 +1318,22 @@ const PDFViewer = props => {
                 }
                 canvas.add(object);
             }
-    
+
             if (toolbar.mode === types.TEXT_TOOL) {
                 object.set('selectable', true);
                 canvas.setActiveObject(object);
             }
-    
+
             object.setCoords();
-    
+
             object.set({
                 scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
             });
-    
+
             object.set({
                 scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
             });
-    
+
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
                 object.set('selectable', true);
                 renderObjectConrol(object);
@@ -1336,7 +1342,7 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-    
+
             canvas.renderAll();
         } catch (error) {
             console.log(error);
@@ -1401,7 +1407,7 @@ const PDFViewer = props => {
         const target = transform.target;
         target.off('mouseup');
         handleRemoveObject({ target: target });
-        removeObject(target.id, pageInfo.current.currentPage)
+        removeObject(target.id, pageInfo.current.currentPage);
     }
 
     const getScrollPage = screen => {
@@ -1678,10 +1684,10 @@ const PDFViewer = props => {
                     duration: 200,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
-                        if (path.temporary === true)  {
+                        if (path.temporary === true) {
                             fabricObjects[page].remove(path);
                         } else {
-                            console.log('FAIL TO REMOVE LASER')
+                            console.log('FAIL TO REMOVE LASER');
                         }
                     },
                 });
