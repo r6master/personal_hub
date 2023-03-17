@@ -117,7 +117,7 @@ const Space = props => {
     React.useEffect(() => {
         try {
             //1. initalize socket
-            initializeSpaceSocket(currentUser.data.id);
+            initializeSpaceSocket(currentUser.data?.id);
 
             //3. component reset trigger
             setIsComponentReset(false);
@@ -257,6 +257,7 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
+        if (!content) return;
         activateContent(space.info.id, content.id);
     };
 
@@ -271,7 +272,7 @@ const Space = props => {
     };
 
     const renderAvatar = space => {
-        if (!space.users) return;
+        if (Object.keys(space.users.attendees).length === 0) return;
 
         try {
             const result = [];
@@ -428,6 +429,7 @@ const Space = props => {
             dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
+            console.log('clearing space failed');
         } finally {
             setIsComponentReset(true);
             history.push(`/space/lobby`);
@@ -986,13 +988,11 @@ const Space = props => {
                                 </div>
                             )} */}
                         </div>
-                        {!isMemo && (
+                        {!isMemo && isChat ? (
                             <div className="ChatContainer">
-                                {isChat && (
-                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                                )}
+                                <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
                             </div>
-                        )}
+                        ) : null}
                         {renderModal()}
                     </div>
                 </div>
