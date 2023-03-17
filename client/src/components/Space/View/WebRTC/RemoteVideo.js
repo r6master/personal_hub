@@ -122,9 +122,9 @@ const RemoteVideo = props => {
             canvas.toBlob(function (blob) {
                 const date = new Date();
                 handleUploadContent({
-                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(
-                        date,
-                    )}`,
+                    title: `qc-${content.openBy.name}${
+                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                    }-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
