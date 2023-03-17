@@ -763,8 +763,15 @@ const VideoViewer = props => {
         return (timeLine.currentTime / timeLine.totalTime) * 100;
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus({ ...notificationStatus, open: value });
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const handleUploadContent = async values => {

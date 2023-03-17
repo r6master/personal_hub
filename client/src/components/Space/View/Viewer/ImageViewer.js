@@ -1072,8 +1072,15 @@ const ImageViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus(value);
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     //zoom option 변경

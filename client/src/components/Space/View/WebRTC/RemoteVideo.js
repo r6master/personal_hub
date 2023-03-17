@@ -122,9 +122,9 @@ const RemoteVideo = props => {
             canvas.toBlob(function (blob) {
                 const date = new Date();
                 handleUploadContent({
-                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(
-                        date,
-                    )}`,
+                    title: `qc-${content.openBy.name}${
+                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                    }-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
@@ -260,8 +260,15 @@ const RemoteVideo = props => {
         }
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus({ ...notificationStatus, open: value });
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     return (

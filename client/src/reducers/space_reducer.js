@@ -31,7 +31,7 @@ const INITIAL_STATE = {
         privacyLevel: null, //uuid
         host: null, //uuid,
         privacyLevel: null,
-        companyId: null
+        companyId: null,
     },
     users: {
         controller: null, //uuid
@@ -248,12 +248,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case REMOVE_SPACE_CONTENT: {
+            const activateContent = state.contents.find(
+                element => element.id === payload && element.isActivated === true,
+            );
+
             let contents =
                 state.contents !== null
                     ? state.contents.filter(element => element.id !== payload)
                     : null;
 
-            if (contents[contents.length - 1]) {
+            if (activateContent && contents[contents.length - 1]) {
                 const last_content = { ...contents[contents.length - 1], isActivated: true };
                 contents =
                     contents !== null
@@ -525,7 +529,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
-            if (!payload.content_id) return;
+            if (!payload || !payload.content_id) return;
             let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];

@@ -257,8 +257,9 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
-        if (!content) return;
-        activateContent(space.info.id, content.id);
+        if (content) {
+            activateContent(space.info.id, content.id);
+        }
     };
 
     const handleContentOpen = () => {
