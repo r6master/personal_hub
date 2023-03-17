@@ -624,6 +624,18 @@
     z-index: 100;
 }
 
+.ContentsContainer .ContentTopOptionContainer .TextOn {
+    padding: 6px 41px;
+    height: 72px;
+}
+
+.ContentsContainer .ContentTopOptionContainer .TextOff {
+    padding: 6px 32px;
+    height: 36px;
+    border-right: 1px solid #e6e6e6;
+    border-bottom: 1px solid #e6e6e6;
+}
+
 .ContentsContainer .LongBorder {
     height: 48px;
     width: 1px;

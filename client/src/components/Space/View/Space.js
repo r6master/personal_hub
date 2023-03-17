@@ -600,8 +600,7 @@ const Space = props => {
 
         return (
             <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
-                <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px', borderRight: isText === false ? '1px solid #E6E6E6' : '', }}
+                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         handleContentOpen();
                     }}
@@ -610,8 +609,7 @@ const Space = props => {
                     {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
                 <div className={isText === true ? 'LongBorder' : ''} />
-                <button className="OptionButton"
-                    style={{ padding: isText ? '6px 41px' : '6px 32px', height: isText ? '72px' : '36px' }}
+                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
