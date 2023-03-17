@@ -79,11 +79,11 @@ const PDFViewer = props => {
         maxWidth = 0;
     let isDrag = false;
     const bufferSendRate = 100; //0.1sec
-    let laserBuffer = React.useRef({});
+    const laserBuffer = React.useRef({});
 
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
-    let garbageCollectorDOM;
+    const garbageCollectorDOM = React.useRef();
 
     const [isSendPan, setIsSendPan] = React.useState(true);
 
@@ -92,11 +92,8 @@ const PDFViewer = props => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-
         return () => {
-            if (garbageCollectorDOM) {
-                clearInterval(garbageCollectorDOM);
-            }
+            clearIntervals();
         };
     }, []);
 
@@ -121,29 +118,36 @@ const PDFViewer = props => {
     //pdf가 activate 되었을때
     React.useEffect(() => {
         if (Object.keys(originImages.current).length == 0) return;
-        if (isControl) {
-            //1. default toolbar 설정
-            dispatch(
-                setSpaceToolBar({
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
+
+        if(content.isActivated) {
+            if (isControl) {
+                //1. default toolbar 설정
+                dispatch(
+                    setSpaceToolBar({
+                        mode: types.WAND_TOOL,
+                        option: null,
+                    }),
+                );
+            }
+    
+            //2.zoom, pan값 sync
+            zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
+            pan.current = content.control.pan
+                ? content.control.pan
+                : {
+                      x: 0,
+                      y: 0,
+                  };
+    
+            applyPan(pan.current);
+    
+            const scrollPage = getScrollPage(pdfViewerRef.current);
+            renderPages(scrollPage);
+            garbageCollector();
+        } else {
+            clearIntervals();
         }
-
-        //2.zoom, pan값 sync
-        zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
-        pan.current = content.control.pan
-            ? content.control.pan
-            : {
-                  x: 0,
-                  y: 0,
-              };
-
-        applyPan(pan.current);
-
-        const scrollPage = getScrollPage(pdfViewerRef.current);
-        renderPages(scrollPage);
+        
     }, [content.isActivated]);
 
     //toolbar 변경이 일어났을때
@@ -328,10 +332,22 @@ const PDFViewer = props => {
         });
     };
 
-    function garbageCollector() {
-        if (garbageCollectorDOM) return;
+    function clearIntervals() {
+        if (garbageCollectorDOM.current) {
+            clearInterval(garbageCollectorDOM.current);
+            garbageCollectorDOM.current = null;
+        }
 
-        garbageCollectorDOM = setInterval(async () => {
+        if (laserBuffer.current.sendIntervalObject) {
+            clearInterval(laserBuffer.current.sendIntervalObject);
+            laserBuffer.current.sendIntervalObject = null;
+        }
+    }
+
+    function garbageCollector() {
+        if (garbageCollectorDOM.current) return;
+
+        garbageCollectorDOM.current = setInterval(async () => {
             try {
                 const maxPage = pageInfo.current.totalPage;
                 const currentPage = pageInfo.current.currentPage;
@@ -778,7 +794,7 @@ const PDFViewer = props => {
     const renderingManager = object => {
         //check duplicated data
         const newPoint = object.data[0];
-        const lastPoint = laserBuffer.lastPoint;
+        const lastPoint = laserBuffer.current.lastPoint;
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
@@ -1517,40 +1533,40 @@ const PDFViewer = props => {
 
     /**laser 기능*/
     const initLaserBuffer = (contentID, page, mode) => {
-        laserBuffer = {};
+        laserBuffer.current = {};
 
         //init
-        laserBuffer.data = [];
-        laserBuffer.lastPoint = [];
-        laserBuffer.sendIntervalObject = null;
+        laserBuffer.current.data = [];
+        laserBuffer.current.lastPoint = [];
 
         //set additional info
         if (contentID && page && mode) {
-            laserBuffer.content_id = contentID;
-            laserBuffer.page = page;
-            laserBuffer.mode = mode;
+            laserBuffer.current.content_id = contentID;
+            laserBuffer.current.page = page;
+            laserBuffer.current.mode = mode;
         }
     };
 
     const setLaserBufferData = data => {
         if (data) {
-            if (!laserBuffer.data) {
-                laserBuffer.data = [];
+            if (!laserBuffer.current.data) {
+                laserBuffer.current.data = [];
             }
 
-            laserBuffer.data.push(data);
+            laserBuffer.current.data.push(data);
         } else {
-            laserBuffer.data = [];
+            laserBuffer.current.data = [];
         }
     };
 
     const startLaserBufferSender = (contentID, page, mode) => {
+        laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, page, mode);
 
         //repeat interval init
-        laserBuffer.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer;
+        laserBuffer.current.sendIntervalObject = setInterval(() => {
+            if (laserBuffer.current.data.length > 1) {
+                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
 
                 // console.log(`${sendData.data.length} points sent`);
 
@@ -1565,7 +1581,7 @@ const PDFViewer = props => {
 
     const quitLaserBufferSender = () => {
         //release interval object
-        clearInterval(laserBuffer.sendIntervalObject);
+        clearInterval(laserBuffer.current.sendIntervalObject);
 
         initLaserBuffer();
     };
@@ -1588,7 +1604,7 @@ const PDFViewer = props => {
             if (laser.current.length >= 2) {
                 isRendering.current = true;
 
-                let arrPoint = laserBuffer.lastPoint.concat(laser.current);
+                let arrPoint = laserBuffer.current.lastPoint.concat(laser.current);
 
                 let path = new fabric.Path(
                     coordinateToPathRatio(
@@ -1612,13 +1628,17 @@ const PDFViewer = props => {
                     duration: 200,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
-                        if (path.temporary === true) fabricObjects[page].remove(path);
+                        if (path.temporary === true)  {
+                            fabricObjects[page].remove(path);
+                        } else {
+                            console.log('FAIL TO REMOVE LASER')
+                        }
                     },
                 });
-                fabricObjects[page].renderAll();
+                // fabricObjects[page].renderAll();
 
-                laserBuffer.lastPoint = pathArray[pathArray.length - 1];
-                laserBuffer.page = drawPage;
+                laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
+                laserBuffer.current.page = drawPage;
 
                 // console.log(`handed path ${pathArray.toString()}, path ${arrPoint.toString()}`);
 
@@ -1662,7 +1682,7 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        if (page == laserBuffer.page) {
+        if (page == laserBuffer.current.page) {
             const x = event.absolutePointer.x / originImages.current[page].width;
             const y = event.absolutePointer.y / originImages.current[page].height;
 
