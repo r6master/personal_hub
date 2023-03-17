@@ -87,16 +87,46 @@ const PDFViewer = props => {
 
     const [isSendPan, setIsSendPan] = React.useState(true);
 
+    const resizePosition = () =>{
+        let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+        Object.keys(tempDiv).map((key, value) => {
+            let pageNum = Number(
+                tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+            );
+
+            const width = originImages.current[pageNum].width * (zoom.current * 0.01);
+            const height = originImages.current[pageNum].height * (zoom.current * 0.01);
+
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+            ) {
+                tempDiv[value].style.left = '0px';
+            }
+
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+            ) {
+                tempDiv[value].style.left = '50%';
+                tempDiv[value].style.transform =
+                    tempDiv[value].style.transform + ' translateX(-50%)';
+            }
+        });
+    }
+
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
+        document.addEventListener('resize',resizePosition)
 
         return () => {
             if (garbageCollectorDOM) {
                 clearInterval(garbageCollectorDOM);
             }
+            document.removeEventListener('resize',resizePosition)
         };
     }, []);
 
@@ -1242,11 +1272,12 @@ const PDFViewer = props => {
                     borderColor: '#ffffff',
                     textAlign: markup.attribute.align,
                     lockScalingFlip: true,
-                    selectable: true,
+                    selectable: false,
                     fontFamily: 'Noto Sans',
                     temporary: true,
                 });
                 renderObjectConrol(object);
+                canvas.discardActiveObject();
             }
             canvas.add(object);
         }
@@ -1283,7 +1314,7 @@ const PDFViewer = props => {
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
-            handleMouseUp: deleteObject,
+            mouseUpHandler: deleteObject,
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
@@ -1336,6 +1367,7 @@ const PDFViewer = props => {
         const target = transform.target;
         target.off('mouseup');
         handleRemoveObject({ target: target });
+        removeObject(target.id, pageInfo.current.currentPage)
     }
 
     const getScrollPage = screen => {
@@ -1615,7 +1647,7 @@ const PDFViewer = props => {
                         if (path.temporary === true) fabricObjects[page].remove(path);
                     },
                 });
-                fabricObjects[page].renderAll();
+                //fabricObjects[page].renderAll();
 
                 laserBuffer.lastPoint = pathArray[pathArray.length - 1];
                 laserBuffer.page = drawPage;

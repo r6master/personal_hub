@@ -628,6 +628,7 @@ const ImageViewer = props => {
         target.off('mouseup');
         fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
+        removeObject(target.id)
     }
 
     const handleRemoveObject = e => {
@@ -955,6 +956,7 @@ const ImageViewer = props => {
                     temporary: true,
                 });
                 renderObjectConrol(object);
+                canvas.discardActiveObject();
             }
             canvas.add(object);
         }
