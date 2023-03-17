@@ -99,7 +99,7 @@ const InfoNotification = props => {
         if (!isOpenNotification) return;
         let result = [];
         // 성공 여부 존재
-        if ((successText || failText) && (success === true || success === false)) {
+        if ((successText || failText || text) && (success === true || success === false)) {
             result.push(
                 <div className="InfoNotificationCheck" key="success">
                     {success === true ? <ConfirmCheck /> : <Fail />}
