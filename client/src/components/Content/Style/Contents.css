@@ -107,7 +107,7 @@
     padding: 0px;
     background: #FFFFFF;
 
-    border: 1px solid #E6E6E6;
+    border-left: 1px solid #E6E6E6;
 }
 
 .ContentsPageLayout .DetailShow {
@@ -181,12 +181,14 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    background: #F2F2F2;
 }
 
 .ContentDetail .ContentThumbnail img {
     max-width: 320px;
     height: 214px;
     display: block;
+    border-bottom: 1px solid #E6E6E6;
 }
 
 .ContentDetail .ContentDefaultThumbnail {
@@ -195,7 +197,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #F2F2F2;
 }
 
 .ContentDetail .ContentDetailList .ContentUsers {

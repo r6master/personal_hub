@@ -21,6 +21,19 @@ const InfoNotification = props => {
     const [success, setSuccess] = React.useState(null);
     const [progress, setProgress] = React.useState(null);
     const [isOpenNotification, setIsOpenNotification] = React.useState(false);
+    const [time, setTime] = React.useState(1000);
+
+    React.useEffect(() => {
+        if (text && text.length > 1 && text.search(/\s/) != -1) {
+            setTime(3000);
+        }
+        if (successText && successText.length > 1 && successText.search(/\s/) != -1) {
+            setTime(3000);
+        }
+        if (failText && failText.length > 1 && failText.search(/\s/) != -1) {
+            setTime(3000);
+        }
+    }, [text, successText, failText])
 
     const handleClose = () => {
         if (isOpenNotification) {
@@ -44,11 +57,6 @@ const InfoNotification = props => {
         if (isOpen === false && text) {
             setIsHide(true);
         }
-        // if (progress >= 100 && isCompleted) {
-        //     setTimeout(() => {
-        //         handleClose();
-        //     }, 3000);
-        // }
     }, []);
 
     React.useEffect(() => {
@@ -59,14 +67,15 @@ const InfoNotification = props => {
 
     React.useEffect(() => {
         if (!isOpenNotification) return;
-        setSuccess(null);
-        if (isSuccess !== null || isSuccess !== undefined) setSuccess(isSuccess);
+        setSuccess(null)
+        setTime(1000);
+        if (isSuccess !== null && isSuccess !== undefined) setSuccess(isSuccess);
         if (progressValue || progressValue === 0) setProgress(progressValue);
         else {
             setProgress(null);
             setTimeout(() => {
                 handleClose();
-            }, 1000);
+            }, time);
         }
     }, [isOpenNotification]);
 
@@ -78,7 +87,7 @@ const InfoNotification = props => {
         if (isSuccess && success === true) {
             setTimeout(() => {
                 handleClose();
-            }, 1000);
+            }, time)
         }
     }, [success]);
 
@@ -90,7 +99,7 @@ const InfoNotification = props => {
         if (!isOpenNotification) return;
         let result = [];
         // 성공 여부 존재
-        if ((successText || failText) && (success === true || success ===false)) {
+        if ((successText || failText || text) && (success === true || success === false)) {
             result.push(
                 <div className="InfoNotificationCheck" key="success">
                     {success === true ? <ConfirmCheck /> : <Fail />}
@@ -129,7 +138,7 @@ const InfoNotification = props => {
                     </div>
                 </div>,
             );
-        } else  {
+        } else {
             result.push(
                 <div className="InfoNotificationText Body1" key="text">
                     {text}

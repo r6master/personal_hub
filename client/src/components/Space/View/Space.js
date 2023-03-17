@@ -174,7 +174,7 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
@@ -252,9 +252,11 @@ const Space = props => {
     };
 
     const handleTakeControlClick = async () => {
-        const content = space.contents.find(element => element.isActivated === true);
+        if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
+        setIsContentList(true)
+        const content = space.contents.find(element => element.isActivated === true)
         takeControl(space.info.id);
-        if(content){
+        if (content) {
             activateContent(space.info.id, content.id);
         }
     };
@@ -274,21 +276,23 @@ const Space = props => {
 
         try {
             const result = [];
-            result.push(
-                <div key={space.users.controller} className="Avatar">
-                    <UserAvatar
-                        user={{
-                            first_name:
-                                space.users.attendees[space.users.controller].info.firstName,
-                            last_name: space.users.attendees[space.users.controller].info.lastName,
-                            profile_url:
-                                space.users.attendees[space.users.controller].info.profileUrl,
-                        }}
-                        size={50}
-                        isController={true}
-                    />
-                </div>,
-            );
+            if (space.users.controller) {
+                result.push(
+                    <div key={space.users.controller} className="Avatar">
+                        <UserAvatar
+                            user={{
+                                first_name:
+                                    space.users.attendees[space.users.controller].info.firstName,
+                                last_name: space.users.attendees[space.users.controller].info.lastName,
+                                profile_url:
+                                    space.users.attendees[space.users.controller].info.profileUrl,
+                            }}
+                            size={50}
+                            isController={true}
+                        />
+                    </div>,
+                );
+            }
 
             let ncUser = [];
             for (let key in space.users.attendees) {
@@ -544,6 +548,7 @@ const Space = props => {
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                            renderContentsOption={renderContentsOption}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
@@ -588,24 +593,14 @@ const Space = props => {
         return result;
     };
 
-    const handleChapterOpen = () => {
-        if (isContentList === true) setIsContentList(false);
-        setIsVideoChapterOpen(!isVideoChapterOpen);
-    };
-
-    const renderContentsOption = status => {
+    const renderContentsOption = (status) => {
         let isText = false;
         if (status === 'textSkip') isText = false;
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer">
-                <button
-                    className="OptionButton"
-                    style={{
-                        padding: isText ? '6px 41px' : '6px 32px',
-                        height: isText ? '72px' : '36px',
-                    }}
+            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
+                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         handleContentOpen();
                     }}
@@ -613,12 +608,8 @@ const Space = props => {
                     <CloudIcon size={24} color={'#000000'} />
                     {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
-                <button
-                    className="OptionButton"
-                    style={{
-                        padding: isText ? '6px 41px' : '6px 32px',
-                        height: isText ? '72px' : '36px',
-                    }}
+                <div className={isText === true ? 'LongBorder' : ''} />
+                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
@@ -707,7 +698,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -717,7 +708,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 
@@ -764,16 +755,15 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${
-                                                  Object.keys(space.users.attendees).length
-                                              } Participants`)}
+                                            : `${Object.keys(space.users.attendees).length
+                                            } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
                         </div>
                         <div className="RightContainer">
                             <button
-                                className="ControlButton"
+                                className="SpaceControlButton"
                                 onClick={handleTakeControlClick}
                                 disabled={space.users.controller === currentUser.data.id}
                             >
@@ -864,9 +854,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                        !isShareVideoStream &&
-                        !isContentList &&
-                        !isVideoChapterOpen
+                            !isShareVideoStream &&
+                            !isContentList &&
+                            !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
