@@ -2,20 +2,40 @@ import React, { useEffect, useRef, useState } from 'react';
 import '../../Style/Space.css';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 import { reconnectWebrtc } from '../../webrtcSocket';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
+import { openContent } from '../../socket';
+import InfoNotification from '../../../Common/ETC/InfoNotification';
 
 const RemoteVideo = props => {
-    const { user, content } = props;
+    const {
+        spaceID,
+        userID,
+        userStatus,
+        content,
+        currentUserID,
+        isQuickCapture,
+        setIsQuickCapture,
+    } = props;
     const dispatch = useDispatch();
     const videoStream = useRef(null);
-    const current_content = useRef(content);
     const ref = useRef(null);
-    const contents = useSelector(state => state.spaces.space.contents);
-    const webRTCOption = useSelector(state => state.spaces.webRTCOption);
-    const webRTCUsers = useSelector(state => state.spaces.webRTCUsers);
-    const contentControl = useSelector(state => state.content_control);
     const [isCAM, setIsCAM] = useState(false);
-    const space = useSelector(state => state.spaces.space);
+    const space = useSelector(state => state.space.info);
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
+
+    useEffect(() => {
+        videoStream.current.srcObject = new MediaStream();
+    }, [videoStream && videoStream.current]);
 
     useEffect(() => {
         try {
@@ -23,7 +43,7 @@ const RemoteVideo = props => {
 
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
-                    track.enabled = webRTCOption.isSound;
+                    track.enabled = !userStatus.mute;
                 }
             });
         } catch (e) {
@@ -31,23 +51,24 @@ const RemoteVideo = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [webRTCOption.isSound]);
+    }, [userStatus && userStatus.mute]);
 
     useEffect(() => {
         try {
-            let stream = webRTCUsers.find(element => element.user_id === user.user_id);
-            if (!stream) return;
-            if (stream.audio) {
-                videoStream.current.srcObject = stream.audio;
+            if (!userStatus) return;
+            let video = videoStream && videoStream.current && videoStream.current.srcObject;
+
+            if (userStatus.audioTrack) {
+                video.addTrack(userStatus.audioTrack);
             }
-            if (stream.video) {
-                videoStream.current.srcObject = stream.video;
+            if (userStatus.videoTrack) {
+                video.addTrack(userStatus.videoTrack);
                 updateVideoTag();
             }
-            if (!videoStream.current.srcObject) return;
-            videoStream.current.srcObject.getTracks().forEach(track => {
+            if (!video) return;
+            video.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
-                    track.enabled = webRTCOption.isSound;
+                    track.enabled = !userStatus.mute;
                     updateVideoTag();
                 }
             });
@@ -56,7 +77,7 @@ const RemoteVideo = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [webRTCUsers]);
+    }, [userStatus]);
 
     useEffect(() => {
         try {
@@ -67,19 +88,11 @@ const RemoteVideo = props => {
             }
         }
     }, [
-        contents,
+        content,
+        content && content.isActivated,
         ref && ref.current && ref.current.clientWidth,
         ref && ref.current && ref.clientHeight,
     ]);
-
-    // control 동기화 logic
-    useEffect(async () => {
-        if (!content || contentControl.control.content_id !== content.id) return;
-        if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
-            changeZoom(zoom);
-        }
-    }, [contentControl]);
 
     useEffect(async () => {
         if (
@@ -90,44 +103,190 @@ const RemoteVideo = props => {
             videoStream.current.srcObject.getAudioTracks().length > 0 &&
             videoStream.current.srcObject.getVideoTracks().length <= 0
         ) {
-            reconnectWebrtc(dispatch, space.id, user.user_id);
+            reconnectWebrtc(dispatch, spaceID, userID);
         }
     }, [isCAM]);
 
-    const changeZoom = zoom => {
-        // const video = videoStream && videoStream.current;
-        // video.style.transform = `scale(${zoom * 0.01})`;
+    React.useEffect(() => {
+        if (content && content.isActivated && isQuickCapture) {
+            const ratio = getRatio(
+                videoStream.current.videoWidth,
+                videoStream.current.videoHeight,
+                videoStream.current.clientWidth,
+                videoStream.current.clientHeight,
+            );
+            const canvas = document.createElement('canvas');
+            canvas.width = videoStream.current.videoWidth * ratio;
+            canvas.height = videoStream.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                const date = new Date();
+                handleUploadContent({
+                    title: `qc-${content.openBy.name}${
+                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                    }-${formatTimeYYMMDDHHmmss(date)}`,
+                    size: blob.size,
+                    blob: blob,
+                });
+                setIsQuickCapture(false);
+            });
+        }
+    }, [isQuickCapture]);
+
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
+
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
+
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
     };
 
     const updateVideoTag = async () => {
-        if (contents) {
-            if (contents) {
-                let remoteContent = contents.find(
-                    element =>
-                        element.user_id === user.user_id &&
-                        ((element.type === types.MODEL_TOOL && element.activate === true) ||
-                            (element.type === types.AR_CAM_TOOL && element.activate === true) ||
-                            (element.type === types.SCREEN_SHARE_TOOL &&
-                                element.activate === true)),
-                );
-
-                const video = videoStream && videoStream.current && videoStream.current.srcObject;
-                setIsCAM(remoteContent && remoteContent.activate ? true : false);
-                if (video) {
-                    await video.getTracks().forEach(track => {
-                        if (track.kind === 'video') {
-                            track.enabled = true;
-                        }
-                    });
-                }
+        if (content) {
+            const video = videoStream && videoStream.current && videoStream.current.srcObject;
+            if (
+                content.openBy.id === userID &&
+                ((content.info.type === types.MODEL_TOOL && content.isActivated === true) ||
+                    (content.info.type === types.AR_CAM_TOOL && content.isActivated === true) ||
+                    (content.info.type === types.SCREEN_SHARE_TOOL && content.isActivated === true))
+            ) {
+                setIsCAM(content.isActivated);
+            } else {
+                setIsCAM(false);
             }
+
+            if (video) {
+                await video.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.enabled = true;
+                        if (track.readyState === 'ended') video.removeTrack(track);
+                    }
+                });
+            }
+        } else {
+            setIsCAM(false);
         }
     };
 
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
+
     return (
-        <div id={'video_' + user.user_id} className={isCAM ? 'Video' : 'VideoNone'} ref={ref}>
-            <video playsInline autoPlay ref={videoStream}></video>
-        </div>
+        <>
+            <div id={'video_' + userID} className={isCAM ? 'Video' : 'VideoNone'} ref={ref}>
+                <video playsInline autoPlay ref={videoStream} crossOrigin="anonymous"></video>
+            </div>
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
+            />
+        </>
     );
 };
 export default RemoteVideo;

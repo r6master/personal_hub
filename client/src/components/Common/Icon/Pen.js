@@ -5,8 +5,8 @@ function Pen(props) {
     const { color, BGColor, size } = props;
 
     //default data
-    let iconColor = ColorTypes.WHITE;
-    let iconBGColor = ColorTypes.BLACK;
+    let iconColor = ColorTypes.BLACK;
+    let iconBGColor = ColorTypes.WHITE;
     let iconSize = 24;
 
     if (color) {

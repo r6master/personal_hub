@@ -1,270 +1,536 @@
 import {
-    ADD_SPACES,
-    RESET_SPACES,
     SET_SPACE,
     RESET_SPACE,
-    CHANGE_SPACE,
-    REMOVE_SPACE_USER,
-    RESET_SPACE_USERS,
-    ADD_SPACE_CHAT,
-    CONFIRM_SPACE_CHAT,
-    RESET_SPACE_CHAT,
     UPDATE_SPACE_USER,
+    SET_SPACE_CONTROLLER,
+    REMOVE_SPACE_USER,
     UPDATE_SPACE_CONTENT,
     REMOVE_SPACE_CONTENT,
-    SET_SPACE_WEB_RTC_OPTION,
-    RESET_SPACE_WEB_RTC_OPTION,
-    SET_SPACE_TOOL_BAR_OPTION,
-    RESET_SPACE_TOOL_BAR_OPTION,
+    SET_SPACE_ACTIVATED_CONTENT,
+    RESET_SPACE_ACTIVATED_CONTENT,
+    SET_SPACE_TOOL_BAR,
+    RESET_SPACE_TOOL_BAR,
+    SET_SPACE_CONTENT_CONTROL_PAGE,
+    SET_SPACE_CONTENT_CONTROL_PAN,
+    SET_SPACE_CONTENT_CONTROL_ZOOM,
     UPDATE_SPACE_CONTENT_MARKUP,
     REMOVE_SPACE_CONTENT_MARKUP,
-    RESET_SPACE_CONTENT_MARKUP,
-    SET_SPACE_WEB_RTC_USER,
-    RESET_SPACE_WEB_RTC_USERS,
-    SET_WEBRTC_SOCKET_STATUS,
-    ADD_SPACE_MEMO,
-    UPDATE_SPACE_CONTENT_CONTROL,
-    REMOVE_SPACE_CONTENT_CONTROL,
-    RESET_SPACE_CONTENT_CONTROL,
+    SET_CONTENT_MARK_UP_LASER,
+    RESET_CONTENT_MARK_UP_LASER,
+    CLEAN_SPACE_CONTENT_MARKUP,
+    SET_SPACE_CONTENT_CONTROL_ISPLAY,
+    SET_SPACE_CONTENT_CONTROL_TIMELINE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
-    spaces: [],
-    space: {
-        // id: null,
-        // title: null,
-        // description: null,
-        // first_name: null,
-        // last_name: null,
-        // memos: [],
-        // isSpaceSocket: undefined,
-        // isWebRTCSocket: undefined,
+    info: {
+        id: null, //uuid
+        title: null, //text
+        description: null, //text
+        address: null, //undefined
+        privacyLevel: null, //uuid
+        host: null, //uuid,
+        privacyLevel: null,
+        companyId: null,
     },
-    webRTCOption: {
-        isMic: true,
-        isSound: true,
-        isArCAM: false,
+    users: {
+        controller: null, //uuid
+        attendees: {
+            // id:{ // uuid
+            //     info:{
+            //         firstName,
+            //         lastName,
+            //         email,
+            //         thumbnailUrl
+            //     },
+            //     status:{
+            //         networkSpace:(connected | discronnected | connecting),
+            //         networkWebrtc:(connected | discronnected | connecting),
+            //         networkStream:(connected | discronnected | connecting),
+            //         speaking: double,
+            //         mute: bool,
+            //         videoTrack: MediaStream,
+            //         audioTrack: MediaStream
+            //     }
+            // }
+        },
     },
-    webRTCUsers: [],
-    space_chat: {
-        isNew: false,
-        messages: [],
+    contents: [
+        // {
+        //     id: uuid,
+        //     info: {
+        //         type,
+        //         title,
+        //         description,
+        //         url,
+        //         thumbnailUrl,
+        //     },
+        //     subContents, //bundle, chapter,
+        //     openBy: {
+        //          id: uuid,
+        //          name: text
+        //     },
+        //     isActivated: bool,
+        //     control: {
+        //         page,
+        //         zoom,
+        //         pan,
+        //     },
+        //     markups: [
+        //         {
+        //             id: uuid,
+        //             type,
+        //             page,
+        //             data: {
+        //                 points: [],
+        //                 point: [],
+        //                 x: double,
+        //                 y: double,
+        //                 pt, default 40pt
+        //                 text: [],
+        //                 page,
+        //             },
+        //             attribute: {
+        //                 weight,
+        //                 color,
+        //                 align,
+        //                 stamp,
+        //             },
+        //         },
+        //     ],
+        // },
+    ],
+    activatedContent: {
+        id: null, //uuid
+        info: {
+            type: null, //text
+            title: null, //text
+            description: null, //text
+            url: null, //text
+            thumbnailUrl: null, //text
+        },
+        subContents: null, //bundle, chapter
+        openBy: {
+            id: null, //uuid
+            name: null,
+        },
+        isActivated: false, //bool
+        option: {
+            //width,
+            //height,
+            //isAr
+        },
+        control: {
+            page: 1,
+            zoom: null,
+            pan: {
+                x: 0.5,
+                y: 0,
+            },
+            isPlay: null,
+        },
+        markups: [
+            // {
+            //     id: uuid,
+            //     type,
+            //     page,
+            //     data: {
+            //         points: [],
+            //         point: [],
+            //         x: double,
+            //         y: double,
+            //         pt, //default 40pt
+            //         text: [],
+            //         page,
+            //     },
+            //     attribute: {
+            //         weight,
+            //         color,
+            //         align,
+            //         stamp,
+            //     },
+            // },
+        ],
+        tempData: {
+            laser: {
+                //page,
+                //data
+            },
+        },
     },
-    toolBarOption: {},
+    toolbar: {
+        mode: null, //text
+        option: {
+            // weight,
+            // color,
+            // plane_mode,
+            // align,
+            // stamp
+        },
+    },
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
-        case ADD_SPACES:
-            let spaces = [...state.spaces, ...payload];
-            spaces = spaces.filter(
-                (space, index, self) => index === self.findIndex(t => t.id === space.id),
-            );
-            return {
-                ...state,
-                spaces: spaces,
-            };
-        case RESET_SPACES:
-            return {
-                ...state,
-                spaces: [],
-            };
         case SET_SPACE:
             return {
                 ...state,
-                space: payload,
+                ...payload,
             };
-        case CHANGE_SPACE:
-            let space = state.space ? state.space : {};
 
-            if (space === {}) {
-                space = payload;
-            } else {
-                space = {
-                    ...space,
-                    id: payload.id,
-                    title: payload.title,
-                    description: payload.description,
-                    first_name: payload.first_name,
-                    last_name: payload.last_name,
-                    contents: payload.contents,
-                    memos: payload.memos,
-                    isSpaceSocket:
-                        payload.isSpaceSocket !== undefined
-                            ? payload.isSpaceSocket
-                            : space.isSpaceSocket,
-                    isWebRTCSocket:
-                        payload.isWebRTCSocket !== undefined
-                            ? payload.isWebRTCSocket
-                            : space.isWebRTCSocket,
-                };
-                if (space.users) {
-                    let users = [];
-                    space.users = space.users.map(item => {
-                        if (item.id) {
-                            return {
-                                user_id: item.id,
-                                email: item.email,
-                                first_name: item.first_name,
-                                last_name: item.last_name,
-                                has_control: item.has_control,
-                                is_owner: item.is_owner,
-                                module_name: item.module_name,
-                                profile_url: item.profile_url,
-                                time_entry: item.time_entry,
-                            };
-                        }
-                        return item;
-                    });
+        case RESET_SPACE:
+            return INITIAL_STATE;
 
-                    payload.users.map(element => {
-                        const duplCount = space.users.filter(
-                            item => item.user_id === element.user_id,
-                        ).length;
-                        if (duplCount === 0) {
-                            users.push(element);
-                        }
-                    });
-
-                    space = {
-                        ...space,
-                        users: [...space.users, ...users],
-                    };
-                } else {
-                    space = {
-                        ...space,
-                        users: payload.users,
-                    };
-                }
-            }
-
+        case SET_SPACE_CONTROLLER: {
             return {
                 ...state,
-                space: space,
+                users: {
+                    ...state.users,
+                    controller: payload,
+                },
             };
-
-        case SET_WEBRTC_SOCKET_STATUS:
-            return {
-                ...state,
-                space: { ...state.space, isWebRTCSocket: payload },
-            };
+        }
 
         case UPDATE_SPACE_USER: {
-            if (payload === undefined || !state.space) return;
-
-            let users = state.space.users ? state.space.users : [];
-            const isNew = users.findIndex(element => element.user_id === payload.user_id);
-
-            if (payload.has_control) {
-                users = users.map(element => {
-                    element.has_control = false;
-                    return element;
-                });
-            }
-
-            if (isNew === -1) {
-                users.push(payload);
-            } else {
-                users[isNew] = {
-                    ...users[isNew],
-                    ...payload,
-                };
-            }
+            let users = state.users;
+            users.attendees = {
+                ...users.attendees,
+                ...payload,
+            };
 
             return {
                 ...state,
-                space: {
-                    ...state.space,
-                    users: users,
-                },
+                users: users,
             };
         }
 
         case REMOVE_SPACE_USER: {
-            let space_user =
-                state.space.users !== null
-                    ? state.space.users.filter(element => element.user_id !== payload)
-                    : null;
+            let users = state.users;
+            delete users.attendees[payload];
+
             return {
                 ...state,
-                space: {
-                    ...state.space,
-                    users: space_user,
-                },
-            };
-        }
-        case RESET_SPACE_USERS: {
-            return {
-                ...state,
-                space: {
-                    users: [],
-                },
+                users: users,
             };
         }
 
         case UPDATE_SPACE_CONTENT: {
-            if (payload === undefined || !state.space) return;
-
-            let space_contents = state.space.contents ? state.space.contents : [];
-            space_contents = space_contents.map(element => {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
                 if (element.id !== payload.id) {
-                    if (element.activate) {
-                        element.activate = false;
+                    if (element.isActivated) {
+                        element.isActivated = false;
                         return element;
                     }
                 }
                 return element;
             });
 
-            const isNew = space_contents.findIndex(content => content.id === payload.id);
+            const isNew = contents.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
-                space_contents.push(payload);
+                contents.push(payload);
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: payload,
+                };
             } else {
-                space_contents[isNew] = {
-                    ...space_contents[isNew],
+                contents[isNew] = {
+                    ...contents[isNew],
                     ...payload,
+                };
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: contents[isNew],
+                };
+            }
+        }
+
+        case REMOVE_SPACE_CONTENT: {
+            const activateContent = state.contents.find(
+                element => element.id === payload && element.isActivated === true,
+            );
+
+            let contents =
+                state.contents !== null
+                    ? state.contents.filter(element => element.id !== payload)
+                    : null;
+
+            if (activateContent && contents[contents.length - 1]) {
+                const last_content = { ...contents[contents.length - 1], isActivated: true };
+                contents =
+                    contents !== null
+                        ? contents.filter(
+                              element => element.id !== contents[contents.length - 1].id,
+                          )
+                        : null;
+
+                contents = [...contents, last_content];
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: last_content,
+                };
+            }
+            return {
+                ...state,
+                contents: contents,
+                activatedContent: INITIAL_STATE.activatedContent,
+            };
+        }
+
+        case SET_SPACE_ACTIVATED_CONTENT: {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
+                if (element.id !== payload.id) {
+                    if (element.isActivated) {
+                        element.isActivated = false;
+                        return element;
+                    }
+                }
+                return element;
+            });
+
+            const isNew = contents.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                contents.push(payload);
+            } else {
+                contents[isNew] = {
+                    ...contents[isNew],
+                    isActivated: true,
                 };
             }
 
             return {
                 ...state,
-                space: {
-                    ...state.space,
-                    contents: space_contents,
-                },
+                contents: contents,
+                activatedContent: contents[isNew],
             };
         }
 
-        case REMOVE_SPACE_CONTENT: {
-            let space_contents =
-                state.space.contents !== null
-                    ? state.space.contents.filter(element => element.id !== payload)
-                    : null;
+        case RESET_SPACE_ACTIVATED_CONTENT: {
+            let contents = state.contents ? state.contents : [];
+            contents = contents.map(element => {
+                if (element.isActivated) {
+                    element.isActivated = false;
+                    return element;
+                }
+                return element;
+            });
 
-            const last_content = space_contents.sort(
-                function (a, b) {
-                return new Date(b.time_last_use).getTime() - new Date(a.time_last_use).getTime();
-            }).reverse()[0];
-
-            space_contents =
-                space_contents !== null
-                    ? space_contents.filter(element => element.id !== last_content.id)
-                    : null;
-
-            if (last_content) {
-                space_contents = [...space_contents, { ...last_content, activate: true }];
-            }
             return {
                 ...state,
-                space: {
-                    ...state.space,
-                    contents: space_contents,
+                contents: contents,
+                activatedContent: INITIAL_STATE.activatedContent,
+            };
+        }
+
+        case SET_SPACE_TOOL_BAR:
+            return {
+                ...state,
+                toolbar: payload,
+            };
+
+        case RESET_SPACE_TOOL_BAR:
+            return {
+                ...state,
+                toolbar: INITIAL_STATE.toolbar,
+            };
+
+        case SET_SPACE_CONTENT_CONTROL_PAGE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    page: payload.page,
                 },
             };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        page: payload.page,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_PAN: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    pan: payload.pan,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        pan: payload.pan,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_ZOOM: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    zoom: payload.zoom,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        zoom: payload.zoom,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                info: {
+                    ...contents[idx].info,
+                    url: payload.url,
+                },
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    info: {
+                        ...contents[idx].info,
+                        url: payload.url,
+                    },
+                    control: {
+                        ...contents[idx].control,
+                        isPlay: payload.isPlay,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_CONTROL_TIMELINE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                control: {
+                    ...contents[idx].control,
+                    isPlay: payload.isPlay,
+                    timeline: payload.timeline,
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    control: {
+                        ...contents[idx].control,
+                        isPlay: payload.isPlay,
+                        timeline: payload.timeline,
+                    },
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case UPDATE_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents;
+            if (!payload || !payload.content_id) return;
+            let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
 
@@ -276,17 +542,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: [...markups, payload],
             };
             contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents;
+            let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload.content_id);
             let content = contents[idx];
             let markups = content.markups.filter(element => element.id !== payload.id);
@@ -295,17 +574,30 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: markups,
             };
             contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
-        case RESET_SPACE_CONTENT_MARKUP: {
-            let contents = state.space.contents;
+        case CLEAN_SPACE_CONTENT_MARKUP: {
+            let contents = state.contents;
             const idx = contents.findIndex(element => element.id === payload);
             let content = contents[idx];
             content = {
@@ -313,174 +605,91 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 markups: [],
             };
             contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...content,
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
-        }
-
-        case UPDATE_SPACE_CONTENT_CONTROL: {
-            let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
-            let content = contents[idx];
-
-            let controls = content.controls
-                ? content.controls.filter(element => element.mode !== payload.mode)
-                : [];
-            content = {
-                ...content,
-                controls: [...controls, payload],
-            };
-            contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
+                };
+            }
         }
 
-        case REMOVE_SPACE_CONTENT_CONTROL: {
-            let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
-            let content = contents[idx];
-            let controls = content.controls.filter(element => element.id !== payload.id);
-            content = {
-                ...content,
-                controls: controls,
+        case SET_CONTENT_MARK_UP_LASER: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    laser: {
+                        page: payload.page,
+                        data: payload.data,
+                    },
+                },
             };
-            contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
-        }
-
-        case RESET_SPACE_CONTENT_CONTROL: {
-            let contents = state.space.contents;
-            const idx = contents.findIndex(element => element.id === payload);
-            let content = contents[idx];
-            content = {
-                ...content,
-                controls: [],
-            };
-            contents[idx] = content;
-            return {
-                ...state,
-                space: {
-                    ...state.space,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
                     contents: contents,
-                },
-            };
+                };
+            }
         }
 
-        case RESET_SPACE:
-            return {
-                ...state,
-                space: null,
-            };
-        case ADD_SPACE_CHAT:
-            let result_chat = state.space_chat.messages;
-            let message = payload;
-            const userData = state.space.users.find(item => item.user_id === message.sender_id);
-            message['user_name'] =
-                userData.first_name.charAt(0).toUpperCase() +
-                userData.first_name.slice(1) +
-                ' ' +
-                userData.last_name.charAt(0).toUpperCase() +
-                userData.last_name.slice(1);
-            result_chat.push(payload);
-            return {
-                ...state,
-                space_chat: {
-                    isNew: true,
-                    messages: result_chat,
-                },
-            };
-        case CONFIRM_SPACE_CHAT:
-            return {
-                ...state,
-                space_chat: {
-                    ...state.space_chat,
-                    isNew: false,
-                },
-            };
-        case RESET_SPACE_CHAT:
-            return {
-                ...state,
-                space_chat: {
-                    isNew: false,
-                    messages: [],
+        case RESET_CONTENT_MARK_UP_LASER: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    laser: null,
                 },
             };
 
-        case SET_SPACE_WEB_RTC_OPTION:
-            return {
-                ...state,
-                webRTCOption: payload,
-            };
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
 
-        case RESET_SPACE_WEB_RTC_OPTION:
-            return {
-                ...state,
-                webRTCOption: {
-                    isMic: true,
-                    isSound: true,
-                    isArCAM: false,
-                },
-            };
-
-        case SET_SPACE_TOOL_BAR_OPTION:
-            return {
-                ...state,
-                toolBarOption: payload,
-            };
-
-        case RESET_SPACE_TOOL_BAR_OPTION:
-            return {
-                ...state,
-                toolBarOption: {},
-            };
-        case SET_SPACE_WEB_RTC_USER: {
-            let webRTCUser = state.webRTCUsers.find(element => element.user_id === payload.user_id);
-
-            webRTCUser = {
-                ...webRTCUser,
-                ...payload,
-            };
-
-            let webRTCUsers = state.webRTCUsers.filter(
-                element => element.user_id !== payload.user_id,
-            );
-
-            webRTCUsers.push(webRTCUser);
-            return {
-                ...state,
-                webRTCUsers: webRTCUsers,
-            };
-        }
-
-        case RESET_SPACE_WEB_RTC_USERS:
-            return {
-                ...state,
-                webRTCUsers: [],
-            };
-
-        case ADD_SPACE_MEMO: {
-            return {
-                ...state,
-                space: {
-                    ...state.space,
-                    memos: [payload, ...state.space.memos],
-                },
-            };
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
         }
 
         default:

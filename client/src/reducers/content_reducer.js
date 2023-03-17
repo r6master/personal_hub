@@ -11,7 +11,7 @@ const INITIAL_STATE = {
     contents: [],
     content: {},
     page: {
-        limit: 20,
+        limit: 9,
         currentPage: 0,
         totalCount: 0,
         totalPage: 0,
@@ -44,7 +44,7 @@ const contentReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_CONTENT:
             return {
                 ...state,
-                content: {},
+                content: null,
             };
 
         case SET_CONTENTS_PAGE:

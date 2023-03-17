@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&display=swap&family=Roboto:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700&display=swap');
 
 .pinch-zoom-container {
   position: absolute;
@@ -127,7 +127,6 @@ body {
   font-weight: 600;
   font-size: 1.063rem;
   line-height: 1.447rem;
-  letter-spacing: -0.026rem;
 }
 
 .ButtonText2 {
@@ -143,7 +142,8 @@ body {
   font-style: normal;
   font-weight: 600;
   font-size: 14px;
-  line-height: 19px;
+  line-height: 20px;
+  letter-spacing: -0.018em;
 }
 
 .ButtonText4 {
@@ -181,6 +181,7 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  white-space: nowrap;
 }
 
 .ProfileAvatarText {
@@ -192,6 +193,7 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  white-space: nowrap;
 }
 
 .Body2 {

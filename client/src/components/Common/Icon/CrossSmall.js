@@ -1,12 +1,12 @@
 import React from 'react';
-import * as ColorTypes from '../Style/ColorType';
 
 function CrossSmall(props) {
-    const { color, size } = props;
+    const { color, size, width } = props;
 
     //default data
     let iconColor = 'white';
     let iconSize = 24;
+    let iconWidth = 1.5;
     // let iconFill = 'none';
 
     if (color) {
@@ -15,6 +15,10 @@ function CrossSmall(props) {
 
     if (size) {
         iconSize = size;
+    }
+
+    if (width) {
+        iconWidth = width;
     }
 
     return (
@@ -28,7 +32,7 @@ function CrossSmall(props) {
             <path
                 d="M16 8L8 16M8.00003 8L16 16"
                 stroke={iconColor}
-                strokeWidth="1.5"
+                strokeWidth={iconWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />

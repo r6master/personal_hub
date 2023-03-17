@@ -14,7 +14,7 @@ const MinusCircle = props => {
     return (
         <ThemeProvider theme={ToolBarButtonStyle(ColorTypes.TOOL_BAR_COLOR)}>
             <IconButton onClick={handleClick} component="span">
-                <MinusCircleIcon size={size} color={ColorTypes.WHITE} />
+                <MinusCircleIcon size={size} color={ColorTypes.BLACK} />
             </IconButton>
         </ThemeProvider>
     );

@@ -5,8 +5,8 @@ function FilledCrossCircle(props) {
 
     //default data
     let iconColor = 'white';
-    let iconBGColor = '#B8BEC5';
-    let iconSize = 24;
+    let iconBGColor = '#B2B2B2';
+    let iconSize = 16;
     // let iconFill = 'none';
 
     if (BGColor) {
@@ -24,13 +24,13 @@ function FilledCrossCircle(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 24 24"
+            viewBox="0 0 16 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <circle cx="12.0002" cy="11.9999" r="8" fill={iconBGColor} />
+            <circle cx="8" cy="8" r="7" fill={iconBGColor} />
             <path
-                d="M14.6668 9.33313L9.3335 14.6665M9.33351 9.33313L14.6668 14.6665"
+                d="M10.3333 5.6665L5.66663 10.3332M5.66664 5.6665L10.3333 10.3332"
                 stroke={iconColor}
                 strokeLinecap="round"
                 strokeLinejoin="round"

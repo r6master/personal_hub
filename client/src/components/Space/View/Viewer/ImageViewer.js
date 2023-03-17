@@ -1,20 +1,27 @@
 import * as React from 'react';
+import axios from 'axios';
 import '../../Style/Spaces.css';
 import { fabric } from 'fabric';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
+import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { v4 as uuid_v4 } from 'uuid';
-import { addMarkup, updateMarkup, removeMarkup, clearMarkups, addControl } from '../../socket';
+import {
+    addMarkup,
+    updateMarkup,
+    removeMarkup,
+    clearMarkups,
+    addControl,
+    openContent,
+} from '../../socket';
 import {
     addContentMarkUps,
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBarOption,
-    updateSpaceContentMarkup,
-    removeSpaceContentMarkup,
-    resetSpaceContentMarkup,
+    setSpaceContentControlZoom,
+    setSpaceToolBar,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -24,245 +31,71 @@ import {
     colorTypeToColor,
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
-import { getBasedOnLargeSizeDrawSize } from '../../../../utils/getDrawSize';
 import { isMobile } from 'react-device-detect';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
+import html2canvas from 'html2canvas';
+import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const { content, isControl, width, height, isFollow } = props;
+    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
+        props;
     const dispatch = useDispatch();
-    const contentMarkup = useSelector(state => state.content_markup);
     const contentMarkups = useSelector(state => state.content_markups);
-    const contentControl = useSelector(state => state.content_control);
+    const toolbar = useSelector(state => state.space.toolbar);
+    const space = useSelector(state => state.space.info);
+
     const imageRef = React.useRef();
-    const scrollRef = React.useRef();
+    const fabricObject = React.useRef();
     const originImage = React.useRef();
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
-    const currentZoom = React.useRef(100);
+    const zoom = React.useRef(null);
+    const pan = React.useRef({
+        x: 0,
+        y: 0,
+    });
+
     const [stdRatio, setStdRatio] = React.useState(1);
-    const [fabricObject, setFabricObject] = React.useState(null);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [notification, setNotification] = React.useState({
+    const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
-        message: null,
-    });
-    const [scrollInfo, setScrollInfo] = React.useState({
-        width: 0,
-        height: 0,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
     });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
     });
+    const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
     let isRendering = false;
     const bufferSendRate = 100; //0.1sec
-    let laserBuffer = {};
+    const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
 
-    // initialize
+    //image가 열렸을 때 initialize image
     React.useEffect(() => {
-        return () => {
-            if (!content.activate && fabricObject && fabricObject.getContext()) {
-                fabricObject.setWidth(1);
-                fabricObject.setHeight(1);
-                fabricObject.getContext().clearRect(0, 0, 1, 1);
-            }
-        };
-    }, [fabricObject]);
-
-    React.useEffect(() => {
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
-        setIsLoading(true);
-        setFabricObject(null);
+        //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        currentZoom.current = 100;
-        setIsLoading(false);
         return () => {
-            if (fabricObject && fabricObject.getContext()) {
-                fabricObject.setWidth(1);
-                fabricObject.setHeight(1);
-                fabricObject.getContext().clearRect(0, 0, 1, 1);
-            }
-            if (document.getElementById('image-' + content.id)) {
-                document.getElementById('image-' + content.id).remove();
-            }
-            historyMarkups();
+            clearIntervals();
         };
-    }, [content.activate]);
-
-    // 초기 canvas가 생성되거나 control권한이 바뀌었을때 toolbar 초기화
-    React.useEffect(() => {
-        if (fabricObject === null) return;
-        if (isControl) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
-        } else {
-            eventOff();
-            fabricObject.discardActiveObject();
-            setTextSubToolOption({ ...textSubToolOption, isView: false });
-        }
-    }, [fabricObject, isControl]);
-
-    // markup 동기화 logic
-    React.useEffect(() => {
-        if (fabricObject === null) return;
-        if (contentMarkup.content_markup.content_id !== content.id) return;
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
-
-        if (contentMarkup.content_markup.mode !== types.TEXT_TOOL) {
-            fabricObject.discardActiveObject();
-        }
-
-        if (contentMarkup.content_markup.mode === types.POINTING_TOOL) {
-            drawLaser(contentMarkup.content_markup.data);
-            return;
-        }
-
-        if (
-            contentMarkup.content_markup.mode === types.PEN_TOOL ||
-            contentMarkup.content_markup.mode === types.HIGHLIGHT_TOOL ||
-            contentMarkup.content_markup.mode === types.TEXT_TOOL
-        ) {
-            addObject(fabricObject, contentMarkup.content_markup);
-            dispatch(updateSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
-            cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
-        }
-
-        if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
-            removeObject(contentMarkup.content_markup.id);
-            dispatch(removeSpaceContentMarkup(contentMarkup.content_markup));
-        }
-
-        fabricObject.on('object:added', handleAddedObject);
-        fabricObject.on('object:removed', hadleRemoveObject);
-        fabricObject.renderAll();
-    }, [contentMarkup]);
-
-    let pausePanning = false;
-    let zoomStartScale = null;
-
-    //toolbar option이 변경되었을때 tool option 설정
-    React.useEffect(() => {
-        if (fabricObject === null || !isControl) return;
-        try {
-            eventOff();
-            if (toolBarOption.mode !== types.TEXT_TOOL) {
-                initTextSubToolOption();
-                fabricObject.discardActiveObject();
-            }
-
-            if (toolBarOption.mode === types.WAND_TOOL) {
-                const data = {
-                    content_id: content.id,
-                    id: null,
-                    mode: toolBarOption.mode,
-                    attribute: toolBarOption.option,
-                    data: null,
-                };
-                addMarkup(types.MARKUP_LASER, data);
-
-                //laser fade out 기능 개발중
-                fabricObject.defaultCursor = 'crosshair';
-                fabricObject.selection = false;
-                fabricObject.on('mouse:up', handleLaserEnd);
-                fabricObject.on('mouse:down', handleLaserStart);
-                fabricObject.on('mouse:move', handleLaser);
-            } else {
-                fabricObject.on('object:added', handleAddedObject);
-                fabricObject.on('object:removed', hadleRemoveObject);
-            }
-
-            if (toolBarOption.mode === types.HAND_TOOL) {
-                // const panel = document.getElementsByClassName('pinch-zoom-container')[0];
-                // panel.style.position = 'absolute';
-                // panel.style.overflow = '';
-
-                fabricObject.discardActiveObject();
-            }
-
-            if (toolBarOption.mode === types.PEN_TOOL) {
-                fabricObject.isDrawingMode = true;
-                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorCode;
-                brush.width = toolBarOption.option.weight * 4 + 5;
-            }
-
-            if (toolBarOption.mode === types.HIGHLIGHT_TOOL) {
-                fabricObject.isDrawingMode = true;
-                fabricObject.freeDrawingBrush = new fabric.PencilBrush(fabricObject);
-                let brush = fabricObject.freeDrawingBrush;
-                brush.color = toolBarOption.option.color.colorACode;
-                brush.width = toolBarOption.option.weight * 4 + 15;
-            }
-
-            if (toolBarOption.mode === types.TEXT_TOOL) {
-                fabricObject.off('object:added');
-                fabricObject.off('object:removed');
-                fabricObject.getObjects().forEach(function (o) {
-                    if (o.type === types.TEXT_TOOL) {
-                        o.set({
-                            defaultCursor: 'move',
-                            selectable: true,
-                        });
-                        fabricObject.renderAll(fabricObject);
-                    }
-                });
-                fabricObject.on('mouse:up', handleAddText);
-                // fabricObject.on('object:moving', handleTextTransform);
-            }
-
-            if (toolBarOption.mode === types.ERASER_TOOL) {
-                fabricObject.freeDrawingBrush = new fabric.EraserBrush(fabricObject);
-                fabricObject.freeDrawingBrush.width = 5;
-                fabricObject.freeDrawingBrush.color = 'white';
-                fabricObject.isDrawingMode = true;
-                fabricObject.on('erasing:end', ({ targets, drawables }) => {
-                    let removeMarkupIds = [];
-                    for (const obj of targets) {
-                        fabricObject.remove(obj);
-                        removeMarkupIds.push(obj.id);
-                    }
-                    dispatch(removeContentMarkUps(removeMarkupIds));
-                });
-            }
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-        }
-    }, [toolBarOption]);
+    }, []);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null) return;
         try {
-            if (toolBarOption.mode === types.TEXT_TOOL) {
+            if (toolbar.mode === types.TEXT_TOOL) {
                 if (
-                    textSubToolOption.object.fill !== toolBarOption.option.color.colorCode ||
-                    textSubToolOption.object.textAlign !== toolBarOption.option.align
+                    textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
+                    textSubToolOption.object.textAlign !== toolbar.option.align
                 ) {
                     textSubToolOption.object.set({
-                        fill: toolBarOption.option.color.colorCode,
-                        textAlign: toolBarOption.option.align,
+                        fill: toolbar.option.color.colorCode,
+                        textAlign: toolbar.option.align,
                     });
                     fabricObject.renderAll();
                     handleObjectTransform({ target: textSubToolOption.object });
@@ -273,183 +106,149 @@ const ImageViewer = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [toolBarOption.option]);
+    }, [toolbar.option]);
 
-    // control 동기화 logic
+    //control 동기화
     React.useEffect(() => {
-        if (!fabricObject || !isFollow) return;
-        if (contentControl.control.content_id !== content.id) return;
+        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
-        if (contentControl.control.mode === types.ZOOM_TOOL) {
-            const zoom = contentControl.control.data.ratio * stdRatio * 100;
-            changeZoom(fabricObject, zoom);
+        if (zoom.current !== content.control.zoom) {
+            changeZoom(fabricObject.current, content.control.zoom);
         }
 
-        if (!isControl)
-            if (contentControl.control.mode === types.PAN_TOOL) {
-                const point_ratio = contentControl.control.data.point_ratio;
+        if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
+            syncPan(content.control.pan, zoom.current * 0.01);
+            pan.current = content.control.pan;
+        }
+    }, [content.control]);
 
-                const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
-                const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
-
-                imageRef.current.scrollTop =
-                    (point_ratio.y - rtCenterH) * imageRef.current.scrollHeight;
-                imageRef.current.scrollLeft =
-                    (point_ratio.x - rtCenterW) * imageRef.current.scrollWidth;
+    //image가 activate 되었을때
+    React.useEffect(() => {
+        if (!fabricObject.current || !originImage.current) return;
+        if(content.isActivated) {
+            if (isControl) {
+                //1. default toolbar 설정
+                dispatch(
+                    setSpaceToolBar({
+                        mode: types.WAND_TOOL,
+                        option: null,
+                    }),
+                );
             }
-    }, [contentControl]);
-
-    const renderingManager = object => {
-        if (object.data && !isRendering) {
-            drawLaser(object.data);
+    
+            if (content.control.zoom) {
+                zoom.current = content.control.zoom;
+                changeZoom(fabricObject.current, zoom.current);
+            }
+    
+            if (content.control.pan) {
+                pan.current = content.control.pan;
+                syncPan(pan.current, zoom.current * 0.01);
+            }
+    
+            syncMarkups(fabricObject.current);
+    
+            if (isControl) {
+                setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            }
         } else {
-            console.log('currently something is rendering, skipping it');
+            clearIntervals();
         }
-    };
+    }, [content.isActivated]);
 
-    const initLaserBuffer = (contentID, mode) => {
-        laserBuffer = {};
+    //toolbar 변경이 일어났을때
+    React.useEffect(() => {
+        if (!fabricObject.current) return;
+        //1.event handler
+        setToolEventHandler(toolbar, fabricObject.current);
+    }, [toolbar]);
 
-        //init
-        laserBuffer.data = [];
-        laserBuffer.lastPoint = null;
-        laserBuffer.sendIntervalObject = null;
-
-        //set additional info
-        if (contentID && mode) {
-            laserBuffer.content_id = contentID;
-            laserBuffer.mode = mode;
-        }
-    };
-
-    const setLaserBufferData = data => {
-        if (data) {
-            if (!laserBuffer.data) {
-                laserBuffer.data = [];
-            }
-
-            laserBuffer.data.push(data);
+    //markup 변경이 일어났을때
+    React.useEffect(() => {
+        if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        if (content.markups.length === 0) {
+            cleanObject();
         } else {
-            if (laserBuffer.data.length > 0) {
-                const lastPoint = laserBuffer.data[laserBuffer.data.length - 1];
-                laserBuffer.lastPoint = lastPoint;
+            const markups = fabricObject.current
+                .getObjects()
+                .filter(element => element.temporary === true);
+
+            for (let markup of markups) {
+                let data = content.markups.find(element => element.id === markup.id);
+                if (!data) {
+                    removeObject(markup.id);
+                }
             }
 
-            laserBuffer.data = [];
+            for (let markup of content.markups) {
+                addObject(fabricObject.current, markup);
+            }
         }
-    };
+        fabricObject.current.on('object:added', handleAddedObject);
+        fabricObject.current.on('object:removed', handleRemoveObject);
+    }, [content.markups]);
 
-    const startLaserBufferSender = (contentID, mode) => {
-        initLaserBuffer(contentID, mode);
+    React.useEffect(() => {
+        if (!fabricObject.current) return;
+        if (isControl) {
+            setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+        } else {
+            eventOff();
+        }
+    }, [isControl]);
 
-        //repeat interval init
-        laserBuffer.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer;
+    //laser 변경이 일어났을때
+    React.useEffect(() => {
+        if (isControl || !content.tempData || !content.tempData.laser) return;
+        drawLaser(content.tempData.laser.data);
+    }, [content.tempData && content.tempData.laser]);
 
-                console.log(`${sendData.data.length} points sent`);
+    React.useEffect(() => {
+        if (content.isActivated && isQuickCapture) {
+            html2canvas(imageRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    const date = new Date();
 
-                //send data
-                addMarkup(types.POINTING_TOOL, sendData);
-
-                //clear sent window buffer
-                setLaserBufferData();
-            }
-        }, bufferSendRate);
-    };
-
-    const quitLaserBufferSender = () => {
-        //release interval object
-        clearInterval(laserBuffer.sendIntervalObject);
-
-        initLaserBuffer();
-    };
-
-    const historyMarkups = () => {
-        dispatch(resetContentMarkUps());
-        initTextSubToolOption();
-        dispatch(ActionCreators.clearHistory());
-        if (fabricObject !== null) fabricObject.discardActiveObject();
-        delete window.laser;
-        delete window.lastPoint;
-    };
-
-    //eventOff
-    const eventOff = () => {
-        if (!fabricObject) return;
-        fabricObject.defaultCursor = 'default';
-        fabricObject.off('mouse:up');
-        fabricObject.off('mouse:down');
-        fabricObject.off('mouse:move');
-        fabricObject.off('erasing:end');
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
-        //fabricObject.off('touch:gesture')
-        fabricObject.requestRenderAll();
-        fabricObject.isDrawingMode = false;
-        fabricObject.selection = false;
-        fabricObject.getObjects().forEach(function (o) {
-            o.set({
-                defaultCursor: 'default',
-                selectable: false,
+                    handleUploadContent({
+                        title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                        size: blob.size,
+                        blob: blob,
+                    });
+                });
+                setIsQuickCapture(false);
             });
-        });
-    };
-
-    const drawResizeImage = img => {
-        const canvas = document.createElement('canvas');
-
-        let convertWidth = (img.width / img.height) * img.height;
-        let convertHeight = Math.sqrt(2560000 / (img.width / img.height));
-
-        const size = getBasedOnLargeSizeDrawSize(
-            { width: convertWidth, height: convertHeight },
-            { width: img.width, height: img.height },
-        );
-
-        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-
-        canvas.width = size.width;
-        canvas.height = size.height;
-
-        canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height);
-        return canvas.toDataURL();
-    };
+        }
+    }, [isQuickCapture]);
 
     // fabric canvas render
-    const initFabric = () => {
+    const initFabric = async () => {
+        if (!imageRef || !imageRef.current) return;
+        setIsLoading(true);
         if (document.getElementById('image-' + content.id)) {
             document.getElementById('image-' + content.id).remove();
         }
 
+        let scrollDiv = document.createElement('div');
+        scrollDiv.className = `ScrollFrame`;
+        scrollDiv.id = `scroll-${content.id}`;
+        imageRef.current.appendChild(scrollDiv);
+
         let div = document.createElement('div');
-        div.className = `image-canvas image-canvas-${content.id}`;
+        div.className = `image-canvas`;
         div.id = 'image-' + content.id;
         imageRef.current.appendChild(div);
+
         const originCanvas = document.createElement('canvas');
         originCanvas.id = 'image-' + content.id + '-canvas';
         div.appendChild(originCanvas);
+
         const canvas = new fabric.Canvas(originCanvas.id);
-        setFabricObject(canvas);
+        fabricObject.current = canvas;
 
-        canvas.on('touch:gesture', function (e) {
-            if (e.e.touches && e.e.touches.length == 2) {
-                eventOff();
-                pausePanning = true;
-                if (e.self.state == 'start') {
-                    zoomStartScale = canvas.getZoom();
-                }
-                var delta = zoomStartScale * e.self.scale;
-                handleZoom(delta * 100);
-                pausePanning = false;
-            }
-        });
-
-        // let img = new Image();
-        // img.crossOrigin = 'anonymous';
-        // img.onload = async () => {
         fabric.Image.fromURL(
-            content.url,
+            content.info.url,
             function (image) {
                 canvas.off('object:added');
                 image.set('selectable', false);
@@ -458,25 +257,18 @@ const ImageViewer = props => {
                 image.set('temporary', false);
 
                 let saveRatio;
-                let savePan;
-                if (content.controls && content.controls.length > 0) {
-                    for (let i = 0; i < content.controls.length; i++) {
-                        const control =
-                            typeof content.controls[i] === 'string'
-                                ? JSON.parse(content.controls[i])
-                                : content.controls[i];
-
-                        if (control.mode === types.ZOOM_TOOL) {
-                            saveRatio = control.data.ratio;
-                        }
-
-                        if (control.mode === types.PAN_TOOL) {
-                            savePan = control.data.point_ratio;
-                        }
-                    }
+                if (content.control.zoom) {
+                    saveRatio = content.control.zoom * 0.01;
                 }
 
                 let ratio = 1;
+                let width =
+                    document.getElementsByClassName('ContentsScreen')[0] &&
+                    document.getElementsByClassName('ContentsScreen')[0].clientWidth;
+                let height =
+                    document.getElementsByClassName('ContentsScreen')[0] &&
+                    document.getElementsByClassName('ContentsScreen')[0].clientHeight;
+
                 if (image.width > width || image.height > height) {
                     if (image.width > image.height) {
                         ratio = width / image.width;
@@ -492,6 +284,8 @@ const ImageViewer = props => {
                     }
                 }
 
+                setStdRatio(ratio);
+
                 originImage.current = {
                     width: image.width,
                     height: image.height,
@@ -499,77 +293,266 @@ const ImageViewer = props => {
 
                 canvas.setWidth(image.width * ratio);
                 canvas.setHeight(image.height * ratio);
-                setScrollInfo({
-                    width: image.width * ratio,
-                    height: image.height * ratio,
-                });
-
                 canvas.add(image);
-                dispatch(resetContentMarkUps());
-                if (content.markups.length !== 0) {
-                    content.markups.map(element => {
-                        dispatch(addContentMarkUps(element));
-                        addObject(canvas, element);
-                    });
+
+                if (content.control.zoom) {
+                    ratio = ratio * (content.control.zoom * 0.01);
                 }
 
-                setStdRatio(ratio);
-                currentZoom.current = ratio * 100;
-                if (saveRatio) {
-                    if (isMobile) {
-                        const maxRatio =
-                            Math.sqrt((4096 * 4096 * image.height) / image.width) /
-                            2 /
-                            image.height;
-                        if (saveRatio * ratio > maxRatio) {
-                            changeZoom(canvas, maxRatio * 100);
-                        } else {
-                            changeZoom(canvas, saveRatio * ratio * 100);
-                        }
-                    } else {
-                        changeZoom(canvas, saveRatio * ratio * 100);
-                    }
-                } else {
-                    changeZoom(canvas, ratio * 100);
-                }
+                scrollDiv.style.width = image.width * ratio + 'px';
+                scrollDiv.style.height = image.height * ratio + 'px';
+                scrollDiv.style.zIndex = 0;
+                zoom.current = ratio * 100;
 
+                canvas.on('object:added', handleAddedObject);
+                canvas.on('object:removed', handleRemoveObject);
                 canvas.renderAll();
 
-                if (savePan) {
-                    const rtCenterW =
-                        imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
-                    const rtCenterH =
-                        imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
-
-                    imageRef.current.scrollTop =
-                        (savePan.y - rtCenterH) * imageRef.current.scrollHeight;
-                    imageRef.current.scrollLeft =
-                        (savePan.x - rtCenterW) * imageRef.current.scrollWidth;
+                changeZoom(canvas, zoom.current);
+                if (content.control.pan) {
+                    syncPan(content.control.pan, zoom.current * 0.01);
                 }
-
-                dispatch(ActionCreators.clearHistory());
+                syncMarkups(canvas);
+                dispatch(
+                    setSpaceToolBar({
+                        mode: types.WAND_TOOL,
+                        option: null,
+                    }),
+                );
+                setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+                setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
         );
         canvas.renderAll();
-        // };
-        // img.src = content.url;
+    };
+
+    function clearIntervals() {
+        if (laserBuffer.current.sendIntervalObject) {
+            clearInterval(laserBuffer.current.sendIntervalObject);
+            laserBuffer.current.sendIntervalObject = null;
+        }
+    }
+
+    const syncMarkups = canvas => {
+        canvas.off('object:added');
+        canvas.off('object:removed');
+        dispatch(resetContentMarkUps());
+        if (content.markups && content.markups.length !== 0) {
+            for (let element of content.markups) {
+                dispatch(addContentMarkUps(element));
+                addObject(canvas, element);
+            }
+        }
+        dispatch(ActionCreators.clearHistory());
+        canvas.on('object:added', handleAddedObject);
+        canvas.on('object:removed', handleRemoveObject);
+    };
+
+    const syncPan = (point_ratio, ratio) => {
+        if (
+            !imageRef ||
+            !imageRef.current ||
+            imageRef.current.clientWidth === 0 ||
+            imageRef.current.clientHeight === 0
+        )
+            return;
+        const rtCenterW = imageRef.current.clientWidth / imageRef.current.scrollWidth / 2;
+        const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
+
+        imageRef.current.scrollTop = (point_ratio.y - rtCenterH) * imageRef.current.scrollHeight;
+        imageRef.current.scrollLeft = (point_ratio.x - rtCenterW) * imageRef.current.scrollWidth;
+    };
+
+    const setToolEventHandler = (tool, fCanvas) => {
+        try {
+            eventOff(fCanvas);
+            document.getElementById(`scroll-${content.id}`).style.zIndex =
+                toolbar.mode === types.HAND_TOOL ? 2 : 0;
+
+            if (tool.mode !== types.TEXT_TOOL) {
+                fCanvas.discardActiveObject();
+            }
+
+            if (tool.mode === types.WAND_TOOL) {
+                fCanvas.defaultCursor = 'crosshair';
+                fCanvas.selection = false;
+                fCanvas.on('mouse:up', handleLaserEnd);
+                fCanvas.on('mouse:down', handleLaserStart);
+                fCanvas.on('mouse:move', handleLaser);
+            } else {
+                fCanvas.on('object:added', handleAddedObject);
+                fCanvas.on('object:removed', handleRemoveObject);
+            }
+
+            if (tool.mode === types.HAND_TOOL) {
+                fCanvas.discardActiveObject();
+                document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
+                document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
+            }
+
+            if (tool.mode === types.PEN_TOOL) {
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                let brush = fCanvas.freeDrawingBrush;
+                brush.color = tool.option.color.colorCode;
+                brush.width = tool.option.weight * 4 + 5;
+            }
+
+            if (tool.mode === types.HIGHLIGHT_TOOL) {
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+                let brush = fCanvas.freeDrawingBrush;
+                brush.color = tool.option.color.colorACode;
+                brush.width = tool.option.weight * 4 + 15;
+            }
+
+            if (tool.mode === types.TEXT_TOOL) {
+                fCanvas.off('object:added');
+                fCanvas.off('object:removed');
+                fCanvas.getObjects().forEach(function (o) {
+                    if (o.type === types.TEXT_TOOL) {
+                        o.set({
+                            defaultCursor: 'move',
+                            selectable: true,
+                        });
+                        fCanvas.renderAll(fCanvas);
+                    }
+                });
+                fCanvas.on('mouse:up', handleAddText);
+            }
+
+            if (tool.mode === types.ERASER_TOOL) {
+                fCanvas.freeDrawingBrush = new fabric.EraserBrush(fCanvas);
+                fCanvas.freeDrawingBrush.width = 5;
+                fCanvas.isDrawingMode = true;
+                fCanvas.freeDrawingBrush.globalCompositeOperation = 'destination-out';
+                fCanvas.on('erasing:end', ({ targets, drawables }) => {
+                    let removeMarkupIds = [];
+                    for (const obj of targets) {
+                        fCanvas.remove(obj);
+                        removeMarkupIds.push(obj.id);
+                    }
+                    dispatch(removeContentMarkUps(removeMarkupIds));
+                });
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    };
+
+    const renderingManager = object => {
+        if (object.data && !isRendering) {
+            drawLaser(object.data);
+        } else {
+            console.log('currently something is rendering, skipping it');
+        }
+    };
+
+    const initLaserBuffer = (contentID, mode) => {
+        laserBuffer.current = {};
+
+        //init
+        laserBuffer.current.data = [];
+        laserBuffer.current.lastPoint = null;
+
+        //set additional info
+        if (contentID && mode) {
+            laserBuffer.current.content_id = contentID;
+            laserBuffer.current.mode = mode;
+        }
+    };
+
+    const setLaserBufferData = data => {
+        if (data) {
+            if (!laserBuffer.current.data) {
+                laserBuffer.current.data = [];
+            }
+
+            laserBuffer.current.data.push(data);
+        } else {
+            if (laserBuffer.current.data.length > 0) {
+                const lastPoint = laserBuffer.current.data[laserBuffer.current.data.length - 1];
+                laserBuffer.current.lastPoint = lastPoint;
+            }
+
+            laserBuffer.current.data = [];
+        }
+    };
+
+    const startLaserBufferSender = (contentID, mode) => {
+        laserBuffer.current.sendIntervalObject = null;
+        initLaserBuffer(contentID, mode);
+
+        //repeat interval init
+        laserBuffer.current.sendIntervalObject = setInterval(() => {
+            if (laserBuffer.current.data.length > 1) {
+                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
+
+                console.log(`${sendData.data.length} points sent`);
+
+                //send data
+                addMarkup(types.POINTING_TOOL, sendData);
+
+                //clear sent window buffer
+                setLaserBufferData();
+            }
+        }, bufferSendRate);
+    };
+
+    const quitLaserBufferSender = () => {
+        //release interval object
+        clearInterval(laserBuffer.current.sendIntervalObject);
+
+        initLaserBuffer();
+    };
+
+    const historyMarkups = () => {
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
+        if (fabricObject.current !== null) fabricObject.current.discardActiveObject();
+        delete window.laser;
+        delete window.lastPoint;
+    };
+
+    //eventOff
+    const eventOff = () => {
+        if (!fabricObject.current) return;
+        fabricObject.current.defaultCursor = 'default';
+        fabricObject.current.off('mouse:up');
+        fabricObject.current.off('mouse:down');
+        fabricObject.current.off('mouse:move');
+        fabricObject.current.off('erasing:end');
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        //fabricObject.current.off('touch:gesture')
+        fabricObject.current.requestRenderAll();
+        fabricObject.current.isDrawingMode = false;
+        fabricObject.current.selection = false;
+        fabricObject.current.getObjects().forEach(function (o) {
+            o.set({
+                defaultCursor: 'default',
+                selectable: false,
+            });
+        });
     };
 
     //object 등록 event
     const handleAddedObject = e => {
-        if (toolBarOption.mode === types.TEXT_TOOL) return;
+        if (toolbar.mode === types.TEXT_TOOL) return;
 
         e.target.set({
             id: uuid_v4(),
-            type: toolBarOption.mode,
+            type: toolbar.mode,
             selectable: false,
             selectionLineWidth: 3,
             defaultCursor: 'default',
             absolutePositioned: true,
         });
 
-        fabricObject.renderAll();
+        fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
         addMarkup(types.MARKUP_LINE, markup_data);
@@ -579,10 +562,12 @@ const ImageViewer = props => {
     /**local object add function */
     const handleObjectTransform = e => {
         let target = e.target;
+        if (!target.text) return;
+
         let markup_data = {
             content_id: content.id,
             id: target.id,
-            mode: toolBarOption.mode,
+            mode: toolbar.mode,
             attribute: {
                 color: colorCodeToColor(target.fill).type,
                 align: target.textAlign,
@@ -654,19 +639,12 @@ const ImageViewer = props => {
     function deleteObject(eventData, transform) {
         const target = transform.target;
         target.off('mouseup');
-        fabricObject.off('mouse:up');
-        hadleRemoveObject({ target: target });
+        fabricObject.current.off('mouse:up');
+        handleRemoveObject({ target: target });
+        removeObject(target.id)
     }
 
-    const initTextSubToolOption = () => {
-        setTextSubToolOption({
-            ...textSubToolOption,
-            isView: false,
-            object: null,
-        });
-    };
-
-    const hadleRemoveObject = e => {
+    const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
             content_id: content.id,
@@ -685,7 +663,7 @@ const ImageViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 5) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -703,7 +681,7 @@ const ImageViewer = props => {
             result = {
                 content_id: content.id,
                 id: e.target.id,
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 attribute: {
                     weight: (e.target.strokeWidth - 15) / 4,
                     color: colorCodeToColor(e.target.stroke).type,
@@ -730,16 +708,18 @@ const ImageViewer = props => {
 
     const drawLaser = pathArray => {
         try {
-            if (!fabricObject) return;
+            if (!fabricObject.current) return;
 
             if (!laser.current) laser.current = [];
 
             laser.current = pathArray.flat();
 
-            if (laser.current.length > 2) {
+            if (laser.current.length >= 2) {
                 isRendering = true;
-
+                fabricObject.current.off('object:added');
+                fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
+                console.log('[Laser]' + arrPoint);
 
                 let path = null;
 
@@ -750,7 +730,7 @@ const ImageViewer = props => {
                         originImage.current.height,
                     ),
                     {
-                        id: uuid_v4,
+                        id: uuid_v4(),
                         type: types.WAND_TOOL,
                         strokeWidth: 5,
                         stroke: 'red',
@@ -760,15 +740,19 @@ const ImageViewer = props => {
                         temporary: true,
                     },
                 );
-                fabricObject.add(path);
+                fabricObject.current.add(path);
                 path.animate('opacity', '0', {
                     duration: 200,
-                    onChange: fabricObject.renderAll.bind(fabricObject),
+                    onChange: fabricObject.current.renderAll.bind(fabricObject.current),
                     onComplete: function () {
-                        if (path.temporary === true) fabricObject.remove(path);
+                        fabricObject.current.off('object:added');
+                        fabricObject.current.off('object:removed');
+                        if (path.temporary === true) fabricObject.current.remove(path);
+                        fabricObject.current.on('object:added', handleAddedObject);
+                        fabricObject.current.on('object:removed', handleRemoveObject);
                     },
                 });
-                fabricObject.renderAll();
+                fabricObject.current.renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
                 console.log(
@@ -777,6 +761,8 @@ const ImageViewer = props => {
 
                 laser.current = [];
                 isRendering = false;
+                fabricObject.current.on('object:added', handleAddedObject);
+                fabricObject.current.on('object:removed', handleRemoveObject);
             }
         } catch (error) {
             isRendering = false;
@@ -833,38 +819,22 @@ const ImageViewer = props => {
 
     const handleAddText = event => {
         if (event.target !== null) {
-            if (event.target.type !== types.TEXT_TOOL) {
-                initTextSubToolOption();
-                return;
-            }
             handleTextTransform(event);
             handleObjectTransform(event);
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: toolBarOption.mode,
-                    option: {
-                        align: event.target.textAlign,
-                        color: colorCodeToColor(event.target.fill),
-                    },
-                }),
-            );
 
             return;
         }
-        initTextSubToolOption();
         let target = new fabric.IText('', {
             id: uuid_v4(),
-            type: toolBarOption.mode,
+            type: toolbar.mode,
             selectable: true,
             selectionLineWidth: 3,
             defaultCursor: 'default',
             left: event.absolutePointer.x,
             top: event.absolutePointer.y,
-            fill: toolBarOption.option.color.colorCode,
-            type: toolBarOption.mode,
+            fill: toolbar.option.color.colorCode,
             borderColor: '#ffffff',
-            textAlign: toolBarOption.option.align,
+            textAlign: toolbar.option.align,
             editingBorderColor: '#ffffff',
             fontFamily: 'Noto Sans',
             lockScalingFlip: true,
@@ -872,16 +842,16 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.add(target);
-        fabricObject.setActiveObject(target);
+        fabricObject.current.add(target);
+        fabricObject.current.setActiveObject(target);
         target.enterEditing();
-
+        setActiveFabricObject(fabricObject.current.getActiveObject());
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
                     content_id: content.id,
                     id: target.id,
-                    mode: toolBarOption.mode,
+                    mode: toolbar.mode,
                     attribute: {
                         color: colorCodeToColor(target.fill).type,
                         align: target.textAlign,
@@ -893,12 +863,13 @@ const ImageViewer = props => {
                         pt: target.fontSize * target.scaleX,
                     },
                 };
+
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
-                fabricObject.remove(target);
+                fabricObject.current.remove(target);
             }
-            fabricObject.renderAll();
+            fabricObject.current.renderAll();
         });
     };
     /**End local object add function */
@@ -987,7 +958,7 @@ const ImageViewer = props => {
                 object = new fabric.Text(markup.data.text.join('\n'), {
                     id: markup.id,
                     type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color).colorCode,
+                    fill: colorTypeToColor(markup.attribute.color)?.colorCode,
                     top: markup.data.y * originImage.current.height,
                     left: markup.data.x * originImage.current.width,
                     borderColor: '#ffffff',
@@ -998,6 +969,7 @@ const ImageViewer = props => {
                     temporary: true,
                 });
                 renderObjectConrol(object);
+                canvas.discardActiveObject();
             }
             canvas.add(object);
         }
@@ -1012,7 +984,7 @@ const ImageViewer = props => {
             scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
         });
 
-        if (isControl && toolBarOption.mode === types.TEXT_TOOL) {
+        if (isControl && toolbar.mode === types.TEXT_TOOL) {
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);
@@ -1023,11 +995,10 @@ const ImageViewer = props => {
     };
 
     const removeObject = id => {
-        initTextSubToolOption();
-        fabricObject.getObjects().forEach(function (o) {
-            if (o.temporary && o.id === id) {
-                fabricObject.remove(o);
-                fabricObject.renderAll();
+        fabricObject.current.getObjects().forEach(function (o) {
+            if (o.temporary !== false && o.id === id) {
+                fabricObject.current.remove(o);
+                fabricObject.current.renderAll();
             }
         });
     };
@@ -1036,9 +1007,9 @@ const ImageViewer = props => {
     /** undo, redo, clean */
     const cleanObject = () => {
         try {
-            fabricObject.getObjects().forEach(function (o) {
+            fabricObject.current.getObjects().forEach(function (o) {
                 if (o.temporary === false) return;
-                fabricObject.remove(o);
+                fabricObject.current.remove(o);
             });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -1048,37 +1019,39 @@ const ImageViewer = props => {
     };
 
     const objectCompareProcess = (sourceArray, targetArray) => {
-        fabricObject.off('object:added');
-        fabricObject.off('object:removed');
-        fabricObject.discardActiveObject();
+        fabricObject.current.off('object:added');
+        fabricObject.current.off('object:removed');
+        fabricObject.current.discardActiveObject();
         if (
             (sourceArray.length === 0 && sourceArray.length < targetArray.length) ||
             sourceArray.length < targetArray.length
         ) {
-            targetArray.filter(element => {
-                if (sourceArray.filter(item => item.id === element.id).length > 0) return;
+            for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 addMarkup(event, element);
-                addObject(fabricObject, element);
-            });
+                addObject(fabricObject.current, element);
+            }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
-            removeArray.forEach(element => {
+            for (let element of removeArray) {
                 removeMarkup(types.MARKUP_REMOVE, {
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
                 removeObject(element.id);
-            });
+            }
         } else if (sourceArray.length === targetArray.length) {
-            targetArray.forEach(element => {
+            for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
                 updateMarkup(event, element);
-                addObject(fabricObject, element);
-            });
+                addObject(fabricObject.current, element);
+            }
         }
+        fabricObject.current.on('object:added', handleAddedObject);
+        fabricObject.current.on('object:removed', handleRemoveObject);
+        fabricObject.current.renderAll();
     };
 
     const handleUndo = () => {
@@ -1086,8 +1059,7 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
         objectCompareProcess(PresentMarkups, PastMarkups, types.UNDO_TOOL);
-        initTextSubToolOption();
-        fabricObject.discardActiveObject();
+        fabricObject.current.discardActiveObject();
     };
 
     const handleRedo = () => {
@@ -1095,10 +1067,12 @@ const ImageViewer = props => {
         const PresentMarkups = contentMarkups.present.content_markups;
         const FutureMarkups = contentMarkups.future[0].content_markups;
         objectCompareProcess(PresentMarkups, FutureMarkups, types.REDO_TOOL);
-        initTextSubToolOption();
     };
 
     const handleReset = () => {
+        cleanObject();
+        dispatch(resetContentMarkUps());
+        dispatch(ActionCreators.clearHistory());
         clearMarkups(types.MARKUP_REMOVE_ALL, {
             content_id: content.id,
             id: null,
@@ -1106,10 +1080,19 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         });
-        dispatch(resetContentMarkUps());
-        dispatch(ActionCreators.clearHistory());
     };
     /** End undo, redo, clean */
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
 
     //zoom option 변경
     const handleZoom = zoom => {
@@ -1121,31 +1104,24 @@ const ImageViewer = props => {
 
         addControl(types.ZOOM, control_data);
 
-        if (!isFollow) {
-            changeZoom(fabricObject, zoom);
+        if (isControl || (!isControl && !isFollow)) {
+            changeZoom(fabricObject.current, zoom);
         }
     };
 
-    const handleNotificationStatus = isOpen => {
-        setNotification({
-            ...notification,
-            open: isOpen,
-        });
-    };
-
-    const changeZoom = (canvas, changeZoom) => {
+    const changeZoom = (canvas, result) => {
         try {
-            let width = originImage.current.width * changeZoom * 0.01;
-            let height = originImage.current.height * changeZoom * 0.01;
+            let width = originImage.current.width * result * 0.01;
+            let height = originImage.current.height * result * 0.01;
 
             if (
                 isMobile &&
                 width * window.devicePixelRatio * height * window.devicePixelRatio >= 4098 * 4098
             ) {
-                setNotification({
+                setNotificationStatus({
+                    success: false,
                     open: true,
-                    isSuccess: false,
-                    message: 'The maximum zoom size has been exceeded.',
+                    text: 'The maximum zoom size has been exceeded.',
                 });
                 return;
             }
@@ -1158,24 +1134,60 @@ const ImageViewer = props => {
                     x: 0,
                     y: 0,
                 },
-                changeZoom * 0.01,
+                result * 0.01,
             );
             canvas.renderAll();
 
-            setScrollInfo({
-                width: width,
-                height: height,
-            });
+            document.getElementById(`scroll-${content.id}`).style.width = width + 'px';
+            document.getElementById(`scroll-${content.id}`).style.height = height + 'px';
+
+            let transform = '';
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+            ) {
+                document.getElementById(`scroll-${content.id}`).style.left = '0px';
+                imageRef.current.style.justifyContent = 'flex-start';
+            }
+
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+            ) {
+                document.getElementById(`scroll-${content.id}`).style.left = '50%';
+                transform += 'translateX(-50%) ';
+                imageRef.current.style.justifyContent = 'center';
+            }
+
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
+            ) {
+                document.getElementById(`scroll-${content.id}`).style.top = '0px';
+                imageRef.current.style.alignItem = 'flex-start';
+            }
+
+            if (
+                document.getElementsByClassName('ContentsScreen')[0] &&
+                document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
+            ) {
+                document.getElementById(`scroll-${content.id}`).style.top = '50%';
+                transform += 'translateY(-50%)';
+                imageRef.current.style.alignItem = 'center';
+            }
+
+            document.getElementById(`scroll-${content.id}`).style.transform = transform;
 
             imageRef.current.scrollLeft =
                 imageRef.current.scrollLeft +
-                (width - originImage.current.width * (currentZoom.current * 0.01)) / 2;
+                (width - originImage.current.width * (zoom.current * 0.01)) / 2;
 
             imageRef.current.scrollTop =
                 imageRef.current.scrollTop +
-                (height - originImage.current.height * (currentZoom.current * 0.01)) / 2;
+                (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
-            currentZoom.current = changeZoom;
+            zoom.current = result;
+            dispatch(setSpaceContentControlZoom(content.id, result));
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
@@ -1184,7 +1196,7 @@ const ImageViewer = props => {
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
     const mouseDownHandler = function (e) {
-        scrollRef.current.style.cursor = 'grabbing';
+        document.getElementById(`scroll-${content.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
             pos.current = {
@@ -1209,7 +1221,6 @@ const ImageViewer = props => {
             document.addEventListener('mousemove', mouseMoveHandler);
             document.addEventListener('mouseup', mouseUpHandler);
         }
-        //handleZoom(currentZoom.current);
     };
 
     const mouseMoveHandler = function (e) {
@@ -1253,7 +1264,7 @@ const ImageViewer = props => {
         document.removeEventListener('touchmove', mouseMoveHandler);
         document.removeEventListener('touchend', mouseUpHandler);
 
-        scrollRef.current.style.cursor = 'grab';
+        document.getElementById(`scroll-${content.id}`).style.cursor = 'grab';
     };
 
     const handleScrollPage = e => {
@@ -1267,67 +1278,126 @@ const ImageViewer = props => {
         }
     };
 
+    const handleUploadContent = async values => {
+        try {
+            let axiosConfig = await checkTokenExpire();
+
+            const DBrequest = await axios.post(
+                '/api/resource',
+                {
+                    company_id: space.companyId,
+                    privacy_level: space.privacyLevel,
+                    size: values.size,
+                    title: values.title,
+                    type: types.IMAGE_TOOL,
+                    updator_id: currentUserID,
+                },
+                await checkTokenExpire(),
+            );
+
+            const { is_success, result } = DBrequest.data;
+            if (!is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', values.blob);
+            formData.append('thumbnailFile', null);
+            formData.append('id', result);
+            formData.append('type', types.IMAGE_TOOL);
+
+            if (axiosConfig) {
+                let timestamp = null;
+                axiosConfig.onUploadProgress = progressEvent => {
+                    timestamp = !timestamp ? Date.now() : timestamp;
+                    const timeElapsed = Date.now() - timestamp;
+                    const uploadSpeed = (progressEvent.loaded / (timeElapsed / 1000)).toFixed(2);
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setNotificationStatus({
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
+                };
+            }
+
+            const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
+
+            const upload_is_success = FileRequest.data.is_success;
+
+            if (!upload_is_success) {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    text: 'Quick Capture could not be added',
+                    success: false,
+                });
+                return;
+            } else {
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
+                openContent(space.id, result);
+            }
+        } catch (e) {
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
+        }
+    };
+
     return (
         <>
-            <div
-                className="ImageViewer"
-                ref={imageRef}
-                style={{
-                    'align-items':
-                        imageRef &&
-                        imageRef.current &&
-                        scrollRef &&
-                        scrollRef.current &&
-                        imageRef.current.clientHeight <
-                            document.getElementsByClassName('ContentsScreen')[0] &&
-                        document.getElementsByClassName('ContentsScreen')[0].clientHeight
-                            ? 'flex-start'
-                            : 'center',
-                    'justify-content':
-                        imageRef &&
-                        imageRef.current &&
-                        scrollRef &&
-                        scrollRef.current &&
-                        imageRef.current.clientWidth <
-                            document.getElementsByClassName('ContentsScreen')[0] &&
-                        document.getElementsByClassName('ContentsScreen')[0].clientWidth
-                            ? 'flex-start'
-                            : 'center',
-                }}
-                onScroll={handleScrollPage}
-            >
-                <div
-                    className="ScrollFrame"
-                    id={'ScrollFrame_' + content.id}
-                    ref={scrollRef}
-                    style={{
-                        width: scrollInfo.width,
-                        height: scrollInfo.height,
-                        zIndex: toolBarOption.mode === types.HAND_TOOL ? 2 : 0,
-                    }}
-                    onMouseDown={mouseDownHandler}
-                    onTouchStart={mouseDownHandler}
-                ></div>
-                {Object.keys(toolBarOption).length !== 0 && isControl && (
+            <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
+                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
-                            toolType={content.type}
+                            toolType={content.info.type}
                             content={content}
-                            zoom={currentZoom.current}
+                            zoom={zoom.current}
                             onZoom={handleZoom}
                             onUndo={handleUndo}
                             onRedo={handleRedo}
                             onReset={handleReset}
+                            activeObject={activeFabricObject}
                         />
                     </div>
                 )}
             </div>
+            {/* {!isControl && (
+                <button
+                    className="FollowButton"
+                    onClick={() => {
+                        setIsFollow(!isFollow);
+                    }}
+                >
+                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
+                </button>
+            )} */}
             {isLoading && <PageLoading />}
             <InfoNotification
-                isOpen={notification.open}
-                text={notification.message}
-                onOpen={handleNotificationStatus}
-                isSuccess={notification.isSuccess}
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
             />
         </>
     );

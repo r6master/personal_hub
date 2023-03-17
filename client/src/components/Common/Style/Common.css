@@ -249,6 +249,73 @@
 
 /*End Page Loading*/
 
+/* Confirm Message */
+
+
+.ConfirmMessageBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 100%;
+  background-color: inherit;
+}
+
+.ConfirmMessage {
+  position: absolute;
+  top: 36.58%;
+  left: 41.25%;
+  z-index: 35000;
+  width: 270px;
+  background: #FFFFFF;
+  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+  border-radius: 14px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ConfirmMessage .MessageContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  color: #000000;
+  padding: 20px 16px;
+  border-bottom: 0.5px solid #E6E6E6;
+  gap: 2px;
+}
+
+.ConfirmMessage .MessageButton {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+  align-items: center;
+  padding: 0px;
+}
+
+.ConfirmMessage .MessageButton div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  color: #007AFF;
+  cursor: pointer;
+}
+
+.ConfirmMessage .MessageButton div:first-child {
+  border-right: 0.5px solid #E6E6E6;
+}
+
+
+/* End Confirm Message */
+
 /*Info Notification*/
 .InfoNotification {
   position: absolute;
@@ -267,9 +334,17 @@
   top: 104px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);
+  background: #4C4C4C;
 
   color: #FFFFFF;
+}
+
+.InfoNotification .InfoNotificationProgress {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
 }
 
 .InfoNotificationCheck {
@@ -279,7 +354,7 @@
 }
 
 .Hide {
-  display: flex;
+  /* display: none; */
   opacity: 0;
   position: absolute;
   animation: fade-out 1s;
@@ -431,7 +506,6 @@
 
 .SearchContainer .SearchIcon {
   float: right;
-  padding: 0.25rem;
   display: flex;
   margin-right: 16px;
 }
@@ -460,28 +534,16 @@
   font-family: 'Noto Sans';
   font-style: normal;
   font-weight: 400;
-  font-size: 16px;
-  line-height: 19px;
+  font-size: 15px;
+  line-height: 20.43px;
   display: flex;
   align-items: center;
+  color: #7F7F7F;
 }
 
 
 .SearchContainer input:focus-visible {
   outline: none;
-}
-
-.SearchContainer input::placeholder {
-  display: flex;
-  align-items: center;
-  color: #ACACAC;
-  font-family: 'Noto Sans';
-  font-size: .75rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 1rem;
-  letter-spacing: 0em;
-  text-align: left;
 }
 
 .SearchContainer .SearchDetailButton {
@@ -798,11 +860,6 @@
   align-items: center;
 }
 
-.MuiAvatar-img {
-  border: 1px solid #E6E6E6;
-  border-radius: 40px;
-}
-
 .UserAvatarGroup {
   position: relative;
   display: flex;
@@ -884,15 +941,6 @@
   flex: 1;
 }
 
-.CommonTableLayout .CommonTableContainer {
-  overflow: auto;
-  -ms-overflow-style: none;
-}
-
-.CommonTableLayout .CommonTableContainer::-webkit-scrollbar {
-  display: none;
-}
-
 .CommonTableLayout .CommonTableBox {
   display: flex;
   flex-direction: column;
@@ -925,7 +973,7 @@
   align-items: center;
   margin: 0;
   padding: 16px 24px 8px;
-  border-bottom: 2px solid #E6E6E6;
+  border-bottom: 1px solid #E6E6E6;
   border-radius: 4px 4px 0px 0px;
   gap: 24px;
 }
@@ -941,6 +989,7 @@
   height: 67px;
   text-align: left;
   gap: 24px;
+  color: #000000;
 }
 
 .CommonTableLayout .CommonTableRow:hover {
@@ -954,7 +1003,7 @@
 .CommonTableLayout .CommonTableCell .Title {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
 }
 
 .CommonTableLayout .CommonTableCell .Creator {
@@ -1066,11 +1115,16 @@
   align-items: center;
   justify-content: center;
   width: auto;
-  height: auto;
+  height: 36px;
   border: none;
+  background: #F2F2F2;
   border-radius: 8px;
   padding: 8px 16px;
   color: #4C4C4C;
+}
+
+.SelectBoxBaseFrame label {
+  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .On {
@@ -1085,15 +1139,10 @@
 .SelectBoxBaseFrame .Selected {
   border: 2px solid #3E7BFA;
   background-color: #FFFFFF;
-  padding-top: 1.5px;
-  padding-bottom: 1.5px;
-  padding-left: 16px;
-  padding-right: 8px;
 }
 
 .SelectBoxBaseFrame .Selected label {
   color: #000000;
-  text-transform: capitalize;
 }
 
 .SelectBoxBaseFrame .SelectBox label {
@@ -1102,6 +1151,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: start;
   margin-right: 8px;
 }
@@ -1198,7 +1248,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0px 2px 13px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25);
   z-index: 35000;
   display: flex;
   flex-direction: column;
@@ -1216,7 +1266,6 @@
   width: 100%;
   padding: 20px 16px;
   border-radius: 14px 14px 0px 0px;
-  border-bottom: 0.5px solid #E6E6E6;
   gap: 2px;
 }
 
@@ -1232,6 +1281,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  border-top: 0.5px solid #B2B2B2;
 }
 
 .MessageBox .MessageBoxHorizonButtons {
@@ -1239,6 +1289,7 @@
   flex-direction: row;
   width: 100%;
   height: 44px;
+  border-top: 0.5px solid #E6E6E6;
 }
 
 .MessageBox .MessageBoxHorizonButtons .CancelButton {
@@ -1268,7 +1319,7 @@
   align-items: center;
   width: 100%;
   height: 100%;
-  color: #007AFF;
+  color: #3E7BFA;
   cursor: pointer;
 }
 
@@ -1279,7 +1330,7 @@
   width: 100%;
   height: 45px;
   color: #FF6565;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  border-bottom: 0.5px solid #B2B2B2;
   cursor: pointer;
 }
 
@@ -1289,8 +1340,8 @@
   align-items: center;
   width: 100%;
   height: 45px;
-  color: #007AFF;
-  border-bottom: 0.5px solid rgba(60, 60, 67, 0.36);
+  color: #3E7BFA;
+  border-bottom: 0.5px solid #B2B2B2;
   cursor: pointer;
 }
 
@@ -1300,7 +1351,7 @@
   align-items: center;
   width: 100%;
   height: 45px;
-  color: #007AFF;
+  color: #3E7BFA;
   cursor: pointer;
 }
 

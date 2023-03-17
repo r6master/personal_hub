@@ -29,7 +29,12 @@ import MarkUpArrowDownIcon from '../../../Common/Icon/MarkUpArrowDown';
 import MarkUpArrowUpIcon from '../../../Common/Icon/MarkUpArrowUp';
 import MarkUpCautionIcon from '../../../Common/Icon/MarkUpCaution';
 import { useDispatch, useSelector } from 'react-redux';
-import { setSpaceToolBarOption } from '../../../../actions';
+import PenSizeIcon1 from '../../../Common/Icon/PenSizeIcon1';
+import PenSizeIcon2 from '../../../Common/Icon/PenSizeIcon2';
+import PenSizeIcon3 from '../../../Common/Icon/PenSizeIcon3';
+import PenSizeIcon4 from '../../../Common/Icon/PenSizeIcon4';
+import PenSizeIcon5 from '../../../Common/Icon/PenSizeIcon5';
+import { setSpaceToolBar } from '../../../../actions';
 
 const ToolBar = props => {
     const dispatch = useDispatch();
@@ -50,9 +55,10 @@ const ToolBar = props => {
         totalPage,
         currentPage,
         onPage,
+        activeObject,
     } = props;
     const contentMarkups = useSelector(state => state.content_markups);
-    const toolBarOption = useSelector(state => state.spaces.toolBarOption);
+    const toolbar = useSelector(state => state.space.toolbar);
     const [currentZoom, setCurrentZoom] = React.useState(0);
     const [isEditPage, setIsEditPage] = React.useState(false);
     const pageInputRef = React.useRef(null);
@@ -67,37 +73,13 @@ const ToolBar = props => {
         if (pageInputRef.current) pageInputRef.current.focus();
     }, [isEditPage]);
 
-    React.useEffect(() => {
-        if (toolType === types.VIDEO_TOOL) {
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
-            return;
-        }
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.WAND_TOOL,
-                option: null,
-            }),
-        );
-    }, []);
-
     const handleOpenDrawToolClick = (e, prop) => {
         if (
             prop !== types.WAND_TOOL &&
             prop !== types.HAND_TOOL &&
             prop !== types.CURSOR_TOOL &&
             prop !== types.ERASER_TOOL &&
-            toolBarOption.mode === prop
+            toolbar.mode === prop
         ) {
             let isOption = isOptionTool;
             if (isOptionTool) {
@@ -111,7 +93,7 @@ const ToolBar = props => {
         setIsOptionTool(false);
         if (prop === types.WAND_TOOL || prop === types.HAND_TOOL || prop === types.CURSOR_TOOL) {
             dispatch(
-                setSpaceToolBarOption({
+                setSpaceToolBar({
                     type: 'mode',
                     mode: prop,
                     option: null,
@@ -121,12 +103,12 @@ const ToolBar = props => {
 
         if (prop === types.PEN_TOOL || prop === types.HIGHLIGHT_TOOL) {
             dispatch(
-                setSpaceToolBarOption({
+                setSpaceToolBar({
                     type: 'mode',
                     mode: prop,
                     option: {
                         weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
+                        color: types.MARK_UP_COLOR_BLUE,
                         plane_mode: types.BY_SURFACE,
                     },
                 }),
@@ -135,7 +117,7 @@ const ToolBar = props => {
 
         if (prop === types.ERASER_TOOL) {
             dispatch(
-                setSpaceToolBarOption({
+                setSpaceToolBar({
                     type: 'mode',
                     mode: prop,
                     option: null,
@@ -145,21 +127,21 @@ const ToolBar = props => {
 
         if (prop === types.TEXT_TOOL) {
             dispatch(
-                setSpaceToolBarOption({
+                setSpaceToolBar({
                     type: 'mode',
                     mode: prop,
                     option: {
                         align: types.ALIGN_LEFT,
-                        color: types.MARK_UP_COLOR_GREEN,
+                        color: types.MARK_UP_COLOR_BLUE,
                     },
                 }),
             );
         }
 
         if (prop === types.STAMP_TOOL) {
-            if (toolBarOption.mode !== types.STAMP_TOOL) {
+            if (toolbar.mode !== types.STAMP_TOOL) {
                 dispatch(
-                    setSpaceToolBarOption({
+                    setSpaceToolBar({
                         type: 'mode',
                         mode: prop,
                         option: {
@@ -189,9 +171,9 @@ const ToolBar = props => {
 
     const handleStampClick = prop => {
         dispatch(
-            setSpaceToolBarOption({
+            setSpaceToolBar({
                 type: 'mode',
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 option: {
                     stamp: prop,
                 },
@@ -201,11 +183,11 @@ const ToolBar = props => {
 
     const handleSizeClick = prop => {
         dispatch(
-            setSpaceToolBarOption({
+            setSpaceToolBar({
                 type: 'mode',
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 option: {
-                    ...toolBarOption.option,
+                    ...toolbar.option,
                     weight: prop,
                 },
             }),
@@ -213,12 +195,15 @@ const ToolBar = props => {
     };
 
     const handleAlignClick = prop => {
+        if (activeObject) {
+            activeObject.setTextAlign(prop);
+        }
         dispatch(
-            setSpaceToolBarOption({
+            setSpaceToolBar({
                 type: 'mode',
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 option: {
-                    ...toolBarOption.option,
+                    ...toolbar.option,
                     align: prop,
                 },
             }),
@@ -232,7 +217,7 @@ const ToolBar = props => {
     const classSelect = color => {
         let result = 'Color';
 
-        if (toolBarOption.option.color.type === color.type) {
+        if (toolbar.option.color.type === color.type) {
             result = 'ColorActive';
         } else {
             result = 'Color';
@@ -241,12 +226,16 @@ const ToolBar = props => {
     };
 
     const handleColorClick = event => {
+        if (toolbar.mode === 'text' && activeObject) {
+            activeObject.setFill(JSON.parse(event.target.value).colorCode);
+        }
+
         dispatch(
-            setSpaceToolBarOption({
+            setSpaceToolBar({
                 type: 'mode',
-                mode: toolBarOption.mode,
+                mode: toolbar.mode,
                 option: {
-                    ...toolBarOption.option,
+                    ...toolbar.option,
                     color: JSON.parse(event.target.value),
                 },
             }),
@@ -255,10 +244,10 @@ const ToolBar = props => {
 
     const handleChangePenDrawType = (e, prop) => {
         dispatch(
-            setSpaceToolBarOption({
-                ...toolBarOption,
+            setSpaceToolBar({
+                ...toolbar,
                 option: {
-                    ...toolBarOption.option,
+                    ...toolbar.option,
                     plane_mode: prop,
                 },
             }),
@@ -397,7 +386,7 @@ const ToolBar = props => {
                         onClick={handleChangePenDrawType}
                         iconColor={ColorTypes.WHITE}
                         type={types.BY_SURFACE}
-                        isActivate={toolBarOption.option.plane_mode === types.BY_SURFACE}
+                        isActivate={toolbar.option.plane_mode === types.BY_SURFACE}
                     />
                 </div>
                 <div className="VerticalLine"></div>
@@ -406,7 +395,7 @@ const ToolBar = props => {
                         onClick={handleChangePenDrawType}
                         iconColor={ColorTypes.WHITE}
                         type={types.BY_CAMERA}
-                        isActivate={toolBarOption.option.plane_mode === types.BY_CAMERA}
+                        isActivate={toolbar.option.plane_mode === types.BY_CAMERA}
                     />
                 </div>
             </>
@@ -420,7 +409,7 @@ const ToolBar = props => {
                     <MarkUpArrowDownButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_ARROW_DOWN}
-                        isActivate={toolBarOption.option.stamp === types.MARK_UP_ARROW_DOWN}
+                        isActivate={toolbar.option.stamp === types.MARK_UP_ARROW_DOWN}
                     />
                 </div>
                 <div className="VerticalLine"></div>
@@ -428,14 +417,14 @@ const ToolBar = props => {
                     <MarkUpArrowUpButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_ARROW_UP}
-                        isActivate={toolBarOption.option.stamp === types.MARK_UP_ARROW_UP}
+                        isActivate={toolbar.option.stamp === types.MARK_UP_ARROW_UP}
                     />
                 </div>
                 <div className="ToolBarButton">
                     <MarkUpCautionButton
                         onClick={handleStampClick}
                         type={types.MARK_UP_CAUTION}
-                        isActivate={toolBarOption.option.stamp === types.MARK_UP_CAUTION}
+                        isActivate={toolbar.option.stamp === types.MARK_UP_CAUTION}
                     />
                 </div>
             </>
@@ -454,54 +443,57 @@ const ToolBar = props => {
                     <>
                         <div
                             className="PenSizeFrame"
-                            onClick={() => handleSizeClick(types.SIZE_SMALL)}
+                            onClick={() => handleSizeClick(types.SIZE_EXTRA_SMALL)}
                         >
-                            <div
-                                id="PenSizeSmall"
-                                style={
-                                    toolBarOption &&
-                                    toolBarOption.option.weight === types.SIZE_SMALL
-                                        ? {
-                                              opacity: 1,
-                                          }
+                            <PenSizeIcon1
+                                color={
+                                    toolbar.option?.weight === types.SIZE_EXTRA_SMALL
+                                        ? '#3E7BFA'
                                         : null
                                 }
-                                onClick={() => handleSizeClick(types.SIZE_SMALL)}
-                            ></div>
+                            />
+                        </div>
+                        <div
+                            className="PenSizeFrame"
+                            onClick={() => handleSizeClick(types.SIZE_SMALL)}
+                        >
+                            <PenSizeIcon2
+                                color={
+                                    toolbar.option?.weight === types.SIZE_SMALL ? '#3E7BFA' : null
+                                }
+                            />
                         </div>
                         <div
                             className="PenSizeFrame"
                             onClick={() => handleSizeClick(types.SIZE_MIDDLE)}
                         >
-                            <div
-                                id="PenSizeMiddle"
-                                style={
-                                    toolBarOption &&
-                                    toolBarOption.option.weight === types.SIZE_MIDDLE
-                                        ? {
-                                              opacity: 1,
-                                          }
-                                        : null
+                            <PenSizeIcon3
+                                color={
+                                    toolbar.option?.weight === types.SIZE_MIDDLE ? '#3E7BFA' : null
                                 }
-                                onClick={() => handleSizeClick(types.SIZE_MIDDLE)}
-                            ></div>
+                            />
                         </div>
                         <div
                             className="PenSizeFrame"
                             onClick={() => handleSizeClick(types.SIZE_BIG)}
                         >
-                            <div
-                                id="PenSizeBig"
-                                style={
-                                    toolBarOption && toolBarOption.option.weight === types.SIZE_BIG
-                                        ? {
-                                              opacity: 1,
-                                          }
+                            <PenSizeIcon4
+                                color={toolbar.option?.weight === types.SIZE_BIG ? '#3E7BFA' : null}
+                            />
+                        </div>
+                        <div
+                            className="PenSizeFrame"
+                            onClick={() => handleSizeClick(types.SIZE_EXTRA_BIG)}
+                        >
+                            <PenSizeIcon5
+                                color={
+                                    toolbar.option?.weight === types.SIZE_EXTRA_BIG
+                                        ? '#3E7BFA'
                                         : null
                                 }
-                                onClick={() => handleSizeClick(types.SIZE_BIG)}
-                            ></div>
+                            />
                         </div>
+
                         <div className="VerticalLine"></div>
                     </>
                 )}
@@ -510,21 +502,21 @@ const ToolBar = props => {
                         <div className="ToolBarButton">
                             <TextAlignLeftButton
                                 type={types.ALIGN_LEFT}
-                                isActivate={toolBarOption.option.align === types.ALIGN_LEFT}
+                                isActivate={toolbar.option.align === types.ALIGN_LEFT}
                                 onClick={handleAlignClick}
                             />
                         </div>
                         <div className="ToolBarButton">
                             <TextAlignCenterButton
                                 type={types.ALIGN_CENTER}
-                                isActivate={toolBarOption.option.align === types.ALIGN_CENTER}
+                                isActivate={toolbar.option.align === types.ALIGN_CENTER}
                                 onClick={handleAlignClick}
                             />
                         </div>
                         <div className="ToolBarButton">
                             <TextAlignRightButton
                                 type={types.ALIGN_RIGHT}
-                                isActivate={toolBarOption.option.align === types.ALIGN_RIGHT}
+                                isActivate={toolbar.option.align === types.ALIGN_RIGHT}
                                 onClick={handleAlignClick}
                             />
                         </div>
@@ -539,20 +531,30 @@ const ToolBar = props => {
                         style={{ background: types.MARK_UP_COLOR_BLACK.colorCode }}
                     ></button>
                 </div>
-                <div className="PenSizeFrame">
+                {/* <div className="PenSizeFrame">
                     <button
                         className={classSelect(types.MARK_UP_COLOR_WHITE)}
                         onClick={handleColorClick}
                         value={JSON.stringify(types.MARK_UP_COLOR_WHITE)}
                         style={{ background: types.MARK_UP_COLOR_WHITE.colorCode }}
                     ></button>
-                </div>
+                </div> */}
                 <div className="PenSizeFrame">
                     <button
                         className={classSelect(types.MARK_UP_COLOR_BLUE)}
                         onClick={handleColorClick}
                         value={JSON.stringify(types.MARK_UP_COLOR_BLUE)}
                         style={{ background: types.MARK_UP_COLOR_BLUE.colorCode }}
+                    >
+                        <div></div>
+                    </button>
+                </div>
+                <div className="PenSizeFrame">
+                    <button
+                        className={classSelect(types.MARK_UP_COLOR_GREEN)}
+                        onClick={handleColorClick}
+                        value={JSON.stringify(types.MARK_UP_COLOR_GREEN)}
+                        style={{ background: types.MARK_UP_COLOR_GREEN.colorCode }}
                     ></button>
                 </div>
                 <div className="PenSizeFrame">
@@ -563,14 +565,7 @@ const ToolBar = props => {
                         style={{ background: types.MARK_UP_COLOR_YELLOW.colorCode }}
                     ></button>
                 </div>
-                <div className="PenSizeFrame">
-                    <button
-                        className={classSelect(types.MARK_UP_COLOR_GREEN)}
-                        onClick={handleColorClick}
-                        value={JSON.stringify(types.MARK_UP_COLOR_GREEN)}
-                        style={{ background: types.MARK_UP_COLOR_GREEN.colorCode }}
-                    ></button>
-                </div>
+
                 <div className="PenSizeFrame">
                     <button
                         className={classSelect(types.MARK_UP_COLOR_RED)}
@@ -585,20 +580,20 @@ const ToolBar = props => {
 
     const renderOptionTools = () => {
         if (
-            toolBarOption.mode !== types.PEN_TOOL &&
-            toolBarOption.mode !== types.HIGHLIGHT_TOOL &&
-            toolBarOption.mode !== types.TEXT_TOOL &&
-            toolBarOption.mode !== types.STAMP_TOOL
+            toolbar.mode !== types.PEN_TOOL &&
+            toolbar.mode !== types.HIGHLIGHT_TOOL &&
+            toolbar.mode !== types.TEXT_TOOL &&
+            toolbar.mode !== types.STAMP_TOOL
         )
             return;
         let xPosition = 0;
         let renderTool = null;
-        if (toolBarOption.mode === types.PEN_TOOL) xPosition = 50;
-        if (toolBarOption.mode === types.HIGHLIGHT_TOOL) xPosition = 100;
-        if (toolBarOption.mode === types.TEXT_TOOL) xPosition = 150;
-        if (toolBarOption.mode === types.STAMP_TOOL) xPosition = 80;
+        if (toolbar.mode === types.PEN_TOOL) xPosition = 50;
+        if (toolbar.mode === types.HIGHLIGHT_TOOL) xPosition = 100;
+        if (toolbar.mode === types.TEXT_TOOL) xPosition = 150;
+        if (toolbar.mode === types.STAMP_TOOL) xPosition = 80;
 
-        if (toolBarOption.mode === types.STAMP_TOOL) {
+        if (toolbar.mode === types.STAMP_TOOL) {
             renderTool = renderStampTools();
         } else {
             renderTool = renderColorTools();
@@ -606,7 +601,7 @@ const ToolBar = props => {
 
         if (
             moduleName !== 'zinnoGLASS' &&
-            toolBarOption.mode === types.PEN_TOOL &&
+            toolbar.mode === types.PEN_TOOL &&
             !is2DMode &&
             isPenDraw !== undefined &&
             !isPenDraw
@@ -632,8 +627,8 @@ const ToolBar = props => {
             <HandButton
                 onClick={handleOpenDrawToolClick}
                 type={types.HAND_TOOL}
-                isActivate={toolBarOption.mode === types.HAND_TOOL}
-                color={ColorTypes.WHITE}
+                isActivate={toolbar.mode === types.HAND_TOOL}
+                color={toolbar.mode === types.HAND_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK}
             />
         </div>
     );
@@ -643,7 +638,7 @@ const ToolBar = props => {
             <WandButton
                 onClick={handleOpenDrawToolClick}
                 type={types.WAND_TOOL}
-                isActivate={toolBarOption.mode === types.WAND_TOOL}
+                isActivate={toolbar.mode === types.WAND_TOOL}
             />
         </div>
     );
@@ -652,14 +647,18 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <PenButton
                 onClick={handleOpenDrawToolClick}
-                BGColor={
-                    toolBarOption.mode === types.PEN_TOOL
-                        ? toolBarOption.option.color.colorCode
-                        : ColorTypes.TOOL_BAR_COLOR
+                // BGColor={
+                //     toolBarOption.mode === types.PEN_TOOL
+                //         ? toolBarOption.option.color.colorCode
+                //         : ColorTypes.TOOL_BAR_COLOR
+                // }
+                iconColor={
+                    toolbar.mode === types.PEN_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.PEN_COLOR_BLACK
                 }
-                iconColor={ColorTypes.PEN_COLOR_WHITE}
                 type={types.PEN_TOOL}
-                isActivate={toolBarOption.mode === types.PEN_TOOL}
+                isActivate={toolbar.mode === types.PEN_TOOL}
             />
         </div>
     );
@@ -671,13 +670,9 @@ const ToolBar = props => {
                 BGColor={ColorTypes.TOOL_BAR_COLOR}
                 iconColor={ColorTypes.WHITE}
                 type={types.STAMP_TOOL}
-                isActivate={toolBarOption.mode === types.STAMP_TOOL}
+                isActivate={toolbar.mode === types.STAMP_TOOL}
                 badgeIcon={
-                    type
-                        ? renderIcon(
-                              toolBarOption && toolBarOption.option && toolBarOption.option.stamp,
-                          )
-                        : null
+                    type ? renderIcon(toolbar && toolbar.option && toolbar.option.stamp) : null
                 }
             />
         </div>
@@ -687,14 +682,13 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <HighlightButton
                 onClick={handleOpenDrawToolClick}
-                BGColor={
-                    toolBarOption.mode === types.HIGHLIGHT_TOOL
-                        ? toolBarOption.option.color.colorCode
-                        : ColorTypes.TOOL_BAR_COLOR
+                iconColor={
+                    toolbar.mode === types.HIGHLIGHT_TOOL
+                        ? ColorTypes.MAINBLUE
+                        : ColorTypes.PEN_COLOR_BLACK
                 }
-                iconColor={ColorTypes.PEN_COLOR_WHITE}
                 type={types.HIGHLIGHT_TOOL}
-                isActivate={toolBarOption.mode === types.HIGHLIGHT_TOOL}
+                isActivate={toolbar.mode === types.HIGHLIGHT_TOOL}
             />
         </div>
     );
@@ -704,7 +698,7 @@ const ToolBar = props => {
             <EraserButton
                 onClick={handleOpenDrawToolClick}
                 type={types.ERASER_TOOL}
-                isActivate={toolBarOption.mode === types.ERASER_TOOL}
+                isActivate={toolbar.mode === types.ERASER_TOOL}
             />
         </div>
     );
@@ -713,14 +707,11 @@ const ToolBar = props => {
         <div className="ToolBarButton">
             <TextButton
                 onClick={handleOpenDrawToolClick}
-                BGColor={
-                    toolBarOption.mode === types.TEXT_TOOL
-                        ? toolBarOption.option.color.colorCode
-                        : ColorTypes.TOOL_BAR_COLOR
+                iconColor={
+                    toolbar.mode === types.TEXT_TOOL ? ColorTypes.MAINBLUE : ColorTypes.BLACK
                 }
-                iconColor={ColorTypes.PEN_COLOR_WHITE}
                 type={types.TEXT_TOOL}
-                isActivate={toolBarOption.mode === types.TEXT_TOOL}
+                isActivate={toolbar.mode === types.TEXT_TOOL}
             />
         </div>
     );
@@ -728,14 +719,8 @@ const ToolBar = props => {
     const renderingUndo = (
         <div className="ToolBarButton">
             <UndoButton
-                color={
-                    contentMarkups.past.length > 0 
-                        ? ColorTypes.WHITE
-                        : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={
-                    contentMarkups.past.length <= 0
-                }
+                color={contentMarkups.past.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                disabled={contentMarkups.past.length <= 0}
                 onClick={handleClickUndo}
             />
         </div>
@@ -744,14 +729,8 @@ const ToolBar = props => {
     const renderingRedo = (
         <div className="ToolBarButton">
             <RedoButton
-                color={
-                    contentMarkups.future.length > 0 
-                        ? ColorTypes.WHITE
-                        : 'rgba(255, 255, 255, 0.5)'
-                }
-                disabled={
-                    contentMarkups.future.length <= 0
-                }
+                color={contentMarkups.future.length > 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
+                disabled={contentMarkups.future.length <= 0}
                 onClick={handleClickRedo}
             />
         </div>
@@ -760,7 +739,7 @@ const ToolBar = props => {
     const renderingClean = (
         <div className="ToolBarButton">
             <AllRemoveButton
-                color={markupLength !== 0 ? ColorTypes.WHITE : 'rgba(255, 255, 255, 0.5)'}
+                color={markupLength !== 0 ? ColorTypes.BLACK : 'rgba(0, 0, 0, 0.5)'}
                 onClick={handleClickClean}
             />
         </div>
@@ -782,7 +761,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <ChevronBoldLeftButton
                     onClick={handleControlPage('Prev')}
-                    iconColor={ColorTypes.WHITE}
+                    iconColor={ColorTypes.BLACK}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}
@@ -810,7 +789,7 @@ const ToolBar = props => {
             <div className="ToolBarButton">
                 <ChevronBoldRightButton
                     onClick={handleControlPage('Next')}
-                    iconColor={ColorTypes.WHITE}
+                    iconColor={ColorTypes.BLACK}
                     width={'1.75rem'}
                     height={'1.75rem'}
                     iconSize={'0.9rem'}
@@ -827,10 +806,11 @@ const ToolBar = props => {
             {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
                 <div className="ZoomFrame">
                     <input
-                        value={currentZoom}
+                        value={parseInt(currentZoom, 10)}
                         onKeyPress={handleKeyPress}
                         onBlur={handleBlurZoom}
                         onChange={handleClickZoomChange}
+                        readOnly
                     ></input>
                     <label>%</label>
                 </div>
@@ -845,7 +825,7 @@ const ToolBar = props => {
                 </button>
             )}
             <div className="ToolBarButton">
-                <PlusCircleButton onClick={handleClickZoom('in')} color="#FFFFFF" />
+                <PlusCircleButton onClick={handleClickZoom('in')} color="#000" />
             </div>
         </>
     );
@@ -898,7 +878,7 @@ const ToolBar = props => {
 
     return (
         <>
-            {toolBarOption.mode === type && isOptionTool && renderOptionTools()}
+            {toolbar.mode === type && isOptionTool && renderOptionTools()}
             {renderTool()}
         </>
     );

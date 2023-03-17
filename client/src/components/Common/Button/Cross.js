@@ -9,11 +9,11 @@ const Cross = props => {
     let buttonSize = 24;
     let buttonColor = ColorTypes.GRAY;
 
-    if(size){
+    if (size) {
         buttonSize = size;
     }
 
-    if(color){
+    if (color) {
         buttonColor = color;
     }
 
@@ -22,7 +22,7 @@ const Cross = props => {
     };
 
     return (
-        <IconButton onClick={handleClick} component="span" sx={{padding: '0.375rem'}}>
+        <IconButton onClick={handleClick} component="span" sx={{ padding: '0' }}>
             <CrossIcon color={buttonColor} size={buttonSize} />
         </IconButton>
     );

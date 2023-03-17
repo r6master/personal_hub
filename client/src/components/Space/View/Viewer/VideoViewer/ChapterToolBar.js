@@ -1,25 +1,32 @@
 import * as React from 'react';
 import '../../../Style/Space.css';
-import CrossButton from '../../../../Common/Button/Cross';
+import CrossButton from '../../../../Common/Icon/Cross2';
 import { formatTimeHIS } from '../../../../../utils/formatTime';
-import ChevronDown from '../../../../Common/Icon/ChevronDown';
+import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl } = props;
+    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
+    const [isExpandChapter, setIsExpandChapter] = React.useState(null);
+    const [isSnapShotError, setIsSnapShotError] = React.useState(false);
 
     const renderKeyword = (chapterID, keywords) => {
         let stringLen = 0;
         let result = [];
+        let isExpand = isExpandChapter === chapterID ? true : false;
         for (let i = 0; i < keywords.length; i++) {
-            stringLen = keywords[i].length + stringLen;
-            if (activeChapter !== chapterID && i > 1) {
-                if (stringLen > 37) {
+            stringLen += keywords[i].length;
+            if (isExpand === false && i > 0) {
+                if (stringLen > 31) {
                     result.push(<label className="Keyword Caption1">+{keywords.length - i}</label>);
                     break;
                 }
             }
-            result.push(<label className="Keyword Caption1">{keywords[i]}</label>);
+            result.push(
+                <label className="Keyword Caption1" style={isExpand === true ? { whiteSpace: 'normal', overflow: 'visible' } : null}>
+                    {keywords[i]}
+                </label>
+            );
         }
 
         return result;
@@ -53,59 +60,73 @@ const ChapterToolBar = props => {
 
             result.push(
                 <div
-                    className={isActivate ? 'ChapterFrame Now' : 'ChapterFrame'}
+                    className={'ChapterFrame ' + (isActivate ? 'Now' : '')}
                     onClick={e => {
                         e.stopPropagation();
                     }}
+                    key={`renderChapters+${i}`}
                 >
                     <div className="MainFrame">
                         <div
-                            className="SnapShotFrame"
+                            className="MainFrame"
                             onClick={e => {
-                                if (isControl) onChangeTime(nowSeconds);
+                                if (isControl) {
+                                    handleVideoChapterNotificationOpen(chapters[i].title)
+                                    onChangeTime(nowSeconds);
+                                }
+                            }}
+                            style={{ cursor: isControl ? 'pointer' : 'default' }}
+                        >
+                            <div
+                                className="SnapShotFrame"
+                                style={{ background: isSnapShotError === true ? '#d9d9d9' : '' }}
+                            >
+                                <img className="SnapShot" src={chapters[i].info.thumbnail_url}
+                                    onError={(e) => {
+                                        e.onError = null;
+                                        setIsSnapShotError(true)
+                                        e.target.style = 'display: none'
+                                    }} />
+                            </div>
+                            <div className="BasicInformation">
+                                <label
+                                    className={'Caption1 Time ' + (isActivate ? 'NowTime' : '')}
+                                    style={{ cursor: isControl ? 'pointer' : 'default' }}
+                                >
+                                    {formatTimeHIS(nowSeconds, true).length === 4 ? `0${formatTimeHIS(nowSeconds, true)}` : formatTimeHIS(nowSeconds, true)}
+                                </label>
+                                <label className="Title Body2" style={{ color: isActivate ? '#3E7BFA' : '', cursor: isControl ? 'pointer' : 'default' }}>
+                                    {chapters[i].title}
+                                </label>
+                            </div>
+                        </div>
+                        <div
+                            className={'ExpandButton ' +
+                                (
+                                    isExpandChapter === chapters[i].id
+                                        ? 'ButtonOn'
+                                        : 'ButtonOff'
+                                )
+                            }
+                            onClick={() => {
+                                if (isExpandChapter === chapters[i].id) {
+                                    setIsExpandChapter(null)
+                                } else {
+                                    setIsExpandChapter(chapters[i].id)
+                                }
                             }}
                         >
-                            <img className="SnapShot" src={chapters[i].info.thumbnail_url} />
+                            <ChevronDown size={24} color="#7F7F7F" />
                         </div>
-                        <div className="BasicInformation">
-                            <div className="TopContent">
-                                <label
-                                    className={isActivate ? 'Caption1 Time Now' : 'Caption1 Time'}
-                                >
-                                    {formatTimeHIS(nowSeconds, true)}
-                                </label>
-                                <button
-                                    className={
-                                        activeChapter !== chapters[i].id
-                                            ? 'ExpandButton ButtonOff'
-                                            : 'ExpandButton ButtonOn'
-                                    }
-                                    onClick={event => {
-                                        if (activeChapter === chapters[i].id) {
-                                            setActiveChapter(null);
-                                        } else {
-                                            setActiveChapter(chapters[i].id);
-                                        }
-                                    }}
-                                >
-                                    <ChevronDown size={24} color="#838D99" />
-                                </button>
+                    </div>
+                    <div className="BottomContent">
+                        {chapters[i].info.keywords && chapters[i].info.keywords.length > 0 ? (
+                            <div className={"Keywords " + (isExpandChapter === chapters[i].id ? 'Expand' : 'Collapse')}>
+                                {renderKeyword(chapters[i].id, chapters[i].info.keywords)}
                             </div>
-                            <label className="Title Body2">{chapters[i].title}</label>
-                        </div>
+                        ) : null}
+                        <div className={"Description Body2 " + ((isExpandChapter === chapters[i].id ? 'Show' : 'NotShow'))}>{chapters[i].description}</div>
                     </div>
-                    <div
-                        className={
-                            activeChapter !== chapters[i].id
-                                ? 'Keywords Collapse'
-                                : 'Keywords Expand'
-                        }
-                    >
-                        {renderKeyword(chapters[i].id, chapters[i].info.keywords)}
-                    </div>
-                    {activeChapter === chapters[i].id && (
-                        <div className="Description Body2">{chapters[i].description}</div>
-                    )}
                 </div>,
             );
         }
@@ -113,21 +134,23 @@ const ChapterToolBar = props => {
     };
 
     return (
-        <div className="ChaptersLayout">
-            <div className="TopBorder"></div>
+        <div className={isChapterOpen ? "ChaptersLayout" : "ChaptersLayoutOff"}>
+            {isControl === true ? renderContentsOption('full') : ''}
+            <div className="TopBorder" style={{ marginTop: isControl === true ? '72px' : '' }}></div>
             <div className="Header">
-                <label className="Body1">Chapter Marked Video</label>
-                <CrossButton
-                    size={24}
-                    color="#596777"
-                    onClick={e => {
-                        onClose();
-                        e.stopPropagation();
-                    }}
-                />
+                <label className="Body1">Chapter</label>
+                <div onClick={e => {
+                    onClose();
+                    e.stopPropagation();
+                }} style={{ cursor: 'pointer', width: '24px', height: '24px' }}>
+                    <CrossButton
+                        size={24}
+                        color="#4C4C4C"
+                    />
+                </div>
             </div>
             <div className="ChaptersContainer">
-                {content.data.chapters && renderChapters(content.data.chapters)}
+                {content.subContents && renderChapters(content.subContents)}
             </div>
         </div>
     );

@@ -3152,8 +3152,8 @@ const query = {
   },
   get_space_by_space_id: (space_id) => {
     return pool.query(
-      `SELECT s.id, s.title, s.description, u.first_name, u.last_name
-      FROM (select id, title, description from space where id=$1 and time_finish is null) as s
+      `SELECT s.id, s.title, s.description, u.first_name, u.last_name, s.privacy_level, s.company_id
+      FROM (select id, title, description, privacy_level, company_id from space where id=$1 and time_finish is null) as s
       INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
       ON s.id = su.space_id
       INNER JOIN users as u
@@ -3210,7 +3210,8 @@ const query = {
             INNER JOIN feature AS m
             ON su.feature_id = m.id
     WHERE  sc.space_id = $1
-            AND ch.time_finish IS NULL`,
+            AND ch.time_finish IS NULL
+    ORDER BY sc.time_last_use asc`,
       [space_id]
     );
   },

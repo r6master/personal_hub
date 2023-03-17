@@ -9,11 +9,9 @@ import Pagination from '../../Common/ETC/Pagination';
 import LobbyTable from './LobbyTable';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
-import ButtonBaseFrames from '../../Common/Button/BaseFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
-import { addSpaceListData, resetSpaceList } from '../../../actions';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
 
@@ -38,21 +36,16 @@ let initParam = {
 };
 
 const Spaces = props => {
-    const dispatch = useDispatch();
-    const spaces = useSelector(state => state.spaces);
+    const [spaces, setSpaces] = useState([]);
+    const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
     const current_user = useSelector(state => state.current_user);
-    const privacy_level = useSelector(state => state.privacy_level.privacy_level);
-    const [privacyLevel, setPrivacyLevel] = useState({});
     const [selectedRow, setSelectedRow] = useState('');
     const [isTableView, setIsTableView] = useState(true);
-    const [isSpaceInfo, setIsSpaceInfo] = useState(false);
     const [isCreateSpace, setIsCreateSpace] = useState(false);
-    const [isRefreshing, setIsRefreshing] = useState(false);
     const [pageParam, setPageParam] = useState(initParam.pageParam);
     const [searchParam, setSearchParam] = useState(initParam.searchParam);
     const [isDetail, setIsDetail] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
     const [notification, setNotification] = useState({
         open: false,
         message: null,
@@ -65,9 +58,9 @@ const Spaces = props => {
                 ...initParam,
                 pageParam: {
                     ...initParam.pageParam,
-                    limit: 7
-                }
-            }
+                    limit: 7,
+                },
+            };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
         return () => {
@@ -75,14 +68,6 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
-
-    useEffect(() => {
-        let tempObject = [];
-        privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level.toLowerCase() });
-        });
-        setPrivacyLevel(tempObject);
-    }, [privacy_level]);
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
@@ -92,12 +77,7 @@ const Spaces = props => {
         return request.data;
     };
 
-    const handlePageLoad = () => {
-        setIsLoading(prev => !prev);
-    };
-
     const handleSearchSpaceList = async (paramSearch, paramPage) => {
-        dispatch(resetSpaceList());
         let spacesData = await fetchList(paramSearch, paramPage);
         const { is_success, result, message } = spacesData;
         if (is_success) {
@@ -112,8 +92,8 @@ const Spaces = props => {
                 totalPage: totalPage,
                 currentPage: currentPage,
             });
-            setSearchParam(paramSearch)
-            dispatch(addSpaceListData(result.spaces));
+            setSearchParam(paramSearch);
+            setSpaces(result.spaces);
             return true;
         }
         console.error('Error cannot fetch space list');
@@ -143,7 +123,6 @@ const Spaces = props => {
     };
 
     const handleRefresh = async () => {
-        setIsRefreshing(true);
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
@@ -151,9 +130,6 @@ const Spaces = props => {
         };
 
         const spaceList = await handleSearchSpaceList(searchOption, pageParam);
-        if (spaceList) {
-            setIsRefreshing(false);
-        }
     };
 
     const handleChangePage = value => {
@@ -161,22 +137,21 @@ const Spaces = props => {
             ...pageParam,
             currentPage: value,
         };
-        dispatch(resetSpaceList());
         handleSearchSpaceList(searchParam, result);
         setPageParam(result);
     };
 
     const renderCard = () => {
-        if (spaces.spaces.length === 0) return;
+        if (spaces.length === 0) return;
 
         const result = [];
-        for (let i = 0; i < spaces.spaces.length; i++) {
+        for (let i = 0; i < spaces.length; i++) {
             result.push(
                 <LobbyCard
-                    key={spaces.spaces[i].id}
-                    space={spaces.spaces[i]}
-                    isInvited={spaces.spaces[i].is_invited}
-                    onClick={() => setIsSpaceInfo(true)}
+                    key={spaces[i].id}
+                    space={spaces[i]}
+                    isInvited={spaces[i].is_invited}
+                    onClick={() => setSpace(spaces[i])}
                     onRefresh={handleRefresh}
                 />,
             );
@@ -184,13 +159,13 @@ const Spaces = props => {
         return result;
     };
 
-    const handleRowClick = (data) => {
+    const handleRowClick = data => {
         if (selectedRow === data.id) return;
         setSelectedRow(data.id);
     };
 
     const handleCloseClickSpace = () => {
-        setIsSpaceInfo(false);
+        setSpace(null);
         setSelectedRow('');
     };
 
@@ -207,18 +182,6 @@ const Spaces = props => {
         setIsCreateSpace(false);
     };
 
-    const handleNotificationOpen = (message, type) => {
-        setNotification({
-            open: true,
-            message: message,
-            type: type,
-        });
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
     const handleChangeKeyword = value => {
         setKeyword(value);
     };
@@ -232,7 +195,7 @@ const Spaces = props => {
         let searchOption = searchParam;
         searchOption = {
             ...searchOption,
-            privacy_level: element.name ? element.name.toUpperCase() : null
+            privacy_level: element.name ? element.name.toUpperCase() : null,
         };
         handleSearchSpaceList(searchOption, initParam.pageParam);
     };
@@ -244,23 +207,24 @@ const Spaces = props => {
                     <label className="LargeTitle Title">Space</label>
                     <Button
                         variant="contained"
+                        disableElevation
                         className="SpacesCreateBtn"
-                        onClick={handleOpenCreateSpaceClick}>
+                        onClick={handleOpenCreateSpaceClick}
+                    >
                         <div className="CreatePlusBtn">
                             <ThickPlus color="#fff" size="16" />
                         </div>
-                        <div className="ButtonText1 CreateText">
-                            New Space
-                        </div>
+                        <div className="ButtonText1 CreateText">New Space</div>
                     </Button>
                 </div>
                 <div className="SpacesHeaderBottom">
                     <BaseSelectBox
                         title="Privacy level"
-                        item={[{ type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' }, { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' }]}
+                        item={[
+                            { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
+                            { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
+                        ]}
                         onChange={handleChangePrivacyOption}
-                        arrowColor={'#9E9EA7'}
-                        arrowClickcolor={'#FFFFFF'}
                     />
                     <SearchBox
                         height="3rem"
@@ -277,11 +241,11 @@ const Spaces = props => {
                 {spaces.length !== 0 &&
                     (isTableView ? (
                         <LobbyTable
+                            spaces={spaces}
                             onRowClick={handleRowClick}
                             selectedRow={selectedRow}
-                            onOpenSpace={() => setIsSpaceInfo(true)}
+                            onOpenSpace={space => setSpace(space)}
                             onRefresh={handleRefresh}
-                            isSpaceInfo={isSpaceInfo}
                             pageParam={pageParam}
                             handleChangePage={handleChangePage}
                         />
@@ -301,16 +265,12 @@ const Spaces = props => {
                                 <Pagination page={pageParam} onChangePage={handleChangePage} />
                             )}
                         </div>
-                    ))
-                }
-                {spaces.space !== null && (
+                    ))}
+                {space && (
                     <InfoModal
-                        isOpen={isSpaceInfo}
-                        space={spaces.space}
+                        space={space}
                         currentUser={current_user.data.id}
                         onClose={handleCloseClickSpace}
-                        onNotificationOpen={handleNotificationOpen}
-                        onLoad={handlePageLoad}
                     />
                 )}
                 <CreateModal
@@ -319,12 +279,6 @@ const Spaces = props => {
                     onClose={handleCloseCreateSpaceClick}
                 />
             </div>
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
         </div>
     );
 };

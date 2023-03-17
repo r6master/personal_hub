@@ -1,15 +1,11 @@
 import React from 'react';
 
 function Pause(props) {
-    const { color, size } = props;
+    const { size } = props;
 
     //default data
-    let iconColor = '#12273D';
-    let iconSize = 32;
 
-    if (color) {
-        iconColor = color;
-    }
+    let iconSize = 32;
 
     if (size) {
         iconSize = size;
@@ -19,17 +15,13 @@ function Pause(props) {
         <svg
             width={iconSize}
             height={iconSize}
-            viewBox="0 0 32 32"
+            viewBox="0 0 144 144"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
         >
-            <path
-                d="M12 8V24M20 8V24"
-                stroke={iconColor}
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
+            <circle opacity="0.5" cx="72" cy="72" r="72" fill="black" />
+            <rect x="55" y="47" width="10" height="50" rx="2" fill="white" />
+            <rect x="80" y="47" width="10" height="50" rx="2" fill="white" />
         </svg>
     );
 }
