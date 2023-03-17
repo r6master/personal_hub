@@ -2,7 +2,7 @@ import * as React from 'react';
 import { styled } from '@mui/material/styles';
 import Slider from '@mui/material/Slider';
 
-const VideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
+const VideoSiderBarStyle = styled(Slider)(({ props }) => ({
     padding: '0px',
     color: '#FFFFFF',
     width: '100%',
@@ -15,7 +15,7 @@ const VideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
         width: 12,
         backgroundColor: '#fff',
         boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.25)',
-        visibility: isHover === true ? 'visible' : 'hidden',
+        visibility: props.isVideoHover === true ? 'visible' : 'hidden',
         '&:focus, &:hover, &.Mui-active, &.Mui-focusVisible': {
             boxShadow: 'inherit',
         },
@@ -44,7 +44,7 @@ const VideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
     },
 }));
 
-const ThumbNoneVideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
+const ThumbNoneVideoSiderBarStyle = styled(Slider)(() => ({
     padding: '0px',
     color: '#FFFFFF',
     width: '100%',
@@ -89,7 +89,7 @@ const ThumbNoneVideoSiderBarStyle = styled(Slider)(({ isHover }) => ({
 const VideoSiderBar = props => {
     const { value, onPlayChange, onPlayChangeCommitted, isThumb, isControl } = props;
 
-    const [isHover, setIsHover] = React.useState(false);
+    const [isVideoHover, setIsVideoHover] = React.useState(false);
 
     const handleChange = e => {
         onPlayChange(e.target.value);
@@ -100,7 +100,7 @@ const VideoSiderBar = props => {
     };
 
     const handleHover = (value) => {
-        setIsHover(value);
+        setIsVideoHover(value);
     }
 
     return (
@@ -112,7 +112,7 @@ const VideoSiderBar = props => {
                     value={value}
                     onChange={handleChange}
                     onChangeCommitted={handleChangeCommitted}
-                    isHover={isHover}
+                    props={{ isVideoHover }}
                     onMouseEnter={() => handleHover(true)}
                     onMouseLeave={() => handleHover(false)}
                 />

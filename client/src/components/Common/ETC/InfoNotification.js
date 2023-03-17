@@ -69,7 +69,7 @@ const InfoNotification = props => {
         if (!isOpenNotification) return;
         setSuccess(null)
         setTime(1000);
-        if (isSuccess !== null || isSuccess !== undefined) setSuccess(isSuccess);
+        if (isSuccess !== null && isSuccess !== undefined) setSuccess(isSuccess);
         if (progressValue || progressValue === 0) setProgress(progressValue);
         else {
             setProgress(null);

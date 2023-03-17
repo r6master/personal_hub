@@ -276,21 +276,23 @@ const Space = props => {
 
         try {
             const result = [];
-            result.push(
-                <div key={space.users.controller} className="Avatar">
-                    <UserAvatar
-                        user={{
-                            first_name:
-                                space.users.attendees[space.users.controller].info.firstName,
-                            last_name: space.users.attendees[space.users.controller].info.lastName,
-                            profile_url:
-                                space.users.attendees[space.users.controller].info.profileUrl,
-                        }}
-                        size={50}
-                        isController={true}
-                    />
-                </div>,
-            );
+            if (space.users.controller) {
+                result.push(
+                    <div key={space.users.controller} className="Avatar">
+                        <UserAvatar
+                            user={{
+                                first_name:
+                                    space.users.attendees[space.users.controller].info.firstName,
+                                last_name: space.users.attendees[space.users.controller].info.lastName,
+                                profile_url:
+                                    space.users.attendees[space.users.controller].info.profileUrl,
+                            }}
+                            size={50}
+                            isController={true}
+                        />
+                    </div>,
+                );
+            }
 
             let ncUser = [];
             for (let key in space.users.attendees) {

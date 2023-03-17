@@ -60,10 +60,8 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    // const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
-    const [isToolBar, setIsToolBar] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
@@ -865,7 +863,7 @@ const VideoViewer = props => {
 
     return (
         <>
-            <div className="VideoViewer">
+            <div className="VideoViewer" style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}>
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
@@ -875,6 +873,7 @@ const VideoViewer = props => {
                         time={ref.current.currentTime}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                         renderContentsOption={renderContentsOption}
+                        isChapterOpen={isChapterOpen}
                     />
                 )}
 
@@ -951,7 +950,7 @@ const VideoViewer = props => {
 
                 <div className="BottomFrame">
                     <>
-                        {isControl && isPlay && (
+                        {isControl === true && (
                             <button
                                 className="Button"
                                 onClick={e => {
@@ -968,7 +967,7 @@ const VideoViewer = props => {
                             {selectedChapter && selectedChapter.title}
                         </label>
 
-                        {isControl && isPlay && (
+                        {isControl === true && (
                             <button
                                 className="Button"
                                 onClick={e => {
