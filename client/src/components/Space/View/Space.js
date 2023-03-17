@@ -254,10 +254,10 @@ const Space = props => {
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true)
-        takeControl(space.info.id);
         const content = space.contents.find(element => element.isActivated === true)
+        takeControl(space.info.id);
         if (content) {
-            activateContent(space.info.id, content.id)
+            activateContent(space.info.id, content.id);
         }
     };
 
