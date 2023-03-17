@@ -116,6 +116,7 @@ const Space = props => {
     // initialize space
     React.useEffect(() => {
         try {
+            if (!currentUser.data) return;
             //1. initalize socket
             initializeSpaceSocket(currentUser.data?.id);
 
@@ -141,7 +142,7 @@ const Space = props => {
                 messages: [],
             });
         };
-    }, []);
+    }, [currentUser.data.id]);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
@@ -977,7 +978,7 @@ const Space = props => {
                                         />
                                     )}
                             </div>
-                            {isChat && <Chat spaceTitle={space.title} />}
+                            {/* {isChat && <Chat spaceTitle={space.title} />} */}
                             {/* Note 기능 추가할때 까지 임시 제거 */}
                             {/* {isMemo && !isVideoPlaying() && (
                                 <div className="MemoContainer">
@@ -988,12 +989,11 @@ const Space = props => {
                                     />
                                 </div>
                             )} */}
+                            {!isMemo && isChat && (
+                                // <div className="ChatContainer">
+                                <Chat spaceChat={spaceChat} />
+                            )}
                         </div>
-                        {!isMemo && isChat ? (
-                            <div className="ChatContainer">
-                                <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                            </div>
-                        ) : null}
                         {renderModal()}
                     </div>
                 </div>

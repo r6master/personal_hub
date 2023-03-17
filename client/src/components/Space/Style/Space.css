@@ -58,14 +58,14 @@
 /* Chat */
 
 .ContentsContainer .ChatContainer {
-    position: absolute;
+    /* position: absolute; */
     display: flex;
     flex-direction: row;
     right: 0;
     top: 0;
     height: 100%;
     z-index: 11;
-    animation: slide 300ms ease-in-out ;
+    /* animation: slideLeft 3000ms ease-in-out forwards ; */
 }
 
 .ChatBox{
@@ -574,7 +574,7 @@
 @keyframes slideLeft {
     0% {
         opacity: 0;
-        transform: translateX(0px)
+        transform: translateX(300px)
     }
 
     100% {
@@ -2955,7 +2955,6 @@ padding: 32px 0;
     flex-direction: row;
     /* height: 100%; */
     z-index: 11;
-
 }
 
 .ControlButtonsContainer{

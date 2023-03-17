@@ -82,10 +82,6 @@ const ImageViewer = props => {
         initFabric();
         // setIsFollow(true);
     }, []);
-    React.useEffect(() => {
-        console.log(toolbar);
-        console.log({ content });
-    }, [toolbar]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null) return;
@@ -311,13 +307,17 @@ const ImageViewer = props => {
                     syncPan(content.control.pan, zoom.current * 0.01);
                 }
                 syncMarkups(canvas);
-                dispatch(
-                    setSpaceToolBar({
-                        mode: types.WAND_TOOL,
-                        option: null,
-                    }),
-                );
-                setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+
+                if (isControl) {
+                    dispatch(
+                        setSpaceToolBar({
+                            mode: types.WAND_TOOL,
+                            option: null,
+                        }),
+                    );
+                    setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+                }
+
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
