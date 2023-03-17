@@ -642,12 +642,6 @@ module.exports = (app) => {
           message: 'updator_id is required',
         });
       }
-      if (!company_id) {
-        return res.status(200).send({
-          is_success: false,
-          message: 'company_id is required',
-        });
-      }
 
       if (!privacy_level) {
         return res.status(200).send({

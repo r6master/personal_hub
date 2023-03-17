@@ -73,6 +73,8 @@ export const subscribeHubSocket = (
                                 title: data.title,
                                 description: data.description,
                                 host: host && host.user_id,
+                                privacyLevel: data.privacy_level,
+                                companyId: data.company_id
                             },
                         };
 
@@ -149,9 +151,9 @@ export const subscribeHubSocket = (
                                         pan && pan.data.point_ratio
                                             ? pan.data.point_ratio
                                             : {
-                                                x: 0.5,
-                                                y: 0,
-                                            },
+                                                  x: 0.5,
+                                                  y: 0,
+                                              },
                                     zoom: zoom && zoom.data.ratio * 100,
                                 },
                                 markups: content.markups,
@@ -251,6 +253,16 @@ export const subscribeHubSocket = (
                         transaction.data.content.controls.find(
                             element => element.mode === types.PAN_TOOL,
                         );
+
+                    let subContents = [];
+                    if (transaction.data.content.data && Object.keys(transaction.data.content.data).includes('sub-resources')) {
+                        subContents = transaction.data.content.data['sub-resources'];
+                    }
+
+                    if (transaction.data.content.data && Object.keys(transaction.data.content.data).includes('chapters')) {
+                        subContents = transaction.data.content.data.chapters;
+                    }
+
                     let content = {
                         id: transaction.data.content.id,
                         info: {
@@ -264,14 +276,7 @@ export const subscribeHubSocket = (
                             id: transaction.data.content.user_id,
                             name: `${transaction.data.content.first_name} ${transaction.data.content.last_name}`,
                         },
-                        subContents:
-                            transaction.data.content.data &&
-                            ((Object.keys(transaction.data.content.data).includes('sub-resources')
-                                ? transaction.data.content.data['sub-resources']
-                                : (Object.keys(transaction.data.content.data).includes('chapters')
-                                    ? transaction.data.content.data['chapters']
-                                    : [])
-                            )),
+                        subContents: subContents,
                         isActivated: true,
                         control: {
                             page: pan && pan.data.page ? pan.data.page : 1,
@@ -279,9 +284,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                        x: 0.5,
-                                        y: 0,
-                                    },
+                                          x: 0.5,
+                                          y: 0,
+                                      },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -322,9 +327,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                        x: 0.5,
-                                        y: 0,
-                                    },
+                                          x: 0.5,
+                                          y: 0,
+                                      },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -373,9 +378,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                        x: 0.5,
-                                        y: 0,
-                                    },
+                                          x: 0.5,
+                                          y: 0,
+                                      },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: transaction.data.markups,
@@ -406,9 +411,9 @@ export const subscribeHubSocket = (
                                 pan && pan.data.point_ratio
                                     ? pan.data.point_ratio
                                     : {
-                                        x: 0.5,
-                                        y: 0,
-                                    },
+                                          x: 0.5,
+                                          y: 0,
+                                      },
                             zoom: zoom && zoom.data.ratio * 100,
                         },
                         markups: data.markups,

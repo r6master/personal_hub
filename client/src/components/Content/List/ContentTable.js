@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../Style/Contents.css';
-import { setContentsPage } from '../../../actions';
+import { setContentsPage, resetContent } from '../../../actions';
 import { checkTokenExpire, fetchToken } from '../../../utils/auth';
 import * as commonTypes from '../type';
 import { useDispatch, useSelector } from 'react-redux';
@@ -198,6 +198,7 @@ const ContentTable = props => {
         const { is_success } = request.data;
         if (is_success) {
             onSearchContents();
+            dispatch(resetContent())
         }
         handleDeleteModalClose();
     }

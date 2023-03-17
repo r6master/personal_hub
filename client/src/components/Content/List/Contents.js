@@ -7,7 +7,15 @@ import ContentDetailDrawer from './ContentDetailDrawer';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import { useDispatch, useSelector } from 'react-redux';
 import Button from '@mui/material/Button';
-import { fetchContents, resetContents, resetContent, setContentData, setContentsPage, setUsers, fetchGroupData } from '../../../actions';
+import {
+    fetchContents,
+    resetContents,
+    resetContent,
+    setContentData,
+    setContentsPage,
+    setUsers,
+    fetchGroupData,
+} from '../../../actions';
 import SearchBox from '../../Common/ETC/SearchBox';
 import ThickPlus from '../../Common/Icon/ThickPlus';
 import * as commonTypes from '../type';
@@ -58,8 +66,8 @@ const Contents = props => {
         successText: '',
         failText: '',
         text: '',
-        progress: 0
-    })
+        progress: 0,
+    });
     // const controller = new AbortController();
 
     React.useEffect(() => {
@@ -84,14 +92,18 @@ const Contents = props => {
     React.useEffect(() => {
         let tempObject = [];
         privacy_level.map(element => {
-            tempObject.push({ type: element.id, name: element.level.toLowerCase(), description: element.description });
+            tempObject.push({
+                type: element.id,
+                name: element.level.toLowerCase(),
+                description: element.description,
+            });
         });
         setPrivacyLevel(tempObject);
     }, [privacy_level]);
 
-    const getPrivacyLevelUUID = (level) => {
-        return privacyLevel.find((el) => el.name === level).type
-    }
+    const getPrivacyLevelUUID = level => {
+        return privacyLevel.find(el => el.name === level).type;
+    };
 
     const onSearchContents = () => {
         dispatch(
@@ -157,41 +169,51 @@ const Contents = props => {
         handleSearch('');
     };
 
-    // const handleRefresh = () => {
-    //     setIsRefreshing(true);
-    //     setIsRefreshing(false);
-    // };
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
 
-    const handleNotificationStatusClose = (value) => {
-        setNotificationStatus(value)
-    }
-
-    // const handleNotificationStatusCancel = () => {
-    //     console.log('cancel')
-    //     setNotificationStatus({ ...notificationStatus, open: false })
-    //     controller.abort();
-    // }
-
-    const onUploadBundle = async (values) => {
-        const request = await axios.post('/api/bundle_resource', { ...values, sub_resource: values.sub_contents, privacy_level: values.privacy_level.type }, await checkTokenExpire(),);
+    const onUploadBundle = async values => {
+        const request = await axios.post(
+            '/api/bundle_resource',
+            {
+                ...values,
+                sub_resource: values.sub_contents,
+                privacy_level: values.privacy_level.type,
+            },
+            await checkTokenExpire(),
+        );
         const { is_success } = request.data;
-        setIsCreateBundleModal(!isCreateBundleModal)
+        setIsCreateBundleModal(!isCreateBundleModal);
         if (is_success) {
             setNotificationStatus({
-                success: true, open: true, text: 'Uploaded!',
-            })
+                success: true,
+                open: true,
+                text: 'Uploaded!',
+            });
             if (contents.page.currentPage === 0) onSearchContents();
             else dispatch(setContentsPage(0));
         } else {
             setNotificationStatus({ open: true, success: false, text: 'Upload failed' });
         }
-    }
+    };
 
     const onUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
             if (values.privacy_level === groupPrivacyLevel && resource_group.data.length === 0) {
-                setNotificationStatus({ open: true, success: false, text: 'You must select at least one group for this resource' });
+                setNotificationStatus({
+                    open: true,
+                    success: false,
+                    text: 'You must select at least one group for this resource',
+                });
                 return;
             }
             // axiosConfig.signal = abortControllerRef.current.signal;
@@ -215,7 +237,7 @@ const Contents = props => {
             const { is_success, result } = DBrequest.data;
             if (!is_success) {
                 setNotificationStatus({
-                    ...notificationStatus, 
+                    ...notificationStatus,
                     open: true,
                     text: 'Resource could not be added',
                     success: false,
@@ -224,7 +246,12 @@ const Contents = props => {
             }
             setIsContentUploadModal(!isContentUploadModal);
             setIsDetailDrawerOpen(false);
-            setNotificationStatus({ ...notificationStatus, open: true, text: 'Uploading', success: null });
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                text: 'Uploading',
+                success: null,
+            });
 
             let formData = new FormData();
             formData.append('file', values.blob);
@@ -245,10 +272,13 @@ const Contents = props => {
                     setEstimatedTime(
                         ((progressEvent.total - progressEvent.loaded) / uploadSpeed).toFixed(),
                     );
-                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+                    let value = Math.round((progressEvent.loaded * 100) / progressEvent.total);
                     setNotificationStatus({
-                        success: undefined, open: true, text: 'Uploading', progress: value
-                    })
+                        success: undefined,
+                        open: true,
+                        text: 'Uploading',
+                        progress: value,
+                    });
                 };
             }
 
@@ -265,7 +295,13 @@ const Contents = props => {
                 });
                 return;
             } else {
-                setNotificationStatus({ ...notificationStatus, open: true, success: true, successText: 'Uploaded!', progress: 100 })
+                setNotificationStatus({
+                    ...notificationStatus,
+                    open: true,
+                    success: true,
+                    successText: 'Uploaded!',
+                    progress: 100,
+                });
                 if (contents.page.currentPage === 0) onSearchContents();
                 else dispatch(setContentsPage(0));
             }
@@ -284,85 +320,101 @@ const Contents = props => {
             // handleResourceItemClick(null, { id: result });
             setSelectedRow('');
         } catch (e) {
-            setNotificationStatus({ ...notificationStatus, open: true, success: false, failText: `${e.message}` })
+            setNotificationStatus({
+                ...notificationStatus,
+                open: true,
+                success: false,
+                failText: `${e.message}`,
+            });
         }
     };
 
-    const handleContentItemClick = async (data) => {
+    const handleContentItemClick = async data => {
         let id = '';
         if (typeof data === 'string') {
             id = data;
-        } else if (selectedRow === data.id) return
+        } else if (selectedRow === data.id) return;
         else {
             id = data.id;
         }
         let request = null;
         if (typeof data !== 'string' && data.type === 'bundle') {
             const { headers } = await checkTokenExpire();
-            request = await axios.get('/api/bundle_resource',
-                { params: { id: id }, headers }
-            );
+            request = await axios.get('/api/bundle_resource', { params: { id: id }, headers });
         } else {
             request = await axios.get(`/api/resource?id=${id}`, await checkTokenExpire());
         }
         let { is_success, result } = request.data;
         if (is_success) {
             if (result.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') {
-                result.type = 'bundle'
+                result.type = 'bundle';
             }
-            dispatch(setContentData(result))
+            dispatch(setContentData(result));
             fetchContentAccess(result.type, result.id);
             setSelectedRow(result.id);
             setIsDetailDrawerOpen(true);
-        };
+        }
     };
 
     const handleDetailClose = () => {
         setIsDetailDrawerOpen(false);
         setSelectedRow('');
         dispatch(resetContent());
-    }
+    };
 
-    const handleContentUploadClick = (e) => {
-        setIsUploadOption(!isUploadOption)
-        setAnchorEl(e.currentTarget)
-    }
+    const handleContentUploadClick = e => {
+        setIsUploadOption(!isUploadOption);
+        setAnchorEl(e.currentTarget);
+    };
 
     const handleContentUploadClose = () => {
         setIsUploadOption(false);
         setAnchorEl(null);
-    }
+    };
 
     const renderUploadOptions = () => {
         let result = [];
-        result.push({
-            title: <div className="Body1">Upload Content</div>,
-            onClick: () => { setIsContentUploadModal(true) }
-        },
+        result.push(
+            {
+                title: <div className="Body1">Upload Content</div>,
+                onClick: () => {
+                    setIsContentUploadModal(true);
+                },
+            },
             {
                 title: <div className="Body1">Create Bundle</div>,
-                onClick: () => { setIsCreateBundleModal(true) }
-            }
+                onClick: () => {
+                    setIsCreateBundleModal(true);
+                },
+            },
         );
         return result;
-    }
+    };
 
     return (
         <div className="ContentsPageLayout">
-            <div className={"ContentsMainLayout " + (isDetailDrawerOpen ? 'DetailDrawerOpen' : '')}>
+            <div className={'ContentsMainLayout ' + (isDetailDrawerOpen ? 'DetailDrawerOpen' : '')}>
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
                     {/* <div className="ButtonContainer"> */}
-                    <Button variant="contained" className="ContentUploadBtn" onClick={(e) => handleContentUploadClick(e)}>
+                    <Button
+                        variant="contained"
+                        className="ContentUploadBtn"
+                        onClick={e => handleContentUploadClick(e)}
+                    >
                         <div className="UploadPlusBtn">
                             <ThickPlus color="#fff" size="16" />
                         </div>
-                        <div className="ButtonText1 UploadText">
-                            Upload
-                        </div>
+                        <div className="ButtonText1 UploadText">Upload</div>
                     </Button>
-                    <OptionDropDown isMoreOptions={isUploadOption} closeMoreOptions={handleContentUploadClose} anchorEl={anchorEl}
-                        width={'172px'} margin="8px 0px 0px 0px" horizontalBoxPosition="right" childNodes={renderUploadOptions()}
+                    <OptionDropDown
+                        isMoreOptions={isUploadOption}
+                        closeMoreOptions={handleContentUploadClose}
+                        anchorEl={anchorEl}
+                        width={'172px'}
+                        margin="8px 0px 0px 0px"
+                        horizontalBoxPosition="right"
+                        childNodes={renderUploadOptions()}
                     />
                     {/* <button onClick={handleRefresh} className="RefreshButton">
                         <Refresh color={isRefreshing ? '#3E7BFA' : '#B8BEC5'} />
@@ -423,13 +475,16 @@ const Contents = props => {
                     privacyLevelItem={privacyLevel}
                     fetchContentAccess={fetchContentAccess}
                 />
-            )
-                : null
-            }
-            <InfoNotification isOpen={notificationStatus.open} progressValue={notificationStatus.progress} text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose} buttonText={'Cancel'}
-                isSuccess={notificationStatus.success} successText={notificationStatus.successText} failText={notificationStatus.failText}
-            // onCancel={handleNotificationStatusCancel}
+            ) : null}
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
             />
         </div>
     );
