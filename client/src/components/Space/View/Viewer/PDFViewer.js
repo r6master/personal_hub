@@ -183,18 +183,16 @@ const PDFViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        //1.event handler
-        for (let key of Object.keys(fabricObjects)) {
-            setToolEvent(toolbar, fabricObjects[key]);
+        if (content.isActivated) {
+            setToolEvents(toolbar);
         }
+        
     }, [toolbar]);
 
     React.useEffect(() => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
 
-        for (let key of Object.keys(fabricObjects)) {
-            setToolEvent({ mode: types.WAND_TOOL }, fabricObjects[key]);
-        }
+        setToolEvents({ mode: types.WAND_TOOL });
     }, [isControl]);
 
     //markup 변경이 일어났을때
@@ -867,6 +865,21 @@ const PDFViewer = props => {
         }
     };
 
+    const setToolEvents = (toolbar) => {
+        const maxPage = pageInfo.current.totalPage;
+        const currentPage = pageInfo.current.currentPage;
+        const currentWindow = calculateRenderWindow(maxPage, currentPage);
+
+        currentWindow.map(page =>{
+            if(fabricObjects[page]) {
+                setToolEvent(toolbar, fabricObjects[page]);
+            } else {
+                console.log(`[${page}] failed to set tool bar`);
+            }
+            
+        })
+    }
+
     const setToolEvent = (tool, fCanvas) => {
         try {
             document.getElementById(`scroll-${content.id}`).style.zIndex =
@@ -1201,129 +1214,133 @@ const PDFViewer = props => {
 
     /** remote object control */
     const addObject = (canvas, markup, page) => {
-        let object = null;
-        canvas.getObjects().forEach(function (o) {
-            if (o.id === markup.id) {
-                canvas.remove(o);
-            }
-        });
-
-        if (object === null) {
-            if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
+        try {
+            let object = null;
+            canvas.getObjects().forEach(function (o) {
+                if (o.id === markup.id) {
+                    canvas.remove(o);
+                }
+            });
+    
+            if (object === null) {
+                if (markup.mode === types.WAND_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: 5,
+                            stroke: 'red',
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                    object.animate('opacity', '0', {
+                        duration: 1000,
+                        onChange: canvas.renderAll.bind(canvas),
+                        onComplete: function () {
+                            canvas.remove(object);
+                        },
+                    });
+                }
+    
+                if (markup.mode === types.PEN_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: markup.attribute.weight * 4 + 5,
+                            stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                }
+    
+                if (markup.mode === types.HIGHLIGHT_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: markup.attribute.weight * 4 + 15,
+                            stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                }
+    
+                if (markup.mode === types.TEXT_TOOL) {
+                    object = new fabric.Text(markup.data.text.join('\n'), {
                         id: markup.id,
                         type: markup.mode,
-                        strokeWidth: 5,
-                        stroke: 'red',
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
+                        fill: colorTypeToColor(markup.attribute.color).colorCode,
+                        top: markup.data.y * originImages.current[page].height,
+                        left: markup.data.x * originImages.current[page].width,
+                        borderColor: '#ffffff',
+                        textAlign: markup.attribute.align,
+                        lockScalingFlip: true,
                         selectable: false,
+                        fontFamily: 'Noto Sans',
                         temporary: true,
-                    },
-                );
-                object.animate('opacity', '0', {
-                    duration: 1000,
-                    onChange: canvas.renderAll.bind(canvas),
-                    onComplete: function () {
-                        canvas.remove(object);
-                    },
-                });
+                    });
+                    renderObjectConrol(object);
+                    canvas.discardActiveObject();
+                }
+                canvas.add(object);
             }
-
-            if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.mode,
-                        strokeWidth: markup.attribute.weight * 4 + 5,
-                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                        temporary: true,
-                    },
-                );
+    
+            if (toolbar.mode === types.TEXT_TOOL) {
+                object.set('selectable', true);
+                canvas.setActiveObject(object);
             }
-
-            if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.mode,
-                        strokeWidth: markup.attribute.weight * 4 + 15,
-                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                        temporary: true,
-                    },
-                );
-            }
-
-            if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join('\n'), {
-                    id: markup.id,
-                    type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color).colorCode,
-                    top: markup.data.y * originImages.current[page].height,
-                    left: markup.data.x * originImages.current[page].width,
-                    borderColor: '#ffffff',
-                    textAlign: markup.attribute.align,
-                    lockScalingFlip: true,
-                    selectable: false,
-                    fontFamily: 'Noto Sans',
-                    temporary: true,
-                });
+    
+            object.setCoords();
+    
+            object.set({
+                scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            });
+    
+            object.set({
+                scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            });
+    
+            if (isControl && toolbar.mode === types.TEXT_TOOL) {
+                object.set('selectable', true);
                 renderObjectConrol(object);
-                canvas.discardActiveObject();
+                canvas.setActiveObject(object);
+                canvas.renderAll();
+            } else {
+                canvas.renderAll();
             }
-            canvas.add(object);
-        }
-
-        if (toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
-        object.setCoords();
-
-        object.set({
-            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        object.set({
-            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        if (isControl && toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            renderObjectConrol(object);
-            canvas.setActiveObject(object);
+    
             canvas.renderAll();
-        } else {
-            canvas.renderAll();
+        } catch (error) {
+            console.log(error);
         }
-
-        canvas.renderAll();
     };
 
     /** text transform control ui mapping */
