@@ -249,6 +249,351 @@ module.exports = (app) => {
     }
   });
 
+  app.get('/api/space_join', AUTHENTICATE, async (req, res) => {
+    let result = {};
+    try {
+      const { id, module_id } = req.user;
+      const { space_id } = req.query;
+
+      console.log('socket space join');
+
+      await query.insert_user_space(
+        space_id,
+        id,
+        true,
+        false,
+        false,
+        module_id
+      );
+
+      const space = await query.get_space_by_id(space_id);
+      const users = await query.get_space_users(space_id);
+
+      result = {
+        ...result,
+        info: {
+          id: space.rows[0].id,
+          title: space.rows[0].title,
+          description: space.rows[0].description,
+          host: space.rows[0].user_id,
+          privacyLevel: space.rows[0].privacy_level,
+          companyId: space.rows[0].company_id,
+        },
+      };
+
+      let presenter = null;
+      let attendees = {};
+      for (let element of users.rows) {
+        if (element.has_control) {
+          presenter = element.user_id;
+        }
+        attendees[element.user_id] = {
+          info: {
+            firstName: element.first_name,
+            lastName: element.last_name,
+            email: element.email,
+            profileUrl: await storage.convertResourceAddress(
+              element.profile_url
+            ),
+          },
+          status: {
+            networkStream: null,
+            speaking: null,
+            mute: false,
+            videoTrack: null,
+            audioTrack: null,
+          },
+        };
+      }
+
+      let contentsResult = [];
+
+      const contents = await query.get_space_contents(space_id);
+      const contents_markup = await query.get_space_contents_markup(space_id);
+      const contents_control = await query.get_space_contents_control(space_id);
+
+      for (let element of contents.rows) {
+        const zoom = contents_control.rows.find(
+          (element) => element.mode === 'zoom'
+        );
+        const pan = contents_control.rows.find(
+          (element) => element.mode === 'pan'
+        );
+
+        let subContents = [];
+        if (element.type === 'bundle') {
+          let resources = [];
+          const resource_list = await query.get_sub_resource_list(
+            element.resource_id
+          );
+          for (let resource of resource_list.rows) {
+            resources.push({
+              id: resource.id,
+              name: resource.name,
+              type: resource.type,
+              description: resource.description,
+              info: {
+                size: resource.size,
+              },
+            });
+          }
+          subContents = resources;
+        }
+
+        if (element.type === 'bundle') {
+          let resources = [];
+          const resource_list = await query.get_sub_resource_list(
+            element.resource_id
+          );
+          for (let resource of resource_list.rows) {
+            resources.push({
+              id: resource.id,
+              name: resource.name,
+              type: resource.type,
+              description: resource.description,
+              info: {
+                size: resource.size,
+              },
+            });
+          }
+          subContents = resources;
+        }
+
+        if (element.type === 'bundle') {
+          let resources = [];
+          const resource_list = await query.get_sub_resource_list(
+            element.resource_id
+          );
+          for (let resource of resource_list.rows) {
+            resources.push({
+              id: resource.id,
+              name: resource.name,
+              type: resource.type,
+              description: resource.description,
+              info: {
+                size: resource.size,
+              },
+            });
+          }
+          subContents = resources;
+        }
+
+        if (element.data && Object.keys(element.data).includes('chapters')) {
+          subContents = element.data.chapters;
+        }
+
+        contents.push({
+          id: element.id,
+          info: {
+            type: element.type,
+            title: element.title,
+            description: element.description,
+            url: element.url,
+            thumbnailUrl: await storage.convertResourceAddress(
+              element.thumbnail_url
+            ),
+          },
+          openBy: {
+            id: element.user_id,
+            name: `${element.first_name} ${element.last_name}`,
+          },
+          subContents: subContents,
+          isActivated: false,
+          control: {
+            page: pan && pan.data.page ? pan.data.page : 1,
+            pan:
+              pan && pan.data.point_ratio
+                ? pan.data.point_ratio
+                : {
+                    x: 0.5,
+                    y: 0,
+                  },
+            zoom: zoom && zoom.data.ratio * 100,
+          },
+          markups: element.markups,
+        });
+      }
+
+      await Promise.all(
+        contents.rows.map(async (element) => {
+          switch (element.type) {
+            case 'bundle':
+              const content = await query.get_bundle_content(
+                element.resource_id
+              );
+              element.title = content.rows[0].title;
+              element.description = content.rows[0].description;
+              let resources = [];
+              const resource_list = await query.get_sub_resource_list(
+                element.resource_id
+              );
+              await Promise.all(
+                resource_list.rows.map(async (element) => {
+                  resources.push({
+                    id: element.id,
+                    name: element.name,
+                    type: element.type,
+                    description: element.description,
+                    info: {
+                      size: element.size,
+                    },
+                  });
+                })
+              );
+
+              element.data = {
+                'sub-resources': resources,
+              };
+              break;
+
+            case 'video':
+              let chapters = [];
+              const chapter = await query.get_video_chapter_list(
+                element.resource_id
+              );
+              for (let i = 0; i < chapter.rows.length; i++) {
+                const keywords = await query.get_video_chapter_keywords(
+                  chapter.rows[i].id
+                );
+                if (chapter.rows[i].thumbnail_url !== null) {
+                  chapter.rows[i].thumbnail_url =
+                    await storage.convertResourceAddress(
+                      chapter.rows[i].thumbnail_url
+                    );
+                }
+                chapters.push({
+                  id: chapter.rows[i].id,
+                  timestamp: chapter.rows[i].time,
+                  title: chapter.rows[i].title,
+                  description: chapter.rows[i].description,
+                  info: {
+                    keywords: keywords.rows.map((row) => row.keyword),
+                    thumbnail_url: chapter.rows[i].thumbnail_url,
+                  },
+                });
+              }
+
+              element.data = {
+                chapters: chapters,
+              };
+              break;
+          }
+
+          const markups = contents_markup.rows.filter(
+            (item) => item.content_id === element.id
+          );
+
+          const controls = contents_control.rows.filter(
+            (item) => item.content_id === element.id
+          );
+
+          if (element.url !== null) {
+            element.extension = getExtension(element.url);
+            element.url = await storage.convertResourceAddress(element.url);
+          }
+
+          if (element.thumbnail_url !== null) {
+            element.thumbnail_url = await storage.convertResourceAddress(
+              element.thumbnail_url
+            );
+          }
+
+          element.markups = markups;
+          element.controls = controls;
+        })
+      );
+
+      let result = {
+        [commonTypes.SPACE_JOINED]: {
+          type: 'join_sync_data',
+          is_success: true,
+          space_id: space_id,
+          message: '',
+          space: {
+            ...space.rows[0],
+            users: users.rows,
+            contents: contents.rows,
+          },
+        },
+      };
+
+      if (contents.rows && contents.rows.length > 0) {
+        const last_use_content = contents.rows.reduce(function (prev, current) {
+          const data1 = new Date(prev.time_last_use);
+          const data2 = new Date(current.time_last_use);
+          return data1 > data2 ? prev : current;
+        });
+
+        const idx = contents.rows.findIndex(
+          (element) => element.id === last_use_content.id
+        );
+
+        result[commonTypes.USER_CONTENT_ACTIVATE] = {
+          type: 'content_activate',
+          id: contents.rows[idx].id,
+          controls: contents.rows[idx].controls,
+          markups: contents.rows[idx].markups,
+        };
+      }
+
+      return res.status(201).send({
+        is_success: true,
+        message: 'Space successfully updated',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+
+      //space 정보
+      let { space_id } = req.body;
+
+      const results = await spaceProcessor.spaceClose(space_id, id, false);
+
+      if (results[commonTypes.SPACE_CLOSED].is_success) {
+        logger.info(`space closed: ${space_id}`);
+        exportEmitSocket({
+          space_id: space_id,
+          responseType: commonTypes.NOTIFY,
+          result: [
+            {
+              transaction_id: '',
+              type: commonTypes.NOTIFY,
+              option: {},
+              sender_id: commonTypes.SERVER_ID,
+              event: commonTypes.USER_SPACE_CLOSE,
+              data: results[commonTypes.USER_SPACE_CLOSE],
+            },
+          ],
+        });
+
+        return res.status(201).send({
+          is_success: true,
+          message: 'Space successfully deleted',
+        });
+      } else {
+        return res.status(200).send({
+          is_success: false,
+          message: 'You do not have permission to delete.',
+        });
+      }
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
   app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
