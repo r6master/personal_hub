@@ -3192,7 +3192,8 @@ const query = {
             INNER JOIN feature AS m
             ON su.feature_id = m.id
     WHERE  sc.space_id = $1
-            AND ch.time_finish IS NULL`,
+            AND ch.time_finish IS NULL
+    ORDER BY sc.time_last_use asc`,
       [space_id]
     );
   },

@@ -217,7 +217,12 @@ const LocalVideo = props => {
 
     React.useEffect(() => {
         if (content && content.isActivated && isQuickCapture) {
-            const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight, ref.current.clientWidth, ref.current.clientHeight);
+            const ratio = getRatio(
+                ref.current.videoWidth,
+                ref.current.videoHeight,
+                ref.current.clientWidth,
+                ref.current.clientHeight,
+            );
             const canvas = document.createElement('canvas');
             canvas.width = ref.current.videoWidth * ratio;
             canvas.height = ref.current.videoHeight * ratio;
@@ -225,7 +230,9 @@ const LocalVideo = props => {
             canvas.toBlob(function (blob) {
                 const date = new Date();
                 handleUploadContent({
-                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${content.openBy.name}${
+                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                    }-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
@@ -577,13 +584,21 @@ const LocalVideo = props => {
                 ...notificationStatus,
                 open: true,
                 success: false,
+                successText: 'Quick Capture could not be added',
                 failText: `${e.message}`,
             });
         }
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus({ ...notificationStatus, open: value });
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     return (

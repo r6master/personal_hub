@@ -47,6 +47,7 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
+        renderContentsOption
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -59,10 +60,8 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    // const [isChapterOpen, setIsChapterOpen] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
-    const [isToolBar, setIsToolBar] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
@@ -754,8 +753,6 @@ const VideoViewer = props => {
     const handleChangeTime = seconds => {
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
-        observedVideoElement.play();
-        setIsPlay(true);
         if (isControl && observedVideoElement) {
             let control_data = {
                 content_id: content.id,
@@ -776,8 +773,15 @@ const VideoViewer = props => {
         return (timeLine.currentTime / timeLine.totalTime) * 100;
     };
 
-    const handleNotificationStatusClose = value => {
-        setNotificationStatus({ ...notificationStatus, open: value });
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
     };
 
     const handleUploadContent = async values => {
@@ -864,15 +868,19 @@ const VideoViewer = props => {
 
     return (
         <>
-            <div className="VideoViewer">
+            <div className="VideoViewer" style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
+                onMouseEnter={() => setIsTimeDisplay(true)}
+                onMouseLeave={() => setIsTimeDisplay(false)}>
                 {ref && ref.current && isChapterOpen && (
                     <ChapterToolBar
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
-                        time={ref.current.currentTime}
+                        time={ref.current.currentTime.toFixed(5)}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
+                        renderContentsOption={renderContentsOption}
+                        isChapterOpen={isChapterOpen}
                     />
                 )}
 
@@ -882,8 +890,6 @@ const VideoViewer = props => {
                     onClick={e => {
                         handleVideoPlay(!isPlay);
                     }}
-                    onMouseEnter={() => setIsTimeDisplay(true)}
-                    onMouseLeave={() => setIsTimeDisplay(false)}
                 >
                     {!isQuickCapture && isControl && isPlay && isControlIcon && (
                         <button
@@ -917,15 +923,20 @@ const VideoViewer = props => {
                         onEnded={handleEnded}
                     ></video>
                 </div>
-                {isTimeDisplay === true ? (
+                {(isTimeDisplay === true || !isPlay) ? (
                     <div className="ButtonText3 TimeLine">
-                        {timeLine.currentTime && (
-                            <div className="current">
-                                {`${new Date(timeLine.currentTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)}`}
-                            </div>
-                        )}
+                        {timeLine.currentTime === 0 ?
+                            (<div className="current">
+                                00:00
+                            </div>)
+                            :
+                            (
+                                <div className="current">
+                                    {`${new Date(timeLine.currentTime * 1000)
+                                        .toISOString()
+                                        .substring(14, 19)}`}
+                                </div>
+                            )}
                         <div>/</div>
                         {timeLine.totalTime && (
                             <div className="duration">
@@ -936,20 +947,21 @@ const VideoViewer = props => {
                         )}
                     </div>
                 ) : null}
-                <VideoSiderBar
-                    isControl={isControl}
-                    isThumb={true}
-                    onPlayChange={handlePlayChange}
-                    onPlayChangeCommitted={handlePlayChangeCommitted}
-                    value={videoSidebarValue()}
-                    onClick={e => {
-                        e.stopPropagation();
-                    }}
-                />
-
+                {(isTimeDisplay === true || !isPlay) ? (
+                    <VideoSiderBar
+                        isControl={isControl}
+                        isThumb={true}
+                        onPlayChange={handlePlayChange}
+                        onPlayChangeCommitted={handlePlayChangeCommitted}
+                        value={videoSidebarValue()}
+                        onClick={e => {
+                            e.stopPropagation();
+                        }}
+                    />
+                ) : null}
                 <div className="BottomFrame">
                     <>
-                        {isControl && isPlay && (
+                        {isControl === true && (
                             <button
                                 className="Button"
                                 onClick={e => {
@@ -966,7 +978,7 @@ const VideoViewer = props => {
                             {selectedChapter && selectedChapter.title}
                         </label>
 
-                        {isControl && isPlay && (
+                        {isControl === true && (
                             <button
                                 className="Button"
                                 onClick={e => {

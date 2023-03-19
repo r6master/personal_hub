@@ -5,7 +5,7 @@ import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
 const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen } = props;
+    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen } = props;
     const [activeChapter, setActiveChapter] = React.useState(null);
     const [isExpandChapter, setIsExpandChapter] = React.useState(null);
     const [isSnapShotError, setIsSnapShotError] = React.useState(false);
@@ -93,7 +93,7 @@ const ChapterToolBar = props => {
                                     className={'Caption1 Time ' + (isActivate ? 'NowTime' : '')}
                                     style={{ cursor: isControl ? 'pointer' : 'default' }}
                                 >
-                                    {formatTimeHIS(nowSeconds, true)}
+                                    {formatTimeHIS(nowSeconds, true).length === 4 ? `0${formatTimeHIS(nowSeconds, true)}` : formatTimeHIS(nowSeconds, true)}
                                 </label>
                                 <label className="Title Body2" style={{ color: isActivate ? '#3E7BFA' : '', cursor: isControl ? 'pointer' : 'default' }}>
                                     {chapters[i].title}
@@ -134,8 +134,9 @@ const ChapterToolBar = props => {
     };
 
     return (
-        <div className="ChaptersLayout" style={{ paddingTop: isControl === true ? '72px' : '' }}>
-            <div className="TopBorder"></div>
+        <div className={isChapterOpen ? "ChaptersLayout" : "ChaptersLayoutOff"}>
+            {isControl === true ? renderContentsOption('full') : ''}
+            <div className="TopBorder" style={{ marginTop: isControl === true ? '72px' : '' }}></div>
             <div className="Header">
                 <label className="Body1">Chapter</label>
                 <div onClick={e => {
