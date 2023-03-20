@@ -84,7 +84,8 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
         try {
             if (toolbar.mode === types.TEXT_TOOL) {
                 if (
@@ -162,6 +163,7 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+
         if (content.markups.length === 0) {
             cleanObject();
         } else {
@@ -180,6 +182,7 @@ const ImageViewer = props => {
                 addObject(fabricObject.current, markup);
             }
         }
+
         fabricObject.current.on('object:added', handleAddedObject);
         fabricObject.current.on('object:removed', handleRemoveObject);
     }, [content.markups]);
@@ -410,6 +413,7 @@ const ImageViewer = props => {
                         fCanvas.renderAll(fCanvas);
                     }
                 });
+
                 fCanvas.on('mouse:up', handleAddText);
             }
 
@@ -632,6 +636,7 @@ const ImageViewer = props => {
         target.off('mouseup');
         fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
+        removeObject(target.id);
     }
 
     const handleRemoveObject = e => {
@@ -808,6 +813,7 @@ const ImageViewer = props => {
     };
 
     const handleAddText = event => {
+        if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
@@ -860,6 +866,7 @@ const ImageViewer = props => {
                 fabricObject.current.remove(target);
             }
             fabricObject.current.renderAll();
+            setActiveFabricObject(null);
         });
     };
     /**End local object add function */

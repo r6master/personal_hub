@@ -43,6 +43,10 @@ const PDFViewer = props => {
     const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
+    const [textSubToolOption, setTextSubToolOption] = React.useState({
+        isView: false,
+        object: null,
+    });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [stdRatio, setStdRatio] = React.useState(1);
@@ -212,6 +216,36 @@ const PDFViewer = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
+        try {
+            if (toolbar.mode === types.TEXT_TOOL) {
+                if (
+                    textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
+                    textSubToolOption.object.textAlign !== toolbar.option.align
+                ) {
+                    textSubToolOption.object.set({
+                        fill: toolbar.option.color.colorCode,
+                        textAlign: toolbar.option.align,
+                    });
+                    fabricObjects[pageInfo.current.currentPage].renderAll();
+                    handleObjectTransform({
+                        target: {
+                            ...textSubToolOption.object,
+                            fontSize: textSubToolOption.object.fontSize,
+                            canvas: fabricObjects[pageInfo.current.currentPage],
+                        },
+                    });
+                }
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    }, [toolbar.option]);
 
     /** pdf render logic */
     const getPdfHandler = () => {
@@ -971,6 +1005,7 @@ const PDFViewer = props => {
             attribute: null,
             data: { page: pageInfo.current.currentPage },
         };
+
         removeMarkup(types.MARKUP_REMOVE, markup_data);
     };
 
@@ -1054,6 +1089,7 @@ const PDFViewer = props => {
                 .replace(/[^0-9]/g, ''),
         );
         let target = e.target;
+        console.log(target);
         let markup_data = {
             content_id: content.id,
             id: target.id,
@@ -1074,15 +1110,25 @@ const PDFViewer = props => {
         updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
+    const handleTextTransform = event => {
+        setTextSubToolOption({
+            ...textSubToolOption,
+            isView: true,
+            object: event.target,
+        });
+    };
 
     const handleAddText = event => {
         if (!event.absolutePointer) return;
-        if (fabricObjects[pageInfo.current.currentPage])
+
+        if (fabricObjects[pageInfo.current.currentPage]) {
             fabricObjects[pageInfo.current.currentPage].off('object:modified');
+        }
         if (event.target !== null) {
-            fabricObjects[pageInfo.current.currentPage].on('object:modified', e =>
-                handleObjectTransform(e.transform),
-            );
+            fabricObjects[pageInfo.current.currentPage].on('object:modified', e => {
+                handleObjectTransform(e.transform);
+            });
+            handleTextTransform(event);
             dispatch(
                 setSpaceToolBar({
                     type: 'mode',
@@ -1246,6 +1292,7 @@ const PDFViewer = props => {
                     fontFamily: 'Noto Sans',
                     temporary: true,
                 });
+
                 renderObjectConrol(object);
             }
             canvas.add(object);
@@ -1283,7 +1330,7 @@ const PDFViewer = props => {
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
-            handleMouseUp: deleteObject,
+            mouseUpHandler: deleteObject,
             render: renderDeleteIcon,
             cornerSize: 32,
             cursorStyle: 'pointer',
@@ -1336,6 +1383,7 @@ const PDFViewer = props => {
         const target = transform.target;
         target.off('mouseup');
         handleRemoveObject({ target: target });
+        removeObject(target.id, pageInfo.current.currentPage);
     }
 
     const getScrollPage = screen => {
