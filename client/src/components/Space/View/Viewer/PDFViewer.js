@@ -135,7 +135,6 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         resizePosition();
-        console.log('resize');
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
             document.getElementById(`pdfViewer_${content.id}`).clientWidth,
@@ -1260,7 +1259,9 @@ const PDFViewer = props => {
             } else {
                 fabricObjects[page].remove(target);
             }
+
             fabricObjects[page].renderAll();
+            setActiveFabricObject(null);
         });
     };
 

@@ -5,7 +5,17 @@ import SearchClearButton from '../Button/SearchClear';
 import OptionDropDown from '../ETC/OptionDropDown';
 
 const BaseFrame = props => {
-    const { title, item, onChange, borderRadius, color, value, arrowColor, arrowClickColor, clear } = props;
+    const {
+        title,
+        item,
+        onChange,
+        borderRadius,
+        color,
+        value,
+        arrowColor,
+        arrowClickColor,
+        clear,
+    } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
     const [isOpen, setIsOpen] = React.useState(false);
@@ -13,8 +23,8 @@ const BaseFrame = props => {
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [isClear, setIsClear] = React.useState(true);
 
-    let arrowDefaultColor = '#9E9EA7'
-    let arrowClickDefaultColor = '#FFFFFF'
+    let arrowDefaultColor = '#9E9EA7';
+    let arrowClickDefaultColor = '#FFFFFF';
 
     React.useEffect(() => {
         if (arrowColor) arrowDefaultColor = arrowColor;
@@ -25,9 +35,8 @@ const BaseFrame = props => {
     }, []);
 
     React.useEffect(() => {
-        setIsClear(clear)
-        console.log(isClear)
-    }, [clear])
+        setIsClear(clear);
+    }, [clear]);
 
     React.useEffect(() => {
         if (value) setSelectionItem(item.find(element => element.type === value));
@@ -78,10 +87,15 @@ const BaseFrame = props => {
     };
 
     return (
-        <section className="SelectBoxBaseFrame" onClick={(e) => { setAnchorEl(e.currentTarget) }}>
+        <section
+            className="SelectBoxBaseFrame"
+            onClick={e => {
+                setAnchorEl(e.currentTarget);
+            }}
+        >
             <button
                 className={changeButtonCSS()}
-                style={{ 'borderRadius': (borderRadius ? borderRadius : '') }}
+                style={{ borderRadius: borderRadius ? borderRadius : '' }}
                 onClick={() => {
                     setIsContentOption(!isContentOption);
                     setIsOpen(!isOpen);
@@ -92,35 +106,40 @@ const BaseFrame = props => {
                 </label>
                 {!selectionItem.name ? (
                     <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                        <ChevronDownIcon color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor} />
+                        <ChevronDownIcon
+                            color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor}
+                        />
+                    </div>
+                ) : isClear === false ? (
+                    <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
+                        <ChevronDownIcon
+                            color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor}
+                        />
                     </div>
                 ) : (
-                    isClear === false ?
-                        <div className={isContentOption ? 'DropDownOn' : 'DropDownOff'}>
-                            <ChevronDownIcon color={isContentOption ? arrowClickDefaultColor : arrowDefaultColor} />
-                        </div>
-                        :
-                        <SearchClearButton
-                            size={16}
-                            onClick={e => {
-                                e.stopPropagation();
-                                setSelectionItem({});
+                    <SearchClearButton
+                        size={16}
+                        onClick={e => {
+                            e.stopPropagation();
+                            setSelectionItem({});
 
-                                if (onChange) onChange({});
-                            }}
-                        />
+                            if (onChange) onChange({});
+                        }}
+                    />
                 )}
             </button>
-            {item && <OptionDropDown
-                isMoreOptions={isOpen}
-                closeMoreOptions={handleClose}
-                anchorEl={anchorEl}
-                childNodes={renderOptions()}
-                width="139px"
-                margin="8px 0px 0px 0px"
-                horizontalBoxPosition="left"
-            />}
-        </section >
+            {item && (
+                <OptionDropDown
+                    isMoreOptions={isOpen}
+                    closeMoreOptions={handleClose}
+                    anchorEl={anchorEl}
+                    childNodes={renderOptions()}
+                    width="139px"
+                    margin="8px 0px 0px 0px"
+                    horizontalBoxPosition="left"
+                />
+            )}
+        </section>
     );
 };
 
