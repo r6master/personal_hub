@@ -22,6 +22,7 @@ import {
     exitSpace,
     closeSpace,
     activateContent,
+    userSpaceJoin,
 } from '../socket';
 import Chat from './Chat/Chat';
 import MembersModal from './Memebers/MembersModal';
@@ -64,7 +65,13 @@ import CloudIcon from '../../Common/Icon/Cloud';
 import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
-import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
+import {
+    updateSpaceUser,
+    resetSpace,
+    resetSpaceActivatedContent,
+    setSpace,
+} from '../../../actions';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -96,10 +103,13 @@ const Space = props => {
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
 
     const [isFollow, setIsFollow] = React.useState(true);
-    const [notification, setNotification] = React.useState({
+    const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
-        message: null,
-        type: null,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
     });
     const ref = React.useRef(null);
     const optionContainerRef = React.useRef(null);
@@ -113,34 +123,36 @@ const Space = props => {
     };
     const [sampleData, setSampleData] = React.useState(null);
 
+    const fetchList = async spaceId => {
+        const request = await axios.put(
+            `/api/space_join`,
+            {
+                space_id: spaceId,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            const user = result.users.attendees[currentUser.data.id];
+            dispatch(setSpace(result));
+            userSpaceJoin(user);
+        } else {
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: '',
+                failText: 'There is no visitor information.',
+                text: '',
+                progress: 0,
+            });
+            setIsComponentReset(true);
+            history.push(`/space/lobby`);
+        }
+    };
+
     // initialize space
     React.useEffect(() => {
-        try {
-            //1. initalize socket
-            initializeSpaceSocket(currentUser.data.id);
-
-            //3. component reset trigger
-            setIsComponentReset(false);
-
-            return () => {
-                setIsComponentReset(true);
-            };
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-            history.push(`/space/lobby`);
-            dispatch(resetSpaceActivatedContent());
-        }
-
-        return () => {
-            dispatch(resetSpace());
-            setSpaceChat({
-                isNew: false,
-                messages: [],
-            });
-            dispatch(resetSpaceActivatedContent());
-        };
+        fetchList(props.space_id);
     }, []);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
@@ -172,10 +184,21 @@ const Space = props => {
                 if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 }
-                initializeSpaceSocket(currentUser.data.id);
+                fetchList(props.space_id);
             }
-        } catch (e) { }
+        } catch (e) {}
     }, [space && space.isSpaceSocket]);
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
 
     const setChatData = data => {
         let messages = spaceChat.messages;
@@ -201,60 +224,14 @@ const Space = props => {
         handleExitSpace();
     };
 
-    const handleOpenCloseSpaceMessage = () => {
-        setIsEndSpace(true);
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
-    const handleNotificationOpen = (message, type) => {
-        setNotification({
-            open: true,
-            message: message,
-            type: type,
-        });
-    };
-
-    const initializeSpaceSocket = async user_id => {
-        try {
-            const spaceId = props.space_id;
-            subscribeHubSocket(
-                dispatch,
-                handleOpenCloseSpaceMessage,
-                handleNotificationOpen,
-                handleJoinCheck,
-                handleClearSpace,
-                spaceId,
-                user_id,
-                setSpaceAccessErrorModal,
-                setChatData,
-            );
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-            setIsComponentReset(true);
-            history.push(`/space/lobby`);
-        }
-    };
-
-    const handleJoinCheck = isSuccess => {
-        if (!isSuccess) {
-            setIsComponentReset(true);
-            history.push(`/space/lobby`);
-        }
-    };
-
     const handleOpenShareVideoSteam = isOpen => {
         setIsShareVideoStream(isOpen);
     };
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
-        setIsContentList(true)
-        const content = space.contents.find(element => element.isActivated === true)
+        setIsContentList(true);
+        const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
         if (content) {
             activateContent(space.info.id, content.id);
@@ -283,7 +260,8 @@ const Space = props => {
                             user={{
                                 first_name:
                                     space.users.attendees[space.users.controller].info.firstName,
-                                last_name: space.users.attendees[space.users.controller].info.lastName,
+                                last_name:
+                                    space.users.attendees[space.users.controller].info.lastName,
                                 profile_url:
                                     space.users.attendees[space.users.controller].info.profileUrl,
                             }}
@@ -593,14 +571,18 @@ const Space = props => {
         return result;
     };
 
-    const renderContentsOption = (status) => {
+    const renderContentsOption = status => {
         let isText = false;
         if (status === 'textSkip') isText = false;
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+            <div
+                className="ContentTopOptionContainer"
+                style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}
+            >
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         handleContentOpen();
                     }}
@@ -609,7 +591,8 @@ const Space = props => {
                     {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
                 <div className={isText === true ? 'LongBorder' : ''} />
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
@@ -652,7 +635,7 @@ const Space = props => {
                                 key={element.id}
                                 content={element}
                                 onClick={handleContentCloseClick}
-                                handleNotificationOpen={handleNotificationOpen}
+                                setNotificationStatus={setNotificationStatus}
                             />
                         ))}
                 </div>
@@ -668,13 +651,13 @@ const Space = props => {
                     address={space.address}
                     companyID={currentUser.data.company_id}
                     onClose={handleMemberClick}
-                    onOpenNotification={handleNotificationOpen}
+                    setNotificationStatus={setNotificationStatus}
                     space_id={space.id}
                 />
                 <ContentsSearchModal
                     isOpen={isOpenContentSearch}
                     onClose={handleContentOpen}
-                    onNotificationOpen={handleNotificationOpen}
+                    setNotificationStatus={setNotificationStatus}
                     spaceID={space.id}
                 />
                 <AttendeesModal
@@ -698,7 +681,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => { });
+                        window.addEventListener('devicemotion', () => {});
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -708,7 +691,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => { });
+            window.addEventListener('devicemotion', () => {});
         }
     };
 
@@ -755,8 +738,9 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${Object.keys(space.users.attendees).length
-                                            } Participants`)}
+                                            : `${
+                                                  Object.keys(space.users.attendees).length
+                                              } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -854,9 +838,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                            !isShareVideoStream &&
-                            !isContentList &&
-                            !isVideoChapterOpen
+                        !isShareVideoStream &&
+                        !isContentList &&
+                        !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
@@ -900,7 +884,7 @@ const Space = props => {
                                 {renderContents()}
                                 {space && space.info.id && (
                                     <WebRTC
-                                        onNotificationOpen={handleNotificationOpen}
+                                        setNotificationStatus={setNotificationStatus}
                                         currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
@@ -1003,11 +987,15 @@ const Space = props => {
                     </div>
                 </div>
             )}
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
             />
             <MessageBox
                 title="End Space"

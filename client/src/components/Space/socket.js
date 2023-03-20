@@ -59,131 +59,6 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transactions => {
         await Promise.all(
             transactions.map(async transaction => {
-                if (transaction.event === types.SPACE_JOINED) {
-                    if (transaction.data.is_success) {
-                        const data = transaction.data.space;
-                        let space = store.getState().space;
-                        const host = data.users.find(element => element.is_owner);
-
-                        space = {
-                            ...space,
-                            info: {
-                                ...space.info,
-                                id: data.id,
-                                title: data.title,
-                                description: data.description,
-                                host: host && host.user_id,
-                                privacyLevel: data.privacy_level,
-                                companyId: data.company_id
-                            },
-                        };
-
-                        const controller = data.users.find(element => element.has_control);
-
-                        let attendees = {};
-
-                        for (let user of data.users) {
-                            attendees[user.user_id] = {
-                                info: {
-                                    firstName: user.first_name,
-                                    lastName: user.last_name,
-                                    email: user.email,
-                                    profileUrl: user.profile_url,
-                                },
-                                status: {
-                                    networkStream: null,
-                                    speaking: null,
-                                    mute: false,
-                                    videoTrack: null,
-                                    audioTrack: null,
-                                },
-                            };
-                        }
-
-                        space = {
-                            ...space,
-                            users: {
-                                ...space.users,
-                                controller: controller && controller.user_id,
-                                attendees: attendees,
-                            },
-                        };
-
-                        let contents = [];
-                        for (let content of data.contents) {
-                            const zoom = content.controls.find(
-                                element => element.mode === types.ZOOM_TOOL,
-                            );
-                            const pan = content.controls.find(
-                                element => element.mode === types.PAN_TOOL,
-                            );
-
-                            let subContents = [];
-                            if (
-                                content.data &&
-                                Object.keys(content.data).includes('sub-resources')
-                            ) {
-                                subContents = content.data['sub-resources'];
-                            }
-
-                            if (content.data && Object.keys(content.data).includes('chapters')) {
-                                subContents = content.data.chapters;
-                            }
-
-                            contents.push({
-                                id: content.id,
-                                info: {
-                                    type: content.type,
-                                    title: content.title,
-                                    description: content.description,
-                                    url: content.url,
-                                    thumbnailUrl: content.thumbnail_url,
-                                },
-                                openBy: {
-                                    id: content.user_id,
-                                    name: `${content.first_name} ${content.last_name}`,
-                                },
-                                subContents: subContents,
-                                isActivated: false,
-                                control: {
-                                    page: pan && pan.data.page ? pan.data.page : 1,
-                                    pan:
-                                        pan && pan.data.point_ratio
-                                            ? pan.data.point_ratio
-                                            : {
-                                                  x: 0.5,
-                                                  y: 0,
-                                              },
-                                    zoom: zoom && zoom.data.ratio * 100,
-                                },
-                                markups: content.markups,
-                            });
-                        }
-
-                        space = {
-                            ...space,
-                            contents: contents,
-                        };
-
-                        dispatch(setSpace(space));
-
-                        const user = transaction.data.space.users.find(
-                            element => element.user_id === sender_id,
-                        );
-                        if (user) {
-                            userSpaceJoin(transaction.transaction_id, user);
-                        } else {
-                            onNotificationOpen('There is no visitor information.', 'error');
-                        }
-                    } else {
-                        setSpaceAccessErrorModal({
-                            isOpen: true,
-                            title: transaction.data.message,
-                            description: transaction.data.message,
-                        });
-                    }
-                }
-
                 if (transaction.event === types.USER_SPACE_JOIN) {
                     let space = store.getState().space;
                     const data = transaction.data.user;
@@ -956,10 +831,10 @@ export const requestContent = (space_id, target_id, resource_id) => {
     ]);
 };
 
-const userSpaceJoin = (transaction_id, user) => {
+export const userSpaceJoin = (user) => {
     socket.emit('zinno_event', [
         {
-            transaction_id: transaction_id,
+            transaction_id: uuid_v4(),
             type: types.BROADCAST,
             option: {},
             sender_id: sender_id,
