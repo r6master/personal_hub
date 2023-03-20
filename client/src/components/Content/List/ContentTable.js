@@ -157,7 +157,12 @@ const ContentTable = props => {
     const renderRenameContent = (
         <div className="RenameContent">
             <span className="Body2">Name</span>
-            <input className="InputText" value={newTitle} onChange={(e) => handleChangeTitle(e)} />
+            <input className="InputText" value={newTitle} onChange={(e) => handleChangeTitle(e)} autoFocus
+                onFocus={(e) => {
+                    const lastDot = e.target.value.lastIndexOf('.');
+                    e.target.setSelectionRange(0, lastDot);
+                }}
+            />
         </div>
     )
 

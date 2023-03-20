@@ -83,13 +83,44 @@ const PDFViewer = props => {
         maxWidth = 0;
     let isDrag = false;
     const bufferSendRate = 100; //0.1sec
-    let laserBuffer = React.useRef({});
+    const laserBuffer = React.useRef({});
 
     const RENDER_WINDOW_SIZE = 5;
     const GARBAGE_INTERVAL = 3000;
-    let garbageCollectorDOM;
+    const garbageCollectorDOM = React.useRef();
 
     const [isSendPan, setIsSendPan] = React.useState(true);
+
+    const resizePosition = () => {
+        let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+        Object.keys(tempDiv).map((key, value) => {
+            let pageNum = Number(
+                tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+            );
+
+            const width = originImages.current[pageNum].width * (zoom.current * 0.01);
+
+            tempDiv[value].style.transform = `translateY(${
+                (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
+            }px)`;
+            if (
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
+            ) {
+                tempDiv[value].style.transform = tempDiv[value].style.transform + ' translateX(0%)';
+                tempDiv[value].style.left = '0px';
+            }
+
+            if (
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth > width
+            ) {
+                tempDiv[value].style.left = '50%';
+                tempDiv[value].style.transform =
+                    tempDiv[value].style.transform + ' translateX(-50%)';
+            }
+        });
+    };
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
@@ -98,11 +129,17 @@ const PDFViewer = props => {
         garbageCollector();
 
         return () => {
-            if (garbageCollectorDOM) {
-                clearInterval(garbageCollectorDOM);
-            }
+            clearIntervals();
         };
     }, []);
+
+    React.useEffect(() => {
+        resizePosition();
+        console.log('resize');
+    }, [
+        document.getElementById(`pdfViewer_${content.id}`) &&
+            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
+    ]);
 
     //control 동기화
     React.useEffect(() => {
@@ -125,45 +162,48 @@ const PDFViewer = props => {
     //pdf가 activate 되었을때
     React.useEffect(() => {
         if (Object.keys(originImages.current).length == 0) return;
-        if (isControl) {
-            //1. default toolbar 설정
-            dispatch(
-                setSpaceToolBar({
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
+
+        if (content.isActivated) {
+            if (isControl) {
+                //1. default toolbar 설정
+                dispatch(
+                    setSpaceToolBar({
+                        mode: types.WAND_TOOL,
+                        option: null,
+                    }),
+                );
+            }
+
+            //2.zoom, pan값 sync
+            zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
+            pan.current = content.control.pan
+                ? content.control.pan
+                : {
+                      x: 0,
+                      y: 0,
+                  };
+
+            applyPan(pan.current);
+
+            const scrollPage = getScrollPage(pdfViewerRef.current);
+            renderPages(scrollPage);
+            garbageCollector();
+        } else {
+            clearIntervals();
         }
-
-        //2.zoom, pan값 sync
-        zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
-        pan.current = content.control.pan
-            ? content.control.pan
-            : {
-                  x: 0,
-                  y: 0,
-              };
-
-        applyPan(pan.current);
-
-        const scrollPage = getScrollPage(pdfViewerRef.current);
-        renderPages(scrollPage);
     }, [content.isActivated]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        //1.event handler
-        for (let key of Object.keys(fabricObjects)) {
-            setToolEvent(toolbar, fabricObjects[key]);
+        if (content.isActivated) {
+            setToolEvents(toolbar);
         }
     }, [toolbar]);
 
     React.useEffect(() => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
 
-        for (let key of Object.keys(fabricObjects)) {
-            setToolEvent({ mode: types.WAND_TOOL }, fabricObjects[key]);
-        }
+        setToolEvents({ mode: types.WAND_TOOL });
     }, [isControl]);
 
     //markup 변경이 일어났을때
@@ -362,10 +402,22 @@ const PDFViewer = props => {
         });
     };
 
-    function garbageCollector() {
-        if (garbageCollectorDOM) return;
+    function clearIntervals() {
+        if (garbageCollectorDOM.current) {
+            clearInterval(garbageCollectorDOM.current);
+            garbageCollectorDOM.current = null;
+        }
 
-        garbageCollectorDOM = setInterval(async () => {
+        if (laserBuffer.current.sendIntervalObject) {
+            clearInterval(laserBuffer.current.sendIntervalObject);
+            laserBuffer.current.sendIntervalObject = null;
+        }
+    }
+
+    function garbageCollector() {
+        if (garbageCollectorDOM.current) return;
+
+        garbageCollectorDOM.current = setInterval(async () => {
             try {
                 const maxPage = pageInfo.current.totalPage;
                 const currentPage = pageInfo.current.currentPage;
@@ -812,7 +864,7 @@ const PDFViewer = props => {
     const renderingManager = object => {
         //check duplicated data
         const newPoint = object.data[0];
-        const lastPoint = laserBuffer.lastPoint;
+        const lastPoint = laserBuffer.current.lastPoint;
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
@@ -852,6 +904,20 @@ const PDFViewer = props => {
             // update dom
             pdfViewerRef.current.scrollLeft = scrollLeft;
         }
+    };
+
+    const setToolEvents = toolbar => {
+        const maxPage = pageInfo.current.totalPage;
+        const currentPage = pageInfo.current.currentPage;
+        const currentWindow = calculateRenderWindow(maxPage, currentPage);
+
+        currentWindow.map(page => {
+            if (fabricObjects[page]) {
+                setToolEvent(toolbar, fabricObjects[page]);
+            } else {
+                console.log(`[${page}] failed to set tool bar`);
+            }
+        });
     };
 
     const setToolEvent = (tool, fCanvas) => {
@@ -1200,129 +1266,133 @@ const PDFViewer = props => {
 
     /** remote object control */
     const addObject = (canvas, markup, page) => {
-        let object = null;
-        canvas.getObjects().forEach(function (o) {
-            if (o.id === markup.id) {
-                canvas.remove(o);
-            }
-        });
+        try {
+            let object = null;
+            canvas.getObjects().forEach(function (o) {
+                if (o.id === markup.id) {
+                    canvas.remove(o);
+                }
+            });
 
-        if (object === null) {
-            if (markup.mode === types.WAND_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
+            if (object === null) {
+                if (markup.mode === types.WAND_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: 5,
+                            stroke: 'red',
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                    object.animate('opacity', '0', {
+                        duration: 1000,
+                        onChange: canvas.renderAll.bind(canvas),
+                        onComplete: function () {
+                            canvas.remove(object);
+                        },
+                    });
+                }
+
+                if (markup.mode === types.PEN_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: markup.attribute.weight * 4 + 5,
+                            stroke: colorTypeToColor(markup.attribute.color).colorCode,
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                }
+
+                if (markup.mode === types.HIGHLIGHT_TOOL) {
+                    object = new fabric.Path(
+                        coordinateToPathRatio(
+                            markup.data.points,
+                            originImages.current[page].width,
+                            originImages.current[page].height,
+                        ),
+                        {
+                            id: markup.id,
+                            type: markup.mode,
+                            strokeWidth: markup.attribute.weight * 4 + 15,
+                            stroke: colorTypeToColor(markup.attribute.color).colorACode,
+                            strokeLineCap: 'round',
+                            strokeLineJoin: 'round',
+                            fill: null,
+                            selectable: false,
+                            temporary: true,
+                        },
+                    );
+                }
+
+                if (markup.mode === types.TEXT_TOOL) {
+                    object = new fabric.Text(markup.data.text.join('\n'), {
                         id: markup.id,
                         type: markup.mode,
-                        strokeWidth: 5,
-                        stroke: 'red',
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
+                        fill: colorTypeToColor(markup.attribute.color).colorCode,
+                        top: markup.data.y * originImages.current[page].height,
+                        left: markup.data.x * originImages.current[page].width,
+                        borderColor: '#ffffff',
+                        textAlign: markup.attribute.align,
+                        lockScalingFlip: true,
                         selectable: false,
+                        fontFamily: 'Noto Sans',
                         temporary: true,
-                    },
-                );
-                object.animate('opacity', '0', {
-                    duration: 1000,
-                    onChange: canvas.renderAll.bind(canvas),
-                    onComplete: function () {
-                        canvas.remove(object);
-                    },
-                });
+                    });
+                    renderObjectConrol(object);
+                    canvas.discardActiveObject();
+                }
+                canvas.add(object);
             }
 
-            if (markup.mode === types.PEN_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.mode,
-                        strokeWidth: markup.attribute.weight * 4 + 5,
-                        stroke: colorTypeToColor(markup.attribute.color).colorCode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                        temporary: true,
-                    },
-                );
+            if (toolbar.mode === types.TEXT_TOOL) {
+                object.set('selectable', true);
+                canvas.setActiveObject(object);
             }
 
-            if (markup.mode === types.HIGHLIGHT_TOOL) {
-                object = new fabric.Path(
-                    coordinateToPathRatio(
-                        markup.data.points,
-                        originImages.current[page].width,
-                        originImages.current[page].height,
-                    ),
-                    {
-                        id: markup.id,
-                        type: markup.mode,
-                        strokeWidth: markup.attribute.weight * 4 + 15,
-                        stroke: colorTypeToColor(markup.attribute.color).colorACode,
-                        strokeLineCap: 'round',
-                        strokeLineJoin: 'round',
-                        fill: null,
-                        selectable: false,
-                        temporary: true,
-                    },
-                );
-            }
+            object.setCoords();
 
-            if (markup.mode === types.TEXT_TOOL) {
-                object = new fabric.Text(markup.data.text.join('\n'), {
-                    id: markup.id,
-                    type: markup.mode,
-                    fill: colorTypeToColor(markup.attribute.color).colorCode,
-                    top: markup.data.y * originImages.current[page].height,
-                    left: markup.data.x * originImages.current[page].width,
-                    borderColor: '#ffffff',
-                    textAlign: markup.attribute.align,
-                    lockScalingFlip: true,
-                    selectable: true,
-                    fontFamily: 'Noto Sans',
-                    temporary: true,
-                });
+            object.set({
+                scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            });
 
+            object.set({
+                scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
+            });
+
+            if (isControl && toolbar.mode === types.TEXT_TOOL) {
+                object.set('selectable', true);
                 renderObjectConrol(object);
+                canvas.setActiveObject(object);
+                canvas.renderAll();
+            } else {
+                canvas.renderAll();
             }
-            canvas.add(object);
-        }
 
-        if (toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            canvas.setActiveObject(object);
-        }
-
-        object.setCoords();
-
-        object.set({
-            scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        object.set({
-            scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
-        });
-
-        if (isControl && toolbar.mode === types.TEXT_TOOL) {
-            object.set('selectable', true);
-            renderObjectConrol(object);
-            canvas.setActiveObject(object);
             canvas.renderAll();
-        } else {
-            canvas.renderAll();
+        } catch (error) {
+            console.log(error);
         }
-
-        canvas.renderAll();
     };
 
     /** text transform control ui mapping */
@@ -1565,40 +1635,40 @@ const PDFViewer = props => {
 
     /**laser 기능*/
     const initLaserBuffer = (contentID, page, mode) => {
-        laserBuffer = {};
+        laserBuffer.current = {};
 
         //init
-        laserBuffer.data = [];
-        laserBuffer.lastPoint = [];
-        laserBuffer.sendIntervalObject = null;
+        laserBuffer.current.data = [];
+        laserBuffer.current.lastPoint = [];
 
         //set additional info
         if (contentID && page && mode) {
-            laserBuffer.content_id = contentID;
-            laserBuffer.page = page;
-            laserBuffer.mode = mode;
+            laserBuffer.current.content_id = contentID;
+            laserBuffer.current.page = page;
+            laserBuffer.current.mode = mode;
         }
     };
 
     const setLaserBufferData = data => {
         if (data) {
-            if (!laserBuffer.data) {
-                laserBuffer.data = [];
+            if (!laserBuffer.current.data) {
+                laserBuffer.current.data = [];
             }
 
-            laserBuffer.data.push(data);
+            laserBuffer.current.data.push(data);
         } else {
-            laserBuffer.data = [];
+            laserBuffer.current.data = [];
         }
     };
 
     const startLaserBufferSender = (contentID, page, mode) => {
+        laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, page, mode);
 
         //repeat interval init
-        laserBuffer.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer;
+        laserBuffer.current.sendIntervalObject = setInterval(() => {
+            if (laserBuffer.current.data.length > 1) {
+                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
 
                 // console.log(`${sendData.data.length} points sent`);
 
@@ -1613,7 +1683,7 @@ const PDFViewer = props => {
 
     const quitLaserBufferSender = () => {
         //release interval object
-        clearInterval(laserBuffer.sendIntervalObject);
+        clearInterval(laserBuffer.current.sendIntervalObject);
 
         initLaserBuffer();
     };
@@ -1636,7 +1706,7 @@ const PDFViewer = props => {
             if (laser.current.length >= 2) {
                 isRendering.current = true;
 
-                let arrPoint = laserBuffer.lastPoint.concat(laser.current);
+                let arrPoint = laserBuffer.current.lastPoint.concat(laser.current);
 
                 let path = new fabric.Path(
                     coordinateToPathRatio(
@@ -1660,13 +1730,16 @@ const PDFViewer = props => {
                     duration: 200,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
-                        if (path.temporary === true) fabricObjects[page].remove(path);
+                        if (path.temporary === true) {
+                            fabricObjects[page].remove(path);
+                        } else {
+                            console.log('FAIL TO REMOVE LASER');
+                        }
                     },
                 });
-                fabricObjects[page].renderAll();
 
-                laserBuffer.lastPoint = pathArray[pathArray.length - 1];
-                laserBuffer.page = drawPage;
+                laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
+                laserBuffer.current.page = drawPage;
 
                 // console.log(`handed path ${pathArray.toString()}, path ${arrPoint.toString()}`);
 
@@ -1710,7 +1783,7 @@ const PDFViewer = props => {
 
         if (!page) return;
 
-        if (page == laserBuffer.page) {
+        if (page == laserBuffer.current.page) {
             const x = event.absolutePointer.x / originImages.current[page].width;
             const y = event.absolutePointer.y / originImages.current[page].height;
 

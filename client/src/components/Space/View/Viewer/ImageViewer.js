@@ -72,7 +72,7 @@ const ImageViewer = props => {
     let isDrag = false;
     let isRendering = false;
     const bufferSendRate = 100; //0.1sec
-    let laserBuffer = {};
+    const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
 
@@ -80,7 +80,9 @@ const ImageViewer = props => {
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initFabric();
-        // setIsFollow(true);
+        return () => {
+            clearIntervals();
+        };
     }, []);
 
     React.useEffect(() => {
@@ -124,30 +126,34 @@ const ImageViewer = props => {
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current) return;
-        if (isControl) {
-            //1. default toolbar 설정
-            dispatch(
-                setSpaceToolBar({
-                    mode: types.WAND_TOOL,
-                    option: null,
-                }),
-            );
-        }
+        if (content.isActivated) {
+            if (isControl) {
+                //1. default toolbar 설정
+                dispatch(
+                    setSpaceToolBar({
+                        mode: types.WAND_TOOL,
+                        option: null,
+                    }),
+                );
+            }
 
-        if (content.control.zoom) {
-            zoom.current = content.control.zoom;
-            changeZoom(fabricObject.current, zoom.current);
-        }
+            if (content.control.zoom) {
+                zoom.current = content.control.zoom;
+                changeZoom(fabricObject.current, zoom.current);
+            }
 
-        if (content.control.pan) {
-            pan.current = content.control.pan;
-            syncPan(pan.current, zoom.current * 0.01);
-        }
+            if (content.control.pan) {
+                pan.current = content.control.pan;
+                syncPan(pan.current, zoom.current * 0.01);
+            }
 
-        syncMarkups(fabricObject.current);
+            syncMarkups(fabricObject.current);
 
-        if (isControl) {
-            setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            if (isControl) {
+                setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            }
+        } else {
+            clearIntervals();
         }
     }, [content.isActivated]);
 
@@ -328,6 +334,13 @@ const ImageViewer = props => {
         canvas.renderAll();
     };
 
+    function clearIntervals() {
+        if (laserBuffer.current.sendIntervalObject) {
+            clearInterval(laserBuffer.current.sendIntervalObject);
+            laserBuffer.current.sendIntervalObject = null;
+        }
+    }
+
     const syncMarkups = canvas => {
         canvas.off('object:added');
         canvas.off('object:removed');
@@ -447,44 +460,44 @@ const ImageViewer = props => {
     };
 
     const initLaserBuffer = (contentID, mode) => {
-        laserBuffer = {};
+        laserBuffer.current = {};
 
         //init
-        laserBuffer.data = [];
-        laserBuffer.lastPoint = null;
-        laserBuffer.sendIntervalObject = null;
+        laserBuffer.current.data = [];
+        laserBuffer.current.lastPoint = null;
 
         //set additional info
         if (contentID && mode) {
-            laserBuffer.content_id = contentID;
-            laserBuffer.mode = mode;
+            laserBuffer.current.content_id = contentID;
+            laserBuffer.current.mode = mode;
         }
     };
 
     const setLaserBufferData = data => {
         if (data) {
-            if (!laserBuffer.data) {
-                laserBuffer.data = [];
+            if (!laserBuffer.current.data) {
+                laserBuffer.current.data = [];
             }
 
-            laserBuffer.data.push(data);
+            laserBuffer.current.data.push(data);
         } else {
-            if (laserBuffer.data.length > 0) {
-                const lastPoint = laserBuffer.data[laserBuffer.data.length - 1];
-                laserBuffer.lastPoint = lastPoint;
+            if (laserBuffer.current.data.length > 0) {
+                const lastPoint = laserBuffer.current.data[laserBuffer.current.data.length - 1];
+                laserBuffer.current.lastPoint = lastPoint;
             }
 
-            laserBuffer.data = [];
+            laserBuffer.current.data = [];
         }
     };
 
     const startLaserBufferSender = (contentID, mode) => {
+        laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, mode);
 
         //repeat interval init
-        laserBuffer.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer;
+        laserBuffer.current.sendIntervalObject = setInterval(() => {
+            if (laserBuffer.current.data.length > 1) {
+                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
 
                 console.log(`${sendData.data.length} points sent`);
 
@@ -499,7 +512,7 @@ const ImageViewer = props => {
 
     const quitLaserBufferSender = () => {
         //release interval object
-        clearInterval(laserBuffer.sendIntervalObject);
+        clearInterval(laserBuffer.current.sendIntervalObject);
 
         initLaserBuffer();
     };
@@ -966,6 +979,7 @@ const ImageViewer = props => {
                     temporary: true,
                 });
                 renderObjectConrol(object);
+                canvas.discardActiveObject();
             }
             canvas.add(object);
         }
