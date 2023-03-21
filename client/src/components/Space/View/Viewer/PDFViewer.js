@@ -37,8 +37,16 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const PDFViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote,
+        getNoteImage,
+    } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -131,7 +139,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         resizePosition();
-        console.log('resize')
+        console.log('resize');
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
             document.getElementById(`pdfViewer_${content.id}`).clientWidth,
@@ -252,6 +260,16 @@ const PDFViewer = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (content.isActivated && isNote) {
+            html2canvas(pdfViewerRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    getNoteImage(content, blob);
+                });
+            });
+        }
+    }, [isNote]);
 
     /** pdf render logic */
     const getPdfHandler = () => {
@@ -2084,7 +2102,7 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.PDF_TOOL}

@@ -2062,3 +2062,15 @@ export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => 
         timeline,
     },
 });
+
+export const setSpaceNotes = (notes) => ({
+    type: types.SET_SPACE_NOTES,
+    payload: notes,
+});
+
+
+export const updateSpaceNote = (note) => ({
+    type: types.UPDATE_SPACE_NOTE,
+    payload: note,
+});
+

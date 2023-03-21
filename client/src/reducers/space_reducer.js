@@ -20,6 +20,8 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    SET_SPACE_NOTES,
+    UPDATE_SPACE_NOTE
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -168,6 +170,19 @@ const INITIAL_STATE = {
             // stamp
         },
     },
+    notes: [
+        //     {
+        //     id: null,
+        //     title: null,
+        //     description: null,
+        //     timeCreated: null,
+        //     url: null,
+        //     openBy:{
+        //         id: null,
+        //         name: null
+        //     },
+        // }
+    ],
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -688,6 +703,34 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return {
                     ...state,
                     contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_NOTES: {
+            return {
+                ...state,
+                notes: payload,
+            };
+        }
+
+        case UPDATE_SPACE_NOTE: {
+            let notes = state.notes ? state.notes : [];
+            const isNew = notes.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                notes.push(payload);
+                return {
+                    ...state,
+                    notes: notes,
+                };
+            } else {
+                notes[isNew] = {
+                    ...notes[isNew],
+                    ...payload,
+                };
+                return {
+                    ...state,
+                    notes: notes,
                 };
             }
         }

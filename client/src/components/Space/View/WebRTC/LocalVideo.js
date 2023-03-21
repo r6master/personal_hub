@@ -29,6 +29,8 @@ const LocalVideo = props => {
         content,
         isQuickCapture,
         setIsQuickCapture,
+        isNote,
+        getNoteImage,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
     const ref = useRef(null);
@@ -240,6 +242,24 @@ const LocalVideo = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (content && content.isActivated && isNote) {
+            const ratio = getRatio(
+                ref.current.videoWidth,
+                ref.current.videoHeight,
+                ref.current.clientWidth,
+                ref.current.clientHeight,
+            );
+            const canvas = document.createElement('canvas');
+            canvas.width = ref.current.videoWidth * ratio;
+            canvas.height = ref.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                getNoteImage(content, blob);
+            });
+        }
+    }, [isNote]);
 
     const changeImageTrack = async isPlay => {
         if (!ref || !ref.current || !ref.current.srcObject || content.user_id !== currentUserID)

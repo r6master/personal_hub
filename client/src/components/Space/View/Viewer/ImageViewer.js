@@ -37,8 +37,16 @@ import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote,
+        getNoteImage,
+    } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -125,7 +133,7 @@ const ImageViewer = props => {
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current) return;
-        if(content.isActivated) {
+        if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -135,19 +143,19 @@ const ImageViewer = props => {
                     }),
                 );
             }
-    
+
             if (content.control.zoom) {
                 zoom.current = content.control.zoom;
                 changeZoom(fabricObject.current, zoom.current);
             }
-    
+
             if (content.control.pan) {
                 pan.current = content.control.pan;
                 syncPan(pan.current, zoom.current * 0.01);
             }
-    
+
             syncMarkups(fabricObject.current);
-    
+
             if (isControl) {
                 setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
             }
@@ -221,6 +229,16 @@ const ImageViewer = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (content.isActivated && isNote) {
+            html2canvas(imageRef.current).then(function (canvas) {
+                canvas.toBlob(function (blob) {
+                    getNoteImage(content, blob);
+                });
+            });
+        }
+    }, [isNote]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -641,7 +659,7 @@ const ImageViewer = props => {
         target.off('mouseup');
         fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
-        removeObject(target.id)
+        removeObject(target.id);
     }
 
     const handleRemoveObject = e => {
@@ -1363,7 +1381,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0&& !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}

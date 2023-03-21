@@ -12,7 +12,6 @@ import MicButton from '../../Common/Button/Mic';
 import Leave from '../../Common/Button/Leave';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
-import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
@@ -24,6 +23,7 @@ import {
     activateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
+import Notes from './Note';
 import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
@@ -50,7 +50,6 @@ import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import EditIcon from '../../Common/Icon/Edit';
@@ -81,6 +80,9 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
+    const [tempNoteData, setTempNoteData] = React.useState(null);
+    const [isNote, setIsNote] = React.useState(false);
+    const [isNotes, setisNotes] = React.useState(false);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -88,7 +90,6 @@ const Space = props => {
         title: '',
         description: '',
     });
-    const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -174,7 +175,7 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) { }
+        } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
@@ -253,8 +254,8 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
-        setIsContentList(true)
-        const content = space.contents.find(element => element.isActivated === true)
+        setIsContentList(true);
+        const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
         if (content) {
             activateContent(space.info.id, content.id);
@@ -283,7 +284,8 @@ const Space = props => {
                             user={{
                                 first_name:
                                     space.users.attendees[space.users.controller].info.firstName,
-                                last_name: space.users.attendees[space.users.controller].info.lastName,
+                                last_name:
+                                    space.users.attendees[space.users.controller].info.lastName,
                                 profile_url:
                                     space.users.attendees[space.users.controller].info.profileUrl,
                             }}
@@ -356,19 +358,14 @@ const Space = props => {
             setSpaceChat(prevSpaceChat => {
                 return { ...prevSpaceChat, isNew: false };
             });
-        }
-
-        if (isMemo) {
-            setIsMemo(false);
+        } else {
+            setisNotes(false);
         }
     };
 
-    const handleMemoClick = () => {
-        setIsMemo(!isMemo);
-        if (isContentList) {
-            setIsContentList(false);
-        }
-        if (isChat) {
+    const handleNoteClick = () => {
+        setisNotes(!isNotes);
+        if (!isNotes) {
             setIsChat(false);
         }
     };
@@ -449,6 +446,14 @@ const Space = props => {
         testReconnectWebrtc(spaceID);
     };
 
+    const getNoteImage = (content, blob) => {
+        setTempNoteData({
+            content,
+            blob,
+        });
+        setIsNote(false);
+    };
+
     const testRestApi = async data => {
         restAPIPingResult = [];
         for (let i = 0; i < 5; i++) {
@@ -513,6 +518,8 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            getNoteImage={getNoteImage}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
                     </div>,
@@ -531,6 +538,8 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            getNoteImage={getNoteImage}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
                     </div>,
@@ -549,7 +558,9 @@ const Space = props => {
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             renderContentsOption={renderContentsOption}
+                            getNoteImage={getNoteImage}
                             isQuickCapture={isQuickCapture}
+                            isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
                         />
@@ -593,14 +604,18 @@ const Space = props => {
         return result;
     };
 
-    const renderContentsOption = (status) => {
+    const renderContentsOption = status => {
         let isText = false;
         if (status === 'textSkip') isText = false;
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+            <div
+                className="ContentTopOptionContainer"
+                style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}
+            >
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         handleContentOpen();
                     }}
@@ -609,7 +624,8 @@ const Space = props => {
                     {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
                 <div className={isText === true ? 'LongBorder' : ''} />
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
@@ -698,7 +714,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => { });
+                        window.addEventListener('devicemotion', () => {});
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -708,16 +724,8 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => { });
+            window.addEventListener('devicemotion', () => {});
         }
-    };
-
-    const isVideoPlaying = () => {
-        const activatedContent = space.activatedContent;
-        if (activatedContent?.info === 'video' && activatedContent.control?.isPlay === true) {
-            return true;
-        }
-        return false;
     };
 
     const handleContentListOpen = () => {
@@ -755,8 +763,9 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${Object.keys(space.users.attendees).length
-                                            } Participants`)}
+                                            : `${
+                                                  Object.keys(space.users.attendees).length
+                                              } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -854,9 +863,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                            !isShareVideoStream &&
-                            !isContentList &&
-                            !isVideoChapterOpen
+                        !isShareVideoStream &&
+                        !isContentList &&
+                        !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
@@ -906,14 +915,16 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
                                         isQuickCapture={isQuickCapture}
+                                        isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
+                                        getNoteImage={getNoteImage}
                                     />
                                 )}
                             </div>
                         </div>
                         <div
                             className="RightSidebarContainer"
-                            style={{ height: isMemo || isChat ? '100%' : null }}
+                            style={{ height: isNotes || isChat ? '100%' : null }}
                         >
                             <div className="ControlButtonsContainer">
                                 <SideToolButton
@@ -923,19 +934,12 @@ const Space = props => {
                                     icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                                     isNotification={spaceChat.isNew}
                                 />
-                                {/* Note 기능 추가할때 까지 임시 제거 */}
-                                {/* <SideToolButton
-                                    onClick={handleMemoClick}
-                                    disabled={isVideoPlaying()}
-                                    isActive={isMemo}
+                                <SideToolButton
+                                    onClick={handleNoteClick}
+                                    isActive={isNotes}
                                     activeColor={'#2D3E60'}
-                                    icon={
-                                        <NoteIcon
-                                            color={isMemo ? '#ffffff' : null}
-                                            opacity={isVideoPlaying() ? '0.5' : null}
-                                        />
-                                    }
-                                /> */}
+                                    icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                                />
                                 {activatedContent?.isActivated &&
                                     space.users.controller === currentUser.data.id && (
                                         <SideToolButton
@@ -982,17 +986,15 @@ const Space = props => {
                                     )}
                             </div>
                             {isChat && <Chat spaceTitle={space.title} />}
-                            {/* {isMemo && !isVideoPlaying() && (
-                                <div className="MemoContainer">
-                                    <Memo
-                                        content={activatedContent}
-                                        onNotificationOpen={handleNotificationOpen}
-                                        onClose={() => setIsMemo(!isMemo)}
-                                    />
-                                </div>
-                            )} */}
+                            {isNotes && (
+                                <Notes
+                                    setIsNote={setIsNote}
+                                    tempNoteData={tempNoteData}
+                                    setTempNoteData={setTempNoteData}
+                                />
+                            )}
                         </div>
-                        {!isMemo && (
+                        {!isNotes && (
                             <div className="ChatContainer">
                                 {isChat && (
                                     <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />

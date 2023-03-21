@@ -18,6 +18,8 @@ const RemoteVideo = props => {
         currentUserID,
         isQuickCapture,
         setIsQuickCapture,
+        isNote,
+        getNoteImage,
     } = props;
     const dispatch = useDispatch();
     const videoStream = useRef(null);
@@ -132,6 +134,24 @@ const RemoteVideo = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (content && content.isActivated && isNote) {
+            const ratio = getRatio(
+                videoStream.current.videoWidth,
+                videoStream.current.videoHeight,
+                videoStream.current.clientWidth,
+                videoStream.current.clientHeight,
+            );
+            const canvas = document.createElement('canvas');
+            canvas.width = videoStream.current.videoWidth * ratio;
+            canvas.height = videoStream.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                getNoteImage(content, blob);
+            });
+        }
+    }, [isNote]);
 
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;

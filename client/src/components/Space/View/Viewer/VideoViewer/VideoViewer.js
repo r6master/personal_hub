@@ -47,7 +47,9 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        renderContentsOption
+        renderContentsOption,
+        isNote,
+        getNoteImage,
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -202,6 +204,19 @@ const VideoViewer = props => {
             });
         }
     }, [isQuickCapture]);
+
+    React.useEffect(() => {
+        if (content.isActivated && isNote) {
+            const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
+            const canvas = document.createElement('canvas');
+            canvas.width = ref.current.videoWidth * ratio;
+            canvas.height = ref.current.videoHeight * ratio;
+            canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                getNoteImage(content, blob);
+            });
+        }
+    }, [isNote]);
 
     //toolbar option이 변경되었을때 tool option 설정
     const setToolEventHandler = (tool, fCanvas) => {
