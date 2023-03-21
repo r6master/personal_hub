@@ -248,42 +248,42 @@ const RemoveCamViewer = props => {
         }
     }, [content.width, content.height]);
 
-    React.useEffect(() => {
-        if (fabricObject === null) return;
-        if (isControl) {
-            if (!isPlay) {
-                dispatch(
-                    setSpaceToolBarOption({
-                        type: 'mode',
-                        mode: types.PEN_TOOL,
-                        option: {
-                            weight: types.SIZE_MIDDLE,
-                            color: types.MARK_UP_COLOR_GREEN,
-                            plane_mode: types.BY_SURFACE,
-                        },
-                    }),
-                );
-            }
-        } else {
-            eventOff();
-            fabricObject.discardActiveObject();
-        }
-    }, [fabricObject, isControl]);
+    // React.useEffect(() => {
+    //     if (fabricObject === null) return;
+    //     if (isControl) {
+    //         if (!isPlay) {
+    //             dispatch(
+    //                 setSpaceToolBarOption({
+    //                     type: 'mode',
+    //                     mode: types.PEN_TOOL,
+    //                     option: {
+    //                         weight: types.SIZE_MIDDLE,
+    //                         color: types.MARK_UP_COLOR_GREEN,
+    //                         plane_mode: types.BY_SURFACE,
+    //                     },
+    //                 }),
+    //             );
+    //         }
+    //     } else {
+    //         eventOff();
+    //         fabricObject.discardActiveObject();
+    //     }
+    // }, [fabricObject, isControl]);
 
     React.useEffect(() => {
         if (!isPlay) {
             initFabric();
-            dispatch(
-                setSpaceToolBarOption({
-                    type: 'mode',
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                        plane_mode: types.BY_SURFACE,
-                    },
-                }),
-            );
+            // dispatch(
+            //     setSpaceToolBarOption({
+            //         type: 'mode',
+            //         mode: types.PEN_TOOL,
+            //         option: {
+            //             weight: types.SIZE_MIDDLE,
+            //             color: types.MARK_UP_COLOR_GREEN,
+            //             plane_mode: types.BY_SURFACE,
+            //         },
+            //     }),
+            // );
         } else {
             if (document.getElementById('remote-cam-' + content.id)) {
                 document.getElementById('remote-cam-' + content.id).remove();
@@ -544,16 +544,16 @@ const RemoveCamViewer = props => {
             changeZoom(canvas, saveRatio * 100);
         }
 
-        dispatch(
-            setSpaceToolBarOption({
-                type: 'mode',
-                mode: types.PEN_TOOL,
-                option: {
-                    weight: types.SIZE_MIDDLE,
-                    color: types.MARK_UP_COLOR_GREEN,
-                },
-            }),
-        );
+        // dispatch(
+        //     setSpaceToolBarOption({
+        //         type: 'mode',
+        //         mode: types.PEN_TOOL,
+        //         option: {
+        //             weight: types.SIZE_MIDDLE,
+        //             color: types.MARK_UP_COLOR_GREEN,
+        //         },
+        //     }),
+        // );
     };
 
     const eventOff = () => {

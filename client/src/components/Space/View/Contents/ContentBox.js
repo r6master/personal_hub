@@ -7,30 +7,33 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
 
+    const renderThumbnail = () => {
+        if (!content.thumbnail_url && content.type !== 'image')
+            return <ContentIcon type={content.type} size={32} />;
+
+        if (!content.thumbnail_url && content.type === 'image') return <img src={content.url} />;
+
+        return <img src={content.thumbnail_url} />;
+    };
+
     return (
         <>
             {content && (
                 <div
                     className={'ContentBoxFrame'}
                     onClick={() => {
-                        // if (selectContent) onClick(null);
-                        // else onClick(content);
                         onClick(content);
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div
                         className={
-                            content.thumbnail_url
+                            content.thumbnail_url || content.type === 'image'
                                 ? 'ContentBox ContentBoxWithoutBorder'
                                 : 'ContentBox'
                         }
                     >
-                        {content.thumbnail_url ? (
-                            <img src={content.thumbnail_url} />
-                        ) : (
-                            <ContentIcon type={content.type} size={32} />
-                        )}
+                        {renderThumbnail()}
                     </div>
                     <label
                         className={

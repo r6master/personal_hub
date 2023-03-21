@@ -496,7 +496,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = {
                 ...contents[idx],
                 control: {
-                    ...contents[idx].control,
+                    ...contents[idx]?.control,
                     isPlay: payload.isPlay,
                     timeline: payload.timeline,
                 },

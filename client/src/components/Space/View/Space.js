@@ -24,7 +24,6 @@ import {
     activateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
-import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -50,7 +49,6 @@ import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import EditIcon from '../../Common/Icon/Edit';
@@ -58,10 +56,13 @@ import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
-import UnFollowIcon from '../../Common/Icon/UnFollow';
-import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
-import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+import Memo from './Memo';
+// import EditIcon from '../../Common/Icon/Edit';
+// import NoteIcon from '../../Common/Icon/NoteIcon';
+// import UnFollowIcon from '../../Common/Icon/UnFollow';
+// import SiderbarIcon from '../../Common/Icon/Siderbar';
+// import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
@@ -102,7 +103,6 @@ const Space = props => {
         type: null,
     });
     const ref = React.useRef(null);
-    const optionContainerRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
 
     const handleChapterFrameOpen = () => {
@@ -116,8 +116,9 @@ const Space = props => {
     // initialize space
     React.useEffect(() => {
         try {
+            if (!currentUser.data) return;
             //1. initalize socket
-            initializeSpaceSocket(currentUser.data.id);
+            initializeSpaceSocket(currentUser.data?.id);
 
             //3. component reset trigger
             setIsComponentReset(false);
@@ -135,13 +136,13 @@ const Space = props => {
 
         return () => {
             dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
             setSpaceChat({
                 isNew: false,
                 messages: [],
             });
-            dispatch(resetSpaceActivatedContent());
         };
-    }, []);
+    }, [currentUser.data.id]);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
@@ -156,6 +157,9 @@ const Space = props => {
         );
         window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
         return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
             window.removeEventListener('beforeunload', e =>
                 handleDisconnect(e, space.id, currentUser.data.id),
             );
@@ -174,10 +178,11 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) { }
+        } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
+        console.log(data);
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -253,8 +258,8 @@ const Space = props => {
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
-        setIsContentList(true)
-        const content = space.contents.find(element => element.isActivated === true)
+        setIsContentList(true);
+        const content = space.contents.find(element => element.isActivated === true);
         takeControl(space.info.id);
         if (content) {
             activateContent(space.info.id, content.id);
@@ -272,7 +277,7 @@ const Space = props => {
     };
 
     const renderAvatar = space => {
-        if (!space.users) return;
+        if (Object.keys(space.users.attendees).length === 0) return;
 
         try {
             const result = [];
@@ -283,7 +288,8 @@ const Space = props => {
                             user={{
                                 first_name:
                                     space.users.attendees[space.users.controller].info.firstName,
-                                last_name: space.users.attendees[space.users.controller].info.lastName,
+                                last_name:
+                                    space.users.attendees[space.users.controller].info.lastName,
                                 profile_url:
                                     space.users.attendees[space.users.controller].info.profileUrl,
                             }}
@@ -405,13 +411,13 @@ const Space = props => {
         }
     };
 
-    const handleMemberClick = () => {
-        if (isMember) {
-            setIsMember(false);
-        } else {
-            setIsMember(true);
-        }
-    };
+    // const handleMemberClick = () => {
+    //     if (isMember) {
+    //         setIsMember(false);
+    //     } else {
+    //         setIsMember(true);
+    //     }
+    // };
 
     const handleContentCloseClick = async content_id => {
         closeContent(space.id, content_id);
@@ -431,6 +437,7 @@ const Space = props => {
             dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
+            console.log('clearing space failed');
         } finally {
             setIsComponentReset(true);
             history.push(`/space/lobby`);
@@ -593,14 +600,18 @@ const Space = props => {
         return result;
     };
 
-    const renderContentsOption = (status) => {
+    const renderContentsOption = status => {
         let isText = false;
         if (status === 'textSkip') isText = false;
         else if (status === 'full') isText = true;
 
         return (
-            <div className="ContentTopOptionContainer" style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}>
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+            <div
+                className="ContentTopOptionContainer"
+                style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}
+            >
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         handleContentOpen();
                     }}
@@ -609,7 +620,8 @@ const Space = props => {
                     {isText === true ? <label className="Caption1">Open Content</label> : null}
                 </button>
                 <div className={isText === true ? 'LongBorder' : ''} />
-                <button className={"OptionButton " + (isText ? 'TextOn' : 'TextOff')}
+                <button
+                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
                     onClick={() => {
                         requestPermissionSafari();
                         handleOpenShareVideoSteam(true);
@@ -663,26 +675,22 @@ const Space = props => {
         if (!space) return;
         return (
             <>
-                <MembersModal
-                    isOpen={isMember}
-                    address={space.address}
-                    companyID={currentUser.data.company_id}
-                    onClose={handleMemberClick}
-                    onOpenNotification={handleNotificationOpen}
-                    space_id={space.id}
-                />
-                <ContentsSearchModal
-                    isOpen={isOpenContentSearch}
-                    onClose={handleContentOpen}
-                    onNotificationOpen={handleNotificationOpen}
-                    spaceID={space.id}
-                />
-                <AttendeesModal
-                    isOpen={isAttendeesModal}
-                    space={space}
-                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                    sampleData={sampleData}
-                />
+                {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={handleContentOpen}
+                        onNotificationOpen={handleNotificationOpen}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                {isAttendeesModal ? (
+                    <AttendeesModal
+                        isOpen={isAttendeesModal}
+                        space={space}
+                        onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        sampleData={sampleData}
+                    />
+                ) : null}
             </>
         );
     };
@@ -698,7 +706,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => { });
+                        window.addEventListener('devicemotion', () => {});
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -708,7 +716,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => { });
+            window.addEventListener('devicemotion', () => {});
         }
     };
 
@@ -755,8 +763,9 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${Object.keys(space.users.attendees).length
-                                            } Participants`)}
+                                            : `${
+                                                  Object.keys(space.users.attendees).length
+                                              } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -854,9 +863,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                            !isShareVideoStream &&
-                            !isContentList &&
-                            !isVideoChapterOpen
+                        !isShareVideoStream &&
+                        !isContentList &&
+                        !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
@@ -874,20 +883,6 @@ const Space = props => {
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {/* {content &&
-                                content.activate &&
-                                !space.users.controller === currentUser.data.id &&
-                                (content.type === types.IMAGE_TOOL ||
-                                    content.type === types.PDF_TOOL) && (
-                                    <button
-                                        className="FollowButton"
-                                        onClick={() => {
-                                            setIsFollow(!isFollow);
-                                        }}
-                                    >
-                                        {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                                    </button>
-                                )} */}
                             <div
                                 className="Contents"
                                 style={{
@@ -981,7 +976,8 @@ const Space = props => {
                                         />
                                     )}
                             </div>
-                            {isChat && <Chat spaceTitle={space.title} />}
+                            {/* {isChat && <Chat spaceTitle={space.title} />} */}
+                            {/* Note 기능 추가할때 까지 임시 제거 */}
                             {/* {isMemo && !isVideoPlaying() && (
                                 <div className="MemoContainer">
                                     <Memo
@@ -991,14 +987,11 @@ const Space = props => {
                                     />
                                 </div>
                             )} */}
+                            {!isMemo && isChat && (
+                                // <div className="ChatContainer">
+                                <Chat spaceChat={spaceChat} />
+                            )}
                         </div>
-                        {!isMemo && (
-                            <div className="ChatContainer">
-                                {isChat && (
-                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                                )}
-                            </div>
-                        )}
                         {renderModal()}
                     </div>
                 </div>

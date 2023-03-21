@@ -93,10 +93,10 @@ const VideoViewer = props => {
     }, [screen]);
 
     //toolbar 변경이 일어났을때
-    React.useEffect(() => {
-        if (!fabricObject.current) return;
-        setToolEventHandler(toolbar, fabricObject.current);
-    }, [toolbar]);
+    // React.useEffect(() => {
+    //     if (!fabricObject.current) return;
+    //     setToolEventHandler(toolbar, fabricObject.current);
+    // }, [toolbar]);
 
     // initialize
     React.useEffect(() => {
@@ -166,23 +166,23 @@ const VideoViewer = props => {
         }
     }, [isPlay]);
 
-    React.useEffect(() => {
-        if (!fabricObject.current) return;
-        if (isControl) {
-            setToolEventHandler(
-                {
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                },
-                fabricObject.current,
-            );
-        } else {
-            eventOff();
-        }
-    }, [isControl]);
+    // React.useEffect(() => {
+    //     if (!fabricObject.current) return;
+    //     if (isControl) {
+    //         setToolEventHandler(
+    //             {
+    //                 mode: types.PEN_TOOL,
+    //                 option: {
+    //                     weight: types.SIZE_MIDDLE,
+    //                     color: types.MARK_UP_COLOR_GREEN,
+    //                 },
+    //             },
+    //             fabricObject.current,
+    //         );
+    //     } else {
+    //         eventOff();
+    //     }
+    // }, [isControl]);
 
     React.useEffect(() => {
         if (content.isActivated && isQuickCapture) {
@@ -489,19 +489,6 @@ const VideoViewer = props => {
                 ...timeLine,
                 totalTime: observedVideoElement.duration,
             });
-        }
-
-        if (!isPlay) {
-            dispatch(
-                setSpaceToolBar({
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                }),
-            );
-            // initFabric();
         }
     };
 

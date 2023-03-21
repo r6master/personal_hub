@@ -47,7 +47,7 @@ const BaseFrame = props => {
                                 </div>
                             ) : (
                                 <div className="SpaceModalClose">
-                                    <CrossButton onClick={onClick} size="12" />
+                                    <CrossButton onClick={onClick} size="24" />
                                 </div>
                             )
                         ) : (
@@ -64,7 +64,7 @@ const BaseFrame = props => {
                                 </div>
                             ) : (
                                 <div className="SpaceModalClose">
-                                    <CrossButton onClick={onClick} size="12" />
+                                    <CrossButton onClick={onClick} size="24" />
                                 </div>
                             )
                         ) : (

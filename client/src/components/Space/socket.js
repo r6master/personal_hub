@@ -74,7 +74,7 @@ export const subscribeHubSocket = (
                                 description: data.description,
                                 host: host && host.user_id,
                                 privacyLevel: data.privacy_level,
-                                companyId: data.company_id
+                                companyId: data.company_id,
                             },
                         };
 
@@ -255,11 +255,17 @@ export const subscribeHubSocket = (
                         );
 
                     let subContents = [];
-                    if (transaction.data.content.data && Object.keys(transaction.data.content.data).includes('sub-resources')) {
+                    if (
+                        transaction.data.content.data &&
+                        Object.keys(transaction.data.content.data).includes('sub-resources')
+                    ) {
                         subContents = transaction.data.content.data['sub-resources'];
                     }
 
-                    if (transaction.data.content.data && Object.keys(transaction.data.content.data).includes('chapters')) {
+                    if (
+                        transaction.data.content.data &&
+                        Object.keys(transaction.data.content.data).includes('chapters')
+                    ) {
                         subContents = transaction.data.content.data.chapters;
                     }
 
@@ -603,14 +609,16 @@ export const closeContent = (space_id, content_id) => {
 
 export const chatSocket = (message, sender) => {
     const { first_name, last_name, profile_url } = sender;
+    const transaction_id = uuid_v4();
     socket.emit('zinno_event', [
         {
-            transaction_id: uuid_v4(),
+            transaction_id,
             type: types.BROADCAST_SIMPLE,
             option: {},
             sender_id: sender_id,
             event: types.CHAT,
             data: {
+                id: transaction_id,
                 sender_id,
                 message,
                 sender: { first_name, last_name, profile_url },

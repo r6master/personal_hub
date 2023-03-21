@@ -86,7 +86,8 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
         try {
             if (toolbar.mode === types.TEXT_TOOL) {
                 if (
@@ -125,7 +126,7 @@ const ImageViewer = props => {
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current) return;
-        if(content.isActivated) {
+        if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -135,19 +136,19 @@ const ImageViewer = props => {
                     }),
                 );
             }
-    
+
             if (content.control.zoom) {
                 zoom.current = content.control.zoom;
                 changeZoom(fabricObject.current, zoom.current);
             }
-    
+
             if (content.control.pan) {
                 pan.current = content.control.pan;
                 syncPan(pan.current, zoom.current * 0.01);
             }
-    
+
             syncMarkups(fabricObject.current);
-    
+
             if (isControl) {
                 setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
             }
@@ -168,6 +169,7 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+
         if (content.markups.length === 0) {
             cleanObject();
         } else {
@@ -186,6 +188,7 @@ const ImageViewer = props => {
                 addObject(fabricObject.current, markup);
             }
         }
+
         fabricObject.current.on('object:added', handleAddedObject);
         fabricObject.current.on('object:removed', handleRemoveObject);
     }, [content.markups]);
@@ -313,13 +316,17 @@ const ImageViewer = props => {
                     syncPan(content.control.pan, zoom.current * 0.01);
                 }
                 syncMarkups(canvas);
-                dispatch(
-                    setSpaceToolBar({
-                        mode: types.WAND_TOOL,
-                        option: null,
-                    }),
-                );
-                setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+
+                if (isControl) {
+                    dispatch(
+                        setSpaceToolBar({
+                            mode: types.WAND_TOOL,
+                            option: null,
+                        }),
+                    );
+                    setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+                }
+
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
@@ -366,6 +373,7 @@ const ImageViewer = props => {
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
+            if (!isControl) return;
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
@@ -419,6 +427,7 @@ const ImageViewer = props => {
                         fCanvas.renderAll(fCanvas);
                     }
                 });
+
                 fCanvas.on('mouse:up', handleAddText);
             }
 
@@ -641,7 +650,7 @@ const ImageViewer = props => {
         target.off('mouseup');
         fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
-        removeObject(target.id)
+        removeObject(target.id);
     }
 
     const handleRemoveObject = e => {
@@ -818,6 +827,7 @@ const ImageViewer = props => {
     };
 
     const handleAddText = event => {
+        if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
@@ -870,6 +880,7 @@ const ImageViewer = props => {
                 fabricObject.current.remove(target);
             }
             fabricObject.current.renderAll();
+            setActiveFabricObject(null);
         });
     };
     /**End local object add function */
@@ -985,6 +996,7 @@ const ImageViewer = props => {
         });
 
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
+            if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);

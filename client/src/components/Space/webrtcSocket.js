@@ -55,13 +55,13 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
         //create user connection status
         selfID = data.userID;
         createUserConnectionStatus(selfID);
-
         let attendees = store.getState().space.users.attendees;
+
         let user = {
             [data.userID]: {
                 ...attendees[data.userID],
                 status: {
-                    ...attendees[data.userID].status,
+                    ...attendees[data.userID]?.status,
                     networkWebrtc: 'connected',
                 },
             },
@@ -237,13 +237,14 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             }
 
             let attendees = store.getState().space.users.attendees;
+
             let user = null;
             if (event.track.kind === 'audio') {
                 user = {
                     [targetID]: {
                         ...attendees[targetID],
                         status: {
-                            ...attendees[targetID].status,
+                            ...attendees[targetID]?.status,
                             audioTrack: event.track,
                         },
                     },

@@ -161,7 +161,7 @@ function ContentsSearch(props) {
 
     return (
         <>
-            <div className="ContentsSearchContainer">
+            <div className="SpaceContentsSearchContainer">
                 <div
                     className={
                         isActivateSearch || keyword.length > 0
@@ -169,7 +169,7 @@ function ContentsSearch(props) {
                             : 'ContentsSearchBox'
                     }
                 >
-                    <SearchIcon size={16} color={'#B8BEC5'} />
+                    <SearchIcon size={24} color={'#838D99'} />
                     <input
                         onKeyPress={handleKeyPress}
                         onChange={handleChange}

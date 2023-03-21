@@ -14,6 +14,7 @@ import PlusIcon from '../../Common/Icon/Plus';
 import '../Style/Spaces.css';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../utils/auth';
+import { resetSpace, resetSpaceActivatedContent } from '../../../actions';
 
 let initParam = {
     searchParam: {
@@ -36,6 +37,7 @@ let initParam = {
 };
 
 const Spaces = props => {
+    const dispatch = useDispatch();
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
     const [keyword, setKeyword] = useState('');
@@ -63,6 +65,8 @@ const Spaces = props => {
             };
         }
         handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
+        // dispatch(resetSpace());
+        // dispatch(resetSpaceActivatedContent());
         return () => {
             handleChangePage(0);
             setKeyword('');
