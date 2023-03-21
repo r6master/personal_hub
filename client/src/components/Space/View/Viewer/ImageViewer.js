@@ -373,6 +373,7 @@ const ImageViewer = props => {
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
+            if (!isControl) return;
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
@@ -995,6 +996,7 @@ const ImageViewer = props => {
         });
 
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
+            if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);
