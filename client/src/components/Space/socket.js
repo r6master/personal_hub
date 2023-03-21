@@ -394,18 +394,6 @@ export const subscribeHubSocket = (
                     }
                 }
 
-                if (transaction.event === types.USER_MEMO_ADD) {
-                    const memo = transaction.data.memo_data;
-                }
-
-                if (transaction.event === types.MEMO_ADDED) {
-                    if (transaction.data.is_success) {
-                        onNotificationOpen(transaction.data.message, 'success');
-                    } else {
-                        onNotificationOpen(transaction.data.message, 'error');
-                    }
-                }
-
                 if (transaction.event === types.CHAT) {
                     setChatData(transaction.data);
                 }
@@ -794,24 +782,6 @@ export const userInvite = (space_id, users) => {
     ]);
 };
 
-export const addMemo = (space_id, content_id, data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.MEMO_ADD,
-            data: {
-                type: 'add_memo',
-                space_id: space_id,
-                content_id,
-                data,
-            },
-        },
-    ]);
-};
-
 export const requestContent = (space_id, target_id, resource_id) => {
     socket.emit('zinno_event', [
         {
@@ -854,6 +824,20 @@ export const testPingSocket = data => {
         data: data,
         timestamp: new Date().getTime(),
     });
+};
+
+const socketSender = (event, data, target) => {
+    console.log(`send socket request (${Date.now()}) : ${event}`);
+
+    socket.emit('zinno_event', { sender: sender_id, target, event, data});
+}
+
+export const notifyConnectSocket = space_id => {
+    socketSender(types.CONNECT_SOCKET, {sender: sender_id, space_id});
+};
+
+export const nofityJoinSpace = (space_id) => {
+    socketSender(types.SPACE_JOIN, {sender: sender_id, space_id});
 };
 
 export const unsubscribeHubSocket = () => {
