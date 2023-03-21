@@ -4072,6 +4072,82 @@ const query = {
       `,
       [user_id]
     ),
+
+    add_note_summary: (note_id, creator_id, company_id, privacy_level) =>
+    pool.query(
+        `
+        WITH SI AS (
+            SELECT title || '\`s note' AS title FROM space
+            WHERE id = $1
+        )
+        INSERT INTO note (id, title, creator_id, company_id, privacy_level)
+        SELECT $1, title, $2, $3, $4
+        FROM SI
+        ON CONFLICT (id)
+        DO UPDATE SET time_updated = now()
+        returning id;
+        `,
+      [note_id, creator_id, company_id, privacy_level]
+    ),
+
+    add_note_item: (note_id, original_resource_id, resource_id, creator_id, description) =>
+    pool.query(
+        `
+        WITH ORI AS (
+            SELECT title FROM resource
+            WHERE id = $2
+        )
+        INSERT INTO note_item (note_id, original_resource_id, resource_id, creator_id, title, description)
+        SELECT $1, $2, $3, $4, title, $5
+        FROM ORI;
+        `,
+      [note_id, original_resource_id, resource_id, creator_id, description]
+    ),
+
+    delete_note: (note_id) =>
+    pool.query(
+        `
+        DELETE FROM note
+        WHERE id = $1
+        `,
+      [note_id]
+    ),
+
+    delete_note_item: (item_id) =>
+    pool.query(
+        `
+        DELETE FROM note_
+        WHERE id = $1
+        `,
+      [item_id]
+    ),
+
+    get_note_summary_by_id: (note_id) =>{
+        return pool.query(
+        `
+        SELECT id, title, description, creator_id, time_created, time_updated, company_id, privacy_level
+        FROM note
+        WHERE id = $1
+        `,
+          [note_id]
+        )
+    },
+
+    get_note_items_by_id: (note_id) =>{
+        return pool.query(
+        `
+        SELECT 
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url
+        FROM note_item AS NI
+        JOIN resource AS RS
+        ON RS.id = NI.resource_id
+        WHERE NI.note_id = $1
+        ORDER BY NI.time_created ASC
+        `,
+          [note_id]
+        )
+    },
 };
 
 module.exports = query;
