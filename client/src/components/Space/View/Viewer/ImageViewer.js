@@ -64,6 +64,7 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [targetText, setTargetText] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -92,9 +93,13 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+    React.useEffect(() => {
+        console.log({ activeFabricObject });
+    }, [activeFabricObject]);
 
     React.useEffect(() => {
-        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
         try {
             if (toolbar.mode === types.TEXT_TOOL) {
                 if (
@@ -176,6 +181,7 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+
         if (content.markups.length === 0) {
             cleanObject();
         } else {
@@ -194,6 +200,7 @@ const ImageViewer = props => {
                 addObject(fabricObject.current, markup);
             }
         }
+
         fabricObject.current.on('object:added', handleAddedObject);
         fabricObject.current.on('object:removed', handleRemoveObject);
     }, [content.markups]);
@@ -202,6 +209,12 @@ const ImageViewer = props => {
         if (!fabricObject.current) return;
         if (isControl) {
             setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
         } else {
             eventOff();
         }
@@ -332,13 +345,17 @@ const ImageViewer = props => {
                     syncPan(content.control.pan, zoom.current * 0.01);
                 }
                 syncMarkups(canvas);
-                dispatch(
-                    setSpaceToolBar({
-                        mode: types.WAND_TOOL,
-                        option: null,
-                    }),
-                );
-                setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+
+                if (isControl) {
+                    dispatch(
+                        setSpaceToolBar({
+                            mode: types.WAND_TOOL,
+                            option: null,
+                        }),
+                    );
+                    setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+                }
+
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
@@ -385,13 +402,15 @@ const ImageViewer = props => {
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
+            if (!isControl) return;
+            fCanvas.discardActiveObject();
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
-            if (tool.mode !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-            }
+            // if (tool.mode !== types.TEXT_TOOL) {
+            //     fCanvas.discardActiveObject();
+            // }
 
             if (tool.mode === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -438,6 +457,7 @@ const ImageViewer = props => {
                         fCanvas.renderAll(fCanvas);
                     }
                 });
+
                 fCanvas.on('mouse:up', handleAddText);
             }
 
@@ -604,6 +624,8 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
+        if (toolbar.mode !== types.TEXT_TOOL) return;
+
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -837,10 +859,10 @@ const ImageViewer = props => {
     };
 
     const handleAddText = event => {
+        if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
-
             return;
         }
         let target = new fabric.IText('', {
@@ -861,7 +883,7 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.current.add(target);
+        fabricObject.current.add(target); // console.log(fabricObject.current.getActiveObject());
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());
@@ -885,10 +907,12 @@ const ImageViewer = props => {
 
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
+                // setActiveFabricObject(null);
             } else {
                 fabricObject.current.remove(target);
             }
             fabricObject.current.renderAll();
+            setActiveFabricObject(null);
         });
     };
     /**End local object add function */
@@ -1004,6 +1028,7 @@ const ImageViewer = props => {
         });
 
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
+            if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);

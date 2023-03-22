@@ -25,7 +25,6 @@ const CreateModal = props => {
     });
 
     React.useEffect(() => {
-
         const initPrivacyValue = privacyLevel.find(privacy =>
             isCompanyUser ? privacy.level === 'COMPANY' : privacy.level === 'PUBLIC',
         );
@@ -109,7 +108,7 @@ const CreateModal = props => {
             val = val.replace(/\n/g, ' ');
             if (val.length > 150) {
                 val = val.slice(0, 150);
-            };
+            }
         }
         setValues({ ...values, [prop]: val });
     };
@@ -122,12 +121,17 @@ const CreateModal = props => {
             }
             return (
                 <div className="RadioLayout">
-                    <span className="Body2 PrivacyLevelSettingLabel" style={{ color: '#7F7F7F' }}>Space Setting</span>
+                    <span className="Body2 PrivacyLevelSettingLabel" style={{ color: '#7F7F7F' }}>
+                        Space Setting
+                    </span>
                     {privacyOptions.map(privacy => {
                         if (privacy.level.toLowerCase() !== 'group') {
                             const selected = values.privacy_level === privacy.id;
                             return (
-                                <div className={"PrivacySettings " + privacy.level} key={privacy.level}>
+                                <div
+                                    className={'PrivacySettings ' + privacy.level}
+                                    key={privacy.level}
+                                >
                                     <div className="PrivacyBox" onClick={e => e.stopPropagation()}>
                                         <label className="PrivacyLabel Body1">
                                             {privacy.level.toLowerCase()}
@@ -144,7 +148,11 @@ const CreateModal = props => {
                                             checked={selected}
                                             onChange={e => handleSettingChange(e, privacy.id)}
                                         />
-                                        <span className={"PrivacyRadio " + (!selected ? "EmptyRadio" : '')}></span>
+                                        <span
+                                            className={
+                                                'PrivacyRadio ' + (!selected ? 'EmptyRadio' : '')
+                                            }
+                                        ></span>
                                     </label>
                                 </div>
                             );
@@ -168,16 +176,20 @@ const CreateModal = props => {
                         ></input>
                     </div>
                     <div className="CreateDescription">
-                        <label className="Label Body2" style={{ color: '#7F7F7F' }}>Description(Optional)</label>
+                        <label className="Label Body2" style={{ color: '#7F7F7F' }}>
+                            Description(Optional)
+                        </label>
                         <TextareaAutosize
                             onChange={e => handleChange('description')(e.target.value)}
                             maxLength="150"
                             className="Body2"
                         ></TextareaAutosize>
                     </div>
-                    <div className="DescriptionLen Caption1" style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right' }}>
+                    <div
+                        className="DescriptionLen Caption1"
+                        style={{ color: '#B2B2B2', marginTop: '0.5rem', textAlign: 'right' }}
+                    >
                         {values.description.length} / 150
-
                     </div>
                 </div>
                 {renderPrivacySettings()}

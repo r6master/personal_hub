@@ -706,7 +706,7 @@ const query = {
       `
       SELECT
         bc.id,
-        bc.type,
+        ct.name as type,
         bc.title,
         bc.description,
         bc.creator_id,
@@ -717,6 +717,8 @@ const query = {
         bc.thumbnail_url
       FROM
         bundle_content AS bc
+      INNER JOIN content_type ct
+      ON bc.type = ct.id
       where bc.id = $1
             `,
       [id]

@@ -57,10 +57,13 @@ import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
-import UnFollowIcon from '../../Common/Icon/UnFollow';
-import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
-import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+import Memo from './Memo';
+// import EditIcon from '../../Common/Icon/Edit';
+// import NoteIcon from '../../Common/Icon/NoteIcon';
+// import UnFollowIcon from '../../Common/Icon/UnFollow';
+// import SiderbarIcon from '../../Common/Icon/Siderbar';
+// import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
@@ -103,7 +106,6 @@ const Space = props => {
         type: null,
     });
     const ref = React.useRef(null);
-    const optionContainerRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
 
     const handleChapterFrameOpen = () => {
@@ -117,8 +119,9 @@ const Space = props => {
     // initialize space
     React.useEffect(() => {
         try {
+            if (!currentUser.data) return;
             //1. initalize socket
-            initializeSpaceSocket(currentUser.data.id);
+            initializeSpaceSocket(currentUser.data?.id);
 
             //3. component reset trigger
             setIsComponentReset(false);
@@ -136,13 +139,13 @@ const Space = props => {
 
         return () => {
             dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
             setSpaceChat({
                 isNew: false,
                 messages: [],
             });
-            dispatch(resetSpaceActivatedContent());
         };
-    }, []);
+    }, [currentUser.data.id]);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
@@ -157,6 +160,9 @@ const Space = props => {
         );
         window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
         return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
             window.removeEventListener('beforeunload', e =>
                 handleDisconnect(e, space.id, currentUser.data.id),
             );
@@ -179,6 +185,7 @@ const Space = props => {
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
+        console.log(data);
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -273,7 +280,7 @@ const Space = props => {
     };
 
     const renderAvatar = space => {
-        if (!space.users) return;
+        if (Object.keys(space.users.attendees).length === 0) return;
 
         try {
             const result = [];
@@ -402,13 +409,13 @@ const Space = props => {
         }
     };
 
-    const handleMemberClick = () => {
-        if (isMember) {
-            setIsMember(false);
-        } else {
-            setIsMember(true);
-        }
-    };
+    // const handleMemberClick = () => {
+    //     if (isMember) {
+    //         setIsMember(false);
+    //     } else {
+    //         setIsMember(true);
+    //     }
+    // };
 
     const handleContentCloseClick = async content_id => {
         closeContent(space.id, content_id);
@@ -428,6 +435,7 @@ const Space = props => {
             dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
+            console.log('clearing space failed');
         } finally {
             setIsComponentReset(true);
             history.push(`/space/lobby`);
@@ -668,26 +676,22 @@ const Space = props => {
         if (!space) return;
         return (
             <>
-                <MembersModal
-                    isOpen={isMember}
-                    address={space.address}
-                    companyID={currentUser.data.company_id}
-                    onClose={handleMemberClick}
-                    onOpenNotification={handleNotificationOpen}
-                    space_id={space.id}
-                />
-                <ContentsSearchModal
-                    isOpen={isOpenContentSearch}
-                    onClose={handleContentOpen}
-                    onNotificationOpen={handleNotificationOpen}
-                    spaceID={space.id}
-                />
-                <AttendeesModal
-                    isOpen={isAttendeesModal}
-                    space={space}
-                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                    sampleData={sampleData}
-                />
+                {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={handleContentOpen}
+                        onNotificationOpen={handleNotificationOpen}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                {isAttendeesModal ? (
+                    <AttendeesModal
+                        isOpen={isAttendeesModal}
+                        space={space}
+                        onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        sampleData={sampleData}
+                    />
+                ) : null}
             </>
         );
     };
@@ -872,20 +876,6 @@ const Space = props => {
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {/* {content &&
-                                content.activate &&
-                                !space.users.controller === currentUser.data.id &&
-                                (content.type === types.IMAGE_TOOL ||
-                                    content.type === types.PDF_TOOL) && (
-                                    <button
-                                        className="FollowButton"
-                                        onClick={() => {
-                                            setIsFollow(!isFollow);
-                                        }}
-                                    >
-                                        {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                                    </button>
-                                )} */}
                             <div
                                 className="Contents"
                                 style={{

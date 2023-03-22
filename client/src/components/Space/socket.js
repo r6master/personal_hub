@@ -649,14 +649,16 @@ export const closeContent = (space_id, content_id) => {
 
 export const chatSocket = (message, sender) => {
     const { first_name, last_name, profile_url } = sender;
+    const transaction_id = uuid_v4();
     socket.emit('zinno_event', [
         {
-            transaction_id: uuid_v4(),
+            transaction_id,
             type: types.BROADCAST_SIMPLE,
             option: {},
             sender_id: sender_id,
             event: types.CHAT,
             data: {
+                id: transaction_id,
                 sender_id,
                 message,
                 sender: { first_name, last_name, profile_url },
