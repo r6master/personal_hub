@@ -80,9 +80,9 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
-    const [tempNoteData, setTempNoteData] = React.useState(null);
     const [isNote, setIsNote] = React.useState(false);
-    const [isNotes, setisNotes] = React.useState(false);
+    const [isNotes, setIsNotes] = React.useState(false);
+    const [note, setNote] = React.useState(null);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -359,12 +359,12 @@ const Space = props => {
                 return { ...prevSpaceChat, isNew: false };
             });
         } else {
-            setisNotes(false);
+            setIsNotes(false);
         }
     };
 
     const handleNoteClick = () => {
-        setisNotes(!isNotes);
+        setIsNotes(!isNotes);
         if (!isNotes) {
             setIsChat(false);
         }
@@ -446,14 +446,6 @@ const Space = props => {
         testReconnectWebrtc(spaceID);
     };
 
-    const getNoteImage = (content, blob) => {
-        setTempNoteData({
-            content,
-            blob,
-        });
-        setIsNote(false);
-    };
-
     const testRestApi = async data => {
         restAPIPingResult = [];
         for (let i = 0; i < 5; i++) {
@@ -518,7 +510,6 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            getNoteImage={getNoteImage}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
@@ -538,7 +529,6 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            getNoteImage={getNoteImage}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
@@ -558,7 +548,6 @@ const Space = props => {
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             renderContentsOption={renderContentsOption}
-                            getNoteImage={getNoteImage}
                             isQuickCapture={isQuickCapture}
                             isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
@@ -651,7 +640,7 @@ const Space = props => {
 
     const renderContentList = () => {
         return (
-            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
+            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'} onClick={()=>setNote(null)}>
                 {space.users.controller === currentUser.data.id
                     ? renderContentsOption('full')
                     : null}
@@ -906,6 +895,18 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
+                                {note && (
+                                    <img
+                                        className="NoteImage"
+                                        src={note.url}
+                                        style={{
+                                            width:
+                                                ref &&
+                                                ref.current &&
+                                                ref.current.clientWidth - 418 + 'px',
+                                        }}
+                                    />
+                                )}
                                 {renderContents()}
                                 {space && space.info.id && (
                                     <WebRTC
@@ -917,7 +918,6 @@ const Space = props => {
                                         isQuickCapture={isQuickCapture}
                                         isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
-                                        getNoteImage={getNoteImage}
                                     />
                                 )}
                             </div>
@@ -926,71 +926,78 @@ const Space = props => {
                             className="RightSidebarContainer"
                             style={{ height: isNotes || isChat ? '100%' : null }}
                         >
-                            <div className="ControlButtonsContainer">
-                                <SideToolButton
-                                    onClick={handleChatClick}
-                                    isActive={isChat}
-                                    activeColor={'#2D3E60'}
-                                    icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
-                                    isNotification={spaceChat.isNew}
-                                />
-                                <SideToolButton
-                                    onClick={handleNoteClick}
-                                    isActive={isNotes}
-                                    activeColor={'#2D3E60'}
-                                    icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
-                                />
-                                {activatedContent?.isActivated &&
-                                    space.users.controller === currentUser.data.id && (
-                                        <SideToolButton
-                                            onClick={() => setIsQuickCapture(true)}
-                                            isActive={isQuickCapture}
-                                            activeColor={'#2D3E60'}
-                                            icon={
-                                                <QuickCaptureIcon
-                                                    color={isQuickCapture ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.isActivated &&
-                                    space.users.controller !== currentUser.data.id &&
-                                    (activatedContent.info.type === types.IMAGE_TOOL ||
-                                        activatedContent.info.type === types.PDF_TOOL) && (
-                                        <SideToolButton
-                                            onClick={() => {
-                                                setIsFollow(!isFollow);
-                                            }}
-                                            isActive={isFollow}
-                                            activeColor={'#FF6565'}
-                                            icon={
-                                                <FollowIcon color={isFollow ? '#ffffff' : null} />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.subContents &&
-                                    activatedContent?.subContents.length > 0 && (
-                                        <SideToolButton
-                                            onClick={e => {
-                                                handleChapterFrameOpen();
-                                                e.stopPropagation();
-                                            }}
-                                            isActive={isVideoChapterOpen}
-                                            activeColor={'#3E7BFA'}
-                                            icon={
-                                                <Bookmark
-                                                    color={isVideoChapterOpen ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                            </div>
+                            {!isNote && !note && (
+                                <div className="ControlButtonsContainer">
+                                    <SideToolButton
+                                        onClick={handleChatClick}
+                                        isActive={isChat}
+                                        activeColor={'#2D3E60'}
+                                        icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                                        isNotification={spaceChat.isNew}
+                                    />
+                                    <SideToolButton
+                                        onClick={handleNoteClick}
+                                        isActive={isNotes}
+                                        activeColor={'#2D3E60'}
+                                        icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                                    />
+                                    {activatedContent?.isActivated &&
+                                        space.users.controller === currentUser.data.id && (
+                                            <SideToolButton
+                                                onClick={() => setIsQuickCapture(true)}
+                                                isActive={isQuickCapture}
+                                                activeColor={'#2D3E60'}
+                                                icon={
+                                                    <QuickCaptureIcon
+                                                        color={isQuickCapture ? '#ffffff' : null}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    {activatedContent?.isActivated &&
+                                        space.users.controller !== currentUser.data.id &&
+                                        (activatedContent.info.type === types.IMAGE_TOOL ||
+                                            activatedContent.info.type === types.PDF_TOOL) && (
+                                            <SideToolButton
+                                                onClick={() => {
+                                                    setIsFollow(!isFollow);
+                                                }}
+                                                isActive={isFollow}
+                                                activeColor={'#FF6565'}
+                                                icon={
+                                                    <FollowIcon
+                                                        color={isFollow ? '#ffffff' : null}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    {activatedContent?.subContents &&
+                                        activatedContent?.subContents.length > 0 && (
+                                            <SideToolButton
+                                                onClick={e => {
+                                                    handleChapterFrameOpen();
+                                                    e.stopPropagation();
+                                                }}
+                                                isActive={isVideoChapterOpen}
+                                                activeColor={'#3E7BFA'}
+                                                icon={
+                                                    <Bookmark
+                                                        color={
+                                                            isVideoChapterOpen ? '#ffffff' : null
+                                                        }
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                </div>
+                            )}
                             {isChat && <Chat spaceTitle={space.title} />}
                             {isNotes && (
                                 <Notes
+                                    setIsNotes={setIsNotes}
                                     setIsNote={setIsNote}
-                                    tempNoteData={tempNoteData}
-                                    setTempNoteData={setTempNoteData}
+                                    note={note}
+                                    setNote={setNote}
                                 />
                             )}
                         </div>

@@ -19,6 +19,7 @@ import {
     updateContentMarkUps,
     setSpaceToolBar,
     resetContentMarkUps,
+    updateSpaceTempNote
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -45,7 +46,6 @@ const PDFViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNote,
-        getNoteImage,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -245,31 +245,32 @@ const PDFViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
-                });
-                setIsQuickCapture(false);
-            });
-        }
-    }, [isQuickCapture]);
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                    }
 
-    React.useEffect(() => {
-        if (content.isActivated && isNote) {
-            html2canvas(pdfViewerRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
-                    getNoteImage(content, blob);
+                    if (isNote) {
+                        dispatch(updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url
+                        }));
+                    }
                 });
             });
         }
-    }, [isNote]);
+    }, [isQuickCapture, isNote]);
 
     /** pdf render logic */
     const getPdfHandler = () => {
@@ -2034,7 +2035,7 @@ const PDFViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -2082,7 +2083,11 @@ const PDFViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({

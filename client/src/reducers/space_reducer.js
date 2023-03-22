@@ -21,7 +21,8 @@ import {
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
     SET_SPACE_NOTES,
-    UPDATE_SPACE_NOTE
+    UPDATE_SPACE_NOTE,
+    UPDATE_SPACE_TEMP_NOTE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -157,6 +158,10 @@ const INITIAL_STATE = {
             laser: {
                 //page,
                 //data
+            },
+            note: {
+                //contentId,
+                //url,
             },
         },
     },
@@ -645,9 +650,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
                 tempData: {
+                    ...contents[idx].tempData,
                     laser: {
                         page: payload.page,
                         data: payload.data,
@@ -679,9 +686,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
                 tempData: {
+                    ...contents[idx].tempData,
                     laser: null,
                 },
             };
@@ -731,6 +740,42 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return {
                     ...state,
                     notes: notes,
+                };
+            }
+        }
+
+        case UPDATE_SPACE_TEMP_NOTE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.contentId);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    ...contents[idx].tempData,
+                    note: {
+                        contentId: payload.imageContentId,
+                        url: payload.url,
+                    },
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.contentId) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
                 };
             }
         }

@@ -17,7 +17,14 @@
     border-radius: 0.5rem;
 }
 
-
+.NoteImage{
+    position: absolute;
+    width: 100%;
+    height:100%;
+    z-index: 101;
+    left: 0;
+    top: 0;
+}
 
 #ContentsButton label {
     margin-left: 0.5rem;
@@ -2792,7 +2799,7 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     display: flex;
     flex-direction: row;
-    z-index: 101;
+    z-index: 102;
 }
 
 .ControlButtonsContainer {
@@ -2967,7 +2974,7 @@ button.PenSizeFrame:nth-last-child {
     flex-direction: column;
 }
 
-.Notes .NoteContainer .Note {
+.Note {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -2977,7 +2984,17 @@ button.PenSizeFrame:nth-last-child {
     border-bottom: 1px solid #E6E6E6;
 }
 
-.Notes .NoteContainer .Note .Title {
+.Note .Header{
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 56px;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.Note .Title {
     display: flex;
     width: auto;
     justify-content: flex-start;
@@ -2987,43 +3004,45 @@ button.PenSizeFrame:nth-last-child {
     border: none;
 }
 
-.Notes .NoteContainer .Note .Info {
+.Note .Info {
     display: flex;
     width: 100%;
     flex-direction: row;
     gap: 0.5rem;
 }
 
-.Notes .NoteContainer .Note .InfoText {
+.Note .InfoText {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: 2px;
 }
 
-.Notes .NoteContainer .Note .InfoText .Name{
+.Note .InfoText .Name{
     color: #000000;
 }
 
-.Notes .NoteContainer .Note .InfoText .Date{
+.Note .InfoText .Date{
     color: #7F7F7F;
 }
 
-.Notes .NoteContainer .Note .Thumbnail {
+.Note .Thumbnail {
     position: relative;
     width: 100%;
     height: 214px;
+    cursor: pointer;
 }
 
-.Notes .NoteContainer .Note .Thumbnail img {
+.Note .Thumbnail img {
     position: relative;
     width: 386px;
     height: 100%;
     border-radius: 4px;
     background: #F2F2F2;
+    cursor: pointer;
 }
 
-.Notes .NoteContainer .Note .Description {
+.Note .Description {
     display: flex;
     width: 100%;
     height: auto;

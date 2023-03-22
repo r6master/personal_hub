@@ -667,7 +667,7 @@ const query = {
       CASE WHEN max(DL.download_count) IS NOT NULL THEN max(DL.download_count) ELSE 0 END AS download_count,
       CASE WHEN max(RL.like_count) IS NOT NULL THEN max(RL.like_count) ELSE 0 END AS like_count,
       CASE WHEN max(RC.comment_count) IS NOT NULL THEN max(RC.comment_count) ELSE 0 END AS comment_count,
-      US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size
+      US.id AS creator_id, US.last_name, US.first_name, CT.name as type, RS.size, RS.id as resource_id
       FROM resource AS RS
       JOIN users AS US
       ON RS.updator_id = US.id
@@ -4090,19 +4090,15 @@ const query = {
       [note_id, creator_id, company_id, privacy_level]
     ),
 
-    add_note_item: (note_id, original_resource_id, resource_id, creator_id, description) =>
-    pool.query(
+    add_note_item: (note_id, original_resource_id, resource_id, creator_id, title, description) =>{
+    return pool.query(
         `
-        WITH ORI AS (
-            SELECT title FROM resource
-            WHERE id = $2
-        )
-        INSERT INTO note_item (note_id, original_resource_id, resource_id, creator_id, title, description)
-        SELECT $1, $2, $3, $4, title, $5
-        FROM ORI;
-        `,
-      [note_id, original_resource_id, resource_id, creator_id, description]
-    ),
+        INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
+        VALUES ($1, $2, $3, $4, $5, $6)
+
+        returning id;`,
+      [note_id, original_resource_id, resource_id, creator_id, title, description]
+    )},
 
     delete_note: (note_id) =>
     pool.query(
@@ -4137,17 +4133,44 @@ const query = {
         return pool.query(
         `
         SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url
-        FROM note_item AS NI
-        JOIN resource AS RS
-        ON RS.id = NI.resource_id
-        WHERE NI.note_id = $1
+          NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+          CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
+          FROM note_item AS NI
+          JOIN resource AS RS
+          ON RS.id = NI.resource_id
+          INNER JOIN users AS u
+          ON NI.creator_id = u.id
+          INNER JOIN space_contents AS SC
+          ON NI.space_content_id = SC.id
+          INNER JOIN content_type AS CT
+          ON SC.type = CT.id
+          WHERE NI.note_id = $1
         ORDER BY NI.time_created ASC
         `,
           [note_id]
         )
     },
+
+    get_note_item_by_id: (note_id) =>{
+      return pool.query(
+      `
+      SELECT 
+          NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+          CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
+      FROM note_item AS NI
+      JOIN resource AS RS
+      ON RS.id = NI.resource_id
+      INNER JOIN users AS u
+      ON NI.creator_id = u.id
+      INNER JOIN space_contents AS SC
+      ON NI.space_content_id = SC.id
+      INNER JOIN content_type AS CT
+      ON SC.type = CT.id
+      WHERE NI.id = $1
+      `,
+        [note_id]
+      )
+  },
 };
 
 module.exports = query;

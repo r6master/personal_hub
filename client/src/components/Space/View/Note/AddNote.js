@@ -1,54 +1,53 @@
 import React from 'react';
 import '../../Style/Spaces.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import CrossCircleIcon from '../../../Common/Icon/CrossCircle';
 import { useDispatch, useSelector } from 'react-redux';
-import { updateSpaceNote } from '../../../../actions';
-import { v4 as uuid_v4 } from 'uuid';
+import { addNote } from '../../socket';
+import * as types from '../../type';
+import { fetchToken } from '../../../../utils/auth';
+import axios from 'axios';
 
 const AddNote = props => {
-    const { tempNoteData, setTempNoteData, setIsNote, setIsAddMode } = props;
-    const dispatch = useDispatch();
-    const [isThumbnail, setIsThumbnail] = React.useState(false);
+    const { setIsNote, setIsAddMode, content } = props;
     const [description, setDescription] = React.useState('');
-    const thumbnailRef = React.useRef();
-    const currentUser = useSelector(state => state.current_user.data);
+    const [title, setTitle] = React.useState('');
+    const space = useSelector(state => state.space);
+    const currentUser = useSelector(state => state.current_user);
 
     React.useEffect(() => {
-        if (!tempNoteData.blob) return;
-        var reader = new FileReader();
-        reader.onload = function (e) {
-            thumbnailRef.current.src = reader.result;
-            setIsThumbnail(true);
-        };
-        reader.readAsDataURL(tempNoteData.blob);
-    }, [tempNoteData && tempNoteData.blob]);
+        let title = '';
+        if (content.info.type === types.AR_CAM_TOOL) {
+            title = `${content.openBy.name}'s Cam`;
+        } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
+            title = `${content.openBy.name}'s Screen`;
+        } else {
+            title = content.info.title;
+        }
+        setTitle(title);
+    }, [content]);
 
-    const handleCancel = () => {
+    const handleCancel = async () => {
+        await axios.delete('/api/resource', {
+            headers: { Authorization: `Bearer ${fetchToken()}` },
+            data: { id: content.tempData.note.contentId },
+        });
         setIsAddMode(false);
         setIsNote(false);
-        setTempNoteData(null);
     };
 
     const handleSave = () => {
-        dispatch(
-            updateSpaceNote({
-                id: uuid_v4(),
-                title: tempNoteData.content.info.title,
-                description: description,
-                timeCreated: new Date(),
-                url: window.URL.createObjectURL(tempNoteData.blob),
-                type: tempNoteData.content.info.type,
-                openBy: {
-                    id: currentUser.id,
-                    name: currentUser.first_name + ' ' + currentUser.last_name,
-                    profileUrl: currentUser.profile_url,
-                },
-            }),
-        );
+        addNote({
+            note_id: space.info.id,
+            company_id: space.info.companyId,
+            creator_id: currentUser.data.id,
+            privacy_level: space.info.privacyLevel,
+            space_content_id: content.id,
+            title: title,
+            resource_id: content.tempData.note.contentId,
+            description: description,
+        });
         setIsAddMode(false);
         setIsNote(false);
-        setTempNoteData(null);
     };
 
     const handleChangeDescription = e => {
@@ -63,14 +62,28 @@ const AddNote = props => {
     return (
         <div className="AddNote">
             <div className="Header">
-                <ContentIcon type={tempNoteData.content.info.type} size={24} />
-                <label className="Caption1">{tempNoteData.content.info.title}</label>
+                <ContentIcon type={content.info.type} size={24} />
+                <label className="Caption1">{title}</label>
             </div>
-            <div className="Thumbnail" style={{ display: !isThumbnail && 'none' }}>
-                <img ref={thumbnailRef}></img>
-                <button onClick={() => setIsThumbnail(false)}>
-                    <CrossCircleIcon size={24} color="#FFFFFF" />
-                </button>
+            <div
+                className="Thumbnail"
+                style={{
+                    display:
+                        content &&
+                        content.tempData &&
+                        content.tempData.note &&
+                        !content.tempData.note.url &&
+                        'none',
+                }}
+            >
+                <img
+                    src={
+                        content &&
+                        content.tempData &&
+                        content.tempData.note &&
+                        content.tempData.note.url
+                    }
+                ></img>
             </div>
             <textarea
                 className="Description InputText"
