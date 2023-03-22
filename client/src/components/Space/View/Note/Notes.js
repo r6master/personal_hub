@@ -70,8 +70,7 @@ const Notes = props => {
 
     const renderList = () => {
         let result = [];
-        const data  = notes.reverse()
-        for (let note of data) {
+        for (let note of notes) {
             const { fullDateTime } = getLocalTime(note.timeCreated);
             result.push(
                 <div className="Note">
@@ -111,7 +110,7 @@ const Notes = props => {
     };
 
     const handleAddNote = () => {
-        setIsAddMode(!isAddMode);
+        setIsAddMode(true);
         setIsNote(true);
     };
 

@@ -727,7 +727,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let notes = state.notes ? state.notes : [];
             const isNew = notes.findIndex(content => content.id === payload.id);
             if (isNew === -1) {
-                notes.push(payload);
+                notes.unshift(payload);
                 return {
                     ...state,
                     notes: notes,
