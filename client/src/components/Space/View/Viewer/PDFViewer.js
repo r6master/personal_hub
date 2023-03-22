@@ -203,6 +203,12 @@ const PDFViewer = props => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
 
         setToolEvents({ mode: types.WAND_TOOL });
+        dispatch(
+            setSpaceToolBar({
+                mode: types.WAND_TOOL,
+                option: null,
+            }),
+        );
     }, [isControl]);
 
     //markup 변경이 일어났을때
