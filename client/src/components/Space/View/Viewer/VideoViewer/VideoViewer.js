@@ -7,7 +7,7 @@ import ToolBar from '../../ToolBar/ToolBar';
 import Bookmark from '../../../../Common/Icon/Bookmark';
 import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
-import ChapterToolBar from './ChapterToolBar';
+import ChapterViewer from './ChapterViewer';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
@@ -60,7 +60,6 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
@@ -76,6 +75,7 @@ const VideoViewer = props => {
         progress: 0,
     });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
+    const [activeChapter, setActiveChapter] = React.useState(null);
 
     const handleResize = () => {
         setScreen({
@@ -572,26 +572,26 @@ const VideoViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const checkActiveChapter = (currentTime, chapters) => {
-        const activeChapter = chapters.find((chapter, index) => {
-            let prevTime = chapters[index]?.timestamp.split(':');
-            let nextTime = chapters[index + 1]?.timestamp.split(':');
-            const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+    // const checkActiveChapter = (currentTime, chapters) => {
+    //     const chapter = chapters.find((chapter, index) => {
+    //         let prevTime = chapters[index]?.timestamp.split(':');
+    //         let nextTime = chapters[index + 1]?.timestamp.split(':');
+    //         const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
 
-            if (!nextTime) return chapter;
-            const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+    //         if (!nextTime) return chapter;
+    //         const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
 
-            if (currentTime > prevSeconds && currentTime < nextSeconds) return chapter;
-        });
+    //         if (currentTime > prevSeconds && currentTime < nextSeconds) return chapter;
+    //     });
 
-        if (activeChapter) setSelectedChapter(activeChapter);
-    };
+    //     if (chapter) setActiveChapter(chapter);
+    // };
 
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime, content.subContents);
+            // checkActiveChapter(observedVideoElement.currentTime, content.subContents);
 
             if (
                 isControl &&
@@ -859,7 +859,7 @@ const VideoViewer = props => {
                 onMouseEnter={() => setIsTimeDisplay(true)}
                 onMouseLeave={() => setIsTimeDisplay(false)}>
                 {ref && ref.current && isChapterOpen && (
-                    <ChapterToolBar
+                    <ChapterViewer
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
@@ -868,6 +868,7 @@ const VideoViewer = props => {
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                         renderContentsOption={renderContentsOption}
                         isChapterOpen={isChapterOpen}
+                        setActiveChapter={setActiveChapter}
                     />
                 )}
 
@@ -947,37 +948,39 @@ const VideoViewer = props => {
                     />
                 ) : null}
                 <div className="BottomFrame">
-                    <>
-                        {isControl === true && (
-                            <button
-                                className="Button"
-                                onClick={e => {
-                                    handleFastBackward();
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <PreviousIcon size={32} color="#FFFFFF" />
-                                <label className="ButtonText3">Previous</label>
-                            </button>
-                        )}
+                    {(content.subContents && content.subContents.length > 0) ? (
+                        <>
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleFastBackward();
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <PreviousIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Previous</label>
+                                </button>
+                            )}
 
-                        <label className="Body1 ChapterTitle">
-                            {selectedChapter && selectedChapter.title}
-                        </label>
+                            <label className="Body1 ChapterTitle">
+                                {activeChapter ? activeChapter.title : (content.subContents ? content.subContents[0].title : '')}
+                            </label>
 
-                        {isControl === true && (
-                            <button
-                                className="Button"
-                                onClick={e => {
-                                    handleFastForward();
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <NextIcon size={32} color="#FFFFFF" />
-                                <label className="ButtonText3">Next</label>
-                            </button>
-                        )}
-                    </>
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleFastForward();
+                                        e.stopPropagation();
+                                    }}
+                                >
+                                    <NextIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Next</label>
+                                </button>
+                            )}
+                        </>
+                    ) : null}
                 </div>
                 <InfoNotification
                     isOpen={notificationStatus.open}

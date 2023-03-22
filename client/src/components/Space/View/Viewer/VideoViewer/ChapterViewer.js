@@ -4,9 +4,8 @@ import CrossButton from '../../../../Common/Icon/Cross2';
 import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
-const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen } = props;
-    const [activeChapter, setActiveChapter] = React.useState(null);
+const ChapterViewer = props => {
+    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen, setActiveChapter } = props;
     const [isExpandChapter, setIsExpandChapter] = React.useState(null);
     const [isSnapShotError, setIsSnapShotError] = React.useState(false);
 
@@ -73,6 +72,7 @@ const ChapterToolBar = props => {
                                 if (isControl) {
                                     handleVideoChapterNotificationOpen(chapters[i].title)
                                     onChangeTime(nowSeconds);
+                                    setActiveChapter(chapters[i])
                                 }
                             }}
                             style={{ cursor: isControl ? 'pointer' : 'default' }}
@@ -156,4 +156,4 @@ const ChapterToolBar = props => {
     );
 };
 
-export default ChapterToolBar;
+export default ChapterViewer;
