@@ -232,7 +232,7 @@ const LocalVideo = props => {
             canvas.toBlob(async function (blob) {
                 const date = new Date();
                 const result = await handleUploadContent({
-                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });

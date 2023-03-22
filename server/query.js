@@ -4147,7 +4147,7 @@ const query = {
           INNER JOIN content_type AS CT
           ON SC.type = CT.id
           WHERE NI.note_id = $1
-        ORDER BY NI.time_created ASC
+        ORDER BY NI.time_created DESC
         `,
           [note_id]
         )

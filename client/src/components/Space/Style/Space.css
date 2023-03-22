@@ -24,6 +24,8 @@
     z-index: 101;
     left: 0;
     top: 0;
+    object-fit: scale-down;
+    background: white;
 }
 
 #ContentsButton label {

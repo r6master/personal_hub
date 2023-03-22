@@ -124,7 +124,7 @@ const RemoteVideo = props => {
             canvas.toBlob(async function (blob) {
                 const date = new Date();
                 const result = await handleUploadContent({
-                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${content.openBy.name} ${content.info.type}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
@@ -211,7 +211,7 @@ const RemoteVideo = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -259,7 +259,11 @@ const RemoteVideo = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({

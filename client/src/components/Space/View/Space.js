@@ -646,7 +646,10 @@ const Space = props => {
 
     const renderContentList = () => {
         return (
-            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'} onClick={()=>setNote(null)}>
+            <div
+                className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}
+                onClick={() => setNote(null)}
+            >
                 {space.users.controller === currentUser.data.id
                     ? renderContentsOption('full')
                     : null}
@@ -883,19 +886,15 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {note && (
+                                {note ? (
                                     <img
                                         className="NoteImage"
                                         src={note.url}
-                                        style={{
-                                            width:
-                                                ref &&
-                                                ref.current &&
-                                                ref.current.clientWidth - 418 + 'px',
-                                        }}
                                     />
+                                ) : (
+                                    renderContents()
                                 )}
-                                {renderContents()}
+
                                 {space && space.info.id && (
                                     <WebRTC
                                         onNotificationOpen={handleNotificationOpen}
@@ -914,7 +913,7 @@ const Space = props => {
                             className="RightSidebarContainer"
                             style={{ height: isNotes || isChat ? '100%' : null }}
                         >
-                            {!isNote && !note && (
+                            {!isNotes && !isNote && !note && (
                                 <div className="ControlButtonsContainer">
                                     <SideToolButton
                                         onClick={handleChatClick}
@@ -979,7 +978,13 @@ const Space = props => {
                                         )}
                                 </div>
                             )}
-                            {isChat && <Chat spaceTitle={space.title} />}
+                            {!isNotes && (
+                                <div className="ChatContainer">
+                                    {isChat && (
+                                        <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
+                                    )}
+                                </div>
+                            )}
                             {isNotes && (
                                 <Notes
                                     setIsNotes={setIsNotes}
@@ -989,13 +994,7 @@ const Space = props => {
                                 />
                             )}
                         </div>
-                        {!isNotes && (
-                            <div className="ChatContainer">
-                                {isChat && (
-                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                                )}
-                            </div>
-                        )}
+
                         {renderModal()}
                     </div>
                 </div>
