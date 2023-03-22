@@ -10,7 +10,7 @@ import { getLocalTime } from '../../../../utils/getLocalTime';
 import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 
 const Notes = props => {
-    const { setIsNote, note, setNote, setIsNotes } = props;
+    const { setIsNote, note, setNote, setIsNotes, isControl } = props;
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const notes = useSelector(state => state.space.notes);
@@ -132,10 +132,15 @@ const Notes = props => {
                     ) : (
                         <>
                             <div className="Header">
-                                <button className="AddButton ButtonText3" onClick={handleAddNote}>
-                                    <PlusIcon size={24} color="#3E7BFA" />
-                                    <label>Add note</label>
-                                </button>
+                                {isControl && (
+                                    <button
+                                        className="AddButton ButtonText3"
+                                        onClick={handleAddNote}
+                                    >
+                                        <PlusIcon size={24} color="#3E7BFA" />
+                                        <label>Add note</label>
+                                    </button>
+                                )}
                                 <CrossButton onClick={handleCloseNotes} size={24} color="#B2B2B2" />
                             </div>
                             <div className="NoteContainer">{renderList()}</div>
