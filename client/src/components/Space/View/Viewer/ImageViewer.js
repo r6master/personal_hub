@@ -56,6 +56,7 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [targetText, setTargetText] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -84,6 +85,9 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+    React.useEffect(() => {
+        console.log({ activeFabricObject });
+    }, [activeFabricObject]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -197,6 +201,12 @@ const ImageViewer = props => {
         if (!fabricObject.current) return;
         if (isControl) {
             setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
         } else {
             eventOff();
         }
@@ -374,13 +384,14 @@ const ImageViewer = props => {
     const setToolEventHandler = (tool, fCanvas) => {
         try {
             if (!isControl) return;
+            fCanvas.discardActiveObject();
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
-            if (tool.mode !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-            }
+            // if (tool.mode !== types.TEXT_TOOL) {
+            //     fCanvas.discardActiveObject();
+            // }
 
             if (tool.mode === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -594,6 +605,8 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
+        if (toolbar.mode !== types.TEXT_TOOL) return;
+
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -831,7 +844,6 @@ const ImageViewer = props => {
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
-
             return;
         }
         let target = new fabric.IText('', {
@@ -852,7 +864,7 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.current.add(target);
+        fabricObject.current.add(target); // console.log(fabricObject.current.getActiveObject());
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());
@@ -876,6 +888,7 @@ const ImageViewer = props => {
 
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
+                // setActiveFabricObject(null);
             } else {
                 fabricObject.current.remove(target);
             }
