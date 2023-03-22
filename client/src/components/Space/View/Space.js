@@ -991,6 +991,7 @@ const Space = props => {
                                     setIsNote={setIsNote}
                                     note={note}
                                     setNote={setNote}
+                                    isControl={space.users.controller === currentUser.data.id}
                                 />
                             )}
                         </div>
