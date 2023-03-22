@@ -24,7 +24,6 @@ import {
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
-import MembersModal from './Memebers/MembersModal';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -58,7 +57,6 @@ import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
-import Memo from './Memo';
 // import EditIcon from '../../Common/Icon/Edit';
 // import NoteIcon from '../../Common/Icon/NoteIcon';
 // import UnFollowIcon from '../../Common/Icon/UnFollow';
