@@ -7,9 +7,11 @@ import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
-import SoundButton from '../../Common/Button/Sound';
-import MicButton from '../../Common/Button/Mic';
 import Leave from '../../Common/Button/Leave';
+import Microphone from '../../Common/Icon/Microphone';
+import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
+import Speaker from '../../Common/Icon/Speaker2';
+import SpeakerDisabled from '../../Common/Icon/SpeakerDisabled';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import ChatButton from '../../Common/Button/Chat';
@@ -65,7 +67,7 @@ import Memo from './Memo';
 // import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
-import { updateSpaceUser, resetSpace, resetSpaceActivatedContent } from '../../../actions';
+import { updateSpaceUser, resetSpace, resetSpaceActivatedContent, updateSpaceLocalDevice } from '../../../actions';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -104,6 +106,30 @@ const Space = props => {
     });
     const ref = React.useRef(null);
     const activatedContent = space?.activatedContent;
+    const [isMute, setIsMute] = React.useState(false);
+    const [isSound, setIsSound] = React.useState(true);
+
+    const soundButtonStyle = (value) => ({
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '45px',
+        width: '80px',
+        background: value === true ? '#D3F5D0' : '#FFCFD9',
+        borderRadius: '20px',
+        padding: '0',
+        border: 'none',
+        cursor: 'pointer',
+    })
+
+    React.useEffect(() => {
+        setIsMute(space.users.attendees[currentUser.id]?.status.mute);
+    }, [currentUser])
+
+    React.useEffect(() => {
+        setIsSound(space.localDevice.speaker);
+    }, [space])
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -178,7 +204,7 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
@@ -379,37 +405,21 @@ const Space = props => {
         }
     };
 
-    const handleMicClick = () => {
+    const handleMicClick = (value) => {
         let attendees = space.users.attendees;
         let user = {
             [currentUser.data.id]: {
                 ...attendees[currentUser.data.id],
                 status: {
                     ...attendees[currentUser.data.id].status,
-                    mute: !attendees[currentUser.data.id].status.mute,
+                    mute: value,
                 },
             },
         };
         dispatch(updateSpaceUser(user));
+        setIsMute(value);
     };
 
-    const handleSoundClick = () => {
-        let attendees = space.users.attendees;
-        for (let key of Object.keys(attendees)) {
-            if (key !== currentUser.data.id) {
-                let user = {
-                    [key]: {
-                        ...attendees[key],
-                        status: {
-                            ...attendees[key].status,
-                            mute: !attendees[key].status.mute,
-                        },
-                    },
-                };
-                dispatch(updateSpaceUser(user));
-            }
-        }
-    };
 
     // const handleMemberClick = () => {
     //     if (isMember) {
@@ -706,7 +716,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -716,7 +726,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 
@@ -763,9 +773,8 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${
-                                                  Object.keys(space.users.attendees).length
-                                              } Participants`)}
+                                            : `${Object.keys(space.users.attendees).length
+                                            } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -780,20 +789,30 @@ const Space = props => {
                             </button>
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
-                                <SoundButton
-                                    BGColor={'#D3F5D0'}
-                                    iconColor={'#49D63D'}
-                                    slashIconColor={'#FF0000'}
-                                    slashBGColor={'#FFCFD9'}
-                                    onClick={handleSoundClick}
-                                />
-                                <MicButton
-                                    BGColor={'#D3F5D0'}
-                                    iconColor={'#49D63D'}
-                                    slashIconColor={'#FF0000'}
-                                    slashBGColor={'#FFCFD9'}
-                                    onClick={handleMicClick}
-                                />
+                                <button style={soundButtonStyle(isSound)}
+                                    onClick={() => {
+                                        dispatch(updateSpaceLocalDevice(!isSound)); setIsSound(!isSound);
+                                    }}>
+                                    <span className="SoundIcon">
+                                        {isSound ? (
+                                            <Speaker color='#49D63D' size={24} />
+                                        ) : (
+                                            <SpeakerDisabled color='#FF0000' size={24} />
+                                        )}
+                                    </span>
+                                </button>
+                                <button style={soundButtonStyle(!isMute)} onClick={() => handleMicClick(!isMute)}>
+                                    <span className="SoundIcon">
+                                        {!isMute ? (
+                                            <Microphone color='#49D63D' size={24} />
+                                        ) : (
+                                            <MicrophoneDisabled
+                                                color='#FF0000'
+                                                size={24}
+                                            />
+                                        )}
+                                    </span>
+                                </button>
                             </div>
                             <div className="ExitContainer">
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
@@ -863,9 +882,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                        !isShareVideoStream &&
-                        !isContentList &&
-                        !isVideoChapterOpen
+                            !isShareVideoStream &&
+                            !isContentList &&
+                            !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 

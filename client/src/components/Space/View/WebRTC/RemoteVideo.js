@@ -24,6 +24,7 @@ const RemoteVideo = props => {
     const ref = useRef(null);
     const [isCAM, setIsCAM] = useState(false);
     const space = useSelector(state => state.space.info);
+    const device = useSelector(state => state.space.localDevice);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -43,7 +44,7 @@ const RemoteVideo = props => {
 
             videoStream.current.srcObject.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
-                    track.enabled = !userStatus.mute;
+                    track.enabled = device.speaker;
                 }
             });
         } catch (e) {
@@ -51,7 +52,7 @@ const RemoteVideo = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [userStatus && userStatus.mute]);
+    }, [device, device.speaker]);
 
     useEffect(() => {
         try {
@@ -68,7 +69,7 @@ const RemoteVideo = props => {
             if (!video) return;
             video.getTracks().forEach(track => {
                 if (track.kind == 'audio') {
-                    track.enabled = !userStatus.mute;
+                    track.enabled = device.speaker;
                     updateVideoTag();
                 }
             });
@@ -77,7 +78,7 @@ const RemoteVideo = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    }, [userStatus]);
+    }, [userStatus, device]);
 
     useEffect(() => {
         try {
@@ -122,9 +123,8 @@ const RemoteVideo = props => {
             canvas.toBlob(function (blob) {
                 const date = new Date();
                 handleUploadContent({
-                    title: `qc-${content.openBy.name}${
-                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
-                    }-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${content.openBy.name}${content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                        }-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
