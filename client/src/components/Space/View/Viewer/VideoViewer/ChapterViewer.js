@@ -5,7 +5,7 @@ import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
 const ChapterViewer = props => {
-    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen, setActiveChapter } = props;
+    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen, setActiveChapter, activeChapter } = props;
     const [isExpandChapter, setIsExpandChapter] = React.useState(null);
     const [isSnapShotError, setIsSnapShotError] = React.useState(false);
 
@@ -55,6 +55,10 @@ const ChapterViewer = props => {
                 if (i < chapters.length && nowSeconds <= time && nextSeconds > time) {
                     isActivate = true;
                 }
+            }
+            if (activeChapter.id === chapters[i].id) {
+                isActivate = true
+                // console.log(chapters[i], activeChapter)
             }
 
             result.push(

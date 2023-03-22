@@ -580,7 +580,6 @@
     100% {
         opacity: 1;
         transform: translateX(0px)
-  
     }
 }
 
@@ -2204,6 +2203,15 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
+.VideoViewer .BottomFrame .Button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.VideoViewer .BottomFrame .Button:disabled label {
+    cursor: default;
+}
+
 .VideoViewer .BottomFrame .Button label {
     cursor: pointer;
 }
@@ -2577,7 +2585,7 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-padding: 32px 0;
+    padding: 32px 0;
     /* padding-top: 32px;
     padding-left: 20px;
     padding-right: 20px;
@@ -3015,11 +3023,11 @@ padding: 32px 0;
     cursor: pointer;
 }
 
-.ControlButton:hover{
+.ControlButton:hover {
     background-color: #F2F2F2;
 }
 
-.ControlButton:active{
+.ControlButton:active {
     background-color: #B2B2B2;
 }
 
@@ -3050,13 +3058,13 @@ padding: 32px 0;
 
 }
 
-.UserSearchInputBox{
+.UserSearchInputBox {
     display: flex;
     position: relative;
     align-items: center;
     border: 1.2px solid #E6E6E6;
     margin: 32px 0;
-    width:100%;
+    width: 100%;
     border-radius: 8px;
     padding: 8px;
     gap: 8px;
@@ -3065,14 +3073,14 @@ padding: 32px 0;
 
 .UserSearchInput {
     display: inline;
-flex: auto;
+    flex: auto;
     width: fit-content;
     height: 100%;
     border: none;
     appearance: none;
 }
 
-.ActiveUserSearch{
+.ActiveUserSearch {
     border: 1px solid #3E7BFA;
 }
 
@@ -3081,7 +3089,7 @@ flex: auto;
     appearance: none;
 }
 
-.SearchedUserListBox{
+.SearchedUserListBox {
     display: flex;
     flex-direction: column;
     position: absolute;
@@ -3094,7 +3102,7 @@ flex: auto;
     animation: slideDown 300ms ease-in-out forwards;
 }
 
-.SearchedUser{
+.SearchedUser {
     display: flex;
     align-items: center;
     gap: 16px;
@@ -3102,22 +3110,22 @@ flex: auto;
     cursor: pointer;
 }
 
-.SearchedUser:hover{
+.SearchedUser:hover {
     background: #F2F2F2;
 }
 
-.SearchedUserDescription{
+.SearchedUserDescription {
     display: flex;
     flex-direction: column;
 }
 
-.InviteListBox{
+.InviteListBox {
     display: flex;
     gap: 4px;
     flex-wrap: wrap;
 }
 
-.InvitingUser{
+.InvitingUser {
     align-items: center;
     justify-content: space-between;
     border: 1px solid #E6E6E6;
@@ -3133,7 +3141,7 @@ flex: auto;
     justify-content: flex-end;
 }
 
-.SpaceModalButton{
+.SpaceModalButton {
     cursor: pointer;
     padding: 8.5px 24px;
     height: 43px;
@@ -3150,4 +3158,5 @@ flex: auto;
     color: #FFFFFF;
     pointer-events: none;
 }
+
 /* End Invite User Modal */

@@ -77,6 +77,18 @@ const VideoViewer = props => {
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
 
+    React.useEffect(() => {
+        if (activeChapter === null) setActiveChapter(content.subContents[0])
+    }, [content.subContents]);
+
+    const handleTimeToIsoString = (value) => {
+        let string = new Date(value * 1000).toISOString();
+        let time = string.substring(11, 19).split(':');
+        if (time[0] === "00") return string.substring(14, 19);
+        if (1 <= Number(time[0]) < 10) return string.substring(12, 19);
+        if (Number(time[0]) >= 10) return string.substring(11, 19);
+    }
+
     const handleResize = () => {
         setScreen({
             width:
@@ -572,26 +584,27 @@ const VideoViewer = props => {
     };
     /** End undo, redo, clean */
 
-    // const checkActiveChapter = (currentTime, chapters) => {
-    //     const chapter = chapters.find((chapter, index) => {
-    //         let prevTime = chapters[index]?.timestamp.split(':');
-    //         let nextTime = chapters[index + 1]?.timestamp.split(':');
-    //         const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+    const checkActiveChapter = (currentTime, chapters) => {
+        if (timeLine.totalTime < currentTime) setActiveChapter(chapters[chapters.length - 1]);
+        const chapter = chapters.find((chapter, index) => {
+            let prevTime = chapters[index]?.timestamp.split(':');
+            let nextTime = chapters[index + 1]?.timestamp.split(':');
+            const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
 
-    //         if (!nextTime) return chapter;
-    //         const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+            if (!nextTime) return chapter;
+            const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
 
-    //         if (currentTime > prevSeconds && currentTime < nextSeconds) return chapter;
-    //     });
+            if (currentTime >= prevSeconds && currentTime < nextSeconds) return chapter;
+        });
 
-    //     if (chapter) setActiveChapter(chapter);
-    // };
+        if (chapter) setActiveChapter(chapter);
+    };
 
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            // checkActiveChapter(observedVideoElement.currentTime, content.subContents);
+            checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.subContents);
 
             if (
                 isControl &&
@@ -686,43 +699,63 @@ const VideoViewer = props => {
         }
     };
 
-    const handleFastBackward = e => {
-        const observedVideoElement = ref && ref.current;
-        let changeTime = timeLine.currentTime - 10;
-        if (timeLine.currentTime - 10 <= 0) {
-            changeTime = 0;
-        }
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.TIMELINE_TOOL,
-            data: {
-                isPlay: isPlay,
-                timeline: changeTime,
-            },
-        };
-        updateControl(types.TIMELINE_TOOL, control_data);
-        observedVideoElement.currentTime = changeTime;
+    const handlePreviousChapter = e => {
+        let chapters = content.subContents;
+        let idx = chapters.findIndex(el => el.id === activeChapter.id);
+        if (idx === 0) return;
+        let time = chapters[idx - 1].timestamp.split(':');
+        let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
+        handleChangeTime(seconds);
+        setActiveChapter(chapters[idx - 1]);
     };
 
-    const handleFastForward = e => {
-        const observedVideoElement = ref && ref.current;
-        let changeTime = timeLine.currentTime + 10;
-        if (timeLine.currentTime + 10 >= timeLine.totalTime) {
-            changeTime = timeLine.totalTime;
-        }
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.TIMELINE_TOOL,
-            data: {
-                isPlay: isPlay,
-                timeline: changeTime,
-            },
-        };
-        updateControl(types.TIMELINE_TOOL, control_data);
-        observedVideoElement.currentTime = changeTime;
+    const handleNextChapter = e => {
+        let chapters = content.subContents;
+        let idx = chapters.findIndex(el => el.id === activeChapter.id);
+        if (idx === chapters.length - 1) return;
+        let time = chapters[idx + 1].timestamp.split(':');
+        let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
+        handleChangeTime(seconds);
+        setActiveChapter(chapters[idx + 1]);
     };
+
+    // const handleFastBackward = e => {
+    //     const observedVideoElement = ref && ref.current;
+    //     let changeTime = timeLine.currentTime - 10;
+    //     if (timeLine.currentTime - 10 <= 0) {
+    //         changeTime = 0;
+    //     }
+
+    //     let control_data = {
+    //         content_id: content.id,
+    //         mode: types.TIMELINE_TOOL,
+    //         data: {
+    //             isPlay: isPlay,
+    //             timeline: changeTime,
+    //         },
+    //     };
+    //     updateControl(types.TIMELINE_TOOL, control_data);
+    //     observedVideoElement.currentTime = changeTime;
+    // };
+
+    // const handleFastForward = e => {
+    //     const observedVideoElement = ref && ref.current;
+    //     let changeTime = timeLine.currentTime + 10;
+    //     if (timeLine.currentTime + 10 >= timeLine.totalTime) {
+    //         changeTime = timeLine.totalTime;
+    //     }
+
+    //     let control_data = {
+    //         content_id: content.id,
+    //         mode: types.TIMELINE_TOOL,
+    //         data: {
+    //             isPlay: isPlay,
+    //             timeline: changeTime,
+    //         },
+    //     };
+    //     updateControl(types.TIMELINE_TOOL, control_data);
+    //     observedVideoElement.currentTime = changeTime;
+    // };
 
     const handleEnded = () => {
         const observedVideoElement = ref && ref.current;
@@ -869,6 +902,7 @@ const VideoViewer = props => {
                         renderContentsOption={renderContentsOption}
                         isChapterOpen={isChapterOpen}
                         setActiveChapter={setActiveChapter}
+                        activeChapter={activeChapter}
                     />
                 )}
 
@@ -920,17 +954,13 @@ const VideoViewer = props => {
                             :
                             (
                                 <div className="current">
-                                    {`${new Date(timeLine.currentTime * 1000)
-                                        .toISOString()
-                                        .substring(14, 19)}`}
+                                    {handleTimeToIsoString(timeLine.currentTime)}
                                 </div>
                             )}
                         <div>/</div>
                         {timeLine.totalTime && (
                             <div className="duration">
-                                {`${new Date(timeLine.totalTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)}`}
+                                {handleTimeToIsoString(timeLine.totalTime)}
                             </div>
                         )}
                     </div>
@@ -954,9 +984,10 @@ const VideoViewer = props => {
                                 <button
                                     className="Button"
                                     onClick={e => {
-                                        handleFastBackward();
+                                        handlePreviousChapter();
                                         e.stopPropagation();
                                     }}
+                                    disabled={activeChapter && activeChapter.id === content.subContents[0]?.id}
                                 >
                                     <PreviousIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Previous</label>
@@ -964,16 +995,17 @@ const VideoViewer = props => {
                             )}
 
                             <label className="Body1 ChapterTitle">
-                                {activeChapter ? activeChapter.title : (content.subContents ? content.subContents[0].title : '')}
+                                {activeChapter && activeChapter.title}
                             </label>
 
                             {isControl === true && (
                                 <button
                                     className="Button"
                                     onClick={e => {
-                                        handleFastForward();
+                                        handleNextChapter();
                                         e.stopPropagation();
                                     }}
+                                    disabled={activeChapter && activeChapter.id === content.subContents[content.subContents.length - 1]?.id}
                                 >
                                     <NextIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Next</label>
