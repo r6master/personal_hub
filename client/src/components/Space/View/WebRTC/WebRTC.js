@@ -14,6 +14,7 @@ const WebRTC = props => {
         isComponentReset,
         isQuickCapture,
         setIsQuickCapture,
+        isNote
     } = props;
     const space = useSelector(state => state.space);
     const attendees = useSelector(state => state.space.users.attendees);
@@ -56,6 +57,7 @@ const WebRTC = props => {
                         isQuickCapture={isQuickCapture}
                         setIsQuickCapture={setIsQuickCapture}
                         currentUserID={userID}
+                        isNote={isNote}
                     />,
                 );
             } else {
@@ -70,6 +72,7 @@ const WebRTC = props => {
                         isComponentReset={isComponentReset}
                         isQuickCapture={isQuickCapture}
                         setIsQuickCapture={setIsQuickCapture}
+                        isNote={isNote}
                     />,
                 );
             }

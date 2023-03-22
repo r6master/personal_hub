@@ -21,6 +21,9 @@ import {
     CLEAN_SPACE_CONTENT_MARKUP,
     SET_SPACE_CONTENT_CONTROL_ISPLAY,
     SET_SPACE_CONTENT_CONTROL_TIMELINE,
+    SET_SPACE_NOTES,
+    UPDATE_SPACE_NOTE,
+    UPDATE_SPACE_TEMP_NOTE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -162,6 +165,10 @@ const INITIAL_STATE = {
                 //page,
                 //data
             },
+            note: {
+                //contentId,
+                //url,
+            },
         },
     },
     toolbar: {
@@ -174,6 +181,19 @@ const INITIAL_STATE = {
             // stamp
         },
     },
+    notes: [
+        //     {
+        //     id: null,
+        //     title: null,
+        //     description: null,
+        //     timeCreated: null,
+        //     url: null,
+        //     openBy:{
+        //         id: null,
+        //         name: null
+        //     },
+        // }
+    ],
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -645,9 +665,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
                 tempData: {
+                    ...contents[idx].tempData,
                     laser: {
                         page: payload.page,
                         data: payload.data,
@@ -679,15 +701,81 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case RESET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
                 tempData: {
+                    ...contents[idx].tempData,
                     laser: null,
                 },
             };
 
             let activatedContent = null;
             if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_NOTES: {
+            return {
+                ...state,
+                notes: payload,
+            };
+        }
+
+        case UPDATE_SPACE_NOTE: {
+            let notes = state.notes ? state.notes : [];
+            const isNew = notes.findIndex(content => content.id === payload.id);
+            if (isNew === -1) {
+                notes.unshift(payload);
+                return {
+                    ...state,
+                    notes: notes,
+                };
+            } else {
+                notes[isNew] = {
+                    ...notes[isNew],
+                    ...payload,
+                };
+                return {
+                    ...state,
+                    notes: notes,
+                };
+            }
+        }
+
+        case UPDATE_SPACE_TEMP_NOTE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.contentId);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    ...contents[idx].tempData,
+                    note: {
+                        contentId: payload.imageContentId,
+                        url: payload.url,
+                    },
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.contentId) {
                 activatedContent = {
                     ...contents[idx],
                 };

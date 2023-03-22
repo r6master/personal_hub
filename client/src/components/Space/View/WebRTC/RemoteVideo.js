@@ -8,6 +8,7 @@ import { reconnectWebrtc } from '../../webrtcSocket';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { openContent } from '../../socket';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
+import { updateSpaceTempNote } from '../../../../actions';
 
 const RemoteVideo = props => {
     const {
@@ -18,6 +19,7 @@ const RemoteVideo = props => {
         currentUserID,
         isQuickCapture,
         setIsQuickCapture,
+        isNote
     } = props;
     const dispatch = useDispatch();
     const videoStream = useRef(null);
@@ -109,7 +111,7 @@ const RemoteVideo = props => {
     }, [isCAM]);
 
     React.useEffect(() => {
-        if (content && content.isActivated && isQuickCapture) {
+        if (content && content.isActivated && (isQuickCapture || isNote)) {
             const ratio = getRatio(
                 videoStream.current.videoWidth,
                 videoStream.current.videoHeight,
@@ -120,7 +122,7 @@ const RemoteVideo = props => {
             canvas.width = videoStream.current.videoWidth * ratio;
             canvas.height = videoStream.current.videoHeight * ratio;
             canvas.getContext('2d').drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
+            canvas.toBlob(async function (blob) {
                 const date = new Date();
                 handleUploadContent({
                     title: `qc-${content.openBy.name}${content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
@@ -128,10 +130,21 @@ const RemoteVideo = props => {
                     size: blob.size,
                     blob: blob,
                 });
-                setIsQuickCapture(false);
+                if (isQuickCapture) {
+                    openContent(space.id, result.contentId);
+                    setIsQuickCapture(false);
+                }
+
+                if (isNote) {
+                    dispatch(updateSpaceTempNote({
+                        contentId: content.id,
+                        imageContentId: result.imageContentId,
+                        url: result.url
+                    }));
+                }
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     const getRatio = (width, height, viewWidth, viewHeight) => {
         let ratio = 1;
@@ -200,7 +213,7 @@ const RemoteVideo = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -248,7 +261,11 @@ const RemoteVideo = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({
