@@ -2,6 +2,7 @@ import {
     SET_SPACE,
     RESET_SPACE,
     UPDATE_SPACE_USER,
+    UPDATE_SPACE_LOCAL_DEVICE,
     SET_SPACE_CONTROLLER,
     REMOVE_SPACE_USER,
     UPDATE_SPACE_CONTENT,
@@ -57,6 +58,11 @@ const INITIAL_STATE = {
             //     }
             // }
         },
+    },
+    localDevice: {
+        mic: {}, // object
+        cam: {}, // object
+        speaker: true, // bool
     },
     contents: [
         // {
@@ -211,6 +217,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
         }
 
+        case UPDATE_SPACE_LOCAL_DEVICE: {
+            let device = state.localDevice;
+            device.speaker = payload;
+            return {
+                ...state,
+                localDevice: device,
+            }
+        }
+
         case UPDATE_SPACE_USER: {
             let users = state.users;
             users.attendees = {
@@ -282,8 +297,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 contents =
                     contents !== null
                         ? contents.filter(
-                              element => element.id !== contents[contents.length - 1].id,
-                          )
+                            element => element.id !== contents[contents.length - 1].id,
+                        )
                         : null;
 
                 contents = [...contents, last_content];
