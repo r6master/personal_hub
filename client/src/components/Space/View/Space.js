@@ -12,7 +12,6 @@ import MicButton from '../../Common/Button/Mic';
 import Leave from '../../Common/Button/Leave';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
-import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
@@ -24,6 +23,7 @@ import {
     activateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
+import Notes from './Note';
 import Notification from '../../Common/ETC/Notification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -57,7 +57,6 @@ import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
-import Memo from './Memo';
 // import EditIcon from '../../Common/Icon/Edit';
 // import NoteIcon from '../../Common/Icon/NoteIcon';
 // import UnFollowIcon from '../../Common/Icon/UnFollow';
@@ -82,6 +81,9 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
+    const [isNote, setIsNote] = React.useState(false);
+    const [isNotes, setIsNotes] = React.useState(false);
+    const [note, setNote] = React.useState(null);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -89,7 +91,6 @@ const Space = props => {
         title: '',
         description: '',
     });
-    const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -362,19 +363,14 @@ const Space = props => {
             setSpaceChat(prevSpaceChat => {
                 return { ...prevSpaceChat, isNew: false };
             });
-        }
-
-        if (isMemo) {
-            setIsMemo(false);
+        } else {
+            setIsNotes(false);
         }
     };
 
-    const handleMemoClick = () => {
-        setIsMemo(!isMemo);
-        if (isContentList) {
-            setIsContentList(false);
-        }
-        if (isChat) {
+    const handleNoteClick = () => {
+        setIsNotes(!isNotes);
+        if (!isNotes) {
             setIsChat(false);
         }
     };
@@ -520,6 +516,7 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
                     </div>,
@@ -538,6 +535,7 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
                         />
                     </div>,
@@ -557,6 +555,7 @@ const Space = props => {
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             renderContentsOption={renderContentsOption}
                             isQuickCapture={isQuickCapture}
+                            isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
                         />
@@ -647,7 +646,7 @@ const Space = props => {
 
     const renderContentList = () => {
         return (
-            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
+            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'} onClick={()=>setNote(null)}>
                 {space.users.controller === currentUser.data.id
                     ? renderContentsOption('full')
                     : null}
@@ -718,14 +717,6 @@ const Space = props => {
         } else {
             window.addEventListener('devicemotion', () => {});
         }
-    };
-
-    const isVideoPlaying = () => {
-        const activatedContent = space.activatedContent;
-        if (activatedContent?.info === 'video' && activatedContent.control?.isPlay === true) {
-            return true;
-        }
-        return false;
     };
 
     const handleContentListOpen = () => {
@@ -892,6 +883,18 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
+                                {note && (
+                                    <img
+                                        className="NoteImage"
+                                        src={note.url}
+                                        style={{
+                                            width:
+                                                ref &&
+                                                ref.current &&
+                                                ref.current.clientWidth - 418 + 'px',
+                                        }}
+                                    />
+                                )}
                                 {renderContents()}
                                 {space && space.info.id && (
                                     <WebRTC
@@ -901,6 +904,7 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
                                         isQuickCapture={isQuickCapture}
+                                        isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
                                     />
                                 )}
@@ -908,90 +912,90 @@ const Space = props => {
                         </div>
                         <div
                             className="RightSidebarContainer"
-                            style={{ height: isMemo || isChat ? '100%' : null }}
+                            style={{ height: isNotes || isChat ? '100%' : null }}
                         >
-                            <div className="ControlButtonsContainer">
-                                <SideToolButton
-                                    onClick={handleChatClick}
-                                    isActive={isChat}
-                                    activeColor={'#2D3E60'}
-                                    icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
-                                    isNotification={spaceChat.isNew}
-                                />
-                                {/* Note 기능 추가할때 까지 임시 제거 */}
-                                {/* <SideToolButton
-                                    onClick={handleMemoClick}
-                                    disabled={isVideoPlaying()}
-                                    isActive={isMemo}
-                                    activeColor={'#2D3E60'}
-                                    icon={
-                                        <NoteIcon
-                                            color={isMemo ? '#ffffff' : null}
-                                            opacity={isVideoPlaying() ? '0.5' : null}
-                                        />
-                                    }
-                                /> */}
-                                {activatedContent?.isActivated &&
-                                    space.users.controller === currentUser.data.id && (
-                                        <SideToolButton
-                                            onClick={() => setIsQuickCapture(true)}
-                                            isActive={isQuickCapture}
-                                            activeColor={'#2D3E60'}
-                                            icon={
-                                                <QuickCaptureIcon
-                                                    color={isQuickCapture ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.isActivated &&
-                                    space.users.controller !== currentUser.data.id &&
-                                    (activatedContent.info.type === types.IMAGE_TOOL ||
-                                        activatedContent.info.type === types.PDF_TOOL) && (
-                                        <SideToolButton
-                                            onClick={() => {
-                                                setIsFollow(!isFollow);
-                                            }}
-                                            isActive={isFollow}
-                                            activeColor={'#FF6565'}
-                                            icon={
-                                                <FollowIcon color={isFollow ? '#ffffff' : null} />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.subContents &&
-                                    activatedContent?.subContents.length > 0 && (
-                                        <SideToolButton
-                                            onClick={e => {
-                                                handleChapterFrameOpen();
-                                                e.stopPropagation();
-                                            }}
-                                            isActive={isVideoChapterOpen}
-                                            activeColor={'#3E7BFA'}
-                                            icon={
-                                                <Bookmark
-                                                    color={isVideoChapterOpen ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                            </div>
-                            {/* {isChat && <Chat spaceTitle={space.title} />} */}
-                            {/* Note 기능 추가할때 까지 임시 제거 */}
-                            {/* {isMemo && !isVideoPlaying() && (
-                                <div className="MemoContainer">
-                                    <Memo
-                                        content={activatedContent}
-                                        onNotificationOpen={handleNotificationOpen}
-                                        onClose={() => setIsMemo(!isMemo)}
+                            {!isNote && !note && (
+                                <div className="ControlButtonsContainer">
+                                    <SideToolButton
+                                        onClick={handleChatClick}
+                                        isActive={isChat}
+                                        activeColor={'#2D3E60'}
+                                        icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                                        isNotification={spaceChat.isNew}
                                     />
+                                    <SideToolButton
+                                        onClick={handleNoteClick}
+                                        isActive={isNotes}
+                                        activeColor={'#2D3E60'}
+                                        icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                                    />
+                                    {activatedContent?.isActivated &&
+                                        space.users.controller === currentUser.data.id && (
+                                            <SideToolButton
+                                                onClick={() => setIsQuickCapture(true)}
+                                                isActive={isQuickCapture}
+                                                activeColor={'#2D3E60'}
+                                                icon={
+                                                    <QuickCaptureIcon
+                                                        color={isQuickCapture ? '#ffffff' : null}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    {activatedContent?.isActivated &&
+                                        space.users.controller !== currentUser.data.id &&
+                                        (activatedContent.info.type === types.IMAGE_TOOL ||
+                                            activatedContent.info.type === types.PDF_TOOL) && (
+                                            <SideToolButton
+                                                onClick={() => {
+                                                    setIsFollow(!isFollow);
+                                                }}
+                                                isActive={isFollow}
+                                                activeColor={'#FF6565'}
+                                                icon={
+                                                    <FollowIcon
+                                                        color={isFollow ? '#ffffff' : null}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    {activatedContent?.subContents &&
+                                        activatedContent?.subContents.length > 0 && (
+                                            <SideToolButton
+                                                onClick={e => {
+                                                    handleChapterFrameOpen();
+                                                    e.stopPropagation();
+                                                }}
+                                                isActive={isVideoChapterOpen}
+                                                activeColor={'#3E7BFA'}
+                                                icon={
+                                                    <Bookmark
+                                                        color={
+                                                            isVideoChapterOpen ? '#ffffff' : null
+                                                        }
+                                                    />
+                                                }
+                                            />
+                                        )}
                                 </div>
-                            )} */}
-                            {!isMemo && isChat && (
-                                // <div className="ChatContainer">
-                                <Chat spaceChat={spaceChat} />
+                            )}
+                            {isChat && <Chat spaceTitle={space.title} />}
+                            {isNotes && (
+                                <Notes
+                                    setIsNotes={setIsNotes}
+                                    setIsNote={setIsNote}
+                                    note={note}
+                                    setNote={setNote}
+                                />
                             )}
                         </div>
+                        {!isNotes && (
+                            <div className="ChatContainer">
+                                {isChat && (
+                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
+                                )}
+                            </div>
+                        )}
                         {renderModal()}
                     </div>
                 </div>

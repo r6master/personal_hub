@@ -645,47 +645,17 @@ io.on('connection', (socket) => {
             }
           }
 
-          if (transaction.event === commonTypes.MEMO_ADD) {
-            const results = await spaceProcessor.spaceMemo(
-              transaction.data,
-              socket.user_id
+          if (transaction.event === commonTypes.NOTE_ADD) {
+            const results = await spaceContentProcessor.spaceNoteAdd(
+              transaction.data
             );
-            if (results[commonTypes.MEMO_ADDED].is_success) {
-              spaces[transaction.data.space_id]['memos'] = [
-                ...spaces[transaction.data.space_id]['memos'],
-                results[commonTypes.USER_MEMO_ADD].memo_data,
-              ];
-
+            if (results[commonTypes.NOTE_ADD].is_success) {
               notifies.push({
                 ...transaction,
                 type: commonTypes.NOTIFY,
                 sender_id: commonTypes.SERVER_ID,
-                event: commonTypes.USER_MEMO_ADD,
-                data: results[commonTypes.USER_MEMO_ADD],
-              });
-
-              responses.push({
-                target_id: socket.id,
-                data: {
-                  ...transaction,
-                  type: commonTypes.RESPONSE,
-                  sender_id: commonTypes.SERVER_ID,
-                  event: commonTypes.MEMO_ADDED,
-                  data: {
-                    ...results[commonTypes.MEMO_ADDED],
-                  },
-                },
-              });
-            } else {
-              responses.push({
-                target_id: socket.id,
-                data: {
-                  ...transaction,
-                  type: commonTypes.RESPONSE,
-                  sender_id: commonTypes.SERVER_ID,
-                  event: commonTypes.MEMO_ADDED,
-                  data: results[commonTypes.MEMO_ADDED],
-                },
+                event: commonTypes.NOTE_ADD,
+                data: results[commonTypes.NOTE_ADD].result,
               });
             }
           }

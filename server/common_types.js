@@ -58,9 +58,7 @@
  const USER_INVITE = 'user_invite';
  const USER_INVITED = 'user_invited';
 
- const MEMO_ADD = 'memo_add';
- const MEMO_ADDED = 'memo_added';
- const USER_MEMO_ADD = 'user_memo_add'
+ const NOTE_ADD = 'note_add';
  const SCREEN_SHOT = 'screen_shot'
 
 
@@ -108,9 +106,7 @@
      USER_SPACE_CLOSE,
      USER_INVITE,
      USER_INVITED,
-     MEMO_ADD,
-     MEMO_ADDED,
-     USER_MEMO_ADD,
+     NOTE_ADD,
      BROADCAST_SIMPLE,
      SCREEN_SHARE,
      SCREEN_SHARED,

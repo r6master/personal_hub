@@ -10,7 +10,6 @@ import {
     removeSpaceContent,
     setSpaceActivatedContent,
     setSpaceContentControlZoom,
-    setSpaceContentControlPage,
     setSpaceContentControlPan,
     updateSpaceContentMarkup,
     removeSpaceContentMarkup,
@@ -18,6 +17,7 @@ import {
     setSpaceContentMarkupLaser,
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
+    updateSpaceNote,
 } from '../../actions';
 import * as types from './type';
 
@@ -163,6 +163,28 @@ export const subscribeHubSocket = (
                         space = {
                             ...space,
                             contents: contents,
+                        };
+
+                        let notes = [];
+                        for (let note of data.notes) {
+                            notes.push({
+                                description: note.description,
+                                id: note.id,
+                                timeCreated: note.time_created,
+                                title: note.title,
+                                url: note.url,
+                                type: note.type,
+                                openBy: {
+                                    id: note.creator_id,
+                                    name: `${note.first_name} ${note.last_name}`,
+                                    profileUrl: note.profile_url,
+                                },
+                            });
+                        }
+
+                        space = {
+                            ...space,
+                            notes: notes,
                         };
 
                         dispatch(setSpace(space));
@@ -543,6 +565,24 @@ export const subscribeHubSocket = (
 
                 if (transaction.event === types.ACK_CONTENT_REQUEST) {
                     onNotificationOpen('Open request has been sent', 'success');
+                }
+
+                if (transaction.event === types.NOTE_ADD) {
+                    dispatch(
+                        updateSpaceNote({
+                            description: transaction.data.description,
+                            id: transaction.data.id,
+                            timeCreated: transaction.data.time_created,
+                            title: transaction.data.title,
+                            url: transaction.data.url,
+                            type: transaction.data.type,
+                            openBy: {
+                                id: transaction.data.creator_id,
+                                name: `${transaction.data.first_name} ${transaction.data.last_name}`,
+                                profileUrl: transaction.data.profile_url,
+                            },
+                        }),
+                    );
                 }
             }),
         );
@@ -976,6 +1016,19 @@ const userSpaceJoin = (transaction_id, user) => {
                 type: 'join',
                 user: user,
             },
+        },
+    ]);
+};
+
+export const addNote = note => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: sender_id,
+            event: types.NOTE_ADD,
+            data: note,
         },
     ]);
 };

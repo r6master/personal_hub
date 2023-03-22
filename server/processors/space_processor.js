@@ -128,6 +128,18 @@ const spaceJoin = async (space_id, data) => {
       })
     );
 
+    let notes = await query.get_note_items_by_id(space_id);
+    await Promise.all(
+      notes.rows.map(async (element) => {
+        if (element.profile_url !== null) {
+          element.profile_url = await storage.convertResourceAddress(
+            element.profile_url
+          );
+        }
+        element.url = await storage.convertResourceAddress(element.url);
+      })
+    );
+
     let result = {
       [commonTypes.SPACE_JOINED]: {
         type: 'join_sync_data',
@@ -138,6 +150,7 @@ const spaceJoin = async (space_id, data) => {
           ...space.rows[0],
           users: users.rows,
           contents: contents.rows,
+          notes: notes.rows
         },
       },
     };
