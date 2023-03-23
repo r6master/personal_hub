@@ -305,48 +305,60 @@ const spaceContentClose = async (user_id, data) => {
 };
 
 const spaceNoteAdd = async (data) => {
-  //note_id: same as space id
-  //company_id: space's company_id
-  //privacy_level: space's privacy_level
+    try{
+        //note_id: same as space id
+        //company_id: space's company_id
+        //privacy_level: space's privacy_level
 
-  // store summary
-  await query.add_note_summary(
-    data.note_id,
-    data.creator_id,
-    data.company_id,
-    data.privacy_level
-  );
-
-  // store items
-  const item = await query.add_note_item(
-    data.note_id,
-    data.space_content_id,
-    data.resource_id,
-    data.creator_id,
-    data.title,
-    data.description
-  );
-
-  let items = await query.get_note_item_by_id(item.rows[0].id);
-  await Promise.all(
-    items.rows.map(async (element) => {
-      if (element.profile_url !== null) {
-        element.profile_url = await storage.convertResourceAddress(
-          element.profile_url
+        // store summary
+        await query.add_note_summary(
+            data.note_id,
+            data.creator_id,
+            data.company_id,
+            data.privacy_level
         );
-      }
-      element.url = await storage.convertResourceAddress(element.url);
-    })
-  );
 
-  const result = {
-    [commonTypes.NOTE_ADD]: {
-      is_success: true,
-      result: items.rows[0],
-      message: 'Close content',
-    },
-  };
-  return result;
+        // store items
+        const item = await query.add_note_item(
+            data.note_id,
+            data.space_content_id,
+            data.resource_id,
+            data.creator_id,
+            data.title,
+            data.description
+        );
+
+        let items = await query.get_note_items_by_id(data.note_id);
+        await Promise.all(
+            items.rows.map(async (element) => {
+            if (element.profile_url !== null) {
+                element.profile_url = await storage.convertResourceAddress(
+                element.profile_url
+                );
+            }
+            element.url = await storage.convertResourceAddress(element.url);
+            })
+        );
+
+        const result = {
+            [commonTypes.NOTE_ADD]: {
+            is_success: true,
+            result: items.rows[0],
+            message: 'Close content',
+            },
+        };
+        return result;
+    } catch (error) {
+        console.log(error.message);
+        return {
+            [commonTypes.NOTE_ADD]: {
+                is_success: false,
+                result: null,
+                message: error.message,
+            },
+          };
+    }
+ 
 };
 
 module.exports = {

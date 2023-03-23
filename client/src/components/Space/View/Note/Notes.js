@@ -53,9 +53,9 @@ const Notes = props => {
                     </div>
                     <div
                         className="Thumbnail"
-                        onClick={() => {
-                            setNote(note);
-                        }}
+                        // onClick={() => {
+                        //     setNote(note);
+                        // }}
                     >
                         <img src={note.url}></img>
                     </div>
@@ -94,9 +94,9 @@ const Notes = props => {
                     </div>
                     <div
                         className="Thumbnail"
-                        onClick={() => {
-                            setNote(note);
-                        }}
+                        // onClick={() => {
+                        //     setNote(note);
+                        // }}
                     >
                         <img src={note.url}></img>
                     </div>
@@ -110,8 +110,16 @@ const Notes = props => {
     };
 
     const handleAddNote = () => {
-        setIsAddMode(true);
-        setIsNote(true);
+        if(contents.length > 0) {
+            setIsAddMode(true);
+            setIsNote(true);
+        } else {
+            setNotificationStatus({
+                success: false,
+                open: true,
+                text: 'You need at least one content to create note',
+            });
+        }
     };
 
     return (
@@ -121,14 +129,13 @@ const Notes = props => {
             ) : (
                 <>
                     {isAddMode &&
-                        content.tempData &&
-                        content.tempData.note &&
-                        content.tempData.note.url ? (
+                    content.tempData &&
+                    content.tempData.note &&
+                    content.tempData.note.url ? (
                         <AddNote
                             setIsNote={setIsNote}
                             setIsAddMode={setIsAddMode}
                             content={content}
-                            setNotificationStatus={setNotificationStatus}
                         />
                     ) : (
                         <>
