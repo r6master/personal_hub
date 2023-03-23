@@ -598,19 +598,21 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if (timeLine.totalTime < currentTime) setActiveChapter(chapters[chapters.length - 1]);
-        const chapter = chapters.find((chapter, index) => {
-            let prevTime = chapters[index]?.timestamp.split(':');
-            let nextTime = chapters[index + 1]?.timestamp.split(':');
-            const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+        if (timeLine.totalTime.toFixed(5) <= currentTime) {
+            setActiveChapter(chapters[chapters.length - 1])
+        } else {
+            const chapter = chapters.find((chapter, index) => {
+                let prevTime = chapters[index]?.timestamp.split(':');
+                let nextTime = chapters[index + 1]?.timestamp.split(':');
+                const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
 
-            if (!nextTime) return chapter;
-            const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+                if (!nextTime) return chapter;
+                const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
 
-            if (currentTime >= prevSeconds && currentTime < nextSeconds) return chapter;
-        });
-
-        if (chapter) setActiveChapter(chapter);
+                if (currentTime >= prevSeconds && currentTime < nextSeconds) return chapter;
+            });
+            if (chapter) setActiveChapter(chapter);
+        }
     };
 
     // 동영상 시간 업데이트 함수
@@ -683,7 +685,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
-        if (!isControl) return;
+        if (!isControl || !timeLine.totalTime) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
@@ -696,7 +698,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChangeCommitted = () => {
-        if (!isControl) return;
+        if (!isControl || !timeLine.totalTime) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
@@ -713,6 +715,7 @@ const VideoViewer = props => {
     };
 
     const handlePreviousChapter = e => {
+        if (!timeLine.totalTime) return;
         let chapters = content.subContents;
         let idx = chapters.findIndex(el => el.id === activeChapter.id);
         if (idx === 0) return;
@@ -723,6 +726,7 @@ const VideoViewer = props => {
     };
 
     const handleNextChapter = e => {
+        if (!timeLine.totalTime) return;
         let chapters = content.subContents;
         let idx = chapters.findIndex(el => el.id === activeChapter.id);
         if (idx === chapters.length - 1) return;
@@ -784,6 +788,8 @@ const VideoViewer = props => {
     };
 
     const handleChangeTime = seconds => {
+        if (!timeLine.totalTime) return;
+        if (seconds > timeLine.totalTime) setActiveChapter(content.subContents[content.subContents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
         if (isControl && observedVideoElement) {
@@ -795,7 +801,6 @@ const VideoViewer = props => {
                     timeline: observedVideoElement.currentTime,
                 },
             };
-
             updateControl(types.TIMELINE_TOOL, control_data);
             applyControl(control_data);
         }
@@ -915,6 +920,7 @@ const VideoViewer = props => {
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime.toFixed(5)}
+                        total={timeLine.totalTime}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                         renderContentsOption={renderContentsOption}
                         isChapterOpen={isChapterOpen}
