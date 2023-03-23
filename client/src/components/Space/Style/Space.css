@@ -542,7 +542,7 @@
 }
 
 .ContentCloseModal {
-    position: absolute;
+    /* position: absolute;
     left: 328px;
     margin-top: -16px;
     display: flex;
@@ -556,13 +556,14 @@
     box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
 
     transform: rotate(-180deg);
-    animation: slideDown 300ms ease-in-out forwards;
+    animation: slideDown 300ms ease-in-out forwards; */
 }
 
 .ContentCloseModal .Item {
     display: flex;
+    align-items: flex-start;
     flex-direction: row;
-    align-items: center;
+
     padding: 8px;
     gap: 8px;
 }

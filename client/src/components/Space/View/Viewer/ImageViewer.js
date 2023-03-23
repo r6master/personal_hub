@@ -1172,7 +1172,8 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
             ) {
                 document.getElementById(`scroll-${content.id}`).style.left = '0px';
-                imageRef.current.style.justifyContent = 'flex-start';
+                // imageRef.current.style.justifyContent = 'flex-start';
+                imageRef.current.style.justifyContent = 'center';
             }
 
             if (

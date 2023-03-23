@@ -111,6 +111,7 @@ const Space = props => {
         type: null,
     });
     const ref = React.useRef(null);
+    const contentListRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
@@ -145,6 +146,9 @@ const Space = props => {
     };
     const [sampleData, setSampleData] = React.useState(null);
 
+    React.useEffect(() => {
+        console.log(contentListRef);
+    }, [contentListRef]);
     // initialize space
     React.useEffect(() => {
         try {
@@ -669,6 +673,7 @@ const Space = props => {
                     : null}
                 <div
                     className="ContentListBox"
+                    ref={contentListRef}
                     style={{
                         marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
                     }}
@@ -830,7 +835,12 @@ const Space = props => {
         <>
             {space && space !== {} && (
                 <div className="SpaceContainer">
-                    <div className="TopBarContainer">
+                    <div
+                        className="TopBarContainer"
+                        onClick={e => {
+                            console.log(contentListRef);
+                        }}
+                    >
                         <div className="LeftContainer">
                             <button
                                 className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
