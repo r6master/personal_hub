@@ -4,9 +4,8 @@ import CrossButton from '../../../../Common/Icon/Cross2';
 import { formatTimeHIS } from '../../../../../utils/formatTime';
 import ChevronDown from '../../../../Common/Icon/ChevronDownSmall2';
 
-const ChapterToolBar = props => {
-    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen } = props;
-    const [activeChapter, setActiveChapter] = React.useState(null);
+const ChapterViewer = props => {
+    const { content, onClose, onChangeTime, time, isControl, handleVideoChapterNotificationOpen, renderContentsOption, isChapterOpen, setActiveChapter, activeChapter, total } = props;
     const [isExpandChapter, setIsExpandChapter] = React.useState(null);
     const [isSnapShotError, setIsSnapShotError] = React.useState(false);
 
@@ -39,24 +38,30 @@ const ChapterToolBar = props => {
             let nowSeconds = +nowTime[0] * 60 * 60 + +nowTime[1] * 60 + +nowTime[2];
             let isActivate = false;
 
-            if (i === chapters.length - 1) {
-                if (chapters.length === 1) {
-                    isActivate = true;
+            if (activeChapter.id === chapters[i].id) {
+                isActivate = true
+            }
+            else {
+                if (i === chapters.length - 1) {
+                    if (chapters.length === 1) {
+                        isActivate = true;
+                    } else {
+                        let prevTime = chapters[i - 1].timestamp.split(':');
+                        let prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+                        if (prevSeconds < time && nowSeconds <= time) {
+                            isActivate = true;
+                        }
+                    }
                 } else {
-                    let prevTime = chapters[i - 1].timestamp.split(':');
-                    let prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
-                    if (prevSeconds < time && nowSeconds <= time) {
+                    let nextTime = chapters[i + 1].timestamp.split(':');
+                    let nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+
+                    if (i < chapters.length && nowSeconds <= time && nextSeconds > time && nextSeconds <= total) {
                         isActivate = true;
                     }
                 }
-            } else {
-                let nextTime = chapters[i + 1].timestamp.split(':');
-                let nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
-
-                if (i < chapters.length && nowSeconds <= time && nextSeconds > time) {
-                    isActivate = true;
-                }
             }
+
 
             result.push(
                 <div
@@ -70,9 +75,10 @@ const ChapterToolBar = props => {
                         <div
                             className="MainFrame"
                             onClick={e => {
-                                if (isControl) {
+                                if (isControl && total) {
                                     handleVideoChapterNotificationOpen(chapters[i].title)
                                     onChangeTime(nowSeconds);
+                                    setActiveChapter(chapters[i])
                                 }
                             }}
                             style={{ cursor: isControl ? 'pointer' : 'default' }}
@@ -156,4 +162,4 @@ const ChapterToolBar = props => {
     );
 };
 
-export default ChapterToolBar;
+export default ChapterViewer;

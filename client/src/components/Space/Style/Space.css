@@ -2035,6 +2035,15 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
+.VideoViewer .BottomFrame .Button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.VideoViewer .BottomFrame .Button:disabled label {
+    cursor: default;
+}
+
 .VideoViewer .BottomFrame .Button label {
     cursor: pointer;
 }
