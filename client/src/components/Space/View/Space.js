@@ -27,6 +27,7 @@ import {
 import Chat from './Chat/Chat';
 import Notes from './Note';
 import Notification from '../../Common/ETC/Notification';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
@@ -105,6 +106,14 @@ const Space = props => {
         message: null,
         type: null,
     });
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const ref = React.useRef(null);
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
@@ -139,6 +148,17 @@ const Space = props => {
         }
     };
     const [sampleData, setSampleData] = React.useState(null);
+
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
 
     // initialize space
     React.useEffect(() => {
@@ -1011,6 +1031,7 @@ const Space = props => {
                                     note={note}
                                     setNote={setNote}
                                     isControl={space.users.controller === currentUser.data.id}
+                                    setNotificationStatus={setNotificationStatus}
                                 />
                             )}
                         </div>
@@ -1069,6 +1090,16 @@ const Space = props => {
                     onCancel={toggleExitModal}
                 />
             )}
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
+            />
         </>
     );
 };
