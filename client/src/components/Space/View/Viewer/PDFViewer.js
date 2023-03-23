@@ -90,7 +90,7 @@ const PDFViewer = props => {
     let totalHeight = 0,
         maxWidth = 0;
     let isDrag = false;
-    const bufferSendRate = 100; //0.1sec
+    const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
 
     const RENDER_WINDOW_SIZE = 5;
@@ -251,7 +251,9 @@ const PDFViewer = props => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
 
         initLaserBuffer();
-        drawLaser(content.tempData.laser.data, content.tempData.laser.page);
+
+        renderingManager({ data: content.tempData.laser.data, page: content.tempData.laser.page });
+        // drawLaser(content.tempData.laser.data, content.tempData.laser.page);
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
@@ -888,18 +890,19 @@ const PDFViewer = props => {
 
     const renderingManager = object => {
         //check duplicated data
-        const newPoint = object.data[0];
+        const newPoint = object.data;
         const lastPoint = laserBuffer.current.lastPoint;
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
-                drawLaser(object.data, object.page);
-            } else {
-                console.log('currently something is rendering, skipping it');
-            }
+                //set buffer
+                setLaserBufferData(object.data[0]);
 
-            //request to send
-            setLaserBufferData(object.data[0]);
+                drawLaser(object.data, object.page);
+                // drawLaser2(object.data, object.page);
+            } else {
+                console.log(`[${newPoint.toString()}] currently something is rendering, skipping it`);
+            }
         }
     };
 
@@ -1688,31 +1691,40 @@ const PDFViewer = props => {
         }
     };
 
+    const sendLaserBuffer = () => {
+        if (laserBuffer.current.data.length > 1) {
+            const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
+
+            console.log(`${sendData.data.length} points sent`);
+
+            //send data
+            addMarkup(types.POINTING_TOOL, sendData);
+
+            //clear sent window buffer
+            setLaserBufferData();
+        }
+    }
+
     const startLaserBufferSender = (contentID, page, mode) => {
         laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, page, mode);
 
         //repeat interval init
         laserBuffer.current.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.current.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
-
-                // console.log(`${sendData.data.length} points sent`);
-
-                //send data
-                addMarkup(types.POINTING_TOOL, sendData);
-
-                //clear sent window buffer
-                setLaserBufferData();
-            }
+            sendLaserBuffer();
         }, bufferSendRate);
     };
 
     const quitLaserBufferSender = () => {
-        //release interval object
+        //send not sent data
+        if (laserBuffer.current.sendIntervalObject && laserBuffer.current.data) {
+            sendLaserBuffer();
+        }
         clearInterval(laserBuffer.current.sendIntervalObject);
+        laserBuffer.current.sendIntervalObject = null;
 
         initLaserBuffer();
+        console.log('clear buffer')
     };
 
     const drawLaserStart = (x, y) => {
@@ -1752,9 +1764,10 @@ const PDFViewer = props => {
                         temporary: true,
                     },
                 );
+                
                 fabricObjects[page].add(path);
                 path.animate('opacity', '0', {
-                    duration: 200,
+                    duration: bufferSendRate,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
                         if (path.temporary === true) {
@@ -1762,16 +1775,16 @@ const PDFViewer = props => {
                         } else {
                             console.log('FAIL TO REMOVE LASER');
                         }
+                        isRendering.current = false;
                     },
                 });
 
                 laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
                 laserBuffer.current.page = drawPage;
 
-                // console.log(`handed path ${pathArray.toString()}, path ${arrPoint.toString()}`);
-
                 laser.current = [];
                 isRendering.current = false;
+              
             }
         } catch (error) {
             isRendering.current = false;
@@ -1978,6 +1991,22 @@ const PDFViewer = props => {
                 fabricObjects[page].renderAll();
             }
         });
+    };
+
+    const removeLaserObject = (page) => {
+        if (!fabricObjects[page]) return;
+        try {
+            console.log(`deleting lasers : ${fabricObjects[page]._objects.length}`);
+            fabricObjects[page].getObjects().map(object=>{
+                if(object.type =='laser') {
+                    fabricObjects[page].remove(object);
+                }
+            })
+
+            fabricObjects[page].renderAll();
+        } catch(error) {
+            console.log(`[${page}] error while removing laser ${error}`);
+        }
     };
 
     const cleanObject = () => {

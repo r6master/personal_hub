@@ -328,7 +328,8 @@ const Space = props => {
 
         try {
             const result = [];
-            if (space.users.controller) {
+            
+            if (Object.keys(space.users.attendees).indexOf(space.users.controller) >= 0) {
                 result.push(
                     <div key={space.users.controller} className="Avatar">
                         <UserAvatar
