@@ -16,6 +16,7 @@ const ContentListItem = props => {
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
     const currentUserID = useSelector(state => state.current_user.data.id);
+    // const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(() => {
         let title = '';
@@ -65,35 +66,36 @@ const ContentListItem = props => {
     }, []);
 
     const renderThumbnail =
-        content.info.thumbnailUrl || (content.info.type === 'image' && content.info.url) ? (
-            <div
-                style={{
-                    width: '24px',
-                    height: '24px',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                }}
-            >
-                <img
-                    src={
-                        content.info.type === 'image' ? content.info.url : content.info.thumbnailUrl
-                    }
-                    alt="thumbnail_image"
-                    style={{ maxWidth: '24px', maxHeight: '24px' }}
-                    cross-origin="use-credentials"
-                />
-            </div>
-        ) : (
-            <div className="ContentIconBox">
-                <ContentIcon type={content.info.type} size={24} />
-            </div>
-        );
-        var timer;
+        // isImgError === false && (content.info.thumbnailUrl || (content.info.type === 'image' && content.info.url)) ? (
+        //     <div
+        //         style={{
+        //             width: '24px',
+        //             height: '24px',
+        //             display: 'flex',
+        //             justifyContent: 'center',
+        //             alignItems: 'center',
+        //         }}
+        //     >
+        //         <img
+        //             src={
+        //                 content.info.type === 'image' ? content.info.url : content.info.thumbnailUrl
+        //             }
+        //             alt="thumbnail_image"
+        //             style={{ maxWidth: '24px', maxHeight: '24px' }}
+        //             cross-origin="use-credentials"
+        //             onError={() => setIsImgError(true)}
+        //         />
+        //     </div>
+        // ) : (
+        <div className="ContentIconBox">
+            <ContentIcon type={content.info.type} size={24} />
+        </div>
+    // );
+    var timer;
     const touchstart = e => {
         e.preventDefault();
         if (!timer) {
-            timer = setTimeout(()=>handleOpenCloseModal(e), 800);
+            timer = setTimeout(() => handleOpenCloseModal(e), 800);
         }
     };
 
@@ -119,9 +121,8 @@ const ContentListItem = props => {
                 <div className="ContentTitleContainer">
                     <StyledTooltipItem value={title} className="TitleFrame Body2 " />
                     <StyledTooltipItem
-                        value={`opened by ${
-                            content.openBy.id === currentUserID ? 'you' : content.openBy.name
-                        }`}
+                        value={`opened by ${content.openBy.id === currentUserID ? 'you' : content.openBy.name
+                            }`}
                         className={
                             'Caption2 ' + (content.isActivated === true ? 'UserSelect' : 'User')
                         }
