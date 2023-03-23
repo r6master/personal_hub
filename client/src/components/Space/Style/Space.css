@@ -2839,7 +2839,7 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     display: flex;
     flex-direction: row;
-    z-index: 102;
+    z-index: 90;
 }
 
 .ControlButtonsContainer {

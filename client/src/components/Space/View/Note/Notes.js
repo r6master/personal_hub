@@ -10,7 +10,7 @@ import { getLocalTime } from '../../../../utils/getLocalTime';
 import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 
 const Notes = props => {
-    const { setIsNote, note, setNote, setIsNotes, isControl } = props;
+    const { setIsNote, note, setNote, setIsNotes, isControl, setNotificationStatus } = props;
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const notes = useSelector(state => state.space.notes);
@@ -121,13 +121,14 @@ const Notes = props => {
             ) : (
                 <>
                     {isAddMode &&
-                    content.tempData &&
-                    content.tempData.note &&
-                    content.tempData.note.url ? (
+                        content.tempData &&
+                        content.tempData.note &&
+                        content.tempData.note.url ? (
                         <AddNote
                             setIsNote={setIsNote}
                             setIsAddMode={setIsAddMode}
                             content={content}
+                            setNotificationStatus={setNotificationStatus}
                         />
                     ) : (
                         <>
