@@ -85,9 +85,6 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
-    React.useEffect(() => {
-        console.log({ activeFabricObject });
-    }, [activeFabricObject]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -777,9 +774,6 @@ const ImageViewer = props => {
                 fabricObject.current.renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
-                console.log(
-                    `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
-                );
 
                 laser.current = [];
                 isRendering = false;
@@ -864,7 +858,7 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.current.add(target); // console.log(fabricObject.current.getActiveObject());
+        fabricObject.current.add(target);
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());

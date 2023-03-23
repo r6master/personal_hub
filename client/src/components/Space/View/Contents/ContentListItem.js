@@ -161,7 +161,6 @@ const ContentListItem = props => {
     const open = Boolean(anchorEl);
 
     const handleCloseModalOpen = event => {
-        console.log(open);
         event.preventDefault();
         event.stopPropagation();
         setAnchorEl(event.currentTarget);
@@ -192,7 +191,6 @@ const ContentListItem = props => {
     }, [content && content.isActivated]);
 
     const handleActivateContent = async () => {
-        console.log(open, '!!!');
         if (open) return;
         if (content.isActivated) {
             setIsActivate(!isActivate);
@@ -209,7 +207,6 @@ const ContentListItem = props => {
         if (ref.current && !ref.current.contains(event.target)) {
             // setIsCloseDropDown(false);
             setAnchorEl(null);
-            console.log(anchorEl);
         }
     };
 

@@ -6,14 +6,15 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
+    const [isImgError, setIsImgError] = React.useState(false);
 
     const renderThumbnail = () => {
-        if (!content.thumbnail_url && content.type !== 'image')
+        if (isImgError === true || (!content.thumbnail_url && content.type !== 'image'))
             return <ContentIcon type={content.type} size={32} />;
 
-        if (!content.thumbnail_url && content.type === 'image') return <img src={content.url} />;
+        if (!content.thumbnail_url && content.type === 'image') return <img src={content.url} onError={() => setIsImgError(true)} />;
 
-        return <img src={content.thumbnail_url} />;
+        return <img src={content.thumbnail_url} onError={() => setIsImgError(true)} />;
     };
 
     return (
@@ -28,7 +29,7 @@ const ContentBox = props => {
                 >
                     <div
                         className={
-                            content.thumbnail_url || content.type === 'image'
+                            isImgError === false && (content.thumbnail_url || content.type === 'image')
                                 ? 'ContentBox ContentBoxWithoutBorder'
                                 : 'ContentBox'
                         }
@@ -44,9 +45,8 @@ const ContentBox = props => {
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption2">{`${
-                        getLocalTime(content.time_created).fullDate
-                    }`}</div>
+                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
+                        }`}</div>
                     <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>

@@ -39,6 +39,7 @@ const ContentTable = props => {
         success: undefined,
         text: '',
     });
+    // const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(async () => {
         return () => {};
@@ -153,7 +154,7 @@ const ContentTable = props => {
         if (is_success) {
             setNotification({ open: true, success: true, text: 'Name Changed!' });
             dispatch(setContentData({ ...targetContent, title: newTitle }));
-            console.log();
+
             onSearchContents();
         } else {
             setNotification({ open: true, success: false, text: 'Name Change Failed!' });
@@ -245,7 +246,7 @@ const ContentTable = props => {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        {content.thumbnail_url || (content.type === 'image' && content.url) ? (
+                        {/* {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ? (
                             <div
                                 style={{
                                     width: '24px',
@@ -264,13 +265,14 @@ const ContentTable = props => {
                                     alt="thumbnail_image"
                                     style={{ maxWidth: '24px', maxHeight: '24px' }}
                                     cross-origin="use-credentials"
+                                    onError={() => setIsImgError(true)}
                                 />
                             </div>
-                        ) : (
-                            <div className="ContentIconBox">
-                                <ContentIcon type={content.type} size={24} />
-                            </div>
-                        )}
+                        ) : ( */}
+                        <div className="ContentIconBox">
+                            <ContentIcon type={content.type} size={24} />
+                        </div>
+                        {/* )} */}
                         <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
                             {content.title}
                         </span>

@@ -27,6 +27,7 @@ import {
 import Chat from './Chat/Chat';
 import Notes from './Note';
 import Notification from '../../Common/ETC/Notification';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
@@ -110,6 +111,14 @@ const Space = props => {
         message: null,
         type: null,
     });
+    const [notificationStatus, setNotificationStatus] = React.useState({
+        open: false,
+        success: undefined,
+        successText: '',
+        failText: '',
+        text: '',
+        progress: 0,
+    });
     const ref = React.useRef(null);
     const contentListRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
@@ -146,9 +155,17 @@ const Space = props => {
     };
     const [sampleData, setSampleData] = React.useState(null);
 
-    React.useEffect(() => {
-        console.log(contentListRef);
-    }, [contentListRef]);
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
+
     // initialize space
     React.useEffect(() => {
         try {
@@ -218,7 +235,6 @@ const Space = props => {
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
-        console.log(data);
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -317,7 +333,8 @@ const Space = props => {
 
         try {
             const result = [];
-            if (space.users.controller) {
+
+            if (Object.keys(space.users.attendees).indexOf(space.users.controller) >= 0) {
                 result.push(
                     <div key={space.users.controller} className="Avatar">
                         <UserAvatar
@@ -835,12 +852,7 @@ const Space = props => {
         <>
             {space && space !== {} && (
                 <div className="SpaceContainer">
-                    <div
-                        className="TopBarContainer"
-                        onClick={e => {
-                            console.log(contentListRef);
-                        }}
-                    >
+                    <div className="TopBarContainer">
                         <div className="LeftContainer">
                             <button
                                 className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
@@ -1084,6 +1096,16 @@ const Space = props => {
                     onCancel={toggleExitModal}
                 />
             )}
+            <InfoNotification
+                isOpen={notificationStatus.open}
+                progressValue={notificationStatus.progress}
+                text={notificationStatus.text}
+                onOpen={handleNotificationStatusClose}
+                buttonText={'Cancel'}
+                isSuccess={notificationStatus.success}
+                successText={notificationStatus.successText}
+                failText={notificationStatus.failText}
+            />
         </>
     );
 };

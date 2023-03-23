@@ -63,6 +63,7 @@ function ContentDetailDrawer(props) {
     const searchRef = React.useRef(null);
     // const [isAccessOptionOpen, setIsAccessOptionOpen] = React.useState(false);
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
+    const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(() => {
         setDescriptionData(content.description);
@@ -488,7 +489,7 @@ function ContentDetailDrawer(props) {
                     </div>
                     <div className="ContentDetailList">
                         <div className="ContentThumbnail">
-                            {content.thumbnail_url || (content.type === 'image' && content.url) ? (
+                            {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ? (
                                 <img
                                     src={
                                         content.type === 'image'
@@ -497,6 +498,7 @@ function ContentDetailDrawer(props) {
                                     }
                                     alt="thumbnail_image"
                                     cross-origin="use-credentials"
+                                    onError={() => setIsImgError(true)}
                                 />
                             ) : (
                                 <div className="ContentDefaultThumbnail">
@@ -615,9 +617,8 @@ function ContentDetailDrawer(props) {
                                     disabled={isEditPossible ? false : true}
                                 />
                                 {isEditPossible ? (
-                                    <span className="Caption1 WordCount">{`${
-                                        descriptionData ? descriptionData.length : 0
-                                    } / 150`}</span>
+                                    <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0
+                                        } / 150`}</span>
                                 ) : (
                                     ''
                                 )}

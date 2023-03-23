@@ -33,7 +33,14 @@ const InfoNotification = props => {
         if (failText && failText.length > 1 && failText.search(/\s/) != -1) {
             setTime(3000);
         }
-    }, [text, successText, failText])
+    }, [text, successText, failText]);
+
+    const initNotification = () => {
+        setIsOpenNotification(false);
+        setSuccess(null);
+        setProgress(null);
+        setTime(1000);
+    }
 
     const handleClose = () => {
         if (isOpenNotification) {
@@ -50,7 +57,7 @@ const InfoNotification = props => {
                 progress: 0,
             });
         }
-        setIsOpenNotification(false);
+        initNotification();
     };
 
     React.useEffect(() => {
