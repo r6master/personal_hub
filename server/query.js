@@ -4143,7 +4143,7 @@ const query = {
           INNER JOIN users AS u
           ON NI.creator_id = u.id
           INNER JOIN space_contents AS SC
-          ON NI.space_content_id = SC.id
+          ON NI.original_resource_id = SC.id
           INNER JOIN content_type AS CT
           ON SC.type = CT.id
           WHERE NI.note_id = $1
@@ -4152,27 +4152,6 @@ const query = {
           [note_id]
         )
     },
-
-    get_note_item_by_id: (note_id) =>{
-      return pool.query(
-      `
-      SELECT 
-          NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
-          CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
-      FROM note_item AS NI
-      JOIN resource AS RS
-      ON RS.id = NI.resource_id
-      INNER JOIN users AS u
-      ON NI.creator_id = u.id
-      INNER JOIN space_contents AS SC
-      ON NI.space_content_id = SC.id
-      INNER JOIN content_type AS CT
-      ON SC.type = CT.id
-      WHERE NI.id = $1
-      `,
-        [note_id]
-      )
-  },
 };
 
 module.exports = query;

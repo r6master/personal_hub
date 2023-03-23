@@ -796,10 +796,7 @@ const ImageViewer = props => {
                 fabricObject.current.renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
-                console.log(
-                    `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
-                );
-
+ 
                 laser.current = [];
                 isRendering = false;
                 fabricObject.current.on('object:added', handleAddedObject);
