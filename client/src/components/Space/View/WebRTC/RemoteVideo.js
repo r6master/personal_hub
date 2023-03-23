@@ -19,7 +19,7 @@ const RemoteVideo = props => {
         currentUserID,
         isQuickCapture,
         setIsQuickCapture,
-        isNote
+        isNote,
     } = props;
     const dispatch = useDispatch();
     const videoStream = useRef(null);
@@ -121,7 +121,9 @@ const RemoteVideo = props => {
             const canvas = document.createElement('canvas');
             canvas.width = videoStream.current.videoWidth * ratio;
             canvas.height = videoStream.current.videoHeight * ratio;
-            canvas.getContext('2d').drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
+            canvas
+                .getContext('2d')
+                .drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
                 const result = await handleUploadContent({
@@ -135,11 +137,13 @@ const RemoteVideo = props => {
                 }
 
                 if (isNote) {
-                    dispatch(updateSpaceTempNote({
-                        contentId: content.id,
-                        imageContentId: result.imageContentId,
-                        url: result.url
-                    }));
+                    dispatch(
+                        updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url,
+                        }),
+                    );
                 }
             });
         }
