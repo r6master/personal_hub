@@ -188,6 +188,7 @@ const VideoViewer = props => {
 
     React.useEffect(() => {
         if (content.isActivated && (isQuickCapture || isNote)) {
+            handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
             canvas.width = ref.current.videoWidth * ratio;
