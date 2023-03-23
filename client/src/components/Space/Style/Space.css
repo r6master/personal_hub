@@ -404,17 +404,7 @@
     }
 }
 
-@keyframes slideLeft {
-    0% {
-        opacity: 0;
-        transform: translateX(300px)
-    }
 
-    100% {
-        opacity: 1;
-        transform: translateX(0px)
-    }
-}
 
 @keyframes slideUpOUT {
     0% {
@@ -2818,10 +2808,11 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     right: 0;
     top: 0;
-    position: absolute;
+
     display: flex;
     flex-direction: row;
     z-index: 102;
+ 
 }
 
 .ControlButtonsContainer {
