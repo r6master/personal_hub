@@ -32,6 +32,7 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBar,
+    updateSpaceTempNote
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
@@ -47,7 +48,8 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        renderContentsOption
+        renderContentsOption,
+        isNote
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -197,23 +199,34 @@ const VideoViewer = props => {
     // }, [isControl]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
             canvas.width = ref.current.videoWidth * ratio;
             canvas.height = ref.current.videoHeight * ratio;
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
+            canvas.toBlob(async function (blob) {
                 const date = new Date();
-                handleUploadContent({
+                const result = await handleUploadContent({
                     title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
-                setIsQuickCapture(false);
+                if (isQuickCapture) {
+                    openContent(space.id, result.contentId);
+                    setIsQuickCapture(false);
+                }
+
+                if (isNote) {
+                    dispatch(updateSpaceTempNote({
+                        contentId: content.id,
+                        imageContentId: result.imageContentId,
+                        url: result.url
+                    }));
+                }
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     //toolbar option이 변경되었을때 tool option 설정
     const setToolEventHandler = (tool, fCanvas) => {
@@ -826,7 +839,7 @@ const VideoViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -874,7 +887,11 @@ const VideoViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({

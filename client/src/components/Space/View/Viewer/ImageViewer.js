@@ -22,6 +22,7 @@ import {
     removeContentMarkUps,
     setSpaceContentControlZoom,
     setSpaceToolBar,
+    updateSpaceTempNote,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -37,8 +38,15 @@ import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote
+    } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -56,6 +64,7 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [targetText, setTargetText] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -84,6 +93,9 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+    React.useEffect(() => {
+        console.log({ activeFabricObject });
+    }, [activeFabricObject]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -197,6 +209,12 @@ const ImageViewer = props => {
         if (!fabricObject.current) return;
         if (isControl) {
             setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
         } else {
             eventOff();
         }
@@ -209,21 +227,32 @@ const ImageViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(imageRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                    }
+
+                    if (isNote) {
+                        dispatch(updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url
+                        }));
+                    }
                 });
-                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -374,13 +403,14 @@ const ImageViewer = props => {
     const setToolEventHandler = (tool, fCanvas) => {
         try {
             if (!isControl) return;
+            fCanvas.discardActiveObject();
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
-            if (tool.mode !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-            }
+            // if (tool.mode !== types.TEXT_TOOL) {
+            //     fCanvas.discardActiveObject();
+            // }
 
             if (tool.mode === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -594,6 +624,8 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
+        if (toolbar.mode !== types.TEXT_TOOL) return;
+
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -831,7 +863,6 @@ const ImageViewer = props => {
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
-
             return;
         }
         let target = new fabric.IText('', {
@@ -852,7 +883,7 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.current.add(target);
+        fabricObject.current.add(target); // console.log(fabricObject.current.getActiveObject());
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());
@@ -876,6 +907,7 @@ const ImageViewer = props => {
 
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
+                // setActiveFabricObject(null);
             } else {
                 fabricObject.current.remove(target);
             }
@@ -1312,7 +1344,7 @@ const ImageViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -1360,7 +1392,11 @@ const ImageViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({
@@ -1375,7 +1411,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}

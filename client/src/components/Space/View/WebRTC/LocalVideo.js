@@ -16,6 +16,7 @@ import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
+import { updateSpaceTempNote } from '../../../../actions';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -29,6 +30,7 @@ const LocalVideo = props => {
         content,
         isQuickCapture,
         setIsQuickCapture,
+        isNote
     } = props;
     const [isCAM, setIsCAM] = useState(false);
     const ref = useRef(null);
@@ -62,7 +64,7 @@ const LocalVideo = props => {
                 navigator.mediaDevices
                     .enumerateDevices()
                     .then(function (devices) {
-                        devices.forEach(function (device) {});
+                        devices.forEach(function (device) { });
                     })
                     .catch(function (err) {
                         onNotificationOpen(err.name + ': ' + err.message, 'error');
@@ -187,7 +189,7 @@ const LocalVideo = props => {
                 subscribeWebRtcSocket(dispatch, spaceID, currentUserID);
                 joinWebRTC(spaceID, currentUserID);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [attendees && attendees[currentUserID].networkWebrtc]);
 
     useEffect(() => {
@@ -216,7 +218,7 @@ const LocalVideo = props => {
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (content && content.isActivated && isQuickCapture) {
+        if (content && content.isActivated && (isQuickCapture || isNote)) {
             const ratio = getRatio(
                 ref.current.videoWidth,
                 ref.current.videoHeight,
@@ -227,19 +229,31 @@ const LocalVideo = props => {
             canvas.width = ref.current.videoWidth * ratio;
             canvas.height = ref.current.videoHeight * ratio;
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
+            canvas.toBlob(async function (blob) {
                 const date = new Date();
                 handleUploadContent({
-                    title: `qc-${content.openBy.name}${
-                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
-                    }-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${content.openBy.name}${content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
+                        }-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
-                setIsQuickCapture(false);
+                if (isQuickCapture) {
+                    openContent(space.id, result.contentId);
+                    setIsQuickCapture(false);
+                }
+
+                if (isNote) {
+                    dispatch(
+                        updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url,
+                        }),
+                    );
+                }
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     const changeImageTrack = async isPlay => {
         if (!ref || !ref.current || !ref.current.srcObject || content.user_id !== currentUserID)
@@ -351,8 +365,8 @@ const LocalVideo = props => {
             let control_play =
                 content.controls !== null
                     ? content.controls.find(element => {
-                          if (element && element.mode === types.PLAY_TOOL) return element;
-                      })
+                        if (element && element.mode === types.PLAY_TOOL) return element;
+                    })
                     : [];
             const result = control_play && control_play.data ? control_play.data.isPlay : true;
             setIsPlay(result);
@@ -529,7 +543,7 @@ const LocalVideo = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -577,14 +591,17 @@ const LocalVideo = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
                 open: true,
                 success: false,
-                successText: 'Quick Capture could not be added',
                 failText: `${e.message}`,
             });
         }

@@ -19,6 +19,7 @@ import {
     updateContentMarkUps,
     setSpaceToolBar,
     resetContentMarkUps,
+    updateSpaceTempNote
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -37,8 +38,15 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const PDFViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote,
+    } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
@@ -135,6 +143,7 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         resizePosition();
+        console.log('resize');
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
             document.getElementById(`pdfViewer_${content.id}`).clientWidth,
@@ -203,6 +212,12 @@ const PDFViewer = props => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
 
         setToolEvents({ mode: types.WAND_TOOL });
+        dispatch(
+            setSpaceToolBar({
+                mode: types.WAND_TOOL,
+                option: null,
+            }),
+        );
     }, [isControl]);
 
     //markup 변경이 일어났을때
@@ -240,21 +255,32 @@ const PDFViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                    }
+
+                    if (isNote) {
+                        dispatch(updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url
+                        }));
+                    }
                 });
-                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -2063,7 +2089,7 @@ const PDFViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -2111,7 +2137,11 @@ const PDFViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({
@@ -2131,7 +2161,7 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.PDF_TOOL}
