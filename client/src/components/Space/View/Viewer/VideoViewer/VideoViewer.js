@@ -12,6 +12,7 @@ import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
 import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
+import PageLoading from '../../../../Common/ETC/PageLoading';
 import PauseIcon from '../../../../Common/Icon/Pause';
 import {
     coordinateToPathRatio,
@@ -64,6 +65,7 @@ const VideoViewer = props => {
     const [isPlay, setIsPlay] = React.useState(false);
     const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
+    const [isLoading, setIsLoading] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
@@ -93,6 +95,14 @@ const VideoViewer = props => {
     React.useEffect(() => {
         // initFabric();
     }, [screen]);
+
+    React.useEffect(() => {
+        setIsLoading(true);
+        const observedVideoElement = ref && ref.current;
+        if (observedVideoElement && observedVideoElement.duration) {
+            setIsLoading(false)
+        }
+    }, [content])
 
     //toolbar 변경이 일어났을때
     // React.useEffect(() => {
@@ -997,6 +1007,7 @@ const VideoViewer = props => {
                         )}
                     </>
                 </div>
+                {isLoading && <PageLoading />}
                 <InfoNotification
                     isOpen={notificationStatus.open}
                     progressValue={notificationStatus.progress}
