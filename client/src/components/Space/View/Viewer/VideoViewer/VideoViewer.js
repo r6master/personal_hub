@@ -598,7 +598,7 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if (timeLine.totalTime.toFixed(5) <= currentTime) {
+        if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setActiveChapter(chapters[chapters.length - 1])
         } else {
             const chapter = chapters.find((chapter, index) => {
@@ -723,6 +723,7 @@ const VideoViewer = props => {
         let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
         handleChangeTime(seconds);
         setActiveChapter(chapters[idx - 1]);
+        handleVideoChapterNotificationOpen(chapters[idx - 1].title);
     };
 
     const handleNextChapter = e => {
@@ -734,6 +735,7 @@ const VideoViewer = props => {
         let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
         handleChangeTime(seconds);
         setActiveChapter(chapters[idx + 1]);
+        handleVideoChapterNotificationOpen(chapters[idx + 1].title);
     };
 
     // const handleFastBackward = e => {
