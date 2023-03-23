@@ -8,7 +8,7 @@ import { fetchToken } from '../../../../utils/auth';
 import axios from 'axios';
 
 const AddNote = props => {
-    const { setIsNote, setIsAddMode, content, setNotificationStatus } = props;
+    const { setIsNote, setIsAddMode, content } = props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
     const space = useSelector(state => state.space);
@@ -48,7 +48,6 @@ const AddNote = props => {
         });
         setIsAddMode(false);
         setIsNote(false);
-        setNotificationStatus({ open: true, success: true, text: 'Save!' });
     };
 
     const handleChangeDescription = e => {

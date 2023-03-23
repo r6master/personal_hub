@@ -4092,14 +4092,14 @@ const query = {
       [note_id, creator_id, company_id, privacy_level]
     ),
 
-    add_note_item: (note_id, original_resource_id, resource_id, creator_id, title, description) =>{
+    add_note_item: (note_id, space_content_id, resource_id, creator_id, title, description) =>{
     return pool.query(
         `
         INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
         VALUES ($1, $2, $3, $4, $5, $6)
 
         returning id;`,
-      [note_id, original_resource_id, resource_id, creator_id, title, description]
+      [note_id, space_content_id, resource_id, creator_id, title, description]
     )},
 
     delete_note: (note_id) =>
@@ -4114,7 +4114,7 @@ const query = {
     delete_note_item: (item_id) =>
     pool.query(
         `
-        DELETE FROM note_
+        DELETE FROM note_item
         WHERE id = $1
         `,
       [item_id]
@@ -4135,18 +4135,18 @@ const query = {
         return pool.query(
         `
         SELECT 
-          NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
-          CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
-          FROM note_item AS NI
-          JOIN resource AS RS
-          ON RS.id = NI.resource_id
-          INNER JOIN users AS u
-          ON NI.creator_id = u.id
-          INNER JOIN space_contents AS SC
-          ON NI.original_resource_id = SC.id
-          INNER JOIN content_type AS CT
-          ON SC.type = CT.id
-          WHERE NI.note_id = $1
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
+            FROM note_item AS NI
+            JOIN resource AS RS
+                ON RS.id = NI.resource_id
+            INNER JOIN users AS u
+                ON NI.creator_id = u.id
+            INNER JOIN space_contents AS SC
+                ON NI.space_content_id = SC.id
+            INNER JOIN content_type AS CT
+                ON SC.type = CT.id
+            WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
           [note_id]
