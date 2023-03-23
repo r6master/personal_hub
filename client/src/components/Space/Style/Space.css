@@ -404,17 +404,7 @@
     }
 }
 
-@keyframes slideLeft {
-    0% {
-        opacity: 0;
-        transform: translateX(300px)
-    }
 
-    100% {
-        opacity: 1;
-        transform: translateX(0px)
-    }
-}
 
 @keyframes slideUpOUT {
     0% {
@@ -551,7 +541,7 @@
     color: #ffffff;
 }
 
-.ContentCloseModal {
+/* .ContentCloseModal {
     position: absolute;
     left: 328px;
     margin-top: -16px;
@@ -567,12 +557,13 @@
 
     transform: rotate(-180deg);
     animation: slideDown 300ms ease-in-out forwards;
-}
+} */
 
 .ContentCloseModal .Item {
     display: flex;
+    align-items: flex-start;
     flex-direction: row;
-    align-items: center;
+
     padding: 8px;
     gap: 8px;
 }
@@ -2836,7 +2827,7 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     right: 0;
     top: 0;
-    position: absolute;
+
     display: flex;
     flex-direction: row;
     z-index: 90;

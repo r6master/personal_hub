@@ -67,7 +67,12 @@ import CloudIcon from '../../Common/Icon/Cloud';
 // import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
-import { updateSpaceUser, resetSpace, resetSpaceActivatedContent, updateSpaceLocalDevice } from '../../../actions';
+import {
+    updateSpaceUser,
+    resetSpace,
+    resetSpaceActivatedContent,
+    updateSpaceLocalDevice,
+} from '../../../actions';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -115,11 +120,12 @@ const Space = props => {
         progress: 0,
     });
     const ref = React.useRef(null);
+    const contentListRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
 
-    const soundButtonStyle = (value) => ({
+    const soundButtonStyle = value => ({
         display: 'flex',
         flexDirection: 'row',
         justifyContent: 'center',
@@ -131,15 +137,15 @@ const Space = props => {
         padding: '0',
         border: 'none',
         cursor: 'pointer',
-    })
+    });
 
     React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
-    }, [currentUser])
+    }, [currentUser]);
 
     React.useEffect(() => {
         setIsSound(space.localDevice.speaker);
-    }, [space])
+    }, [space]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -225,11 +231,10 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) { }
+        } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
-        console.log(data);
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -328,7 +333,7 @@ const Space = props => {
 
         try {
             const result = [];
-            
+
             if (Object.keys(space.users.attendees).indexOf(space.users.controller) >= 0) {
                 result.push(
                     <div key={space.users.controller} className="Avatar">
@@ -422,7 +427,7 @@ const Space = props => {
         }
     };
 
-    const handleMicClick = (value) => {
+    const handleMicClick = value => {
         let attendees = space.users.attendees;
         let user = {
             [currentUser.data.id]: {
@@ -436,7 +441,6 @@ const Space = props => {
         dispatch(updateSpaceUser(user));
         setIsMute(value);
     };
-
 
     // const handleMemberClick = () => {
     //     if (isMember) {
@@ -686,6 +690,7 @@ const Space = props => {
                     : null}
                 <div
                     className="ContentListBox"
+                    ref={contentListRef}
                     style={{
                         marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
                     }}
@@ -704,6 +709,89 @@ const Space = props => {
             </div>
         );
     };
+
+    const renderRightSideToolList = () => {
+        return (
+            <div
+                className={'RightSidebarContainer'}
+                style={{ height: isNotes || isChat ? '100%' : null }}
+            >
+                {!isNotes && !isNote && !note && (
+                    <div className="ControlButtonsContainer">
+                        <SideToolButton
+                            onClick={handleChatClick}
+                            isActive={isChat}
+                            activeColor={'#2D3E60'}
+                            icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                            isNotification={spaceChat.isNew}
+                        />
+                        <SideToolButton
+                            onClick={handleNoteClick}
+                            isActive={isNotes}
+                            activeColor={'#2D3E60'}
+                            icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                        />
+                        {activatedContent?.isActivated &&
+                            space.users.controller === currentUser.data.id && (
+                                <SideToolButton
+                                    onClick={() => setIsQuickCapture(true)}
+                                    isActive={isQuickCapture}
+                                    activeColor={'#2D3E60'}
+                                    icon={
+                                        <QuickCaptureIcon
+                                            color={isQuickCapture ? '#ffffff' : null}
+                                        />
+                                    }
+                                />
+                            )}
+                        {activatedContent?.isActivated &&
+                            space.users.controller !== currentUser.data.id &&
+                            (activatedContent.info.type === types.IMAGE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL) && (
+                                <SideToolButton
+                                    onClick={() => {
+                                        setIsFollow(!isFollow);
+                                    }}
+                                    isActive={isFollow}
+                                    activeColor={'#FF6565'}
+                                    icon={<FollowIcon color={isFollow ? '#ffffff' : null} />}
+                                />
+                            )}
+                        {activatedContent?.subContents &&
+                            activatedContent?.subContents.length > 0 && (
+                                <SideToolButton
+                                    onClick={e => {
+                                        handleChapterFrameOpen();
+                                        e.stopPropagation();
+                                    }}
+                                    isActive={isVideoChapterOpen}
+                                    activeColor={'#3E7BFA'}
+                                    icon={
+                                        <Bookmark color={isVideoChapterOpen ? '#ffffff' : null} />
+                                    }
+                                />
+                            )}
+                    </div>
+                )}
+
+                {!isNotes && (
+                    <div className="ChatContainer">
+                        {isChat && <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />}
+                    </div>
+                )}
+                {isNotes && (
+                    <Notes
+                        setIsNotes={setIsNotes}
+                        setIsNote={setIsNote}
+                        note={note}
+                        setNote={setNote}
+                        isControl={space.users.controller === currentUser.data.id}
+                    />
+                )}
+            </div>
+        );
+    };
+
     const renderModal = () => {
         if (!space) return;
         return (
@@ -739,7 +827,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => { });
+                        window.addEventListener('devicemotion', () => {});
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -749,7 +837,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => { });
+            window.addEventListener('devicemotion', () => {});
         }
     };
 
@@ -788,8 +876,9 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${Object.keys(space.users.attendees).length
-                                            } Participants`)}
+                                            : `${
+                                                  Object.keys(space.users.attendees).length
+                                              } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -804,27 +893,30 @@ const Space = props => {
                             </button>
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
-                                <button style={soundButtonStyle(isSound)}
+                                <button
+                                    style={soundButtonStyle(isSound)}
                                     onClick={() => {
-                                        dispatch(updateSpaceLocalDevice(!isSound)); setIsSound(!isSound);
-                                    }}>
+                                        dispatch(updateSpaceLocalDevice(!isSound));
+                                        setIsSound(!isSound);
+                                    }}
+                                >
                                     <span className="SoundIcon">
                                         {isSound ? (
-                                            <Speaker color='#49D63D' size={24} />
+                                            <Speaker color="#49D63D" size={24} />
                                         ) : (
-                                            <SpeakerDisabled color='#FF0000' size={24} />
+                                            <SpeakerDisabled color="#FF0000" size={24} />
                                         )}
                                     </span>
                                 </button>
-                                <button style={soundButtonStyle(!isMute)} onClick={() => handleMicClick(!isMute)}>
+                                <button
+                                    style={soundButtonStyle(!isMute)}
+                                    onClick={() => handleMicClick(!isMute)}
+                                >
                                     <span className="SoundIcon">
                                         {!isMute ? (
-                                            <Microphone color='#49D63D' size={24} />
+                                            <Microphone color="#49D63D" size={24} />
                                         ) : (
-                                            <MicrophoneDisabled
-                                                color='#FF0000'
-                                                size={24}
-                                            />
+                                            <MicrophoneDisabled color="#FF0000" size={24} />
                                         )}
                                     </span>
                                 </button>
@@ -897,9 +989,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                            !isShareVideoStream &&
-                            !isContentList &&
-                            !isVideoChapterOpen
+                        !isShareVideoStream &&
+                        !isContentList &&
+                        !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
@@ -908,7 +1000,10 @@ const Space = props => {
                         <div
                             ref={ref}
                             className="ContentsScreen"
-                            style={{ marginLeft: isContentList === true ? '320px' : '' }}
+                            style={{
+                                marginLeft: isContentList === true ? '320px' : '',
+                                marginRight: isNotes || isChat ? '400px' : '',
+                            }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
                                 <img
@@ -927,10 +1022,7 @@ const Space = props => {
                                 }}
                             >
                                 {note ? (
-                                    <img
-                                        className="NoteImage"
-                                        src={note.url}
-                                    />
+                                    <img className="NoteImage" src={note.url} />
                                 ) : (
                                     renderContents()
                                 )}
@@ -949,94 +1041,7 @@ const Space = props => {
                                 )}
                             </div>
                         </div>
-                        <div
-                            className="RightSidebarContainer"
-                            style={{ height: isNotes || isChat ? '100%' : null }}
-                        >
-                            {!isNotes && !isNote && !note && (
-                                <div className="ControlButtonsContainer">
-                                    <SideToolButton
-                                        onClick={handleChatClick}
-                                        isActive={isChat}
-                                        activeColor={'#2D3E60'}
-                                        icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
-                                        isNotification={spaceChat.isNew}
-                                    />
-                                    <SideToolButton
-                                        onClick={handleNoteClick}
-                                        isActive={isNotes}
-                                        activeColor={'#2D3E60'}
-                                        icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
-                                    />
-                                    {activatedContent?.isActivated &&
-                                        space.users.controller === currentUser.data.id && (
-                                            <SideToolButton
-                                                onClick={() => setIsQuickCapture(true)}
-                                                isActive={isQuickCapture}
-                                                activeColor={'#2D3E60'}
-                                                icon={
-                                                    <QuickCaptureIcon
-                                                        color={isQuickCapture ? '#ffffff' : null}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                    {activatedContent?.isActivated &&
-                                        space.users.controller !== currentUser.data.id &&
-                                        (activatedContent.info.type === types.IMAGE_TOOL ||
-                                            activatedContent.info.type === types.PDF_TOOL) && (
-                                            <SideToolButton
-                                                onClick={() => {
-                                                    setIsFollow(!isFollow);
-                                                }}
-                                                isActive={isFollow}
-                                                activeColor={'#FF6565'}
-                                                icon={
-                                                    <FollowIcon
-                                                        color={isFollow ? '#ffffff' : null}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                    {activatedContent?.subContents &&
-                                        activatedContent?.subContents.length > 0 && (
-                                            <SideToolButton
-                                                onClick={e => {
-                                                    handleChapterFrameOpen();
-                                                    e.stopPropagation();
-                                                }}
-                                                isActive={isVideoChapterOpen}
-                                                activeColor={'#3E7BFA'}
-                                                icon={
-                                                    <Bookmark
-                                                        color={
-                                                            isVideoChapterOpen ? '#ffffff' : null
-                                                        }
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                </div>
-                            )}
-                            {!isNotes && (
-                                <div className="ChatContainer">
-                                    {isChat && (
-                                        <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                                    )}
-                                </div>
-                            )}
-                            {isNotes && (
-                                <Notes
-                                    setIsNotes={setIsNotes}
-                                    setIsNote={setIsNote}
-                                    note={note}
-                                    setNote={setNote}
-                                    isControl={space.users.controller === currentUser.data.id}
-                                    setNotificationStatus={setNotificationStatus}
-                                />
-                            )}
-                        </div>
-
+                        {renderRightSideToolList()}
                         {renderModal()}
                     </div>
                 </div>

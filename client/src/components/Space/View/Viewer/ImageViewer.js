@@ -22,7 +22,6 @@ import {
     removeContentMarkUps,
     setSpaceContentControlZoom,
     setSpaceToolBar,
-    updateSpaceTempNote,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -38,15 +37,8 @@ import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const {
-        content,
-        isControl,
-        isFollow,
-        isQuickCapture,
-        setIsQuickCapture,
-        currentUserID,
-        isNote
-    } = props;
+    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
+        props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -93,9 +85,6 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
-    React.useEffect(() => {
-        console.log({ activeFabricObject });
-    }, [activeFabricObject]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -227,32 +216,21 @@ const ImageViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && (isQuickCapture || isNote)) {
+        if (content.isActivated && isQuickCapture) {
             html2canvas(imageRef.current).then(function (canvas) {
-                canvas.toBlob(async function (blob) {
+                canvas.toBlob(function (blob) {
                     const date = new Date();
 
-                    const result = await handleUploadContent({
+                    handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
-                    if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
-                        setIsQuickCapture(false);
-                    }
-
-                    if (isNote) {
-                        dispatch(updateSpaceTempNote({
-                            contentId: content.id,
-                            imageContentId: result.imageContentId,
-                            url: result.url
-                        }));
-                    }
                 });
+                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -796,7 +774,7 @@ const ImageViewer = props => {
                 fabricObject.current.renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
- 
+
                 laser.current = [];
                 isRendering = false;
                 fabricObject.current.on('object:added', handleAddedObject);
@@ -880,7 +858,7 @@ const ImageViewer = props => {
         });
 
         renderObjectConrol(target);
-        fabricObject.current.add(target); // console.log(fabricObject.current.getActiveObject());
+        fabricObject.current.add(target);
         fabricObject.current.setActiveObject(target);
         target.enterEditing();
         setActiveFabricObject(fabricObject.current.getActiveObject());
@@ -1188,7 +1166,8 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
             ) {
                 document.getElementById(`scroll-${content.id}`).style.left = '0px';
-                imageRef.current.style.justifyContent = 'flex-start';
+                // imageRef.current.style.justifyContent = 'flex-start';
+                imageRef.current.style.justifyContent = 'center';
             }
 
             if (
@@ -1341,7 +1320,7 @@ const ImageViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Content could not be added',
+                    text: 'Quick Capture could not be added',
                     success: false,
                 });
                 return;
@@ -1389,11 +1368,7 @@ const ImageViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                return {
-                    contentId: result,
-                    imageContentId: FileRequest.data.result.id,
-                    url: FileRequest.data.result.url,
-                };
+                openContent(space.id, result);
             }
         } catch (e) {
             setNotificationStatus({
@@ -1408,7 +1383,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}

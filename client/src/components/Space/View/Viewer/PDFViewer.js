@@ -19,7 +19,7 @@ import {
     updateContentMarkUps,
     setSpaceToolBar,
     resetContentMarkUps,
-    updateSpaceTempNote
+    updateSpaceTempNote,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -143,7 +143,6 @@ const PDFViewer = props => {
 
     React.useEffect(() => {
         resizePosition();
-        console.log('resize');
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
             document.getElementById(`pdfViewer_${content.id}`).clientWidth,
@@ -273,11 +272,13 @@ const PDFViewer = props => {
                     }
 
                     if (isNote) {
-                        dispatch(updateSpaceTempNote({
-                            contentId: content.id,
-                            imageContentId: result.imageContentId,
-                            url: result.url
-                        }));
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.id,
+                                imageContentId: result.imageContentId,
+                                url: result.url,
+                            }),
+                        );
                     }
                 });
             });
@@ -901,7 +902,9 @@ const PDFViewer = props => {
                 drawLaser(object.data, object.page);
                 // drawLaser2(object.data, object.page);
             } else {
-                console.log(`[${newPoint.toString()}] currently something is rendering, skipping it`);
+                console.log(
+                    `[${newPoint.toString()}] currently something is rendering, skipping it`,
+                );
             }
         }
     };
@@ -1214,7 +1217,7 @@ const PDFViewer = props => {
 
     const handleAddText = event => {
         if (!event.absolutePointer) return;
-
+        if (event.target && event.target.type !== 'text') return;
         if (fabricObjects[pageInfo.current.currentPage]) {
             fabricObjects[pageInfo.current.currentPage].off('object:modified');
         }
@@ -1703,7 +1706,7 @@ const PDFViewer = props => {
             //clear sent window buffer
             setLaserBufferData();
         }
-    }
+    };
 
     const startLaserBufferSender = (contentID, page, mode) => {
         laserBuffer.current.sendIntervalObject = null;
@@ -1724,7 +1727,7 @@ const PDFViewer = props => {
         laserBuffer.current.sendIntervalObject = null;
 
         initLaserBuffer();
-        console.log('clear buffer')
+        console.log('clear buffer');
     };
 
     const drawLaserStart = (x, y) => {
@@ -1764,7 +1767,7 @@ const PDFViewer = props => {
                         temporary: true,
                     },
                 );
-                
+
                 fabricObjects[page].add(path);
                 path.animate('opacity', '0', {
                     duration: bufferSendRate,
@@ -1784,7 +1787,6 @@ const PDFViewer = props => {
 
                 laser.current = [];
                 isRendering.current = false;
-              
             }
         } catch (error) {
             isRendering.current = false;
@@ -1993,18 +1995,18 @@ const PDFViewer = props => {
         });
     };
 
-    const removeLaserObject = (page) => {
+    const removeLaserObject = page => {
         if (!fabricObjects[page]) return;
         try {
             console.log(`deleting lasers : ${fabricObjects[page]._objects.length}`);
-            fabricObjects[page].getObjects().map(object=>{
-                if(object.type =='laser') {
+            fabricObjects[page].getObjects().map(object => {
+                if (object.type == 'laser') {
                     fabricObjects[page].remove(object);
                 }
-            })
+            });
 
             fabricObjects[page].renderAll();
-        } catch(error) {
+        } catch (error) {
             console.log(`[${page}] error while removing laser ${error}`);
         }
     };

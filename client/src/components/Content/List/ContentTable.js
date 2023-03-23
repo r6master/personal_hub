@@ -42,7 +42,7 @@ const ContentTable = props => {
     // const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(async () => {
-        return () => { };
+        return () => {};
     }, [contents]);
 
     const checkSpacePrivacy = privacyLevel => {
@@ -60,7 +60,7 @@ const ContentTable = props => {
         onRowClick(content);
     };
 
-    const onIsSelected = id => { };
+    const onIsSelected = id => {};
 
     const handleChangePage = value => {
         dispatch(setContentsPage(value));
@@ -154,7 +154,7 @@ const ContentTable = props => {
         if (is_success) {
             setNotification({ open: true, success: true, text: 'Name Changed!' });
             dispatch(setContentData({ ...targetContent, title: newTitle }));
-            console.log();
+
             onSearchContents();
         } else {
             setNotification({ open: true, success: false, text: 'Name Change Failed!' });

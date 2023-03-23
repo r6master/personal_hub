@@ -134,7 +134,6 @@ io.on('connection', (socket) => {
 
     await Promise.all(
       transactions.map(async (transaction) => {
-        console.log(transaction);
         if (transaction.type === commonTypes.DELIVER) {
           const user = findUser(socket.space_id, transaction.option.target_id);
           responses.push({
