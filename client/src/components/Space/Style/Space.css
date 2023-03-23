@@ -2811,7 +2811,7 @@ button.PenSizeFrame:nth-last-child {
 
     display: flex;
     flex-direction: row;
-    z-index: 102;
+    z-index: 90;
  
 }
 

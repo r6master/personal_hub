@@ -19,7 +19,7 @@ import {
     updateContentMarkUps,
     setSpaceToolBar,
     resetContentMarkUps,
-    updateSpaceTempNote
+    updateSpaceTempNote,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -271,11 +271,13 @@ const PDFViewer = props => {
                     }
 
                     if (isNote) {
-                        dispatch(updateSpaceTempNote({
-                            contentId: content.id,
-                            imageContentId: result.imageContentId,
-                            url: result.url
-                        }));
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.id,
+                                imageContentId: result.imageContentId,
+                                url: result.url,
+                            }),
+                        );
                     }
                 });
             });
@@ -1211,7 +1213,7 @@ const PDFViewer = props => {
 
     const handleAddText = event => {
         if (!event.absolutePointer) return;
-
+        if (event.target && event.target.type !== 'text') return;
         if (fabricObjects[pageInfo.current.currentPage]) {
             fabricObjects[pageInfo.current.currentPage].off('object:modified');
         }
