@@ -124,9 +124,8 @@ const RemoteVideo = props => {
             canvas.getContext('2d').drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
-                handleUploadContent({
-                    title: `qc-${content.openBy.name}${content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
-                        }-${formatTimeYYMMDDHHmmss(date)}`,
+                const result = await handleUploadContent({
+                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
