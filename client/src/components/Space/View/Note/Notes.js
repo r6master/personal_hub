@@ -129,13 +129,14 @@ const Notes = props => {
             ) : (
                 <>
                     {isAddMode &&
-                    content.tempData &&
-                    content.tempData.note &&
-                    content.tempData.note.url ? (
+                        content.tempData &&
+                        content.tempData.note &&
+                        content.tempData.note.url ? (
                         <AddNote
                             setIsNote={setIsNote}
                             setIsAddMode={setIsAddMode}
                             content={content}
+                            setNotificationStatus={setNotificationStatus}
                         />
                     ) : (
                         <>
