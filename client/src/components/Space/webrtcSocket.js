@@ -35,9 +35,7 @@ const iceServers = {
 };
 
 export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
-    // connect = io.connect(`https://test.webrtc.zinnospace.com`);
-    // connect = io.connect(`http://localhost:5500`);
-    connect = io.connect(`https://dev.webrtc.zinnospace.com`);
+    connect = io.connect(process.env.REACT_APP_WEBRTC_SOCKET)
     connect.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webrtc socket connected');

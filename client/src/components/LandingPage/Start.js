@@ -1,6 +1,7 @@
 import * as React from 'react';
 import './Style/Start.css';
 import ZinnoSpace from '../Common/Icon/ZinnoSpace';
+import { getVersion } from '../../versionInfo';
 import * as types from './types';
 import SubContentFrame from './Content/SubContentFrame';
 import { useHistory } from 'react-router';
@@ -93,7 +94,7 @@ const Start = props => {
                     <SubContentFrame status={status} onChangePage={handleChangePage} />
                 </>
             )}
-            <label className="Version">Ver.{process.env.REACT_APP_VERSION}</label>
+            <label className="Version">Ver.{getVersion()}</label>
         </div>
     );
 };
