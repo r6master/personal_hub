@@ -226,20 +226,24 @@ const ToolBar = props => {
     };
 
     const handleColorClick = event => {
-        if (toolbar.mode === 'text' && activeObject) {
-            activeObject.setFill(JSON.parse(event.target.value).colorCode);
+        try {
+            if (toolbar.mode === 'text' && activeObject) {
+                activeObject.setFill(JSON.parse(event.target.value).colorCode);
+            }
+    
+            dispatch(
+                setSpaceToolBar({
+                    type: 'mode',
+                    mode: toolbar.mode,
+                    option: {
+                        ...toolbar.option,
+                        color: JSON.parse(event.target.value),
+                    },
+                }),
+            );
+        } catch (error) {
+            console.log(error.message);
         }
-
-        dispatch(
-            setSpaceToolBar({
-                type: 'mode',
-                mode: toolbar.mode,
-                option: {
-                    ...toolbar.option,
-                    color: JSON.parse(event.target.value),
-                },
-            }),
-        );
     };
 
     const handleChangePenDrawType = (e, prop) => {
