@@ -1002,7 +1002,7 @@ const Space = props => {
                             className="ContentsScreen"
                             style={{
                                 marginLeft: isContentList === true ? '320px' : '',
-                                marginRight: isNotes || isChat ? '400px' : '',
+                                marginRight: isNotes || isChat ? '418px' : '',
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
@@ -1021,11 +1021,8 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {note ? (
-                                    <img className="NoteImage" src={note.url} />
-                                ) : (
-                                    renderContents()
-                                )}
+                                {note ? <img className="NoteImage" src={note.url} /> : null}
+                                {renderContents()}
 
                                 {space && space.info.id && (
                                     <WebRTC
