@@ -1,4 +1,4 @@
-const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
