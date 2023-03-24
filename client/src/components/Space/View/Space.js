@@ -144,8 +144,9 @@ const Space = props => {
     }, [currentUser]);
 
     React.useEffect(() => {
-        setIsSound(space.localDevice.speaker);
-    }, [space]);
+        dispatch(updateSpaceLocalDevice(true));
+        // setIsSound(space.localDevice.speaker);
+    }, [space.info?.id]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -731,12 +732,15 @@ const Space = props => {
                             icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                             isNotification={spaceChat.isNew}
                         />
-                        <SideToolButton
-                            onClick={handleNoteClick}
-                            isActive={isNotes}
-                            activeColor={'#2D3E60'}
-                            icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
-                        />
+                        {space.contents?.length > 0 &&
+                            (
+                                <SideToolButton
+                                    onClick={handleNoteClick}
+                                    isActive={isNotes}
+                                    activeColor={'#2D3E60'}
+                                    icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                                />
+                            )}
                         {activatedContent?.isActivated &&
                             space.users.controller === currentUser.data.id && (
                                 <SideToolButton
@@ -1029,9 +1033,8 @@ const Space = props => {
                             >
                                 {note ? (
                                     <img className="NoteImage" src={note.url} />
-                                ) : (
-                                    renderContents()
-                                )}
+                                ) : null}
+                                {renderContents()}
 
                                 {space && space.info.id && (
                                     <WebRTC
