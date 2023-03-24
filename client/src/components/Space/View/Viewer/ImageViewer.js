@@ -22,6 +22,7 @@ import {
     removeContentMarkUps,
     setSpaceContentControlZoom,
     setSpaceToolBar,
+    updateSpaceTempNote,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -37,8 +38,15 @@ import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote
+    } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -216,21 +224,32 @@ const ImageViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(imageRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                    }
+
+                    if (isNote) {
+                        dispatch(updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url
+                        }));
+                    }
                 });
-                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -1368,7 +1387,11 @@ const ImageViewer = props => {
                     successText: 'Uploaded!',
                     progress: 100,
                 });
-                openContent(space.id, result);
+                return {
+                    contentId: result,
+                    imageContentId: FileRequest.data.result.id,
+                    url: FileRequest.data.result.url,
+                };
             }
         } catch (e) {
             setNotificationStatus({
@@ -1383,7 +1406,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}
