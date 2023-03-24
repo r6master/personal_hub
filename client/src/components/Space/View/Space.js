@@ -144,8 +144,9 @@ const Space = props => {
     }, [currentUser]);
 
     React.useEffect(() => {
-        setIsSound(space.localDevice.speaker);
-    }, [space]);
+        dispatch(updateSpaceLocalDevice(true));
+        // setIsSound(space.localDevice.speaker);
+    }, [space.info?.id]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -553,6 +554,8 @@ const Space = props => {
                             setIsQuickCapture={setIsQuickCapture}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -572,6 +575,8 @@ const Space = props => {
                             setIsQuickCapture={setIsQuickCapture}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -593,6 +598,8 @@ const Space = props => {
                             isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -725,12 +732,14 @@ const Space = props => {
                             icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                             isNotification={spaceChat.isNew}
                         />
-                        <SideToolButton
-                            onClick={handleNoteClick}
-                            isActive={isNotes}
-                            activeColor={'#2D3E60'}
-                            icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
-                        />
+                        {space.contents?.length > 0 && (
+                            <SideToolButton
+                                onClick={handleNoteClick}
+                                isActive={isNotes}
+                                activeColor={'#2D3E60'}
+                                icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                            />
+                        )}
                         {activatedContent?.isActivated &&
                             space.users.controller === currentUser.data.id && (
                                 <SideToolButton
@@ -786,6 +795,7 @@ const Space = props => {
                         note={note}
                         setNote={setNote}
                         isControl={space.users.controller === currentUser.data.id}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 )}
             </div>
@@ -1002,7 +1012,7 @@ const Space = props => {
                             className="ContentsScreen"
                             style={{
                                 marginLeft: isContentList === true ? '320px' : '',
-                                marginRight: isNotes || isChat ? '400px' : '',
+                                // marginRight: isNotes || isChat ? '418px' : '',
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
@@ -1021,11 +1031,8 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {note ? (
-                                    <img className="NoteImage" src={note.url} />
-                                ) : (
-                                    renderContents()
-                                )}
+                                {note ? <img className="NoteImage" src={note.url} /> : null}
+                                {renderContents()}
 
                                 {space && space.info.id && (
                                     <WebRTC
@@ -1041,9 +1048,19 @@ const Space = props => {
                                 )}
                             </div>
                         </div>
-                        {renderRightSideToolList()}
                         {renderModal()}
+                        {renderRightSideToolList()}
                     </div>
+                    <InfoNotification
+                        isOpen={notificationStatus.open}
+                        progressValue={notificationStatus.progress}
+                        text={notificationStatus.text}
+                        onOpen={handleNotificationStatusClose}
+                        buttonText={'Cancel'}
+                        isSuccess={notificationStatus.success}
+                        successText={notificationStatus.successText}
+                        failText={notificationStatus.failText}
+                    />
                 </div>
             )}
             <Notification
@@ -1096,16 +1113,6 @@ const Space = props => {
                     onCancel={toggleExitModal}
                 />
             )}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };
