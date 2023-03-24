@@ -33,7 +33,6 @@ import {
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
@@ -45,7 +44,9 @@ const ImageViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        isNote
+        isNote,
+        setNotificationStatus,
+        notificationStatus
     } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
@@ -65,14 +66,6 @@ const ImageViewer = props => {
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
     const [targetText, setTargetText] = React.useState(null);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
@@ -1121,17 +1114,6 @@ const ImageViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
-    };
-
     //zoom option 변경
     const handleZoom = zoom => {
         let control_data = {
@@ -1185,8 +1167,8 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
             ) {
                 document.getElementById(`scroll-${content.id}`).style.left = '0px';
-                // imageRef.current.style.justifyContent = 'flex-start';
-                imageRef.current.style.justifyContent = 'center';
+                imageRef.current.style.justifyContent = 'flex-start';
+                // imageRef.current.style.justifyContent = 'center';
             }
 
             if (
@@ -1432,16 +1414,6 @@ const ImageViewer = props => {
                 </button>
             )} */}
             {isLoading && <PageLoading />}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };

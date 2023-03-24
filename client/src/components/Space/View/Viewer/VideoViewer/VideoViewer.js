@@ -9,7 +9,6 @@ import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
 import ChapterViewer from './ChapterViewer';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
-import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../../Common/ETC/PageLoading';
@@ -50,7 +49,9 @@ const VideoViewer = props => {
         setIsQuickCapture,
         currentUserID,
         renderContentsOption,
-        isNote
+        isNote,
+        notificationStatus,
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -69,14 +70,6 @@ const VideoViewer = props => {
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
-    });
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
     });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
     const [activeChapter, setActiveChapter] = React.useState(null);
@@ -824,17 +817,6 @@ const VideoViewer = props => {
         return (timeLine.currentTime / timeLine.totalTime) * 100;
     };
 
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
-    };
-
     const handleUploadContent = async values => {
         try {
             let axiosConfig = await checkTokenExpire();
@@ -1051,16 +1033,6 @@ const VideoViewer = props => {
                     ) : null}
                 </div>
                 {isLoading && <PageLoading />}
-                <InfoNotification
-                    isOpen={notificationStatus.open}
-                    progressValue={notificationStatus.progress}
-                    text={notificationStatus.text}
-                    onOpen={handleNotificationStatusClose}
-                    buttonText={'Cancel'}
-                    isSuccess={notificationStatus.success}
-                    successText={notificationStatus.successText}
-                    failText={notificationStatus.failText}
-                />
             </div>
         </>
     );

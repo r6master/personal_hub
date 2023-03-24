@@ -30,7 +30,6 @@ import {
 import { isMobile } from 'react-device-detect';
 import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../Common/ETC/PageLoading';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { ActionCreators } from 'redux-undo';
 import html2canvas from 'html2canvas';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
@@ -46,6 +45,8 @@ const PDFViewer = props => {
         setIsQuickCapture,
         currentUserID,
         isNote,
+        notificationStatus,
+        setNotificationStatus
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -59,15 +60,6 @@ const PDFViewer = props => {
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
-
     const pageInfo = React.useRef({
         totalPage: 0,
         currentPage: 0,
@@ -108,9 +100,8 @@ const PDFViewer = props => {
 
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
 
-            tempDiv[value].style.transform = `translateY(${
-                (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
-            }px)`;
+            tempDiv[value].style.transform = `translateY(${(pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
+                }px)`;
             if (
                 document.getElementById(`pdfViewer_${content.id}`) &&
                 document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
@@ -145,7 +136,7 @@ const PDFViewer = props => {
         resizePosition();
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
-            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
+        document.getElementById(`pdfViewer_${content.id}`).clientWidth,
     ]);
 
     //control 동기화
@@ -186,9 +177,9 @@ const PDFViewer = props => {
             pan.current = content.control.pan
                 ? content.control.pan
                 : {
-                      x: 0,
-                      y: 0,
-                  };
+                    x: 0,
+                    y: 0,
+                };
 
             applyPan(pan.current);
 
@@ -596,9 +587,8 @@ const PDFViewer = props => {
                             image.height * ratio + 'px';
                         document.getElementById(
                             'page-' + content.id + '-' + num,
-                        ).style.transform = `translateY(${
-                            (num - 1) * image.height * ratio + num
-                        }px)`;
+                        ).style.transform = `translateY(${(num - 1) * image.height * ratio + num
+                            }px)`;
                         if (width < image.width * ratio) {
                             document.getElementById('page-' + content.id + '-' + num).style.left =
                                 '0px';
@@ -798,9 +788,8 @@ const PDFViewer = props => {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.id}`;
                     div.id = 'page-' + content.id + '-' + page;
-                    div.style.transform = `translateY(${
-                        (page - 1) * originImages.current[page].height * ratio
-                    }px)`;
+                    div.style.transform = `translateY(${(page - 1) * originImages.current[page].height * ratio
+                        }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
@@ -1032,17 +1021,6 @@ const PDFViewer = props => {
                 console.log('[ERROR] ' + e.message);
             }
         }
-    };
-
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
     };
 
     const eventOff = canvas => {
@@ -1904,9 +1882,8 @@ const PDFViewer = props => {
 
                 tempDiv[value].style.width = width + 'px';
                 tempDiv[value].style.height = height + 'px';
-                tempDiv[value].style.transform = `translateY(${
-                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01)
-                }px)`;
+                tempDiv[value].style.transform = `translateY(${(pageNum - 1) * originImages.current[pageNum].height * (result * 0.01)
+                    }px)`;
 
                 if (
                     document.getElementsByClassName('ContentsScreen')[0] &&
@@ -1927,8 +1904,8 @@ const PDFViewer = props => {
 
             document.getElementById(`scroll-${content.id}`).style.height =
                 (pageInfo.current.totalPage - 1) *
-                    originImages.current[pageInfo.current.totalPage].height *
-                    (result * 0.01) +
+                originImages.current[pageInfo.current.totalPage].height *
+                (result * 0.01) +
                 originImages.current[pageInfo.current.totalPage].height * (result * 0.01) +
                 'px';
 
@@ -2225,16 +2202,6 @@ const PDFViewer = props => {
                 </button>
             )} */}
             {isLoading && <PageLoading />}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };

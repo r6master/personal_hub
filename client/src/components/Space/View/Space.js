@@ -231,7 +231,7 @@ const Space = props => {
                 }
                 initializeSpaceSocket(currentUser.data.id);
             }
-        } catch (e) {}
+        } catch (e) { }
     }, [space && space.isSpaceSocket]);
 
     const setChatData = data => {
@@ -553,6 +553,8 @@ const Space = props => {
                             setIsQuickCapture={setIsQuickCapture}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -572,6 +574,8 @@ const Space = props => {
                             setIsQuickCapture={setIsQuickCapture}
                             isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -593,6 +597,8 @@ const Space = props => {
                             isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -786,6 +792,7 @@ const Space = props => {
                         note={note}
                         setNote={setNote}
                         isControl={space.users.controller === currentUser.data.id}
+                        setNotificationStatus={setNotificationStatus}
                     />
                 )}
             </div>
@@ -827,7 +834,7 @@ const Space = props => {
                 .then(state => {
                     if (state === 'granted') {
                         /** 모션 이벤트 권한 허용을 눌렀을때 **/
-                        window.addEventListener('devicemotion', () => {});
+                        window.addEventListener('devicemotion', () => { });
                     } else if (state === 'denied') {
                         /** 모션 이벤트 권한 취소를 눌렀을때 **/
                         /** Safari 브라우저를 종료하고 다시 접속하도록 유도하는 UX 화면 필요 **/
@@ -837,7 +844,7 @@ const Space = props => {
                     console.error(e);
                 });
         } else {
-            window.addEventListener('devicemotion', () => {});
+            window.addEventListener('devicemotion', () => { });
         }
     };
 
@@ -876,9 +883,8 @@ const Space = props => {
                                     {space.users.attendees &&
                                         (Object.keys(space.users.attendees).length === 1
                                             ? '1 Participant'
-                                            : `${
-                                                  Object.keys(space.users.attendees).length
-                                              } Participants`)}
+                                            : `${Object.keys(space.users.attendees).length
+                                            } Participants`)}
                                     <ChevronRightIcon size={16} color="#4C4C4C" />
                                 </button>
                             </div>
@@ -989,9 +995,9 @@ const Space = props => {
 
                     <div className="ContentsContainer">
                         {space.users.controller === currentUser.data.id &&
-                        !isShareVideoStream &&
-                        !isContentList &&
-                        !isVideoChapterOpen
+                            !isShareVideoStream &&
+                            !isContentList &&
+                            !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
@@ -1002,7 +1008,7 @@ const Space = props => {
                             className="ContentsScreen"
                             style={{
                                 marginLeft: isContentList === true ? '320px' : '',
-                                marginRight: isNotes || isChat ? '400px' : '',
+                                marginRight: isNotes || isChat ? '418px' : '',
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
@@ -1044,6 +1050,16 @@ const Space = props => {
                         {renderRightSideToolList()}
                         {renderModal()}
                     </div>
+                    <InfoNotification
+                        isOpen={notificationStatus.open}
+                        progressValue={notificationStatus.progress}
+                        text={notificationStatus.text}
+                        onOpen={handleNotificationStatusClose}
+                        buttonText={'Cancel'}
+                        isSuccess={notificationStatus.success}
+                        successText={notificationStatus.successText}
+                        failText={notificationStatus.failText}
+                    />
                 </div>
             )}
             <Notification
@@ -1096,16 +1112,6 @@ const Space = props => {
                     onCancel={toggleExitModal}
                 />
             )}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };
