@@ -105,7 +105,12 @@ const VideoViewer = props => {
         setIsLoading(true);
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement && observedVideoElement.duration) {
-            setIsLoading(false)
+            setIsLoading(false);
+        }
+        else {
+            setTimeout(() => {
+                setIsLoading(false);
+            }, 5000);
         }
     }, [content])
 
