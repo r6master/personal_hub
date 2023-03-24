@@ -1002,7 +1002,7 @@ const Space = props => {
                             className="ContentsScreen"
                             style={{
                                 marginLeft: isContentList === true ? '320px' : '',
-                                marginRight: isNotes || isChat ? '418px' : '',
+                                // marginRight: isNotes || isChat ? '418px' : '',
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
@@ -1038,8 +1038,8 @@ const Space = props => {
                                 )}
                             </div>
                         </div>
-                        {renderRightSideToolList()}
                         {renderModal()}
+                        {renderRightSideToolList()}
                     </div>
                 </div>
             )}

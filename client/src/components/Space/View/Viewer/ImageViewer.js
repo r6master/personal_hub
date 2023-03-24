@@ -1159,7 +1159,6 @@ const ImageViewer = props => {
 
             document.getElementById(`scroll-${content.id}`).style.width = width + 'px';
             document.getElementById(`scroll-${content.id}`).style.height = height + 'px';
-
             let transform = '';
             if (
                 document.getElementsByClassName('ContentsScreen')[0] &&

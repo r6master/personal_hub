@@ -33,7 +33,7 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBar,
-    updateSpaceTempNote
+    updateSpaceTempNote,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
@@ -50,7 +50,7 @@ const VideoViewer = props => {
         setIsQuickCapture,
         currentUserID,
         renderContentsOption,
-        isNote
+        isNote,
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -82,16 +82,16 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {
-        if (activeChapter === null) setActiveChapter(content.subContents[0])
+        if (activeChapter === null) setActiveChapter(content.subContents[0]);
     }, [content.subContents]);
 
-    const handleTimeToIsoString = (value) => {
+    const handleTimeToIsoString = value => {
         let string = new Date(value * 1000).toISOString();
         let time = string.substring(11, 19).split(':');
-        if (time[0] === "00") return string.substring(14, 19);
+        if (time[0] === '00') return string.substring(14, 19);
         if (1 <= Number(time[0]) < 10) return string.substring(12, 19);
         if (Number(time[0]) >= 10) return string.substring(11, 19);
-    }
+    };
 
     const handleResize = () => {
         setScreen({
@@ -112,9 +112,9 @@ const VideoViewer = props => {
         setIsLoading(true);
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement && observedVideoElement.duration) {
-            setIsLoading(false)
+            setIsLoading(false);
         }
-    }, [content])
+    }, [content]);
 
     //toolbar 변경이 일어났을때
     // React.useEffect(() => {
@@ -229,11 +229,13 @@ const VideoViewer = props => {
                 }
 
                 if (isNote) {
-                    dispatch(updateSpaceTempNote({
-                        contentId: content.id,
-                        imageContentId: result.imageContentId,
-                        url: result.url
-                    }));
+                    dispatch(
+                        updateSpaceTempNote({
+                            contentId: content.id,
+                            imageContentId: result.imageContentId,
+                            url: result.url,
+                        }),
+                    );
                 }
             });
         }
@@ -610,7 +612,7 @@ const VideoViewer = props => {
 
     const checkActiveChapter = (currentTime, chapters) => {
         if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
-            setActiveChapter(chapters[chapters.length - 1])
+            setActiveChapter(chapters[chapters.length - 1]);
         } else {
             const chapter = chapters.find((chapter, index) => {
                 let prevTime = chapters[index]?.timestamp.split(':');
@@ -802,7 +804,8 @@ const VideoViewer = props => {
 
     const handleChangeTime = seconds => {
         if (!timeLine.totalTime) return;
-        if (seconds > timeLine.totalTime) setActiveChapter(content.subContents[content.subContents.length - 1]);
+        if (seconds > timeLine.totalTime)
+            setActiveChapter(content.subContents[content.subContents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
         if (isControl && observedVideoElement) {
@@ -923,9 +926,12 @@ const VideoViewer = props => {
 
     return (
         <>
-            <div className="VideoViewer" style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
+            <div
+                className="VideoViewer"
+                style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
                 onMouseEnter={() => setIsTimeDisplay(true)}
-                onMouseLeave={() => setIsTimeDisplay(false)}>
+                onMouseLeave={() => setIsTimeDisplay(false)}
+            >
                 {ref && ref.current && isChapterOpen && (
                     <ChapterViewer
                         content={content}
@@ -981,18 +987,15 @@ const VideoViewer = props => {
                         onEnded={handleEnded}
                     ></video>
                 </div>
-                {(isTimeDisplay === true || !isPlay) ? (
+                {isTimeDisplay === true || !isPlay ? (
                     <div className="ButtonText3 TimeLine">
-                        {timeLine.currentTime === 0 ?
-                            (<div className="current">
-                                00:00
-                            </div>)
-                            :
-                            (
-                                <div className="current">
-                                    {handleTimeToIsoString(timeLine.currentTime)}
-                                </div>
-                            )}
+                        {timeLine.currentTime === 0 ? (
+                            <div className="current">00:00</div>
+                        ) : (
+                            <div className="current">
+                                {handleTimeToIsoString(timeLine.currentTime)}
+                            </div>
+                        )}
                         <div>/</div>
                         {timeLine.totalTime && (
                             <div className="duration">
@@ -1001,7 +1004,7 @@ const VideoViewer = props => {
                         )}
                     </div>
                 ) : null}
-                {(isTimeDisplay === true || !isPlay) ? (
+                {isTimeDisplay === true || !isPlay ? (
                     <VideoSiderBar
                         isControl={isControl}
                         isThumb={true}
@@ -1014,7 +1017,7 @@ const VideoViewer = props => {
                     />
                 ) : null}
                 <div className="BottomFrame">
-                    {(content.subContents && content.subContents.length > 0) ? (
+                    {content.subContents && content.subContents.length > 0 ? (
                         <>
                             {isControl === true && (
                                 <button
@@ -1023,7 +1026,10 @@ const VideoViewer = props => {
                                         handlePreviousChapter();
                                         e.stopPropagation();
                                     }}
-                                    disabled={activeChapter && activeChapter.id === content.subContents[0]?.id}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id === content.subContents[0]?.id
+                                    }
                                 >
                                     <PreviousIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Previous</label>
@@ -1041,7 +1047,11 @@ const VideoViewer = props => {
                                         handleNextChapter();
                                         e.stopPropagation();
                                     }}
-                                    disabled={activeChapter && activeChapter.id === content.subContents[content.subContents.length - 1]?.id}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id ===
+                                            content.subContents[content.subContents.length - 1]?.id
+                                    }
                                 >
                                     <NextIcon size={32} color="#FFFFFF" />
                                     <label className="ButtonText3">Next</label>
