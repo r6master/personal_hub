@@ -127,7 +127,7 @@ const ImageViewer = props => {
 
     //image가 activate 되었을때
     React.useEffect(() => {
-        if (!fabricObject.current || !originImage.current) return;
+        if (!fabricObject.current || !originImage.current || !toolbar.mode) return;
         if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
@@ -161,7 +161,7 @@ const ImageViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!fabricObject.current) return;
+        if (!fabricObject.current || !toolbar.mode) return;
         //1.event handler
         setToolEventHandler(toolbar, fabricObject.current);
     }, [toolbar]);
