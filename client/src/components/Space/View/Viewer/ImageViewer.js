@@ -73,7 +73,7 @@ const ImageViewer = props => {
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
     let isRendering = false;
-    const bufferSendRate = 100; //0.1sec
+    const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
@@ -513,31 +513,40 @@ const ImageViewer = props => {
         }
     };
 
+    const sendLaserBuffer = () => {
+        if (laserBuffer.current.data.length > 1) {
+            const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
+
+            console.log(`${sendData.data.length} points sent`);
+
+            //send data
+            addMarkup(types.POINTING_TOOL, sendData);
+
+            //clear sent window buffer
+            setLaserBufferData();
+        }
+    };
+
     const startLaserBufferSender = (contentID, mode) => {
         laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, mode);
 
         //repeat interval init
         laserBuffer.current.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.current.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
-
-                console.log(`${sendData.data.length} points sent`);
-
-                //send data
-                addMarkup(types.POINTING_TOOL, sendData);
-
-                //clear sent window buffer
-                setLaserBufferData();
-            }
+            sendLaserBuffer();
         }, bufferSendRate);
     };
 
     const quitLaserBufferSender = () => {
-        //release interval object
+        //send not sent data
+        if (laserBuffer.current.sendIntervalObject && laserBuffer.current.data) {
+            sendLaserBuffer();
+        }
         clearInterval(laserBuffer.current.sendIntervalObject);
+        laserBuffer.current.sendIntervalObject = null;
 
         initLaserBuffer();
+        console.log('clear buffer');
     };
 
     const historyMarkups = () => {
@@ -752,7 +761,7 @@ const ImageViewer = props => {
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
-                console.log('[Laser]' + arrPoint);
+                // console.log('[Laser]' + arrPoint);
 
                 let path = null;
 
