@@ -723,7 +723,7 @@ const Space = props => {
                 className={'RightSidebarContainer'}
                 style={{ height: isNotes || isChat ? '100%' : null }}
             >
-                {!isNotes && !isNote && !note && (
+                {!isNotes && !isNote && !isChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
                             onClick={handleChatClick}
@@ -732,27 +732,45 @@ const Space = props => {
                             icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
                             isNotification={spaceChat.isNew}
                         />
-                        {space.contents?.length > 0 && (
+                        {
                             <SideToolButton
                                 onClick={handleNoteClick}
                                 isActive={isNotes}
+                                disabled={space.contents?.length === 0 && space.notes?.length === 0}
                                 activeColor={'#2D3E60'}
-                                icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                                icon={
+                                    <NoteIcon
+                                        opacity={
+                                            space.contents?.length === 0 &&
+                                            space.notes?.length === 0
+                                                ? '0.6'
+                                                : null
+                                        }
+                                    />
+                                }
                             />
-                        )}
-                        {activatedContent?.isActivated &&
-                            space.users.controller === currentUser.data.id && (
-                                <SideToolButton
-                                    onClick={() => setIsQuickCapture(true)}
-                                    isActive={isQuickCapture}
-                                    activeColor={'#2D3E60'}
-                                    icon={
-                                        <QuickCaptureIcon
-                                            color={isQuickCapture ? '#ffffff' : null}
-                                        />
-                                    }
-                                />
-                            )}
+                        }
+                        {
+                            <SideToolButton
+                                onClick={() => setIsQuickCapture(true)}
+                                isActive={isQuickCapture}
+                                activeColor={'#2D3E60'}
+                                disabled={
+                                    space.users.controller !== currentUser.data.id ||
+                                    space.contents?.length === 0
+                                }
+                                icon={
+                                    <QuickCaptureIcon
+                                        opacity={
+                                            space.users.controller !== currentUser.data.id ||
+                                            space.contents?.length === 0
+                                                ? '0.6'
+                                                : null
+                                        }
+                                    />
+                                }
+                            />
+                        }
                         {activatedContent?.isActivated &&
                             space.users.controller !== currentUser.data.id &&
                             (activatedContent.info.type === types.IMAGE_TOOL ||
@@ -785,14 +803,20 @@ const Space = props => {
 
                 {!isNotes && (
                     <div className="ChatContainer">
-                        {isChat && <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />}
+                        {isChat && (
+                            <Chat
+                                // spaceTitle={space.info.title}
+                                onChatClose={handleChatClick}
+                                spaceChat={spaceChat}
+                            />
+                        )}
                     </div>
                 )}
                 {isNotes && (
                     <Notes
                         setIsNotes={setIsNotes}
                         setIsNote={setIsNote}
-                        note={note}
+                        noteID={note?.id}
                         setNote={setNote}
                         isControl={space.users.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
