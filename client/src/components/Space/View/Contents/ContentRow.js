@@ -5,46 +5,52 @@ import { Tooltip } from '@mui/material';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import numberFormatter from '../../../../utils/numberFormatter';
 
+import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
+
 const ContentRow = props => {
     const { content, onClick, selectContent, onDoubleClick } = props;
+    // const [isImgError, setIsImgError] = React.useState(false);
+    const [isSelected, setIsSelected] = React.useState(false);
+
+    React.useEffect(() => {
+        if (selectContent && selectContent.id === content.id) {
+            setIsSelected(true);
+        } else {
+            setIsSelected(false);
+        }
+    }, [selectContent, content])
 
     return (
-        <>
+        <div className="ContentRowContainer">
             {content && (
                 <div
-                    className={
-                        selectContent && selectContent.id === content.id
-                            ? 'ContentRowFrame Active'
-                            : 'ContentRowFrame'
-                    }
+                    className={'ContentRowFrame ' + (isSelected ? 'Active' : '')}
                     onClick={() => {
-                        if (selectContent) onClick(null);
+                        if (isSelected === true) onClick(null);
                         else onClick(content);
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div>
-                        <ContentIcon type={content.type} size={48}/>
-                        <div className="TitleInfoFrame">
-                            <Tooltip title={content.title}>
-                                <label className="Title Body1">{content.title}</label>
-                            </Tooltip>
+                    <div className="TitleInfoContainer">
+                        <div className="ContentIconBox">
+                            <ContentIcon type={content.type} size={32} />
+                        </div>
+                        <div className="TitleInfoFrame" style={{ color: isSelected ? '#ffffff' : '#000000' }}>
+                            <StyledTooltipItem value={content.title} className="Body1 Title" />
                             {content.size && (
-                                <label className="Caption1">
+                                <label className="Caption1 isOverFlow TextEllipsis" style={{ color: isSelected ? '#ffffff' : '#7f7f7f' }}>
                                     {content.size && numberFormatter(content.size, 2)}
                                 </label>
                             )}
                         </div>
                     </div>
-                    <div className="InfoFrame">
-                        <label className="Name Caption1">{`${content.first_name} ${content.last_name}`}</label>
-                        <label className="Date Caption1">{`${
-                            getLocalTime(content.time_created).daysAgo
-                        }`}</label>
+                    <div className="InfoFrame" style={{ color: isSelected ? '#ffffff' : '#7f7f7f' }}>
+                        <StyledTooltipItem value={`${content.first_name} ${content.last_name}`} className="Name Caption1" />
+                        <StyledTooltipItem value={`${getLocalTime(content.time_created).daysAgo}`} className="Date Caption1" />
                     </div>
                 </div>
             )}
-        </>
+        </div>
     );
 };
 

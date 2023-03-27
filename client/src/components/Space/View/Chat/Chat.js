@@ -1,12 +1,12 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { chatSocket } from '../../socket';
-import '../../Style/Spaces.css';
+import '../../Style/Space.css';
 import SendButton from '../../../Common/Button/Send';
 import ChatBox from './ChatBox';
-
+import CrossButton from '../../../Common/Button/Cross';
 const Chat = props => {
-    const { spaceChat } = props;
+    const { spaceChat, onChatClose } = props;
     const [chatText, setChatText] = React.useState('');
     const current_user = useSelector(state => state.current_user.data);
     const scrollRef = React.useRef();
@@ -35,9 +35,12 @@ const Chat = props => {
 
     return (
         <div className="SpaceChat">
+            <div className="SpaceChatHeader">
+                <CrossButton onClick={onChatClose} size={24} color="#B2B2B2" />
+            </div>
             <div className="SpaceChatContainer" ref={scrollRef}>
                 {spaceChat?.messages.map(element => {
-                    return <ChatBox messageInfo={element} />;
+                    return <ChatBox key={element.id} messageInfo={element} />;
                 })}
             </div>
             <div className="SendLayout">

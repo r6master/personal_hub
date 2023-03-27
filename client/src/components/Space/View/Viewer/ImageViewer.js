@@ -20,8 +20,9 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceContentControlZoom,
+    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
+    updateSpaceTempNote,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -32,13 +33,21 @@ import {
 } from '../../../../utils/convertDrawValue';
 import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const ImageViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote,
+        setNotificationStatus,
+        notificationStatus,
+    } = props;
     const dispatch = useDispatch();
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
@@ -56,22 +65,15 @@ const ImageViewer = props => {
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isScroll, setIsScroll] = React.useState(true);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
+    const [targetText, setTargetText] = React.useState(null);
     const [textSubToolOption, setTextSubToolOption] = React.useState({
         isView: false,
         object: null,
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
-    let isRendering = false;
-    const bufferSendRate = 100; //0.1sec
+    let isRendering = React.useRef(false);
+    const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
@@ -86,7 +88,8 @@ const ImageViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        if (textSubToolOption === null || textSubToolOption.object === null) return;
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
         try {
             if (toolbar.mode === types.TEXT_TOOL) {
                 if (
@@ -124,8 +127,8 @@ const ImageViewer = props => {
 
     //image가 activate 되었을때
     React.useEffect(() => {
-        if (!fabricObject.current || !originImage.current) return;
-        if(content.isActivated) {
+        if (!fabricObject.current || !originImage.current || !toolbar.mode) return;
+        if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -135,19 +138,19 @@ const ImageViewer = props => {
                     }),
                 );
             }
-    
+
             if (content.control.zoom) {
-                zoom.current = content.control.zoom;
+                zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
                 changeZoom(fabricObject.current, zoom.current);
             }
-    
+
             if (content.control.pan) {
                 pan.current = content.control.pan;
                 syncPan(pan.current, zoom.current * 0.01);
             }
-    
+
             syncMarkups(fabricObject.current);
-    
+
             if (isControl) {
                 setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
             }
@@ -158,7 +161,7 @@ const ImageViewer = props => {
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!fabricObject.current) return;
+        if (!fabricObject.current || !toolbar.mode) return;
         //1.event handler
         setToolEventHandler(toolbar, fabricObject.current);
     }, [toolbar]);
@@ -168,6 +171,7 @@ const ImageViewer = props => {
         if (isControl || !fabricObject.current || !content.markups || !originImage.current) return;
         fabricObject.current.off('object:added');
         fabricObject.current.off('object:removed');
+
         if (content.markups.length === 0) {
             cleanObject();
         } else {
@@ -186,6 +190,7 @@ const ImageViewer = props => {
                 addObject(fabricObject.current, markup);
             }
         }
+
         fabricObject.current.on('object:added', handleAddedObject);
         fabricObject.current.on('object:removed', handleRemoveObject);
     }, [content.markups]);
@@ -194,6 +199,12 @@ const ImageViewer = props => {
         if (!fabricObject.current) return;
         if (isControl) {
             setToolEventHandler({ mode: types.WAND_TOOL }, fabricObject.current);
+            dispatch(
+                setSpaceToolBar({
+                    mode: types.WAND_TOOL,
+                    option: null,
+                }),
+            );
         } else {
             eventOff();
         }
@@ -202,25 +213,65 @@ const ImageViewer = props => {
     //laser 변경이 일어났을때
     React.useEffect(() => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
-        drawLaser(content.tempData.laser.data);
+        lastPoint.current = [];
+        drawLaser(content.tempData.laser.data); 
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(imageRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
+                    if (result.success) {
+                        if (isQuickCapture) {
+                            openContent(space.id, result.contentId);
+                            setIsQuickCapture(false);
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Capture completed!',
+                                progress: 100,
+                            });
+                        }
+
+                        if (isNote) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.id,
+                                    imageContentId: result.imageContentId,
+                                    url: result.url,
+                                }),
+                            );
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Uploaded!',
+                                progress: 100,
+                            });
+                        }
+                    } else {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNote) content = 'Note';
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            text: `${content} could not be added`,
+                            success: false,
+                        });
+                    }
                 });
-                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -313,13 +364,17 @@ const ImageViewer = props => {
                     syncPan(content.control.pan, zoom.current * 0.01);
                 }
                 syncMarkups(canvas);
-                dispatch(
-                    setSpaceToolBar({
-                        mode: types.WAND_TOOL,
-                        option: null,
-                    }),
-                );
-                setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+
+                if (isControl) {
+                    dispatch(
+                        setSpaceToolBar({
+                            mode: types.WAND_TOOL,
+                            option: null,
+                        }),
+                    );
+                    setToolEventHandler({ mode: types.WAND_TOOL }, canvas);
+                }
+
                 setIsLoading(false);
             },
             { crossOrigin: 'anonymous' },
@@ -366,13 +421,15 @@ const ImageViewer = props => {
 
     const setToolEventHandler = (tool, fCanvas) => {
         try {
+            if (!isControl) return;
+            fCanvas.discardActiveObject();
             eventOff(fCanvas);
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
-            if (tool.mode !== types.TEXT_TOOL) {
-                fCanvas.discardActiveObject();
-            }
+            // if (tool.mode !== types.TEXT_TOOL) {
+            //     fCanvas.discardActiveObject();
+            // }
 
             if (tool.mode === types.WAND_TOOL) {
                 fCanvas.defaultCursor = 'crosshair';
@@ -419,6 +476,7 @@ const ImageViewer = props => {
                         fCanvas.renderAll(fCanvas);
                     }
                 });
+
                 fCanvas.on('mouse:up', handleAddText);
             }
 
@@ -444,7 +502,7 @@ const ImageViewer = props => {
     };
 
     const renderingManager = object => {
-        if (object.data && !isRendering) {
+        if (object.data && !isRendering.current) {
             drawLaser(object.data);
         } else {
             console.log('currently something is rendering, skipping it');
@@ -473,12 +531,21 @@ const ImageViewer = props => {
 
             laserBuffer.current.data.push(data);
         } else {
-            if (laserBuffer.current.data.length > 0) {
-                const lastPoint = laserBuffer.current.data[laserBuffer.current.data.length - 1];
-                laserBuffer.current.lastPoint = lastPoint;
-            }
-
             laserBuffer.current.data = [];
+        }
+    };
+
+    const sendLaserBuffer = () => {
+        if (laserBuffer.current.data.length > 1) {
+            const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
+
+            console.log(`${sendData.data.length} points sent`);
+
+            //send data
+            addMarkup(types.POINTING_TOOL, sendData);
+
+            //clear sent window buffer
+            setLaserBufferData();
         }
     };
 
@@ -488,25 +555,20 @@ const ImageViewer = props => {
 
         //repeat interval init
         laserBuffer.current.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.current.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
-
-                console.log(`${sendData.data.length} points sent`);
-
-                //send data
-                addMarkup(types.POINTING_TOOL, sendData);
-
-                //clear sent window buffer
-                setLaserBufferData();
-            }
+            sendLaserBuffer();
         }, bufferSendRate);
     };
 
     const quitLaserBufferSender = () => {
-        //release interval object
+        //send not sent data
+        if (laserBuffer.current.sendIntervalObject && laserBuffer.current.data) {
+            sendLaserBuffer();
+        }
         clearInterval(laserBuffer.current.sendIntervalObject);
+        laserBuffer.current.sendIntervalObject = null;
 
         initLaserBuffer();
+        console.log('clear buffer');
     };
 
     const historyMarkups = () => {
@@ -585,6 +647,8 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
+        if (toolbar.mode !== types.TEXT_TOOL) return;
+
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -641,7 +705,7 @@ const ImageViewer = props => {
         target.off('mouseup');
         fabricObject.current.off('mouse:up');
         handleRemoveObject({ target: target });
-        removeObject(target.id)
+        removeObject(target.id);
     }
 
     const handleRemoveObject = e => {
@@ -715,11 +779,11 @@ const ImageViewer = props => {
             laser.current = pathArray.flat();
 
             if (laser.current.length >= 2) {
-                isRendering = true;
+                isRendering.current = true;
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
-                console.log('[Laser]' + arrPoint);
+                // console.log('[Laser]' + arrPoint);
 
                 let path = null;
 
@@ -750,22 +814,20 @@ const ImageViewer = props => {
                         if (path.temporary === true) fabricObject.current.remove(path);
                         fabricObject.current.on('object:added', handleAddedObject);
                         fabricObject.current.on('object:removed', handleRemoveObject);
+                        isRendering.current = false;
                     },
                 });
                 fabricObject.current.renderAll();
 
                 lastPoint.current = pathArray[pathArray.length - 1];
-                console.log(
-                    `handed path ${pathArray.toString()}, stored path ${lastPoint.current.toString()}\n path ${arrPoint.toString()}`,
-                );
 
                 laser.current = [];
-                isRendering = false;
+                isRendering.current = false;
                 fabricObject.current.on('object:added', handleAddedObject);
                 fabricObject.current.on('object:removed', handleRemoveObject);
             }
         } catch (error) {
-            isRendering = false;
+            isRendering.current = false;
             console.log(error.message);
         }
     };
@@ -818,10 +880,10 @@ const ImageViewer = props => {
     };
 
     const handleAddText = event => {
+        if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
             handleTextTransform(event);
             handleObjectTransform(event);
-
             return;
         }
         let target = new fabric.IText('', {
@@ -866,10 +928,12 @@ const ImageViewer = props => {
 
                 addMarkup(types.MARKUP_TEXT, markup_data);
                 dispatch(addContentMarkUps(markup_data));
+                // setActiveFabricObject(null);
             } else {
                 fabricObject.current.remove(target);
             }
             fabricObject.current.renderAll();
+            setActiveFabricObject(null);
         });
     };
     /**End local object add function */
@@ -985,6 +1049,7 @@ const ImageViewer = props => {
         });
 
         if (isControl && toolbar.mode === types.TEXT_TOOL) {
+            if (markup.mode !== types.TEXT_TOOL) return;
             object.set('selectable', true);
             renderObjectConrol(object);
             canvas.setActiveObject(object);
@@ -1083,17 +1148,6 @@ const ImageViewer = props => {
     };
     /** End undo, redo, clean */
 
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
-    };
-
     //zoom option 변경
     const handleZoom = zoom => {
         let control_data = {
@@ -1140,7 +1194,6 @@ const ImageViewer = props => {
 
             document.getElementById(`scroll-${content.id}`).style.width = width + 'px';
             document.getElementById(`scroll-${content.id}`).style.height = height + 'px';
-
             let transform = '';
             if (
                 document.getElementsByClassName('ContentsScreen')[0] &&
@@ -1187,7 +1240,6 @@ const ImageViewer = props => {
                 (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
             zoom.current = result;
-            dispatch(setSpaceContentControlZoom(content.id, result));
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
@@ -1289,7 +1341,7 @@ const ImageViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -1310,7 +1362,7 @@ const ImageViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -1330,26 +1382,12 @@ const ImageViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                openContent(space.id, result);
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
@@ -1363,7 +1401,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}
@@ -1389,16 +1427,6 @@ const ImageViewer = props => {
                 </button>
             )} */}
             {isLoading && <PageLoading />}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };

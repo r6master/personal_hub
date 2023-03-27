@@ -24,8 +24,8 @@ function Play(props) {
                 d="M57 47V97L99 72L57 47Z"
                 fill="white"
                 stroke="white"
-                stroke-width="1.5"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
             />
         </svg>
     );

@@ -1,12 +1,19 @@
 import * as React from 'react';
 import Pagination from './Pagination';
 import { StyledToolTip } from '../Style/CommonComponentStyle';
+import { id } from 'date-fns/locale';
 
 const TableLayout = props => {
-    const { columns, selectedRow,
-        pageParam, handleChangePage,
-        dataSet, isOpenDetail,
-        onRowClick, renderContent, onRightClick
+    const {
+        columns,
+        selectedRow,
+        pageParam,
+        handleChangePage,
+        dataSet,
+        isOpenDetail,
+        onRowClick,
+        renderContent,
+        onRightClick,
     } = props;
 
     const [isToolTipShow, setIsToolTipShow] = React.useState(false);
@@ -35,7 +42,9 @@ const TableLayout = props => {
             <label className="Body2">{column.label}</label>
         </div>
     ));
-
+    let isIOS =
+        /iPad|iPhone|iPod/.test(navigator.platform) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     return (
         <div className="CommonTableLayout">
             <div className="CommonTableContainer">
@@ -44,10 +53,23 @@ const TableLayout = props => {
                     <div className="CommonTableBody">
                         {dataSet &&
                             dataSet.map(data => (
-                                <div key={data.id}
-                                    className={"CommonTableRow " + ((selectedRow === data.id && isOpenDetail) ? 'SelectedRow' : '')}
-                                    onClick={() => onRowClick(data)}
-                                    onContextMenu={onRightClick ? (e) => onRightClick(e, data) : () => { }}
+                                <div
+                                    key={data.id}
+                                    className={
+                                        'CommonTableRow ' +
+                                        (selectedRow === data.id && isOpenDetail
+                                            ? 'SelectedRow'
+                                            : '')
+                                    }
+                                    onClick={e => {
+                                        onRowClick(data);
+                                        if (onRightClick && selectedRow === data.id && isIOS) {
+                                            onRightClick(e, data);
+                                        }
+                                    }}
+                                    onContextMenu={
+                                        onRightClick ? e => onRightClick(e, data) : () => {}
+                                    }
                                 >
                                     {columns.map(column => (
                                         <div

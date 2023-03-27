@@ -19,6 +19,7 @@ import {
     updateContentMarkUps,
     setSpaceToolBar,
     resetContentMarkUps,
+    updateSpaceTempNote,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -29,7 +30,6 @@ import {
 import { isMobile } from 'react-device-detect';
 import { v4 as uuid_v4 } from 'uuid';
 import PageLoading from '../../../Common/ETC/PageLoading';
-import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { ActionCreators } from 'redux-undo';
 import html2canvas from 'html2canvas';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
@@ -37,25 +37,29 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 
 const PDFViewer = props => {
-    const { content, isControl, isFollow, isQuickCapture, setIsQuickCapture, currentUserID } =
-        props;
+    const {
+        content,
+        isControl,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        currentUserID,
+        isNote,
+        notificationStatus,
+        setNotificationStatus,
+    } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
     const contentMarkups = useSelector(state => state.content_markups);
     const toolbar = useSelector(state => state.space.toolbar);
+    const [textSubToolOption, setTextSubToolOption] = React.useState({
+        isView: false,
+        object: null,
+    });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     const [fabricObjects, setFabricObjects] = React.useState({});
     const [stdRatio, setStdRatio] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
-
     const pageInfo = React.useRef({
         totalPage: 0,
         currentPage: 0,
@@ -78,7 +82,7 @@ const PDFViewer = props => {
     let totalHeight = 0,
         maxWidth = 0;
     let isDrag = false;
-    const bufferSendRate = 100; //0.1sec
+    const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
 
     const RENDER_WINDOW_SIZE = 5;
@@ -87,7 +91,7 @@ const PDFViewer = props => {
 
     const [isSendPan, setIsSendPan] = React.useState(true);
 
-    const resizePosition = () =>{
+    const resizePosition = () => {
         let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
         Object.keys(tempDiv).map((key, value) => {
             let pageNum = Number(
@@ -95,38 +99,46 @@ const PDFViewer = props => {
             );
 
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
-            const height = originImages.current[pageNum].height * (zoom.current * 0.01);
 
+            tempDiv[value].style.transform = `translateY(${
+                (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
+            }px)`;
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
             ) {
+                tempDiv[value].style.transform = tempDiv[value].style.transform + ' translateX(0%)';
                 tempDiv[value].style.left = '0px';
             }
 
             if (
-                document.getElementsByClassName('ContentsScreen')[0] &&
-                document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+                document.getElementById(`pdfViewer_${content.id}`) &&
+                document.getElementById(`pdfViewer_${content.id}`).clientWidth > width
             ) {
                 tempDiv[value].style.left = '50%';
                 tempDiv[value].style.transform =
                     tempDiv[value].style.transform + ' translateX(-50%)';
             }
         });
-    }
+    };
 
     //pdf가 열렸을 때 initialize pdf
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
         initPdfInfo();
         garbageCollector();
-        document.addEventListener('resize',resizePosition);
 
         return () => {
-            document.removeEventListener('resize',resizePosition);
             clearIntervals();
         };
     }, []);
+
+    React.useEffect(() => {
+        resizePosition();
+    }, [
+        document.getElementById(`pdfViewer_${content.id}`) &&
+            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
+    ]);
 
     //control 동기화
     React.useEffect(() => {
@@ -150,7 +162,7 @@ const PDFViewer = props => {
     React.useEffect(() => {
         if (Object.keys(originImages.current).length == 0) return;
 
-        if(content.isActivated) {
+        if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
                 dispatch(
@@ -160,7 +172,7 @@ const PDFViewer = props => {
                     }),
                 );
             }
-    
+
             //2.zoom, pan값 sync
             zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
             pan.current = content.control.pan
@@ -169,30 +181,36 @@ const PDFViewer = props => {
                       x: 0,
                       y: 0,
                   };
-    
+
             applyPan(pan.current);
-    
+
             const scrollPage = getScrollPage(pdfViewerRef.current);
             renderPages(scrollPage);
             garbageCollector();
         } else {
             clearIntervals();
         }
-        
     }, [content.isActivated]);
 
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
+        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.mode) return;
+
         if (content.isActivated) {
             setToolEvents(toolbar);
         }
-        
     }, [toolbar]);
 
     React.useEffect(() => {
-        if (!fabricObjects || Object.keys(fabricObjects).length < 0) return;
+        if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.mode) return;
 
         setToolEvents({ mode: types.WAND_TOOL });
+        dispatch(
+            setSpaceToolBar({
+                mode: types.WAND_TOOL,
+                option: null,
+            }),
+        );
     }, [isControl]);
 
     //markup 변경이 일어났을때
@@ -226,25 +244,96 @@ const PDFViewer = props => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
 
         initLaserBuffer();
-        drawLaser(content.tempData.laser.data, content.tempData.laser.page);
+
+        renderingManager({ data: content.tempData.laser.data, page: content.tempData.laser.page });
+        // drawLaser(content.tempData.laser.data, content.tempData.laser.page);
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
-                canvas.toBlob(function (blob) {
+                canvas.toBlob(async function (blob) {
                     const date = new Date();
 
-                    handleUploadContent({
+                    const result = await handleUploadContent({
                         title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                         size: blob.size,
                         blob: blob,
                     });
+                    if (result.success) {
+                        if (isQuickCapture) {
+                            openContent(space.id, result.contentId);
+                            setIsQuickCapture(false);
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Capture completed!',
+                                progress: 100,
+                            });
+                        }
+
+                        if (isNote) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.id,
+                                    imageContentId: result.imageContentId,
+                                    url: result.url,
+                                }),
+                            );
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Uploaded!',
+                                progress: 100,
+                            });
+                        }
+                    } else {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNote) content = 'Note';
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            text: `${content} could not be added`,
+                            success: false,
+                        });
+                    }
                 });
-                setIsQuickCapture(false);
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
+
+    React.useEffect(() => {
+        if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
+            return;
+        try {
+            if (toolbar.mode === types.TEXT_TOOL) {
+                if (
+                    textSubToolOption.object.fill !== toolbar.option.color.colorCode ||
+                    textSubToolOption.object.textAlign !== toolbar.option.align
+                ) {
+                    textSubToolOption.object.set({
+                        fill: toolbar.option.color.colorCode,
+                        textAlign: toolbar.option.align,
+                    });
+                    fabricObjects[pageInfo.current.currentPage].renderAll();
+                    handleObjectTransform({
+                        target: {
+                            ...textSubToolOption.object,
+                            fontSize: textSubToolOption.object.fontSize,
+                            canvas: fabricObjects[pageInfo.current.currentPage],
+                        },
+                    });
+                }
+            }
+        } catch (e) {
+            if (process.env.REACT_APP_START_TYPE === 'development') {
+                console.log('[ERROR] ' + e.message);
+            }
+        }
+    }, [toolbar.option]);
 
     /** pdf render logic */
     const getPdfHandler = () => {
@@ -822,18 +911,21 @@ const PDFViewer = props => {
 
     const renderingManager = object => {
         //check duplicated data
-        const newPoint = object.data[0];
+        const newPoint = object.data;
         const lastPoint = laserBuffer.current.lastPoint;
 
         if (newPoint && newPoint.toString() != (lastPoint ? lastPoint.toString() : '')) {
             if (!isRendering.current) {
-                drawLaser(object.data, object.page);
-            } else {
-                console.log('currently something is rendering, skipping it');
-            }
+                //set buffer
+                setLaserBufferData(object.data[0]);
 
-            //request to send
-            setLaserBufferData(object.data[0]);
+                drawLaser(object.data, object.page);
+                // drawLaser2(object.data, object.page);
+            } else {
+                console.log(
+                    `[${newPoint.toString()}] currently something is rendering, skipping it`,
+                );
+            }
         }
     };
 
@@ -865,20 +957,19 @@ const PDFViewer = props => {
         }
     };
 
-    const setToolEvents = (toolbar) => {
+    const setToolEvents = toolbar => {
         const maxPage = pageInfo.current.totalPage;
         const currentPage = pageInfo.current.currentPage;
         const currentWindow = calculateRenderWindow(maxPage, currentPage);
 
-        currentWindow.map(page =>{
-            if(fabricObjects[page]) {
+        currentWindow.map(page => {
+            if (fabricObjects[page]) {
                 setToolEvent(toolbar, fabricObjects[page]);
             } else {
                 console.log(`[${page}] failed to set tool bar`);
             }
-            
-        })
-    }
+        });
+    };
 
     const setToolEvent = (tool, fCanvas) => {
         try {
@@ -963,17 +1054,6 @@ const PDFViewer = props => {
         }
     };
 
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
-    };
-
     const eventOff = canvas => {
         try {
             if (!canvas) return;
@@ -1031,6 +1111,7 @@ const PDFViewer = props => {
             attribute: null,
             data: { page: pageInfo.current.currentPage },
         };
+
         removeMarkup(types.MARKUP_REMOVE, markup_data);
     };
 
@@ -1114,6 +1195,7 @@ const PDFViewer = props => {
                 .replace(/[^0-9]/g, ''),
         );
         let target = e.target;
+        console.log(target);
         let markup_data = {
             content_id: content.id,
             id: target.id,
@@ -1134,15 +1216,25 @@ const PDFViewer = props => {
         updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
+    const handleTextTransform = event => {
+        setTextSubToolOption({
+            ...textSubToolOption,
+            isView: true,
+            object: event.target,
+        });
+    };
 
     const handleAddText = event => {
         if (!event.absolutePointer) return;
-        if (fabricObjects[pageInfo.current.currentPage])
+        if (event.target && event.target.type !== 'text') return;
+        if (fabricObjects[pageInfo.current.currentPage]) {
             fabricObjects[pageInfo.current.currentPage].off('object:modified');
+        }
         if (event.target !== null) {
-            fabricObjects[pageInfo.current.currentPage].on('object:modified', e =>
-                handleObjectTransform(e.transform),
-            );
+            fabricObjects[pageInfo.current.currentPage].on('object:modified', e => {
+                handleObjectTransform(e.transform);
+            });
+            handleTextTransform(event);
             dispatch(
                 setSpaceToolBar({
                     type: 'mode',
@@ -1208,7 +1300,9 @@ const PDFViewer = props => {
             } else {
                 fabricObjects[page].remove(target);
             }
+
             fabricObjects[page].renderAll();
+            setActiveFabricObject(null);
         });
     };
 
@@ -1221,7 +1315,7 @@ const PDFViewer = props => {
                     canvas.remove(o);
                 }
             });
-    
+
             if (object === null) {
                 if (markup.mode === types.WAND_TOOL) {
                     object = new fabric.Path(
@@ -1250,7 +1344,7 @@ const PDFViewer = props => {
                         },
                     });
                 }
-    
+
                 if (markup.mode === types.PEN_TOOL) {
                     object = new fabric.Path(
                         coordinateToPathRatio(
@@ -1271,7 +1365,7 @@ const PDFViewer = props => {
                         },
                     );
                 }
-    
+
                 if (markup.mode === types.HIGHLIGHT_TOOL) {
                     object = new fabric.Path(
                         coordinateToPathRatio(
@@ -1292,7 +1386,7 @@ const PDFViewer = props => {
                         },
                     );
                 }
-    
+
                 if (markup.mode === types.TEXT_TOOL) {
                     object = new fabric.Text(markup.data.text.join('\n'), {
                         id: markup.id,
@@ -1312,22 +1406,22 @@ const PDFViewer = props => {
                 }
                 canvas.add(object);
             }
-    
+
             if (toolbar.mode === types.TEXT_TOOL) {
                 object.set('selectable', true);
                 canvas.setActiveObject(object);
             }
-    
+
             object.setCoords();
-    
+
             object.set({
                 scaleX: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
             });
-    
+
             object.set({
                 scaleY: markup.data.pt === undefined ? 1 : markup.data.pt / 40,
             });
-    
+
             if (isControl && toolbar.mode === types.TEXT_TOOL) {
                 object.set('selectable', true);
                 renderObjectConrol(object);
@@ -1336,7 +1430,7 @@ const PDFViewer = props => {
             } else {
                 canvas.renderAll();
             }
-    
+
             canvas.renderAll();
         } catch (error) {
             console.log(error);
@@ -1401,7 +1495,7 @@ const PDFViewer = props => {
         const target = transform.target;
         target.off('mouseup');
         handleRemoveObject({ target: target });
-        removeObject(target.id, pageInfo.current.currentPage)
+        removeObject(target.id, pageInfo.current.currentPage);
     }
 
     const getScrollPage = screen => {
@@ -1609,31 +1703,40 @@ const PDFViewer = props => {
         }
     };
 
+    const sendLaserBuffer = () => {
+        if (laserBuffer.current.data.length > 1) {
+            const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
+
+            console.log(`${sendData.data.length} points sent`);
+
+            //send data
+            addMarkup(types.POINTING_TOOL, sendData);
+
+            //clear sent window buffer
+            setLaserBufferData();
+        }
+    };
+
     const startLaserBufferSender = (contentID, page, mode) => {
         laserBuffer.current.sendIntervalObject = null;
         initLaserBuffer(contentID, page, mode);
 
         //repeat interval init
         laserBuffer.current.sendIntervalObject = setInterval(() => {
-            if (laserBuffer.current.data.length > 1) {
-                const { lastPoint, sendIntervalObject, ...sendData } = laserBuffer.current;
-
-                // console.log(`${sendData.data.length} points sent`);
-
-                //send data
-                addMarkup(types.POINTING_TOOL, sendData);
-
-                //clear sent window buffer
-                setLaserBufferData();
-            }
+            sendLaserBuffer();
         }, bufferSendRate);
     };
 
     const quitLaserBufferSender = () => {
-        //release interval object
+        //send not sent data
+        if (laserBuffer.current.sendIntervalObject && laserBuffer.current.data) {
+            sendLaserBuffer();
+        }
         clearInterval(laserBuffer.current.sendIntervalObject);
+        laserBuffer.current.sendIntervalObject = null;
 
         initLaserBuffer();
+        console.log('clear buffer');
     };
 
     const drawLaserStart = (x, y) => {
@@ -1673,23 +1776,23 @@ const PDFViewer = props => {
                         temporary: true,
                     },
                 );
+
                 fabricObjects[page].add(path);
                 path.animate('opacity', '0', {
-                    duration: 200,
+                    duration: bufferSendRate,
                     onChange: fabricObjects[page].renderAll.bind(fabricObjects[page]),
                     onComplete: function () {
-                        if (path.temporary === true)  {
+                        if (path.temporary === true) {
                             fabricObjects[page].remove(path);
                         } else {
-                            console.log('FAIL TO REMOVE LASER')
+                            console.log('FAIL TO REMOVE LASER');
                         }
+                        isRendering.current = false;
                     },
                 });
 
                 laserBuffer.current.lastPoint = pathArray[pathArray.length - 1];
                 laserBuffer.current.page = drawPage;
-
-                // console.log(`handed path ${pathArray.toString()}, path ${arrPoint.toString()}`);
 
                 laser.current = [];
                 isRendering.current = false;
@@ -1901,6 +2004,22 @@ const PDFViewer = props => {
         });
     };
 
+    const removeLaserObject = page => {
+        if (!fabricObjects[page]) return;
+        try {
+            console.log(`deleting lasers : ${fabricObjects[page]._objects.length}`);
+            fabricObjects[page].getObjects().map(object => {
+                if (object.type == 'laser') {
+                    fabricObjects[page].remove(object);
+                }
+            });
+
+            fabricObjects[page].renderAll();
+        } catch (error) {
+            console.log(`[${page}] error while removing laser ${error}`);
+        }
+    };
+
     const cleanObject = () => {
         try {
             dispatch(ActionCreators.clearHistory());
@@ -1999,7 +2118,7 @@ const PDFViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -2010,7 +2129,7 @@ const PDFViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -2020,7 +2139,7 @@ const PDFViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -2040,26 +2159,12 @@ const PDFViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                openContent(space.id, result);
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
@@ -2078,7 +2183,7 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >
-                {Object.keys(toolbar).length !== 0 && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.PDF_TOOL}
@@ -2111,16 +2216,6 @@ const PDFViewer = props => {
                 </button>
             )} */}
             {isLoading && <PageLoading />}
-            <InfoNotification
-                isOpen={notificationStatus.open}
-                progressValue={notificationStatus.progress}
-                text={notificationStatus.text}
-                onOpen={handleNotificationStatusClose}
-                buttonText={'Cancel'}
-                isSuccess={notificationStatus.success}
-                successText={notificationStatus.successText}
-                failText={notificationStatus.failText}
-            />
         </>
     );
 };

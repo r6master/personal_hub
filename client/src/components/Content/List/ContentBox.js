@@ -6,6 +6,7 @@ import numberFormatter from '../../../utils/numberFormatter';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
+    const [isImgError, setIsImgError] = React.useState(false);
     return (
         <>
             {content && (
@@ -18,8 +19,8 @@ const ContentBox = props => {
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
-                        {(content.thumbnail_url || (content.type === 'image' && content.url)) ?
-                            <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" />
+                        {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ?
+                            <img src={content.thumbnail_url ? content.thumbnail_url : content.url} alt="thumbnail_image" onError={() => setIsImgError(true)} />
                             :
                             <div className="ContentThumbnailNone">
                                 <ContentIcon type={content.type} size={40} />

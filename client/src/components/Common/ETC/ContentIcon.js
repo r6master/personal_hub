@@ -7,6 +7,7 @@ import VideoIcon from '../Icon/Video';
 import DocumentIcon from '../Icon/Document';
 import BundleIcon from '../Icon/Bundle';
 import CameraRedIcon from '../Icon/CameraRed';
+import QuickCaptureIcon from '../Icon/QuickCaptureContent'
 import * as types from '../../Space/type';
 
 const ContentIcon = ({ type, size }) => {
@@ -27,6 +28,8 @@ const ContentIcon = ({ type, size }) => {
             return <CameraRedIcon size={size} />;
         case types.SCREEN_SHARE_TOOL:
             return <CameraRedIcon size={size} />;
+        case types.QUICK_CAPTURE_TOOL:
+            return <QuickCaptureIcon size={size} />;
         default:
             return <div style={{ width: '36px', height: '36px' }}></div>;
     }

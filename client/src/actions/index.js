@@ -63,10 +63,10 @@ export const setContentData = content => async dispatch => {
         type: types.SET_CONTENT,
         payload: content,
     });
-}
+};
 export const resetContent = () => ({
     type: types.RESET_CONTENT,
-})
+});
 
 export const setResource = resource => async dispatch => {
     dispatch({
@@ -1959,6 +1959,11 @@ export const updateSpaceUser = user => ({
     payload: user,
 });
 
+export const updateSpaceLocalDevice = value => ({
+    type: types.UPDATE_SPACE_LOCAL_DEVICE,
+    payload: value,
+});
+
 export const removeSpaceUser = user_id => ({
     type: types.REMOVE_SPACE_USER,
     payload: user_id,
@@ -2061,4 +2066,23 @@ export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => 
         isPlay,
         timeline,
     },
+});
+
+export const setSpaceNotes = notes => ({
+    type: types.SET_SPACE_NOTES,
+    payload: notes,
+});
+
+export const updateSpaceNote = note => ({
+    type: types.UPDATE_SPACE_NOTE,
+    payload: note,
+});
+
+export const updateSpaceTempNote = tempNote => ({
+    type: types.UPDATE_SPACE_TEMP_NOTE,
+    payload: tempNote,
+});
+export const removeSpaceTempNote = content_id => ({
+    type: types.REMOVE_SPACE_TEMP_NOTE,
+    payload: content_id,
 });

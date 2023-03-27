@@ -1,10 +1,8 @@
 const apiFilter = require('../utils/api_filter');
 const fs = require('fs');
 const unzipper = require('unzipper');
-const config = require("../../config/keys");
-const {
-  zip
-} = require('zip-a-folder');
+const config = require('../../config/keys');
+const { zip } = require('zip-a-folder');
 const query = require('../query');
 const storage = require('../utils/storage');
 const storage_local = require('../utils/storage_local');
@@ -15,9 +13,7 @@ const multer = require('multer');
 const formidable = require('formidable');
 // Multer 설정. 파일 사이즈 limit 설정은 https://stackoverflow.com/questions/34697502/how-to-limit-the-file-size-when-uploading-with-multer 참고
 // 기본으로 1MB 파일 사이즈 limit
-const {
-  AUTHENTICATE
-} = require('../services/authentication');
+const { AUTHENTICATE } = require('../services/authentication');
 const logger = require('../utils/logger')('resource.js');
 
 module.exports = (app) => {
@@ -59,9 +55,7 @@ module.exports = (app) => {
       page,
       limit,
     } = req.query;
-    const {
-      id
-    } = req.user;
+    const { id } = req.user;
 
     let total_count;
     let resource_list;
@@ -142,9 +136,7 @@ module.exports = (app) => {
   app.get('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
       let resource_data;
-      const {
-        id
-      } = req.user;
+      const { id } = req.user;
 
       if (!req.query.id) {
         return res.status(200).send({
@@ -189,9 +181,7 @@ module.exports = (app) => {
 
   app.get('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
     try {
-      const {
-        id
-      } = req.query;
+      const { id } = req.query;
 
       if (!id) {
         return res.status(200).send({
@@ -284,9 +274,7 @@ module.exports = (app) => {
   });
 
   app.delete('/api/resource', AUTHENTICATE, async (req, res) => {
-    const {
-      id
-    } = req.body;
+    const { id } = req.body;
 
     try {
       if (!id) {
@@ -320,10 +308,7 @@ module.exports = (app) => {
   });
 
   app.post('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
-    const {
-      id,
-      company_id
-    } = req.user;
+    const { id, company_id } = req.user;
     const {
       sub_resource,
       title,
@@ -452,9 +437,7 @@ module.exports = (app) => {
   });
 
   app.delete('/api/bundle_resource', AUTHENTICATE, async (req, res) => {
-    const {
-      id
-    } = req.body;
+    const { id } = req.body;
 
     try {
       // 1. get resource's original location
@@ -530,6 +513,10 @@ module.exports = (app) => {
         );
         await storage.uploadFile(extractedFile);
 
+        const url = await storage.convertResourceAddress(
+          `${extractedFile.folder}/${extractedFile.uuid}/${extractedFile.fileName}`
+        );
+
         let thumbnail_name = null;
         if (files.thumbnailFile) {
           const extractedThumbnailFile = storage.extractPathData(
@@ -553,6 +540,10 @@ module.exports = (app) => {
 
         return res.status(201).send({
           is_success: true,
+          result: {
+            id: fields.id,
+            url: url,
+          },
           message: '',
         });
       } catch (e) {
@@ -583,7 +574,7 @@ module.exports = (app) => {
 
       return res.status(201).send({
         is_success: true,
-        result:  path,
+        result: path,
         message: '',
       });
     } catch (e) {
@@ -774,9 +765,7 @@ module.exports = (app) => {
   });
 
   app.get('/api/resource_like', AUTHENTICATE, async (req, res) => {
-    const {
-      resource_id
-    } = req.query;
+    const { resource_id } = req.query;
     try {
       const request = await query.get_resource_like_count(resource_id);
       logger.info(`Resource like count requested ${resource_id}`);
@@ -796,10 +785,7 @@ module.exports = (app) => {
   });
 
   app.post('/api/resource_like', AUTHENTICATE, async (req, res) => {
-    const {
-      resource_id,
-      user_id
-    } = req.body;
+    const { resource_id, user_id } = req.body;
     try {
       await query.create_resource_like(resource_id, user_id);
       logger.info(`Resource liked successfully ${resource_id}`);
@@ -817,10 +803,7 @@ module.exports = (app) => {
   });
 
   app.delete('/api/resource_like', AUTHENTICATE, async (req, res) => {
-    const {
-      resource_id,
-      user_id
-    } = req.body;
+    const { resource_id, user_id } = req.body;
     try {
       await query.delete_resource_like(resource_id, user_id);
       logger.info(`Resource unliked successfully ${resource_id}`);
@@ -838,10 +821,7 @@ module.exports = (app) => {
   });
 
   app.get('/api/resource_comments', AUTHENTICATE, async (req, res) => {
-    const {
-      resource_id,
-      limit
-    } = req.query;
+    const { resource_id, limit } = req.query;
     try {
       const request = await query.get_comments_by_resource_id(
         resource_id,
@@ -851,15 +831,11 @@ module.exports = (app) => {
         resource_id
       );
       const merged_data = request.rows
-        .filter(({
-          parent_id
-        }) => !parent_id)
+        .filter(({ parent_id }) => !parent_id)
         .map((comment) => ({
           ...comment,
           children: request.rows.filter(
-            ({
-              parent_id
-            }) => parent_id === comment.id
+            ({ parent_id }) => parent_id === comment.id
           ),
         }))
         .sort(
@@ -941,9 +917,7 @@ module.exports = (app) => {
 
   app.get('/api/related_arc', async (req, res) => {
     try {
-      const {
-        resource_id
-      } = req.query;
+      const { resource_id } = req.query;
       const request = await query.get_related_arc_by_resource_id(resource_id);
       logger.info(`Related ARC list requested ${resource_id}`);
       return res.status(200).send({
@@ -1004,12 +978,7 @@ module.exports = (app) => {
             });
           }
 
-          const {
-            destination,
-            size,
-            path,
-            originalname
-          } = req.file;
+          const { destination, size, path, originalname } = req.file;
           const new_dir = `${destination}/${type}/${id}`;
           const new_path_to_zip_file = `${new_dir}/${originalname}`;
 
@@ -1039,7 +1008,8 @@ module.exports = (app) => {
           // move zip file into new_path_to_zip_file
           mv(
             path,
-            new_path_to_zip_file, {
+            new_path_to_zip_file,
+            {
               mkdirp: true,
             },
             (err) => {

@@ -335,9 +335,11 @@ const ContentUploadModal = props => {
     const InfoFileUploadFail = () => {
         setInfoFile({ name: '', size: '' });
         setInfoFileProgress(0);
+        setIsUploadDisabled(false);
     }
 
     const handleParseJsonFile = async event => {
+        setIsUploadDisabled(true);
         try {
             if (!contentData.blob) {
                 setNotificationStatus({ open: true, success: false, text: 'There is no video file.' });
@@ -394,7 +396,6 @@ const ContentUploadModal = props => {
                     await getVideoThumbnail(contentData.blob, seconds).then(data => {
                         chapters[i].thumbnail_file = data;
                     });
-
                     setInfoFileProgress(((i + 1) / chapters.length) * 100);
                 }
                 setTimeout(() => {
@@ -403,10 +404,12 @@ const ContentUploadModal = props => {
                         chapters: chapters,
                     });
                     setNotificationStatus({ open: true, success: true, text: 'Uploaded' });
+                    setIsUploadDisabled(false);
                 }, 300);
             } else {
                 setIsJsonValid(false);
                 setNotificationStatus({ open: true, success: false, text: 'Error!' });
+                setIsUploadDisabled(false);
             }
         } catch (e) {
             setNotificationStatus({ open: true, success: false, text: 'Failed' });
@@ -419,6 +422,7 @@ const ContentUploadModal = props => {
         setIsJsonValid(true);
         setContentData({ ...contentData, chapters: null });
         setInfoFileProgress(0);
+        setIsUploadDisabled(false);
     }
 
     const handleUpload = () => {
@@ -646,14 +650,22 @@ const ContentUploadModal = props => {
                         !contentData.chapters ? (
                             <span className="Caption1 InfoFileProgress">{infoFileProgress}%</span>
                         ) : (
-                            <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
+                            <>
+                                <span className="Caption1 FileSize">{numberFormatter(infoFile.size, 2)}</span>
+                                <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
+                                    <CrossSmall size={24} color={'#B2B2B2'} />
+                                </div>
+                            </>
                         )
                         :
-                        <span className="Caption1" style={{ color: '#FF6565', whiteSpace: 'nowrap' }}>invalid file</span>
+                        <>
+                            <span className="Caption1" style={{ color: '#FF6565', whiteSpace: 'nowrap' }}>invalid file</span>
+                            <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
+                                <CrossSmall size={24} color={'#B2B2B2'} />
+                            </div>
+                        </>
                     }
-                    <div className="RemoveFileButton" onClick={handleRemoveInfoFile}>
-                        <CrossSmall size={24} color={'#B2B2B2'} />
-                    </div>
+
                 </div>
                 :
                 <div className="AddInformationFileLayout BoxStyle">

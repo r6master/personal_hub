@@ -14,6 +14,7 @@ const WebRTC = props => {
         isComponentReset,
         isQuickCapture,
         setIsQuickCapture,
+        isNote,
     } = props;
     const space = useSelector(state => state.space);
     const attendees = useSelector(state => state.space.users.attendees);
@@ -49,6 +50,7 @@ const WebRTC = props => {
             if (userID !== currentUserID) {
                 result.push(
                     <RemoteVideo
+                        key={userID}
                         spaceID={space.info.id}
                         userID={userID}
                         userStatus={attendees[userID].status}
@@ -56,11 +58,13 @@ const WebRTC = props => {
                         isQuickCapture={isQuickCapture}
                         setIsQuickCapture={setIsQuickCapture}
                         currentUserID={userID}
+                        isNote={isNote}
                     />,
                 );
             } else {
                 result.push(
                     <LocalVideo
+                        key={space.info.id}
                         onNotificationOpen={onNotificationOpen}
                         currentUserID={userID}
                         spaceID={space.info.id}
@@ -70,6 +74,7 @@ const WebRTC = props => {
                         isComponentReset={isComponentReset}
                         isQuickCapture={isQuickCapture}
                         setIsQuickCapture={setIsQuickCapture}
+                        isNote={isNote}
                     />,
                 );
             }

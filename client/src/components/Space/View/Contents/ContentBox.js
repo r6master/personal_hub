@@ -6,6 +6,28 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 
 const ContentBox = props => {
     const { content, onDoubleClick, onClick, selectContent } = props;
+    const [isImgError, setIsImgError] = React.useState(false);
+
+    const renderThumbnail = () => {
+        if (content.type == 'pdf') {
+            console.log(1);
+        }
+        if (isImgError === true && !content.thumbnail_url) {
+            return <ContentIcon type={content.type} size={32} />;
+        } else {
+            let thumbnail;
+
+            if (content.thumbnail_url) {
+                thumbnail = content.thumbnail_url;
+            } else {
+                if(content.type == 'image' || content.type == 'quick_capture') { 
+                    thumbnail = content.url;
+                }
+            }
+
+            return <img src={thumbnail} onError={() => setIsImgError(true)} />;
+        }
+    };
 
     return (
         <>
@@ -13,24 +35,18 @@ const ContentBox = props => {
                 <div
                     className={'ContentBoxFrame'}
                     onClick={() => {
-                        // if (selectContent) onClick(null);
-                        // else onClick(content);
                         onClick(content);
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div
                         className={
-                            content.thumbnail_url
+                            isImgError === false && (content.thumbnail_url || content.type === 'image' || content.type === 'quick_capture')
                                 ? 'ContentBox ContentBoxWithoutBorder'
                                 : 'ContentBox'
                         }
                     >
-                        {content.thumbnail_url ? (
-                            <img src={content.thumbnail_url} />
-                        ) : (
-                            <ContentIcon type={content.type} size={32} />
-                        )}
+                        {renderThumbnail()}
                     </div>
                     <label
                         className={
@@ -41,9 +57,8 @@ const ContentBox = props => {
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption2">{`${
-                        getLocalTime(content.time_created).fullDate
-                    }`}</div>
+                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
+                        }`}</div>
                     <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>

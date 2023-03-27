@@ -7,11 +7,11 @@ import ToolBar from '../../ToolBar/ToolBar';
 import Bookmark from '../../../../Common/Icon/Bookmark';
 import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
-import ChapterToolBar from './ChapterToolBar';
+import ChapterViewer from './ChapterViewer';
 import VideoSiderBar from '../../../../Common/ETC/VideoSiderBar';
-import InfoNotification from '../../../../Common/ETC/InfoNotification';
 import { fabric } from 'fabric';
 import { v4 as uuid_v4 } from 'uuid';
+import PageLoading from '../../../../Common/ETC/PageLoading';
 import PauseIcon from '../../../../Common/Icon/Pause';
 import {
     coordinateToPathRatio,
@@ -32,6 +32,7 @@ import {
     resetContentMarkUps,
     removeContentMarkUps,
     setSpaceToolBar,
+    updateSpaceTempNote,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
@@ -47,7 +48,10 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        renderContentsOption
+        renderContentsOption,
+        isNote,
+        notificationStatus,
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
     const ref = React.useRef(null);
@@ -60,22 +64,27 @@ const VideoViewer = props => {
         totalTime: 0,
     });
     const [isPlay, setIsPlay] = React.useState(false);
-    const [selectedChapter, setSelectedChapter] = React.useState(null);
     const fabricObject = React.useRef(null);
+    const [isLoading, setIsLoading] = React.useState(false);
     const [isControlIcon, setIsControlIcon] = React.useState(false);
     const [screen, setScreen] = React.useState({
         width: 0,
         height: 0,
     });
-    const [notificationStatus, setNotificationStatus] = React.useState({
-        open: false,
-        success: undefined,
-        successText: '',
-        failText: '',
-        text: '',
-        progress: 0,
-    });
     const [isTimeDisplay, setIsTimeDisplay] = React.useState(false);
+    const [activeChapter, setActiveChapter] = React.useState(null);
+
+    React.useEffect(() => {
+        if (activeChapter === null) setActiveChapter(content.subContents[0]);
+    }, [content.subContents]);
+
+    const handleTimeToIsoString = value => {
+        let string = new Date(value * 1000).toISOString();
+        let time = string.substring(11, 19).split(':');
+        if (time[0] === '00') return string.substring(14, 19);
+        if (1 <= Number(time[0]) < 10) return string.substring(12, 19);
+        if (Number(time[0]) >= 10) return string.substring(11, 19);
+    };
 
     const handleResize = () => {
         setScreen({
@@ -92,11 +101,23 @@ const VideoViewer = props => {
         // initFabric();
     }, [screen]);
 
-    //toolbar 변경이 일어났을때
     React.useEffect(() => {
-        if (!fabricObject.current) return;
-        setToolEventHandler(toolbar, fabricObject.current);
-    }, [toolbar]);
+        // setIsLoading(true);
+        // const observedVideoElement = ref && ref.current;
+        // if (observedVideoElement && observedVideoElement.duration) {
+        //     setIsLoading(false);
+        // } else {
+        //     setTimeout(() => {
+        //         setIsLoading(false);
+        //     }, 5000);
+        // }
+    }, [content]);
+
+    //toolbar 변경이 일어났을때
+    // React.useEffect(() => {
+    //     if (!fabricObject.current) return;
+    //     setToolEventHandler(toolbar, fabricObject.current);
+    // }, [toolbar]);
 
     // initialize
     React.useEffect(() => {
@@ -166,42 +187,83 @@ const VideoViewer = props => {
         }
     }, [isPlay]);
 
-    React.useEffect(() => {
-        if (!fabricObject.current) return;
-        if (isControl) {
-            setToolEventHandler(
-                {
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                },
-                fabricObject.current,
-            );
-        } else {
-            eventOff();
-        }
-    }, [isControl]);
+    // React.useEffect(() => {
+    //     if (!fabricObject.current) return;
+    //     if (isControl) {
+    //         setToolEventHandler(
+    //             {
+    //                 mode: types.PEN_TOOL,
+    //                 option: {
+    //                     weight: types.SIZE_MIDDLE,
+    //                     color: types.MARK_UP_COLOR_GREEN,
+    //                 },
+    //             },
+    //             fabricObject.current,
+    //         );
+    //     } else {
+    //         eventOff();
+    //     }
+    // }, [isControl]);
 
     React.useEffect(() => {
-        if (content.isActivated && isQuickCapture) {
+        if (content.isActivated && (isQuickCapture || isNote)) {
+            handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
             canvas.width = ref.current.videoWidth * ratio;
             canvas.height = ref.current.videoHeight * ratio;
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
+            canvas.toBlob(async function (blob) {
                 const date = new Date();
-                handleUploadContent({
+                if (!blob) return;
+                const result = await handleUploadContent({
                     title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
-                setIsQuickCapture(false);
+                if (result.success) {
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Capture completed!',
+                            progress: 100,
+                        });
+                    }
+
+                    if (isNote) {
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.id,
+                                imageContentId: result.imageContentId,
+                                url: result.url,
+                            }),
+                        );
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Uploaded!',
+                            progress: 100,
+                        });
+                    }
+                } else {
+                    let content = '';
+                    if (isQuickCapture) content = 'Quick Capture';
+                    if (isNote) content = 'Note';
+                    setNotificationStatus({
+                        ...notificationStatus,
+                        open: true,
+                        text: `${content} could not be added`,
+                        success: false,
+                    });
+                }
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     //toolbar option이 변경되었을때 tool option 설정
     const setToolEventHandler = (tool, fCanvas) => {
@@ -490,19 +552,6 @@ const VideoViewer = props => {
                 totalTime: observedVideoElement.duration,
             });
         }
-
-        if (!isPlay) {
-            dispatch(
-                setSpaceToolBar({
-                    mode: types.PEN_TOOL,
-                    option: {
-                        weight: types.SIZE_MIDDLE,
-                        color: types.MARK_UP_COLOR_GREEN,
-                    },
-                }),
-            );
-            // initFabric();
-        }
     };
 
     /** undo, redo, clean */
@@ -586,25 +635,28 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
-        const activeChapter = chapters.find((chapter, index) => {
-            let prevTime = chapters[index]?.timestamp.split(':');
-            let nextTime = chapters[index + 1]?.timestamp.split(':');
-            const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
+        if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
+            setActiveChapter(chapters[chapters.length - 1]);
+        } else {
+            const chapter = chapters.find((chapter, index) => {
+                let prevTime = chapters[index]?.timestamp.split(':');
+                let nextTime = chapters[index + 1]?.timestamp.split(':');
+                const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
 
-            if (!nextTime) return chapter;
-            const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
+                if (!nextTime) return chapter;
+                const nextSeconds = +nextTime[0] * 60 * 60 + +nextTime[1] * 60 + +nextTime[2];
 
-            if (currentTime > prevSeconds && currentTime < nextSeconds) return chapter;
-        });
-
-        if (activeChapter) setSelectedChapter(activeChapter);
+                if (currentTime >= prevSeconds && currentTime < nextSeconds) return chapter;
+            });
+            if (chapter) setActiveChapter(chapter);
+        }
     };
 
     // 동영상 시간 업데이트 함수
     const addTimeUpdate = () => {
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
-            checkActiveChapter(observedVideoElement.currentTime, content.subContents);
+            checkActiveChapter(observedVideoElement.currentTime.toFixed(5), content.subContents);
 
             if (
                 isControl &&
@@ -670,7 +722,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChange = timeline => {
-        if (!isControl) return;
+        if (!isControl || !timeLine.totalTime) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             setTimeLine({
@@ -683,7 +735,7 @@ const VideoViewer = props => {
     };
 
     const handlePlayChangeCommitted = () => {
-        if (!isControl) return;
+        if (!isControl || !timeLine.totalTime) return;
         const observedVideoElement = ref && ref.current;
         if (observedVideoElement) {
             let control_data = {
@@ -699,43 +751,67 @@ const VideoViewer = props => {
         }
     };
 
-    const handleFastBackward = e => {
-        const observedVideoElement = ref && ref.current;
-        let changeTime = timeLine.currentTime - 10;
-        if (timeLine.currentTime - 10 <= 0) {
-            changeTime = 0;
-        }
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.TIMELINE_TOOL,
-            data: {
-                isPlay: isPlay,
-                timeline: changeTime,
-            },
-        };
-        updateControl(types.TIMELINE_TOOL, control_data);
-        observedVideoElement.currentTime = changeTime;
+    const handlePreviousChapter = e => {
+        if (!timeLine.totalTime) return;
+        let chapters = content.subContents;
+        let idx = chapters.findIndex(el => el.id === activeChapter.id);
+        if (idx === 0) return;
+        let time = chapters[idx - 1].timestamp.split(':');
+        let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
+        handleChangeTime(seconds);
+        setActiveChapter(chapters[idx - 1]);
+        handleVideoChapterNotificationOpen(chapters[idx - 1].title);
     };
 
-    const handleFastForward = e => {
-        const observedVideoElement = ref && ref.current;
-        let changeTime = timeLine.currentTime + 10;
-        if (timeLine.currentTime + 10 >= timeLine.totalTime) {
-            changeTime = timeLine.totalTime;
-        }
-
-        let control_data = {
-            content_id: content.id,
-            mode: types.TIMELINE_TOOL,
-            data: {
-                isPlay: isPlay,
-                timeline: changeTime,
-            },
-        };
-        updateControl(types.TIMELINE_TOOL, control_data);
-        observedVideoElement.currentTime = changeTime;
+    const handleNextChapter = e => {
+        if (!timeLine.totalTime) return;
+        let chapters = content.subContents;
+        let idx = chapters.findIndex(el => el.id === activeChapter.id);
+        if (idx === chapters.length - 1) return;
+        let time = chapters[idx + 1].timestamp.split(':');
+        let seconds = +time[0] * 60 * 60 + +time[1] * 60 + +time[2];
+        handleChangeTime(seconds);
+        setActiveChapter(chapters[idx + 1]);
+        handleVideoChapterNotificationOpen(chapters[idx + 1].title);
     };
+
+    // const handleFastBackward = e => {
+    //     const observedVideoElement = ref && ref.current;
+    //     let changeTime = timeLine.currentTime - 10;
+    //     if (timeLine.currentTime - 10 <= 0) {
+    //         changeTime = 0;
+    //     }
+
+    //     let control_data = {
+    //         content_id: content.id,
+    //         mode: types.TIMELINE_TOOL,
+    //         data: {
+    //             isPlay: isPlay,
+    //             timeline: changeTime,
+    //         },
+    //     };
+    //     updateControl(types.TIMELINE_TOOL, control_data);
+    //     observedVideoElement.currentTime = changeTime;
+    // };
+
+    // const handleFastForward = e => {
+    //     const observedVideoElement = ref && ref.current;
+    //     let changeTime = timeLine.currentTime + 10;
+    //     if (timeLine.currentTime + 10 >= timeLine.totalTime) {
+    //         changeTime = timeLine.totalTime;
+    //     }
+
+    //     let control_data = {
+    //         content_id: content.id,
+    //         mode: types.TIMELINE_TOOL,
+    //         data: {
+    //             isPlay: isPlay,
+    //             timeline: changeTime,
+    //         },
+    //     };
+    //     updateControl(types.TIMELINE_TOOL, control_data);
+    //     observedVideoElement.currentTime = changeTime;
+    // };
 
     const handleEnded = () => {
         const observedVideoElement = ref && ref.current;
@@ -751,6 +827,9 @@ const VideoViewer = props => {
     };
 
     const handleChangeTime = seconds => {
+        if (!timeLine.totalTime) return;
+        if (seconds > timeLine.totalTime)
+            setActiveChapter(content.subContents[content.subContents.length - 1]);
         handlePlayChange((seconds / timeLine.totalTime) * 100);
         const observedVideoElement = ref && ref.current;
         if (isControl && observedVideoElement) {
@@ -762,7 +841,6 @@ const VideoViewer = props => {
                     timeline: observedVideoElement.currentTime,
                 },
             };
-
             updateControl(types.TIMELINE_TOOL, control_data);
             applyControl(control_data);
         }
@@ -771,17 +849,6 @@ const VideoViewer = props => {
     const videoSidebarValue = () => {
         if (!timeLine.currentTime || !timeLine.totalTime) return 0;
         return (timeLine.currentTime / timeLine.totalTime) * 100;
-    };
-
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
     };
 
     const handleUploadContent = async values => {
@@ -795,7 +862,7 @@ const VideoViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -806,7 +873,7 @@ const VideoViewer = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -816,7 +883,7 @@ const VideoViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -836,26 +903,12 @@ const VideoViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                openContent(space.id, result);
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
@@ -868,19 +921,25 @@ const VideoViewer = props => {
 
     return (
         <>
-            <div className="VideoViewer" style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
+            <div
+                className="VideoViewer"
+                style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
                 onMouseEnter={() => setIsTimeDisplay(true)}
-                onMouseLeave={() => setIsTimeDisplay(false)}>
+                onMouseLeave={() => setIsTimeDisplay(false)}
+            >
                 {ref && ref.current && isChapterOpen && (
-                    <ChapterToolBar
+                    <ChapterViewer
                         content={content}
                         isControl={isControl}
                         onChangeTime={handleChangeTime}
                         onClose={onClickChapterButton}
                         time={ref.current.currentTime.toFixed(5)}
+                        total={timeLine.totalTime}
                         handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
                         renderContentsOption={renderContentsOption}
                         isChapterOpen={isChapterOpen}
+                        setActiveChapter={setActiveChapter}
+                        activeChapter={activeChapter}
                     />
                 )}
 
@@ -915,39 +974,34 @@ const VideoViewer = props => {
                     )}
                     <video
                         id={'VideoViewer_' + content.id}
-                        src={content.info.url}
                         crossOrigin="anonymous"
                         ref={ref}
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                    ></video>
+                        playsinline
+                    >
+                        <source src={content.info.url} type="video/mp4" />
+                    </video>
                 </div>
-                {(isTimeDisplay === true || !isPlay) ? (
+                {isTimeDisplay === true || !isPlay ? (
                     <div className="ButtonText3 TimeLine">
-                        {timeLine.currentTime === 0 ?
-                            (<div className="current">
-                                00:00
-                            </div>)
-                            :
-                            (
-                                <div className="current">
-                                    {`${new Date(timeLine.currentTime * 1000)
-                                        .toISOString()
-                                        .substring(14, 19)}`}
-                                </div>
-                            )}
+                        {timeLine.currentTime === 0 ? (
+                            <div className="current">00:00</div>
+                        ) : (
+                            <div className="current">
+                                {handleTimeToIsoString(timeLine.currentTime)}
+                            </div>
+                        )}
                         <div>/</div>
                         {timeLine.totalTime && (
                             <div className="duration">
-                                {`${new Date(timeLine.totalTime * 1000)
-                                    .toISOString()
-                                    .substring(14, 19)}`}
+                                {handleTimeToIsoString(timeLine.totalTime)}
                             </div>
                         )}
                     </div>
                 ) : null}
-                {(isTimeDisplay === true || !isPlay) ? (
+                {isTimeDisplay === true || !isPlay ? (
                     <VideoSiderBar
                         isControl={isControl}
                         isThumb={true}
@@ -960,48 +1014,50 @@ const VideoViewer = props => {
                     />
                 ) : null}
                 <div className="BottomFrame">
-                    <>
-                        {isControl === true && (
-                            <button
-                                className="Button"
-                                onClick={e => {
-                                    handleFastBackward();
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <PreviousIcon size={32} color="#FFFFFF" />
-                                <label className="ButtonText3">Previous</label>
-                            </button>
-                        )}
+                    {content.subContents && content.subContents.length > 0 ? (
+                        <>
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handlePreviousChapter();
+                                        e.stopPropagation();
+                                    }}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id === content.subContents[0]?.id
+                                    }
+                                >
+                                    <PreviousIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Previous</label>
+                                </button>
+                            )}
 
-                        <label className="Body1 ChapterTitle">
-                            {selectedChapter && selectedChapter.title}
-                        </label>
+                            <label className="Body1 ChapterTitle">
+                                {activeChapter && activeChapter.title}
+                            </label>
 
-                        {isControl === true && (
-                            <button
-                                className="Button"
-                                onClick={e => {
-                                    handleFastForward();
-                                    e.stopPropagation();
-                                }}
-                            >
-                                <NextIcon size={32} color="#FFFFFF" />
-                                <label className="ButtonText3">Next</label>
-                            </button>
-                        )}
-                    </>
+                            {isControl === true && (
+                                <button
+                                    className="Button"
+                                    onClick={e => {
+                                        handleNextChapter();
+                                        e.stopPropagation();
+                                    }}
+                                    disabled={
+                                        activeChapter &&
+                                        activeChapter.id ===
+                                            content.subContents[content.subContents.length - 1]?.id
+                                    }
+                                >
+                                    <NextIcon size={32} color="#FFFFFF" />
+                                    <label className="ButtonText3">Next</label>
+                                </button>
+                            )}
+                        </>
+                    ) : null}
                 </div>
-                <InfoNotification
-                    isOpen={notificationStatus.open}
-                    progressValue={notificationStatus.progress}
-                    text={notificationStatus.text}
-                    onOpen={handleNotificationStatusClose}
-                    buttonText={'Cancel'}
-                    isSuccess={notificationStatus.success}
-                    successText={notificationStatus.successText}
-                    failText={notificationStatus.failText}
-                />
+                {isLoading && <PageLoading />}
             </div>
         </>
     );

@@ -2,7 +2,7 @@
 const { response } = require('express');
 const admin = require('firebase-admin');
 const { google } = require('googleapis');
-const serviceAccount = require(`../../${process.env.FIREBASE_CONFIG}`);
+const serviceAccount = require('../../zinnoemv-441fd23641f6.json');
 const logger = require("./logger")("/utils/firebase_transporter.js");
 
 admin.initializeApp({

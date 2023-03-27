@@ -22,7 +22,11 @@ const Cross = props => {
     };
 
     return (
-        <IconButton onClick={handleClick} component="span" sx={{ padding: '0' }}>
+        <IconButton
+            onClick={handleClick}
+            component="span"
+            sx={{ width: buttonSize, height: buttonSize, padding: '0' }}
+        >
             <CrossIcon color={buttonColor} size={buttonSize} />
         </IconButton>
     );

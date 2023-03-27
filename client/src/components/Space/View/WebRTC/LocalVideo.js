@@ -16,6 +16,7 @@ import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
+import { updateSpaceTempNote } from '../../../../actions';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -29,6 +30,7 @@ const LocalVideo = props => {
         content,
         isQuickCapture,
         setIsQuickCapture,
+        isNote,
     } = props;
     const [isCAM, setIsCAM] = useState(false);
     const ref = useRef(null);
@@ -216,7 +218,7 @@ const LocalVideo = props => {
     }, [isPlay]);
 
     React.useEffect(() => {
-        if (content && content.isActivated && isQuickCapture) {
+        if (content && content.isActivated && (isQuickCapture || isNote)) {
             const ratio = getRatio(
                 ref.current.videoWidth,
                 ref.current.videoHeight,
@@ -227,19 +229,56 @@ const LocalVideo = props => {
             canvas.width = ref.current.videoWidth * ratio;
             canvas.height = ref.current.videoHeight * ratio;
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
+            canvas.toBlob(async function (blob) {
                 const date = new Date();
-                handleUploadContent({
-                    title: `qc-${content.openBy.name}${
-                        content.info.type === types.SCREEN_SHARE_TOOL ? `'s Screen` : `'s Cam`
-                    }-${formatTimeYYMMDDHHmmss(date)}`,
+                const result = await handleUploadContent({
+                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
-                setIsQuickCapture(false);
+                if (result.success) {
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Capture completed!',
+                            progress: 100,
+                        });
+                    }
+
+                    if (isNote) {
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.id,
+                                imageContentId: result.imageContentId,
+                                url: result.url,
+                            }),
+                        );
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Uploaded!',
+                            progress: 100,
+                        });
+                    }
+                } else {
+                    let content = '';
+                    if (isQuickCapture) content = 'Quick Capture';
+                    if (isNote) content = 'Note';
+                    setNotificationStatus({
+                        ...notificationStatus,
+                        open: true,
+                        text: `${content} could not be added`,
+                        success: false,
+                    });
+                }
             });
         }
-    }, [isQuickCapture]);
+    }, [isQuickCapture, isNote]);
 
     const changeImageTrack = async isPlay => {
         if (!ref || !ref.current || !ref.current.srcObject || content.user_id !== currentUserID)
@@ -518,7 +557,7 @@ const LocalVideo = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -529,7 +568,7 @@ const LocalVideo = props => {
                 setNotificationStatus({
                     ...notificationStatus,
                     open: true,
-                    text: 'Quick Capture could not be added',
+                    text: 'Content could not be added',
                     success: false,
                 });
                 return;
@@ -539,7 +578,7 @@ const LocalVideo = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -559,32 +598,17 @@ const LocalVideo = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                openContent(space.id, result);
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
                 open: true,
                 success: false,
-                successText: 'Quick Capture could not be added',
                 failText: `${e.message}`,
             });
         }

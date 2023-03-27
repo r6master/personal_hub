@@ -17,7 +17,16 @@
     border-radius: 0.5rem;
 }
 
-
+.NoteImage {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 90;
+    left: 0;
+    top: 0;
+    object-fit: scale-down;
+    background: white;
+}
 
 #ContentsButton label {
     margin-left: 0.5rem;
@@ -58,13 +67,14 @@
 /* Chat */
 
 .ContentsContainer .ChatContainer {
-    position: absolute;
+    /* position: absolute; */
     display: flex;
     flex-direction: row;
     right: 0;
     top: 0;
     height: 100%;
     z-index: 11;
+    /* animation: slideLeft 3000ms ease-in-out forwards ; */
 }
 
 .ChatBox {
@@ -103,189 +113,6 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-}
-
-
-.ContentsContainer .MemoContainer {
-    flex-direction: column;
-    display: flex;
-    position: relative;
-    width: 26.438rem;
-    height: 100%;
-    box-shadow: 0 0.25rem 0.813rem rgb(0 0 0 / 13%);
-    border-radius: 1rem;
-    background-color: hsla(0, 0%, 100%, .7);
-}
-
-.ContentsContainer .Memo {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: #FFFFFF;
-    border-left: 0.063rem solid #E6E6E6;
-}
-
-.ContentsContainer .Memo .BottomBolder {
-    width: 100%;
-    min-height: 4px;
-    background: #F2F2F2;
-}
-
-.ContentsContainer .Memo .Top {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    height: 3.5rem;
-    border-top: 1px solid #E6E6E6;
-    border-bottom: 0.063rem solid #E6E6E6;
-    padding: 1rem;
-}
-
-.ContentsContainer .Memo .Top .AddMemo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: transparent;
-    width: auto;
-    height: 1.5rem;
-    border: none;
-    color: #3E7BFA;
-    gap: 0.5rem;
-    cursor: pointer;
-}
-
-.ContentsContainer .Memo .Top .AddMemo label {
-    cursor: pointer;
-}
-
-.ContentsContainer .Memo .Top .CloseMemo {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: transparent;
-    width: auto;
-    height: auto;
-    border: none;
-    cursor: pointer;
-}
-
-.ContentsContainer .Memo .Content {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    flex: 1;
-    overflow-y: auto;
-    background: #FFFFFF;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer {
-    display: flex;
-    flex-direction: column;
-    border-left: 1px solid #E6E6E6;
-    width: 100%;
-    height: 511px;
-    background: #FFFFFF;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Main {
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    border-bottom: 1px solid #E6E6E6;
-    width: 100%;
-    height: 400px;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Main .ContentName {
-    color: #7F7F7F;
-    margin-bottom: 16px;
-}
-
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Main .Data {
-    display: flex;
-    flex: 1;
-    overflow-y: auto;
-    color: #000000;
-    box-sizing: border-box;
-    border: none;
-    resize: none;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Main .Data::placeholder {
-    color: #B2B2B2;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Footer {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-    width: 100%;
-    height: 47px;
-    padding: 0.5rem 1rem;
-    gap: 1rem;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Footer .Cancel {
-    cursor: pointer;
-    width: 64px;
-    height: 31px;
-    color: #7F7F7F;
-    border: none;
-    background-color: transparent;
-}
-
-.ContentsContainer .Memo .Content .CreateMemoContainer .Footer .Save {
-    cursor: pointer;
-    width: 64px;
-    height: 31px;
-    color: #FFFFFF;
-    border: none;
-    background: #3E7BFA;
-    border-radius: 8px;
-}
-
-.ContentsContainer .Memo .Content .MemoCard {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    width: 100%;
-    height: auto;
-    padding: 1rem;
-    border-bottom: 1px solid #E6E6E6;
-    background: #FFFFFF;
-}
-
-.ContentsContainer .Memo .Content .MemoCard .ContentName {
-    color: #7F7F7F;
-    margin-bottom: 1rem;
-}
-
-.ContentsContainer .Memo .Content .MemoCard .UserName {
-    color: #000000;
-    margin-bottom: 2px;
-    margin-top: 2px;
-}
-
-.ContentsContainer .Memo .Content .MemoCard .TimeCreated {
-    color: #7F7F7F;
-    margin-bottom: 0.5rem;
-}
-
-.ContentsContainer .Memo .Content .MemoCard .Data {
-    color: #000000;
-    white-space: pre-wrap;
 }
 
 .ContentsContainer .Contents .ContentOn {
@@ -360,7 +187,7 @@
 }
 
 .TopBarContainer .LeftContainer .SideButton:hover {
-    background: #F2F2F2;
+    /* background: #F2F2F2; */
     border-radius: 20px;
 }
 
@@ -440,6 +267,13 @@
     padding: 0px;
     gap: 8px;
     margin-right: 40px;
+}
+
+.TopBarContainer .RightContainer .SoundContainer .SoundIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
 }
 
 .TopBarContainer .RightContainer .ExitContainer {
@@ -569,6 +403,8 @@
         transform: translateX(0)
     }
 }
+
+
 
 @keyframes slideUpOUT {
     0% {
@@ -705,7 +541,7 @@
     color: #ffffff;
 }
 
-.ContentCloseModal {
+/* .ContentCloseModal {
     position: absolute;
     left: 328px;
     margin-top: -16px;
@@ -721,12 +557,13 @@
 
     transform: rotate(-180deg);
     animation: slideDown 300ms ease-in-out forwards;
-}
+} */
 
 .ContentCloseModal .Item {
     display: flex;
+    align-items: flex-start;
     flex-direction: row;
-    align-items: center;
+
     padding: 8px;
     gap: 8px;
 }
@@ -776,7 +613,18 @@
     height: 100%;
     border-left: 1px solid #E6E6E6;
     background-color: white;
+}
 
+.SpaceChat .SpaceChatHeader {
+display: flex;
+flex-direction: row;
+justify-content: flex-end;
+align-items: center;
+padding: 16px;
+gap: 10px;
+width: 418px;
+height: 56px;
+border-bottom: 1px solid #E6E6E6;
 }
 
 .SpaceChat .TitleContainer {
@@ -929,7 +777,7 @@
 /*End Space Chat Style*/
 
 /*Space Members Modal Style*/
-.MemberLayout {
+/* .MemberLayout {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1177,7 +1025,7 @@
     color: #FFFFFF;
     height: 2rem;
     margin: 0.5rem;
-}
+} */
 
 /*End Space Members Modal Style*/
 
@@ -1489,7 +1337,7 @@ button.PenSizeFrame:nth-last-child {
 /*End ToolBar Style*/
 
 /*Contents Search Style*/
-.ContentsSearchContainer {
+.SpaceModalFrame .SpaceContentsSearchContainer {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1499,7 +1347,7 @@ button.PenSizeFrame:nth-last-child {
     /* padding: 0px 20px; */
 }
 
-.ContentsSearchContainer .ContentsSearchBox {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchBox {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -1511,13 +1359,13 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
 }
 
-.ContentsSearchContainer .FrameActivate {
+.SpaceModalFrame .SpaceContentsSearchContainer .FrameActivate {
     border: 2px solid #3E7BFA;
     border-radius: 8px;
     background: #FFFFFF;
 }
 
-.ContentsSearchContainer .ContentsSearchBox input {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchBox input {
     display: flex;
     flex: 1;
     padding: 0rem;
@@ -1527,11 +1375,11 @@ button.PenSizeFrame:nth-last-child {
     color: #838D99;
 }
 
-.ContentsSearchContainer .ContentsSearchBox input:focus {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchBox input:focus {
     outline: none;
 }
 
-.ContentsSearchContainer .ContentsSearchOption {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchOption {
     padding: 16px 0;
     align-items: center;
     display: flex;
@@ -1541,13 +1389,13 @@ button.PenSizeFrame:nth-last-child {
     height: auto;
 }
 
-.ContentsSearchContainer .ContentsSearchOption .LeftItem {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentsSearchOption .LeftItem {
     display: flex;
     flex-direction: row;
     gap: 8px;
 }
 
-.ContentsSearchContainer .ContentList {
+.SpaceModalFrame .SpaceContentsSearchContainer .ContentList {
     padding-top: 24px;
     width: 100%;
     overflow-y: auto;
@@ -1557,30 +1405,29 @@ button.PenSizeFrame:nth-last-child {
     /* Internet Explorer 10+ */
 }
 
-.ContentsSearchContainer .Card {
+.SpaceModalFrame .SpaceContentsSearchContainer .Card {
     display: flex;
     flex-direction: row;
     height: 684px;
     flex-wrap: wrap;
     gap: 40px;
-    /* padding-left: 28.5px;
-    padding-right: 28.5px; */
+    padding-left: 4px;
 }
 
-.ContentsSearchContainer .Table {
+.SpaceModalFrame .SpaceContentsSearchContainer .Table {
     display: flex;
     flex-direction: column;
     height: 684px;
 }
 
 @media (max-height: 900px) {
-    .ContentsSearchContainer .Table {
+    .SpaceModalFrame .SpaceContentsSearchContainer .Table {
         display: flex;
         flex-direction: column;
         height: 439px;
     }
 
-    .ContentsSearchContainer .Card {
+    .SpaceModalFrame .SpaceContentsSearchContainer .Card {
         display: flex;
         flex-direction: row;
         height: 439px;
@@ -1630,6 +1477,7 @@ button.PenSizeFrame:nth-last-child {
     border-radius: 8px;
     color: #FFFFFF;
     pointer-events: auto;
+    border: unset;
 }
 
 .ContentsSearchButton .OpenRequestButton:disabled {
@@ -1723,72 +1571,81 @@ button.PenSizeFrame:nth-last-child {
 /*End Content Search Box Style*/
 
 /*Content Search Row Style*/
-.ContentRowFrame {
-    cursor: pointer;
-    display: flex;
-    width: 100%;
-    height: 68px;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 16px;
-    gap: 25px;
+.ContentRowContainer:hover {
+    background: #F2F2F2;
     border-radius: 4px;
 }
 
-.ContentRowFrame:hover {
-    background: #F3F4F5;
+.ContentRowFrame {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 8px;
+    gap: 24px;
+    width: 100%;
+    height: 68px;
     border-radius: 4px;
 }
 
 .Active {
-    background: #F3F4F5;
+    background: #3E7BFA;
+    color: #FFFFFF;
     border-radius: 4px;
 }
 
-.ContentRowFrame .InfoFrame {
+.ContentRowFrame .TitleInfoContainer {
     display: flex;
+    width: 100%;
+    height: 100%;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
+    padding: 0px;
+    gap: 8px;
 }
 
-.ContentRowFrame div {
+.ContentRowFrame .TitleInfoContainer .ContentRowThumbnailBox {
+    width: 32px;
+    height: 32px;
     display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
 }
 
 .ContentRowFrame .TitleInfoFrame {
     display: flex;
+    width: 100%;
+    height: 100%;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    margin-left: 14px;
+    padding: 0px;
+    gap: 4px;
 }
 
 .ContentRowFrame .TitleInfoFrame .Title {
-    max-width: 242px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    width: 306px;
+}
+
+.TextEllipsis {
     overflow: hidden;
-    color: #000000;
-    margin-bottom: 4px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin: 0;
 }
 
 .ContentRowFrame label {
     cursor: pointer;
-    color: #596777;
 }
 
-.ContentRowFrame .InfoFrame label {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-align: center;
-    margin-left: 24px;
-    white-space: nowrap;
+.ContentRowFrame .InfoFrame {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0px;
+    gap: 24px;
+    width: 100%;
 }
 
 .ContentRowFrame .InfoFrame .Name {
@@ -2190,6 +2047,15 @@ button.PenSizeFrame:nth-last-child {
     color: #FFFFFF;
 }
 
+.VideoViewer .BottomFrame .Button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.VideoViewer .BottomFrame .Button:disabled label {
+    cursor: default;
+}
+
 .VideoViewer .BottomFrame .Button label {
     cursor: pointer;
 }
@@ -2563,7 +2429,7 @@ button.PenSizeFrame:nth-last-child {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    height: 82px;
+    padding: 32px 0;
     /* padding-top: 32px;
     padding-left: 20px;
     padding-right: 20px;
@@ -2615,7 +2481,7 @@ button.PenSizeFrame:nth-last-child {
 .AttendeesModalFrame {
     width: 100%;
     height: 630px;
-    padding: 0rem 24px;
+
 }
 
 .AttendeesModalFrame .SearchBox {
@@ -2909,7 +2775,7 @@ button.PenSizeFrame:nth-last-child {
     display: block;
     width: 15px;
     height: 15px;
-    border: 1px solid #3E7BFA;
+    border: 1px solid #E6E6E6;
     border-radius: 2px;
 }
 
@@ -2973,11 +2839,9 @@ button.PenSizeFrame:nth-last-child {
     position: absolute;
     right: 0;
     top: 0;
-    position: absolute;
     display: flex;
     flex-direction: row;
-    /* height: 100%; */
-    z-index: 11;
+    z-index: 100;
 }
 
 .ControlButtonsContainer {
@@ -3002,11 +2866,11 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .ControlButton:hover {
-    background-color: rgba(0, 0, 0, .3);
+    background-color: #F2F2F2;
 }
 
 .ControlButton:active {
-    background-color: rgba(0, 0, 0, .4);
+    background-color: #B2B2B2;
 }
 
 .ControlButtonActive {
@@ -3022,3 +2886,348 @@ button.PenSizeFrame:nth-last-child {
     border: unset;
     cursor: unset;
 }
+
+/*Notes Style*/
+.Notes {
+    position: relative;
+    display: flex;
+    width: 26.125rem;
+    height: 100%;
+    background: #FFFFFF;
+    border-left: 1px solid #E6E6E6;
+    flex-direction: column;
+}
+
+.Notes .Header {
+    display: flex;
+    width: 100%;
+    height: 3.5rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.Notes .Header .AddButton {
+    display: flex;
+    gap: 0.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    align-items: center;
+}
+
+.Notes .Header .AddButton label {
+    cursor: pointer;
+    color: #3E7BFA;
+}
+
+.AddNote {
+    position: absolute;
+    right: 0;
+    display: flex;
+    width: 26.125rem;
+    height: 100%;
+    background: #FFFFFF;
+    flex-direction: column;
+}
+
+.AddNote .Header {
+    display: flex;
+    width: 100%;
+    height: 3.375rem;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1rem;
+    gap: 0.5rem;
+    color: #7F7F7F;
+    border-bottom: none;
+}
+
+.AddNote .Thumbnail {
+    position: relative;
+    width: 386px;
+    height: 200px;
+    margin-left: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f2f2f2;
+    border-radius: 4px;
+}
+
+.AddNote .Thumbnail img {
+    position: relative;
+    max-width: 386px;
+    height: 100%;
+}
+
+.AddNote .Thumbnail button {
+    position: absolute;
+    right: 1.5rem;
+    top: 1.438rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.AddNote .Description {
+    display: flex;
+    flex: 1;
+    margin: 1rem;
+    border: none;
+    resize: none;
+    color: #000000;
+    outline: none;
+}
+
+.AddNote .Description::placeholder {
+    color: #B2B2B2;
+}
+
+.AddNote .Footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    border-top: 1px solid #E6E6E6;
+    padding: 8px 16px;
+    gap: 8px;
+}
+
+.AddNote .Footer .CancelButton {
+    width: 63px;
+    height: 32px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #7F7F7F;
+}
+
+.AddNote .Footer .SaveButton {
+    width: 63px;
+    height: 32px;
+    border-radius: 8px;
+    background: #3E7BFA;
+    border: none;
+    cursor: pointer;
+    color: #FFFFFF;
+}
+
+.Notes .NoteContainer {
+    display: flex;
+    width: 100%;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-direction: column;
+}
+
+.Note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1rem;
+    gap: 11px;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.ActiveNote{
+    background-color: #3E7BFA;
+}
+
+.Note .ActiveNoteColor{
+    color: white;
+}
+
+.Note .Header {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    height: 56px;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.Note .Title {
+    display: flex;
+    width: auto;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.5rem;
+    color: #7F7F7F;
+    border: none;
+}
+
+.Note .Info {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    gap: 0.5rem;
+}
+
+.Note .InfoText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+  .NoteName {
+    color: #000000;
+}
+
+  .NoteDate {
+    color: #7F7F7F;
+}
+
+.Note .Thumbnail {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.Note .Thumbnail img {
+    position: relative;
+    max-width: 386px;
+    height: 100%;
+    border-radius: 4px;
+    background: #F2F2F2;
+    cursor: pointer;
+    aspect-ratio: 16/9;
+}
+
+ .NoteDescription {
+    display: flex;
+    width: 100%;
+    height: auto;
+    white-space: pre;
+    word-wrap: break-word;
+    color: #000000;
+}
+
+/*End Notes Style*/
+
+
+/* Invite User Modal */
+.InviteModalFrame {
+    width: 100%;
+    padding: 32px 45px;
+}
+
+.InviteModalHeader {
+    display: flex;
+    justify-content: space-between;
+
+}
+
+.UserSearchInputBox {
+    display: flex;
+    position: relative;
+    align-items: center;
+    border: 1.2px solid #E6E6E6;
+    margin: 32px 0;
+    width: 100%;
+    border-radius: 8px;
+    padding: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.UserSearchInput {
+    display: inline;
+    flex: auto;
+    width: fit-content;
+    height: 100%;
+    border: none;
+    appearance: none;
+}
+
+.ActiveUserSearch {
+    border: 1px solid #3E7BFA;
+}
+
+.UserSearchInput:focus {
+    outline: none;
+    appearance: none;
+}
+
+.SearchedUserListBox {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: white;
+    top: 112%;
+    left: 0;
+    width: 100%;
+    box-shadow: 0px 4px 13px rgb(0 0 0 / 25%);
+    border-radius: 8px;
+    animation: slideDown 300ms ease-in-out forwards;
+}
+
+.SearchedUser {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 16px;
+    cursor: pointer;
+}
+
+.SearchedUser:hover {
+    background: #F2F2F2;
+}
+
+.SearchedUserDescription {
+    display: flex;
+    flex-direction: column;
+}
+
+.InviteListBox {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.InvitingUser {
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+    padding: 4px 8px;
+    min-width: 90px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.InviteModalAction {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.SpaceModalButton {
+    cursor: pointer;
+    padding: 8.5px 24px;
+    height: 43px;
+    border: none;
+    background: #3E7BFA;
+    border-radius: 8px;
+    color: #FFFFFF;
+    pointer-events: auto;
+}
+
+.SpaceModalButton:disabled {
+    background: #B8BEC5;
+    border-radius: 8px;
+    color: #FFFFFF;
+    pointer-events: none;
+}
+
+/* End Invite User Modal */

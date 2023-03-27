@@ -7,6 +7,7 @@ import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { activateContent } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
+import { Popover } from '@mui/material';
 
 const ContentListItem = props => {
     const { content, onClick, handleNotificationOpen } = props;
@@ -16,6 +17,18 @@ const ContentListItem = props => {
     const ref = React.useRef(null);
     const [isActivate, setIsActivate] = React.useState(false);
     const currentUserID = useSelector(state => state.current_user.data.id);
+    const [anchorEl, setAnchorEl] = React.useState(null);
+    const open = Boolean(anchorEl);
+
+    const handleCloseModalOpen = event => {
+        event.preventDefault();
+        // event.stopPropagation();
+        setAnchorEl(event.currentTarget);
+    };
+    const handleClose = e => {
+        // e.preventDefault();
+        setAnchorEl(null);
+    };
 
     React.useEffect(() => {
         let title = '';
@@ -37,8 +50,12 @@ const ContentListItem = props => {
         setIsActivate(false);
     }, [content && content.isActivated]);
 
-    const handleActivateContent = async () => {
+    const handleActivateContent = async e => {
+        if (open) return;
         if (content.isActivated) {
+            if (isIOS) {
+                handleCloseModalOpen(e);
+            }
             setIsActivate(!isActivate);
         }
         activateContent(space.info.id, content.id);
@@ -48,62 +65,15 @@ const ContentListItem = props => {
         e.preventDefault();
         setIsCloseDropDown(true);
     };
+    let isIOS =
+        /iPad|iPhone|iPod/.test(navigator.platform) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    const handleClickOutside = event => {
-        if (ref.current && !ref.current.contains(event.target)) {
-            setIsCloseDropDown(false);
-        }
-    };
-
-    React.useEffect(() => {
-        document.addEventListener('click', handleClickOutside, true);
-        document.addEventListener('contextmenu', handleClickOutside, true);
-        return () => {
-            document.removeEventListener('click', handleClickOutside, true);
-            document.removeEventListener('contextmenu', handleClickOutside, true);
-        };
-    }, []);
-
-    const renderThumbnail =
-        content.info.thumbnailUrl || (content.info.type === 'image' && content.info.url) ? (
-            <div
-                style={{
-                    width: '24px',
-                    height: '24px',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                }}
-            >
-                <img
-                    src={
-                        content.info.type === 'image' ? content.info.url : content.info.thumbnailUrl
-                    }
-                    alt="thumbnail_image"
-                    style={{ maxWidth: '24px', maxHeight: '24px' }}
-                    cross-origin="use-credentials"
-                />
-            </div>
-        ) : (
-            <div className="ContentIconBox">
-                <ContentIcon type={content.info.type} size={24} />
-            </div>
-        );
-        var timer;
-    const touchstart = e => {
-        e.preventDefault();
-        if (!timer) {
-            timer = setTimeout(()=>handleOpenCloseModal(e), 800);
-        }
-    };
-
-    const touchend = () => {
-        //stops short touches from firing the event
-        if (timer) {
-            clearTimeout(timer);
-            timer = null;
-        }
-    };
+    const renderThumbnail = (
+        <div className="ContentIconBox">
+            <ContentIcon type={content.info.type} size={24} />
+        </div>
+    );
 
     return (
         <>
@@ -111,9 +81,7 @@ const ContentListItem = props => {
                 key={content.id}
                 className={'ContentListItemBox ' + (content.isActivated ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
-                onContextMenu={e => handleOpenCloseModal(e)}
-                onTouchStart={touchstart}
-                onTouchEnd={touchend}
+                onContextMenu={e => handleCloseModalOpen(e)}
             >
                 {renderThumbnail}
                 <div className="ContentTitleContainer">
@@ -127,11 +95,31 @@ const ContentListItem = props => {
                         }
                     />
                 </div>
-                {isCloseDropDown && (
-                    <div className="ContentCloseModal" ref={ref}>
+                <Popover
+                    sx={{
+                        left: '8px',
+                    }}
+                    ref={ref}
+                    PaperProps={{
+                        sx: {
+                            padding: '8px',
+                            gap: '8px',
+                            borderRadius: '12px',
+                            boxShadow: ' 0px 1px 8px rgba(0, 0, 0, 0.13)',
+                        },
+                    }}
+                    open={open}
+                    anchorEl={anchorEl}
+                    onClose={handleClose}
+                    anchorOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right',
+                    }}
+                >
+                    <div className="ContentCloseModal">
                         <div className="Item" onClick={null}>
                             {renderThumbnail}
-                            <div className="Caption1 TitleFrame">{title}</div>
+                            <div className="Body1 TitleFrame">{title}</div>
                         </div>
                         {space.users.controller === currentUserID ? (
                             <>
@@ -148,7 +136,7 @@ const ContentListItem = props => {
                             </>
                         ) : null}
                     </div>
-                )}
+                </Popover>
             </div>
         </>
     );
