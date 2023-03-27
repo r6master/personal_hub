@@ -1063,12 +1063,6 @@ const Space = props => {
                     />
                 </div>
             )}
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
             <MessageBox
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."
