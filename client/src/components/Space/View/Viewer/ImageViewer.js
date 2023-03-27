@@ -140,7 +140,7 @@ const ImageViewer = props => {
             }
 
             if (content.control.zoom) {
-                zoom.current = content.control.zoom;
+                zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
                 changeZoom(fabricObject.current, zoom.current);
             }
 
@@ -1217,7 +1217,6 @@ const ImageViewer = props => {
                 (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
             zoom.current = result;
-            dispatch(setSpaceContentControlZoom(content.id, result));
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
