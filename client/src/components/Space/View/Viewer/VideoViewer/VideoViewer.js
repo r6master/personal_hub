@@ -215,6 +215,7 @@ const VideoViewer = props => {
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
+                if (!blob) return;
                 const result = await handleUploadContent({
                     title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
