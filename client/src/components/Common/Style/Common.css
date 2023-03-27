@@ -1274,6 +1274,7 @@
 }
 
 .MessageBox .MessageBoxContent .Description {
+    text-align: center;
   color: #000000;
 }
 

@@ -368,7 +368,7 @@ const Space = props => {
             ));
 
             for (let i = 0; i < ncUser.length; i++) {
-                if (i === ncUserLimit - 1 && ncUser.length >= ncUserLimit) {
+                if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].id}>
                             <StyledToolTip title={userTitle} arrow>
@@ -1040,11 +1040,14 @@ const Space = props => {
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
-                                <img
-                                    alt="temp-screen"
-                                    id="EmptyScreen"
-                                    src="/icon/EmptySpace.png"
-                                />
+                                <>
+                                    <img
+                                        alt="temp-screen"
+                                        id="EmptyScreen"
+                                        src="/icon/EmptySpace.png"
+                                    />
+                                    {note ? <img className="NoteImage" src={note.url} /> : null}
+                                </>
                             )}
                             <div
                                 className="Contents"
@@ -1087,12 +1090,6 @@ const Space = props => {
                     />
                 </div>
             )}
-            <Notification
-                visible={notification.open}
-                type={notification.type}
-                message={notification.message}
-                onClose={handleNotificationClose}
-            />
             <MessageBox
                 title="End Space"
                 description="The Master has ended this space. Please return to the lobby."

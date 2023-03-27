@@ -32,9 +32,9 @@ function Text(props) {
             <path
                 d="M7.81543 10.9609V9.10772C7.81543 7.93676 8.76237 7 9.92315 7H24.7077C25.8787 7 26.8154 7.94695 26.8154 9.10772V10.9609M17.3154 24.7578V7.84512M13.3036 24.7578H21.3272"
                 stroke={iconColor}
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );

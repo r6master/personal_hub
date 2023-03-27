@@ -3,11 +3,10 @@ import '../../Style/Spaces.css';
 import CrossButton from '../../../Common/Button/Cross';
 import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import { getLocalTime } from '../../../../utils/getLocalTime';
-import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 
 const Notes = props => {
     const { setIsNote, noteID, setNote, setIsNotes, isControl, setNotificationStatus } = props;
@@ -16,6 +15,7 @@ const Notes = props => {
     const [editingNote, setEditingNote] = React.useState(null);
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
+    const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(() => {
         setContent(contents.find(element => element.isActivated));
@@ -35,7 +35,7 @@ const Notes = props => {
         result = notes.map(note => {
             const { fullDateTime } = getLocalTime(note.timeCreated);
             return (
-                <div className={`Note ${note.id === noteID ? 'ActiveNote' : ''}`}>
+                <div key={note.id} className={`Note ${note.id === noteID ? 'ActiveNote' : ''}`}>
                     <div className="Title">
                         <ContentIcon type={note.type} size={24} />
                         <label
@@ -77,11 +77,19 @@ const Notes = props => {
                         onClick={() => {
                             setNote(note);
                         }}
+                        style={{ background: isImgError === true || !note.url ? '#F2F2F2' : '' }}
                     >
-                        <img src={note.url}></img>
+                        <img
+                            src={note.url}
+                            onError={e => {
+                                e.onError = null;
+                                setIsImgError(true);
+                                e.target.style = 'display: none';
+                            }}
+                        ></img>
                     </div>
                     <label
-                        readonly
+                        readOnly
                         className={`NoteDescription InputText ${
                             note.id === noteID ? 'ActiveNoteColor' : ''
                         }`}
