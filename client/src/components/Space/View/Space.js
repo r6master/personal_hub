@@ -368,7 +368,7 @@ const Space = props => {
             ));
 
             for (let i = 0; i < ncUser.length; i++) {
-                if (i === ncUserLimit - 1 && ncUser.length >= ncUserLimit) {
+                if (i === ncUserLimit - 1 && ncUser.length > ncUserLimit) {
                     result.push(
                         <div key={ncUser[i].id}>
                             <StyledToolTip title={userTitle} arrow>
