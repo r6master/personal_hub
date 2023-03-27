@@ -9,23 +9,20 @@ const ContentBox = props => {
     const [isImgError, setIsImgError] = React.useState(false);
 
     const renderThumbnail = () => {
-        if (content.type == 'pdf') {
-            console.log(1);
-        }
-        if (isImgError === true && !content.thumbnail_url) {
-            return <ContentIcon type={content.type} size={32} />;
+        let thumbnail;
+
+        if (content.thumbnail_url) {
+            thumbnail = content.thumbnail_url;
         } else {
-            let thumbnail;
-
-            if (content.thumbnail_url) {
-                thumbnail = content.thumbnail_url;
-            } else {
-                if(content.type == 'image' || content.type == 'quick_capture') { 
-                    thumbnail = content.url;
-                }
+            if(content.type == 'image' || content.type == 'quick_capture') { 
+                thumbnail = content.url;
             }
+        }
 
+        if (thumbnail) {
             return <img src={thumbnail} onError={() => setIsImgError(true)} />;
+        } else {
+            return <ContentIcon type={content.type} size={32} />;
         }
     };
 
