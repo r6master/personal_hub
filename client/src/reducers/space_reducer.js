@@ -666,6 +666,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            if (!contents[idx]) return state;
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
