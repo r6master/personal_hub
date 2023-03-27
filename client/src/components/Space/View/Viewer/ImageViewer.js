@@ -227,19 +227,45 @@ const ImageViewer = props => {
                         size: blob.size,
                         blob: blob,
                     });
-                    if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
-                        setIsQuickCapture(false);
-                    }
+                    if (result.success) {
+                        if (isQuickCapture) {
+                            openContent(space.id, result.contentId);
+                            setIsQuickCapture(false);
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Capture completed!',
+                                progress: 100,
+                            });
+                        }
 
-                    if (isNote) {
-                        dispatch(
-                            updateSpaceTempNote({
-                                contentId: content.id,
-                                imageContentId: result.imageContentId,
-                                url: result.url,
-                            }),
-                        );
+                        if (isNote) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.id,
+                                    imageContentId: result.imageContentId,
+                                    url: result.url,
+                                }),
+                            );
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Uploaded!',
+                                progress: 100,
+                            });
+                        }
+                    } else {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNote) content = 'Note';
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            text: `${content} could not be added`,
+                            success: false,
+                        });
                     }
                 });
             });
@@ -1360,30 +1386,12 @@ const ImageViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                return {
-                    contentId: result,
-                    imageContentId: FileRequest.data.result.id,
-                    url: FileRequest.data.result.url,
-                };
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,

@@ -7,7 +7,7 @@ import { ThemeProvider } from '@mui/material/styles';
 
 const Text = props => {
     const { onClick, type, BGColor, isActivate, iconColor } = props;
-    const handleClick = prop => (e) => {
+    const handleClick = prop => e => {
         onClick(e, prop);
     };
 
@@ -20,7 +20,7 @@ const Text = props => {
             }
         >
             <IconButton onClick={handleClick(type)} component="span">
-                <TextIcon size={22} color={iconColor} BGColor={BGColor} />
+                <TextIcon size={30} color={iconColor} BGColor={BGColor} />
             </IconButton>
         </ThemeProvider>
     );
