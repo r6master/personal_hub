@@ -230,7 +230,7 @@ const ToolBar = props => {
             if (toolbar.mode === 'text' && activeObject) {
                 activeObject.setFill(JSON.parse(event.target.value).colorCode);
             }
-    
+
             dispatch(
                 setSpaceToolBar({
                     type: 'mode',
@@ -810,7 +810,7 @@ const ToolBar = props => {
             {toolType !== types.AR_CAM_TOOL && toolType !== types.MODEL_TOOL ? (
                 <div className="ZoomFrame">
                     <input
-                        value={parseInt(currentZoom, 10)}
+                        value={currentZoom ? parseInt(currentZoom, 10) : 0}
                         onKeyPress={handleKeyPress}
                         onBlur={handleBlurZoom}
                         onChange={handleClickZoomChange}

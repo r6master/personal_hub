@@ -73,7 +73,7 @@ const Notes = props => {
         for (let note of notes) {
             const { fullDateTime } = getLocalTime(note.timeCreated);
             result.push(
-                <div className="Note">
+                <div className="Note" key={note.id}>
                     <div className="Title">
                         <ContentIcon type={note.type} size={24} />
                         <label className="Caption1">{note.title}</label>
