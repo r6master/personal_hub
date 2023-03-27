@@ -540,7 +540,7 @@ const Space = props => {
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i]) return;
 
-            if (space.contents[i].info.type === types.IMAGE_TOOL) {
+            if (space.contents[i].info.type === types.IMAGE_TOOL || space.contents[i].info.type === types.QUICK_CAPTURE_TOOL) {
                 result.push(
                     <div
                         className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
@@ -773,8 +773,8 @@ const Space = props => {
                         }
                         {activatedContent?.isActivated &&
                             space.users.controller !== currentUser.data.id &&
-                            (activatedContent.info.type === types.IMAGE_TOOL ||
-                                activatedContent.info.type === types.PDF_TOOL) && (
+                            (activatedContent.info.type === types.IMAGE_TOOL || activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL ) && (
                                 <SideToolButton
                                     onClick={() => {
                                         setIsFollow(!isFollow);

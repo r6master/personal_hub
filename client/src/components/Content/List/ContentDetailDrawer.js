@@ -489,13 +489,9 @@ function ContentDetailDrawer(props) {
                     </div>
                     <div className="ContentDetailList">
                         <div className="ContentThumbnail">
-                            {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ? (
+                            {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ? (
                                 <img
-                                    src={
-                                        content.type === 'image'
-                                            ? content.url
-                                            : content.thumbnail_url
-                                    }
+                                    src={content.thumbnail_url ? content.thumbnail_url : content.url}
                                     alt="thumbnail_image"
                                     cross-origin="use-credentials"
                                     onError={() => setIsImgError(true)}

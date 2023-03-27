@@ -246,33 +246,9 @@ const ContentTable = props => {
             case 'title':
                 return (
                     <div className="Title isOverFlow">
-                        {/* {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ? (
-                            <div
-                                style={{
-                                    width: '24px',
-                                    height: '24px',
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                }}
-                            >
-                                <img
-                                    src={
-                                        content.type === 'image'
-                                            ? content.url
-                                            : content.thumbnail_url
-                                    }
-                                    alt="thumbnail_image"
-                                    style={{ maxWidth: '24px', maxHeight: '24px' }}
-                                    cross-origin="use-credentials"
-                                    onError={() => setIsImgError(true)}
-                                />
-                            </div>
-                        ) : ( */}
                         <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={24} />
                         </div>
-                        {/* )} */}
                         <span className="TextEllipsis Body1" style={{ marginLeft: '3px' }}>
                             {content.title}
                         </span>

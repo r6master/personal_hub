@@ -9,12 +9,24 @@ const ContentBox = props => {
     const [isImgError, setIsImgError] = React.useState(false);
 
     const renderThumbnail = () => {
-        if (isImgError === true || (!content.thumbnail_url && content.type !== 'image'))
+        if (content.type == 'pdf') {
+            console.log(1);
+        }
+        if (isImgError === true && !content.thumbnail_url) {
             return <ContentIcon type={content.type} size={32} />;
+        } else {
+            let thumbnail;
 
-        if (!content.thumbnail_url && content.type === 'image') return <img src={content.url} onError={() => setIsImgError(true)} />;
+            if (content.thumbnail_url) {
+                thumbnail = content.thumbnail_url;
+            } else {
+                if(content.type == 'image' || content.type == 'quick_capture') { 
+                    thumbnail = content.url;
+                }
+            }
 
-        return <img src={content.thumbnail_url} onError={() => setIsImgError(true)} />;
+            return <img src={thumbnail} onError={() => setIsImgError(true)} />;
+        }
     };
 
     return (
@@ -29,7 +41,7 @@ const ContentBox = props => {
                 >
                     <div
                         className={
-                            isImgError === false && (content.thumbnail_url || content.type === 'image')
+                            isImgError === false && (content.thumbnail_url || content.type === 'image' || content.type === 'quick_capture')
                                 ? 'ContentBox ContentBoxWithoutBorder'
                                 : 'ContentBox'
                         }

@@ -1,6 +1,7 @@
 import * as ColorTypes from '../Common/Style/ColorType';
 import { convertHexToRGBA } from '../../utils/convertColor';
 
+export const QUICK_CAPTURE_TOOL = 'quick_capture';
 export const IMAGE_TOOL = 'image';
 export const PDF_TOOL = 'pdf';
 export const AR_CAM_TOOL = 'camera';

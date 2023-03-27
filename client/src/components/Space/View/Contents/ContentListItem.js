@@ -68,57 +68,12 @@ const ContentListItem = props => {
     let isIOS =
         /iPad|iPhone|iPod/.test(navigator.platform) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    // const handleClickOutside = event => {
-    //     if (ref.current && !ref.current.contains(event.target)) {
-    //         // setIsCloseDropDown(false);
-    //         setAnchorEl(null);
-    //     }
-    // };
-
-    // React.useEffect(() => {
-    //     document.addEventListener('click', handleClickOutside, true);
-    //     document.addEventListener('contextmenu', handleClickOutside, true);
-    //     return () => {
-    //         document.removeEventListener('click', handleClickOutside, true);
-    //         document.removeEventListener('contextmenu', handleClickOutside, true);
-    //     };
-    // }, []);
 
     const renderThumbnail = (
         <div className="ContentIconBox">
             <ContentIcon type={content.info.type} size={24} />
         </div>
     );
-    // var timer;
-    // const touchstart = e => {
-    //     // e.preventDefault();
-    //     if (!timer) {
-    //         console.log(e);
-    //         if (window.webkit) {
-    //             window.webkit.messageHandlers.messageLog.postMessage('tab');
-    //         }
-    //         timer = setTimeout(() => {
-    //             // setAnchorEl(e.target);
-    //             console.log(e.target);
-    //             if (window.webkit) {
-    //                 window.webkit.messageHandlers.messageLog.postMessage('longtab');
-    //             }
-    //         }, 1000);
-    //     }
-    // };
-
-    // const touchend = e => {
-    //     // e.preventDefault();
-    //     //stops short touches from firing the event
-    //     if (timer) {
-    //         setAnchorEl(e.target);
-    //         if (window.webkit) {
-    //             window.webkit.messageHandlers.messageLog.postMessage('tab end');
-    //         }
-    //         clearTimeout(timer);
-    //         timer = null;
-    //     }
-    // };
 
     return (
         <>
@@ -127,8 +82,6 @@ const ContentListItem = props => {
                 className={'ContentListItemBox ' + (content.isActivated ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
-                // onTouchStart={touchstart}
-                // onTouchEnd={touchend}
             >
                 {renderThumbnail}
                 <div className="ContentTitleContainer">

@@ -316,7 +316,7 @@ const ToolBar = props => {
         if (toolType === types.AR_CAM_TOOL || toolType === types.MODEL_TOOL) {
             result = renderRemoteCam();
         }
-        if (toolType === types.IMAGE_TOOL) {
+        if (toolType === types.IMAGE_TOOL || toolType === types.QUICK_CAPTURE_TOOL) {
             result = renderImage();
         }
         if (toolType === types.PDF_TOOL) {
