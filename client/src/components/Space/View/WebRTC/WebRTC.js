@@ -14,7 +14,7 @@ const WebRTC = props => {
         isComponentReset,
         isQuickCapture,
         setIsQuickCapture,
-        isNote
+        isNote,
     } = props;
     const space = useSelector(state => state.space);
     const attendees = useSelector(state => state.space.users.attendees);
@@ -63,6 +63,7 @@ const WebRTC = props => {
             } else {
                 result.push(
                     <LocalVideo
+                        key={space.info.id}
                         onNotificationOpen={onNotificationOpen}
                         currentUserID={userID}
                         spaceID={space.info.id}

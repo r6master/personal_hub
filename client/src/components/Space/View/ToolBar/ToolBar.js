@@ -26,34 +26,72 @@ const ToolBar = props => {
 
     const renderRemoteCam = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} />);
+        result.push(<Tool type={types.WAND_TOOL} key={`${content.id} - ${types.WAND_TOOL}`} />);
 
-        result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
-        result.push(<div className="VerticalLine"></div>);
+        result.push(
+            <Tool
+                toolType={toolType}
+                type={types.HAND_TOOL}
+                key={`${content.id} - ${types.HAND_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_1`}></div>);
 
-        result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
+        result.push(
+            <Tool
+                type={types.PEN_TOOL}
+                is2DMode={is2DMode}
+                isPenDraw={isPenDraw}
+                key={`${content.id} - ${types.PEN_TOOL}`}
+            />,
+        );
 
         if (content.module_name === 'zinnoGLASS') {
-            result.push(<Tool type={types.STAMP_TOOL} />);
+            result.push(
+                <Tool type={types.STAMP_TOOL} key={`${content.id} - ${types.STAMP_TOOL}`} />,
+            );
         } else {
-            result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
+            result.push(
+                <Tool
+                    type={types.HIGHLIGHT_TOOL}
+                    key={`${content.id} - ${types.HIGHLIGHT_TOOL}`}
+                />,
+            );
         }
 
-        result.push(<Tool type={types.ERASER_TOOL} />);
+        result.push(<Tool type={types.ERASER_TOOL} key={`${content.id} - ${types.ERASER_TOOL}`} />);
 
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_2`}></div>);
         result.push(
-            <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
+            <Tool
+                type={types.ZOOM_TOOL}
+                toolType={toolType}
+                zoom={zoom}
+                onZoom={onZoom}
+                key={`${content.id} - ${types.ZOOM_TOOL}`}
+            />,
         );
 
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_3`}></div>);
         result.push(
-            <Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} is2DMode={is2DMode} />,
+            <Tool
+                type={types.UNDO_TOOL}
+                toolType={toolType}
+                onUndo={onUndo}
+                is2DMode={is2DMode}
+                key={`${content.id} - ${types.UNDO_TOOL}`}
+            />,
         );
         result.push(
-            <Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} is2DMode={is2DMode} />,
+            <Tool
+                type={types.REDO_TOOL}
+                onRedo={onRedo}
+                toolType={toolType}
+                is2DMode={is2DMode}
+                key={`${content.id} - ${types.REDO_TOOL}`}
+            />,
         );
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_4`}></div>);
         result.push(
             <Tool
                 toolType={toolType}
@@ -61,49 +99,115 @@ const ToolBar = props => {
                 onReset={onReset}
                 markupLength={content && content.markups && content.markups.length}
                 is2DMode={is2DMode}
+                key={`${content.id} - ${types.CLEAN_TOOL}`}
             />,
         );
 
         return result;
     };
+
     const renderImage = () => {
         let result = [];
 
-        result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
-        result.push(<div className="VerticalLine"></div>);
-        result.push(<Tool type={types.WAND_TOOL} />);
-        result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
-        result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
-        result.push(<Tool type={types.ERASER_TOOL} />);
-        result.push(<Tool type={types.TEXT_TOOL} activeObject={activeObject} />);
-        result.push(<div className="VerticalLine"></div>);
         result.push(
-            <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
+            <Tool
+                toolType={toolType}
+                type={types.HAND_TOOL}
+                key={`${content.id} - ${types.HAND_TOOL}`}
+            />,
         );
-        result.push(<div className="VerticalLine"></div>);
-        result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} />);
-        result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} />);
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_1`}></div>);
+        result.push(<Tool type={types.WAND_TOOL} key={`${content.id} - ${types.WAND_TOOL}`} />);
+        result.push(
+            <Tool
+                type={types.PEN_TOOL}
+                is2DMode={is2DMode}
+                isPenDraw={isPenDraw}
+                key={`${content.id} - ${types.PEN_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.id} - ${types.HIGHLIGHT_TOOL}`} />,
+        );
+        result.push(<Tool type={types.ERASER_TOOL} key={`${content.id} - ${types.ERASER_TOOL}`} />);
+        result.push(
+            <Tool
+                type={types.TEXT_TOOL}
+                activeObject={activeObject}
+                key={`${content.id} - ${types.TEXT_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_2`}></div>);
+        result.push(
+            <Tool
+                type={types.ZOOM_TOOL}
+                toolType={toolType}
+                zoom={zoom}
+                onZoom={onZoom}
+                key={`${content.id} - ${types.ZOOM_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_3`}></div>);
+        result.push(
+            <Tool
+                type={types.UNDO_TOOL}
+                toolType={toolType}
+                onUndo={onUndo}
+                key={`${content.id} - ${types.UNDO_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool
+                type={types.REDO_TOOL}
+                onRedo={onRedo}
+                toolType={toolType}
+                key={`${content.id} - ${types.REDO_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_4`}></div>);
         result.push(
             <Tool
                 toolType={toolType}
                 type={types.CLEAN_TOOL}
                 onReset={onReset}
                 markupLength={content && content.markups && content.markups.length}
+                key={`${content.id} - ${types.CLEAN_TOOL}`}
             />,
         );
         return result;
     };
+
     const renderPdf = () => {
         let result = [];
-        result.push(<Tool type={types.WAND_TOOL} />);
-        result.push(<Tool toolType={toolType} type={types.HAND_TOOL} />);
-        result.push(<div className="VerticalLine"></div>);
-        result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
-        result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
-        result.push(<Tool type={types.ERASER_TOOL} />);
-        result.push(<Tool type={types.TEXT_TOOL} activeObject={activeObject} />);
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<Tool type={types.WAND_TOOL} key={`${content.id} - ${types.WAND_TOOL}`} />);
+        result.push(
+            <Tool
+                toolType={toolType}
+                type={types.HAND_TOOL}
+                key={`${content.id} - ${types.HAND_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_1`}></div>);
+        result.push(
+            <Tool
+                type={types.PEN_TOOL}
+                is2DMode={is2DMode}
+                isPenDraw={isPenDraw}
+                key={`${content.id} - ${types.PEN_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.id} - ${types.HIGHLIGHT_TOOL}`} />,
+        );
+        result.push(<Tool type={types.ERASER_TOOL} key={`${content.id} - ${types.ERASER_TOOL}`} />);
+        result.push(
+            <Tool
+                type={types.TEXT_TOOL}
+                activeObject={activeObject}
+                key={`${content.id} - ${types.TEXT_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_2`}></div>);
         result.push(
             <Tool
                 type={types.PAGE_TOOL}
@@ -111,18 +215,40 @@ const ToolBar = props => {
                 totalPage={totalPage}
                 currentPage={currentPage}
                 onPage={onPage}
+                key={`${content.id} - ${types.PAGE_TOOL}`}
             />,
         );
-        result.push(<div className="VerticalLine"></div>);
-        result.push(
-            <Tool type={types.ZOOM_TOOL} toolType={toolType} zoom={zoom} onZoom={onZoom} />,
-        );
-        result.push(<div className="VerticalLine"></div>);
-        result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} />);
-        result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} />);
-        result.push(<div className="VerticalLine"></div>);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_3`}></div>);
         result.push(
             <Tool
+                type={types.ZOOM_TOOL}
+                toolType={toolType}
+                zoom={zoom}
+                onZoom={onZoom}
+                key={`${content.id} - ${types.ZOOM_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_4`}></div>);
+        result.push(
+            <Tool
+                type={types.UNDO_TOOL}
+                toolType={toolType}
+                onUndo={onUndo}
+                key={`${content.id} - ${types.UNDO_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool
+                type={types.REDO_TOOL}
+                onRedo={onRedo}
+                toolType={toolType}
+                key={`${content.id} - ${types.REDO_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_5`}></div>);
+        result.push(
+            <Tool
+                key={`${content.id} - ${types.CLEAN_TOOL}`}
                 toolType={toolType}
                 type={types.CLEAN_TOOL}
                 onReset={onReset}
@@ -131,6 +257,7 @@ const ToolBar = props => {
         );
         return result;
     };
+
     const renderVideo = () => {
         let result = [];
         result.push(
@@ -139,21 +266,46 @@ const ToolBar = props => {
                 onPlay={onPlay}
                 isPlay={isPlay}
                 moduleName={content.module_name}
+                key={`${content.id} - ${types.PLAY_TOOL}`}
             />,
         );
-        result.push(<Tool type={types.PEN_TOOL} is2DMode={is2DMode} isPenDraw={isPenDraw} />);
-        result.push(<Tool type={types.HIGHLIGHT_TOOL} />);
-        result.push(<Tool type={types.ERASER_TOOL} />);
-        result.push(<div className="VerticalLine"></div>);
-        result.push(<Tool type={types.UNDO_TOOL} toolType={toolType} onUndo={onUndo} />);
-        result.push(<Tool type={types.REDO_TOOL} onRedo={onRedo} toolType={toolType} />);
-        result.push(<div className="VerticalLine"></div>);
+        result.push(
+            <Tool
+                type={types.PEN_TOOL}
+                is2DMode={is2DMode}
+                isPenDraw={isPenDraw}
+                key={`${content.id} - ${types.PEN_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool type={types.HIGHLIGHT_TOOL} key={`${content.id} - ${types.HIGHLIGHT_TOOL}`} />,
+        );
+        result.push(<Tool type={types.ERASER_TOOL} key={`${content.id} - ${types.ERASER_TOOL}`} />);
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_1`}></div>);
+        result.push(
+            <Tool
+                type={types.UNDO_TOOL}
+                toolType={toolType}
+                onUndo={onUndo}
+                key={`${content.id} - ${types.UNDO_TOOL}`}
+            />,
+        );
+        result.push(
+            <Tool
+                type={types.REDO_TOOL}
+                onRedo={onRedo}
+                toolType={toolType}
+                key={`${content.id} - ${types.REDO_TOOL}`}
+            />,
+        );
+        result.push(<div className="VerticalLine" key={`${content.id} - VerticalLine_2`}></div>);
         result.push(
             <Tool
                 toolType={toolType}
                 type={types.CLEAN_TOOL}
                 onReset={onReset}
                 markupLength={content && content.markups && content.markups.length}
+                key={`${content.id} - ${types.CLEAN_TOOL}`}
             />,
         );
         return result;
