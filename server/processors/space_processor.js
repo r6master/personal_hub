@@ -248,7 +248,6 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 };
 
 module.exports = {
-  spaceJoin,
   spaceTakeControl,
   spaceExit,
   spaceClose,

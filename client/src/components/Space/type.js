@@ -48,7 +48,6 @@ export const ALIGN_RIGHT = 'right';
 export const MARK_UP_ARROW_DOWN = 'arrowDown';
 export const MARK_UP_ARROW_UP = 'arrowUp';
 export const MARK_UP_CAUTION = 'caution';
-export const NOTE_ADD = 'note_add';
 
 export const MAIN_MENU_SPACE = { type: 'space', name: 'Spaces' };
 export const MAIN_MENU_CONTENTS = { type: 'contents', name: 'Contents' };

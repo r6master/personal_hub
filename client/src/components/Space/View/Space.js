@@ -20,10 +20,9 @@ import {
     testPingSocket,
     takeControl,
     closeContent,
-    exitSpace,
+    nofityExitSpace,
     closeSpace,
     activateContent,
-    userSpaceJoin,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -73,7 +72,7 @@ import {
     resetSpace,
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
-    setSpace
+    setSpace,
 } from '../../../actions';
 
 const Space = props => {
@@ -165,7 +164,14 @@ const Space = props => {
         if (is_success) {
             const user = result.users.attendees[currentUser.data.id];
             dispatch(setSpace(result));
-            userSpaceJoin(user);
+            subscribeHubSocket(
+                dispatch,
+                result.info.id,
+                {
+                    [currentUser.data.id]: user,
+                },
+                currentUser.data.id === result.users.controller,
+            );
         } else {
             setNotificationStatus({
                 open: true,
@@ -409,7 +415,7 @@ const Space = props => {
 
     const handleExitSpace = () => {
         setIsComponentReset(true);
-        exitSpace(space.info.id);
+        nofityExitSpace(space.info.id);
         dispatch(resetSpaceActivatedContent());
     };
 
@@ -762,7 +768,6 @@ const Space = props => {
                     <ContentsSearchModal
                         isOpen={isOpenContentSearch}
                         onClose={handleContentOpen}
-                        onNotificationOpen={handleNotificationOpen}
                         spaceID={space.id}
                     />
                 ) : null}
