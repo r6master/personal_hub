@@ -401,22 +401,25 @@ const Space = props => {
         setIsMute(value);
     };
 
-    // const handleMemberClick = () => {
-    //     if (isMember) {
-    //         setIsMember(false);
-    //     } else {
-    //         setIsMember(true);
-    //     }
-    // };
-
     const handleContentCloseClick = async content_id => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = () => {
-        setIsComponentReset(true);
-        nofityExitSpace(space.info.id);
-        dispatch(resetSpaceActivatedContent());
+    const handleExitSpace = async() => {
+        const request = await axios.put(
+            `/api/space_exit`,
+            {
+                space_id: space.info.id,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success } = request.data;
+        if(is_success){
+            setIsComponentReset(true);
+            nofityExitSpace(space.info.id, currentUser.data.id);
+            dispatch(resetSpaceActivatedContent());
+            history.push(`/space/lobby`);
+        }
     };
 
     const handleClearSpace = () => {

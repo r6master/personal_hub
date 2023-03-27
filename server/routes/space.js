@@ -425,42 +425,19 @@ module.exports = (app) => {
     }
   });
 
-  app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
+  app.put('/api/space_exit', AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
 
       //space 정보
       let { space_id } = req.body;
 
-      const results = await spaceProcessor.spaceClose(space_id, id, false);
+      await query.exit_user_space(space_id, id);
 
-      if (results[commonTypes.SPACE_CLOSED].is_success) {
-        logger.info(`space closed: ${space_id}`);
-        exportEmitSocket({
-          space_id: space_id,
-          responseType: commonTypes.NOTIFY,
-          result: [
-            {
-              transaction_id: '',
-              type: commonTypes.NOTIFY,
-              option: {},
-              sender_id: commonTypes.SERVER_ID,
-              event: commonTypes.USER_SPACE_CLOSE,
-              data: results[commonTypes.USER_SPACE_CLOSE],
-            },
-          ],
-        });
-
-        return res.status(201).send({
-          is_success: true,
-          message: 'Space successfully deleted',
-        });
-      } else {
-        return res.status(200).send({
-          is_success: false,
-          message: 'You do not have permission to delete.',
-        });
-      }
+      return res.status(201).send({
+        is_success: true,
+        message: 'Space successfully exit',
+      });
     } catch (error) {
       logger.error(error.message);
       return res.status(200).send({
@@ -476,6 +453,9 @@ module.exports = (app) => {
 
       //space 정보
       let { space_id } = req.body;
+
+
+      
 
       const results = await spaceProcessor.spaceClose(space_id, id, false);
 

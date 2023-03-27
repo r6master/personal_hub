@@ -148,6 +148,7 @@ const PDFViewer = props => {
             changeZoom(content.control.zoom * stdRatio);
         }
     }, [content.control.zoom]);
+    
     React.useEffect(() => {
         if (!isFollow || isControl) return;
 

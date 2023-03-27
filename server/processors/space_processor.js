@@ -44,32 +44,6 @@ const spaceTakeControl = async (space_id, user_id) => {
   }
 };
 
-const spaceExit = async (space_id, user_id) => {
-  try {
-    await query.exit_user_space(space_id, user_id);
-
-    const result = {
-      [commonTypes.USER_SPACE_EXIT]: {
-        type: 'exit',
-        id: user_id,
-      },
-      [commonTypes.SPACE_EXITTED]: {
-        is_success: true,
-        message: `user (${user_id}) exited space : ${space_id}`,
-      },
-    };
-
-    return result;
-  } catch (e) {
-    return {
-      [commonTypes.SPACE_EXITTED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
-  }
-};
-
 const spaceClose = async (space_id, user_id, isAccess) => {
   try {
     const space = await query.get_space_info_by_space_id(space_id);
@@ -249,7 +223,6 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
 
 module.exports = {
   spaceTakeControl,
-  spaceExit,
   spaceClose,
   spaceInviteUser,
   spaceMemo,

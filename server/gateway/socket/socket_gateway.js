@@ -71,7 +71,7 @@ const notifyExcludeRequester = (socket, space_id, result) => {
 };
 
 /* include requester */
-const notifyIncludeRequester = ({ space_id, result }) => {
+const notifyIncludeRequester = ( space_id, result ) => {
   io.to(space_id).emit('zinno_event',result);
 };
 
@@ -109,11 +109,6 @@ io.on('connection', async (socket) => {
     }
 
     if (transaction.event === commonTypes.SPACE_EXIT) {
-      const results = await spaceProcessor.spaceExit(
-        transaction.data.space_id,
-        transaction.data.id
-      );
-
       logger.info(
         `user (${transaction.data.id}) exited space : ${transaction.data.space_id}`
       );
@@ -121,8 +116,8 @@ io.on('connection', async (socket) => {
         ...transaction,
         type: commonTypes.NOTIFY,
         sender_id: commonTypes.SERVER_ID,
-        event: commonTypes.USER_SPACE_EXIT,
-        data: results[commonTypes.USER_SPACE_EXIT],
+        event: commonTypes.SPACE_EXIT,
+        data: transaction.data.id,
       });
     }
   });

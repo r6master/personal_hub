@@ -46,7 +46,7 @@ export const subscribeHubSocket = (
     setChatData,
 ) => {
     handleJoinCheck = onJoinCheck;
-    sender_id = currentUserID;
+    sender_id =  Object.keys(user)[0];
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -61,6 +61,10 @@ export const subscribeHubSocket = (
     socket.on('zinno_event', async transaction => {
         if (transaction.event === types.SPACE_JOIN) {
             dispatch(updateSpaceUser(transaction.data));
+        }
+
+        if (transaction.event === types.SPACE_EXIT) {
+            dispatch(removeSpaceUser(transaction.data));
         }
     });
 
@@ -457,10 +461,10 @@ const notifyJoinSpace = (spaceId, user, has_control) => {
     });
 };
 
-export const nofityExitSpace = space_id => {
-    socketSender(types.SPACE_JOIN, {
-        space_id: space_id,
-        id: sender_id,
+export const nofityExitSpace = (spaceId, userId) => {
+    socketSender(types.SPACE_EXIT, {
+        space_id: spaceId,
+        id: userId,
     });
 };
 
