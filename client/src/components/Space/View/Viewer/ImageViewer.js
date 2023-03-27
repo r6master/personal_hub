@@ -20,7 +20,7 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceContentControlZoom,
+    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
 } from '../../../../actions';
@@ -72,7 +72,7 @@ const ImageViewer = props => {
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
-    let isRendering = false;
+    let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
@@ -140,7 +140,7 @@ const ImageViewer = props => {
             }
 
             if (content.control.zoom) {
-                zoom.current = content.control.zoom;
+                zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
                 changeZoom(fabricObject.current, zoom.current);
             }
 
@@ -213,7 +213,8 @@ const ImageViewer = props => {
     //laser 변경이 일어났을때
     React.useEffect(() => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
-        drawLaser(content.tempData.laser.data);
+        lastPoint.current = [];
+        drawLaser(content.tempData.laser.data); 
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
@@ -501,7 +502,7 @@ const ImageViewer = props => {
     };
 
     const renderingManager = object => {
-        if (object.data && !isRendering) {
+        if (object.data && !isRendering.current) {
             drawLaser(object.data);
         } else {
             console.log('currently something is rendering, skipping it');
@@ -530,11 +531,6 @@ const ImageViewer = props => {
 
             laserBuffer.current.data.push(data);
         } else {
-            if (laserBuffer.current.data.length > 0) {
-                const lastPoint = laserBuffer.current.data[laserBuffer.current.data.length - 1];
-                laserBuffer.current.lastPoint = lastPoint;
-            }
-
             laserBuffer.current.data = [];
         }
     };
@@ -783,7 +779,7 @@ const ImageViewer = props => {
             laser.current = pathArray.flat();
 
             if (laser.current.length >= 2) {
-                isRendering = true;
+                isRendering.current = true;
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
@@ -818,6 +814,7 @@ const ImageViewer = props => {
                         if (path.temporary === true) fabricObject.current.remove(path);
                         fabricObject.current.on('object:added', handleAddedObject);
                         fabricObject.current.on('object:removed', handleRemoveObject);
+                        isRendering.current = false;
                     },
                 });
                 fabricObject.current.renderAll();
@@ -825,12 +822,12 @@ const ImageViewer = props => {
                 lastPoint.current = pathArray[pathArray.length - 1];
 
                 laser.current = [];
-                isRendering = false;
+                isRendering.current = false;
                 fabricObject.current.on('object:added', handleAddedObject);
                 fabricObject.current.on('object:removed', handleRemoveObject);
             }
         } catch (error) {
-            isRendering = false;
+            isRendering.current = false;
             console.log(error.message);
         }
     };
@@ -1243,7 +1240,6 @@ const ImageViewer = props => {
                 (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
             zoom.current = result;
-            dispatch(setSpaceContentControlZoom(content.id, result));
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
