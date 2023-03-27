@@ -1016,11 +1016,14 @@ const Space = props => {
                             }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
-                                <img
-                                    alt="temp-screen"
-                                    id="EmptyScreen"
-                                    src="/icon/EmptySpace.png"
-                                />
+                                <>
+                                    <img
+                                        alt="temp-screen"
+                                        id="EmptyScreen"
+                                        src="/icon/EmptySpace.png"
+                                    />
+                                    {note ? <img className="NoteImage" src={note.url} /> : null}
+                                </>
                             )}
                             <div
                                 className="Contents"
