@@ -13,6 +13,7 @@ const AddNote = props => {
     const [title, setTitle] = React.useState('');
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
+    const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(() => {
         let title = '';
@@ -75,21 +76,24 @@ const AddNote = props => {
                         content.tempData.note &&
                         !content.tempData.note.url &&
                         'none',
+                    background:
+                        isImgError === true || !content?.tempData?.note?.url ? '#F2F2F2' : '',
                 }}
             >
                 <img
-                    src={
-                        content &&
-                        content.tempData &&
-                        content.tempData.note &&
-                        content.tempData.note.url
-                    }
+                    src={content.tempData.note.url}
+                    onError={e => {
+                        e.onError = null;
+                        setIsImgError(true);
+                        e.target.style = 'display: none';
+                    }}
                 ></img>
             </div>
             <textarea
                 className="Description InputText"
                 value={description}
                 onChange={handleChangeDescription}
+                placeholder="Add note..."
             ></textarea>
             <div className="Footer">
                 <button className="ButtonText4 CancelButton" onClick={handleCancel}>

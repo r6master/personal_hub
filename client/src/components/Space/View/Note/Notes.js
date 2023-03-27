@@ -15,6 +15,7 @@ const Notes = props => {
     const [content, setContent] = React.useState(null);
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
+    const [isImgError, setIsImgError] = React.useState(false);
 
     React.useEffect(() => {
         setContent(contents.find(element => element.isActivated));
@@ -28,7 +29,7 @@ const Notes = props => {
         let result = [];
         const { fullDateTime } = getLocalTime(note.timeCreated);
         result.push(
-            <>
+            <div key={note.id}>
                 <div className="Header">
                     <ArrowLeftButton color="#B2B2B2" size={24} onClick={() => setNote(null)} />
                 </div>
@@ -56,14 +57,23 @@ const Notes = props => {
                         onClick={() => {
                             setNote(note);
                         }}
+                        style={{ background: isImgError === true || !note.url ? '#F2F2F2' : '' }}
                     >
-                        <img src={note.url}></img>
+                        <img
+                            className="NoteThumbnail"
+                            src={note.url}
+                            onError={e => {
+                                e.onError = null;
+                                setIsImgError(true);
+                                e.target.style = 'display: none';
+                            }}
+                        ></img>
                     </div>
                     <label readOnly className="Description InputText">
                         {note.description}
                     </label>
                 </div>
-            </>,
+            </div>,
         );
         return result;
     };
@@ -97,8 +107,16 @@ const Notes = props => {
                         onClick={() => {
                             setNote(note);
                         }}
+                        style={{ background: isImgError === true || !note.url ? '#F2F2F2' : '' }}
                     >
-                        <img src={note.url}></img>
+                        <img
+                            src={note.url}
+                            onError={e => {
+                                e.onError = null;
+                                setIsImgError(true);
+                                e.target.style = 'display: none';
+                            }}
+                        ></img>
                     </div>
                     <label readOnly className="Description InputText">
                         {note.description}
@@ -129,7 +147,7 @@ const Notes = props => {
             ) : (
                 <>
                     {isAddMode &&
-                    content.tempData &&
+                    content?.tempData &&
                     content.tempData.note &&
                     content.tempData.note.url ? (
                         <AddNote
