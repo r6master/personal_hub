@@ -4,7 +4,7 @@ import { IconButton } from '@mui/material';
 import { arrowUpButtonStyle } from '../Style/CommonComponentStyle';
 
 const ArrowLeft = props => {
-    const { iconColor, size } = props;
+    const { color, size } = props;
     const handleClick = event => {
         props.onClick(event);
     };
@@ -16,7 +16,7 @@ const ArrowLeft = props => {
             onClick={handleClick}
             component="div"
         >
-            <ArrowLeftIcon color={iconColor} size={size} />
+            <ArrowLeftIcon color={color} size={size} />
         </IconButton>
     );
 };

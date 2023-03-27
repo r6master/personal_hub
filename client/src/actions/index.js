@@ -17,33 +17,33 @@ export const fetchContents =
         page,
         limit,
     ) =>
-    async dispatch => {
-        const { headers } = await checkTokenExpire();
-        const request = await axios.get(`/api/contents`, {
-            params: {
-                type: type,
-                keyword: keyword,
-                creator_name: creator_name,
-                company_name: company_name,
-                privacy_level: privacy_level,
-                duration: duration,
-                sort_key: sort_key,
-                sort_order: sort_order,
-                page: page,
-                limit: limit,
-            },
-            headers,
-        });
-
-        const { is_success, result, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.SET_CONTENTS,
-                payload: result,
+        async dispatch => {
+            const { headers } = await checkTokenExpire();
+            const request = await axios.get(`/api/contents`, {
+                params: {
+                    type: type,
+                    keyword: keyword,
+                    creator_name: creator_name,
+                    company_name: company_name,
+                    privacy_level: privacy_level,
+                    duration: duration,
+                    sort_key: sort_key,
+                    sort_order: sort_order,
+                    page: page,
+                    limit: limit,
+                },
+                headers,
             });
-        }
-        return { is_success, result, message };
-    };
+
+            const { is_success, result, message } = request.data;
+            if (is_success) {
+                dispatch({
+                    type: types.SET_CONTENTS,
+                    payload: result,
+                });
+            }
+            return { is_success, result, message };
+        };
 
 export const resetContents = () => ({
     type: types.RESET_CONTENTS,
@@ -63,10 +63,10 @@ export const setContentData = content => async dispatch => {
         type: types.SET_CONTENT,
         payload: content,
     });
-}
+};
 export const resetContent = () => ({
     type: types.RESET_CONTENT,
-})
+});
 
 export const setResource = resource => async dispatch => {
     dispatch({
@@ -186,23 +186,23 @@ export const fetchModules = () => async dispatch => {
 
 export const fetchGuideList =
     ({ keyword, type, privacy_level, page, limit }) =>
-    async dispatch => {
-        dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
-        const request = await axios.get(
-            `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
-            await checkTokenExpire(),
-        );
-        const { is_success, result, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.FETCH_GUIDE_LIST_SUCCESS,
-                payload: result,
-            });
-            return result;
-        } else {
-            dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
-        }
-    };
+        async dispatch => {
+            dispatch({ type: types.FETCH_GUIDE_LIST_REQUEST, payload: true });
+            const request = await axios.get(
+                `/api/guides?type=${type}&privacy_level=${privacy_level}&keyword=${keyword}&page=${page}&limit=${limit}`,
+                await checkTokenExpire(),
+            );
+            const { is_success, result, message } = request.data;
+            if (is_success) {
+                dispatch({
+                    type: types.FETCH_GUIDE_LIST_SUCCESS,
+                    payload: result,
+                });
+                return result;
+            } else {
+                dispatch({ type: types.FETCH_GUIDE_LIST_FAIL, payload: message });
+            }
+        };
 
 export const resetGuideList = () => ({
     type: types.RESET_GUIDE_LIST,
@@ -736,53 +736,53 @@ export const deleteCompanyLogoUrl = () => ({
 
 export const changeUserProfileUrl =
     ({ imageFile, is_avatar_changed, currentUser }) =>
-    async dispatch => {
-        const request = await axios.put(
-            '/api/profile',
-            {
-                blob: imageFile,
-                profile_url: currentUser.profile_url,
-                id: currentUser.id,
-                is_avatar_changed,
-                first_name: currentUser.first_name,
-                last_name: currentUser.last_name,
-                title: currentUser.title,
-                telephone: currentUser.telephone,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success, url, message } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.CHANGE_USER_PROFILE_URL,
-                payload: url,
-            });
-        }
-    };
+        async dispatch => {
+            const request = await axios.put(
+                '/api/profile',
+                {
+                    blob: imageFile,
+                    profile_url: currentUser.profile_url,
+                    id: currentUser.id,
+                    is_avatar_changed,
+                    first_name: currentUser.first_name,
+                    last_name: currentUser.last_name,
+                    title: currentUser.title,
+                    telephone: currentUser.telephone,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success, url, message } = request.data;
+            if (is_success) {
+                dispatch({
+                    type: types.CHANGE_USER_PROFILE_URL,
+                    payload: url,
+                });
+            }
+        };
 
 export const deleteUserProfileUrl =
     ({ currentUser }) =>
-    async dispatch => {
-        const request = await axios.put(
-            '/api/profile',
-            {
-                id: currentUser.id,
-                is_avatar_changed: true,
-                profile_url: currentUser.profile_url,
-                first_name: currentUser.first_name,
-                last_name: currentUser.last_name,
-                title: currentUser.title,
-                telephone: currentUser.telephone,
-            },
-            await checkTokenExpire(),
-        );
-        const { is_success } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.DELETE_USER_PROFILE_URL,
-            });
-        }
-    };
+        async dispatch => {
+            const request = await axios.put(
+                '/api/profile',
+                {
+                    id: currentUser.id,
+                    is_avatar_changed: true,
+                    profile_url: currentUser.profile_url,
+                    first_name: currentUser.first_name,
+                    last_name: currentUser.last_name,
+                    title: currentUser.title,
+                    telephone: currentUser.telephone,
+                },
+                await checkTokenExpire(),
+            );
+            const { is_success } = request.data;
+            if (is_success) {
+                dispatch({
+                    type: types.DELETE_USER_PROFILE_URL,
+                });
+            }
+        };
 
 export const changeCompanyGroupLevel = level => ({
     type: types.CHANGE_COMPANY_GROUP_LEVEL,
@@ -982,24 +982,24 @@ export const fetchNotificationsFromFirebase = is_display_read => async dispatch 
 
 export const updateNotifications =
     ({ notification_id, is_read, is_read_all }) =>
-    async dispatch => {
-        const request = await axios.put(
-            '/api/inapp_noti',
-            { noti_id: notification_id, is_read, is_read_all },
-            await checkTokenExpire(),
-        );
-        const { is_success, result } = request.data;
-        if (is_success) {
-            dispatch({
-                type: types.UPDATE_NOTIFICATIONS,
-                payload: {
-                    id: notification_id,
-                    time_read: result.time_read,
-                    is_read_all: is_read_all,
-                },
-            });
-        }
-    };
+        async dispatch => {
+            const request = await axios.put(
+                '/api/inapp_noti',
+                { noti_id: notification_id, is_read, is_read_all },
+                await checkTokenExpire(),
+            );
+            const { is_success, result } = request.data;
+            if (is_success) {
+                dispatch({
+                    type: types.UPDATE_NOTIFICATIONS,
+                    payload: {
+                        id: notification_id,
+                        time_read: result.time_read,
+                        is_read_all: is_read_all,
+                    },
+                });
+            }
+        };
 
 export const setDefaultGuidePrivacyLevel = privacy_level_id => ({
     type: types.SET_DEFAULT_GUIDE_PRIVACY_LEVEL,
@@ -1959,6 +1959,11 @@ export const updateSpaceUser = user => ({
     payload: user,
 });
 
+export const updateSpaceLocalDevice = value => ({
+    type: types.UPDATE_SPACE_LOCAL_DEVICE,
+    payload: value,
+});
+
 export const removeSpaceUser = user_id => ({
     type: types.REMOVE_SPACE_USER,
     payload: user_id,
@@ -2061,4 +2066,19 @@ export const setSpaceContentControlTimeline = (content_id, isPlay, timeline) => 
         isPlay,
         timeline,
     },
+});
+
+export const setSpaceNotes = notes => ({
+    type: types.SET_SPACE_NOTES,
+    payload: notes,
+});
+
+export const updateSpaceNote = note => ({
+    type: types.UPDATE_SPACE_NOTE,
+    payload: note,
+});
+
+export const updateSpaceTempNote = (tempNote) => ({
+    type: types.UPDATE_SPACE_TEMP_NOTE,
+    payload: tempNote,
 });

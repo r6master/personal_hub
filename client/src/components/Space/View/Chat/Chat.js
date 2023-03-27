@@ -37,7 +37,7 @@ const Chat = props => {
         <div className="SpaceChat">
             <div className="SpaceChatContainer" ref={scrollRef}>
                 {spaceChat?.messages.map(element => {
-                    return <ChatBox messageInfo={element} />;
+                    return <ChatBox key={element.id} messageInfo={element} />;
                 })}
             </div>
             <div className="SendLayout">

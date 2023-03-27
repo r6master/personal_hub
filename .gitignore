@@ -10,15 +10,18 @@
 /build
 /resource
 /logs
+/config/prod.js
+/config/dev.js
+zinnoemv-441fd23641f6.json
 
 # misc
 .DS_Store
 .env
 .env.local
-.env.development.local
+.env.development
 .env.development
 .env.test.local
-.env.production.local
+.env.production
 dev.js
 .vscode
 /files

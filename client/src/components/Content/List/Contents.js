@@ -346,9 +346,6 @@ const Contents = props => {
         }
         let { is_success, result } = request.data;
         if (is_success) {
-            if (result.type === '2e8277c6-74d7-443a-94ae-dabe6d0cf61d') {
-                result.type = 'bundle';
-            }
             dispatch(setContentData(result));
             fetchContentAccess(result.type, result.id);
             setSelectedRow(result.id);

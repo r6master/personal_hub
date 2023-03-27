@@ -7,12 +7,13 @@ import '../Style/Space.css';
 import ContentsSearchModal from './Contents/ContentsSearchModal';
 import * as ColorTypes from '../../Common/Style/ColorType';
 import BaseFrameButton from '../../Common/Button/BaseFrame';
-import SoundButton from '../../Common/Button/Sound';
-import MicButton from '../../Common/Button/Mic';
 import Leave from '../../Common/Button/Leave';
+import Microphone from '../../Common/Icon/Microphone';
+import MicrophoneDisabled from '../../Common/Icon/MicrophoneDisabled';
+import Speaker from '../../Common/Icon/Speaker2';
+import SpeakerDisabled from '../../Common/Icon/SpeakerDisabled';
 import { StyledToolTip } from '../../Common/Style/CommonComponentStyle';
 import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
-import ChatButton from '../../Common/Button/Chat';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
@@ -25,8 +26,9 @@ import {
     userSpaceJoin,
 } from '../socket';
 import Chat from './Chat/Chat';
-import MembersModal from './Memebers/MembersModal';
+import Notes from './Note';
 import Notification from '../../Common/ETC/Notification';
+import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
 import WebRTC from './WebRTC/WebRTC';
@@ -51,7 +53,6 @@ import ChevronRightIcon from '../../Common/Icon/ChevronRight';
 
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
-import Memo from './Memo';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
 import EditIcon from '../../Common/Icon/Edit';
@@ -59,19 +60,21 @@ import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
-import UnFollowIcon from '../../Common/Icon/UnFollow';
-import SiderbarIcon from '../../Common/Icon/Siderbar';
 import CloudIcon from '../../Common/Icon/Cloud';
-import ChevronDownIcon from '../../Common/Icon/ChevronDown';
+// import EditIcon from '../../Common/Icon/Edit';
+// import NoteIcon from '../../Common/Icon/NoteIcon';
+// import UnFollowIcon from '../../Common/Icon/UnFollow';
+// import SiderbarIcon from '../../Common/Icon/Siderbar';
+// import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import {
     updateSpaceUser,
     resetSpace,
     resetSpaceActivatedContent,
-    setSpace,
+    updateSpaceLocalDevice,
+    setSpace
 } from '../../../actions';
-import InfoNotification from '../../Common/ETC/InfoNotification';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -88,6 +91,9 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
+    const [isNote, setIsNote] = React.useState(false);
+    const [isNotes, setIsNotes] = React.useState(false);
+    const [note, setNote] = React.useState(null);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -95,7 +101,6 @@ const Space = props => {
         title: '',
         description: '',
     });
-    const [isMemo, setIsMemo] = React.useState(false);
     const [isShareVideoStream, setIsShareVideoStream] = React.useState(false);
     const [isAttendeesModal, setIsAttendeesModal] = React.useState(false);
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
@@ -112,8 +117,33 @@ const Space = props => {
         progress: 0,
     });
     const ref = React.useRef(null);
-    const optionContainerRef = React.useRef(null);
+    const contentListRef = React.useRef(null);
     const activatedContent = space?.activatedContent;
+    const [isMute, setIsMute] = React.useState(false);
+    const [isSound, setIsSound] = React.useState(true);
+
+    const soundButtonStyle = value => ({
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '45px',
+        width: '80px',
+        background: value === true ? '#D3F5D0' : '#FFCFD9',
+        borderRadius: '20px',
+        padding: '0',
+        border: 'none',
+        cursor: 'pointer',
+    });
+
+    React.useEffect(() => {
+        setIsMute(space.users.attendees[currentUser.id]?.status.mute);
+    }, [currentUser]);
+
+    React.useEffect(() => {
+        dispatch(updateSpaceLocalDevice(true));
+        // setIsSound(space.localDevice.speaker);
+    }, [space.info?.id]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -168,6 +198,9 @@ const Space = props => {
         );
         window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
         return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
             window.removeEventListener('beforeunload', e =>
                 handleDisconnect(e, space.id, currentUser.data.id),
             );
@@ -249,11 +282,12 @@ const Space = props => {
     };
 
     const renderAvatar = space => {
-        if (!space.users) return;
+        if (Object.keys(space.users.attendees).length === 0) return;
 
         try {
             const result = [];
-            if (space.users.controller) {
+
+            if (Object.keys(space.users.attendees).indexOf(space.users.controller) >= 0) {
                 result.push(
                     <div key={space.users.controller} className="Avatar">
                         <UserAvatar
@@ -334,62 +368,40 @@ const Space = props => {
             setSpaceChat(prevSpaceChat => {
                 return { ...prevSpaceChat, isNew: false };
             });
-        }
-
-        if (isMemo) {
-            setIsMemo(false);
+        } else {
+            setIsNotes(false);
         }
     };
 
-    const handleMemoClick = () => {
-        setIsMemo(!isMemo);
-        if (isContentList) {
-            setIsContentList(false);
-        }
-        if (isChat) {
+    const handleNoteClick = () => {
+        setIsNotes(!isNotes);
+        if (!isNotes) {
             setIsChat(false);
         }
     };
 
-    const handleMicClick = () => {
+    const handleMicClick = value => {
         let attendees = space.users.attendees;
         let user = {
             [currentUser.data.id]: {
                 ...attendees[currentUser.data.id],
                 status: {
                     ...attendees[currentUser.data.id].status,
-                    mute: !attendees[currentUser.data.id].status.mute,
+                    mute: value,
                 },
             },
         };
         dispatch(updateSpaceUser(user));
+        setIsMute(value);
     };
 
-    const handleSoundClick = () => {
-        let attendees = space.users.attendees;
-        for (let key of Object.keys(attendees)) {
-            if (key !== currentUser.data.id) {
-                let user = {
-                    [key]: {
-                        ...attendees[key],
-                        status: {
-                            ...attendees[key].status,
-                            mute: !attendees[key].status.mute,
-                        },
-                    },
-                };
-                dispatch(updateSpaceUser(user));
-            }
-        }
-    };
-
-    const handleMemberClick = () => {
-        if (isMember) {
-            setIsMember(false);
-        } else {
-            setIsMember(true);
-        }
-    };
+    // const handleMemberClick = () => {
+    //     if (isMember) {
+    //         setIsMember(false);
+    //     } else {
+    //         setIsMember(true);
+    //     }
+    // };
 
     const handleContentCloseClick = async content_id => {
         closeContent(space.id, content_id);
@@ -409,6 +421,7 @@ const Space = props => {
             dispatch(resetSpaceActivatedContent());
         } catch (e) {
             console.log('[ERROR] ' + e.message);
+            console.log('clearing space failed');
         } finally {
             setIsComponentReset(true);
             history.push(`/space/lobby`);
@@ -491,7 +504,10 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -509,7 +525,10 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
+                            isNote={isNote}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -528,8 +547,11 @@ const Space = props => {
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             renderContentsOption={renderContentsOption}
                             isQuickCapture={isQuickCapture}
+                            isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
+                            setNotificationStatus={setNotificationStatus}
+                            notificationStatus={notificationStatus}
                         />
                     </div>,
                 );
@@ -618,12 +640,16 @@ const Space = props => {
 
     const renderContentList = () => {
         return (
-            <div className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}>
+            <div
+                className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}
+                onClick={() => setNote(null)}
+            >
                 {space.users.controller === currentUser.data.id
                     ? renderContentsOption('full')
                     : null}
                 <div
                     className="ContentListBox"
+                    ref={contentListRef}
                     style={{
                         marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
                     }}
@@ -642,30 +668,112 @@ const Space = props => {
             </div>
         );
     };
+
+    const renderRightSideToolList = () => {
+        return (
+            <div
+                className={'RightSidebarContainer'}
+                style={{ height: isNotes || isChat ? '100%' : null }}
+            >
+                {!isNotes && !isNote && !note && (
+                    <div className="ControlButtonsContainer">
+                        <SideToolButton
+                            onClick={handleChatClick}
+                            isActive={isChat}
+                            activeColor={'#2D3E60'}
+                            icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
+                            isNotification={spaceChat.isNew}
+                        />
+                        {space.contents?.length > 0 && (
+                            <SideToolButton
+                                onClick={handleNoteClick}
+                                isActive={isNotes}
+                                activeColor={'#2D3E60'}
+                                icon={<NoteIcon color={isNotes ? '#ffffff' : null} />}
+                            />
+                        )}
+                        {activatedContent?.isActivated &&
+                            space.users.controller === currentUser.data.id && (
+                                <SideToolButton
+                                    onClick={() => setIsQuickCapture(true)}
+                                    isActive={isQuickCapture}
+                                    activeColor={'#2D3E60'}
+                                    icon={
+                                        <QuickCaptureIcon
+                                            color={isQuickCapture ? '#ffffff' : null}
+                                        />
+                                    }
+                                />
+                            )}
+                        {activatedContent?.isActivated &&
+                            space.users.controller !== currentUser.data.id &&
+                            (activatedContent.info.type === types.IMAGE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL) && (
+                                <SideToolButton
+                                    onClick={() => {
+                                        setIsFollow(!isFollow);
+                                    }}
+                                    isActive={isFollow}
+                                    activeColor={'#FF6565'}
+                                    icon={<FollowIcon color={isFollow ? '#ffffff' : null} />}
+                                />
+                            )}
+                        {activatedContent?.subContents &&
+                            activatedContent?.subContents.length > 0 && (
+                                <SideToolButton
+                                    onClick={e => {
+                                        handleChapterFrameOpen();
+                                        e.stopPropagation();
+                                    }}
+                                    isActive={isVideoChapterOpen}
+                                    activeColor={'#3E7BFA'}
+                                    icon={
+                                        <Bookmark color={isVideoChapterOpen ? '#ffffff' : null} />
+                                    }
+                                />
+                            )}
+                    </div>
+                )}
+
+                {!isNotes && (
+                    <div className="ChatContainer">
+                        {isChat && <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />}
+                    </div>
+                )}
+                {isNotes && (
+                    <Notes
+                        setIsNotes={setIsNotes}
+                        setIsNote={setIsNote}
+                        note={note}
+                        setNote={setNote}
+                        isControl={space.users.controller === currentUser.data.id}
+                        setNotificationStatus={setNotificationStatus}
+                    />
+                )}
+            </div>
+        );
+    };
+
     const renderModal = () => {
         if (!space) return;
         return (
             <>
-                <MembersModal
-                    isOpen={isMember}
-                    address={space.address}
-                    companyID={currentUser.data.company_id}
-                    onClose={handleMemberClick}
-                    setNotificationStatus={setNotificationStatus}
-                    space_id={space.id}
-                />
-                <ContentsSearchModal
-                    isOpen={isOpenContentSearch}
-                    onClose={handleContentOpen}
-                    setNotificationStatus={setNotificationStatus}
-                    spaceID={space.id}
-                />
-                <AttendeesModal
-                    isOpen={isAttendeesModal}
-                    space={space}
-                    onClose={() => setIsAttendeesModal(!isAttendeesModal)}
-                    sampleData={sampleData}
-                />
+                {isOpenContentSearch ? (
+                    <ContentsSearchModal
+                        isOpen={isOpenContentSearch}
+                        onClose={handleContentOpen}
+                        onNotificationOpen={handleNotificationOpen}
+                        spaceID={space.id}
+                    />
+                ) : null}
+                {isAttendeesModal ? (
+                    <AttendeesModal
+                        isOpen={isAttendeesModal}
+                        space={space}
+                        onClose={() => setIsAttendeesModal(!isAttendeesModal)}
+                        sampleData={sampleData}
+                    />
+                ) : null}
             </>
         );
     };
@@ -693,14 +801,6 @@ const Space = props => {
         } else {
             window.addEventListener('devicemotion', () => {});
         }
-    };
-
-    const isVideoPlaying = () => {
-        const activatedContent = space.activatedContent;
-        if (activatedContent?.info === 'video' && activatedContent.control?.isPlay === true) {
-            return true;
-        }
-        return false;
     };
 
     const handleContentListOpen = () => {
@@ -755,20 +855,33 @@ const Space = props => {
                             </button>
                             <div className="AvatarList">{space && renderAvatar(space)}</div>
                             <div className="SoundContainer">
-                                <SoundButton
-                                    BGColor={'#D3F5D0'}
-                                    iconColor={'#49D63D'}
-                                    slashIconColor={'#FF0000'}
-                                    slashBGColor={'#FFCFD9'}
-                                    onClick={handleSoundClick}
-                                />
-                                <MicButton
-                                    BGColor={'#D3F5D0'}
-                                    iconColor={'#49D63D'}
-                                    slashIconColor={'#FF0000'}
-                                    slashBGColor={'#FFCFD9'}
-                                    onClick={handleMicClick}
-                                />
+                                <button
+                                    style={soundButtonStyle(isSound)}
+                                    onClick={() => {
+                                        dispatch(updateSpaceLocalDevice(!isSound));
+                                        setIsSound(!isSound);
+                                    }}
+                                >
+                                    <span className="SoundIcon">
+                                        {isSound ? (
+                                            <Speaker color="#49D63D" size={24} />
+                                        ) : (
+                                            <SpeakerDisabled color="#FF0000" size={24} />
+                                        )}
+                                    </span>
+                                </button>
+                                <button
+                                    style={soundButtonStyle(!isMute)}
+                                    onClick={() => handleMicClick(!isMute)}
+                                >
+                                    <span className="SoundIcon">
+                                        {!isMute ? (
+                                            <Microphone color="#49D63D" size={24} />
+                                        ) : (
+                                            <MicrophoneDisabled color="#FF0000" size={24} />
+                                        )}
+                                    </span>
+                                </button>
                             </div>
                             <div className="ExitContainer">
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
@@ -849,7 +962,10 @@ const Space = props => {
                         <div
                             ref={ref}
                             className="ContentsScreen"
-                            style={{ marginLeft: isContentList === true ? '320px' : '' }}
+                            style={{
+                                marginLeft: isContentList === true ? '320px' : '',
+                                // marginRight: isNotes || isChat ? '418px' : '',
+                            }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
                                 <img
@@ -858,20 +974,6 @@ const Space = props => {
                                     src="/icon/EmptySpace.png"
                                 />
                             )}
-                            {/* {content &&
-                                content.activate &&
-                                !space.users.controller === currentUser.data.id &&
-                                (content.type === types.IMAGE_TOOL ||
-                                    content.type === types.PDF_TOOL) && (
-                                    <button
-                                        className="FollowButton"
-                                        onClick={() => {
-                                            setIsFollow(!isFollow);
-                                        }}
-                                    >
-                                        {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                                    </button>
-                                )} */}
                             <div
                                 className="Contents"
                                 style={{
@@ -881,7 +983,9 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
+                                {note ? <img className="NoteImage" src={note.url} /> : null}
                                 {renderContents()}
+
                                 {space && space.info.id && (
                                     <WebRTC
                                         setNotificationStatus={setNotificationStatus}
@@ -890,101 +994,25 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
                                         isQuickCapture={isQuickCapture}
+                                        isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
                                     />
                                 )}
                             </div>
                         </div>
-                        <div
-                            className="RightSidebarContainer"
-                            style={{ height: isMemo || isChat ? '100%' : null }}
-                        >
-                            <div className="ControlButtonsContainer">
-                                <SideToolButton
-                                    onClick={handleChatClick}
-                                    isActive={isChat}
-                                    activeColor={'#2D3E60'}
-                                    icon={<ChatIcon color={isChat ? '#ffffff' : null} />}
-                                    isNotification={spaceChat.isNew}
-                                />
-                                {/* Note 기능 추가할때 까지 임시 제거 */}
-                                {/* <SideToolButton
-                                    onClick={handleMemoClick}
-                                    disabled={isVideoPlaying()}
-                                    isActive={isMemo}
-                                    activeColor={'#2D3E60'}
-                                    icon={
-                                        <NoteIcon
-                                            color={isMemo ? '#ffffff' : null}
-                                            opacity={isVideoPlaying() ? '0.5' : null}
-                                        />
-                                    }
-                                /> */}
-                                {activatedContent?.isActivated &&
-                                    space.users.controller === currentUser.data.id && (
-                                        <SideToolButton
-                                            onClick={() => setIsQuickCapture(true)}
-                                            isActive={isQuickCapture}
-                                            activeColor={'#2D3E60'}
-                                            icon={
-                                                <QuickCaptureIcon
-                                                    color={isQuickCapture ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.isActivated &&
-                                    space.users.controller !== currentUser.data.id &&
-                                    (activatedContent.info.type === types.IMAGE_TOOL ||
-                                        activatedContent.info.type === types.PDF_TOOL) && (
-                                        <SideToolButton
-                                            onClick={() => {
-                                                setIsFollow(!isFollow);
-                                            }}
-                                            isActive={isFollow}
-                                            activeColor={'#FF6565'}
-                                            icon={
-                                                <FollowIcon color={isFollow ? '#ffffff' : null} />
-                                            }
-                                        />
-                                    )}
-                                {activatedContent?.subContents &&
-                                    activatedContent?.subContents.length > 0 && (
-                                        <SideToolButton
-                                            onClick={e => {
-                                                handleChapterFrameOpen();
-                                                e.stopPropagation();
-                                            }}
-                                            isActive={isVideoChapterOpen}
-                                            activeColor={'#3E7BFA'}
-                                            icon={
-                                                <Bookmark
-                                                    color={isVideoChapterOpen ? '#ffffff' : null}
-                                                />
-                                            }
-                                        />
-                                    )}
-                            </div>
-                            {isChat && <Chat spaceTitle={space.title} />}
-                            {/* {isMemo && !isVideoPlaying() && (
-                                <div className="MemoContainer">
-                                    <Memo
-                                        content={activatedContent}
-                                        onNotificationOpen={handleNotificationOpen}
-                                        onClose={() => setIsMemo(!isMemo)}
-                                    />
-                                </div>
-                            )} */}
-                        </div>
-                        {!isMemo && (
-                            <div className="ChatContainer">
-                                {isChat && (
-                                    <Chat spaceTitle={space.info.title} spaceChat={spaceChat} />
-                                )}
-                            </div>
-                        )}
                         {renderModal()}
+                        {renderRightSideToolList()}
                     </div>
+                    <InfoNotification
+                        isOpen={notificationStatus.open}
+                        progressValue={notificationStatus.progress}
+                        text={notificationStatus.text}
+                        onOpen={handleNotificationStatusClose}
+                        buttonText={'Cancel'}
+                        isSuccess={notificationStatus.success}
+                        successText={notificationStatus.successText}
+                        failText={notificationStatus.failText}
+                    />
                 </div>
             )}
             <InfoNotification

@@ -6,11 +6,13 @@ const ChatBox = props => {
     const { messageInfo } = props;
 
     return (
-        <div className="ChatBox">
+        <div key={messageInfo.id} className="ChatBox">
             <div className="senderAvatar">{<UserAvatar user={messageInfo.sender} />}</div>
             <div className="ChatBoxContent">
                 <label className="ButtonText3">{messageInfo.user_name}</label>
-                <div className="Body1">{messageInfo.message}</div>
+                <div className="Body1" style={{ wordBreak: 'break-all' }}>
+                    {messageInfo.message}
+                </div>
             </div>
         </div>
     );

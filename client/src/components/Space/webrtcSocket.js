@@ -35,9 +35,7 @@ const iceServers = {
 };
 
 export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
-    // connect = io.connect(`https://test.webrtc.zinnospace.com`);
-    // connect = io.connect(`http://localhost:5500`);
-    connect = io.connect(`https://dev.webrtc.zinnospace.com`);
+    connect = io.connect(process.env.REACT_APP_WEBRTC_SOCKET)
     connect.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('webrtc socket connected');
@@ -55,13 +53,13 @@ export const subscribeWebRtcSocket = (dispatch, space_id, currentUser) => {
         //create user connection status
         selfID = data.userID;
         createUserConnectionStatus(selfID);
-
         let attendees = store.getState().space.users.attendees;
+
         let user = {
             [data.userID]: {
                 ...attendees[data.userID],
                 status: {
-                    ...attendees[data.userID].status,
+                    ...attendees[data.userID]?.status,
                     networkWebrtc: 'connected',
                 },
             },
@@ -237,13 +235,14 @@ export const peerConnectionSocket = (dispatch, currentUser, spaceID, localStream
             }
 
             let attendees = store.getState().space.users.attendees;
+
             let user = null;
             if (event.track.kind === 'audio') {
                 user = {
                     [targetID]: {
                         ...attendees[targetID],
                         status: {
-                            ...attendees[targetID].status,
+                            ...attendees[targetID]?.status,
                             audioTrack: event.track,
                         },
                     },
