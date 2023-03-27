@@ -102,15 +102,15 @@ const VideoViewer = props => {
     }, [screen]);
 
     React.useEffect(() => {
-        setIsLoading(true);
-        const observedVideoElement = ref && ref.current;
-        if (observedVideoElement && observedVideoElement.duration) {
-            setIsLoading(false);
-        } else {
-            setTimeout(() => {
-                setIsLoading(false);
-            }, 5000);
-        }
+        // setIsLoading(true);
+        // const observedVideoElement = ref && ref.current;
+        // if (observedVideoElement && observedVideoElement.duration) {
+        //     setIsLoading(false);
+        // } else {
+        //     setTimeout(() => {
+        //         setIsLoading(false);
+        //     }, 5000);
+        // }
     }, [content]);
 
     //toolbar 변경이 일어났을때
@@ -965,13 +965,15 @@ const VideoViewer = props => {
                     )}
                     <video
                         id={'VideoViewer_' + content.id}
-                        src={content.info.url}
                         crossOrigin="anonymous"
                         ref={ref}
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                    ></video>
+                        playsinline
+                    >
+                        <source src={content.info.url} type="video/mp4" />
+                    </video>
                 </div>
                 {isTimeDisplay === true || !isPlay ? (
                     <div className="ButtonText3 TimeLine">
