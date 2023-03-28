@@ -60,7 +60,7 @@
 
  const NOTE_ADD = 'note_add';
  const SCREEN_SHOT = 'screen_shot'
-
+ const CHAT='chat';
 
  module.exports = {
      REQUEST,
@@ -111,5 +111,6 @@
      SCREEN_SHARE,
      SCREEN_SHARED,
      USER_SCREEN_SHARE,
-     SCREEN_SHOT
+     SCREEN_SHOT,
+     CHAT
  };

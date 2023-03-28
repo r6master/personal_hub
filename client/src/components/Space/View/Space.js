@@ -17,11 +17,10 @@ import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
-    testPingSocket,
-    takeControl,
+    nofityTakeControl,
     closeContent,
     nofityExitSpace,
-    closeSpace,
+    nofityCloseSpace,
     activateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
@@ -163,14 +162,27 @@ const Space = props => {
         const { is_success, result, message } = request.data;
         if (is_success) {
             const user = result.users.attendees[currentUser.data.id];
+            for (let id of Object.keys(result.users.attendees)) {
+                result.users.attendees[id] = {
+                    ...result.users.attendees[id],
+                    status: {
+                        networkStream: null,
+                        speaking: null,
+                        mute: false,
+                        videoTrack: null,
+                        audioTrack: null,
+                    },
+                };
+            }
+
             dispatch(setSpace(result));
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
-                {
-                    [currentUser.data.id]: user,
-                },
-                currentUser.data.id === result.users.controller,
+                currentUser.data.id,
+                handleOpenCloseSpaceMessage,
+                true,
+                handleSetChatData
             );
         } else {
             setNotificationStatus({
@@ -239,7 +251,7 @@ const Space = props => {
         });
     };
 
-    const setChatData = data => {
+    const handleSetChatData = data => {
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -267,11 +279,15 @@ const Space = props => {
         setIsShareVideoStream(isOpen);
     };
 
+    const handleOpenCloseSpaceMessage = () => {
+        setIsEndSpace(true);
+    };
+
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true);
         const content = space.contents.find(element => element.isActivated === true);
-        takeControl(space.info.id);
+        nofityTakeControl();
         if (content) {
             activateContent(space.info.id, content.id);
         }
@@ -405,7 +421,7 @@ const Space = props => {
         closeContent(space.id, content_id);
     };
 
-    const handleExitSpace = async() => {
+    const handleExitSpace = async () => {
         const request = await axios.put(
             `/api/space_exit`,
             {
@@ -414,7 +430,7 @@ const Space = props => {
             await checkTokenExpire(),
         );
         const { is_success } = request.data;
-        if(is_success){
+        if (is_success) {
             setIsComponentReset(true);
             nofityExitSpace(space.info.id, currentUser.data.id);
             dispatch(resetSpaceActivatedContent());
@@ -489,8 +505,18 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        setIsComponentReset(true);
-        closeSpace(space.info.id);
+        const request = await axios.put(
+            `/api/space_quit`,
+            {
+                space_id: space.info.id,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            nofityCloseSpace();
+            handleClearSpace();
+        }
     };
 
     const renderContents = () => {
@@ -501,7 +527,10 @@ const Space = props => {
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i]) return;
 
-            if (space.contents[i].info.type === types.IMAGE_TOOL || space.contents[i].info.type === types.QUICK_CAPTURE_TOOL) {
+            if (
+                space.contents[i].info.type === types.IMAGE_TOOL ||
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
+            ) {
                 result.push(
                     <div
                         className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
@@ -734,8 +763,9 @@ const Space = props => {
                         }
                         {activatedContent?.isActivated &&
                             space.users.controller !== currentUser.data.id &&
-                            (activatedContent.info.type === types.IMAGE_TOOL || activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
-                                activatedContent.info.type === types.PDF_TOOL ) && (
+                            (activatedContent.info.type === types.IMAGE_TOOL ||
+                                activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
                                         setIsFollow(!isFollow);
@@ -766,9 +796,9 @@ const Space = props => {
                     <div className="ChatContainer">
                         {isChat && (
                             <Chat
-                                // spaceTitle={space.info.title}
                                 onChatClose={handleChatClick}
                                 spaceChat={spaceChat}
+                                onSetChatData={handleSetChatData}
                             />
                         )}
                     </div>
@@ -916,19 +946,6 @@ const Space = props => {
                                 </button>
                             </div>
                             <div className="ExitContainer">
-                                {process.env.REACT_APP_START_TYPE === 'development' && (
-                                    <BaseFrameButton
-                                        onClick={() => testPingSocket(sampleData)}
-                                        icon={null}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="3.688rem"
-                                        height="1.875rem"
-                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                        title="Socket Ping"
-                                        fontSize="10px"
-                                    />
-                                )}
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
                                         onClick={() => testRestApi(sampleData)}

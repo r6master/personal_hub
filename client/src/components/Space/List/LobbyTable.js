@@ -11,6 +11,11 @@ import * as types from './types';
 import axios from 'axios';
 import TableLayout from '../../Common/ETC/TableLayout';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
+import {
+    subscribeHubSocket,
+    unsubscribeHubSocket,
+    nofityCloseSpace,
+} from '../socket';
 
 function LobbyTable(props) {
     const {
@@ -57,6 +62,7 @@ function LobbyTable(props) {
         );
         const { is_success } = request.data;
         if (is_success) {
+            subscribeHubSocket(null, space.id, currentUser.data.id, null, false);
             onRefresh();
         }
         setIsDeleteModalOpen(false);

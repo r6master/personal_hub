@@ -6,6 +6,42 @@ const notification = require('../utils/notification');
 const { encodeAES } = require('../utils/crypto_rsa.js');
 const { v4: uuidv4 } = require('uuid');
 
+const spaceJoin = async (space_id, user_id) => {
+  try {
+    const space_user = await query.get_space_user_by_space_id_user_id(
+      space_id,
+      user_id
+    );
+
+    let user = {
+      info: {
+        firstName: space_user.rows[0].first_name,
+        lastName: space_user.rows[0].last_name,
+        email: space_user.rows[0].email,
+        profileUrl: await storage.convertResourceAddress(
+          space_user.rows[0].profile_url
+        ),
+      },
+      status: {
+        networkStream: null,
+        speaking: null,
+        mute: false,
+        videoTrack: null,
+        audioTrack: null,
+      },
+    };
+
+    const result = {
+      user,
+      has_control: space_user.rows[0].has_control,
+    };
+
+    return result;
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
 const spaceTakeControl = async (space_id, user_id) => {
   try {
     let giver = await query.get_has_control_user_by_space_id(space_id);
@@ -22,14 +58,7 @@ const spaceTakeControl = async (space_id, user_id) => {
     );
 
     const result = {
-      [commonTypes.USER_CONTROL_TAKE]: {
-        type: 'take_control',
-        target: receiver.rows[0],
-      },
-      [commonTypes.CONTROL_TAKEN]: {
-        is_success: true,
-        message: null,
-      },
+      target: receiver.rows[0],
       giver: giver,
     };
 
@@ -106,7 +135,6 @@ const spaceClose = async (space_id, user_id, isAccess) => {
 
 const spaceInviteUser = async (space_id, user_id, users) => {
   try {
-
     //2-1. send inviation
     let success_count = 0;
     const qr = await query.get_space_qr_data(space_id);
@@ -221,10 +249,33 @@ const spaceConnectionDisconnect = async (space_id, user_id) => {
   return result;
 };
 
+const spaceChat = async (user_id) => {
+  try {
+    const user = await query.get_user_by_value('id', user_id);
+
+    const result = {
+      first_name: user.rows[0].first_name,
+      last_name: user.rows[0].last_name,
+      profile_url: user.rows[0].profile_url,
+    };
+
+    return result;
+  } catch (e) {
+    return {
+      [commonTypes.CONTROL_TAKEN]: {
+        is_success: false,
+        message: e.message,
+      },
+    };
+  }
+};
+
 module.exports = {
+  spaceJoin,
   spaceTakeControl,
   spaceClose,
   spaceInviteUser,
   spaceMemo,
   spaceConnectionDisconnect,
+  spaceChat,
 };

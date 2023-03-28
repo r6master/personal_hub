@@ -26,27 +26,19 @@ let pingResult = [];
 let tryPingTestCount = 0;
 let handleJoinCheck = null;
 let sender_id = '';
+let space_id = '';
 let pendingTransactions = {};
-let sampleData = '';
-for (let i = 0; i < 10000; i++) {
-    sampleData += 'a';
-}
 
 export const subscribeHubSocket = (
     dispatch,
     spaceId,
-    user,
+    currentUserId,
     handleOpenCloseSpaceMessage,
-    onNotificationOpen,
-    onJoinCheck,
-    onClearSpace,
-    spaceID,
-    currentUserID,
-    setSpaceAccessErrorModal,
-    setChatData,
+    isAccess,
+    onSetChatData,
 ) => {
-    handleJoinCheck = onJoinCheck;
-    sender_id =  Object.keys(user)[0];
+    sender_id = currentUserId;
+    space_id = spaceId;
     socket = io.connect(``, {
         path: '/socket.io/space',
     });
@@ -54,17 +46,39 @@ export const subscribeHubSocket = (
     socket.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket connected');
-            notifyJoinSpace(spaceId, user);
+            if (!isAccess) {
+                socketSender(types.SPACE_CLOSE);
+                socket.disconnect();
+                return;
+            }
+            notifyJoinSpace(spaceId);
         }
     });
 
     socket.on('zinno_event', async transaction => {
         if (transaction.event === types.SPACE_JOIN) {
-            dispatch(updateSpaceUser(transaction.data));
+            if (transaction.data.controller) {
+                dispatch(setSpaceController(transaction.data.controller));
+            }
+            dispatch(updateSpaceUser(transaction.data.user));
         }
 
         if (transaction.event === types.SPACE_EXIT) {
-            dispatch(removeSpaceUser(transaction.data));
+            dispatch(removeSpaceUser(transaction.sender_id));
+        }
+
+        if (transaction.event === types.SPACE_CLOSE) {
+            handleOpenCloseSpaceMessage();
+        }
+
+        if (transaction.event === types.CONTROL_TAKE) {
+            if (transaction.data.target !== undefined) {
+                dispatch(setSpaceController(transaction.data.target));
+            }
+        }
+
+        if (transaction.event === types.CHAT) {
+            onSetChatData(transaction.data);
         }
     });
 
@@ -134,22 +148,6 @@ const joinHubSocket = (spaceID, currentUserID) => {
             data: {
                 space_id: spaceID,
                 user_id: currentUserID,
-            },
-        },
-    ]);
-};
-
-export const takeControl = space_id => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.CONTROL_TAKE,
-            data: {
-                type: 'space_control_take',
-                space_id: space_id,
             },
         },
     ]);
@@ -372,22 +370,6 @@ export const sendDeliverControl = (target_id, event, type, control_data) => {
     ]);
 };
 
-export const closeSpace = space_id => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.SPACE_CLOSE,
-            data: {
-                type: 'space_close',
-                space_id: space_id,
-            },
-        },
-    ]);
-};
-
 export const userInvite = (space_id, users) => {
     socket.emit('zinno_event', [
         {
@@ -438,34 +420,30 @@ export const addNote = note => {
     ]);
 };
 
-export const testPingSocket = data => {
-    tryPingTestCount++;
-    socket.emit('test_ping', {
-        id: uuid_v4(),
-        data: data,
-        timestamp: new Date().getTime(),
-    });
-};
-
 const socketSender = (event, data, target) => {
     console.log(`send socket request (${Date.now()}) : ${event}`);
 
-    socket.emit('zinno_event', { sender: sender_id, target, event, data });
+    socket.emit('zinno_event', { sender_id: sender_id, space_id: space_id, target, event, data });
 };
 
-const notifyJoinSpace = (spaceId, user, has_control) => {
-    socketSender(types.SPACE_JOIN, {
-        user: user,
-        has_control: has_control,
-        space_id: spaceId,
-    });
+const notifyJoinSpace = () => {
+    socketSender(types.SPACE_JOIN);
 };
 
-export const nofityExitSpace = (spaceId, userId) => {
-    socketSender(types.SPACE_EXIT, {
-        space_id: spaceId,
-        id: userId,
-    });
+export const nofityExitSpace = () => {
+    socketSender(types.SPACE_EXIT);
+};
+
+export const nofityCloseSpace = () => {
+    socketSender(types.SPACE_CLOSE);
+};
+
+export const nofityTakeControl = () => {
+    socketSender(types.CONTROL_TAKE);
+};
+
+export const notifySendChat = (message, time) => {
+    socketSender(types.CHAT, { message, time });
 };
 
 export const unsubscribeHubSocket = () => {

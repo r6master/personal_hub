@@ -7,7 +7,9 @@ const { encodeAES, decodeAES } = require('../utils/crypto_rsa.js');
 const keys = require('../../config/keys');
 const url = require('url');
 const spaceProcessor = require('../processors/space_processor');
-const { exportEmitSocket } = require('../gateway/socket/socket_gateway');
+const {
+  exportNotifyIncludeRequester,
+} = require('../gateway/socket/socket_gateway');
 const commonTypes = require('../common_types');
 
 module.exports = (app) => {
@@ -295,14 +297,7 @@ module.exports = (app) => {
             profileUrl: await storage.convertResourceAddress(
               element.profile_url
             ),
-          },
-          status: {
-            networkStream: null,
-            speaking: null,
-            mute: false,
-            videoTrack: null,
-            audioTrack: null,
-          },
+          }
         };
       }
 
@@ -449,43 +444,32 @@ module.exports = (app) => {
 
   app.put('/api/space_quit', AUTHENTICATE, async (req, res) => {
     try {
-      const { id } = req.user;
+      const { id, is_system_admin, is_company_admin } = req.user;
 
       //space 정보
       let { space_id } = req.body;
 
-
-      
-
-      const results = await spaceProcessor.spaceClose(space_id, id, false);
-
-      if (results[commonTypes.SPACE_CLOSED].is_success) {
-        logger.info(`space closed: ${space_id}`);
-        exportEmitSocket({
-          space_id: space_id,
-          responseType: commonTypes.NOTIFY,
-          result: [
-            {
-              transaction_id: '',
-              type: commonTypes.NOTIFY,
-              option: {},
-              sender_id: commonTypes.SERVER_ID,
-              event: commonTypes.USER_SPACE_CLOSE,
-              data: results[commonTypes.USER_SPACE_CLOSE],
-            },
-          ],
-        });
-
-        return res.status(201).send({
-          is_success: true,
-          message: 'Space successfully deleted',
-        });
-      } else {
+      const space = await query.get_space_info_by_space_id(space_id);
+      if (
+        space.rows.length < 0 ||
+        (space.rows[0].creator_id !== id &&
+          !is_system_admin &&
+          !is_company_admin)
+      ) {
         return res.status(200).send({
           is_success: false,
           message: 'You do not have permission to delete.',
         });
       }
+
+      await query.force_end_content_history(space_id);
+
+      await query.quit_space(space_id);
+
+      return res.status(201).send({
+        is_success: true,
+        message: 'Space successfully deleted',
+      });
     } catch (error) {
       logger.error(error.message);
       return res.status(200).send({
