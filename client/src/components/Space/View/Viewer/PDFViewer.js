@@ -46,7 +46,7 @@ const PDFViewer = props => {
         currentUserID,
         isNote,
         notificationStatus,
-        setNotificationStatus
+        setNotificationStatus,
     } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space.info);
@@ -100,8 +100,9 @@ const PDFViewer = props => {
 
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
 
-            tempDiv[value].style.transform = `translateY(${(pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
-                }px)`;
+            tempDiv[value].style.transform = `translateY(${
+                (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
+            }px)`;
             if (
                 document.getElementById(`pdfViewer_${content.id}`) &&
                 document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
@@ -136,7 +137,7 @@ const PDFViewer = props => {
         resizePosition();
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
-        document.getElementById(`pdfViewer_${content.id}`).clientWidth,
+            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
     ]);
 
     //control 동기화
@@ -178,9 +179,9 @@ const PDFViewer = props => {
             pan.current = content.control.pan
                 ? content.control.pan
                 : {
-                    x: 0,
-                    y: 0,
-                };
+                      x: 0,
+                      y: 0,
+                  };
 
             applyPan(pan.current);
 
@@ -195,7 +196,7 @@ const PDFViewer = props => {
     //toolbar 변경이 일어났을때
     React.useEffect(() => {
         if (!fabricObjects || Object.keys(fabricObjects).length < 0 || !toolbar.mode) return;
-        
+
         if (content.isActivated) {
             setToolEvents(toolbar);
         }
@@ -260,19 +261,45 @@ const PDFViewer = props => {
                         size: blob.size,
                         blob: blob,
                     });
-                    if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
-                        setIsQuickCapture(false);
-                    }
+                    if (result.success) {
+                        if (isQuickCapture) {
+                            openContent(space.id, result.contentId);
+                            setIsQuickCapture(false);
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Capture completed!',
+                                progress: 100,
+                            });
+                        }
 
-                    if (isNote) {
-                        dispatch(
-                            updateSpaceTempNote({
-                                contentId: content.id,
-                                imageContentId: result.imageContentId,
-                                url: result.url,
-                            }),
-                        );
+                        if (isNote) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.id,
+                                    imageContentId: result.imageContentId,
+                                    url: result.url,
+                                }),
+                            );
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Uploaded!',
+                                progress: 100,
+                            });
+                        }
+                    } else {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNote) content = 'Note';
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            text: `${content} could not be added`,
+                            success: false,
+                        });
                     }
                 });
             });
@@ -590,8 +617,9 @@ const PDFViewer = props => {
                             image.height * ratio + 'px';
                         document.getElementById(
                             'page-' + content.id + '-' + num,
-                        ).style.transform = `translateY(${(num - 1) * image.height * ratio + num
-                            }px)`;
+                        ).style.transform = `translateY(${
+                            (num - 1) * image.height * ratio + num
+                        }px)`;
                         if (width < image.width * ratio) {
                             document.getElementById('page-' + content.id + '-' + num).style.left =
                                 '0px';
@@ -791,8 +819,9 @@ const PDFViewer = props => {
                     let div = document.createElement('div');
                     div.className = `pdf-canvas pdf-canvas-${content.id}`;
                     div.id = 'page-' + content.id + '-' + page;
-                    div.style.transform = `translateY(${(page - 1) * originImages.current[page].height * ratio
-                        }px)`;
+                    div.style.transform = `translateY(${
+                        (page - 1) * originImages.current[page].height * ratio
+                    }px)`;
                     pdfViewerRef.current.appendChild(div);
                     div.appendChild(canvas);
 
@@ -1885,8 +1914,9 @@ const PDFViewer = props => {
 
                 tempDiv[value].style.width = width + 'px';
                 tempDiv[value].style.height = height + 'px';
-                tempDiv[value].style.transform = `translateY(${(pageNum - 1) * originImages.current[pageNum].height * (result * 0.01)
-                    }px)`;
+                tempDiv[value].style.transform = `translateY(${
+                    (pageNum - 1) * originImages.current[pageNum].height * (result * 0.01)
+                }px)`;
 
                 if (
                     document.getElementsByClassName('ContentsScreen')[0] &&
@@ -1907,8 +1937,8 @@ const PDFViewer = props => {
 
             document.getElementById(`scroll-${content.id}`).style.height =
                 (pageInfo.current.totalPage - 1) *
-                originImages.current[pageInfo.current.totalPage].height *
-                (result * 0.01) +
+                    originImages.current[pageInfo.current.totalPage].height *
+                    (result * 0.01) +
                 originImages.current[pageInfo.current.totalPage].height * (result * 0.01) +
                 'px';
 
@@ -2089,7 +2119,7 @@ const PDFViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -2110,7 +2140,7 @@ const PDFViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -2130,30 +2160,12 @@ const PDFViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                return {
-                    contentId: result,
-                    imageContentId: FileRequest.data.result.id,
-                    url: FileRequest.data.result.url,
-                };
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,

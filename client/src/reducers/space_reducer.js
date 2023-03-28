@@ -24,6 +24,7 @@ import {
     SET_SPACE_NOTES,
     UPDATE_SPACE_NOTE,
     UPDATE_SPACE_TEMP_NOTE,
+    REMOVE_SPACE_TEMP_NOTE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -223,7 +224,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 localDevice: device,
-            }
+            };
         }
 
         case UPDATE_SPACE_USER: {
@@ -297,8 +298,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 contents =
                     contents !== null
                         ? contents.filter(
-                            element => element.id !== contents[contents.length - 1].id,
-                        )
+                              element => element.id !== contents[contents.length - 1].id,
+                          )
                         : null;
 
                 contents = [...contents, last_content];
@@ -665,6 +666,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.content_id);
+            if (!contents[idx]) return state;
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
@@ -793,6 +795,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     contents: contents,
                 };
             }
+        }
+
+        case REMOVE_SPACE_TEMP_NOTE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.contentId);
+            delete contents[idx]?.tempData.note;
         }
 
         default:

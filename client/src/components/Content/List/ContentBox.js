@@ -19,8 +19,8 @@ const ContentBox = props => {
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="ContentBox">
-                        {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ?
-                            <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" onError={() => setIsImgError(true)} />
+                        {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ?
+                            <img src={content.thumbnail_url ? content.thumbnail_url : content.url} alt="thumbnail_image" onError={() => setIsImgError(true)} />
                             :
                             <div className="ContentThumbnailNone">
                                 <ContentIcon type={content.type} size={40} />

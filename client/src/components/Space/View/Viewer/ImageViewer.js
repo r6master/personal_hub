@@ -20,7 +20,7 @@ import {
     updateContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceContentControlZoom,
+    resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
 } from '../../../../actions';
@@ -72,7 +72,7 @@ const ImageViewer = props => {
     });
     const [activeFabricObject, setActiveFabricObject] = React.useState(null);
     let isDrag = false;
-    let isRendering = false;
+    let isRendering = React.useRef(false);
     const bufferSendRate = 500; //0.5sec
     const laserBuffer = React.useRef({});
     const laser = React.useRef([]);
@@ -140,7 +140,7 @@ const ImageViewer = props => {
             }
 
             if (content.control.zoom) {
-                zoom.current = content.control.zoom;
+                zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
                 changeZoom(fabricObject.current, zoom.current);
             }
 
@@ -213,7 +213,8 @@ const ImageViewer = props => {
     //laser 변경이 일어났을때
     React.useEffect(() => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
-        drawLaser(content.tempData.laser.data);
+        lastPoint.current = [];
+        drawLaser(content.tempData.laser.data); 
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
@@ -227,19 +228,45 @@ const ImageViewer = props => {
                         size: blob.size,
                         blob: blob,
                     });
-                    if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
-                        setIsQuickCapture(false);
-                    }
+                    if (result.success) {
+                        if (isQuickCapture) {
+                            openContent(space.id, result.contentId);
+                            setIsQuickCapture(false);
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Capture completed!',
+                                progress: 100,
+                            });
+                        }
 
-                    if (isNote) {
-                        dispatch(
-                            updateSpaceTempNote({
-                                contentId: content.id,
-                                imageContentId: result.imageContentId,
-                                url: result.url,
-                            }),
-                        );
+                        if (isNote) {
+                            dispatch(
+                                updateSpaceTempNote({
+                                    contentId: content.id,
+                                    imageContentId: result.imageContentId,
+                                    url: result.url,
+                                }),
+                            );
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                success: true,
+                                successText: 'Uploaded!',
+                                progress: 100,
+                            });
+                        }
+                    } else {
+                        let content = '';
+                        if (isQuickCapture) content = 'Quick Capture';
+                        if (isNote) content = 'Note';
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            text: `${content} could not be added`,
+                            success: false,
+                        });
                     }
                 });
             });
@@ -475,7 +502,7 @@ const ImageViewer = props => {
     };
 
     const renderingManager = object => {
-        if (object.data && !isRendering) {
+        if (object.data && !isRendering.current) {
             drawLaser(object.data);
         } else {
             console.log('currently something is rendering, skipping it');
@@ -504,11 +531,6 @@ const ImageViewer = props => {
 
             laserBuffer.current.data.push(data);
         } else {
-            if (laserBuffer.current.data.length > 0) {
-                const lastPoint = laserBuffer.current.data[laserBuffer.current.data.length - 1];
-                laserBuffer.current.lastPoint = lastPoint;
-            }
-
             laserBuffer.current.data = [];
         }
     };
@@ -757,7 +779,7 @@ const ImageViewer = props => {
             laser.current = pathArray.flat();
 
             if (laser.current.length >= 2) {
-                isRendering = true;
+                isRendering.current = true;
                 fabricObject.current.off('object:added');
                 fabricObject.current.off('object:removed');
                 let arrPoint = lastPoint.current.concat(laser.current);
@@ -792,6 +814,7 @@ const ImageViewer = props => {
                         if (path.temporary === true) fabricObject.current.remove(path);
                         fabricObject.current.on('object:added', handleAddedObject);
                         fabricObject.current.on('object:removed', handleRemoveObject);
+                        isRendering.current = false;
                     },
                 });
                 fabricObject.current.renderAll();
@@ -799,12 +822,12 @@ const ImageViewer = props => {
                 lastPoint.current = pathArray[pathArray.length - 1];
 
                 laser.current = [];
-                isRendering = false;
+                isRendering.current = false;
                 fabricObject.current.on('object:added', handleAddedObject);
                 fabricObject.current.on('object:removed', handleRemoveObject);
             }
         } catch (error) {
-            isRendering = false;
+            isRendering.current = false;
             console.log(error.message);
         }
     };
@@ -1217,7 +1240,6 @@ const ImageViewer = props => {
                 (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
             zoom.current = result;
-            dispatch(setSpaceContentControlZoom(content.id, result));
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
@@ -1319,7 +1341,7 @@ const ImageViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -1340,7 +1362,7 @@ const ImageViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -1360,30 +1382,12 @@ const ImageViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                return {
-                    contentId: result,
-                    imageContentId: FileRequest.data.result.id,
-                    url: FileRequest.data.result.url,
-                };
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,

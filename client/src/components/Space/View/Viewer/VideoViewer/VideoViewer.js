@@ -102,15 +102,15 @@ const VideoViewer = props => {
     }, [screen]);
 
     React.useEffect(() => {
-        setIsLoading(true);
-        const observedVideoElement = ref && ref.current;
-        if (observedVideoElement && observedVideoElement.duration) {
-            setIsLoading(false);
-        } else {
-            setTimeout(() => {
-                setIsLoading(false);
-            }, 5000);
-        }
+        // setIsLoading(true);
+        // const observedVideoElement = ref && ref.current;
+        // if (observedVideoElement && observedVideoElement.duration) {
+        //     setIsLoading(false);
+        // } else {
+        //     setTimeout(() => {
+        //         setIsLoading(false);
+        //     }, 5000);
+        // }
     }, [content]);
 
     //toolbar 변경이 일어났을때
@@ -215,24 +215,51 @@ const VideoViewer = props => {
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
+                if (!blob) return;
                 const result = await handleUploadContent({
                     title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
-                if (isQuickCapture) {
-                    openContent(space.id, result.contentId);
-                    setIsQuickCapture(false);
-                }
+                if (result.success) {
+                    if (isQuickCapture) {
+                        openContent(space.id, result.contentId);
+                        setIsQuickCapture(false);
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Capture completed!',
+                            progress: 100,
+                        });
+                    }
 
-                if (isNote) {
-                    dispatch(
-                        updateSpaceTempNote({
-                            contentId: content.id,
-                            imageContentId: result.imageContentId,
-                            url: result.url,
-                        }),
-                    );
+                    if (isNote) {
+                        dispatch(
+                            updateSpaceTempNote({
+                                contentId: content.id,
+                                imageContentId: result.imageContentId,
+                                url: result.url,
+                            }),
+                        );
+                        setNotificationStatus({
+                            ...notificationStatus,
+                            open: true,
+                            success: true,
+                            successText: 'Uploaded!',
+                            progress: 100,
+                        });
+                    }
+                } else {
+                    let content = '';
+                    if (isQuickCapture) content = 'Quick Capture';
+                    if (isNote) content = 'Note';
+                    setNotificationStatus({
+                        ...notificationStatus,
+                        open: true,
+                        text: `${content} could not be added`,
+                        success: false,
+                    });
                 }
             });
         }
@@ -835,7 +862,7 @@ const VideoViewer = props => {
                     privacy_level: space.privacyLevel,
                     size: values.size,
                     title: values.title,
-                    type: types.IMAGE_TOOL,
+                    type: types.QUICK_CAPTURE_TOOL,
                     updator_id: currentUserID,
                 },
                 await checkTokenExpire(),
@@ -856,7 +883,7 @@ const VideoViewer = props => {
             formData.append('file', values.blob);
             formData.append('thumbnailFile', null);
             formData.append('id', result);
-            formData.append('type', types.IMAGE_TOOL);
+            formData.append('type', types.QUICK_CAPTURE_TOOL);
 
             if (axiosConfig) {
                 let timestamp = null;
@@ -876,30 +903,12 @@ const VideoViewer = props => {
 
             const FileRequest = await axios.post('/api/uploadfile', formData, axiosConfig);
 
-            const upload_is_success = FileRequest.data.is_success;
-
-            if (!upload_is_success) {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    text: 'Quick Capture could not be added',
-                    success: false,
-                });
-                return;
-            } else {
-                setNotificationStatus({
-                    ...notificationStatus,
-                    open: true,
-                    success: true,
-                    successText: 'Uploaded!',
-                    progress: 100,
-                });
-                return {
-                    contentId: result,
-                    imageContentId: FileRequest.data.result.id,
-                    url: FileRequest.data.result.url,
-                };
-            }
+            return {
+                success: FileRequest.data.is_success,
+                contentId: result,
+                imageContentId: FileRequest.data.result.id,
+                url: FileRequest.data.result.url,
+            };
         } catch (e) {
             setNotificationStatus({
                 ...notificationStatus,
@@ -965,13 +974,15 @@ const VideoViewer = props => {
                     )}
                     <video
                         id={'VideoViewer_' + content.id}
-                        src={content.info.url}
                         crossOrigin="anonymous"
                         ref={ref}
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                    ></video>
+                        playsinline
+                    >
+                        <source src={content.info.url} type="video/mp4" />
+                    </video>
                 </div>
                 {isTimeDisplay === true || !isPlay ? (
                     <div className="ButtonText3 TimeLine">

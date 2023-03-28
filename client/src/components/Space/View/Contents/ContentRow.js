@@ -32,15 +32,9 @@ const ContentRow = props => {
                     onDoubleClick={() => onDoubleClick(content)}
                 >
                     <div className="TitleInfoContainer">
-                        {/* {isImgError === false && (content.thumbnail_url || (content.type === 'image' && content.url)) ?
-                            <div className="ContentRowThumbnailBox">
-                                <img src={content.type === 'image' ? content.url : content.thumbnail_url} alt="thumbnail_image" style={{ maxWidth: '32px', maxHeight: '32px' }} onError={() => setIsImgError(true)} />
-                            </div>
-                            : */}
                         <div className="ContentIconBox">
                             <ContentIcon type={content.type} size={32} />
                         </div>
-                        {/* } */}
                         <div className="TitleInfoFrame" style={{ color: isSelected ? '#ffffff' : '#000000' }}>
                             <StyledTooltipItem value={content.title} className="Body1 Title" />
                             {content.size && (
