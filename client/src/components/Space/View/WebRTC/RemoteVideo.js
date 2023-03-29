@@ -126,8 +126,15 @@ const RemoteVideo = props => {
                 .drawImage(videoStream.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
+                let title = ''
+                if (content.info.type === types.AR_CAM_TOOL) {
+                    title = `${content.openBy.name}'s Cam`;
+                } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
+                    title = `${content.openBy.name}'s Screen`;
+                }
+
                 const result = await handleUploadContent({
-                    title: `qc-${content.info.title}-${formatTimeYYMMDDHHmmss(date)}`,
+                    title: `qc-${title}-${formatTimeYYMMDDHHmmss(date)}`,
                     size: blob.size,
                     blob: blob,
                 });
