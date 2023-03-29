@@ -10,7 +10,7 @@ import {
     addMarkup,
     updateMarkup,
     clearMarkups,
-    openContent,
+    notifyOpenContent,
 } from '../../socket';
 import {
     setSpaceContentControlPage,
@@ -263,7 +263,7 @@ const PDFViewer = props => {
                     });
                     if (result.success) {
                         if (isQuickCapture) {
-                            openContent(space.id, result.contentId);
+                            notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
                             setNotificationStatus({
                                 ...notificationStatus,

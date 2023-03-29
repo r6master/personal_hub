@@ -66,18 +66,20 @@ const updateUserControl = (spaceID, userID, hasControl) => {
 };
 
 /* exclude requester*/
-const notifyExcludeRequester = (socket, space_id, sender_id, event, data) => {
-  socket.to(space_id).emit('zinno_event', { space_id, sender_id, event, data });
+const broadcastExcludeRequester = (space_id, sender_id, event, data) => {
+  io.sockets
+    .to(space_id)
+    .emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 /* include requester */
-const notifyIncludeRequester = (space_id, sender_id, event, data) => {
+const broadcastIncludeRequester = (space_id, sender_id, event, data) => {
   io.to(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 /* resopnse */
-const responseRequester = ({ socket_id, result }) => {
-  io.in(socket_id).emit('zinno_event', result);
+const responseRequester = ( socket_id, space_id, sender_id, event, data ) => {
+  io.in(socket_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 io.attach(httpServer, {
@@ -96,6 +98,9 @@ io.on('connection', async (socket) => {
         transaction.sender_id
       );
 
+      socket.space_id = transaction.space_id;
+      socket.user_id = transaction.sender_id;
+
       joinUser(
         transaction.space_id,
         transaction.sender_id,
@@ -105,8 +110,7 @@ io.on('connection', async (socket) => {
 
       socket.join(transaction.space_id);
 
-      notifyExcludeRequester(
-        socket,
+      broadcastExcludeRequester(
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -122,7 +126,7 @@ io.on('connection', async (socket) => {
       logger.info(
         `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
       );
-      notifyIncludeRequester(
+      broadcastIncludeRequester(
         transaction.space_id,
         transaction.sender_id,
         transaction.event
@@ -134,7 +138,7 @@ io.on('connection', async (socket) => {
       logger.info(
         `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
       );
-      notifyIncludeRequester(
+      broadcastIncludeRequester(
         transaction.space_id,
         transaction.sender_id,
         transaction.event
@@ -156,7 +160,7 @@ io.on('connection', async (socket) => {
         );
 
       updateUserControl(transaction.space_id, result.target.user_id, true);
-      notifyIncludeRequester(
+      broadcastIncludeRequester(
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -169,8 +173,7 @@ io.on('connection', async (socket) => {
 
     if (transaction.event === commonTypes.CHAT) {
       const result = await spaceProcessor.spaceChat(transaction.sender_id);
-      notifyExcludeRequester(
-        socket,
+      broadcastExcludeRequester(
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -181,10 +184,90 @@ io.on('connection', async (socket) => {
       );
       return;
     }
+
+    if (transaction.event === commonTypes.CONTENT_OPEN) {
+      const result = await spaceContentProcessor.spaceContentOpen(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.data
+      );
+      broadcastIncludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
+      );
+      return;
+    }
+
+    if (transaction.event === commonTypes.CAM_OPEN) {
+      const result = await spaceContentProcessor.spaceCamOpen(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.data
+      );
+      broadcastIncludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
+      );
+    }
+
+    if (transaction.event === commonTypes.SCREEN_SHARE) {
+      const result = await spaceContentProcessor.spaceScreenShare(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.data
+      );
+      broadcastIncludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
+      );
+    }
+
+    if (transaction.event === commonTypes.CONTENT_CLOSE) {
+      const result = await spaceContentProcessor.spaceContentClose(
+        transaction.sender_id,
+        transaction.data
+      );
+      broadcastIncludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
+      );
+    }
+
+    if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
+      const result = await spaceContentProcessor.spaceContentActivate(
+        transaction.data
+      );
+
+      broadcastExcludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
+      );
+    }
+
+    if (transaction.event === commonTypes.CONTENT_REQUEST) {
+      let user = findUser(transaction.space_id, transaction.sender_id);
+
+      responseRequester(
+        user.socketID,
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        transaction.data
+      );
+    }
   });
 
   socket.on('disconnect', async (event, reason) => {
-    let notifies = [];
     logger.info('disconnect user:' + socket.user_id);
     let results = await spaceProcessor.spaceConnectionDisconnect(
       socket.space_id,
@@ -194,27 +277,15 @@ io.on('connection', async (socket) => {
     if (results.contents.length > 0) {
       await Promise.all(
         results.contents.map((element) => {
-          notifies.push({
-            transaction_id: uuidv4,
-            type: commonTypes.NOTIFY,
-            sender_id: commonTypes.SERVER_ID,
-            event: commonTypes.USER_CONTENT_CLOSE,
-            data: {
-              type: 'close_content',
-              content_id: element.space_content_id,
-              id: socket.user_id,
-            },
-          });
+          broadcastIncludeRequester(
+            socket.space_id,
+            socket.user_id,
+            commonTypes.CONTENT_CLOSE,
+            { content_id: element.space_content_id }
+          );
         })
       );
     }
-
-    if (notifies.length > 0)
-      emitSocket({
-        space_id: socket.space_id,
-        responseType: commonTypes.NOTIFY,
-        result: notifies,
-      });
 
     if (socket.user_id) {
       delete spaces[socket.space_id][socket.user_id];

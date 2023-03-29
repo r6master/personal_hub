@@ -18,10 +18,10 @@ import {
     subscribeHubSocket,
     unsubscribeHubSocket,
     nofityTakeControl,
-    closeContent,
+    notifyCloseContent,
     nofityExitSpace,
     nofityCloseSpace,
-    activateContent,
+    notifyActivateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -289,7 +289,7 @@ const Space = props => {
         const content = space.contents.find(element => element.isActivated === true);
         nofityTakeControl();
         if (content) {
-            activateContent(space.info.id, content.id);
+            notifyActivateContent( content.id);
         }
     };
 
@@ -418,7 +418,7 @@ const Space = props => {
     };
 
     const handleContentCloseClick = async content_id => {
-        closeContent(space.id, content_id);
+        notifyCloseContent(content_id);
     };
 
     const handleExitSpace = async () => {
@@ -658,7 +658,7 @@ const Space = props => {
                         handleOpenShareVideoSteam(true);
                     }}
                 >
-                    {isMobile === true ? (
+                    {isMobile ? (
                         <>
                             <Cam size={24} color={'#000000'} />
                             {isText === true ? <label className="Caption1">Camera</label> : null}
@@ -699,7 +699,7 @@ const Space = props => {
                                 key={element.id}
                                 content={element}
                                 onClick={handleContentCloseClick}
-                                setNotificationStatus={setNotificationStatus}
+                                isControl={space.users.controller === currentUser.data.id}
                             />
                         ))}
                 </div>

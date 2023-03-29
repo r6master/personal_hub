@@ -297,7 +297,7 @@ module.exports = (app) => {
             profileUrl: await storage.convertResourceAddress(
               element.profile_url
             ),
-          }
+          },
         };
       }
 
@@ -330,8 +330,10 @@ module.exports = (app) => {
             type: element.type,
             title: element.title,
             description: element.description,
-            url: element.url,
-            thumbnailUrl: element.thumbnail_url,
+            url: await storage.convertResourceAddress(element.url),
+            thumbnailUrl: await storage.convertResourceAddress(
+              element.thumbnail_url
+            ),
           },
           openBy: {
             id: element.user_id,

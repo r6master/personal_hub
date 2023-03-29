@@ -80,6 +80,25 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CHAT) {
             onSetChatData(transaction.data);
         }
+
+        if (
+            transaction.event === types.CONTENT_OPEN ||
+            transaction.event === types.CAM_OPEN ||
+            transaction.event === types.SCREEN_SHARE
+        ) {
+            dispatch(updateSpaceContent({ ...transaction.data, isActivated: true }));
+        }
+
+        if (transaction.event === types.CONTENT_CLOSE) {
+            dispatch(removeSpaceContent(transaction.data.content_id));
+        }
+
+        if (transaction.event === types.CONTENT_ACTIVATE) {
+            const activateContent = store
+                .getState()
+                .space.contents.find(element => element.id === transaction.data.content_id);
+            dispatch(setSpaceActivatedContent(activateContent));
+        }
     });
 
     socket.on('disconnect', () => {
@@ -96,131 +115,6 @@ export const subscribeHubSocket = (
             console.log(`에러 발생: ${error}`);
         }
     });
-};
-
-export const closeContent = (space_id, content_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.CONTENT_CLOSE,
-            data: {
-                transaction_id: '',
-                type: 'space_content_remove',
-                space_id: space_id,
-                content_id: content_id,
-                id: sender_id,
-            },
-        },
-    ]);
-};
-
-export const chatSocket = (message, sender) => {
-    const { first_name, last_name, profile_url } = sender;
-    const transaction_id = uuid_v4();
-    socket.emit('zinno_event', [
-        {
-            transaction_id,
-            type: types.BROADCAST_SIMPLE,
-            option: {},
-            sender_id: sender_id,
-            event: types.CHAT,
-            data: {
-                id: transaction_id,
-                sender_id,
-                message,
-                sender: { first_name, last_name, profile_url },
-            },
-        },
-    ]);
-};
-
-const joinHubSocket = (spaceID, currentUserID) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: currentUserID,
-            event: types.SPACE_JOIN,
-            data: {
-                space_id: spaceID,
-                user_id: currentUserID,
-            },
-        },
-    ]);
-};
-
-export const openContent = (space_id, resource_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.CONTENT_OPEN,
-            data: {
-                type: 'content_open',
-                space_id: space_id,
-                resource_id: resource_id,
-                option: {},
-            },
-        },
-    ]);
-};
-
-export const openScreenShare = (space_id, sender_id, option) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.SCREEN_SHARE,
-            data: {
-                type: types.SCREEN_SHARE,
-                space_id: space_id,
-                option,
-            },
-        },
-    ]);
-};
-
-export const openCam = (space_id, sender_id, option) => {
-    const data = [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.CAM_OPEN,
-            data: {
-                type: types.CAM_OPEN,
-                space_id: space_id,
-                option,
-            },
-        },
-    ];
-    socket.emit('zinno_event', data);
-};
-
-export const activateContent = (space_id, content_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: 'content_activate',
-            data: {
-                type: 'space_content_activate',
-                space_id: space_id,
-                id: content_id,
-            },
-        },
-    ]);
 };
 
 export const addMarkup = (event, markup_data) => {
@@ -353,23 +247,6 @@ export const send3dMarkup = (target_id, event, markup_data) => {
     ]);
 };
 
-export const sendDeliverControl = (target_id, event, type, control_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.DELIVER,
-            option: { target_id: target_id },
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: type,
-                target_id: target_id,
-                control_data,
-            },
-        },
-    ]);
-};
-
 export const userInvite = (space_id, users) => {
     socket.emit('zinno_event', [
         {
@@ -388,25 +265,6 @@ export const userInvite = (space_id, users) => {
     ]);
 };
 
-export const requestContent = (space_id, target_id, resource_id) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.DELIVER,
-            option: { target_id: target_id },
-            sender_id: sender_id,
-            event: types.CONTENT_REQUEST,
-            data: {
-                type: 'space_request_content',
-                space_id,
-                id: sender_id,
-                resource_id,
-                target_user_id: target_id,
-            },
-        },
-    ]);
-};
-
 export const addNote = note => {
     socket.emit('zinno_event', [
         {
@@ -420,10 +278,16 @@ export const addNote = note => {
     ]);
 };
 
-const socketSender = (event, data, target) => {
+const socketSender = (event, data, target_id) => {
     console.log(`send socket request (${Date.now()}) : ${event}`);
 
-    socket.emit('zinno_event', { sender_id: sender_id, space_id: space_id, target, event, data });
+    socket.emit('zinno_event', {
+        sender_id: sender_id,
+        space_id: space_id,
+        target_id,
+        event,
+        data,
+    });
 };
 
 const notifyJoinSpace = () => {
@@ -444,6 +308,30 @@ export const nofityTakeControl = () => {
 
 export const notifySendChat = (message, time) => {
     socketSender(types.CHAT, { message, time });
+};
+
+export const notifyOpenContent = (content_id, option) => {
+    socketSender(types.CONTENT_OPEN, { content_id, option });
+};
+
+export const notifyOpenScreenShare = option => {
+    socketSender(types.SCREEN_SHARE, { option });
+};
+
+export const notifyOpenCam = option => {
+    socketSender(types.CAM_OPEN, { option });
+};
+
+export const notifyCloseContent = content_id => {
+    socketSender(types.CONTENT_CLOSE, { content_id });
+};
+
+export const notifyActivateContent = content_id => {
+    socketSender(types.CONTENT_ACTIVATE, { content_id });
+};
+
+export const notifyOpenRequestContent = (content_id, target_id) => {
+    socketSender(types.CONTENT_REQUEST, { content_id }, target_id);
 };
 
 export const unsubscribeHubSocket = () => {

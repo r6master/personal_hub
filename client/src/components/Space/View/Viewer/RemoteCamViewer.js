@@ -29,7 +29,6 @@ import {
     addMarkup,
     removeMarkup,
     clear2DMarkups,
-    sendDeliverControl,
     updateMarkup,
     send3dMarkup,
     addControl,

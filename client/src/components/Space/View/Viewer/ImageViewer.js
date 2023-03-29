@@ -13,7 +13,7 @@ import {
     removeMarkup,
     clearMarkups,
     addControl,
-    openContent,
+    notifyOpenContent,
 } from '../../socket';
 import {
     addContentMarkUps,
@@ -230,7 +230,7 @@ const ImageViewer = props => {
                     });
                     if (result.success) {
                         if (isQuickCapture) {
-                            openContent(space.id, result.contentId);
+                            notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
                             setNotificationStatus({
                                 ...notificationStatus,

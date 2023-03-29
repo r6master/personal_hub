@@ -25,7 +25,7 @@ import {
     removeMarkup,
     clearMarkups,
     updateControl,
-    openContent,
+    notifyOpenContent,
 } from '../../../socket';
 import {
     addContentMarkUps,
@@ -223,7 +223,7 @@ const VideoViewer = props => {
                 });
                 if (result.success) {
                     if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
+                        notifyOpenContent(result.contentId);
                         setIsQuickCapture(false);
                         setNotificationStatus({
                             ...notificationStatus,

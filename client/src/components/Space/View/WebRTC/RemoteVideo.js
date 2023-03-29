@@ -6,7 +6,7 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { reconnectWebrtc } from '../../webrtcSocket';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { openContent } from '../../socket';
+import { notifyOpenContent } from '../../socket';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { updateSpaceTempNote } from '../../../../actions';
 
@@ -133,7 +133,7 @@ const RemoteVideo = props => {
                 });
                 if (result.success) {
                     if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
+                        notifyOpenContent(result.contentId);
                         setIsQuickCapture(false);
                         setNotificationStatus({
                             ...notificationStatus,
