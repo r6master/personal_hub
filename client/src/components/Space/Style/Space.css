@@ -1514,12 +1514,19 @@ button.PenSizeFrame:nth-last-child {
     width: 122px;
     height: 122px;
     box-sizing: border-box;
+    border-radius: 2px;
     border: 1px solid #E6E6E6;
-    border-radius: 4px;
 }
 
-.ContentBoxFrame .ContentBoxWithoutBorder {
-    border: unset;
+.ContentBoxFrame .ContentBox .ContentThumbnailNone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
 }
 
 .ContentBoxFrame .ContentBox img {
@@ -1527,7 +1534,6 @@ button.PenSizeFrame:nth-last-child {
     height: 100%;
     object-fit: contain;
     border-radius: inherit;
-    filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.25));
     border-radius: 2px;
 }
 
