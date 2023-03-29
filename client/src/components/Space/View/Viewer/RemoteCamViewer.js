@@ -26,12 +26,10 @@ import {
     coordinateToPath,
 } from '../../../../utils/convertDrawValue';
 import {
-    addMarkup,
-    removeMarkup,
-    clear2DMarkups,
-    updateMarkup,
-    send3dMarkup,
-    addControl,
+    notifyAddMarkup,
+    notifyRemoveMarkup,
+    notifyAddMarkup,
+    notifyUpdateNavigation,
 } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
 
@@ -80,14 +78,7 @@ const RemoveCamViewer = props => {
                 isPlay: true,
             },
         };
-        addControl(types.PLAY_TOOL, control_data);
-        clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-            content_id: content.id,
-            id: null,
-            mode: types.CLEAN_TOOL,
-            attribute: null,
-            data: null,
-        });
+        notifyUpdateNavigation(control_data);
     };
 
     const handle2DModeStart = () => {
@@ -99,7 +90,7 @@ const RemoveCamViewer = props => {
             },
         };
 
-        addControl(types.PLAY_TOOL, control_data);
+        notifyUpdateNavigation(control_data);
     };
 
     React.useEffect(() => {
@@ -303,10 +294,6 @@ const RemoveCamViewer = props => {
     //화면 load시 tool 세팅
     React.useEffect(() => {
         if (toolBarOption === {} || !isPlay) return;
-        send3dMarkup(content.user_id, types.MARKUP_LASER, {
-            ...toolBarOption,
-            content_id: content.id,
-        });
     }, [webRTCOption]);
 
     React.useEffect(() => {
@@ -369,7 +356,6 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(content.user_id, types.MARKUP_LASER, data);
             } else if (toolBarOption.mode === types.TEXT_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -382,7 +368,6 @@ const RemoveCamViewer = props => {
                         text: toolBarOption.option.text,
                     },
                 };
-                send3dMarkup(content.user_id, types.MARKUP_TEXT, data);
             } else if (
                 toolBarOption.mode === types.PEN_TOOL ||
                 toolBarOption.mode === types.HIGHLIGHT_TOOL
@@ -397,7 +382,6 @@ const RemoveCamViewer = props => {
                     },
                     data: null,
                 };
-                send3dMarkup(content.user_id, types.D3_MARKUP_LINE, data);
             } else if (toolBarOption.mode === types.STAMP_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -406,7 +390,6 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(content.user_id, types.D3_MARKUP_STAMP, data);
             } else if (toolBarOption.mode === types.ERASER_TOOL) {
                 const data = {
                     content_id: content.id,
@@ -415,7 +398,6 @@ const RemoveCamViewer = props => {
                     attribute: toolBarOption.option,
                     data: null,
                 };
-                send3dMarkup(content.user_id, types.MARKUP_3D_REMOVE, data);
             }
         }
     }, [toolBarOption]);
@@ -647,7 +629,7 @@ const RemoveCamViewer = props => {
             data: { ratio: zoom * 0.01 },
         };
 
-        addControl(types.ZOOM, control_data);
+        notifyUpdateNavigation(control_data);
 
         setNotification({
             value: parseInt(result) + '%',
@@ -680,7 +662,6 @@ const RemoveCamViewer = props => {
                 point: getCoordinates(e),
             },
         };
-        send3dMarkup(content.user_id, types.POINTING_TOOL, data);
         if (
             e.type !== 'mousedown' &&
             e.type !== 'mousemove' &&
@@ -731,7 +712,6 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(content.user_id, types.UNDO_TOOL, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const PastMarkups = contentMarkups.past[contentMarkups.past.length - 1].content_markups;
@@ -750,7 +730,6 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(content.user_id, types.REDO_TOOL, data);
         } else {
             const PresentMarkups = contentMarkups.present.content_markups;
             const FutureMarkups = contentMarkups.future[0].content_markups;
@@ -768,15 +747,7 @@ const RemoveCamViewer = props => {
                 attribute: null,
                 data: null,
             };
-            send3dMarkup(content.user_id, types.MARKUP_3D_REMOVE_ALL, data);
         } else {
-            clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-                content_id: content.id,
-                id: null,
-                mode: types.CLEAN_TOOL,
-                attribute: null,
-                data: null,
-            });
             dispatch(resetContentMarkUps());
             dispatch(ActionCreators.clearHistory());
         }
@@ -807,7 +778,7 @@ const RemoveCamViewer = props => {
         let markup_data = eventConvertData(e);
         let event = types.MARKUP_LINE;
         if (toolBarOption.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-        addMarkup(event, markup_data);
+        notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -866,7 +837,7 @@ const RemoveCamViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(types.MARKUP_REMOVE, markup_data);
+        notifyRemoveMarkup(markup_data);
     };
 
     const drawLaserStart = (x, y) => {
@@ -932,7 +903,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(types.MARKUP_LASER, data);
+        notifyAddMarkup(data);
     };
 
     const handleLaser = event => {
@@ -952,7 +923,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(types.MARKUP_LASER, data);
+        notifyAddMarkup(data);
     };
 
     const handleLaserEnd = event => {
@@ -972,7 +943,7 @@ const RemoveCamViewer = props => {
                 },
             },
         };
-        addMarkup(types.MARKUP_LASER, data);
+        notifyAddMarkup(data);
     };
 
     const getIconPath = type => {
@@ -1060,13 +1031,13 @@ const RemoveCamViewer = props => {
                 if (sourceArray.filter(item => item.id === element.id).length > 0) return;
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-                addMarkup(event, element);
+                notifyAddMarkup(element);
                 addObject(fabricObject, element);
             });
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             removeArray.forEach(element => {
-                removeMarkup(types.MARKUP_REMOVE, {
+                notifyRemoveMarkup({
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -1076,7 +1047,7 @@ const RemoveCamViewer = props => {
             targetArray.forEach(element => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.STAMP_TOOL) event = types.MARKUP_STAMP;
-                updateMarkup(event, element);
+                notifyAddMarkup( element);
                 addObject(fabricObject, element);
             });
         }

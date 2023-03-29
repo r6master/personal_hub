@@ -60,9 +60,8 @@ const ContentListItem = props => {
         }
         if (isControl) {
             notifyActivateContent(content.id);
-        } else {
-            dispatch(setSpaceActivatedContent(content));
         }
+        dispatch(setSpaceActivatedContent(content));
     };
 
     const handleOpenCloseModal = e => {

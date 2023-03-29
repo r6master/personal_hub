@@ -133,56 +133,6 @@ const spaceClose = async (space_id, user_id, isAccess) => {
   }
 };
 
-const spaceInviteUser = async (space_id, user_id, users) => {
-  try {
-    //2-1. send inviation
-    let success_count = 0;
-    const qr = await query.get_space_qr_data(space_id);
-    const space = await query.get_space_by_space_id(space_id);
-    const encrypted = encodeAES({
-      ...qr.rows[0],
-      user_id: user_id,
-    });
-
-    for (let i = 0; i < users.length; i++) {
-      let user = users[i];
-
-      await notification
-        .sendSpaceInvitation(
-          user_id,
-          user.id,
-          encodeURIComponent(encrypted),
-          'zinnoHUB',
-          space.rows[0].title,
-          space.rows[0].description ? space.rows[0].description : '',
-          `${space.rows[0].first_name} ${space.rows[0].last_name}`
-        )
-        .then(() => {
-          success_count++;
-        });
-
-      //2-9. save history
-      await query.invite_user_space(space_id, user.id);
-    }
-
-    const result = {
-      [commonTypes.USER_INVITED]: {
-        is_success: true,
-        message: `sent invitation to ${success_count} user`,
-      },
-    };
-
-    return result;
-  } catch (e) {
-    return {
-      [commonTypes.USER_INVITED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
-  }
-};
-
 const spaceMemo = async (data, user_id) => {
   try {
     const user = await query.get_user_by_value('id', user_id);
@@ -274,7 +224,6 @@ module.exports = {
   spaceJoin,
   spaceTakeControl,
   spaceClose,
-  spaceInviteUser,
   spaceMemo,
   spaceConnectionDisconnect,
   spaceChat,

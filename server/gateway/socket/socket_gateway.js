@@ -66,10 +66,14 @@ const updateUserControl = (spaceID, userID, hasControl) => {
 };
 
 /* exclude requester*/
-const broadcastExcludeRequester = (space_id, sender_id, event, data) => {
-  io.sockets
-    .to(space_id)
-    .emit('zinno_event', { space_id, sender_id, event, data });
+const broadcastExcludeRequester = (
+  socket,
+  space_id,
+  sender_id,
+  event,
+  data
+) => {
+  socket.to(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 /* include requester */
@@ -78,7 +82,7 @@ const broadcastIncludeRequester = (space_id, sender_id, event, data) => {
 };
 
 /* resopnse */
-const responseRequester = ( socket_id, space_id, sender_id, event, data ) => {
+const responseRequester = (socket_id, space_id, sender_id, event, data) => {
   io.in(socket_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
@@ -111,6 +115,7 @@ io.on('connection', async (socket) => {
       socket.join(transaction.space_id);
 
       broadcastExcludeRequester(
+        socket,
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -174,6 +179,7 @@ io.on('connection', async (socket) => {
     if (transaction.event === commonTypes.CHAT) {
       const result = await spaceProcessor.spaceChat(transaction.sender_id);
       broadcastExcludeRequester(
+        socket,
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -247,6 +253,7 @@ io.on('connection', async (socket) => {
       );
 
       broadcastExcludeRequester(
+        socket,
         transaction.space_id,
         transaction.sender_id,
         transaction.event,
@@ -263,6 +270,62 @@ io.on('connection', async (socket) => {
         transaction.sender_id,
         transaction.event,
         transaction.data
+      );
+    }
+
+    if (transaction.event === commonTypes.MARKUP_ADD) {
+      if (transaction.data.mode !== commonTypes.POINTING_TOOL)
+        await spaceContentProcessor.spaceContentAddMarkup(transaction.data);
+      broadcastExcludeRequester(
+        socket,
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        transaction.data
+      );
+    }
+
+    if (transaction.event === commonTypes.MARKUP_REMOVE) {
+      await spaceContentProcessor.spaceContentRemove(transaction.data);
+      broadcastExcludeRequester(
+        socket,
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        transaction.data
+      );
+    }
+
+    if (transaction.event === commonTypes.MARKUP_REMOVE_ALL) {
+      await spaceContentProcessor.spaceContentRemoveAllMarkup(transaction.data);
+      broadcastExcludeRequester(
+        socket,
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        transaction.data
+      );
+    }
+
+    if (transaction.event === commonTypes.CONTENT_NAVIGATION) {
+      await spaceContentProcessor.spaceContentAddControl(transaction.data);
+      broadcastExcludeRequester(
+        socket,
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        transaction.data
+      );
+    }
+
+    if (transaction.event === commonTypes.NOTE_ADD) {
+      const result = await spaceContentProcessor.spaceNoteAdd(transaction.data);
+
+      broadcastIncludeRequester(
+        transaction.space_id,
+        transaction.sender_id,
+        transaction.event,
+        result
       );
     }
   });

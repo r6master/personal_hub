@@ -99,6 +99,71 @@ export const subscribeHubSocket = (
                 .space.contents.find(element => element.id === transaction.data.content_id);
             dispatch(setSpaceActivatedContent(activateContent));
         }
+
+        if (
+            transaction.event === types.MARKUP_ADD &&
+            (transaction.data.mode === types.PEN_TOOL ||
+                transaction.data.mode === types.HIGHLIGHT_TOOL ||
+                transaction.data.mode === types.TEXT_TOOL)
+        ) {
+            dispatch(updateSpaceContentMarkup(transaction.data));
+        }
+
+        if (
+            transaction.event === types.MARKUP_ADD &&
+            transaction.data.mode === types.POINTING_TOOL
+        ) {
+            dispatch(
+                setSpaceContentMarkupLaser({
+                    content_id: transaction.data.content_id,
+                    page: transaction.data.page,
+                    data: transaction.data.data,
+                }),
+            );
+        }
+
+        if (transaction.event === types.MARKUP_REMOVE) {
+            dispatch(removeSpaceContentMarkup(transaction.data));
+        }
+
+        if (transaction.event === types.MARKUP_REMOVE_ALL) {
+            dispatch(cleanSpaceContentMarkup(transaction.data.content_id));
+        }
+
+        if (transaction.event === types.CONTENT_NAVIGATION) {
+            const data = transaction.data;
+
+            if (transaction.data.mode === types.ZOOM) {
+                dispatch(setSpaceContentControlZoom(data.content_id, data.data.ratio * 100));
+            }
+            if (transaction.data.mode === types.PAN) {
+                dispatch(setSpaceContentControlPan(data.content_id, data.data.point_ratio));
+            }
+            if (transaction.data.mode === types.TIMELINE_TOOL) {
+                const content_id = transaction.data.content_id;
+                const isPlay = transaction.data.data.isPlay;
+                const timeline = transaction.data.data.timeline;
+                dispatch(setSpaceContentControlTimeline(content_id, isPlay, timeline));
+            }
+        }
+
+        if (transaction.event === types.NOTE_ADD) {
+            dispatch(
+                updateSpaceNote({
+                    description: transaction.data.description,
+                    id: transaction.data.id,
+                    timeCreated: transaction.data.time_created,
+                    title: transaction.data.title,
+                    url: transaction.data.url,
+                    type: transaction.data.type,
+                    openBy: {
+                        id: transaction.data.creator_id,
+                        name: `${transaction.data.first_name} ${transaction.data.last_name}`,
+                        profileUrl: transaction.data.profile_url,
+                    },
+                }),
+            );
+        }
     });
 
     socket.on('disconnect', () => {
@@ -115,167 +180,6 @@ export const subscribeHubSocket = (
             console.log(`에러 발생: ${error}`);
         }
     });
-};
-
-export const addMarkup = (event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'add_markup',
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const updateMarkup = (event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'update_markup',
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const removeMarkup = (event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'remove_markup',
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const clearMarkups = (event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'clean_markup',
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const addControl = (event, control_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'add_control',
-                control_data,
-            },
-        },
-    ]);
-};
-
-export const updateControl = (event, control_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'update_control',
-                control_data,
-            },
-        },
-    ]);
-};
-
-export const clear2DMarkups = (event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.BROADCAST,
-            option: {},
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: 'clean_2d_markup',
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const send3dMarkup = (target_id, event, markup_data) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.DELIVER,
-            option: { target_id: target_id },
-            sender_id: sender_id,
-            event: event,
-            data: {
-                type: '3d_markup',
-                target_id: target_id,
-                sender_id: sender_id,
-                markup_data,
-            },
-        },
-    ]);
-};
-
-export const userInvite = (space_id, users) => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.USER_INVITE,
-            data: {
-                type: 'space_invite_user',
-                id: sender_id,
-                users,
-                space_id: space_id,
-            },
-        },
-    ]);
-};
-
-export const addNote = note => {
-    socket.emit('zinno_event', [
-        {
-            transaction_id: uuid_v4(),
-            type: types.REQUEST,
-            option: {},
-            sender_id: sender_id,
-            event: types.NOTE_ADD,
-            data: note,
-        },
-    ]);
 };
 
 const socketSender = (event, data, target_id) => {
@@ -332,6 +236,26 @@ export const notifyActivateContent = content_id => {
 
 export const notifyOpenRequestContent = (content_id, target_id) => {
     socketSender(types.CONTENT_REQUEST, { content_id }, target_id);
+};
+
+export const notifyAddMarkup = data => {
+    socketSender(types.MARKUP_ADD, { ...data });
+};
+
+export const notifyRemoveMarkup = data => {
+    socketSender(types.MARKUP_REMOVE, { ...data });
+};
+
+export const notifyClearMarkups = data => {
+    socketSender(types.MARKUP_REMOVE_ALL, { ...data });
+};
+
+export const notifyUpdateNavigation = data => {
+    socketSender(types.CONTENT_NAVIGATION, { ...data });
+};
+
+export const notifyNote = data => {
+    socketSender(types.NOTE_ADD, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {

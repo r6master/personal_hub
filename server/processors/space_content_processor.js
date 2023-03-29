@@ -298,13 +298,7 @@ const spaceNoteAdd = async (data) => {
       })
     );
 
-    const result = {
-      [commonTypes.NOTE_ADD]: {
-        is_success: true,
-        result: items.rows[0],
-        message: 'Close content',
-      },
-    };
+    const result = items.rows[0];
     return result;
   } catch (error) {
     console.log(error.message);

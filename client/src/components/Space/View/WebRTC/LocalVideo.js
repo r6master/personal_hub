@@ -9,7 +9,7 @@ import {
 import {
     notifyOpenScreenShare,
     notifyOpenCam,
-    updateControl,
+    notifyUpdateNavigation,
     notifyCloseContent,
     notifyOpenContent,
 } from '../../socket';
@@ -169,7 +169,7 @@ const LocalVideo = props => {
                     url: result,
                 },
             };
-            updateControl(types.PLAY_TOOL, control_data);
+            notifyUpdateNavigation(control_data);
         }
     }, [image]);
 

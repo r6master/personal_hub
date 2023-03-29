@@ -11,6 +11,7 @@ const {
   exportNotifyIncludeRequester,
 } = require('../gateway/socket/socket_gateway');
 const commonTypes = require('../common_types');
+const notification = require('../utils/notification');
 
 module.exports = (app) => {
   app.get('/api/spaces', AUTHENTICATE, async (req, res) => {
@@ -405,13 +406,85 @@ module.exports = (app) => {
         }
         contentsResult.push(content);
       }
-
+      if (contentsResult.length > 0)
+        contentsResult[contentsResult.length - 1].isActivated = true;
       result.contents = contentsResult;
+
+      let notes = await query.get_note_items_by_id(space_id);
+      let resultNotes = [];
+      for (let element of notes.rows) {
+        resultNotes.push({
+          description: element.description,
+          id: element.id,
+          timeCreated: element.time_created,
+          title: element.title,
+          url: await storage.convertResourceAddress(element.url),
+          type: element.type,
+          openBy: {
+            id: element.creator_id,
+            name: `${element.first_name} ${element.last_name}`,
+            profileUrl: await storage.convertResourceAddress(
+              element.profile_url
+            ),
+          },
+        });
+      }
+      result.notes = resultNotes;
 
       return res.status(201).send({
         is_success: true,
         result: result,
         message: 'Space successfully updated',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.post('/api/space_invite_user', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+
+      //space 정보
+      let { space_id, users } = req.body;
+
+      //2-1. send inviation
+      let success_count = 0;
+      const qr = await query.get_space_qr_data(space_id);
+      const space = await query.get_space_by_id(space_id);
+      const encrypted = encodeAES({
+        ...qr.rows[0],
+        user_id: id,
+      });
+
+      for (let i = 0; i < users.length; i++) {
+        let user = users[i];
+
+        await notification
+          .sendSpaceInvitation(
+            id,
+            user.id,
+            encodeURIComponent(encrypted),
+            'zinnoHUB',
+            space.rows[0].title,
+            space.rows[0].description ? space.rows[0].description : '',
+            `${space.rows[0].first_name} ${space.rows[0].last_name}`
+          )
+          .then(() => {
+            success_count++;
+          });
+
+        //2-9. save history
+        await query.invite_user_space(space_id, user.id);
+      }
+
+      return res.status(201).send({
+        is_success: true,
+        message: `sent invitation to ${success_count} user`,
       });
     } catch (error) {
       logger.error(error.message);
