@@ -979,7 +979,7 @@ const VideoViewer = props => {
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                        playsinline
+                        playsInline
                     >
                         <source src={content.info.url} type="video/mp4" />
                     </video>
