@@ -74,7 +74,7 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {
-        if (activeChapter === null) setActiveChapter(content.subContents[0]);
+        if (activeChapter === null && content.subContents) setActiveChapter(content.subContents[0]);
     }, [content.subContents]);
 
     const handleTimeToIsoString = value => {

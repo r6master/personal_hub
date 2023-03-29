@@ -287,18 +287,22 @@ const spaceNoteAdd = async (data) => {
     );
 
     let items = await query.get_note_items_by_id(data.note_id);
-    await Promise.all(
-      items.rows.map(async (element) => {
-        if (element.profile_url !== null) {
-          element.profile_url = await storage.convertResourceAddress(
-            element.profile_url
-          );
-        }
-        element.url = await storage.convertResourceAddress(element.url);
-      })
-    );
 
-    const result = items.rows[0];
+    const result = {
+      description: items.rows[0].description,
+      id: items.rows[0].id,
+      timeCreated: items.rows[0].time_created,
+      title: items.rows[0].title,
+      url: await storage.convertResourceAddress(items.rows[0].url),
+      type: items.rows[0].type,
+      openBy: {
+        id: items.rows[0].creator_id,
+        name: `${items.rows[0].first_name} ${items.rows[0].last_name}`,
+        profileUrl: await storage.convertResourceAddress(
+          items.rows[0].profile_url
+        ),
+      },
+    };
     return result;
   } catch (error) {
     console.log(error.message);
