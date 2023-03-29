@@ -65,6 +65,30 @@ function ContentDetailDrawer(props) {
     // const [accessAnchorEl, setAccessAnchorEl] = React.useState(null);
     const [isImgError, setIsImgError] = React.useState(false);
 
+    const renderThumbnail = () => {
+        let thumbnail = '';
+
+        if (content.thumbnail_url) {
+            thumbnail = content.thumbnail_url;
+        } else {
+            if (content.type === 'quick_capture' || content.type === 'image') {
+                thumbnail = content.url;
+            }
+        }
+        if (thumbnail && isImgError === false) {
+            return (
+                <img src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
+            );
+        } else {
+            return (
+                <div className="ContentDefaultThumbnail">
+                    <ContentIcon type={content.type} size={40} />
+                </div>
+            );
+        }
+    };
+
+
     React.useEffect(() => {
         setDescriptionData(content.description);
         setIsEditPossible(
@@ -489,18 +513,7 @@ function ContentDetailDrawer(props) {
                     </div>
                     <div className="ContentDetailList">
                         <div className="ContentThumbnail">
-                            {isImgError === false && (content.thumbnail_url || ((content.type === 'image' || content.type === 'quick_capture') && content.url)) ? (
-                                <img
-                                    src={content.thumbnail_url ? content.thumbnail_url : content.url}
-                                    alt="thumbnail_image"
-                                    cross-origin="use-credentials"
-                                    onError={() => setIsImgError(true)}
-                                />
-                            ) : (
-                                <div className="ContentDefaultThumbnail">
-                                    <ContentIcon type={content.type} size={40} />
-                                </div>
-                            )}
+                            {renderThumbnail()}
                         </div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
@@ -606,7 +619,7 @@ function ContentDetailDrawer(props) {
                                     className="DescriptionInput InputText"
                                     maxLength={150}
                                     minRows={1}
-                                    value={descriptionData}
+                                    value={descriptionData ? descriptionData : ''}
                                     onChange={handleChangeInput}
                                     placeholder={isEditPossible ? 'Add description...' : ''}
                                     onBlur={handleFocusEvent}
