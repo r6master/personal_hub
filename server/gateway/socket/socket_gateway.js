@@ -125,7 +125,7 @@ io.on("connection", (socket) => {
 
                                 // make agora token
                                 const tokenInfo = agora.issueToken(space_id, user_id);
-                                state.setUserState('ADD', space_id, user_id, 'agora_token', tokenInfo.token);
+                                state.setUserState('ADD', space_id, user_id, 'agora', tokenInfo.token);
     
                                 let notes = state.getNoteState(space_id);
                                 notes = notes.sort(function (a, b) {
