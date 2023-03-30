@@ -42,9 +42,7 @@ const ContentBox = props => {
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div className="ContentBox">
-                        {renderThumbnail()}
-                    </div>
+                    <div className="ContentBox">{renderThumbnail()}</div>
                     <label
                         className={
                             selectContent && selectContent.id === content.id
@@ -54,8 +52,9 @@ const ContentBox = props => {
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
-                        }`}</div>
+                    <div className="Info Caption2">{`${
+                        getLocalTime(content.time_created).fullDate
+                    }`}</div>
                     <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>

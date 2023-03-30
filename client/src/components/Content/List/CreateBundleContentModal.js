@@ -1,8 +1,6 @@
 import * as React from 'react';
 import BaseFrameModal from './ModalFrame';
-import axios from 'axios';
 import { TextareaAutosize, Checkbox, FormControlLabel } from '@mui/material';
-import { checkTokenExpire } from '../../../utils/auth';
 import Plus from '../../Common/Icon/Plus';
 import ChevronLeftSmall from '../../Common/Icon/ChevronLeftSmall';
 import ChevronRightSmall from '../../Common/Icon/ChevronRightSmall';
@@ -18,13 +16,9 @@ import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
 
 import ChevronRight from '../../Common/Icon/ChevronRight';
 import ContentSearch from './ContentSearch';
-import Cross from '../../Common/Icon/Cross';
-import SampleImage from '../../Common/Icon/SampleImage';
-import { getBase64Async } from '../../../utils/getBase64Async';
 import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
-import { fetchToken } from '../../../utils/auth';
 import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 
 import { TreeView } from '@mui/lab';
@@ -51,7 +45,7 @@ const CreateBundleContentModal = props => {
         version: 0.1,
         thumbnail: null,
         is_edit_thumbnail: false,
-    })
+    });
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
     const thumbnailRef = React.useRef(null);
 
@@ -73,33 +67,33 @@ const CreateBundleContentModal = props => {
             description: '',
             version: 0.1,
             thumbnail: null,
-            privacy_level: list
+            privacy_level: list,
         });
         setThumbnailSrc('');
         setIsAddContentMode(false);
-    }
+    };
 
     React.useEffect(() => {
         initModal();
-    }, [isOpen])
+    }, [isOpen]);
 
     const handleBundleClose = () => {
         initModal();
         onClose();
-    }
+    };
 
     const handleAddClose = () => {
         setIsAddContentMode(false);
-    }
+    };
 
     React.useEffect(() => {
         const { title, privacy_level, sub_contents } = values;
         if (title && privacy_level && sub_contents && sub_contents.length > 0) {
-            setIsUploadBundleDisabled(false)
+            setIsUploadBundleDisabled(false);
         } else {
-            setIsUploadBundleDisabled(true)
+            setIsUploadBundleDisabled(true);
         }
-    }, [values])
+    }, [values]);
 
     React.useEffect(() => {
         if (values.privacy_level && values.privacy_level.name === 'group') {
@@ -107,17 +101,17 @@ const CreateBundleContentModal = props => {
                 handleCheckboxState(groupsTreeData[0]);
             }
             return setIsRenderGroupTree(true);
-        };
+        }
         setChecked({});
         setIndeterminateCheckBox({});
         setIsRenderGroupTree(false);
-    }, [values.privacy_level])
+    }, [values.privacy_level]);
 
     const handleChangeInput = prop => async event => {
         let val = event.target.value;
         if (prop === 'description') {
             if (val.length > 150) {
-                val = val.slice(0, 150)
+                val = val.slice(0, 150);
             }
         }
         setValues({
@@ -130,8 +124,8 @@ const CreateBundleContentModal = props => {
         setValues({
             ...values,
             privacy_level: prop,
-        })
-    }
+        });
+    };
 
     const handleChangeVersion = prop => {
         switch (prop) {
@@ -155,18 +149,20 @@ const CreateBundleContentModal = props => {
             default:
                 return null;
         }
-    }
+    };
 
     const handleThumbnailUploadClick = () => {
         if (!thumbnailRef.current) return;
         thumbnailRef.current.click();
-    }
+    };
 
     const handleChangeThumbnail = async event => {
-        await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-            setThumbnailSrc(data.url);
-            setValues({...values, thumbnail: data.url, is_edit_thumbnail: true})
-        });
+        await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+            async data => {
+                setThumbnailSrc(data.url);
+                setValues({ ...values, thumbnail: data.url, is_edit_thumbnail: true });
+            },
+        );
         event.target.value = '';
     };
 
@@ -221,7 +217,7 @@ const CreateBundleContentModal = props => {
         }
     };
 
-    const handleTreeItemToggle = (nodeIds) => {
+    const handleTreeItemToggle = nodeIds => {
         setExpanded(nodeIds);
     };
 
@@ -311,10 +307,10 @@ const CreateBundleContentModal = props => {
     /// End Tree menu related functions ///
 
     const treeClasses = {
-        'root': 'GroupTreeViewRoot',
-        'iconContainer': 'GroupTreeViewIcon',
-        'label': 'GroupTreeViewLabel',
-    }
+        root: 'GroupTreeViewRoot',
+        iconContainer: 'GroupTreeViewIcon',
+        label: 'GroupTreeViewLabel',
+    };
 
     const renderTree = (nodes, parentId) => {
         return (
@@ -370,25 +366,25 @@ const CreateBundleContentModal = props => {
         </>
     );
 
-    const handleRemoveSelectContent = (id) => {
+    const handleRemoveSelectContent = id => {
         let contentList = values.sub_contents.filter(element => element.id !== id);
         setValues({
             ...values,
             sub_contents: [...contentList],
         });
-    }
+    };
 
     const handleChangeSelectContent = (e, content) => {
         let val = e.target.value;
         if (val.length > 150) {
-            val = val.slice(0, 150)
+            val = val.slice(0, 150);
         }
-        setEditContent({ ...editContent, description: val })
-        if (content.description !== val) setIsEditSave(true)
+        setEditContent({ ...editContent, description: val });
+        if (content.description !== val) setIsEditSave(true);
         else setIsEditSave(false);
-    }
+    };
 
-    const handleSaveSelectContent = (value) => {
+    const handleSaveSelectContent = value => {
         let contents = values.sub_contents;
         const idx = contents.findIndex(el => el.id === value.id);
         let content = contents[idx];
@@ -403,33 +399,53 @@ const CreateBundleContentModal = props => {
         });
         setEditContent(null);
         setIsEditSave(false);
-    }
-
+    };
 
     const renderContents = (
         <div className="CreateBundleFrame">
-            <div className='AddContentBox BoxFrame'>
+            <div className="AddContentBox BoxFrame">
                 <span className="Body2 Title">Content</span>
                 {values.sub_contents && values.sub_contents.length > 0 && (
                     <div className="BoxFrame">
-                        {values.sub_contents.map((content) => (
+                        {values.sub_contents.map(content => (
                             <div key={content.id}>
-                                <div className="SelectContentListItem" onClick={() => {
-                                    if (editContent && editContent.id === content.id) setEditContent(null);
-                                    else setEditContent({ id: content.id, description: content.description })
-                                }}>
-                                    <div className={(editContent && editContent.id === content.id) ? "ContentOn" : "ContentOff"}>
+                                <div
+                                    className="SelectContentListItem"
+                                    onClick={() => {
+                                        if (editContent && editContent.id === content.id)
+                                            setEditContent(null);
+                                        else
+                                            setEditContent({
+                                                id: content.id,
+                                                description: content.description,
+                                            });
+                                    }}
+                                >
+                                    <div
+                                        className={
+                                            editContent && editContent.id === content.id
+                                                ? 'ContentOn'
+                                                : 'ContentOff'
+                                        }
+                                    >
                                         <ChevronRight size={24} />
                                     </div>
-                                    <div className='SelectContentInfo'>
+                                    <div className="SelectContentInfo">
                                         <div className="ContentIconBox">
                                             <ContentIcon type={content.type} size={32} />
                                         </div>
                                         <div className="SelectContentTitleBox">
-                                            <StyledTooltipItem value={content.title} className="Body1 SelectContentTitle" />
+                                            <StyledTooltipItem
+                                                value={content.title}
+                                                className="Body1 SelectContentTitle"
+                                            />
                                             {content.size && (
-                                                <label className="Caption1 isOverFlow TextEllipsis" style={{ color: '#7f7f7f' }}>
-                                                    {content.size && numberFormatter(content.size, 2)}
+                                                <label
+                                                    className="Caption1 isOverFlow TextEllipsis"
+                                                    style={{ color: '#7f7f7f' }}
+                                                >
+                                                    {content.size &&
+                                                        numberFormatter(content.size, 2)}
                                                 </label>
                                             )}
                                         </div>
@@ -438,7 +454,7 @@ const CreateBundleContentModal = props => {
                                         <CrossSmall size={24} width={1.2} color={'#B2B2B2'} />
                                     </div>
                                 </div>
-                                {(editContent && editContent.id === content.id) && (
+                                {editContent && editContent.id === content.id && (
                                     <div className="Extension">
                                         <label className="Body2 Title" htmlFor="description">
                                             Description(Optional)
@@ -450,15 +466,22 @@ const CreateBundleContentModal = props => {
                                             id="description"
                                             name="description"
                                             minRows={1}
-                                            onChange={(e) => handleChangeSelectContent(e, content)}
+                                            onChange={e => handleChangeSelectContent(e, content)}
                                             value={editContent.description}
                                         />
                                         <span className="Caption1 WordCount">{`${editContent.description.length} / 150`}</span>
                                         <div className="ExtensionButtonContainer">
-                                            <button className='ExtensionCancelBtn' onClick={() => setEditContent(null)}>
+                                            <button
+                                                className="ExtensionCancelBtn"
+                                                onClick={() => setEditContent(null)}
+                                            >
                                                 Cancel
                                             </button>
-                                            <button className='ExtensionSaveBtn' disabled={!isEditSave} onClick={() => handleSaveSelectContent(content)}>
+                                            <button
+                                                className="ExtensionSaveBtn"
+                                                disabled={!isEditSave}
+                                                onClick={() => handleSaveSelectContent(content)}
+                                            >
                                                 Save
                                             </button>
                                         </div>
@@ -468,16 +491,25 @@ const CreateBundleContentModal = props => {
                         ))}
                     </div>
                 )}
-                <button className="AddContentBtn ButtonText3"
-                    onClick={() => setIsAddContentMode(!isAddContentMode)}>
+                <button
+                    className="AddContentBtn ButtonText3"
+                    onClick={() => setIsAddContentMode(!isAddContentMode)}
+                >
                     <Plus size={16} color={'#3E7BFA'} />
                     Add Content
                 </button>
             </div>
             <div className="BoxFrame">
-                <label className="Body2 Title" htmlFor='title'>Name</label>
-                <input type="text" id="title" name="title" className="InputText TextInput"
-                    value={values.title} onChange={handleChangeInput('title')}
+                <label className="Body2 Title" htmlFor="title">
+                    Name
+                </label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    className="InputText TextInput"
+                    value={values.title}
+                    onChange={handleChangeInput('title')}
                 />
             </div>
             <div className="BoxFrame">
@@ -505,9 +537,11 @@ const CreateBundleContentModal = props => {
                     onChange={handleChangePrivacyLevel}
                     clear={false}
                 />
-                {values.privacy_level ?
-                    <div className="Caption1 PrivacyLevelDescription">{values.privacy_level.description}</div>
-                    : null}
+                {values.privacy_level ? (
+                    <div className="Caption1 PrivacyLevelDescription">
+                        {values.privacy_level.description}
+                    </div>
+                ) : null}
                 {isRenderGroupTree ? renderGroupTree : null}
             </div>
             <div className="BoxFrame">
@@ -522,15 +556,13 @@ const CreateBundleContentModal = props => {
                     </div>
                 </div>
             </div>
-            <div className="BoxFrame">
-                {renderThumbnailBox}
-            </div>
+            <div className="BoxFrame">{renderThumbnailBox}</div>
         </div>
-    )
+    );
 
     const handleCreateBundleContent = () => {
-        onUploadBundle(values)
-    }
+        onUploadBundle(values);
+    };
 
     const handleAddContent = value => {
         let contentList = values.sub_contents.filter(element => element.id !== value.id);
@@ -539,17 +571,20 @@ const CreateBundleContentModal = props => {
             sub_contents: [...contentList, value],
         });
         setIsAddContentMode(false);
-    }
+    };
 
     const renderAddContent = (
-        <ContentSearch privacyLevelItemList={privacyLevelItemList} onDoubleClick={handleAddContent} />
-    )
+        <ContentSearch
+            privacyLevelItemList={privacyLevelItemList}
+            onDoubleClick={handleAddContent}
+        />
+    );
 
     return (
         <>
             <BaseFrameModal
                 title={'Create Bundle'}
-                confirmButtonText={"Upload"}
+                confirmButtonText={'Upload'}
                 contents={renderContents}
                 isOpen={isOpen}
                 isClose={true}
