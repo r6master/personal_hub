@@ -25,6 +25,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import { fetchToken } from '../../../utils/auth';
+import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 
 import { TreeView } from '@mui/lab';
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
@@ -32,6 +33,9 @@ import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const CreateBundleContentModal = props => {
     const { isOpen, onClose, privacyLevelItemList, onUploadBundle } = props;
@@ -159,11 +163,9 @@ const CreateBundleContentModal = props => {
     }
 
     const handleChangeThumbnail = async event => {
-        setThumbnailSrc(URL.createObjectURL(event.target.files[0]));
-        setValues({
-            ...values,
-            thumbnail: await getBase64Async(event.target.files[0]),
-            is_edit_thumbnail: true,
+        await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+            setThumbnailSrc(data.url);
+            setValues({...values, thumbnail: data.url, is_edit_thumbnail: true})
         });
         event.target.value = '';
     };
@@ -190,18 +192,18 @@ const CreateBundleContentModal = props => {
                             <FilledCrossCircle size={16} />
                         </div>
                     </div>
-                ) : null}
-                <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
-                    <input
-                        ref={thumbnailRef}
-                        accept={'.png, .jpg'}
-                        type="file"
-                        onChange={handleChangeThumbnail}
-                        style={{ display: 'none' }}
-                    />
-                    <Camera />
-                </span>
-
+                ) : (
+                    <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
+                        <input
+                            ref={thumbnailRef}
+                            accept={'.png, .jpg'}
+                            type="file"
+                            onChange={handleChangeThumbnail}
+                            style={{ display: 'none' }}
+                        />
+                        <Camera />
+                    </span>
+                )}
             </div>
         </>
     );
