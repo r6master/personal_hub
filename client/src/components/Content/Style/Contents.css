@@ -18,6 +18,12 @@
 .ContentsPageLayout .DetailDrawerOpen {
     overflow: hidden;
     min-width: 768px;
+    transition: min-width .7s;
+}
+
+.ContentsPageLayout .DetailDrawerClose {
+    min-width: 100vw;
+    transition: min-width .7s;
 }
 
 .ContentsMainLayout .TitleBar {
@@ -70,31 +76,23 @@
 }
 
 
-@keyframes slideUp {
+@keyframes out-in {
     0% {
-        opacity: 0;
-        transform: translateX(30px)
+        transform: translateX(320px);
     }
-
     100% {
-        opacity: 1;
-        transform: translateX(0)
+        transform: translateX(0);
     }
 }
 
-@keyframes slideUpOUT {
+@keyframes in-out {
     0% {
-        opacity: 1;
-        transform: translateX(0)
+        transform: translateX(0);
     }
-
     100% {
-        opacity: 0;
-        transform: translateX(30px)
+        transform: translateX(320px);
     }
 }
-
-
 
 /* ContentDetail */
 .ContentsPageLayout .ContentDetail {
@@ -111,12 +109,11 @@
 }
 
 .ContentsPageLayout .DetailShow {
-    animation: slideUp 300ms ease-in-out forwards;
+    animation: 0.7s out-in forwards;
 }
 
 .ContentsPageLayout .DetailHide {
-    animation: slideUpOUT 300ms ease-in-out forwards;
-    display: none;
+    animation: 0.7s in-out forwards;
 }
 
 

@@ -33,6 +33,7 @@ function ContentDetailDrawer(props) {
         getPrivacyLevelUUID,
         privacyLevelItem,
         fetchContentAccess,
+        isDrawerOpen,
     } = props;
     const dispatch = useDispatch();
 
@@ -503,7 +504,7 @@ function ContentDetailDrawer(props) {
     return (
         <>
             {content && (
-                <div className={'ContentDetail ' + (isOpen ? 'DetailShow' : 'DetailHide')}>
+                <div className={'ContentDetail ' + (isDrawerOpen ? 'DetailShow' : 'DetailHide')}>
                     <div className="ContentDetailHeader">
                         <div className="ContentDetailIconBox">
                             <ContentIcon type={content.type} size={24} />

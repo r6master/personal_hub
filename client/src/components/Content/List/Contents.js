@@ -68,7 +68,12 @@ const Contents = props => {
         text: '',
         progress: 0,
     });
+    const [isDrawerAnimation, setIsDrawerAnimation] = React.useState(false);
     // const controller = new AbortController();
+
+    React.useEffect(() => {
+        setIsDrawerAnimation(isDetailDrawerOpen);
+    }, [isDetailDrawerOpen])
 
     React.useEffect(() => {
         return () => {
@@ -354,9 +359,12 @@ const Contents = props => {
     };
 
     const handleDetailClose = () => {
-        setIsDetailDrawerOpen(false);
-        setSelectedRow('');
-        dispatch(resetContent());
+        setIsDrawerAnimation(false);
+        setTimeout(() => {
+            setIsDetailDrawerOpen(false);
+            setSelectedRow('');
+            dispatch(resetContent());
+        }, 650)
     };
 
     const handleContentUploadClick = e => {
@@ -390,7 +398,7 @@ const Contents = props => {
 
     return (
         <div className="ContentsPageLayout">
-            <div className={'ContentsMainLayout ' + (isDetailDrawerOpen ? 'DetailDrawerOpen' : '')}>
+            <div className={'ContentsMainLayout ' + (isDrawerAnimation ? 'DetailDrawerOpen' : 'DetailDrawerClose')}>
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
                     {/* <div className="ButtonContainer"> */}
@@ -471,6 +479,7 @@ const Contents = props => {
                     getPrivacyLevelUUID={getPrivacyLevelUUID}
                     privacyLevelItem={privacyLevel}
                     fetchContentAccess={fetchContentAccess}
+                    isDrawerOpen={isDrawerAnimation}
                 />
             ) : null}
             <InfoNotification
