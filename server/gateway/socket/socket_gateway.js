@@ -14,6 +14,7 @@ const { v4: uuidv4 } = require("uuid");
 const userGarbageCollector = require("../../utils/user_garbage_collector")();
 
 const emitSocket = ({ socket_id, space_id, responseType, result }) => {
+    console.log(`SOCKET: ${JSON.stringify(result)}`);
     if (
         responseType === commonTypes.RESPONSE ||
         responseType === commonTypes.DELIVER
@@ -89,7 +90,24 @@ io.on("connection", (socket) => {
                             data: transaction,
                         });
                     } else if (transaction.type === commonTypes.REQUEST) {
-                        if (transaction.event === commonTypes.SPACE_JOIN) {
+                        if (transaction.event === commonTypes.AGORA_UID) {
+                            const { space_id, user_id, uid } = transaction.data;
+                            state.setUserState('ADD', space_id, user_id, 'agora_uid', uid);
+
+
+                            notifies.push({
+                                event: commonTypes.AGORA_UID,
+                                target_id: socket.id,
+                                space_id: transaction.data.space_id,
+                                data: {
+                                    sender_id: commonTypes.SERVER_ID,
+                                    data: {
+                                        user_id,
+                                        uid
+                                    },
+                                },
+                            });
+                        } else if (transaction.event === commonTypes.SPACE_JOIN) {
                             const { space_id, user_id } = transaction.data;
     
                             if (transaction.event === commonTypes.PLAY) {

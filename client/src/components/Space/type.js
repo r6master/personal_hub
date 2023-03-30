@@ -123,6 +123,7 @@ export const ACK_PLAY = 'ack_play';
 export const SPACE_JOIN = 'space_join';
 export const SPACE_JOINED = 'space_joined';
 export const USER_SPACE_JOIN = 'user_space_join';
+export const AGORA_UID = 'agora_uid';
 
 export const CONTENT_OPEN = 'content_open';
 export const CONTENT_OPENED = 'content_opened';
