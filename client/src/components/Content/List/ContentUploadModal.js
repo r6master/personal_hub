@@ -1,4 +1,5 @@
 import React from 'react';
+import Resizer from 'react-image-file-resizer';
 
 import BaseFrameModal from './ModalFrame';
 import BaseSelectBox from '../../Common/SelectBox/BaseFrameV2';
@@ -18,22 +19,22 @@ import TreeHalfCheck from '../../Common/Icon/TreeHalfCheck';
 import TreeUnCheck from '../../Common/Icon/TreeUncheck';
 import Image2 from '../../Common/Icon/Image2';
 import { getBase64Async } from '../../../utils/getBase64Async';
+import { convertResizeThumbnail } from '../../../utils/convertResizeThumbnail';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentCut from '../../Common/Icon/ContentCut';
 import UploadFileIcon from '../../Common/Icon/UploadFileIcon';
 import AutoChapterCapturingModal from './AutoChapterCapturingModal';
-import { Document, Page, pdfjs } from 'react-pdf';
 import moment from 'moment';
 import FilledCrossCircle from '../../Common/Icon/FilledCrossCircle';
 import { TreeView } from '@mui/lab';
-import { ChevronRight, ExpandMore } from '@mui/icons-material';
 
 import CustomTreeItem from '../../Common/ETC/CustomTreeItem';
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.js`;
 
 const CHILD_NODE_IS_INDETERMINATE = true;
 const CHILD_OF_TARGET_NODE = true;
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const ContentUploadModal = props => {
     const { isOpen, onClose, onUploadContent, privacyLevelItemList, setNotificationStatus } = props;
@@ -57,7 +58,7 @@ const ContentUploadModal = props => {
     const [fileSelectDisabled, setFileSelectDisabled] = React.useState(true);
     const [inputDisabled, setInputDisabled] = React.useState(true);
     const [thumbnailSrc, setThumbnailSrc] = React.useState('');
-    const [pdfThumbnail, setPdfThumbnail] = React.useState('');
+    const pdfDoc = React.useRef();
     const [fileName, setFileName] = React.useState('');
     const [infoFile, setInfoFile] = React.useState({
         name: '',
@@ -100,11 +101,6 @@ const ContentUploadModal = props => {
     };
 
     const descriptionTextareaStyle = { resize: 'none' };
-
-    const pdfThumbnailStyle = {
-        visibility: contentData.blob === '' ? 'hidden' : '',
-        display: 'flex',
-    }
 
     const handleCheckboxState = node => {
         setExpanded(prevExpanded => [...prevExpanded, node.key]);
@@ -257,29 +253,22 @@ const ContentUploadModal = props => {
         }
     };
 
-    const fetchPdfPage = pdfUrl => {
-        return (
-            <div style={pdfThumbnailStyle}>
-                <Document file={`${pdfUrl}`} width={320} height={214} loading="">
-                    <Page
-                        key={`page_1`}
-                        pageNumber={1}
-                        width={320}
-                        height={214}
-                    />
-                </Document>
-            </div>
-        );
-    };
+    const getRatio = (width, height, viewWidth, viewHeight) => {
+        let ratio = 1;
 
-    const uploadPDF = async () => {
-        // extract img file from pdf canvas
+        let widthRatio = viewWidth / width;
+        if (height * ratio > viewHeight) {
+            widthRatio = viewHeight / height;
+        }
 
-        const pdfCanvas = document.querySelector('.react-pdf__Page__canvas');
-        const thumbnailDataURL = pdfCanvas.toDataURL('image/png');
-        const thumbnailUrl = await fetch(thumbnailDataURL);
-        const thumbnailBlob = await thumbnailUrl.blob();
-        onUploadContent({ ...contentData, thumbnail_file: thumbnailBlob });
+        let heightRatio = viewHeight / height;
+        if (width * ratio > viewWidth) {
+            heightRatio = viewWidth / width;
+        }
+
+        ratio = widthRatio < heightRatio ? widthRatio : heightRatio;
+
+        return ratio;
     };
 
     const importFileAndPreview = (file, revoke) => {
@@ -296,7 +285,7 @@ const ContentUploadModal = props => {
         });
     };
 
-    const getVideoThumbnail = (file, videoTimeInSeconds) => {
+    const getVideoThumbnail = (file, videoTimeInSeconds, width, height) => {
         return new Promise((resolve, reject) => {
             if (file.type.match('video')) {
                 importFileAndPreview(file).then(urlOfFIle => {
@@ -310,14 +299,42 @@ const ContentUploadModal = props => {
                             clearTimeout(SETTIMEOUT_NAME);
                         }, 1000);
                     });
-                    const snapImage = function () {
+                    const snapImage = async () => {
                         let canvas = document.createElement('canvas');
+                        // 1. 비율 곱
+                        // let ratio = 1;
+                        // if (width && height) {
+                        //     ratio = getRatio(video.videoWidth, video.videoHeight, width, height);
+                        // }
+                        // canvas.width = video.videoWidth * ratio;
+                        // canvas.height = video.videoHeight * ratio;
+
+                        // 2. 원본-1 || 2. 라이브러리 활용-1
                         canvas.width = video.videoWidth;
                         canvas.height = video.videoHeight;
                         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
                         let image = canvas.toDataURL();
                         URL.revokeObjectURL(urlOfFIle);
-                        resolve(image);
+
+                        // 2. 라이브러리 활용-2
+                        if (width && height) {
+                            const tmp = await fetch(image);
+                            const file = await tmp.blob();
+                            Resizer.imageFileResizer(
+                                file,
+                                width,
+                                height,
+                                'PNG',
+                                100,
+                                0,
+                                uri => resolve(uri),
+                                'base64',
+                            );
+                        } else {
+                            resolve(image);
+                        }
+                        // 2. 원본-2
+                        // resolve(image);
                     };
                     video.preload = 'metadata';
                     video.src = urlOfFIle;
@@ -423,15 +440,63 @@ const ContentUploadModal = props => {
         setContentData({ ...contentData, chapters: null });
         setInfoFileProgress(0);
         setIsUploadDisabled(false);
-    }
+    };
+
+    const uploadImg = async () => {
+        // const url = await getBase64Async(contentData.blob);
+        await convertResizeThumbnail(contentData.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+            onUploadContent({ ...contentData, thumbnail_file: data.file });
+        });
+    };
+
+    const uploadVideoAutoThumbnail = async () => {
+        await getVideoThumbnail(contentData.blob, 2, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+            const tmpUrl = await fetch(data);
+            const file = await tmpUrl.blob();
+            onUploadContent({ ...contentData, thumbnail_file: file });
+        });
+    };
+
+    const getPdfHandler = () => {
+        return window['pdfjs-dist/build/pdf'];
+    };
+
+    const uploadPDF = async () => {
+        // extract img file from pdf canvas
+        await pdfDoc.current.getPage(1).then(async function (pageObject) {
+            var originViewport = pageObject.getViewport({ scale: 1 });
+            const ratio = getRatio(originViewport.width, originViewport.height, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+
+            var convertViewport = pageObject.getViewport({ scale: ratio });
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = convertViewport.width;
+            canvas.height = convertViewport.height;
+            var renderContext = {
+                canvasContext: ctx,
+                viewport: convertViewport,
+            };
+            var renderTask = pageObject.render(renderContext);
+            await renderTask.promise.then(async () => {
+                const thumbnailDataURL = canvas.toDataURL('image/png');
+                const thumbnailUrl = await fetch(thumbnailDataURL);
+                const thumbnailBlob = await thumbnailUrl.blob();
+                onUploadContent({ ...contentData, thumbnail_file: thumbnailBlob });
+            })
+        })
+    };
 
     const handleUpload = () => {
         if (contentData.type === 'pdf') return uploadPDF();
+        if (contentData.type === 'image') return uploadImg();
         if (isJsonValid === false) {
             setIsValidConfirmOpen(true);
             return;
         }
-
+        if (contentData.type === 'video' && !contentData.thumbnail_file) {
+            return uploadVideoAutoThumbnail();
+        }
         onUploadContent(contentData);
     };
 
@@ -466,14 +531,40 @@ const ContentUploadModal = props => {
     const handleChangeFile = prop => async event => {
         const sourceFile = event.target.files[0];
 
-        // const data = await getBase64Async(event.target.files[0]);
-
         if (sourceFile.type === 'application/pdf') {
             const pdfUrl = URL.createObjectURL(sourceFile);
-
-            setPdfThumbnail(pdfUrl);
+            const pdfjsLib = getPdfHandler();
+            const loadingTask = pdfjsLib.getDocument(pdfUrl);
+            await loadingTask.promise.then(async pdf => {
+                pdfDoc.current = pdf;
+            })
         }
         setFileName(sourceFile.name.normalize('NFC'));
+
+        // video 자동 생성된 썸네일 보여줘야할 경우 사용
+
+        // if (sourceFile.type.includes('video')) {
+        //     await getVideoThumbnail(sourceFile, 2, 320, 180).then(async data => {
+        //         const tmpUrl = await fetch(data);
+        //         setThumbnailSrc(data);
+        //         const file = await tmpUrl.blob();
+        //         setContentData({
+        //             ...contentData,
+        //             thumbnail_file: file,
+        //             title: sourceFile.name.normalize('NFC'),
+        //             size: sourceFile.size, //MB
+        //             blob: sourceFile,
+        //         });
+        //     });
+        // } else {
+        //     setContentData({
+        //         ...contentData,
+        //         title: sourceFile.name.normalize('NFC'),
+        //         size: sourceFile.size, //MB
+        //         blob: sourceFile,
+        //     });
+        // }
+
         setContentData({
             ...contentData,
             title: sourceFile.name.normalize('NFC'),
@@ -517,10 +608,9 @@ const ContentUploadModal = props => {
     };
 
     const handleChangeThumbnail = async event => {
-        setThumbnailSrc(URL.createObjectURL(event.target.files[0]));
-        setContentData({
-            ...contentData,
-            thumbnail_file: event.target.files[0],
+        await convertResizeThumbnail(event.target.files[0], THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+            setThumbnailSrc(data.url);
+            setContentData({ ...contentData, thumbnail_file: data.file });
         });
         event.target.value = '';
     };
@@ -816,18 +906,16 @@ const ContentUploadModal = props => {
 
     const renderGroupTree = (
         <>
-            <div className="BoxStyle GroupTreeBox">
-                <div>
-                    <TreeView
-                        expanded={expanded}
-                        defaultCollapseIcon={<ExpandMore />}
-                        defaultExpandIcon={<ChevronRight />}
-                        onNodeToggle={handleTreeItemToggle}
-                    // sx={{ overflowY: 'auto' }}
-                    >
-                        {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
-                    </TreeView>
-                </div>
+            <div className="GroupTreeBox BoxStyle">
+                <TreeView
+                    expanded={expanded}
+                    defaultCollapseIcon={<ChevronDownSmall size={16} />}
+                    defaultExpandIcon={<ChevronRightSmall size={16} />}
+                    onNodeToggle={handleTreeItemToggle}
+                    className="GroupTreeView"
+                >
+                    {isRenderGroupTree ? renderTree(groupsTreeData[0]) : null}
+                </TreeView>
             </div>
             <span className="Caption1 GroupPrivacyText">
                 Anyone in this group can find and view
@@ -879,18 +967,18 @@ const ContentUploadModal = props => {
                             <FilledCrossCircle size={16} />
                         </div>
                     </div>
-                ) : null}
-                <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
-                    <input
-                        ref={thumbnailRef}
-                        accept={'.png, .jpg'}
-                        type="file"
-                        onChange={handleChangeThumbnail}
-                        style={{ display: 'none' }}
-                    />
-                    <Camera />
-                </span>
-
+                ) : (
+                    <span className="ThumbnailButton" onClick={handleThumbnailUploadClick}>
+                        <input
+                            ref={thumbnailRef}
+                            accept={'.png, .jpg'}
+                            type="file"
+                            onChange={handleChangeThumbnail}
+                            style={{ display: 'none' }}
+                        />
+                        <Camera />
+                    </span>
+                )}
             </div>
         </>
     );
@@ -929,7 +1017,6 @@ const ContentUploadModal = props => {
             {contentData.type === 'model' || contentData.type === 'video' ? (
                 <div className="InfoBox"> {renderThumbnailBox}</div>
             ) : null}
-            {contentData.type === 'pdf' ? fetchPdfPage(pdfThumbnail) : null}
         </div>
     );
 
@@ -956,7 +1043,11 @@ const ContentUploadModal = props => {
             />
             <ConfirmMessage isOpen={isValidConfirmOpen} onClose={() => setIsValidConfirmOpen(false)}
                 title="Notice" message="You didn’t select an Information file. This file will be uploaded as a video file without chapters. Is this Okay?"
-                onCancel={() => setIsValidConfirmOpen(false)} onConfirm={() => onUploadContent(contentData)}
+                onCancel={() => setIsValidConfirmOpen(false)}
+                onConfirm={() => {
+                    if (!contentData.thumbnail_file) uploadVideoAutoThumbnail();
+                    else onUploadContent(contentData);
+                }}
                 confirmButtonText="Upload" isBackDrop={true}
             />
         </>
