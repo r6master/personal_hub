@@ -1,7 +1,5 @@
-const {
-  Pool
-} = require("pg");
-const keys = require("../config/keys");
+const { Pool } = require('pg');
+const keys = require('../config/keys');
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -18,44 +16,44 @@ const query = {
     ),
   get_company_id_by_domain: (domain) =>
     pool.query(
-      "SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1",
+      'SELECT company_id FROM company_domain WHERE UPPER(domain) = UPPER($1) LIMIT 1',
       [domain]
     ),
   create_user: (email, password, first_name, last_name, company_id) =>
     pool.query(
-      "INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+      'INSERT INTO users (email, password, first_name, last_name, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [email, password, first_name, last_name, company_id]
     ),
   delete_user_account: (id) =>
-    pool.query("DELETE FROM users WHERE id = $1", [id]),
+    pool.query('DELETE FROM users WHERE id = $1', [id]),
   update_user_info: (
-      id,
-      first_name,
-      last_name,
-      title,
-      telephone,
-      profile_url
-    ) =>
+    id,
+    first_name,
+    last_name,
+    title,
+    telephone,
+    profile_url
+  ) =>
     pool.query(
-      "UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6 WHERE id = $1",
+      'UPDATE users SET first_name = $2, last_name = $3, title = $4, telephone = $5, profile_url = $6 WHERE id = $1',
       [id, first_name, last_name, title, telephone, profile_url]
     ),
   update_user_password: (password, id) =>
-    pool.query("UPDATE users SET password = $1 WHERE id = $2", [password, id]),
+    pool.query('UPDATE users SET password = $1 WHERE id = $2', [password, id]),
   remove_user_from_company: (id) =>
-    pool.query("delete from users WHERE id = $1", [id]),
+    pool.query('delete from users WHERE id = $1', [id]),
   create_user_group: (user_id, group_id) =>
     pool.query(
-      "INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *",
+      'INSERT INTO user_group (user_id, group_id) VALUES ($1, $2) RETURNING *',
       [user_id, group_id]
     ),
   remove_user_from_user_group: (id) =>
-    pool.query("DELETE FROM user_group WHERE id = $1", [id]),
+    pool.query('DELETE FROM user_group WHERE id = $1', [id]),
   set_refresh_token: (email, token) =>
     pool.query(
       `
     UPDATE users
-    SET refresh_token = ${token ? `'${token}'` : "null"}
+    SET refresh_token = ${token ? `'${token}'` : 'null'}
     WHERE email = $1
     `,
       [email]
@@ -63,23 +61,15 @@ const query = {
   get_company_by_value: (key, value) =>
     pool.query(`SELECT * FROM company WHERE ${key} = $1`, [value]),
 
-  get_company_list_count: ({
-      keyword
-    }) =>
+  get_company_list_count: ({ keyword }) =>
     pool.query(`
       SELECT count(c.id) AS total_count
       FROM   company as c
       WHERE  1 = 1
-      ${keyword ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')` : ""}
+      ${keyword ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')` : ''}
     `),
 
-  get_company_list: ({
-      keyword,
-      sort_key,
-      sort_order,
-      page,
-      limit
-    }) =>
+  get_company_list: ({ keyword, sort_key, sort_order, page, limit }) =>
     pool.query(`
     SELECT c.id,
             c.NAME,
@@ -127,10 +117,10 @@ const query = {
                         WHERE  rn = 1) AS u
                     ON c.id = u.company_id
       WHERE  1 = 1
-    ${keyword ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')` : ""}
-    ${sort_key ? `ORDER BY ${sort_key}` : ""}
-    ${sort_key && sort_order ? sort_order : ""}
-    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+    ${keyword ? `AND LOWER(c.NAME) LIKE LOWER('%${keyword}%')` : ''}
+    ${sort_key ? `ORDER BY ${sort_key}` : ''}
+    ${sort_key && sort_order ? sort_order : ''}
+    ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
   `),
 
   get_company_info: (company_id) =>
@@ -249,7 +239,7 @@ const query = {
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -257,36 +247,36 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
             LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
-            : ""
+            : ''
         }
         ${
           company_name
             ? `AND
             LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM ((now()AT TIME ZONE 'UTC+0') - (time_created AT TIME ZONE 'UTC+0'))) < ${duration} * 60`
-            : ""
+            : ''
         }
-        ${sort_key ? `ORDER BY ${sort_key}` : ""}
-        ${sort_key && sort_order ? sort_order : ""}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
       [user_id]
     );
   },
 
   get_space_count: ({
-      user_id,
-      keyword,
-      creator_name,
-      company_name,
-      privacy_level,
-      duration,
-    }) =>
+    user_id,
+    keyword,
+    creator_name,
+    company_name,
+    privacy_level,
+    duration,
+  }) =>
     pool.query(
       `
         SELECT count(id) AS total_count 
@@ -301,7 +291,7 @@ const query = {
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -309,19 +299,19 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${creator_name}%') OR
             LOWER(last_name) LIKE LOWER('%${creator_name}%')
             )`
-            : ""
+            : ''
         }
         ${
           company_name
             ? `AND
             LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
-            : ""
+            : ''
         }
     `,
       [user_id]
@@ -343,7 +333,7 @@ const query = {
     is_company_admin,
     search_first_name,
     search_last_name,
-    search_company
+    search_company,
   }) => {
     return pool.query(
       `
@@ -380,44 +370,56 @@ const query = {
         INNER JOIN company AS c
         ON         bc.company_id = c.id
         where 1=1
-        ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
-        ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+        ${!is_system_admin ? "AND pl.level = 'PUBLIC'" : ''}
+        ${
+          !is_company_admin && !is_system_admin
+            ? `OR (pl.level = 'PRIVATE' AND
         (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
         LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')
-        ))` : ""}
-        ${!is_system_admin ? `OR (pl.level = 'COMPANY' AND
-        LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
+        ))`
+            : ''
+        }
+        ${
+          !is_system_admin
+            ? `OR (pl.level = 'COMPANY' AND
+        LOWER(c.name) LIKE LOWER('%${search_company}%'))`
+            : ''
+        }
         ) AS c
         WHERE 1=1
-        ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
-        ${type ? `AND LOWER(type) = LOWER('${type}')` : ""}
+        ${
+          creator_name
+            ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
+            : ''
+        }
+        ${type ? `AND LOWER(type) = LOWER('${type}')` : ''}
         ${
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')OR
             LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%'))`
-            : ""
+            : ''
         }
         ${
           privacy_level
             ? `AND LOWER(privacy_level) = LOWER('${privacy_level}')`
-            : ""
+            : ''
         }
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
-            : ""
+            : ''
         }
         ${
           company_name
             ? `AND
             LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ""
+            : ''
         }
-        ${sort_key ? `ORDER BY ${sort_key}` : ""}
-        ${sort_key && sort_order ? sort_order : ""}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
       [user_id]
     );
@@ -435,7 +437,7 @@ const query = {
     is_company_admin,
     search_first_name,
     search_last_name,
-    search_company
+    search_company,
   }) => {
     return pool.query(
       `
@@ -471,16 +473,28 @@ const query = {
             INNER JOIN company AS c
             ON         bc.company_id = c.id
             where 1=1
-            ${creator_name ? `AND LOWER(creator_name) = LOWER('${creator_name}')` : ""}
-            ${!is_system_admin ? "AND pl.level = 'PUBLIC'":""}
-            ${!is_company_admin && !is_system_admin ? `OR (pl.level = 'PRIVATE' AND
+            ${
+              creator_name
+                ? `AND LOWER(creator_name) = LOWER('${creator_name}')`
+                : ''
+            }
+            ${!is_system_admin ? "AND pl.level = 'PUBLIC'" : ''}
+            ${
+              !is_company_admin && !is_system_admin
+                ? `OR (pl.level = 'PRIVATE' AND
             (LOWER(u.first_name) LIKE LOWER('%${search_first_name}%') OR
-            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))` : ""}
-            ${!is_system_admin && search_company ? `OR (pl.level = 'COMPANY' AND
-            LOWER(c.name) LIKE LOWER('%${search_company}%'))` : ""}
+            LOWER(u.last_name) LIKE LOWER('%${search_last_name}%')))`
+                : ''
+            }
+            ${
+              !is_system_admin && search_company
+                ? `OR (pl.level = 'COMPANY' AND
+            LOWER(c.name) LIKE LOWER('%${search_company}%'))`
+                : ''
+            }
         ) AS INNER_TABLE
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND type = '${type}'` : ''}
         ${
           keyword
             ? `AND
@@ -488,46 +502,47 @@ const query = {
             LOWER(description) LIKE LOWER('%${keyword}%')OR
             LOWER(concat(first_name ,last_name)) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
         ${
           duration != null
             ? `AND EXTRACT(EPOCH FROM (now() - time_created)) < ${duration} * 60`
-            : ""
+            : ''
         }
         ${
           company_name
             ? `AND
             LOWER(company_name) LIKE LOWER('%${company_name}%')`
-            : ""
+            : ''
         }
     `,
-      [user_id])
+      [user_id]
+    );
   },
 
   get_guide_list: ({
-      user_id,
-      type,
-      keyword,
-      creator_name,
-      privacy_level,
-      page,
-      limit,
-    }) =>
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level,
+    page,
+    limit,
+  }) =>
     pool.query(
       `
         SELECT * 
         FROM get_accessible_guide_list($1)
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND type = '${type}'` : ''}
         ${
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -535,21 +550,15 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
       [user_id]
     ),
 
-  get_guide_count: ({
-      user_id,
-      type,
-      keyword,
-      creator_name,
-      privacy_level
-    }) =>
+  get_guide_count: ({ user_id, type, keyword, creator_name, privacy_level }) =>
     pool.query(
       `
         SELECT count(id) AS total_count 
@@ -557,14 +566,14 @@ const query = {
             SELECT * FROM get_accessible_guide_list($1)
         ) AS INNER_TABLE
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND type = '${type}'` : ''}
         ${
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -572,9 +581,9 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
     `,
       [user_id]
     ),
@@ -595,14 +604,14 @@ const query = {
         SELECT * 
         FROM get_accessible_resource_list($1)
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND type = '${type}'` : ''}
         ${
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -610,24 +619,24 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
-        ${sort_key ? `ORDER BY ${sort_key}` : ""}
-        ${sort_key && sort_order ? sort_order : ""}
-        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
+        ${sort_key ? `ORDER BY ${sort_key}` : ''}
+        ${sort_key && sort_order ? sort_order : ''}
+        ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
     `,
       [user_id]
     );
   },
 
   get_resource_count: ({
-      user_id,
-      type,
-      keyword,
-      creator_name,
-      privacy_level,
-    }) =>
+    user_id,
+    type,
+    keyword,
+    creator_name,
+    privacy_level,
+  }) =>
     pool.query(
       `
         SELECT count(id) AS total_count 
@@ -635,14 +644,14 @@ const query = {
             SELECT * FROM get_accessible_resource_list($1)
         ) AS INNER_TABLE
         WHERE 1=1
-        ${type ? `AND type = '${type}'` : ""}
+        ${type ? `AND type = '${type}'` : ''}
         ${
           keyword
             ? `AND
             (LOWER(title) LIKE LOWER('%${keyword}%') OR
             LOWER(description) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
         ${
           creator_name
@@ -650,9 +659,9 @@ const query = {
             (LOWER(first_name) LIKE LOWER('%${keyword}%') OR
             LOWER(last_name) LIKE LOWER('%${keyword}%')
             )`
-            : ""
+            : ''
         }
-        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ""}
+        ${privacy_level ? `AND privacy_level = '${privacy_level}'` : ''}
     `,
       [user_id]
     ),
@@ -701,7 +710,7 @@ const query = {
             `,
       [id]
     ),
-  get_bundle_resource_data_by_id: (id) =>{
+  get_bundle_resource_data_by_id: (id) => {
     return pool.query(
       `
       SELECT
@@ -722,7 +731,7 @@ const query = {
       where bc.id = $1
             `,
       [id]
-    )
+    );
   },
   get_bundle_sub_content_by_id: (id) =>
     pool.query(
@@ -743,17 +752,11 @@ const query = {
       [id]
     ),
   delete_resource: (id) =>
-    pool.query("DELETE FROM resource WHERE id = $1", [id]),
-  modify_resource: ({
-      title,
-      description,
-      privacy_level,
-      thumbnail_name,
-      id,
-    }) =>
+    pool.query('DELETE FROM resource WHERE id = $1', [id]),
+  modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
-      "UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id",
-      [title, description, privacy_level, id, thumbnail_name]
+      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
+      [title, description, privacy_level, id]
     ),
   get_group_list: (company_id) =>
     pool.query(
@@ -790,16 +793,16 @@ const query = {
       [id]
     ),
   update_group: (id, name, description) =>
-    pool.query("UPDATE groups SET name = $2, description = $3 WHERE id = $1", [
+    pool.query('UPDATE groups SET name = $2, description = $3 WHERE id = $1', [
       id,
       name,
       description,
     ]),
   delete_group: (id) =>
-    pool.query("DELETE FROM groups WHERE id = $1 RETURNING *", [id]),
+    pool.query('DELETE FROM groups WHERE id = $1 RETURNING *', [id]),
   create_group: (name, description, parent_id, level, company_id) =>
     pool.query(
-      "INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+      'INSERT INTO groups (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [name, description, parent_id, level, company_id]
     ),
   get_product_list: (company_id) =>
@@ -838,20 +841,22 @@ const query = {
     ),
   update_product: (id, name, description) =>
     pool.query(
-      "UPDATE products SET name = $2, description = $3 WHERE id = $1",
+      'UPDATE products SET name = $2, description = $3 WHERE id = $1',
       [id, name, description]
     ),
   delete_product: (id) =>
-    pool.query("DELETE FROM products WHERE id = $1 RETURNING *", [id]),
+    pool.query('DELETE FROM products WHERE id = $1 RETURNING *', [id]),
   create_product: (name, description, parent_id, level, company_id) =>
     pool.query(
-      "INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level",
+      'INSERT INTO products (name, description, parent_id, level, company_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, company_id, name, description,parent_id,level',
       [name, description, parent_id, level, company_id]
     ),
   get_privacy_level: () =>
-    pool.query("SELECT id, level, description, sequence FROM privacy_level ORDER BY sequence asc"),
+    pool.query(
+      'SELECT id, level, description, sequence FROM privacy_level ORDER BY sequence asc'
+    ),
   get_privacy_id: (level) =>
-    pool.query("SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);", [
+    pool.query('SELECT id FROM privacy_level WHERE UPPER(level) = UPPER($1);', [
       level,
     ]),
   get_default_privacy_level: () =>
@@ -859,7 +864,7 @@ const query = {
         SELECT id 
         FROM privacy_level
         WHERE level = 'PUBLIC'`),
-  delete_company: (id) => pool.query("DELETE FROM company WHERE id = $1", [id]),
+  delete_company: (id) => pool.query('DELETE FROM company WHERE id = $1', [id]),
   get_modules: () =>
     pool.query(
       `SELECT id, name, description, is_default 
@@ -883,14 +888,14 @@ const query = {
     ),
   create_company_module: (company_id, feature_id) =>
     pool.query(
-      "INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)",
+      'INSERT INTO company_module (company_id, feature_id) VALUES ($1, $2)',
       [company_id, feature_id]
     ),
   delete_company_module: (company_id, feature_id) => {
     return pool.query(
-      "DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2",
+      'DELETE FROM company_module WHERE company_id = $1 AND feature_id = $2',
       [company_id, feature_id]
-    )
+    );
   },
   delete_company_module_permission: (company_id, feature_id) =>
     pool.query(
@@ -928,14 +933,14 @@ const query = {
       [name, description, logo_url, plan_id, time_from, time_to]
     ),
   update_company_info: (
-      company_id,
-      name,
-      description,
-      logo_url,
-      plan_id,
-      time_from,
-      time_to
-    ) =>
+    company_id,
+    name,
+    description,
+    logo_url,
+    plan_id,
+    time_from,
+    time_to
+  ) =>
     pool.query(
       `UPDATE company as c
        SET name = $2, description = $3, logo_url = $4, plan_id = $5, time_from=$6, time_to=$7
@@ -944,17 +949,17 @@ const query = {
       [company_id, name, description, logo_url, plan_id, time_from, time_to]
     ),
   create_guide: ({
-      type,
-      title,
-      description,
-      creator_id,
-      time_created,
-      company_id,
-      privacy_level,
-      thumbnail_url,
-    }) =>
+    type,
+    title,
+    description,
+    creator_id,
+    time_created,
+    company_id,
+    privacy_level,
+    thumbnail_url,
+  }) =>
     pool.query(
-      "INSERT INTO guide (type, title, description, creator_id, time_created, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *",
+      'INSERT INTO guide (type, title, description, creator_id, time_created, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *',
       [
         type,
         title,
@@ -967,18 +972,18 @@ const query = {
       ]
     ),
   create_guide_from_zinnostudio: ({
-      guide_id,
-      type,
-      title,
-      description,
-      creator_id,
-      time_created,
-      company_id,
-      privacy_level,
-      thumbnail_url,
-    }) =>
+    guide_id,
+    type,
+    title,
+    description,
+    creator_id,
+    time_created,
+    company_id,
+    privacy_level,
+    thumbnail_url,
+  }) =>
     pool.query(
-      "INSERT INTO guide (id, type, title, description, creator_id, time_created, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *",
+      'INSERT INTO guide (id, type, title, description, creator_id, time_created, company_id, privacy_level, thumbnail_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *',
       [
         guide_id,
         type,
@@ -993,17 +998,17 @@ const query = {
     ),
   create_step: (guide_id, title, description, sequence, expected_time) =>
     pool.query(
-      "INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+      'INSERT INTO step (guide_id, title, description, sequence, expected_time) VALUES ($1, $2, $3, $4, $5) RETURNING *',
       [guide_id, title, description, sequence, expected_time]
     ),
   create_task: (step_id, type, title, description, sequence, is_mandatory) =>
     pool.query(
-      "INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *",
+      'INSERT INTO task (step_id, type, title, description, sequence, is_mandatory) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
       [step_id, type, title, description, sequence, is_mandatory]
     ),
   create_task_action: (task_id, title, description, sequence) =>
     pool.query(
-      "INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *",
+      'INSERT INTO task_action (task_id, title, description, sequence) VALUES ($1, $2, $3, $4) RETURNING *',
       [task_id, title, description, sequence]
     ),
   create_resource: ({
@@ -1058,76 +1063,70 @@ const query = {
       ]
     );
   },
-  update_resource_fileupload: (id,
-    file_name,
-    thumbnail_name) => {
+  update_resource_fileupload: (id, file_name, thumbnail_name) => {
     return pool.query(
       `UPDATE resource
       SET file_name = $2,
           thumbnail_name = $3
       WHERE id = $1`,
-      [
-        id,
-        file_name,
-        thumbnail_name
-      ]
+      [id, file_name, thumbnail_name]
     );
   },
   create_guide_attach: (guide_id, attached_resource_id, title) =>
     pool.query(
-      "INSERT INTO guide_attach (guide_id, attached_resource_id, title) VALUES ($1, $2, $3)",
+      'INSERT INTO guide_attach (guide_id, attached_resource_id, title) VALUES ($1, $2, $3)',
       [guide_id, attached_resource_id, title]
     ),
   create_step_attach: (
-      step_id,
-      attached_resource_id,
-      title,
-      attached_guide_id,
-      attach_option
-    ) =>
+    step_id,
+    attached_resource_id,
+    title,
+    attached_guide_id,
+    attach_option
+  ) =>
     pool.query(
-      "INSERT INTO step_attach (step_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)",
+      'INSERT INTO step_attach (step_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)',
       [step_id, attached_resource_id, title, attached_guide_id, attach_option]
     ),
   create_task_attach: (
-      task_id,
-      attached_resource_id,
-      title,
-      attached_guide_id,
-      attach_option
-    ) =>
+    task_id,
+    attached_resource_id,
+    title,
+    attached_guide_id,
+    attach_option
+  ) =>
     pool.query(
-      "INSERT INTO task_attach (task_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)",
+      'INSERT INTO task_attach (task_id, attached_resource_id, title, attached_guide_id, attach_option) VALUES ($1, $2, $3, $4, $5)',
       [task_id, attached_resource_id, title, attached_guide_id, attach_option]
     ),
   create_warning: (guide_id, description) =>
     pool.query(
-      "INSERT INTO warning (guide_id, description) VALUES ($1, $2) RETURNING *",
+      'INSERT INTO warning (guide_id, description) VALUES ($1, $2) RETURNING *',
       [guide_id, description]
     ),
   create_warning_attach: (warning_id, attached_resource_id, title) =>
     pool.query(
-      "INSERT INTO warning_attach (warning_id, attached_resource_id, title) VALUES ($1, $2, $3)",
+      'INSERT INTO warning_attach (warning_id, attached_resource_id, title) VALUES ($1, $2, $3)',
       [warning_id, attached_resource_id, title]
     ),
-  delete_guide: (id) => pool.query("DELETE FROM guide WHERE id = $1", [id]),
+  delete_guide: (id) => pool.query('DELETE FROM guide WHERE id = $1', [id]),
   delete_guide_attach: (id) =>
-    pool.query("DELETE FROM guide_attach WHERE guide_id = $1", [id]),
+    pool.query('DELETE FROM guide_attach WHERE guide_id = $1', [id]),
   delete_warning_attach: (id) =>
-    pool.query("DELETE FROM warning_attach WHERE warning_id = $1", [id]),
-  delete_step: (id) => pool.query("DELETE FROM step WHERE guide_id = $1", [id]),
+    pool.query('DELETE FROM warning_attach WHERE warning_id = $1', [id]),
+  delete_step: (id) => pool.query('DELETE FROM step WHERE guide_id = $1', [id]),
   modify_guide: ({
-      type,
-      title,
-      description,
-      creator_id,
-      company_id,
-      privacy_level,
-      thumbnail_path,
-      id,
-    }) =>
+    type,
+    title,
+    description,
+    creator_id,
+    company_id,
+    privacy_level,
+    thumbnail_path,
+    id,
+  }) =>
     pool.query(
-      "UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, company_id = $5, privacy_level = $6, thumbnail_url = $7 WHERE id = $8 returning id",
+      'UPDATE guide SET type = $1, title = $2, description = $3, creator_id = $4, company_id = $5, privacy_level = $6, thumbnail_url = $7 WHERE id = $8 returning id',
       [
         type,
         title,
@@ -1140,7 +1139,7 @@ const query = {
       ]
     ),
   modify_warning: (guide_id, description) =>
-    pool.query("UPDATE warning SET description = $2 WHERE guide_id = $1", [
+    pool.query('UPDATE warning SET description = $2 WHERE guide_id = $1', [
       guide_id,
       description,
     ]),
@@ -1153,14 +1152,14 @@ const query = {
     LEFT OUTER JOIN resource AS RS ON RS.id = resource_id
     ORDER BY TT.id
   `),
-  get_tools: () => pool.query("SELECT * FROM tool"),
+  get_tools: () => pool.query('SELECT * FROM tool'),
   create_guide_tool: (guide_id, tool_id, title) =>
     pool.query(
-      "INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)",
+      'INSERT INTO guide_tool (guide_id, tool_id, title) VALUES ($1, $2, $3)',
       [guide_id, tool_id, title]
     ),
   delete_guide_tool: (guide_id) =>
-    pool.query("DELETE FROM guide_tool WHERE guide_id = $1", [guide_id]),
+    pool.query('DELETE FROM guide_tool WHERE guide_id = $1', [guide_id]),
 
   get_ar_guide_uuid: (guide_id) =>
     pool.query(
@@ -1326,7 +1325,7 @@ const query = {
     ),
   get_warning: (guide_id) =>
     pool.query(
-      "SELECT guide_id, id, description FROM warning WHERE guide_id = $1",
+      'SELECT guide_id, id, description FROM warning WHERE guide_id = $1',
       [guide_id]
     ),
   get_warning_attach: (guide_id) =>
@@ -1481,12 +1480,12 @@ const query = {
       [task_id]
     ),
   get_reports_list: (user_id) =>
-    pool.query("SELECT * FROM get_report_list() WHERE reporter_id = $1", [
+    pool.query('SELECT * FROM get_report_list() WHERE reporter_id = $1', [
       user_id,
     ]),
   get_reports_list_by_user: (user_id, company_id) =>
     pool.query(
-      "SELECT * FROM get_report_list_for_user($1) WHERE company_id = $2",
+      'SELECT * FROM get_report_list_for_user($1) WHERE company_id = $2',
       [user_id, company_id]
     ),
   get_report_detail: (report_id) =>
@@ -1517,29 +1516,29 @@ const query = {
     ),
   create_report: (guide_id, creator_id, time_start, time_finish) =>
     pool.query(
-      "INSERT INTO report (guide_id, creator_id, time_start, time_finish) VALUES ($1, $2, $3, $4) RETURNING *",
+      'INSERT INTO report (guide_id, creator_id, time_start, time_finish) VALUES ($1, $2, $3, $4) RETURNING *',
       [guide_id, creator_id, time_start, time_finish]
     ),
   create_report_result: (
-      report_id,
-      step_id,
-      task_id,
-      action_id,
-      time_input,
-      report_result
-    ) =>
+    report_id,
+    step_id,
+    task_id,
+    action_id,
+    time_input,
+    report_result
+  ) =>
     pool.query(
-      "INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)",
+      'INSERT INTO report_result (report_id, step_id, task_id, action_id, time_input, result) VALUES ($1, $2, $3, $4, $5, $6)',
       [report_id, step_id, task_id, action_id, time_input, report_result]
     ),
   create_favorite_guide: (guide_id, user_id) =>
     pool.query(
-      "INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)",
+      'INSERT INTO guide_favorite (guide_id, user_id) VALUES ($1, $2)',
       [guide_id, user_id]
     ),
   delete_favorite_guide: (guide_id, user_id) =>
     pool.query(
-      "DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2",
+      'DELETE FROM guide_favorite WHERE guide_id = $1 AND user_id = $2',
       [guide_id, user_id]
     ),
   get_remote_user_list: (user_id) =>
@@ -1584,38 +1583,28 @@ const query = {
     ),
   get_company_roles_by_company_id: (company_id) =>
     pool.query(
-      "SELECT id, name, description,is_default FROM role WHERE company_id = $1 ORDER BY name ASC",
+      'SELECT id, name, description,is_default FROM role WHERE company_id = $1 ORDER BY name ASC',
       [company_id]
     ),
   get_company_roles_for_managers: (company_id) =>
     pool.query(
-      "SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id",
+      'SELECT id, company_id, name, description FROM role WHERE company_id = $1 ORDER BY id',
       [company_id]
     ),
-  create_company_role: ({
-      company_id,
-      name,
-      description,
-      is_default
-    }) =>
+  create_company_role: ({ company_id, name, description, is_default }) =>
     pool.query(
-      "INSERT INTO role (company_id, name, description, is_default) VALUES ($1, $2, $3, $4) RETURNING *",
+      'INSERT INTO role (company_id, name, description, is_default) VALUES ($1, $2, $3, $4) RETURNING *',
       [company_id, name, description, is_default]
     ),
   delete_company_role: (id) =>
-    pool.query("DELETE FROM role WHERE id = $1", [id]),
-  modify_company_role: ({
-      id,
-      name,
-      description,
-      is_default
-    }) =>
+    pool.query('DELETE FROM role WHERE id = $1', [id]),
+  modify_company_role: ({ id, name, description, is_default }) =>
     pool.query(
-      "UPDATE role SET name = $2, description = $3, is_default = $4 WHERE id = $1",
+      'UPDATE role SET name = $2, description = $3, is_default = $4 WHERE id = $1',
       [id, name, description, is_default]
     ),
   delete_company_role_by_company_id: (company_id) =>
-    pool.query("DELETE FROM role WHERE company_id = $1", [company_id]),
+    pool.query('DELETE FROM role WHERE company_id = $1', [company_id]),
   get_module_id: (module_name) =>
     pool.query(
       `
@@ -1661,17 +1650,17 @@ const query = {
     ),
   create_role_permission: (company_id, feature_id, role_id) =>
     pool.query(
-      "INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)",
+      'INSERT INTO permission (company_id, feature_id, role_id) VALUES ($1, $2, $3)',
       [company_id, feature_id, role_id]
     ),
   delete_role_permission: (role_id) =>
-    pool.query("DELETE FROM permission WHERE role_id = $1", [role_id]),
+    pool.query('DELETE FROM permission WHERE role_id = $1', [role_id]),
   delete_role_permission_by_company_id: (company_id) =>
-    pool.query("DELETE FROM permission WHERE company_id = $1", [company_id]),
+    pool.query('DELETE FROM permission WHERE company_id = $1', [company_id]),
   check_if_verified_email: (email) =>
-    pool.query("SELECT is_email_auth FROM users WHERE email = $1", [email]),
+    pool.query('SELECT is_email_auth FROM users WHERE email = $1', [email]),
   verify_user_email: (email) =>
-    pool.query("UPDATE users SET is_email_auth = TRUE WHERE email = $1", [
+    pool.query('UPDATE users SET is_email_auth = TRUE WHERE email = $1', [
       email,
     ]),
   get_guide_by_group_id: (group_id) =>
@@ -1745,11 +1734,11 @@ const query = {
     ),
   create_product_group: (product_id, group_id) =>
     pool.query(
-      "INSERT INTO group_product (product_id, group_id) VALUES ($1, $2)",
+      'INSERT INTO group_product (product_id, group_id) VALUES ($1, $2)',
       [product_id, group_id]
     ),
   delete_product_group: (product_id) =>
-    pool.query("DELETE FROM group_product WHERE product_id = $1", [product_id]),
+    pool.query('DELETE FROM group_product WHERE product_id = $1', [product_id]),
 
   get_hierarchy_by_group_id: (group_id) =>
     pool.query(
@@ -1787,7 +1776,7 @@ const query = {
   get_user_list_by_company_id: (company_id) => {
     let whereQuery = `US.company_id = '${company_id}' `;
 
-    if (company_id === "null") {
+    if (company_id === 'null') {
       whereQuery = `US.company_id is null `;
     }
     return pool.query(
@@ -1800,8 +1789,8 @@ const query = {
             LEFT JOIN role AS RL ON UR.role_id = RL.id
             LEFT JOIN user_group AS UG ON UG.user_id = US.id
             WHERE ` +
-      whereQuery +
-      `
+        whereQuery +
+        `
             ORDER BY LOWER(US.first_name) ASC
             `
     );
@@ -1817,12 +1806,12 @@ const query = {
       ORDER BY LOWER(US.first_name) ASC
     `),
   get_assignable_user_list: (
-      user_id,
-      privacy_level_text,
-      group_id,
-      limit,
-      keyword
-    ) =>
+    user_id,
+    privacy_level_text,
+    group_id,
+    limit,
+    keyword
+  ) =>
     pool.query(
       `
         SELECT id, first_name, last_name, email, profile_url
@@ -1847,12 +1836,12 @@ const query = {
       [guide_id]
     ),
   create_guide_group: (guide_id, group_id) =>
-    pool.query("INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)", [
+    pool.query('INSERT INTO guide_group (guide_id, group_id) VALUES ($1, $2)', [
       guide_id,
       group_id,
     ]),
   delete_guide_group: (guide_id) =>
-    pool.query("DELETE FROM guide_group WHERE guide_id = $1", [guide_id]),
+    pool.query('DELETE FROM guide_group WHERE guide_id = $1', [guide_id]),
   get_attachable_guide: (privacy_level, company_id, group_id) => {
     return pool.query(
       `SELECT DISTINCT id, * FROM get_attachable_guide_list('${privacy_level}', '${company_id}', array[${group_id}])`
@@ -1860,7 +1849,7 @@ const query = {
   },
   get_steps_by_guide_id: (guide_id) =>
     pool.query(
-      "SELECT id, title, description, sequence FROM step WHERE guide_id = $1",
+      'SELECT id, title, description, sequence FROM step WHERE guide_id = $1',
       [guide_id]
     ),
   get_resource_group_by_resource_id: (resource_id) =>
@@ -1875,16 +1864,16 @@ const query = {
     ),
   create_resource_group: (resource_id, group_id) =>
     pool.query(
-      "INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)",
+      'INSERT INTO resource_group (resource_id, group_id) VALUES ($1, $2)',
       [resource_id, group_id]
     ),
   delete_resource_group: (resource_id) =>
-    pool.query("DELETE FROM resource_group WHERE resource_id = $1", [
+    pool.query('DELETE FROM resource_group WHERE resource_id = $1', [
       resource_id,
     ]),
   get_users_count_by_company_id: (company_id) =>
     pool.query(
-      "SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1",
+      'SELECT US.id FROM users AS US JOIN company AS CM ON CM.id = US.company_id WHERE CM.id = $1',
       [company_id]
     ),
   get_all_groups: () =>
@@ -1957,32 +1946,32 @@ const query = {
       [id]
     ),
   accept_company_invitation: (company_id, email) =>
-    pool.query("UPDATE users SET company_id = $1 WHERE email = $2", [
+    pool.query('UPDATE users SET company_id = $1 WHERE email = $2', [
       company_id,
       email,
     ]),
   check_user_in_user_group: (user_id, group_id) =>
     pool.query(
-      "SELECT id FROM user_group WHERE user_id = $1 AND group_id = $2",
+      'SELECT id FROM user_group WHERE user_id = $1 AND group_id = $2',
       [user_id, group_id]
     ),
   get_total_assignable_guides_count: () =>
-    pool.query("SELECT count(*) as total_count FROM get_checklist()"),
+    pool.query('SELECT count(*) as total_count FROM get_checklist()'),
   get_assignable_guides_list: (company_id) =>
-    pool.query("SELECT * FROM get_checklist() WHERE company_id = $1", [
+    pool.query('SELECT * FROM get_checklist() WHERE company_id = $1', [
       company_id,
     ]),
   get_assignable_guides_list_for_user: (id, page, limit) =>
     pool.query(
       `
       SELECT * FROM get_checklist_for_user($1) 
-      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+      ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [id]
     ),
   get_total_assignable_guides_count_for_user: (id) =>
     pool.query(
-      "SELECT count(*) as total_count FROM get_checklist_for_user($1)",
+      'SELECT count(*) as total_count FROM get_checklist_for_user($1)',
       [id]
     ),
   get_assignable_guide_detail: (id) =>
@@ -2004,22 +1993,22 @@ const query = {
       [guide_id]
     ),
   assign_user_to_guide: (
-      guide_id,
-      creator_id,
-      receiver_id,
-      is_multiple_report
-    ) =>
+    guide_id,
+    creator_id,
+    receiver_id,
+    is_multiple_report
+  ) =>
     pool.query(
-      "INSERT INTO guide_assign (guide_id, creator_id, receiver_id, is_multiple_report) VALUES ($1, $2, $3, $4) RETURNING *",
+      'INSERT INTO guide_assign (guide_id, creator_id, receiver_id, is_multiple_report) VALUES ($1, $2, $3, $4) RETURNING *',
       [guide_id, creator_id, receiver_id, is_multiple_report]
     ),
   edit_is_multiple_report: (id, is_multiple_report) =>
     pool.query(
-      "UPDATE guide_assign SET is_multiple_report = $2 WHERE id = $1 RETURNING *",
+      'UPDATE guide_assign SET is_multiple_report = $2 WHERE id = $1 RETURNING *',
       [id, is_multiple_report]
     ),
   remove_guide_from_user: (id) =>
-    pool.query("DELETE FROM guide_assign WHERE id = $1", [id]),
+    pool.query('DELETE FROM guide_assign WHERE id = $1', [id]),
   get_my_job_list: (id) =>
     pool.query(
       `
@@ -2067,20 +2056,15 @@ const query = {
     ),
   get_report_time_finished: (user_id, guide_id) =>
     pool.query(
-      "SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC",
+      'SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC',
       [user_id, guide_id]
     ),
   find_user_from_guide_assign: (guide_id, user_id) =>
     pool.query(
-      "SELECT id FROM guide_assign WHERE guide_id = $1 AND receiver_id = $2",
+      'SELECT id FROM guide_assign WHERE guide_id = $1 AND receiver_id = $2',
       [guide_id, user_id]
     ),
-  get_daily_report: ({
-      company_id,
-      from,
-      to,
-      creator_id
-    }) =>
+  get_daily_report: ({ company_id, from, to, creator_id }) =>
     pool.query(
       `
       SELECT date_string, count(id)
@@ -2095,18 +2079,13 @@ const query = {
         WHERE GD.company_id = $1
           AND RP.time_finish >= $2
           AND RP.time_finish <= $3
-          ${creator_id ? `AND RP.creator_id = '${creator_id}'` : ""}
+          ${creator_id ? `AND RP.creator_id = '${creator_id}'` : ''}
       ) AS INNER_TABLE
       GROUP BY date_string
       `,
       [company_id, from, to]
     ),
-  get_daily_progress: ({
-      company_id,
-      from,
-      to,
-      creator_id
-    }) =>
+  get_daily_progress: ({ company_id, from, to, creator_id }) =>
     pool.query(
       `
       SELECT date_string, sum(total_task) AS total_task, sum(answered_task) AS answered_task
@@ -2123,7 +2102,7 @@ const query = {
           WHERE GD.company_id = $1
             AND RP.time_finish >= $2
             AND RP.time_finish <= $3
-            ${creator_id ? `AND RT.creator_id = '${creator_id}'` : ""}
+            ${creator_id ? `AND RT.creator_id = '${creator_id}'` : ''}
       ) AS INNER_TABLE
       GROUP BY date_string
       `,
@@ -2210,82 +2189,74 @@ const query = {
       [name]
     ),
   get_accessible_user_list: (guide_id) =>
-    pool.query("SELECT * FROM get_accessible_user_list($1)", [guide_id]),
+    pool.query('SELECT * FROM get_accessible_user_list($1)', [guide_id]),
   set_user_as_company_admin: (id) =>
-    pool.query("UPDATE users SET is_company_admin = true WHERE id = $1", [id]),
+    pool.query('UPDATE users SET is_company_admin = true WHERE id = $1', [id]),
   revoke_user_as_company_admin: (id) =>
-    pool.query("UPDATE users SET is_company_admin = false WHERE id = $1", [id]),
+    pool.query('UPDATE users SET is_company_admin = false WHERE id = $1', [id]),
   ban_user: (id) =>
-    pool.query("UPDATE users SET is_banned = true WHERE id = $1", [id]),
+    pool.query('UPDATE users SET is_banned = true WHERE id = $1', [id]),
   unban_user: (id) =>
-    pool.query("UPDATE users SET is_banned = false WHERE id = $1", [id]),
+    pool.query('UPDATE users SET is_banned = false WHERE id = $1', [id]),
   get_attached_resource_id: (guide_id) =>
     pool.query(
-      "SELECT attached_resource_id FROM guide_attach WHERE guide_id = $1",
+      'SELECT attached_resource_id FROM guide_attach WHERE guide_id = $1',
       [guide_id]
     ),
   delete_attached_resource: (guide_id, resource_id) =>
     pool.query(
-      "DELETE FROM guide_attach WHERE guide_id = $1 AND attached_resource_id = $2",
+      'DELETE FROM guide_attach WHERE guide_id = $1 AND attached_resource_id = $2',
       [guide_id, resource_id]
     ),
   create_guide_history: ({
-      guide_id,
-      action,
-      title,
-      version,
-      comment,
-      updated_by,
-      time_updated,
-    }) =>
+    guide_id,
+    action,
+    title,
+    version,
+    comment,
+    updated_by,
+    time_updated,
+  }) =>
     pool.query(
-      "INSERT INTO guide_history (guide_id, action, title, version, comment, updated_by, time_updated) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *",
+      'INSERT INTO guide_history (guide_id, action, title, version, comment, updated_by, time_updated) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
       [guide_id, action, title, version, comment, updated_by, time_updated]
     ),
   create_guide_attach_history: (guide_history_id, resource_id) =>
     pool.query(
-      "INSERT INTO guide_attach_history (guide_history_id, resource_id) VALUES ($1, $2)",
+      'INSERT INTO guide_attach_history (guide_history_id, resource_id) VALUES ($1, $2)',
       [guide_history_id, resource_id]
     ),
-  update_guide_ai_learn: ({
-      guide_id,
-      learn_by,
-      time_learn
-    }) =>
+  update_guide_ai_learn: ({ guide_id, learn_by, time_learn }) =>
     pool.query(
-      "UPDATE guide_ai_learn SET learn_by = $2, time_learn = $3 WHERE guide_id = $1 RETURNING *",
+      'UPDATE guide_ai_learn SET learn_by = $2, time_learn = $3 WHERE guide_id = $1 RETURNING *',
       [guide_id, learn_by, time_learn]
     ),
-  create_guide_ai_learn: ({
-      guide_id,
-      learn_by,
-      time_learn
-    }) =>
+  create_guide_ai_learn: ({ guide_id, learn_by, time_learn }) =>
     pool.query(
-      "INSERT INTO guide_ai_learn (guide_id, learn_by, time_learn) VALUES ($1, $2, $3) RETURNING *",
+      'INSERT INTO guide_ai_learn (guide_id, learn_by, time_learn) VALUES ($1, $2, $3) RETURNING *',
       [guide_id, learn_by, time_learn]
     ),
   check_guide_ai_learn: (guide_id) =>
-    pool.query("SELECT guide_id FROM guide_ai_learn WHERE guide_id = $1", [
+    pool.query('SELECT guide_id FROM guide_ai_learn WHERE guide_id = $1', [
       guide_id,
     ]),
   get_checklist_detail: (guide_id) =>
-    pool.query("SELECT title, description FROM guide WHERE id = $1", [
+    pool.query('SELECT title, description FROM guide WHERE id = $1', [
       guide_id,
     ]),
   delete_guide_ai_learn: (guide_id) =>
-    pool.query("DELETE FROM guide_ai_learn WHERE guide_id = $1", [guide_id]),
+    pool.query('DELETE FROM guide_ai_learn WHERE guide_id = $1', [guide_id]),
   create_report_prediction: ({
-      report_id,
-      prediction_true,
-      prediction_false,
-    }) =>
+    report_id,
+    prediction_true,
+    prediction_false,
+  }) =>
     pool.query(
-      "INSERT INTO report_prediction (report_id, prediction_true, prediction_false) VALUES ($1, $2, $3) RETURNING *",
+      'INSERT INTO report_prediction (report_id, prediction_true, prediction_false) VALUES ($1, $2, $3) RETURNING *',
       [report_id, prediction_true, prediction_false]
     ),
   update_guide_thumbnail_url: (guide_id, thumbnail_url) =>
-    pool.query("UPDATE guide SET thumbnail_url = $2 WHERE id = $1", [
+    pool.query('UPDATE guide SET thumbnail_url = $2 WHERE id = $1', [
       guide_id,
       thumbnail_url,
     ]),
@@ -2304,7 +2275,7 @@ const query = {
       WHERE RS.company_id = $1
         `,
       [company_id]
-    )
+    );
   },
   get_streaming_usage_by_company: (company_id, start, end) =>
     pool.query(
@@ -2442,21 +2413,21 @@ const query = {
       [report_id]
     ),
   get_accessible_feature_list: (user_id) =>
-    pool.query("SELECT * FROM get_accessible_feature_list($1)", [user_id]),
+    pool.query('SELECT * FROM get_accessible_feature_list($1)', [user_id]),
   get_submenus_for_company: (parent_id) =>
     pool.query(
       `SELECT * FROM feature AS FT WHERE FT.parent_id = $1 AND FT.type != 'BUTTON' ORDER BY FT.sequence`,
       [parent_id]
     ),
   init_company_setting: (company_id) =>
-    pool.query("SELECT * FROM init_company_setting($1)", [company_id]),
+    pool.query('SELECT * FROM init_company_setting($1)', [company_id]),
   create_user_role: (user_id, role_id) =>
-    pool.query("INSERT INTO user_role (user_id, role_id) VALUES ($1, $2)", [
+    pool.query('INSERT INTO user_role (user_id, role_id) VALUES ($1, $2)', [
       user_id,
       role_id,
     ]),
   modify_user_role: (user_id, role_id) =>
-    pool.query("UPDATE user_role SET role_id = $2 WHERE user_id = $1", [
+    pool.query('UPDATE user_role SET role_id = $2 WHERE user_id = $1', [
       user_id,
       role_id,
     ]),
@@ -2469,22 +2440,17 @@ const query = {
     pool.query(`SELECT * FROM user_role WHERE ${key} = $1`, [value]),
   get_company_default_role: (company_id) =>
     pool.query(
-      "SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE",
+      'SELECT * FROM role WHERE company_id = $1 AND is_default = TRUE',
       [company_id]
     ),
   check_module_accessibility: (user_id, feature_id) =>
-    pool.query("SELECT * FROM check_module_accessibility($1, $2)", [
+    pool.query('SELECT * FROM check_module_accessibility($1, $2)', [
       user_id,
       feature_id,
     ]),
-  create_user_log: ({
-      user_id,
-      feature_id,
-      ip_address,
-      mac_address
-    }) =>
+  create_user_log: ({ user_id, feature_id, ip_address, mac_address }) =>
     pool.query(
-      "INSERT INTO user_log (user_id, feature_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)",
+      'INSERT INTO user_log (user_id, feature_id, ip_address, mac_address) VALUES ($1, $2, $3, $4)',
       [user_id, feature_id, ip_address, mac_address]
     ),
   get_personal_access_log: (user_id, sort_key, sort_order, page, limit) =>
@@ -2496,8 +2462,8 @@ const query = {
       LEFT OUTER JOIN feature AS FT
         ON FT.id = UL.feature_id
       WHERE UL.user_id = $1
-      ${sort_key ? `ORDER BY ${sort_key}` : ""}
-      ${sort_key && sort_order ? sort_order : ""}
+      ${sort_key ? `ORDER BY ${sort_key}` : ''}
+      ${sort_key && sort_order ? sort_order : ''}
       OFFSET ${page * limit} LIMIT ${limit}
       `,
       [user_id]
@@ -2526,8 +2492,8 @@ const query = {
       LEFT OUTER JOIN feature AS FT
         ON FT.id = UL.feature_id
       WHERE US.company_id = $1
-      ${sort_key ? `ORDER BY ${sort_key}` : ""}
-      ${sort_key && sort_order ? sort_order : ""}
+      ${sort_key ? `ORDER BY ${sort_key}` : ''}
+      ${sort_key && sort_order ? sort_order : ''}
       OFFSET ${page * limit} LIMIT ${limit}
       `,
       [company_id]
@@ -2554,19 +2520,19 @@ const query = {
       [user_id, feature_id, token]
     ),
   get_guide_by_id: (id) =>
-    pool.query("SELECT id FROM guide WHERE id = $1", [id]),
+    pool.query('SELECT id FROM guide WHERE id = $1', [id]),
   get_resource_by_id: (id) =>
-    pool.query("SELECT id FROM resource WHERE id = $1", [id]),
+    pool.query('SELECT id FROM resource WHERE id = $1', [id]),
   get_existing_resource_list: (array) =>
     pool.query(`SELECT * FROM get_existing_resource_list($1)`, [array]),
   create_guide_download: (guide_id, user_id) =>
     pool.query(
-      "INSERT INTO guide_download (guide_id, user_id) VALUES ($1, $2)",
+      'INSERT INTO guide_download (guide_id, user_id) VALUES ($1, $2)',
       [guide_id, user_id]
     ),
   create_resource_download: (resource_id, user_id) =>
     pool.query(
-      "INSERT INTO resource_down (resource_id, user_id) VALUES ($1, $2)",
+      'INSERT INTO resource_down (resource_id, user_id) VALUES ($1, $2)',
       [resource_id, user_id]
     ),
   check_liked_content: (guide_id, user_id) =>
@@ -2581,27 +2547,27 @@ const query = {
 
   check_liked_guide: (guide_id, user_id) =>
     pool.query(
-      "SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2",
+      'SELECT id FROM guide_like WHERE guide_id = $1 AND user_id = $2',
       [guide_id, user_id]
     ),
   create_guide_like: (guide_id, user_id) =>
-    pool.query("INSERT INTO guide_like (guide_id, user_id) VALUES ($1, $2)", [
+    pool.query('INSERT INTO guide_like (guide_id, user_id) VALUES ($1, $2)', [
       guide_id,
       user_id,
     ]),
   delete_guide_like: (guide_id, user_id) =>
-    pool.query("DELETE FROM guide_like WHERE guide_id = $1 AND user_id = $2", [
+    pool.query('DELETE FROM guide_like WHERE guide_id = $1 AND user_id = $2', [
       guide_id,
       user_id,
     ]),
   get_arc_guide_like_count: (guide_id) =>
     pool.query(
-      "SELECT count(*) AS like_count FROM guide_like WHERE guide_id = $1",
+      'SELECT count(*) AS like_count FROM guide_like WHERE guide_id = $1',
       [guide_id]
     ),
   get_comments_count_by_guide_id: (guide_id) =>
     pool.query(
-      "SELECT count(*) AS total_count FROM guide_comment WHERE guide_id = $1",
+      'SELECT count(*) AS total_count FROM guide_comment WHERE guide_id = $1',
       [guide_id]
     ),
   get_comments_by_guide_id: (guide_id, limit) =>
@@ -2612,51 +2578,51 @@ const query = {
     LEFT JOIN users AS MU ON GC.mentioned_user_id = MU.id
     WHERE GC.guide_id = $1
     ORDER BY COALESCE(GC.parent_id, GC.id), GC.parent_id IS NOT NULL, GC.id
-    ${limit === "null" ? "" : "LIMIT 10"}
+    ${limit === 'null' ? '' : 'LIMIT 10'}
     `,
       [guide_id]
     ),
   create_guide_comment: ({
-      guide_id,
-      parent_id,
-      user_id,
-      comment,
-      mentioned_user_id,
-    }) =>
+    guide_id,
+    parent_id,
+    user_id,
+    comment,
+    mentioned_user_id,
+  }) =>
     pool.query(
-      "INSERT INTO guide_comment (guide_id, parent_id, user_id, comment, mentioned_user_id) VALUES ($1, $2, $3, $4, $5)",
+      'INSERT INTO guide_comment (guide_id, parent_id, user_id, comment, mentioned_user_id) VALUES ($1, $2, $3, $4, $5)',
       [guide_id, parent_id, user_id, comment, mentioned_user_id]
     ),
   update_guide_comment: (comment, id) =>
-    pool.query("UPDATE guide_comment SET comment = $1 WHERE id = $2", [
+    pool.query('UPDATE guide_comment SET comment = $1 WHERE id = $2', [
       comment,
       id,
     ]),
   delete_guide_comment: (id) =>
-    pool.query("DELETE FROM guide_comment WHERE id = $1", [id]),
+    pool.query('DELETE FROM guide_comment WHERE id = $1', [id]),
   check_liked_resource: (resource_id, user_id) =>
     pool.query(
-      "SELECT id FROM resource_like WHERE resource_id = $1 AND user_id = $2",
+      'SELECT id FROM resource_like WHERE resource_id = $1 AND user_id = $2',
       [resource_id, user_id]
     ),
   create_resource_like: (resource_id, user_id) =>
     pool.query(
-      "INSERT INTO resource_like (resource_id, user_id) VALUES ($1, $2)",
+      'INSERT INTO resource_like (resource_id, user_id) VALUES ($1, $2)',
       [resource_id, user_id]
     ),
   delete_resource_like: (resource_id, user_id) =>
     pool.query(
-      "DELETE FROM resource_like WHERE resource_id = $1 AND user_id = $2",
+      'DELETE FROM resource_like WHERE resource_id = $1 AND user_id = $2',
       [resource_id, user_id]
     ),
   get_resource_like_count: (resource_id) =>
     pool.query(
-      "SELECT count(*) AS like_count FROM resource_like WHERE resource_id = $1",
+      'SELECT count(*) AS like_count FROM resource_like WHERE resource_id = $1',
       [resource_id]
     ),
   get_comments_count_by_resource_id: (resource_id) =>
     pool.query(
-      "SELECT count(*) AS total_count FROM resource_comment WHERE resource_id = $1",
+      'SELECT count(*) AS total_count FROM resource_comment WHERE resource_id = $1',
       [resource_id]
     ),
   get_comments_by_resource_id: (resource_id, limit) =>
@@ -2667,28 +2633,28 @@ const query = {
     LEFT JOIN users AS MU ON RC.mentioned_user_id = MU.id
     WHERE RC.resource_id = $1
     ORDER BY COALESCE(RC.parent_id, RC.id), RC.parent_id IS NOT NULL, RC.id
-    ${limit === "null" ? "" : "LIMIT 10"}
+    ${limit === 'null' ? '' : 'LIMIT 10'}
     `,
       [resource_id]
     ),
   create_resource_comment: ({
-      resource_id,
-      parent_id,
-      user_id,
-      comment,
-      mentioned_user_id,
-    }) =>
+    resource_id,
+    parent_id,
+    user_id,
+    comment,
+    mentioned_user_id,
+  }) =>
     pool.query(
-      "INSERT INTO resource_comment (resource_id, parent_id, user_id, comment, mentioned_user_id) VALUES ($1, $2, $3, $4, $5)",
+      'INSERT INTO resource_comment (resource_id, parent_id, user_id, comment, mentioned_user_id) VALUES ($1, $2, $3, $4, $5)',
       [resource_id, parent_id, user_id, comment, mentioned_user_id]
     ),
   update_resource_comment: (comment, id) =>
-    pool.query("UPDATE resource_comment SET comment = $1 WHERE id = $2", [
+    pool.query('UPDATE resource_comment SET comment = $1 WHERE id = $2', [
       comment,
       id,
     ]),
   delete_resource_comment: (id) =>
-    pool.query("DELETE FROM resource_comment WHERE id = $1", [id]),
+    pool.query('DELETE FROM resource_comment WHERE id = $1', [id]),
   get_related_arc_by_resource_id: (id) =>
     pool.query(
       `
@@ -2850,15 +2816,15 @@ const query = {
                 distinct on (US.id) US.id
               FROM users AS US
               WHERE 1=1
-                ${company_id ? `AND US.company_id = '${company_id}'` : ""}
+                ${company_id ? `AND US.company_id = '${company_id}'` : ''}
                 ${
-                  status === "active"
-                    ? " AND US.is_email_auth = TRUE AND US.is_banned = FALSE"
-                    : status === "suspended"
-                    ? " AND US.is_banned = TRUE"
-                    : status === "not authorized"
-                    ? " AND US.is_email_auth = FALSE"
-                    : ""
+                  status === 'active'
+                    ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+                    : status === 'suspended'
+                    ? ' AND US.is_banned = TRUE'
+                    : status === 'not authorized'
+                    ? ' AND US.is_email_auth = FALSE'
+                    : ''
                 } 
                 ${
                   keyword
@@ -2868,7 +2834,7 @@ const query = {
                         LOWER(US.last_name) like LOWER('%${keyword}%') OR
                         LOWER(US.email) like LOWER('%${keyword}%')
                       )`
-                    : ""
+                    : ''
                 }
             ) AS INNER_TABLE
             `,
@@ -2909,15 +2875,15 @@ const query = {
           LEFT OUTER JOIN role as R
               ON UR.role_id = R.id
           WHERE 1=1
-            ${company_id ? `AND US.company_id = '${company_id}'` : ""}
+            ${company_id ? `AND US.company_id = '${company_id}'` : ''}
             ${
-              status === "active"
-                ? " AND US.is_email_auth = TRUE AND US.is_banned = FALSE"
-                : status === "suspended"
-                ? " AND US.is_banned = TRUE"
-                : status === "not authorized"
-                ? " AND US.is_email_auth = FALSE"
-                : ""
+              status === 'active'
+                ? ' AND US.is_email_auth = TRUE AND US.is_banned = FALSE'
+                : status === 'suspended'
+                ? ' AND US.is_banned = TRUE'
+                : status === 'not authorized'
+                ? ' AND US.is_email_auth = FALSE'
+                : ''
             }    
         ) AS INNER_TABLE
         WHERE 1=1
@@ -2929,11 +2895,11 @@ const query = {
                 LOWER(last_name) like LOWER('%${keyword}%') OR
                 LOWER(email) like LOWER('%${keyword}%')
               )`
-            : ""
+            : ''
         }
-          ${sort_key ? `ORDER BY ${sort_key}` : ""}
-          ${sort_key && sort_order ? sort_order : ""}
-          ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+          ${sort_key ? `ORDER BY ${sort_key}` : ''}
+          ${sort_key && sort_order ? sort_order : ''}
+          ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
         `,
       []
     );
@@ -2968,8 +2934,8 @@ const query = {
       [user_id, is_company_admin]
     ),
   get_invite_user_list_by_company: (company_id, email) => {
-    let strEmail = "";
-    if (email !== "null") {
+    let strEmail = '';
+    if (email !== 'null') {
       strEmail =
         " and( lower(split_part(US.email,'@',1)) LIKE lower('%" +
         email +
@@ -2987,8 +2953,8 @@ const query = {
         US.id, US.email, US.first_name, US.last_name, US.profile_url, US.company_id
         FROM users AS US
         WHERE US.company_id = $1` +
-      strEmail +
-      `ORDER BY LOWER(US.first_name) ASC`,
+        strEmail +
+        `ORDER BY LOWER(US.first_name) ASC`,
       [company_id]
     );
   },
@@ -3005,16 +2971,16 @@ const query = {
     ),
   update_resource_thumbnail_name: (resource_id, folder, thumbnail_name) =>
     pool.query(
-      "UPDATE resource SET folder=$2, thumbnail_name = $3 WHERE id = $1",
+      'UPDATE resource SET folder=$2, thumbnail_name = $3 WHERE id = $1',
       [resource_id, folder, thumbnail_name]
     ),
   create_space: (
-      title,
-      privacy_level,
-      description,
-      company_id,
-      thumbnail_url
-    ) =>
+    title,
+    privacy_level,
+    description,
+    company_id,
+    thumbnail_url
+  ) =>
     pool.query(
       `INSERT INTO space
                 (title,
@@ -3054,7 +3020,7 @@ const query = {
                             VALUES
                             (
                                 $1, $2, ${
-                                  is_entry_time ? "now()" : "null"
+                                  is_entry_time ? 'now()' : 'null'
                                 }, $3, $4, $5
                             )
                 ON CONFLICT ON CONSTRAINT uq_space_id_user_id DO UPDATE SET time_entry = now(), feature_id = $5, time_exit = null, time_disconnect = null
@@ -3063,10 +3029,7 @@ const query = {
     );
   },
 
-  update_user_space_join_time: (
-    space_id,
-    user_id,
-  ) => {
+  update_user_space_join_time: (space_id, user_id) => {
     return pool.query(
       `update space_users set time_entry = now(), time_disconnect=null where space_id=$1 and user_id=$2`,
       [space_id, user_id]
@@ -3126,7 +3089,7 @@ const query = {
     if (is_paging)
       pagingQuery = `OFFSET ${current_page * view_count} limit ${view_count}`;
 
-    if (keywords !== undefined && keywords !== "null") {
+    if (keywords !== undefined && keywords !== 'null') {
       keywords = JSON.parse(keywords);
       keywords.forEach((element) => {
         if (element.keyword) {
@@ -3147,9 +3110,9 @@ const query = {
                     LEFT OUTER JOIN users AS u
                         ON su.user_id = u.id
             WHERE  (1=1 AND s.time_finish IS NULL ` +
-      where +
-      ")" +
-      searchQuery
+        where +
+        ')' +
+        searchQuery
     );
   },
   get_space_by_space_id: (space_id) => {
@@ -3492,7 +3455,7 @@ const query = {
 
   get_report_time_finished: (user_id, guide_id) =>
     pool.query(
-      "SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC",
+      'SELECT guide_id, id AS report_id, time_finish FROM report WHERE creator_id = $1 AND guide_id = $2 ORDER BY time_finish DESC',
       [user_id, guide_id]
     ),
 
@@ -3503,22 +3466,22 @@ const query = {
     ),
 
   get_user_download_by_user_id: (user_id) =>
-    pool.query("SELECT profile_url AS url FROM users WHERE id = $1", [user_id]),
+    pool.query('SELECT profile_url AS url FROM users WHERE id = $1', [user_id]),
 
   get_space_download_by_space_id: (space_id) =>
-    pool.query("SELECT thumbnail_url AS url FROM space WHERE id = $1", [
+    pool.query('SELECT thumbnail_url AS url FROM space WHERE id = $1', [
       user_id,
     ]),
 
   save_company_group: (company_id, level, name) =>
     pool.query(
-      "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
+      'INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)',
       [company_id, level, name]
     ),
 
   save_company_group: (company_id, level, name) =>
     pool.query(
-      "INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)",
+      'INSERT INTO company_group (company_id, level, name) VALUES ($1, $2, $3)',
       [company_id, level, name]
     ),
 
@@ -3726,20 +3689,20 @@ const query = {
               LOWER(us.last_name) like LOWER('%${keyword}%') OR
               LOWER(us.email) like LOWER('%${keyword}%')
             )`
-          : ""
+          : ''
       }
       ) AS INNER_TABLE`,
       [id]
     ),
 
   get_profile_favorite_users: (
-      id,
-      sort_key,
-      sort_order,
-      page,
-      limit,
-      keyword
-    ) =>
+    id,
+    sort_key,
+    sort_order,
+    page,
+    limit,
+    keyword
+  ) =>
     pool.query(
       `
       SELECT target_user_id as id, email, company_name, first_name, last_name, profile_url
@@ -3767,11 +3730,11 @@ const query = {
                 LOWER(last_name) like LOWER('%${keyword}%') OR
                 LOWER(email) like LOWER('%${keyword}%')
               )`
-            : ""
+            : ''
         }
-          ${sort_key ? `ORDER BY ${sort_key}` : ""}
-          ${sort_key && sort_order ? sort_order : ""}
-          ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ""}
+          ${sort_key ? `ORDER BY ${sort_key}` : ''}
+          ${sort_key && sort_order ? sort_order : ''}
+          ${page && limit ? `OFFSET ${page * limit} LIMIT ${limit}` : ''}
       `,
       [id]
     ),
@@ -3920,7 +3883,8 @@ const query = {
     creator_id,
     company_id,
     privacy_level,
-    version) => {
+    version
+  ) => {
     return pool.query(
       `
       INSERT INTO bundle_content (type, title, description, creator_id, time_created, company_id, privacy_level, version)
@@ -3936,13 +3900,7 @@ const query = {
         WHERE CT.name = 'bundle'
       RETURNING id
       `,
-      [title,
-        description,
-        creator_id,
-        company_id,
-        privacy_level,
-        version
-      ]
+      [title, description, creator_id, company_id, privacy_level, version]
     );
   },
 
@@ -3955,12 +3913,7 @@ const query = {
     );
   },
 
-  update_bundle_content: (
-    id,
-    title,
-    description,
-    privacy_level,
-    version) => {
+  update_bundle_content: (id, title, description, privacy_level, version) => {
     return pool.query(
       `
       update bundle_content as bc
@@ -3971,25 +3924,16 @@ const query = {
       where id = $1
       returning id, thumbnail_url
       `,
-      [id,
-        title,
-        description,
-        privacy_level,
-        version
-      ]
+      [id, title, description, privacy_level, version]
     );
   },
 
-  update_bundle_content_thumbnail: (
-    id,
-    thumbnail) => {
+  update_bundle_content_thumbnail: (id, thumbnail) => {
     return pool.query(
       `
       update bundle_content set thumbnail_url = $2 where id=$1
       `,
-      [id,
-        thumbnail
-      ]
+      [id, thumbnail]
     );
   },
 
@@ -4014,7 +3958,13 @@ const query = {
     );
   },
 
-  insert_video_chapter: (resource_id, time, title, description, thumbnail_url) => {
+  insert_video_chapter: (
+    resource_id,
+    time,
+    title,
+    description,
+    thumbnail_url
+  ) => {
     return pool.query(
       `
       INSERT INTO chapter (resource_id, time, title, description, thumbnail_url)
@@ -4075,9 +4025,9 @@ const query = {
       [user_id]
     ),
 
-    add_note_summary: (note_id, creator_id, company_id, privacy_level) =>
+  add_note_summary: (note_id, creator_id, company_id, privacy_level) =>
     pool.query(
-        `
+      `
         WITH SI AS (
             SELECT title || '\`s note' AS title FROM space
             WHERE id = $1
@@ -4092,48 +4042,56 @@ const query = {
       [note_id, creator_id, company_id, privacy_level]
     ),
 
-    add_note_item: (note_id, space_content_id, resource_id, creator_id, title, description) =>{
+  add_note_item: (
+    note_id,
+    space_content_id,
+    resource_id,
+    creator_id,
+    title,
+    description
+  ) => {
     return pool.query(
-        `
+      `
         INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
         VALUES ($1, $2, $3, $4, $5, $6)
 
         returning id;`,
       [note_id, space_content_id, resource_id, creator_id, title, description]
-    )},
+    );
+  },
 
-    delete_note: (note_id) =>
+  delete_note: (note_id) =>
     pool.query(
-        `
+      `
         DELETE FROM note
         WHERE id = $1
         `,
       [note_id]
     ),
 
-    delete_note_item: (item_id) =>
+  delete_note_item: (item_id) =>
     pool.query(
-        `
+      `
         DELETE FROM note_item
         WHERE id = $1
         `,
       [item_id]
     ),
 
-    get_note_summary_by_id: (note_id) =>{
-        return pool.query(
-        `
+  get_note_summary_by_id: (note_id) => {
+    return pool.query(
+      `
         SELECT id, title, description, creator_id, time_created, time_updated, company_id, privacy_level
         FROM note
         WHERE id = $1
         `,
-          [note_id]
-        )
-    },
+      [note_id]
+    );
+  },
 
-    get_note_items_by_id: (note_id) =>{
-        return pool.query(
-        `
+  get_note_items_by_id: (note_id) => {
+    return pool.query(
+      `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
@@ -4149,9 +4107,9 @@ const query = {
             WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
-          [note_id]
-        )
-    },
+      [note_id]
+    );
+  },
 };
 
 module.exports = query;

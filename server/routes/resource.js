@@ -221,30 +221,8 @@ module.exports = (app) => {
 
   app.put('/api/resource', AUTHENTICATE, async (req, res) => {
     try {
-      const {
-        title,
-        description,
-        time_updated,
-        privacy_level,
-        thumbnail,
-        id,
-        type,
-      } = req.body;
-
-      // 1. update thumbnail
-      let thumbnail_name = null;
-      if (typeof thumbnail === 'string') {
-        const extractedThumbnailFile = storage.extractPathData(
-          type,
-          thumbnail,
-          id,
-          null,
-          true,
-          false
-        );
-        await storage.uploadFile(extractedThumbnailFile);
-        thumbnail_name = extractedThumbnailFile.fileName;
-      }
+      const { title, description, time_updated, privacy_level, id, type } =
+        req.body;
 
       // 2. update data
       const data = {
@@ -252,7 +230,6 @@ module.exports = (app) => {
         description,
         time_updated,
         privacy_level,
-        thumbnail_name,
         id,
       };
 

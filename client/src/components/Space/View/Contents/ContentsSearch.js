@@ -127,37 +127,43 @@ function ContentsSearch(props) {
         }
     }, []);
 
-    const renderCardList = contents.map(element =>
-        isTableView ? (
-            <ContentRow
-                key={element.id}
-                content={element}
-                onClick={(type, id) => {
-                    if (selectContent && id === selectContent.id) {
-                        onClickContent(null, null);
-                    } else {
-                        onClickContent(type, id);
-                    }
-                }}
-                onDoubleClick={onDoubleClick}
-                selectContent={selectContent}
-            />
-        ) : (
-            <ContentBox
-                key={element.id}
-                content={element}
-                onClick={(type, id) => {
-                    if (id === selectContent) {
-                        onClickContent(null, null);
-                    } else {
-                        onClickContent(type, id);
-                    }
-                }}
-                onDoubleClick={onDoubleClick}
-                selectContent={selectContent}
-            />
-        ),
-    );
+    const renderCardList = () => {
+        let data = contents.sort((a, b) => new Date(b.time_created) - new Date(a.time_created))
+        let result = [];
+        for(let element of data){
+            result.push(isTableView ? (
+                <ContentRow
+                    key={element.id}
+                    content={element}
+                    onClick={(type, id) => {
+                        if (selectContent && id === selectContent.id) {
+                            onClickContent(null, null);
+                        } else {
+                            onClickContent(type, id);
+                        }
+                    }}
+                    onDoubleClick={onDoubleClick}
+                    selectContent={selectContent}
+                />
+            ) : (
+                <ContentBox
+                    key={element.id}
+                    content={element}
+                    onClick={(type, id) => {
+                        if (id === selectContent) {
+                            onClickContent(null, null);
+                        } else {
+                            onClickContent(type, id);
+                        }
+                    }}
+                    onDoubleClick={onDoubleClick}
+                    selectContent={selectContent}
+                />
+            ),
+        )
+        }
+        return result
+    };
 
     return (
         <>
@@ -203,7 +209,7 @@ function ContentsSearch(props) {
                 </div>
                 <div className={isTableView ? 'ContentList Table' : 'ContentList Card'}>
                     <>
-                        {renderCardList}
+                        {renderCardList()}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
                     </>
                 </div>
