@@ -1,4 +1,5 @@
 const {RtcTokenBuilder, RtmTokenBuilder, RtcRole, RtmRole} = require('agora-access-token');
+const {encodeAES, decodeAES} = require('../utils/cipher');
 const logger = require('./logger')('agora.js');
 
 function issueToken(channelName, userID) {
@@ -8,10 +9,8 @@ function issueToken(channelName, userID) {
         const expirationTimeInSeconds = 3600;
         const currentTimestamp = Math.floor(Date.now() / 1000);
         const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds;
-        const appID = process.env.AGORA_APP_ID;
-        const cert = process.env.AGORA_CERT;
-    
-    
+        const appID = encodeAES(process.env.AGORA_APP_ID);
+        const cert = encodeAES(process.env.AGORA_CERT);
     
         const token = RtcTokenBuilder.buildTokenWithUid(appID, cert, channelName, uid, role, privilegeExpiredTs);
         logger.info('Token with integer number Uid: ' + token);
