@@ -4,7 +4,7 @@ const { hashPassword, decodeToken, createRefreshToken, createTokenSet, AUTHENTIC
 const apiFilter = require("../utils/api_filter");
 const url = require("url");
 const logger = require("../utils/logger")("auth.js");
-const { encodeAES } = require("../utils/crypto_rsa.js");
+const { encodeAES } = require("../utils/cipher");
 const keys = require("../../config/keys");
 
 module.exports = app => {

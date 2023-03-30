@@ -206,9 +206,16 @@ export const subscribeHubSocket = (
                     }
                 }
 
+                if (transaction.event === types.AGORA_UID) {
+                    console.log(`received agora uid mapping : ${JSON.stringify(transaction.data)}`);
+                }
+
                 if (transaction.event === types.USER_SPACE_JOIN) {
                     let space = store.getState().space;
                     const data = transaction.data.user;
+
+                    //for agora uid test
+                    agoraUidSocket(spaceID, currentUserID, 1234567890);
 
                     if (data.is_owner) {
                         space = {
@@ -678,6 +685,24 @@ const joinHubSocket = (spaceID, currentUserID) => {
             data: {
                 space_id: spaceID,
                 user_id: currentUserID,
+            },
+        },
+    ]);
+};
+
+
+const agoraUidSocket = (spaceID, currentUserID, uid) => {
+    socket.emit('zinno_event', [
+        {
+            transaction_id: uuid_v4(),
+            type: types.REQUEST,
+            option: {},
+            sender_id: currentUserID,
+            event: types.AGORA_UID,
+            data: {
+                space_id: spaceID,
+                user_id: currentUserID,
+                uid
             },
         },
     ]);
