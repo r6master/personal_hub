@@ -3,13 +3,9 @@ const { AUTHENTICATE } = require('../services/authentication');
 const apiFilter = require('../utils/api_filter');
 const logger = require('../utils/logger')('space.js');
 const storage = require('../utils/storage');
-const { encodeAES, decodeAES } = require('../utils/crypto_rsa.js');
+const { encodeAES, decodeAES } = require("../utils/cipher.js");
 const keys = require('../../config/keys');
 const url = require('url');
-const spaceProcessor = require('../processors/space_processor');
-const {
-  exportNotifyIncludeRequester,
-} = require('../gateway/socket/socket_gateway');
 const commonTypes = require('../common_types');
 const notification = require('../utils/notification');
 
