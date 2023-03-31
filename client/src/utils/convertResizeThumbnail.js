@@ -2,13 +2,12 @@ import Resizer from 'react-image-file-resizer';
 import { getBase64Async } from './getBase64Async';
 
 export const convertResizeThumbnail = (file, viewWidth, viewHeight) => {
-    console.log(file);
     return new Promise(async (resolve, reject) => {
         const fileUrl = await getBase64Async(file);
         const image = new Image();
         image.src = fileUrl;
         image.onload = e => {
-            console.log(e.target.width, e.target.height);
+            // console.log(e.target.width, e.target.height);
             if (e.target.width > viewWidth || e.target.height > viewHeight) {
                 Resizer.imageFileResizer(
                     file,
@@ -18,13 +17,13 @@ export const convertResizeThumbnail = (file, viewWidth, viewHeight) => {
                     100,
                     0,
                     async blob => {
-                        console.log(blob);
+                        // console.log(blob);
                         const url = await getBase64Async(blob);
-                        const img = new Image();
-                        img.src = url;
-                        img.onload = e => {
-                            console.log(e.target.width, e.target.height);
-                        };
+                        // const img = new Image();
+                        // img.src = url;
+                        // img.onload = e => {
+                        //     console.log(e.target.width, e.target.height);
+                        // };
                         resolve({ url: url, file: blob });
                     },
                     'blob',
