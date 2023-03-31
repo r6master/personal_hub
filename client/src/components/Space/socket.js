@@ -178,12 +178,13 @@ export const subscribeHubSocket = (
     });
 };
 
-const socketSender = (event, data, target_id) => {
+const socketSender = (isExceptSender, event, data, target_id) => {
     console.log(`send socket request (${Date.now()}) : ${event}`);
 
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,
+        isExceptSender,
         target_id,
         event,
         data,
@@ -191,67 +192,67 @@ const socketSender = (event, data, target_id) => {
 };
 
 const notifyJoinSpace = () => {
-    socketSender(types.SPACE_JOIN);
+    socketSender(true, types.SPACE_JOIN);
 };
 
 export const nofityExitSpace = () => {
-    socketSender(types.SPACE_EXIT);
+    socketSender(false, types.SPACE_EXIT);
 };
 
 export const nofityCloseSpace = () => {
-    socketSender(types.SPACE_CLOSE);
+    socketSender(false, types.SPACE_CLOSE);
 };
 
 export const nofityTakeControl = () => {
-    socketSender(types.CONTROL_TAKE);
+    socketSender(false, types.CONTROL_TAKE);
 };
 
 export const notifySendChat = (message, time) => {
-    socketSender(types.CHAT, { message, time });
+    socketSender(true, types.CHAT, { message, time });
 };
 
 export const notifyOpenContent = (content_id, option) => {
-    socketSender(types.CONTENT_OPEN, { content_id, option });
+    socketSender(false, types.CONTENT_OPEN, { content_id, option });
 };
 
 export const notifyOpenScreenShare = option => {
-    socketSender(types.SCREEN_SHARE, { option });
+    socketSender(false, types.SCREEN_SHARE, { option });
 };
 
 export const notifyOpenCam = option => {
-    socketSender(types.CAM_OPEN, { option });
+    socketSender(false, types.CAM_OPEN, { option });
 };
 
 export const notifyCloseContent = content_id => {
-    socketSender(types.CONTENT_CLOSE, { content_id });
+    socketSender(false, types.CONTENT_CLOSE, { content_id });
 };
 
 export const notifyActivateContent = content_id => {
-    socketSender(types.CONTENT_ACTIVATE, { content_id });
+    socketSender(true, types.CONTENT_ACTIVATE, { content_id });
 };
 
 export const notifyOpenRequestContent = (content_id, target_id) => {
-    socketSender(types.CONTENT_REQUEST, { content_id }, target_id);
+    socketSender(null, types.CONTENT_REQUEST, { content_id }, target_id);
 };
 
 export const notifyAddMarkup = data => {
-    socketSender(types.MARKUP_ADD, { ...data });
+    socketSender(true, types.MARKUP_ADD, { ...data });
 };
 
 export const notifyRemoveMarkup = data => {
-    socketSender(types.MARKUP_REMOVE, { ...data });
+    socketSender(true, types.MARKUP_REMOVE, { ...data });
 };
 
 export const notifyClearMarkups = data => {
-    socketSender(types.MARKUP_REMOVE_ALL, { ...data });
+    socketSender(true, types.MARKUP_REMOVE_ALL, { ...data });
 };
 
 export const notifyUpdateNavigation = data => {
-    socketSender(types.CONTENT_NAVIGATION, { ...data });
+    socketSender(true, types.CONTENT_NAVIGATION, { ...data });
 };
 
 export const notifyNote = data => {
-    socketSender(types.NOTE_ADD, { ...data });
+    socketSender(false, types.NOTE_ADD, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {

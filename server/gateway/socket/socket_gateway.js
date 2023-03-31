@@ -96,237 +96,249 @@ io.attach(httpServer, {
 // space 참가
 io.on('connection', async (socket) => {
   socket.on('zinno_event', async (transaction) => {
-    if (transaction.event === commonTypes.SPACE_JOIN) {
-      let result = await spaceProcessor.spaceJoin(
-        transaction.space_id,
-        transaction.sender_id
-      );
-
-      socket.space_id = transaction.space_id;
-      socket.user_id = transaction.sender_id;
-
-      joinUser(
-        transaction.space_id,
-        transaction.sender_id,
-        socket.id,
-        result.has_control
-      );
-
-      socket.join(transaction.space_id);
-
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        {
-          controller: result.has_control ? transaction.sender_id : undefined,
-          user: { [transaction.sender_id]: result.user },
-        }
-      );
-      return;
-    }
-
-    if (transaction.event === commonTypes.SPACE_EXIT) {
-      logger.info(
-        `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event
-      );
-      return;
-    }
-
-    if (transaction.event === commonTypes.SPACE_CLOSE) {
-      logger.info(
-        `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event
-      );
-      return;
-    }
-
-    if (transaction.event === commonTypes.CONTROL_TAKE) {
-      const result = await spaceProcessor.spaceTakeControl(
-        transaction.space_id,
-        transaction.sender_id
-      );
-
-      if (result.giver.rows.length > 0)
-        updateUserControl(
+    try {
+      let data = null;
+      if (transaction.event === commonTypes.SPACE_JOIN) {
+        let result = await spaceProcessor.spaceJoin(
           transaction.space_id,
-          result.giver.rows[0].user_id,
-          false
+          transaction.sender_id
         );
 
-      updateUserControl(transaction.space_id, result.target.user_id, true);
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        {
-          target: result.target.user_id,
-        }
-      );
-      return;
-    }
+        socket.space_id = transaction.space_id;
+        socket.user_id = transaction.sender_id;
 
-    if (transaction.event === commonTypes.CHAT) {
-      const result = await spaceProcessor.spaceChat(transaction.sender_id);
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        {
+        joinUser(
+          transaction.space_id,
+          transaction.sender_id,
+          socket.id,
+          result.has_control
+        );
+
+        socket.join(transaction.space_id);
+        data = {
+          controller: result.has_control ? transaction.sender_id : undefined,
+          user: { [transaction.sender_id]: result.user },
+        };
+      }
+
+      if (transaction.event === commonTypes.SPACE_EXIT) {
+        logger.info(
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
+        );
+      }
+
+      if (transaction.event === commonTypes.SPACE_CLOSE) {
+        logger.info(
+          `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
+        );
+      }
+
+      if (transaction.event === commonTypes.CONTROL_TAKE) {
+        const result = await spaceProcessor.spaceTakeControl(
+          transaction.space_id,
+          transaction.sender_id
+        );
+
+        if (result.giver.rows.length > 0)
+          updateUserControl(
+            transaction.space_id,
+            result.giver.rows[0].user_id,
+            false
+          );
+
+        updateUserControl(transaction.space_id, result.target.user_id, true);
+        data = {
+          target: result.target.user_id,
+        };
+      }
+
+      if (transaction.event === commonTypes.CHAT) {
+        const result = await spaceProcessor.spaceChat(transaction.sender_id);
+        data = {
           ...transaction.data,
           sender: result,
+        };
+      }
+
+      if (transaction.event === commonTypes.CONTENT_OPEN) {
+        const result = await spaceContentProcessor.spaceContentOpen(
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.data
+        );
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.CAM_OPEN) {
+        const result = await spaceContentProcessor.spaceCamOpen(
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.data
+        );
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.SCREEN_SHARE) {
+        const result = await spaceContentProcessor.spaceScreenShare(
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.data
+        );
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.CONTENT_CLOSE) {
+        const result = await spaceContentProcessor.spaceContentClose(
+          transaction.sender_id,
+          transaction.data
+        );
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
+        const result = await spaceContentProcessor.spaceContentActivate(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.CONTENT_REQUEST) {
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.MARKUP_ADD) {
+        if (transaction.data.mode !== commonTypes.POINTING_TOOL)
+          await spaceContentProcessor.spaceContentAddMarkup(transaction.data);
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.MARKUP_REMOVE) {
+        await spaceContentProcessor.spaceContentRemove(transaction.data);
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.MARKUP_REMOVE_ALL) {
+        await spaceContentProcessor.spaceContentRemoveAllMarkup(
+          transaction.data
+        );
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.CONTENT_NAVIGATION) {
+        await spaceContentProcessor.spaceContentAddControl(transaction.data);
+        data = transaction.data;
+      }
+
+      if (transaction.event === commonTypes.NOTE_ADD) {
+        const result = await spaceContentProcessor.spaceNoteAdd(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+      if (transaction.target_id) {
+        let user = findUser(transaction.space_id, transaction.target_id);
+        responseRequester(
+          user.socketID,
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.event,
+          data
+        );
+        return;
+      }
+
+      if (transaction.isExceptSender) {
+        broadcastExcludeRequester(
+          socket,
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.event,
+          data
+        );
+      } else {
+        broadcastIncludeRequester(
+          transaction.space_id,
+          transaction.sender_id,
+          transaction.event,
+          data
+        );
+      }
+    } catch (e) {
+      if (
+        transaction.event === commonTypes.CONTENT_OPEN ||
+        transaction.event === commonTypes.CAM_OPEN ||
+        transaction.event === commonTypes.SCREEN_SHARE ||
+        transaction.event === commonTypes.CONTENT_ACTIVATE ||
+        transaction.event === commonTypes.CONTENT_CLOSE
+      ) {
+        let event = null;
+        switch (transaction.event) {
+          case commonTypes.CONTENT_OPEN:
+            event = commonTypes.CONTENT_OPENED;
+            break;
+          case commonTypes.CAM_OPEN:
+            event = commonTypes.CAM_OPENED;
+            break;
+          case commonTypes.SCREEN_SHARE:
+            event = commonTypes.SCREEN_SHARED;
+            break;
+          case commonTypes.CONTENT_ACTIVATE:
+            event = commonTypes.CONTENT_ACTIVATED;
+            break;
+          case commonTypes.CONTENT_CLOSE:
+            event = commonTypes.CONTENT_CLOSED;
+            break;
         }
-      );
-      return;
-    }
 
-    if (transaction.event === commonTypes.CONTENT_OPEN) {
-      const result = await spaceContentProcessor.spaceContentOpen(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.data
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
-      return;
-    }
-
-    if (transaction.event === commonTypes.CAM_OPEN) {
-      const result = await spaceContentProcessor.spaceCamOpen(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.data
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
-    }
-
-    if (transaction.event === commonTypes.SCREEN_SHARE) {
-      const result = await spaceContentProcessor.spaceScreenShare(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.data
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
-    }
-
-    if (transaction.event === commonTypes.CONTENT_CLOSE) {
-      const result = await spaceContentProcessor.spaceContentClose(
-        transaction.sender_id,
-        transaction.data
-      );
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
-    }
-
-    if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
-      const result = await spaceContentProcessor.spaceContentActivate(
-        transaction.data
-      );
-
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
-    }
-
-    if (transaction.event === commonTypes.CONTENT_REQUEST) {
-      let user = findUser(transaction.space_id, transaction.sender_id);
-
-      responseRequester(
-        user.socketID,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        transaction.data
-      );
-    }
-
-    if (transaction.event === commonTypes.MARKUP_ADD) {
-      if (transaction.data.mode !== commonTypes.POINTING_TOOL)
-        await spaceContentProcessor.spaceContentAddMarkup(transaction.data);
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        transaction.data
-      );
-    }
-
-    if (transaction.event === commonTypes.MARKUP_REMOVE) {
-      await spaceContentProcessor.spaceContentRemove(transaction.data);
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        transaction.data
-      );
-    }
-
-    if (transaction.event === commonTypes.MARKUP_REMOVE_ALL) {
-      await spaceContentProcessor.spaceContentRemoveAllMarkup(transaction.data);
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        transaction.data
-      );
-    }
-
-    if (transaction.event === commonTypes.CONTENT_NAVIGATION) {
-      await spaceContentProcessor.spaceContentAddControl(transaction.data);
-      broadcastExcludeRequester(
-        socket,
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        transaction.data
-      );
-    }
-
-    if (transaction.event === commonTypes.NOTE_ADD) {
-      const result = await spaceContentProcessor.spaceNoteAdd(transaction.data);
-
-      broadcastIncludeRequester(
-        transaction.space_id,
-        transaction.sender_id,
-        transaction.event,
-        result
-      );
+        responseRequester(
+          socket.id,
+          transaction.space_id,
+          transaction.sender_id,
+          event,
+          {
+            is_success: false,
+          }
+        );
+      }
+    } finally {
+      if (
+        transaction.event === commonTypes.CONTENT_OPEN ||
+        transaction.event === commonTypes.CAM_OPEN ||
+        transaction.event === commonTypes.SCREEN_SHARE ||
+        transaction.event === commonTypes.CONTENT_ACTIVATE ||
+        transaction.event === commonTypes.CONTENT_CLOSE
+      ) {
+        let event = null;
+        switch (transaction.event) {
+          case commonTypes.CONTENT_OPEN:
+            event = commonTypes.CONTENT_OPENED;
+            break;
+          case commonTypes.CAM_OPEN:
+            event = commonTypes.CAM_OPENED;
+            break;
+          case commonTypes.SCREEN_SHARE:
+            event = commonTypes.SCREEN_SHARED;
+            break;
+          case commonTypes.CONTENT_ACTIVATE:
+            event = commonTypes.CONTENT_ACTIVATED;
+            break;
+          case commonTypes.CONTENT_CLOSE:
+            event = commonTypes.CONTENT_CLOSED;
+            break;
+        }
+        responseRequester(
+          socket.id,
+          transaction.space_id,
+          transaction.sender_id,
+          event,
+          {
+            is_success: true,
+          }
+        );
+      }
     }
   });
 
