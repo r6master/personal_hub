@@ -22,12 +22,8 @@ import {
 import * as types from './type';
 
 let socket = null;
-let pingResult = [];
-let tryPingTestCount = 0;
-let handleJoinCheck = null;
 let sender_id = '';
 let space_id = '';
-let pendingTransactions = {};
 
 export const subscribeHubSocket = (
     dispatch,
