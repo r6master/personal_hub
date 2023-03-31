@@ -156,7 +156,11 @@ const ContentUploadModal = props => {
     }, [contentData.privacy_level]);
 
     const initModal = () => {
-        setContentType(commonTypes.CONTENT_TYPE.filter(element => element.type !== 'bundle'));
+        setContentType(
+            commonTypes.CONTENT_TYPE.filter(
+                element => element.type !== 'bundle' && element.type !== 'quick_capture',
+            ),
+        );
 
         setContentData({
             ...contentData,
