@@ -73,7 +73,7 @@ const Contents = props => {
 
     React.useEffect(() => {
         setIsDrawerAnimation(isDetailDrawerOpen);
-    }, [isDetailDrawerOpen])
+    }, [isDetailDrawerOpen]);
 
     React.useEffect(() => {
         return () => {
@@ -364,7 +364,7 @@ const Contents = props => {
             setIsDetailDrawerOpen(false);
             setSelectedRow('');
             dispatch(resetContent());
-        }, 650)
+        }, 650);
     };
 
     const handleContentUploadClick = e => {
@@ -398,7 +398,12 @@ const Contents = props => {
 
     return (
         <div className="ContentsPageLayout">
-            <div className={'ContentsMainLayout ' + (isDrawerAnimation ? 'DetailDrawerOpen' : 'DetailDrawerClose')}>
+            <div
+                className={
+                    'ContentsMainLayout ' +
+                    (isDrawerAnimation ? 'DetailDrawerOpen' : 'DetailDrawerClose')
+                }
+            >
                 <div className="TitleBar">
                     <label className="LargeTitle Title">Content</label>
                     {/* <div className="ButtonContainer"> */}
