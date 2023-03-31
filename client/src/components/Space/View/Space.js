@@ -1011,10 +1011,6 @@ const Space = props => {
                         <div
                             ref={ref}
                             className="ContentsScreen"
-                            style={{
-                                marginLeft: isContentList === true ? '320px' : '',
-                                // marginRight: isNotes || isChat ? '418px' : '',
-                            }}
                         >
                             {space.activatedContent && !space.activatedContent.id && (
                                 <>

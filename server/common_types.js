@@ -6,6 +6,8 @@
  const BROADCAST_SIMPLE = 'BROADCAST_SIMPLE';
  const SERVER_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 
+ const AGORA_UID = 'agora_uid';
+
  const SPACE_JOIN = 'space_join';
  const SPACE_JOINED = 'space_joined';
  const USER_SPACE_JOIN = 'user_space_join';
@@ -67,6 +69,7 @@
      NOTIFY,
      DELIVER,
      SERVER_ID,
+     AGORA_UID,
      SPACE_JOIN,
      SPACE_JOINED,
      USER_SPACE_JOIN,

@@ -48,7 +48,7 @@ function ContentsSearch(props) {
             limit: 12,
         });
         setPage(0);
-        setContents([])
+        setContents([]);
     }, [isAddContentMode]);
 
     useEffect(() => {
@@ -141,35 +141,41 @@ function ContentsSearch(props) {
         }
     }, []);
 
-    const renderCardList = contents.map((element, idx) =>
-        <div key={`${element.id}+${idx}`}>
-            {isTableView ? (
-                <ContentRow
-                    content={element}
-                    onClick={handleClickContent}
-                    onDoubleClick={onDoubleClick}
-                    selectContent={content}
-                />
-            ) : (
-                <ContentBox
-                    content={element}
-                    onClick={handleClickContent}
-                    onDoubleClick={onDoubleClick}
-                    selectContent={content}
-                />
-            )}
-        </div>
-    );
+    const renderCardList = () => {
+        let data = contents.sort((a, b) => new Date(b.time_created) - new Date(a.time_created));
+        let result = [];
+        for (let element of data) {
+            result.push(
+                <>
+                    {isTableView ? (
+                        <ContentRow
+                            content={element}
+                            onClick={handleClickContent}
+                            onDoubleClick={onDoubleClick}
+                            selectContent={content}
+                        />
+                    ) : (
+                        <ContentBox
+                            content={element}
+                            onClick={handleClickContent}
+                            onDoubleClick={onDoubleClick}
+                            selectContent={content}
+                        />
+                    )}
+                </>,
+            );
+        }
+        return result
+    };
 
     return (
         <>
             <div className="ContentsSearchContainer">
                 <div
-                    className={'ContentsSearchBox ' + (
-                        isActivateSearch || keyword.length > 0
-                            ? 'FrameActivate'
-                            : ''
-                    )}
+                    className={
+                        'ContentsSearchBox ' +
+                        (isActivateSearch || keyword.length > 0 ? 'FrameActivate' : '')
+                    }
                 >
                     <SearchIcon size={24} color={'#838D99'} />
                     <input
@@ -201,12 +207,16 @@ function ContentsSearch(props) {
                         />
                     </div>
                     <div className="RightItem">
-                        <TableViewOptionButton isTableView={isTableView} onClick={handleViewMode} isDisabledRipple={true} />
+                        <TableViewOptionButton
+                            isTableView={isTableView}
+                            onClick={handleViewMode}
+                            isDisabledRipple={true}
+                        />
                     </div>
                 </div>
                 <div className={'ContentList ' + (isTableView ? 'Table' : 'Card')}>
                     <>
-                        {renderCardList}
+                        {renderCardList()}
                         <div style={{ float: 'bottom', height: '10px' }} ref={loader} />
                     </>
                 </div>

@@ -753,16 +753,10 @@ const query = {
     ),
   delete_resource: (id) =>
     pool.query('DELETE FROM resource WHERE id = $1', [id]),
-  modify_resource: ({
-    title,
-    description,
-    privacy_level,
-    thumbnail_name,
-    id,
-  }) =>
+  modify_resource: ({ title, description, privacy_level, id }) =>
     pool.query(
-      'UPDATE resource SET title = $1, description = $2, privacy_level = $3, thumbnail_name=$5 WHERE id = $4 RETURNING id',
-      [title, description, privacy_level, id, thumbnail_name]
+      'UPDATE resource SET title = $1, description = $2, privacy_level = $3 WHERE id = $4 RETURNING id',
+      [title, description, privacy_level, id]
     ),
   get_group_list: (company_id) =>
     pool.query(
@@ -4059,9 +4053,9 @@ const query = {
       [user_id]
     ),
 
-    add_note_summary: (note_id, creator_id, company_id, privacy_level) =>
+  add_note_summary: (note_id, creator_id, company_id, privacy_level) =>
     pool.query(
-        `
+      `
         WITH SI AS (
             SELECT title || '\`s note' AS title FROM space
             WHERE id = $1
@@ -4076,48 +4070,56 @@ const query = {
       [note_id, creator_id, company_id, privacy_level]
     ),
 
-    add_note_item: (note_id, space_content_id, resource_id, creator_id, title, description) =>{
+  add_note_item: (
+    note_id,
+    space_content_id,
+    resource_id,
+    creator_id,
+    title,
+    description
+  ) => {
     return pool.query(
-        `
+      `
         INSERT INTO note_item (note_id, space_content_id, resource_id, creator_id, title, description)
         VALUES ($1, $2, $3, $4, $5, $6)
 
         returning id;`,
       [note_id, space_content_id, resource_id, creator_id, title, description]
-    )},
+    );
+  },
 
-    delete_note: (note_id) =>
+  delete_note: (note_id) =>
     pool.query(
-        `
+      `
         DELETE FROM note
         WHERE id = $1
         `,
       [note_id]
     ),
 
-    delete_note_item: (item_id) =>
+  delete_note_item: (item_id) =>
     pool.query(
-        `
+      `
         DELETE FROM note_item
         WHERE id = $1
         `,
       [item_id]
     ),
 
-    get_note_summary_by_id: (note_id) =>{
-        return pool.query(
-        `
+  get_note_summary_by_id: (note_id) => {
+    return pool.query(
+      `
         SELECT id, title, description, creator_id, time_created, time_updated, company_id, privacy_level
         FROM note
         WHERE id = $1
         `,
-          [note_id]
-        )
-    },
+      [note_id]
+    );
+  },
 
-    get_note_items_by_id: (note_id) =>{
-        return pool.query(
-        `
+  get_note_items_by_id: (note_id) => {
+    return pool.query(
+      `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
@@ -4133,9 +4135,9 @@ const query = {
             WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
-          [note_id]
-        )
-    },
+      [note_id]
+    );
+  },
 };
 
 module.exports = query;

@@ -1,6 +1,6 @@
-const express = require('express');
-const { createServer } = require('http');
-const { Server } = require('socket.io');
+const express = require("express");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
 const app = express();
 const httpServer = createServer(app);
 const io = new Server();
@@ -87,10 +87,10 @@ const responseRequester = (socket_id, space_id, sender_id, event, data) => {
 };
 
 io.attach(httpServer, {
-  path: '/socket.io',
-  pingInterval: 10000,
-  pingTimeout: 1000 * 60 * 60,
-  cookie: false,
+    path: "/socket.io",
+    pingInterval: 10000,
+    pingTimeout: 1000 * 60 * 60,
+    cookie: false,
 });
 
 // space 참가
@@ -370,11 +370,11 @@ io.on('connection', async (socket) => {
       delete spaces[socket.space_id];
     }
 
-    socket.user_id = null;
-    socket.space_id = null;
-  });
+        socket.user_id = null;
+        socket.space_id = null;
+    });
 });
 
 httpServer.listen(4000, () => {
-  logger.info(`Socket gateway listening on port: 4000`);
+    logger.info(`Socket gateway listening on port: 4000`);
 });

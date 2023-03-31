@@ -133,7 +133,9 @@ const PDFViewer = props => {
     }, []);
 
     React.useEffect(() => {
-        resizePosition();
+        if (document.getElementById(`pdfViewer_${content.id}`).clientWidth !== 0) {
+            resizePosition();
+        }
     }, [
         document.getElementById(`pdfViewer_${content.id}`) &&
             document.getElementById(`pdfViewer_${content.id}`).clientWidth,

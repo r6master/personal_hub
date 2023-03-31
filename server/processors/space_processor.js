@@ -3,7 +3,7 @@ const commonTypes = require('../common_types');
 const storage = require('../utils/storage');
 const getExtension = require('../utils/get_extension');
 const notification = require('../utils/notification');
-const { encodeAES } = require('../utils/crypto_rsa.js');
+const { encodeAES } = require('../utils/cipher.js');
 const { v4: uuidv4 } = require('uuid');
 
 const spaceJoin = async (space_id, user_id) => {
