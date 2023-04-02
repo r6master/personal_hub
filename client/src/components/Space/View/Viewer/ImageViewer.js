@@ -86,6 +86,25 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+    React.useEffect(() => {
+        // const imageRef = imageRef?.current;
+
+        const observer = new ResizeObserver(() => {
+            console.log('clientWidth changed');
+            // Perform actions on clientWidth change
+            resizePosition();
+        });
+
+        if (imageRef.current) {
+            observer.observe(imageRef.current);
+        }
+
+        return () => {
+            if (imageRef.current) {
+                observer.unobserve(imageRef.current);
+            }
+        };
+    }, []);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -116,7 +135,7 @@ const ImageViewer = props => {
         if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
         if (zoom.current !== content.control.zoom) {
-            changeZoom(fabricObject.current, content.control.zoom);
+            changeZoom(fabricObject.current, content.control.zoom * stdRatio);
         }
 
         if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
@@ -140,7 +159,9 @@ const ImageViewer = props => {
             }
 
             if (content.control.zoom) {
-                zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
+                zoom.current = content.control.zoom
+                    ? content.control.zoom * stdRatio
+                    : stdRatio * 100;
                 changeZoom(fabricObject.current, zoom.current);
             }
 
@@ -214,7 +235,7 @@ const ImageViewer = props => {
     React.useEffect(() => {
         if (isControl || !content.tempData || !content.tempData.laser) return;
         lastPoint.current = [];
-        drawLaser(content.tempData.laser.data); 
+        drawLaser(content.tempData.laser.data);
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
@@ -1396,6 +1417,47 @@ const ImageViewer = props => {
                 failText: `${e.message}`,
             });
         }
+    };
+
+    const resizePosition = () => {
+        let width = originImage.current?.width * zoom.current * 0.01;
+        let height = originImage.current?.height * zoom.current * 0.01;
+        let transform = '';
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.left = '0px';
+            imageRef.current.style.justifyContent = 'flex-start';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.left = '50%';
+            transform += 'translateX(-50%) ';
+            imageRef.current.style.justifyContent = 'center';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.top = '0px';
+            imageRef.current.style.alignItem = 'flex-start';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.top = '50%';
+            transform += 'translateY(-50%)';
+            imageRef.current.style.alignItem = 'center';
+        }
+
+        document.getElementById(`scroll-${content.id}`).style.transform = transform;
     };
 
     return (

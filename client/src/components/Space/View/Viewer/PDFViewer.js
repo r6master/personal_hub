@@ -133,6 +133,23 @@ const PDFViewer = props => {
         };
     }, []);
 
+    // React.useEffect(() => {
+    //     const observer = new ResizeObserver(() => {
+    //         console.log('clientWidth changed');
+    //         // Perform actions on clientWidth change
+    //         resizePosition();
+    //     });
+
+    //     if (pdfViewerRef.current) {
+    //         observer.observe(pdfViewerRef.current);
+    //     }
+
+    //     return () => {
+    //         if (pdfViewerRef.current) {
+    //             observer.unobserve(pdfViewerRef.current);
+    //         }
+    //     };
+    // }, []);
     React.useEffect(() => {
         if (document.getElementById(`pdfViewer_${content.id}`).clientWidth !== 0) {
             resizePosition();
