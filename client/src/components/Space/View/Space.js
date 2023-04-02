@@ -540,7 +540,10 @@ const Space = props => {
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i]) return;
 
-            if (space.contents[i].info.type === types.IMAGE_TOOL || space.contents[i].info.type === types.QUICK_CAPTURE_TOOL) {
+            if (
+                space.contents[i].info.type === types.IMAGE_TOOL ||
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
+            ) {
                 result.push(
                     <div
                         className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
@@ -686,35 +689,88 @@ const Space = props => {
         );
     };
 
-    const renderContentList = () => {
-        return (
-            <div
-                className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}
-                onClick={() => setNote(null)}
+    const renderContentContainer = () => {
+        const contentOpenButton = (
+            <button
+                className={'OptionButton ' + (isContentList ? 'TextOn' : 'TextOff')}
+                onClick={() => {
+                    handleContentOpen();
+                }}
             >
-                {space.users.controller === currentUser.data.id
-                    ? renderContentsOption('full')
-                    : null}
-                <div
-                    className="ContentListBox"
-                    ref={contentListRef}
-                    style={{
-                        marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
-                    }}
-                >
-                    {space &&
-                        space.contents &&
-                        space.contents.map(element => (
-                            <ContentListItem
-                                key={element.id}
-                                content={element}
-                                onClick={handleContentCloseClick}
-                                handleNotificationOpen={handleNotificationOpen}
-                            />
-                        ))}
-                </div>
-            </div>
+                <CloudIcon size={24} color={'#000000'} />
+                {isContentList === true ? <label className="Caption1">Open Content</label> : null}
+            </button>
         );
+        const camOpenButton = (
+            <button
+                className={'OptionButton ' + (isContentList ? 'TextOn' : 'TextOff')}
+                onClick={() => {
+                    requestPermissionSafari();
+                    handleOpenShareVideoSteam(true);
+                }}
+            >
+                {isMobile === true ? (
+                    <>
+                        <Cam size={24} color={'#000000'} />
+                        {isContentList === true ? <label className="Caption1">Camera</label> : null}
+                    </>
+                ) : (
+                    <>
+                        <ScreenShare size={24} color={'#000000'} />
+                        {isContentList === true ? (
+                            <label className="Caption1">Screen Share</label>
+                        ) : null}
+                    </>
+                )}
+            </button>
+        );
+        let result = [];
+        result.push(
+            <div
+                className={
+                    isContentList
+                        ? 'ContentLeftOptionContainer ContainerOn'
+                        : 'ContentLeftOptionContainer ContainerOff'
+                }
+            >
+                <div
+                    className={
+                        isContentList
+                            ? 'ContentTopOptionContainer OnList'
+                            : 'ContentTopOptionContainer'
+                    }
+                >
+                    {contentOpenButton}
+                    <div className={isContentList ? 'SeparationOn' : 'SeparationOff'} />
+                    {camOpenButton}
+                </div>
+                {isContentList && (
+                    <div
+                        className={
+                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
+                        }
+                        onClick={() => setNote(null)}
+                    >
+                        <div
+                            className="ContentListBox"
+                            ref={contentListRef}
+                        >
+                            {space &&
+                                space.contents &&
+                                space.contents.map(element => (
+                                    <ContentListItem
+                                        key={element.id}
+                                        content={element}
+                                        onClick={handleContentCloseClick}
+                                        handleNotificationOpen={handleNotificationOpen}
+                                    />
+                                ))}
+                        </div>
+                    </div>
+                )}
+            </div>,
+        );
+        return result;
     };
 
     const renderRightSideToolList = () => {
@@ -773,8 +829,9 @@ const Space = props => {
                         }
                         {activatedContent?.isActivated &&
                             space.users.controller !== currentUser.data.id &&
-                            (activatedContent.info.type === types.IMAGE_TOOL || activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
-                                activatedContent.info.type === types.PDF_TOOL ) && (
+                            (activatedContent.info.type === types.IMAGE_TOOL ||
+                                activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
                                         setIsFollow(!isFollow);
@@ -1022,19 +1079,18 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {space.users.controller === currentUser.data.id &&
+                        {/* {space.users.controller === currentUser.data.id &&
                         !isShareVideoStream &&
                         !isContentList &&
                         !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
-                        {renderContentList()}
+                        {renderContentList()} */}
 
-                        <div
-                            ref={ref}
-                            className="ContentsScreen"
-                        >
+                        {renderContentContainer()}
+
+                        <div ref={ref} className="ContentsScreen">
                             {space.activatedContent && !space.activatedContent.id && (
                                 <>
                                     <img
