@@ -17,6 +17,8 @@ import { isMobile } from 'react-device-detect';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { updateSpaceTempNote } from '../../../../actions';
+import AgoraRTC from 'agora-rtc-sdk-ng';
+import { decrypt } from '../../../../utils/cipher';
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -52,60 +54,34 @@ const LocalVideo = props => {
     });
     const [originSize, setOriginSize] = React.useState(null);
     const [imageTrack, setImageTrack] = React.useState(null);
+    const localTracks = React.useRef({
+        audioTrack: null,
+        videoTrack: null
+    })
     const getImage = () => takeScreenShot(ref.current);
 
     useEffect(async () => {
         try {
-            let localStream = null;
-            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
-                onNotificationOpen('Cam not found.', 'error');
-            } else {
-                // 카메라와 마이크 리스트
-                navigator.mediaDevices
-                    .enumerateDevices()
-                    .then(function (devices) {
-                        devices.forEach(function (device) {});
-                    })
-                    .catch(function (err) {
-                        onNotificationOpen(err.name + ': ' + err.message, 'error');
-                    });
+            const agoraEngine = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+            // await agoraEngine.publish(Object.values(localTracks));
+            const request = await axios.put(
+                '/api/space_token',
+                { space_id: spaceID },
+                await checkTokenExpire(),
+            );
 
-                const video = ref && ref.current;
-                localStream = await getLocalStream();
-                setCamTrack(null);
+            const { agora } = request.data;
 
-                await video.srcObject.getTracks().forEach(track => {
-                    if (track.kind === 'video') {
-                        let width = track.getSettings().width ? track.getSettings().width : 640;
-                        let height = track.getSettings().height ? track.getSettings().height : 480;
+            const agora_appid = '48f92072f7f44cf19be3611ea73964ff';
+            const agora_app_certification = decrypt(agora.agora_app_certification)
+            const agora_channel_name = agora.agora_channel_name;
+            const token = agora.token;
+            const zinnospace_userid = agora.zinnospace_userid;
+            await setAudioTrack();
 
-                        if (height > width) {
-                            let tempHeight = width;
-                            width = height;
-                            height = tempHeight;
-                        }
-
-                        if (isMobile) {
-                            track.enabled = true;
-                            setCamTrack(track);
-                            setOriginSize({
-                                width: width,
-                                height: height,
-                            });
-                        } else {
-                            track.enabled = false;
-                            setOriginSize({
-                                width: width,
-                                height: height,
-                            });
-                        }
-                    }
-                });
-            }
-            subscribeWebRtcSocket(dispatch, spaceID, currentUserID);
-            joinWebRTC(spaceID, currentUserID);
-
-            peerConnectionSocket(dispatch, currentUserID, spaceID, localStream);
+            await agoraEngine.join(agora_appid, agora_channel_name, token, agora.uid);
+            await agoraEngine.publish(Object.values(localTracks.current.audioTrack));
+                
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);
@@ -120,6 +96,54 @@ const LocalVideo = props => {
             });
         };
     }, []);
+
+    const setAudioTrack = async () => {
+        // An object specifying the types of media to request.
+        var constraints = { audio: true, video: false };
+        // A method to request media stream object.
+        await navigator.mediaDevices
+            .getUserMedia(constraints)
+            .then(function (stream) {
+                // Get all the available video tracks.
+                var audioTracks = stream.getAudioTracks();
+                console.log('Using video device: ' + audioTracks[0].label);
+                // Create a custom video track.
+                const agoraAudio = AgoraRTC.createCustomVideoTrack({
+                    mediaStreamTrack: audioTracks[0],
+                });
+                localTracks.current = {
+                    ...localTracks.current,
+                    audioTrack: agoraAudio
+                }
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
+    };
+
+    const setVideoTrack = async () => {
+        // An object specifying the types of media to request.
+        var constraints = { audio: true, video: false };
+        // A method to request media stream object.
+        await navigator.mediaDevices
+            .getUserMedia(constraints)
+            .then(function (stream) {
+                // Get all the available video tracks.
+                var videoTracks = stream.getVideoTracks();
+                console.log('Using video device: ' + videoTracks[0].label);
+                // Create a custom video track.
+                const agoraVideo = AgoraRTC.createCustomVideoTrack({
+                    mediaStreamTrack: videoTracks[0],
+                });
+                localTracks.current = {
+                    ...localTracks.current,
+                    videoTrack: agoraVideo
+                }
+            })
+            .catch(function (error) {
+                console.log(error);
+            });
+    };
 
     useEffect(async () => {
         const videoSrcObject = ref && ref.current && ref.current.srcObject;
@@ -231,7 +255,7 @@ const LocalVideo = props => {
             canvas.getContext('2d').drawImage(ref.current, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(async function (blob) {
                 const date = new Date();
-                let title = ''
+                let title = '';
                 if (content.info.type === types.AR_CAM_TOOL) {
                     title = `${content.openBy.name}'s Cam`;
                 } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
