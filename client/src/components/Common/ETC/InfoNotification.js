@@ -80,9 +80,12 @@ const InfoNotification = props => {
         if (progressValue || progressValue === 0) setProgress(progressValue);
         else {
             setProgress(null);
-            setTimeout(() => {
+            var timer = setTimeout(() => {
                 handleClose();
             }, time);
+        }
+        return () => {
+            clearTimeout(timer);
         }
     }, [isOpenNotification]);
 
@@ -92,9 +95,12 @@ const InfoNotification = props => {
 
     React.useEffect(() => {
         if (isSuccess && success === true) {
-            setTimeout(() => {
+            var timer = setTimeout(() => {
                 handleClose();
             }, time)
+        }
+        return () => {
+            clearTimeout(timer);
         }
     }, [success]);
 

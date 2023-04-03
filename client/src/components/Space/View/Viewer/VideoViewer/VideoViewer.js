@@ -37,6 +37,10 @@ import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
+import { convertResizeThumbnail } from '../../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const VideoViewer = props => {
     const {
@@ -842,7 +846,9 @@ const VideoViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+                formData.append('thumbnailFile', data.file);
+            });
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
@@ -940,7 +946,7 @@ const VideoViewer = props => {
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                        playsinline
+                        playsInline
                     >
                         <source src={content.info.url} type="video/mp4" />
                     </video>

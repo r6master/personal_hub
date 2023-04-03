@@ -39,7 +39,11 @@ function extractPathData(resourceType, blob, uuid, originalName, isThumbnail, is
     if (isBlob) {
       typeFolder = resourceType;
       fileExtension = blob.mimetype.split("/")[1];
-      fileName = `${uuid}.${fileExtension}`;
+      if (!isThumbnail) {
+        fileName = `${uuid}.${fileExtension}`;
+      } else {
+        fileName = `${uuid}_thumbnail.${fileExtension}`;
+      }
       return {
         folder: typeFolder,
         uuid,
