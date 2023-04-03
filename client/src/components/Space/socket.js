@@ -152,11 +152,7 @@ export const subscribeHubSocket = (
                     title: transaction.data.title,
                     url: transaction.data.url,
                     type: transaction.data.type,
-                    openBy: {
-                        id: transaction.data.creator_id,
-                        name: `${transaction.data.first_name} ${transaction.data.last_name}`,
-                        profileUrl: transaction.data.profile_url,
-                    },
+                    openBy: transaction.data.openBy,
                 }),
             );
         }
