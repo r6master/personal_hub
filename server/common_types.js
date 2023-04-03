@@ -44,12 +44,11 @@
  const CONTROL_TAKEN = 'control_taken';
  const USER_CONTROL_TAKE = 'user_control_take';
 
- const MARKUP_LINE = 'markup_line';
- const MARKUP_TEXT = 'markup_text';
- const MARKUP_LASER = 'markup_laser';
- const POINTING = 'pointing';
+ const MARKUP_ADD = 'markup_add';
  const MARKUP_REMOVE = 'markup_remove';
  const MARKUP_REMOVE_ALL = 'markup_remove_all';
+ const POINTING_TOOL = 'pointing';
+ const CONTENT_NAVIGATION = 'content_navigation';
 
  const ZOOM = 'zoom';
  const PAN = 'pan';
@@ -62,7 +61,7 @@
 
  const NOTE_ADD = 'note_add';
  const SCREEN_SHOT = 'screen_shot'
-
+ const CHAT='chat';
 
  module.exports = {
      REQUEST,
@@ -86,15 +85,13 @@
      CONTROL_TAKE,
      CONTROL_TAKEN,
      USER_CONTROL_TAKE,
-     MARKUP_LINE,
-     MARKUP_TEXT,
-     MARKUP_LASER,
-     POINTING,
+     MARKUP_ADD,
      ZOOM,
      PAN,
      PLAY,
      MARKUP_REMOVE_ALL,
      MARKUP_REMOVE,
+     POINTING_TOOL,
      TIMELINE,
      MARKUP_PLAY,
      BROADCAST,
@@ -114,5 +111,7 @@
      SCREEN_SHARE,
      SCREEN_SHARED,
      USER_SCREEN_SHARE,
-     SCREEN_SHOT
+     SCREEN_SHOT,
+     CHAT,
+     CONTENT_NAVIGATION
  };

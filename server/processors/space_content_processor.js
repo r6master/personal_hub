@@ -4,23 +4,23 @@ const storage = require('../utils/storage');
 const getExtension = require('../utils/get_extension');
 
 const spaceContentOpen = async (space_id, user_id, data) => {
-  const { resource_id, option } = data;
+  const { content_id, option } = data;
 
   try {
-    const resource = await query.get_resource_data_by_id(resource_id);
+    const resource = await query.get_resource_data_by_id(content_id);
     let space_content = null;
     if (resource.rows.length === 0) {
       space_content = await query.add_space_bundle_content(
         space_id,
         user_id,
-        resource_id,
+        content_id,
         option
       );
     } else {
       space_content = await query.add_space_content(
         space_id,
         user_id,
-        resource_id,
+        content_id,
         option
       );
     }
@@ -29,88 +29,84 @@ const spaceContentOpen = async (space_id, user_id, data) => {
       space_content.rows[0].id
     );
 
-    await Promise.all(
-      space_content.rows.map(async (element) => {
-        if (element.url) {
-          element.extension = getExtension(element.url);
-          element.url = await storage.convertResourceAddress(element.url);
-        }
-
-        switch (element.type) {
-          case 'bundle':
-            let resources = [];
-            const resource_list = await query.get_sub_resource_list(
-              resource_id
-            );
-            await Promise.all(
-              resource_list.rows.map(async (element) => {
-                resources.push({
-                  id: element.id,
-                  name: element.name,
-                  type: element.type,
-                  description: element.description,
-                  info: {
-                    size: element.size,
-                  },
-                });
-              })
-            );
-
-            element.data = {
-              'sub-resources': resources,
-            };
-            break;
-
-          case 'video':
-            let chapters = [];
-            const chapter = await query.get_video_chapter_list(
-              element.resource_id
-            );
-            for (let i = 0; i < chapter.rows.length; i++) {
-              const keywords = await query.get_video_chapter_keywords(
-                chapter.rows[i].id
-              );
-              if (chapter.rows[i].thumbnail_url !== null) {
-                chapter.rows[i].thumbnail_url =
-                  await storage.convertResourceAddress(
-                    chapter.rows[i].thumbnail_url
-                  );
-              }
-              chapters.push({
-                id: chapter.rows[i].id,
-                timestamp: chapter.rows[i].time,
-                title: chapter.rows[i].title,
-                description: chapter.rows[i].description,
-                info: {
-                  keywords: keywords.rows.map((row) => row.keyword),
-                  thumbnail_url: chapter.rows[i].thumbnail_url,
-                },
-              });
-            }
-
-            element.data = {
-              chapters: chapters,
-            };
-            break;
-        }
-
-        element.markups = space_content_markups.rows;
-      })
-    );
-
-    const result = {
-      [commonTypes.USER_CONTENT_OPEN]: {
-        type: 'open_content',
-        content: {
-          ...space_content.rows[0],
-          user_id,
+    let content = {
+      id: space_content.rows[0].id,
+      info: {
+        type: space_content.rows[0].type,
+        title: space_content.rows[0].title,
+        description: space_content.rows[0].description,
+        url: await storage.convertResourceAddress(space_content.rows[0].url),
+        thumbnailUrl: await storage.convertResourceAddress(
+          space_content.rows[0].thumbnail_url
+        ),
+      },
+      openBy: {
+        id: space_content.rows[0].user_id,
+        name: `${space_content.rows[0].first_name} ${space_content.rows[0].last_name}`,
+      },
+      markups: space_content_markups.rows,
+      control: {
+        zoom: undefined,
+        pan: {
+          x: 0,
+          y: 0,
         },
       },
-      [commonTypes.CONTENT_OPENED]: {
-        is_success: true,
-        message: 'Content open success',
-      },
     };
+
+    if (space_content.rows[0].type === 'bundle') {
+      const bundle = await query.get_bundle_content(
+        space_content.rows[0].resource_id
+      );
+      let resources = [];
+      const resource_list = await query.get_sub_resource_list(
+        space_content.rows[0].resource_id
+      );
+
+      for (let data of resource_list.rows) {
+        resources.push({
+          id: data.id,
+          name: data.name,
+          type: data.type,
+          description: data.description,
+          info: {
+            size: data.size,
+          },
+        });
+      }
+
+      content.info.title = bundle.title;
+      content.info.description = bundle.description;
+      content.subContents = resources;
+    } else if (space_content.rows[0].type === 'video') {
+      let chapters = [];
+      const chapter = await query.get_video_chapter_list(
+        space_content.rows[0].resource_id
+      );
+      for (let i = 0; i < chapter.rows.length; i++) {
+        const keywords = await query.get_video_chapter_keywords(
+          chapter.rows[i].id
+        );
+        if (chapter.rows[i].thumbnail_url !== null) {
+          chapter.rows[i].thumbnail_url = await storage.convertResourceAddress(
+            chapter.rows[i].thumbnail_url
+          );
+        }
+        chapters.push({
+          id: chapter.rows[i].id,
+          timestamp: chapter.rows[i].time,
+          title: chapter.rows[i].title,
+          description: chapter.rows[i].description,
+          info: {
+            keywords: keywords.rows.map((row) => row.keyword),
+            thumbnail_url: chapter.rows[i].thumbnail_url,
+          },
+        });
+        content.subContents = chapters;
+      }
+    }
+
+    const result = content;
 
     await query.upsert_content_history(
       space_content.rows[0].id,
@@ -120,16 +116,11 @@ const spaceContentOpen = async (space_id, user_id, data) => {
 
     return result;
   } catch (e) {
-    return {
-      [commonTypes.CONTENT_OPENED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
-const spaceCamOpen = async (space_id, user_id, module_name, data) => {
+const spaceCamOpen = async (space_id, user_id, data) => {
   const { option } = data;
 
   try {
@@ -140,38 +131,35 @@ const spaceCamOpen = async (space_id, user_id, module_name, data) => {
       option
     );
 
-    const result = {
-      [commonTypes.USER_CAM_OPEN]: {
-        type: 'open_content',
-        content: {
-          ...content.rows[0],
-          module_name,
-        },
-      },
-      [commonTypes.CAM_OPENED]: {
-        is_success: true,
-        message: `Cam open success`,
-      },
-    };
-
     await query.upsert_content_history(
       content.rows[0].id,
       new Date().toUTCString(),
       null
     );
 
+    let result = {
+      id: content.rows[0].id,
+      info: {
+        type: content.rows[0].type,
+        title: content.rows[0].title,
+        description: content.rows[0].description,
+        url: content.rows[0].url,
+        thumbnailUrl: content.rows[0].thumbnail_url,
+      },
+      openBy: {
+        id: content.rows[0].user_id,
+        name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
+      },
+      option: content.rows[0].option,
+    };
+
     return result;
   } catch (e) {
-    return {
-      [commonTypes.CAM_OPENED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
-const spaceScreenShare = async (space_id, user_id, module_name, data) => {
+const spaceScreenShare = async (space_id, user_id, data) => {
   const { option } = data;
 
   try {
@@ -182,69 +170,54 @@ const spaceScreenShare = async (space_id, user_id, module_name, data) => {
       option
     );
 
-    const result = {
-      [commonTypes.USER_SCREEN_SHARE]: {
-        type: 'open_content',
-        content: {
-          ...content.rows[0],
-          module_name,
-        },
-      },
-      [commonTypes.SCREEN_SHARED]: {
-        is_success: true,
-        message: `Cam open success`,
-      },
-    };
-
     await query.upsert_content_history(
       content.rows[0].id,
       new Date().toUTCString(),
       null
     );
 
+    let result = {
+      id: content.rows[0].id,
+      info: {
+        type: content.rows[0].type,
+        title: content.rows[0].title,
+        description: content.rows[0].description,
+        url: content.rows[0].url,
+        thumbnailUrl: content.rows[0].thumbnail_url,
+      },
+      openBy: {
+        id: content.rows[0].user_id,
+        name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
+      },
+      option: content.rows[0].option,
+    };
+
     return result;
   } catch (e) {
-    return {
-      [commonTypes.SCREEN_SHARED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
 const spaceContentActivate = async (data) => {
-  const { id } = data;
+  const { content_id } = data;
   try {
-    const space_content_control = await query.get_space_content_controls(id);
-    const space_content_markups = await query.get_space_content_markups(id);
-    const space_content = await query.get_space_content_by_id(id);
+    const space_content_control = await query.get_space_content_controls(
+      content_id
+    );
+    const space_content_markups = await query.get_space_content_markups(
+      content_id
+    );
+    const space_content = await query.get_space_content_by_id(content_id);
 
     const result = {
-      [commonTypes.USER_CONTENT_ACTIVATE]: {
-        type: 'content_activate',
-        id: id,
-        markups: space_content_markups.rows,
-        controls: space_content_control.rows,
-        time_last_use: space_content.rows[0].time_last_use,
-      },
-      [commonTypes.CONTENT_ACTIVATED]: {
-        is_success: true,
-        id: id,
-        message: 'Activate content',
-      },
+      content_id,
     };
 
-    await query.update_last_use_content(id);
+    await query.update_last_use_content(content_id);
 
     return result;
   } catch (e) {
-    return {
-      [commonTypes.CONTENT_ACTIVATED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
@@ -282,83 +255,65 @@ const spaceContentClose = async (user_id, data) => {
 
     await query.update_last_use_content(content.rows[0].id);
 
-    const result = {
-      [commonTypes.USER_CONTENT_CLOSE]: {
-        type: 'close_content',
-        content_id: content.rows[0].id,
-        id: user_id,
-      },
-      [commonTypes.CONTENT_CLOSED]: {
-        is_success: true,
-        message: 'Close content',
-      },
-    };
+    const result = { content_id: content.rows[0].id };
     return result;
   } catch (e) {
-    return {
-      [commonTypes.CONTENT_CLOSED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
 const spaceNoteAdd = async (data) => {
-    try{
-        //note_id: same as space id
-        //company_id: space's company_id
-        //privacy_level: space's privacy_level
+  try {
+    //note_id: same as space id
+    //company_id: space's company_id
+    //privacy_level: space's privacy_level
 
-        // store summary
-        await query.add_note_summary(
-            data.note_id,
-            data.creator_id,
-            data.company_id,
-            data.privacy_level
-        );
+    // store summary
+    await query.add_note_summary(
+      data.note_id,
+      data.creator_id,
+      data.company_id,
+      data.privacy_level
+    );
 
-        // store items
-        const item = await query.add_note_item(
-            data.note_id,
-            data.space_content_id,
-            data.resource_id,
-            data.creator_id,
-            data.title,
-            data.description
-        );
+    // store items
+    const item = await query.add_note_item(
+      data.note_id,
+      data.space_content_id,
+      data.resource_id,
+      data.creator_id,
+      data.title,
+      data.description
+    );
 
-        let items = await query.get_note_items_by_id(data.note_id);
-        await Promise.all(
-            items.rows.map(async (element) => {
-            if (element.profile_url !== null) {
-                element.profile_url = await storage.convertResourceAddress(
-                element.profile_url
-                );
-            }
-            element.url = await storage.convertResourceAddress(element.url);
-            })
-        );
+    let items = await query.get_note_items_by_id(data.note_id);
 
-        const result = {
-            [commonTypes.NOTE_ADD]: {
-            is_success: true,
-            result: items.rows[0],
-            message: 'Close content',
-            },
-        };
-        return result;
-    } catch (error) {
-        console.log(error.message);
-        return {
-            [commonTypes.NOTE_ADD]: {
-                is_success: false,
-                result: null,
-                message: error.message,
-            },
-          };
-    }
- 
+    const result = {
+      description: items.rows[0].description,
+      id: items.rows[0].id,
+      timeCreated: items.rows[0].time_created,
+      title: items.rows[0].title,
+      url: await storage.convertResourceAddress(items.rows[0].url),
+      type: items.rows[0].type,
+      openBy: {
+        id: items.rows[0].creator_id,
+        name: `${items.rows[0].first_name} ${items.rows[0].last_name}`,
+        profileUrl: await storage.convertResourceAddress(
+          items.rows[0].profile_url
+        ),
+      },
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
 };
 
 module.exports = {

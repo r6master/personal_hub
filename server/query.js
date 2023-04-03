@@ -179,17 +179,17 @@ const query = {
   get_space_users: (space_id) =>
     pool.query(
       `
-    SELECT
-        SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name
-    FROM space_users AS SU
-    JOIN users AS US
-        ON US.id = SU.user_id
-    INNER JOIN feature AS F
-        ON SU.feature_id = F.id
-    WHERE space_id = $1
-    AND  su.time_entry IS NOT NULL
-    	AND (su.time_exit IS NULL
-			OR su.time_entry > su.time_exit)
+      SELECT
+          SU.user_id, US.email, US.first_name, US.last_name, US.profile_url, SU.is_owner, SU.has_control, SU.time_entry, F.name AS module_name
+      FROM space_users AS SU
+      JOIN users AS US
+          ON US.id = SU.user_id
+      INNER JOIN feature AS F
+          ON SU.feature_id = F.id
+      WHERE space_id = $1
+      AND  su.time_entry IS NOT NULL
+        AND (su.time_exit IS NULL
+        OR su.time_entry > su.time_exit)
     `,
       [space_id]
     ),
@@ -3115,15 +3115,28 @@ const query = {
         searchQuery
     );
   },
-  get_space_by_space_id: (space_id) => {
+  get_space_by_id: (id) => {
     return pool.query(
-      `SELECT s.id, s.title, s.description, u.first_name, u.last_name, s.privacy_level, s.company_id
-      FROM (select id, title, description, privacy_level, company_id from space where id=$1 and time_finish is null) as s
-      INNER JOIN (select user_id, space_id from space_users where is_owner=true and space_id=$1) as su
-      ON s.id = su.space_id
-      INNER JOIN users as u
-      on u.id = su.user_id`,
-      [space_id]
+      `SELECT s.id,
+              s.title,
+              s.description,
+              su.user_id,
+              s.privacy_level,
+              s.company_id
+      FROM   (SELECT id,
+                    title,
+                    description,
+                    privacy_level,
+                    company_id
+              FROM   space
+              WHERE  id = $1 AND time_finish IS NULL
+              ) AS s
+            INNER JOIN (SELECT user_id,
+                              space_id
+                        FROM   space_users
+                        WHERE  is_owner = true AND space_id = $1) AS su
+            ON s.id = su.space_id`,
+      [id]
     );
   },
   get_space_info_by_space_id: (space_id) => {
@@ -3424,11 +3437,26 @@ const query = {
 
   get_space_user_by_space_id_user_id: (space_id, user_id) => {
     return pool.query(
-      `SELECT user_id,
-                    has_control
-            FROM   space_users
-            WHERE  space_id = $1
-                    AND user_id = $2`,
+      `
+      SELECT SU.user_id,
+              US.email,
+              US.first_name,
+              US.last_name,
+              US.profile_url,
+              SU.is_owner,
+              SU.has_control,
+              SU.time_entry,
+              F.NAME AS module_name
+        FROM   space_users AS SU
+              JOIN users AS US
+                ON US.id = SU.user_id
+              INNER JOIN feature AS F
+                      ON SU.feature_id = F.id
+        WHERE  space_id = $1
+              AND user_id = $2
+              AND su.time_entry IS NOT NULL
+              AND ( su.time_exit IS NULL
+                      OR su.time_entry > su.time_exit ) `,
       [space_id, user_id]
     );
   },

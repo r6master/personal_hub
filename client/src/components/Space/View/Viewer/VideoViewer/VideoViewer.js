@@ -20,12 +20,11 @@ import {
     colorTypeToColor,
 } from '../../../../../utils/convertDrawValue';
 import {
-    addMarkup,
-    updateMarkup,
-    removeMarkup,
-    clearMarkups,
-    updateControl,
-    openContent,
+    notifyAddMarkup,
+    notifyRemoveMarkup,
+    notifyClearMarkups,
+    notifyUpdateNavigation,
+    notifyOpenContent,
 } from '../../../socket';
 import {
     addContentMarkUps,
@@ -38,6 +37,10 @@ import Play from '../../../../Common/Icon/Play';
 import { formatTimeYYMMDDHHmmss } from '../../../../../utils/formatTime';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../../utils/auth';
+import { convertResizeThumbnail } from '../../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const VideoViewer = props => {
     const {
@@ -75,7 +78,7 @@ const VideoViewer = props => {
     const [activeChapter, setActiveChapter] = React.useState(null);
 
     React.useEffect(() => {
-        if (activeChapter === null) setActiveChapter(content.subContents[0]);
+        if (activeChapter === null && content.subContents) setActiveChapter(content.subContents[0]);
     }, [content.subContents]);
 
     const handleTimeToIsoString = value => {
@@ -223,7 +226,7 @@ const VideoViewer = props => {
                 });
                 if (result.success) {
                     if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
+                        notifyOpenContent(result.contentId);
                         setIsQuickCapture(false);
                         setNotificationStatus({
                             ...notificationStatus,
@@ -342,7 +345,7 @@ const VideoViewer = props => {
         fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(types.MARKUP_LINE, markup_data);
+        notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -579,13 +582,13 @@ const VideoViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                addMarkup(event, element);
+                notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             for (let element of removeArray) {
-                removeMarkup(types.MARKUP_REMOVE, {
+                notifyRemoveMarkup({
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -595,7 +598,7 @@ const VideoViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(event, element);
+                notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
         }
@@ -622,7 +625,7 @@ const VideoViewer = props => {
 
     const handleReset = () => {
         cleanObject();
-        clearMarkups(types.MARKUP_REMOVE_ALL, {
+        notifyClearMarkups({
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -668,7 +671,7 @@ const VideoViewer = props => {
                     mode: types.TIMELINE_TOOL,
                     data: { isPlay: isPlay, timeline: observedVideoElement.currentTime },
                 };
-                updateControl(types.TIMELINE_TOOL, control_data);
+                notifyUpdateNavigation(control_data);
             }
 
             setTimeLine({
@@ -687,7 +690,7 @@ const VideoViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(types.MARKUP_REMOVE, markup_data);
+        notifyRemoveMarkup(markup_data);
     };
 
     const handleVideoPlay = value => {
@@ -704,7 +707,7 @@ const VideoViewer = props => {
             mode: types.TIMELINE_TOOL,
             data: { isPlay: value, timeline: timeLine.currentTime },
         };
-        updateControl(types.TIMELINE_TOOL, control_data);
+        notifyUpdateNavigation( control_data);
         applyControl({ isPlay: value, timeline: timeLine.currentTime });
     };
 
@@ -747,7 +750,7 @@ const VideoViewer = props => {
                 },
             };
 
-            updateControl(types.TIMELINE_TOOL, control_data);
+            notifyUpdateNavigation(control_data);
         }
     };
 
@@ -774,44 +777,6 @@ const VideoViewer = props => {
         setActiveChapter(chapters[idx + 1]);
         handleVideoChapterNotificationOpen(chapters[idx + 1].title);
     };
-
-    // const handleFastBackward = e => {
-    //     const observedVideoElement = ref && ref.current;
-    //     let changeTime = timeLine.currentTime - 10;
-    //     if (timeLine.currentTime - 10 <= 0) {
-    //         changeTime = 0;
-    //     }
-
-    //     let control_data = {
-    //         content_id: content.id,
-    //         mode: types.TIMELINE_TOOL,
-    //         data: {
-    //             isPlay: isPlay,
-    //             timeline: changeTime,
-    //         },
-    //     };
-    //     updateControl(types.TIMELINE_TOOL, control_data);
-    //     observedVideoElement.currentTime = changeTime;
-    // };
-
-    // const handleFastForward = e => {
-    //     const observedVideoElement = ref && ref.current;
-    //     let changeTime = timeLine.currentTime + 10;
-    //     if (timeLine.currentTime + 10 >= timeLine.totalTime) {
-    //         changeTime = timeLine.totalTime;
-    //     }
-
-    //     let control_data = {
-    //         content_id: content.id,
-    //         mode: types.TIMELINE_TOOL,
-    //         data: {
-    //             isPlay: isPlay,
-    //             timeline: changeTime,
-    //         },
-    //     };
-    //     updateControl(types.TIMELINE_TOOL, control_data);
-    //     observedVideoElement.currentTime = changeTime;
-    // };
 
     const handleEnded = () => {
         const observedVideoElement = ref && ref.current;
@@ -841,7 +806,7 @@ const VideoViewer = props => {
                     timeline: observedVideoElement.currentTime,
                 },
             };
-            updateControl(types.TIMELINE_TOOL, control_data);
+            notifyUpdateNavigation(control_data);
             applyControl(control_data);
         }
     };
@@ -881,7 +846,9 @@ const VideoViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+                formData.append('thumbnailFile', data.file);
+            });
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
@@ -979,7 +946,7 @@ const VideoViewer = props => {
                         onTimeUpdate={addTimeUpdate}
                         onLoadedData={initVideo}
                         onEnded={handleEnded}
-                        playsinline
+                        playsInline
                     >
                         <source src={content.info.url} type="video/mp4" />
                     </video>

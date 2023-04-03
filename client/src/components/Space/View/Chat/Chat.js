@@ -1,12 +1,12 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { chatSocket } from '../../socket';
+import { notifySendChat } from '../../socket';
 import '../../Style/Space.css';
 import SendButton from '../../../Common/Button/Send';
 import ChatBox from './ChatBox';
 import CrossButton from '../../../Common/Button/Cross';
 const Chat = props => {
-    const { spaceChat, onChatClose } = props;
+    const { spaceChat, onChatClose, onSetChatData } = props;
     const [chatText, setChatText] = React.useState('');
     const current_user = useSelector(state => state.current_user.data);
     const scrollRef = React.useRef();
@@ -20,7 +20,17 @@ const Chat = props => {
     };
 
     const handleSendMessage = event => {
-        chatSocket(chatText, current_user);
+        const time = Date.now();
+        onSetChatData({
+            message: chatText,
+            time,
+            sender: {
+                first_name: current_user.first_name,
+                last_name: current_user.last_name,
+                profile_url: current_user.profile_url,
+            },
+        });
+        notifySendChat(chatText, time);
         setChatText('');
     };
 
@@ -28,7 +38,17 @@ const Chat = props => {
         if (chatText === '' || chatText === null) return;
 
         if (e.key === 'Enter') {
-            chatSocket(chatText, current_user);
+            const time = Date.now();
+            onSetChatData({
+                message: chatText,
+                time,
+                sender: {
+                    first_name: current_user.first_name,
+                    last_name: current_user.last_name,
+                    profile_url: current_user.profile_url,
+                },
+            });
+            notifySendChat(chatText, time);
             setChatText('');
         }
     };
