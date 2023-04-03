@@ -26,7 +26,6 @@ import {
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
-import Notification from '../../Common/ETC/Notification';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -45,26 +44,18 @@ import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import ScreenShare from '../../Common/Icon/ScreenShare';
 import Cam from '../../Common/Icon/Cam';
 import PDFViewer from './Viewer/PDFViewer';
-
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
-
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
-import EditIcon from '../../Common/Icon/Edit';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
-// import EditIcon from '../../Common/Icon/Edit';
-// import NoteIcon from '../../Common/Icon/NoteIcon';
-// import UnFollowIcon from '../../Common/Icon/UnFollow';
-// import SiderbarIcon from '../../Common/Icon/Siderbar';
-// import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import {
@@ -596,7 +587,6 @@ const Space = props => {
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
-                            renderContentsOption={renderContentsOption}
                             isQuickCapture={isQuickCapture}
                             isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
@@ -644,80 +634,43 @@ const Space = props => {
         return result;
     };
 
-    const renderContentsOption = status => {
-        let isText = false;
-        if (status === 'textSkip') isText = false;
-        else if (status === 'full') isText = true;
-
-        return (
-            <div
-                className="ContentTopOptionContainer"
-                style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}
-            >
-                <button
-                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
-                    onClick={() => {
-                        handleContentOpen();
-                    }}
-                >
-                    <CloudIcon size={24} color={'#000000'} />
-                    {isText === true ? <label className="Caption1">Open Content</label> : null}
-                </button>
-                <div className={isText === true ? 'LongBorder' : ''} />
-                <button
-                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
-                    onClick={() => {
-                        requestPermissionSafari();
-                        handleOpenShareVideoSteam(true);
-                    }}
-                >
-                    {isMobile === true ? (
-                        <>
-                            <Cam size={24} color={'#000000'} />
-                            {isText === true ? <label className="Caption1">Camera</label> : null}
-                        </>
-                    ) : (
-                        <>
-                            <ScreenShare size={24} color={'#000000'} />
-                            {isText === true ? (
-                                <label className="Caption1">Screen Share</label>
-                            ) : null}
-                        </>
-                    )}
-                </button>
-            </div>
-        );
-    };
-
     const renderContentContainer = () => {
         const contentOpenButton = (
             <button
-                className={'OptionButton ' + (isContentList ? 'TextOn' : 'TextOff')}
+                className={
+                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                }
                 onClick={() => {
                     handleContentOpen();
                 }}
             >
                 <CloudIcon size={24} color={'#000000'} />
-                {isContentList === true ? <label className="Caption1">Open Content</label> : null}
+                {isContentList || isVideoChapterOpen ? (
+                    <label className="Caption1">Open Content</label>
+                ) : null}
             </button>
         );
         const camOpenButton = (
             <button
-                className={'OptionButton ' + (isContentList ? 'TextOn' : 'TextOff')}
+                className={
+                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                }
                 onClick={() => {
                     requestPermissionSafari();
                     handleOpenShareVideoSteam(true);
                 }}
             >
-                {isMobile === true ? (
+                {isMobile ? (
                     <>
                         <Cam size={24} color={'#000000'} />
-                        {isContentList === true ? <label className="Caption1">Camera</label> : null}
+                        {isContentList || isVideoChapterOpen ? (
+                            <label className="Caption1">Camera</label>
+                        ) : null}
                     </>
                 ) : (
                     <>
                         <ScreenShare size={24} color={'#000000'} />
-                        {isContentList === true ? (
+                        {isContentList || isVideoChapterOpen ? (
                             <label className="Caption1">Screen Share</label>
                         ) : null}
                     </>
@@ -733,39 +686,38 @@ const Space = props => {
                         : 'ContentLeftOptionContainer ContainerOff'
                 }
             >
-                <div
-                    className={
-                        isContentList
-                            ? 'ContentTopOptionContainer OnList'
-                            : 'ContentTopOptionContainer'
-                    }
-                >
-                    {contentOpenButton}
-                    <div className={isContentList ? 'SeparationOn' : 'SeparationOff'} />
-                    {camOpenButton}
-                </div>
-                {isContentList && (
+                {space.users.controller === currentUser.data.id ? (
                     <div
                         className={
-                            isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'
+                            isContentList
+                                ? 'ContentTopOptionContainer OnList'
+                                : 'ContentTopOptionContainer'
                         }
-                        onClick={() => setNote(null)}
                     >
+                        {contentOpenButton}
                         <div
-                            className="ContentListBox"
-                            ref={contentListRef}
-                        >
-                            {space &&
-                                space.contents &&
-                                space.contents.map(element => (
-                                    <ContentListItem
-                                        key={element.id}
-                                        content={element}
-                                        onClick={handleContentCloseClick}
-                                        handleNotificationOpen={handleNotificationOpen}
-                                    />
-                                ))}
-                        </div>
+                            className={
+                                isContentList || isVideoChapterOpen
+                                    ? 'SeparationOn'
+                                    : 'SeparationOff'
+                            }
+                        />
+
+                        {camOpenButton}
+                    </div>
+                ) : null}
+                {(isContentList || isVideoChapterOpen) && (
+                    <div className="ContentListBox" ref={contentListRef}>
+                        {space &&
+                            space.contents &&
+                            space.contents.map(element => (
+                                <ContentListItem
+                                    key={element.id}
+                                    content={element}
+                                    onClick={handleContentCloseClick}
+                                    handleNotificationOpen={handleNotificationOpen}
+                                />
+                            ))}
                     </div>
                 )}
             </div>,
@@ -860,13 +812,7 @@ const Space = props => {
 
                 {!isNotes && (
                     <div className="ChatContainer">
-                        {isChat && (
-                            <Chat
-                                // spaceTitle={space.info.title}
-                                onChatClose={handleChatClick}
-                                spaceChat={spaceChat}
-                            />
-                        )}
+                        {isChat && <Chat onChatClose={handleChatClick} spaceChat={spaceChat} />}
                     </div>
                 )}
                 {isNotes && (

@@ -308,10 +308,11 @@
 }
 
 .ContentsContainer .ContentLeftOptionContainer .ContentListBox {
-    position: absolute;
     left: 0;
     height: 100%;
     overflow: auto;
+    width: 100%;
+    border-right: 1px solid #e6e6e6
 }
 
 
@@ -433,10 +434,10 @@
 
 .ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
     display: flex;
+    z-index:102;
     width: 100%;
-}
-
-.ContentsContainer .ContentLeftOptionContainer .OnList {
+    border-right: 1px solid #E6E6E6;
+    background-color: #FFFFFF;
     border-bottom: 1px solid #E6E6E6;
 }
 
@@ -465,7 +466,6 @@
     cursor: pointer;
     width: 160px;
     height: 100%;
-    z-index: 100;
 }
 
 .ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
@@ -2271,9 +2271,7 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     padding: 16px;
     gap: 16px;
-    border-width: 1px 0px;
-    border-style: solid;
-    border-color: #E6E6E6;
+    border-bottom: 1px solid #e6e6e6;
 }
 
 .VideoViewer .ChaptersLayout .Now {

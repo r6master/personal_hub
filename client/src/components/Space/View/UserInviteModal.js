@@ -159,7 +159,7 @@ function UserInviteModal(props) {
                     )}
                     <input
                         className="UserSearchInput"
-                        placeholder="Search"
+                        placeholder={inviteList.length === 0 ? 'Search' : ''}
                         value={searchParam.keyword}
                         onChange={e => {
                             handleChange(e);
