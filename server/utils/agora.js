@@ -30,7 +30,6 @@ function issueToken(channelName, userID) {
         logger.error(error.message);
         return null;
     }
-
 }
 
 module.exports = {

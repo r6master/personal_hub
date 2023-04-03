@@ -1,16 +1,16 @@
 import * as React from 'react';
 import '../../Style/Spaces.css';
-import { useSelector } from 'react-redux';
-import axios from 'axios';
-import { checkTokenExpire } from '../../../../utils/auth';
+import { useDispatch,useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { activateContent } from '../../socket';
+import { notifyActivateContent } from '../../socket';
 import StyledTooltipItem from '../../../Common/ETC/StyledTooltipItem';
 import { Popover } from '@mui/material';
+import { setSpaceActivatedContent } from '../../../../actions';
 
 const ContentListItem = props => {
-    const { content, onClick, handleNotificationOpen } = props;
+    const { content, onClick, isControl } = props;
+    const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const [title, setTitle] = React.useState('');
     const [isCloseDropDown, setIsCloseDropDown] = React.useState(false);
@@ -58,7 +58,10 @@ const ContentListItem = props => {
             }
             setIsActivate(!isActivate);
         }
-        activateContent(space.info.id, content.id);
+        if (isControl) {
+            notifyActivateContent(content.id);
+        }
+        dispatch(setSpaceActivatedContent(content));
     };
 
     const handleOpenCloseModal = e => {

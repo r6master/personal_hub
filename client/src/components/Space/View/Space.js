@@ -17,12 +17,11 @@ import StyledTooltipItem from '../../Common/ETC/StyledTooltipItem';
 import {
     subscribeHubSocket,
     unsubscribeHubSocket,
-    testPingSocket,
-    takeControl,
-    closeContent,
-    exitSpace,
-    closeSpace,
-    activateContent,
+    nofityTakeControl,
+    notifyCloseContent,
+    nofityExitSpace,
+    nofityCloseSpace,
+    notifyActivateContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -72,6 +71,7 @@ import {
     resetSpace,
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
+    setSpace,
 } from '../../../actions';
 
 const Space = props => {
@@ -106,11 +106,6 @@ const Space = props => {
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
 
     const [isFollow, setIsFollow] = React.useState(true);
-    const [notification, setNotification] = React.useState({
-        open: false,
-        message: null,
-        type: null,
-    });
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -156,47 +151,57 @@ const Space = props => {
     };
     const [sampleData, setSampleData] = React.useState(null);
 
-    const handleNotificationStatusClose = () => {
-        setNotificationStatus({
-            open: false,
-            success: undefined,
-            successText: '',
-            failText: '',
-            text: '',
-            progress: 0,
-        });
+    const fetchList = async spaceId => {
+        const request = await axios.put(
+            `/api/space_join`,
+            {
+                space_id: spaceId,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result, message } = request.data;
+        if (is_success) {
+            const user = result.users.attendees[currentUser.data.id];
+            for (let id of Object.keys(result.users.attendees)) {
+                result.users.attendees[id] = {
+                    ...result.users.attendees[id],
+                    status: {
+                        networkStream: null,
+                        speaking: null,
+                        mute: false,
+                        videoTrack: null,
+                        audioTrack: null,
+                    },
+                };
+            }
+
+            dispatch(setSpace(result));
+            subscribeHubSocket(
+                dispatch,
+                result.info.id,
+                currentUser.data.id,
+                handleOpenCloseSpaceMessage,
+                true,
+                handleSetChatData
+            );
+        } else {
+            setNotificationStatus({
+                open: true,
+                success: true,
+                successText: '',
+                failText: 'There is no visitor information.',
+                text: '',
+                progress: 0,
+            });
+            setIsComponentReset(true);
+            history.push(`/space/lobby`);
+        }
     };
 
     // initialize space
     React.useEffect(() => {
-        try {
-            if (!currentUser.data) return;
-            //1. initalize socket
-            initializeSpaceSocket(currentUser.data?.id);
-
-            //3. component reset trigger
-            setIsComponentReset(false);
-
-            return () => {
-                setIsComponentReset(true);
-            };
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-            history.push(`/space/lobby`);
-            dispatch(resetSpaceActivatedContent());
-        }
-
-        return () => {
-            dispatch(resetSpace());
-            dispatch(resetSpaceActivatedContent());
-            setSpaceChat({
-                isNew: false,
-                messages: [],
-            });
-        };
-    }, [currentUser.data.id]);
+        fetchList(props.space_id);
+    }, []);
 
     // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
     React.useEffect(() => {
@@ -230,12 +235,23 @@ const Space = props => {
                 if (process.env.REACT_APP_START_TYPE === 'development') {
                     console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
                 }
-                initializeSpaceSocket(currentUser.data.id);
+                fetchList(props.space_id);
             }
         } catch (e) {}
     }, [space && space.isSpaceSocket]);
 
-    const setChatData = data => {
+    const handleNotificationStatusClose = () => {
+        setNotificationStatus({
+            open: false,
+            success: undefined,
+            successText: '',
+            failText: '',
+            text: '',
+            progress: 0,
+        });
+    };
+
+    const handleSetChatData = data => {
         let messages = spaceChat.messages;
         messages.push(data);
         if (isChat) {
@@ -259,63 +275,21 @@ const Space = props => {
         handleExitSpace();
     };
 
-    const handleOpenCloseSpaceMessage = () => {
-        setIsEndSpace(true);
-    };
-
-    const handleNotificationClose = () => {
-        setNotification({ ...notification, open: false });
-    };
-
-    const handleNotificationOpen = (message, type) => {
-        setNotification({
-            open: true,
-            message: message,
-            type: type,
-        });
-    };
-
-    const initializeSpaceSocket = async user_id => {
-        try {
-            const spaceId = props.space_id;
-            subscribeHubSocket(
-                dispatch,
-                handleOpenCloseSpaceMessage,
-                handleNotificationOpen,
-                handleJoinCheck,
-                handleClearSpace,
-                spaceId,
-                user_id,
-                setSpaceAccessErrorModal,
-                setChatData,
-            );
-        } catch (e) {
-            if (process.env.REACT_APP_START_TYPE === 'development') {
-                console.log('[ERROR] ' + e.message);
-            }
-            setIsComponentReset(true);
-            history.push(`/space/lobby`);
-        }
-    };
-
-    const handleJoinCheck = isSuccess => {
-        if (!isSuccess) {
-            setIsComponentReset(true);
-            history.push(`/space/lobby`);
-        }
-    };
-
     const handleOpenShareVideoSteam = isOpen => {
         setIsShareVideoStream(isOpen);
+    };
+
+    const handleOpenCloseSpaceMessage = () => {
+        setIsEndSpace(true);
     };
 
     const handleTakeControlClick = async () => {
         if (isVideoChapterOpen === true) setIsVideoChapterOpen(false);
         setIsContentList(true);
         const content = space.contents.find(element => element.isActivated === true);
-        takeControl(space.info.id);
+        nofityTakeControl();
         if (content) {
-            activateContent(space.info.id, content.id);
+            notifyActivateContent( content.id);
         }
     };
 
@@ -443,22 +417,25 @@ const Space = props => {
         setIsMute(value);
     };
 
-    // const handleMemberClick = () => {
-    //     if (isMember) {
-    //         setIsMember(false);
-    //     } else {
-    //         setIsMember(true);
-    //     }
-    // };
-
     const handleContentCloseClick = async content_id => {
-        closeContent(space.id, content_id);
+        notifyCloseContent(content_id);
     };
 
-    const handleExitSpace = () => {
-        setIsComponentReset(true);
-        exitSpace(space.info.id);
-        dispatch(resetSpaceActivatedContent());
+    const handleExitSpace = async () => {
+        const request = await axios.put(
+            `/api/space_exit`,
+            {
+                space_id: space.info.id,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success } = request.data;
+        if (is_success) {
+            setIsComponentReset(true);
+            nofityExitSpace(space.info.id, currentUser.data.id);
+            dispatch(resetSpaceActivatedContent());
+            history.push(`/space/lobby`);
+        }
     };
 
     const handleClearSpace = () => {
@@ -528,8 +505,18 @@ const Space = props => {
     };
 
     const handleEndSpace = async () => {
-        setIsComponentReset(true);
-        closeSpace(space.info.id);
+        const request = await axios.put(
+            `/api/space_quit`,
+            {
+                space_id: space.info.id,
+            },
+            await checkTokenExpire(),
+        );
+        const { is_success, result } = request.data;
+        if (is_success) {
+            nofityCloseSpace();
+            handleClearSpace();
+        }
     };
 
     const renderContents = () => {
@@ -540,7 +527,10 @@ const Space = props => {
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i]) return;
 
-            if (space.contents[i].info.type === types.IMAGE_TOOL || space.contents[i].info.type === types.QUICK_CAPTURE_TOOL) {
+            if (
+                space.contents[i].info.type === types.IMAGE_TOOL ||
+                space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
+            ) {
                 result.push(
                     <div
                         className={space.contents[i].isActivated ? 'ContentOn' : 'ContentOff'}
@@ -668,7 +658,7 @@ const Space = props => {
                         handleOpenShareVideoSteam(true);
                     }}
                 >
-                    {isMobile === true ? (
+                    {isMobile ? (
                         <>
                             <Cam size={24} color={'#000000'} />
                             {isText === true ? <label className="Caption1">Camera</label> : null}
@@ -709,7 +699,7 @@ const Space = props => {
                                 key={element.id}
                                 content={element}
                                 onClick={handleContentCloseClick}
-                                handleNotificationOpen={handleNotificationOpen}
+                                isControl={space.users.controller === currentUser.data.id}
                             />
                         ))}
                 </div>
@@ -773,8 +763,9 @@ const Space = props => {
                         }
                         {activatedContent?.isActivated &&
                             space.users.controller !== currentUser.data.id &&
-                            (activatedContent.info.type === types.IMAGE_TOOL || activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
-                                activatedContent.info.type === types.PDF_TOOL ) && (
+                            (activatedContent.info.type === types.IMAGE_TOOL ||
+                                activatedContent.info.type === types.QUICK_CAPTURE_TOOL ||
+                                activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
                                         setIsFollow(!isFollow);
@@ -805,9 +796,9 @@ const Space = props => {
                     <div className="ChatContainer">
                         {isChat && (
                             <Chat
-                                // spaceTitle={space.info.title}
                                 onChatClose={handleChatClick}
                                 spaceChat={spaceChat}
+                                onSetChatData={handleSetChatData}
                             />
                         )}
                     </div>
@@ -834,7 +825,6 @@ const Space = props => {
                     <ContentsSearchModal
                         isOpen={isOpenContentSearch}
                         onClose={handleContentOpen}
-                        onNotificationOpen={handleNotificationOpen}
                         spaceID={space.id}
                     />
                 ) : null}
@@ -958,19 +948,6 @@ const Space = props => {
                             <div className="ExitContainer">
                                 {process.env.REACT_APP_START_TYPE === 'development' && (
                                     <BaseFrameButton
-                                        onClick={() => testPingSocket(sampleData)}
-                                        icon={null}
-                                        isOutlined={false}
-                                        isLoading={false}
-                                        width="3.688rem"
-                                        height="1.875rem"
-                                        baseColor={ColorTypes.PEN_COLOR_GREEN}
-                                        title="Socket Ping"
-                                        fontSize="10px"
-                                    />
-                                )}
-                                {process.env.REACT_APP_START_TYPE === 'development' && (
-                                    <BaseFrameButton
                                         onClick={() => testRestApi(sampleData)}
                                         icon={null}
                                         isOutlined={false}
@@ -1059,7 +1036,7 @@ const Space = props => {
 
                                 {space && space.info.id && (
                                     <WebRTC
-                                        onNotificationOpen={handleNotificationOpen}
+                                        setNotificationStatus={setNotificationStatus}
                                         currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
                                         isShareVideoStream={isShareVideoStream}
