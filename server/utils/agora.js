@@ -9,8 +9,8 @@ function issueToken(channelName, userID) {
         const expirationTimeInSeconds = 3600;
         const currentTimestamp = Math.floor(Date.now() / 1000);
         const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds;
-        const appID = encodeAES(process.env.AGORA_APP_ID);
-        const cert = encodeAES(process.env.AGORA_CERT);
+        const appID = process.env.AGORA_APP_ID;
+        const cert = process.env.AGORA_CERT;
     
         const token = RtcTokenBuilder.buildTokenWithUid(appID, cert, channelName, uid, role, privilegeExpiredTs);
         logger.info('Token with integer number Uid: ' + token);
@@ -19,8 +19,8 @@ function issueToken(channelName, userID) {
         {
             agora_channel_name: channelName,
             zinnospace_userid: userID,
-            agora_appid: appID,
-            agora_app_certification: cert,
+            agora_appid: encodeAES(appID),
+            agora_app_certification: encodeAES(cert),
             uid,
             token
         };
