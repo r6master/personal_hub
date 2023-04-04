@@ -5,12 +5,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ToolBar from '../ToolBar/ToolBar';
 import {
-    addControl,
-    removeMarkup,
-    addMarkup,
-    updateMarkup,
-    clearMarkups,
-    openContent,
+    notifyUpdateNavigation,
+    notifyRemoveMarkup,
+    notifyAddMarkup,
+    notifyClearMarkups,
+    notifyOpenContent,
 } from '../../socket';
 import {
     setSpaceContentControlPage,
@@ -35,6 +34,10 @@ import html2canvas from 'html2canvas';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const PDFViewer = props => {
     const {
@@ -159,6 +162,7 @@ const PDFViewer = props => {
             changeZoom(content.control.zoom * stdRatio);
         }
     }, [content.control.zoom]);
+    
     React.useEffect(() => {
         if (!isFollow || isControl) return;
 
@@ -272,7 +276,7 @@ const PDFViewer = props => {
                     });
                     if (result.success) {
                         if (isQuickCapture) {
-                            openContent(space.id, result.contentId);
+                            notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
                             setNotificationStatus({
                                 ...notificationStatus,
@@ -1122,7 +1126,7 @@ const PDFViewer = props => {
             data: { page: pageInfo.current.currentPage },
         };
 
-        removeMarkup(types.MARKUP_REMOVE, markup_data);
+        notifyRemoveMarkup( markup_data);
     };
 
     const handleAddedObject = e => {
@@ -1145,7 +1149,7 @@ const PDFViewer = props => {
         fabricObjects[page].renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(types.MARKUP_LINE, markup_data);
+        notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -1223,7 +1227,7 @@ const PDFViewer = props => {
             },
         };
 
-        updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
+        notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
     const handleTextTransform = event => {
@@ -1305,7 +1309,7 @@ const PDFViewer = props => {
                         page: parseInt(page),
                     },
                 };
-                addMarkup(types.MARKUP_TEXT, markup_data);
+                notifyAddMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
             } else {
                 fabricObjects[page].remove(target);
@@ -1619,7 +1623,7 @@ const PDFViewer = props => {
         };
 
         // console.log(`propagate data : ${JSON.stringify(control_data.data)}`);
-        addControl(types.PAN, control_data);
+        notifyUpdateNavigation(control_data);
     };
 
     const handleMouseUp = function () {
@@ -1720,7 +1724,7 @@ const PDFViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            addMarkup(types.POINTING_TOOL, sendData);
+            notifyAddMarkup(sendData);
 
             //clear sent window buffer
             setLaserBufferData();
@@ -1876,7 +1880,7 @@ const PDFViewer = props => {
                 data: { ratio: (result * 0.01) / stdRatio },
             };
 
-            addControl(types.ZOOM, control_data);
+            notifyUpdateNavigation(control_data);
 
             if (isControl || (!isControl && !isFollow)) {
                 changeZoom(result);
@@ -2061,14 +2065,14 @@ const PDFViewer = props => {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
 
-                addMarkup(event, element);
+                notifyAddMarkup(element);
                 if (fabricObjects[element.data.page])
                     addObject(fabricObjects[element.data.page], element, element.data.page);
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             for (let element of removeArray) {
-                removeMarkup(types.MARKUP_REMOVE, {
+                notifyRemoveMarkup({
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -2078,7 +2082,7 @@ const PDFViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(event, element);
+                notifyAddMarkup( element);
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             }
         }
@@ -2108,7 +2112,7 @@ const PDFViewer = props => {
         cleanObject();
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
-        clearMarkups(types.MARKUP_REMOVE_ALL, {
+        notifyClearMarkups({
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -2147,7 +2151,9 @@ const PDFViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+                formData.append('thumbnailFile', data.file);
+            });
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 

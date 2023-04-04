@@ -2,7 +2,7 @@ import React from 'react';
 import '../../Style/Spaces.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
-import { addNote } from '../../socket';
+import { notifyNote } from '../../socket';
 import * as types from '../../type';
 import { fetchToken } from '../../../../utils/auth';
 import axios from 'axios';
@@ -43,7 +43,7 @@ const AddNote = props => {
     };
 
     const handleSave = () => {
-        addNote({
+        notifyNote({
             note_id: space.info.id,
             company_id: space.info.companyId,
             creator_id: currentUser.data.id,

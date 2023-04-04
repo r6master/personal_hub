@@ -77,7 +77,10 @@ function ContentsSearch(props) {
         const { is_success, result } = request.data;
         const contentList = result.contents.filter(element => element.type !== 'bundle');
         if (is_success) {
-            setContents(prev => [...prev, ...contentList]);
+            setContents(prev => {
+                let li = contentList.filter(content => !prev.some(el => el.id === content.id));
+                return [...prev, ...li];
+            });
         }
         return is_success;
     };
@@ -146,26 +149,26 @@ function ContentsSearch(props) {
         let result = [];
         for (let element of data) {
             result.push(
-                <>
-                    {isTableView ? (
-                        <ContentRow
-                            content={element}
-                            onClick={handleClickContent}
-                            onDoubleClick={onDoubleClick}
-                            selectContent={content}
-                        />
-                    ) : (
-                        <ContentBox
-                            content={element}
-                            onClick={handleClickContent}
-                            onDoubleClick={onDoubleClick}
-                            selectContent={content}
-                        />
-                    )}
-                </>,
+                isTableView ? (
+                    <ContentRow
+                        key={element.id}
+                        content={element}
+                        onClick={handleClickContent}
+                        onDoubleClick={onDoubleClick}
+                        selectContent={content}
+                    />
+                ) : (
+                    <ContentBox
+                        key={element.id}
+                        content={element}
+                        onClick={handleClickContent}
+                        onDoubleClick={onDoubleClick}
+                        selectContent={content}
+                    />
+                ),
             );
         }
-        return result
+        return result;
     };
 
     return (

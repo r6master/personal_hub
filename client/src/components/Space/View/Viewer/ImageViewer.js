@@ -8,12 +8,11 @@ import ToolBar from '../ToolBar/ToolBar';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import { v4 as uuid_v4 } from 'uuid';
 import {
-    addMarkup,
-    updateMarkup,
-    removeMarkup,
-    clearMarkups,
-    addControl,
-    openContent,
+    notifyAddMarkup,
+    notifyRemoveMarkup,
+    notifyClearMarkups,
+    notifyUpdateNavigation,
+    notifyOpenContent,
 } from '../../socket';
 import {
     addContentMarkUps,
@@ -35,6 +34,10 @@ import PageLoading from '../../../Common/ETC/PageLoading';
 import { isMobile } from 'react-device-detect';
 import html2canvas from 'html2canvas';
 import { checkTokenExpire } from '../../../../utils/auth';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const ImageViewer = props => {
     const {
@@ -57,6 +60,7 @@ const ImageViewer = props => {
     const fabricObject = React.useRef();
     const originImage = React.useRef();
     const zoom = React.useRef(null);
+    const [printZoom, setPrintZoom] = React.useState(0);
     const pan = React.useRef({
         x: 0,
         y: 0,
@@ -160,6 +164,7 @@ const ImageViewer = props => {
                 zoom.current = content.control.zoom
                     ? content.control.zoom * stdRatio
                     : stdRatio * 100;
+                setPrintZoom(zoom.current);
                 changeZoom(fabricObject.current, zoom.current);
             }
 
@@ -249,7 +254,7 @@ const ImageViewer = props => {
                     });
                     if (result.success) {
                         if (isQuickCapture) {
-                            openContent(space.id, result.contentId);
+                            notifyOpenContent(result.contentId);
                             setIsQuickCapture(false);
                             setNotificationStatus({
                                 ...notificationStatus,
@@ -373,6 +378,7 @@ const ImageViewer = props => {
                 scrollDiv.style.height = image.height * ratio + 'px';
                 scrollDiv.style.zIndex = 0;
                 zoom.current = ratio * 100;
+                setPrintZoom(zoom.current);
 
                 canvas.on('object:added', handleAddedObject);
                 canvas.on('object:removed', handleRemoveObject);
@@ -561,7 +567,7 @@ const ImageViewer = props => {
             console.log(`${sendData.data.length} points sent`);
 
             //send data
-            addMarkup(types.POINTING_TOOL, sendData);
+            notifyAddMarkup(sendData);
 
             //clear sent window buffer
             setLaserBufferData();
@@ -636,7 +642,7 @@ const ImageViewer = props => {
         fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
-        addMarkup(types.MARKUP_LINE, markup_data);
+        notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
 
@@ -660,7 +666,7 @@ const ImageViewer = props => {
                 pt: target.fontSize * target.scaleX,
             },
         };
-        updateMarkup(types.MARKUP_TEXT, { ...markup_data, mode: target.type });
+        notifyAddMarkup({ ...markup_data, mode: target.type });
         dispatch(updateContentMarkUps(markup_data));
     };
 
@@ -736,7 +742,7 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         };
-        removeMarkup(types.MARKUP_REMOVE, markup_data);
+        notifyRemoveMarkup(markup_data);
     };
 
     const eventConvertData = e => {
@@ -945,7 +951,7 @@ const ImageViewer = props => {
                     },
                 };
 
-                addMarkup(types.MARKUP_TEXT, markup_data);
+                notifyAddMarkup(markup_data);
                 dispatch(addContentMarkUps(markup_data));
                 // setActiveFabricObject(null);
             } else {
@@ -1113,13 +1119,13 @@ const ImageViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                addMarkup(event, element);
+                notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
         } else if (sourceArray.length > targetArray.length) {
             const removeArray = sourceArray.filter(x => !targetArray.includes(x));
             for (let element of removeArray) {
-                removeMarkup(types.MARKUP_REMOVE, {
+                notifyRemoveMarkup({
                     ...element,
                     mode: types.ERASER_TOOL,
                 });
@@ -1129,7 +1135,7 @@ const ImageViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                updateMarkup(event, element);
+                notifyAddMarkup(element);
                 addObject(fabricObject.current, element);
             }
         }
@@ -1157,7 +1163,7 @@ const ImageViewer = props => {
         cleanObject();
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
-        clearMarkups(types.MARKUP_REMOVE_ALL, {
+        notifyClearMarkups({
             content_id: content.id,
             id: null,
             mode: types.CLEAN_TOOL,
@@ -1175,7 +1181,7 @@ const ImageViewer = props => {
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
 
-        addControl(types.ZOOM, control_data);
+        notifyUpdateNavigation(control_data);
 
         if (isControl || (!isControl && !isFollow)) {
             changeZoom(fabricObject.current, zoom);
@@ -1259,6 +1265,7 @@ const ImageViewer = props => {
                 (height - originImage.current.height * (zoom.current * 0.01)) / 2;
 
             zoom.current = result;
+            setPrintZoom(zoom.current);
         } catch (e) {
             console.log('[Error] ' + e.message);
         }
@@ -1326,7 +1333,7 @@ const ImageViewer = props => {
                 },
             },
         };
-        addControl(types.PAN, control_data);
+        notifyUpdateNavigation(control_data);
     };
 
     const mouseUpHandler = function () {
@@ -1379,7 +1386,11 @@ const ImageViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
@@ -1466,7 +1477,7 @@ const ImageViewer = props => {
                         <ToolBar
                             toolType={content.info.type}
                             content={content}
-                            zoom={zoom.current}
+                            zoom={printZoom}
                             onZoom={handleZoom}
                             onUndo={handleUndo}
                             onRedo={handleRedo}

@@ -6,7 +6,13 @@ import {
     subscribeWebRtcSocket,
     changeTrack,
 } from '../../webrtcSocket';
-import { openScreenShare, openCam, updateControl, closeContent, openContent } from '../../socket';
+import {
+    notifyOpenScreenShare,
+    notifyOpenCam,
+    notifyUpdateNavigation,
+    notifyCloseContent,
+    notifyOpenContent,
+} from '../../socket';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import { useScreenshot } from 'use-react-screenshot';
@@ -17,6 +23,10 @@ import { isMobile } from 'react-device-detect';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { updateSpaceTempNote } from '../../../../actions';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const LocalVideo = props => {
     const dispatch = useDispatch();
@@ -163,14 +173,14 @@ const LocalVideo = props => {
                     url: result,
                 },
             };
-            updateControl(types.PLAY_TOOL, control_data);
+            notifyUpdateNavigation(control_data);
         }
     }, [image]);
 
     React.useEffect(async () => {
         if (isShareVideoStream) {
             if (isMobile) {
-                openCam(spaceID, currentUserID, {
+                notifyOpenCam({
                     width: originSize.width,
                     height: originSize.height,
                 });
@@ -245,7 +255,7 @@ const LocalVideo = props => {
                 });
                 if (result.success) {
                     if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
+                        notifyOpenContent(result.contentId);
                         setIsQuickCapture(false);
                         setNotificationStatus({
                             ...notificationStatus,
@@ -437,7 +447,7 @@ const LocalVideo = props => {
                 content.isActivated
             ) {
                 video.getVideoTracks()[0].onended = () => {
-                    closeContent(spaceID, content.id);
+                    notifyCloseContent(content.id);
                 };
                 video.getTracks().forEach(track => {
                     if (track.kind === 'video') {
@@ -543,7 +553,7 @@ const LocalVideo = props => {
                 peerConnectionSocket(dispatch, currentUserID, spaceID, stream);
             }
 
-            openScreenShare(spaceID, currentUserID, {
+            notifyOpenScreenShare({
                 width: originSize && originSize.width ? originSize.width : 640,
                 height: originSize && originSize.height ? originSize.height : 480,
             });
@@ -583,7 +593,9 @@ const LocalVideo = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+                formData.append('thumbnailFile', data.file);
+            });
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
