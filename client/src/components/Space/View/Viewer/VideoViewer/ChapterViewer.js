@@ -28,7 +28,11 @@ const ChapterViewer = props => {
             stringLen += keywords[i].length;
             if (isExpand === false && i > 0) {
                 if (stringLen > 31) {
-                    result.push(<label className="Keyword Caption1">+{keywords.length - i}</label>);
+                    result.push(
+                        <label className="Keyword Caption1" key={`${chapterID} + ${i}`}>
+                            +{keywords.length - i}
+                        </label>,
+                    );
                     break;
                 }
             }
@@ -36,6 +40,7 @@ const ChapterViewer = props => {
                 <label
                     className="Keyword Caption1"
                     style={isExpand === true ? { whiteSpace: 'normal', overflow: 'visible' } : null}
+                    key={`${chapterID} + ${i}`}
                 >
                     {keywords[i]}
                 </label>,

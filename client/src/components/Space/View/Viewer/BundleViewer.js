@@ -3,7 +3,7 @@ import '../../Style/Space.css';
 import * as types from '../../type';
 import ChevronDownIcon from '../../../Common/Icon/ChevronDown';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
-import { openContent } from '../../socket';
+import { notifyOpenContent } from '../../socket';
 
 const BundleViewer = props => {
     const { content, spaceID, isControl } = props;
@@ -12,7 +12,7 @@ const BundleViewer = props => {
 
     const handleOpenContent = contents => {
         contents.map(async element => {
-            openContent(spaceID, element);
+            notifyOpenContent(element);
         });
     };
 
@@ -70,7 +70,7 @@ const BundleViewer = props => {
                                                     <div
                                                         className="InfoBox"
                                                         onDoubleClick={() => {
-                                                            openContent(spaceID, element.id);
+                                                            notifyOpenContent(element.id);
                                                         }}
                                                     >
                                                         <label className="Body1 Name">

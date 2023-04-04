@@ -6,9 +6,13 @@ import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
 import { reconnectWebrtc } from '../../webrtcSocket';
 import { formatTimeYYMMDDHHmmss } from '../../../../utils/formatTime';
-import { openContent } from '../../socket';
+import { notifyOpenContent } from '../../socket';
 import InfoNotification from '../../../Common/ETC/InfoNotification';
 import { updateSpaceTempNote } from '../../../../actions';
+import { convertResizeThumbnail } from '../../../../utils/convertResizeThumbnail';
+
+const THUMBNAIL_WIDTH = 640;
+const THUMBNAIL_HEIGHT = 360;
 
 const RemoteVideo = props => {
     const {
@@ -140,7 +144,7 @@ const RemoteVideo = props => {
                 });
                 if (result.success) {
                     if (isQuickCapture) {
-                        openContent(space.id, result.contentId);
+                        notifyOpenContent(result.contentId);
                         setIsQuickCapture(false);
                         setNotificationStatus({
                             ...notificationStatus,
@@ -257,7 +261,9 @@ const RemoteVideo = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            formData.append('thumbnailFile', null);
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
+                formData.append('thumbnailFile', data.file);
+            });
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 

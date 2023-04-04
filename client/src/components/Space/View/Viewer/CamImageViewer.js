@@ -1,7 +1,7 @@
 import * as React from 'react';
 import '../../Style/Space.css';
 import * as types from '../../type';
-import { clear2DMarkups, addControl, clearMarkups } from '../../socket';
+import { notifyClearMarkups } from '../../socket';
 import NoteIcon from '../../../Common/Icon/Note';
 import ImageViewer from '../Viewer/ImageViewer';
 import { useDispatch, useSelector } from 'react-redux';
@@ -41,7 +41,7 @@ const CamImageViewer = props => {
                     headers: { Authorization: `Bearer ${fetchToken()}` },
                     data: { path: imageUrl.slice(1) },
                 });
-                clearMarkups(types.MARKUP_REMOVE_ALL, {
+                notifyClearMarkups({
                     content_id: content.id,
                     id: null,
                     mode: types.CLEAN_TOOL,
@@ -155,15 +155,7 @@ const CamImageViewer = props => {
                                         },
                                     };
 
-                                    addControl(types.PLAY_TOOL, control_data);
-
-                                    clear2DMarkups(types.MARKUP_REMOVE_ALL, {
-                                        content_id: content.id,
-                                        id: null,
-                                        mode: types.CLEAN_TOOL,
-                                        attribute: null,
-                                        data: null,
-                                    });
+                                    notifyUpdateNavigation( control_data);
                                 }
                             }}
                         >
@@ -183,7 +175,7 @@ const CamImageViewer = props => {
                                         },
                                     };
 
-                                    addControl(types.PLAY_TOOL, control_data);
+                                    notifyUpdateNavigation( control_data);
                                 }
                             }}
                         >

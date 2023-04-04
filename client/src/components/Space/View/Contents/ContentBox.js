@@ -14,15 +14,19 @@ const ContentBox = props => {
         if (content.thumbnail_url) {
             thumbnail = content.thumbnail_url;
         } else {
-            if(content.type == 'image' || content.type == 'quick_capture') { 
+            if (content.type == 'image' || content.type == 'quick_capture') {
                 thumbnail = content.url;
             }
         }
 
-        if (thumbnail) {
-            return <img src={thumbnail} onError={() => setIsImgError(true)} />;
+        if (thumbnail && isImgError === false) {
+            return <img src={thumbnail} alt="thumbnail_image" onError={() => setIsImgError(true)} />
         } else {
-            return <ContentIcon type={content.type} size={32} />;
+            return (
+                <div className="ContentThumbnailNone">
+                    <ContentIcon type={content.type} size={32} />
+                </div>
+            );
         }
     };
 
@@ -36,13 +40,7 @@ const ContentBox = props => {
                     }}
                     onDoubleClick={() => onDoubleClick(content)}
                 >
-                    <div
-                        className={
-                            isImgError === false && (content.thumbnail_url || content.type === 'image' || content.type === 'quick_capture')
-                                ? 'ContentBox ContentBoxWithoutBorder'
-                                : 'ContentBox'
-                        }
-                    >
+                    <div className="ContentBox">
                         {renderThumbnail()}
                     </div>
                     <label
@@ -54,8 +52,9 @@ const ContentBox = props => {
                     >
                         {content.title}
                     </label>
-                    <div className="Info Caption2">{`${getLocalTime(content.time_created).fullDate
-                        }`}</div>
+                    <div className="Info Caption2">{`${
+                        getLocalTime(content.time_created).fullDate
+                    }`}</div>
                     <div className="Info Caption2">
                         {content.size && numberFormatter(content.size, 2)}
                     </div>
