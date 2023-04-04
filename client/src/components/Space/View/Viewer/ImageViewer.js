@@ -86,12 +86,10 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
-    React.useEffect(() => {
-        // const imageRef = imageRef?.current;
 
+    // viewer의 크기가 변하면 컨텐츠 위치 재조정
+    React.useEffect(() => {
         const observer = new ResizeObserver(() => {
-            console.log('clientWidth changed');
-            // Perform actions on clientWidth change
             resizePosition();
         });
 

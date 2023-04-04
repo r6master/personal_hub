@@ -133,31 +133,22 @@ const PDFViewer = props => {
         };
     }, []);
 
-    // React.useEffect(() => {
-    //     const observer = new ResizeObserver(() => {
-    //         console.log('clientWidth changed');
-    //         // Perform actions on clientWidth change
-    //         resizePosition();
-    //     });
-
-    //     if (pdfViewerRef.current) {
-    //         observer.observe(pdfViewerRef.current);
-    //     }
-
-    //     return () => {
-    //         if (pdfViewerRef.current) {
-    //             observer.unobserve(pdfViewerRef.current);
-    //         }
-    //     };
-    // }, []);
+    // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
-        if (document.getElementById(`pdfViewer_${content.id}`).clientWidth !== 0) {
+        const observer = new ResizeObserver(() => {
             resizePosition();
+        });
+
+        if (pdfViewerRef.current) {
+            observer.observe(pdfViewerRef.current);
         }
-    }, [
-        document.getElementById(`pdfViewer_${content.id}`) &&
-            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
-    ]);
+
+        return () => {
+            if (pdfViewerRef.current) {
+                observer.unobserve(pdfViewerRef.current);
+            }
+        };
+    }, []);
 
     //control 동기화
     React.useEffect(() => {
