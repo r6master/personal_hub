@@ -281,7 +281,7 @@
     flex-direction: row;
 }
 
-.ContentsContainer .ContentLeftOptionContainer .ContentListContainerOn {
+/* .ContentsContainer .ContentLeftOptionContainer .ContentListContainerOn {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -306,20 +306,6 @@
     background-color: #FFFFFF;
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
-
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
-    left: 0;
-    height: 100%;
-    overflow: auto;
-    width: 100%;
-    border-right: 1px solid #e6e6e6
-}
-
-.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
-    background: #3E7BFA;
-    color: #ffffff;
-}
-
 
 .ContentsContainer .ContentListContainerOn .TabContainter {
     display: flex;
@@ -365,14 +351,7 @@
     line-height: 0.938rem;
     color: #3E7BFA;
     gap: 0.5rem;
-}
-
-/* invisible scrollbar */
-.ContentListBox::-webkit-scrollbar {
-    /* WebKit */
-    width: 0;
-    height: 0;
-}
+} */
 
 @media (max-width : 1728px) {
     .TopBarContainer .RightContainer .AvatarList {
@@ -456,6 +435,27 @@
     top: 0;
     left: 0;
 }
+
+.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
+    left: 0;
+    height: 100%;
+    overflow: auto;
+    width: 100%;
+    border-right: 1px solid #e6e6e6
+}
+
+/* invisible scrollbar */
+.ContentListBox::-webkit-scrollbar {
+    /* WebKit */
+    width: 0;
+    height: 0;
+}
+
+.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
+    background: #3E7BFA;
+    color: #ffffff;
+}
+
 
 .ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
     display: flex;
