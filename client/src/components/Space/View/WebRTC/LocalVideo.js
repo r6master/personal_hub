@@ -82,15 +82,16 @@ const LocalVideo = props => {
 
             const { agora } = request.data;
 
-            const agora_appid = '48f92072f7f44cf19be3611ea73964ff';
+            const agora_appid = decrypt(agora.agora_appid);
             const agora_app_certification = decrypt(agora.agora_app_certification)
             const agora_channel_name = agora.agora_channel_name;
             const token = agora.token;
             const zinnospace_userid = agora.zinnospace_userid;
-            await setAudioTrack();
+            const uid = agora.uid;
 
-            await agoraEngine.join(agora_appid, agora_channel_name, token, agora.uid);
-            await agoraEngine.publish(Object.values(localTracks.current.audioTrack));
+            await setAudioTrack();
+            await agoraEngine.join(agora_appid, agora_channel_name, token, uid);
+            await agoraEngine.publish(localTracks.current.audioTrack);
                 
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
