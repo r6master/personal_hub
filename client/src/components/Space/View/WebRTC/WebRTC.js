@@ -8,6 +8,7 @@ import AgoraRTC from 'agora-rtc-sdk-ng';
 import { decrypt } from '../../../../utils/cipher';
 import axios from 'axios';
 import { checkTokenExpire } from '../../../../utils/auth';
+import { AgoraVideoPlayer, AgoraAudioPlayer, useMicrophoneAndCameraTracks } from 'agora-rtc-react';
 
 const WebRTC = props => {
     const {
@@ -41,15 +42,17 @@ const WebRTC = props => {
             const { agora } = request.data;
 
             const agora_appid = decrypt(agora.agora_appid);
-            const agora_app_certification = decrypt(agora.agora_app_certification);
             const agora_channel_name = agora.agora_channel_name;
             const token = agora.token;
             const zinnospace_userid = agora.zinnospace_userid;
-            const uid = agora.uid;
 
             await getAudio();
+            await getVideo();
             await agoraEngine.join(agora_appid, agora_channel_name, token, zinnospace_userid);
-            await agoraEngine.publish(localTracks.current.audioTrack);
+            await agoraEngine.publish([
+                localTracks.current.audioTrack,
+                localTracks.current.videoTrack,
+            ]);
 
             agoraEngine.on('user-published', async (user, mediaType) => {
                 // Subscribe to the remote user when the SDK triggers the "user-published" event.
@@ -106,6 +109,7 @@ const WebRTC = props => {
         if (!localTracks.current.videoTrack) {
             localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
                 encoderConfig: '1080p',
+                facingMode: 'environment',
             });
         }
     };
@@ -124,54 +128,12 @@ const WebRTC = props => {
         }
     }, [space.contents]);
 
-    const renderingRemoteVideo = () => {
-        if (!attendees) return;
-
-        let result = [];
-
-        for (let userID of Object.keys(attendees)) {
-            let content = space.contents.find(
-                element =>
-                    (element.openBy.id === userID &&
-                        element.info.type === types.SCREEN_SHARE_TOOL) ||
-                    (element.openBy.id === userID && element.info.type === types.AR_CAM_TOOL),
-            );
-
-            if (userID !== currentUserID) {
-                result.push(
-                    <RemoteVideo
-                        key={userID}
-                        spaceID={space.info.id}
-                        userID={userID}
-                        userStatus={attendees[userID].status}
-                        content={content}
-                        isQuickCapture={isQuickCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        currentUserID={userID}
-                        isNote={isNote}
-                    />,
-                );
-            } else {
-                result.push(
-                    <LocalVideo
-                        key={space.info.id}
-                        onNotificationOpen={onNotificationOpen}
-                        currentUserID={userID}
-                        spaceID={space.info.id}
-                        onOpenShareVideoSteam={onOpenShareVideoSteam}
-                        isShareVideoStream={isShareVideoStream}
-                        content={content}
-                        isComponentReset={isComponentReset}
-                        isQuickCapture={isQuickCapture}
-                        setIsQuickCapture={setIsQuickCapture}
-                        isNote={isNote}
-                    />,
-                );
-            }
-        }
-        return result;
-    };
-
-    return <div className={isCAM ? 'WebRTCContainer' : 'VideoNone'}>{renderingRemoteVideo()}</div>;
+    return (
+        <div className={isCAM ? 'WebRTCContainer' : 'VideoNone'}>
+            {localTracks.current.videoTrack && (
+                <AgoraVideoPlayer videoTrack={localTracks.current.videoTrack} />
+            )}
+        </div>
+    );
 };
 export default WebRTC;

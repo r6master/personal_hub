@@ -358,7 +358,7 @@ module.exports = (app) => {
           },
           openBy: {
             id: element.user_id,
-            name: `${content.first_name} ${element.last_name}`,
+            name: `${element.first_name} ${element.last_name}`,
           },
           control: {
             pan:
