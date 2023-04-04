@@ -72,6 +72,7 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
+    setSpaceActivatedContent,
 } from '../../../actions';
 
 const Space = props => {
@@ -140,8 +141,56 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
+        const content = space.contents.find(element => element.isActivated === true);
+
+        if (content?.id) {
+            dispatch(setSpaceActivatedContent(content));
+        }
         // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);
+
+    // initialize space
+    React.useEffect(() => {
+        fetchList(props.space_id);
+    }, []);
+
+    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
+    React.useEffect(() => {
+        restAPIPingResult = [];
+
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('add unexpected space exit event handling');
+        }
+
+        //1. window event
+        window.addEventListener('beforeunload', e =>
+            handleDisconnect(e, space.id, currentUser.data.id),
+        );
+        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
+        return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
+            window.removeEventListener('beforeunload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+            window.removeEventListener('unload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+        };
+    }, [space && space.id]);
+
+    //space socket이 끊겼을때 재 연결 조치
+    React.useEffect(() => {
+        try {
+            if (space && space.id && space.isSpaceSocket === false) {
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                }
+                fetchList(props.space_id);
+            }
+        } catch (e) {}
+    }, [space && space.isSpaceSocket]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -182,7 +231,7 @@ const Space = props => {
                 currentUser.data.id,
                 handleOpenCloseSpaceMessage,
                 true,
-                handleSetChatData
+                handleSetChatData,
             );
         } else {
             setNotificationStatus({
@@ -197,48 +246,6 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
     };
-
-    // initialize space
-    React.useEffect(() => {
-        fetchList(props.space_id);
-    }, []);
-
-    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
-    React.useEffect(() => {
-        restAPIPingResult = [];
-
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('add unexpected space exit event handling');
-        }
-        //1. window event
-        window.addEventListener('beforeunload', e =>
-            handleDisconnect(e, space.id, currentUser.data.id),
-        );
-        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
-        return () => {
-            dispatch(resetSpace());
-            dispatch(resetSpaceActivatedContent());
-            setIsComponentReset(true);
-            window.removeEventListener('beforeunload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-            window.removeEventListener('unload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-        };
-    }, [space && space.id]);
-
-    //space socket이 끊겼을때 재 연결 조치
-    React.useEffect(() => {
-        try {
-            if (space && space.id && space.isSpaceSocket === false) {
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-                }
-                fetchList(props.space_id);
-            }
-        } catch (e) {}
-    }, [space && space.isSpaceSocket]);
 
     const handleNotificationStatusClose = () => {
         setNotificationStatus({
@@ -289,7 +296,7 @@ const Space = props => {
         const content = space.contents.find(element => element.isActivated === true);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent( content.id);
+            notifyActivateContent(content.id);
         }
     };
 
@@ -1008,10 +1015,7 @@ const Space = props => {
 
                         {renderContentList()}
 
-                        <div
-                            ref={ref}
-                            className="ContentsScreen"
-                        >
+                        <div ref={ref} className="ContentsScreen">
                             {space.activatedContent && !space.activatedContent.id && (
                                 <>
                                     <img
