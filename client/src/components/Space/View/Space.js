@@ -706,7 +706,7 @@ const Space = props => {
                         {camOpenButton}
                     </div>
                 ) : null}
-                {(isContentList || isVideoChapterOpen) && (
+                {isContentList && (
                     <div className="ContentListBox" ref={contentListRef}>
                         {space &&
                             space.contents &&
