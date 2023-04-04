@@ -637,7 +637,7 @@ const VideoViewer = props => {
         if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setActiveChapter(chapters[chapters.length - 1]);
         } else {
-            const chapter = chapters.find((chapter, index) => {
+            const chapter = chapters?.find((chapter, index) => {
                 let prevTime = chapters[index]?.timestamp.split(':');
                 let nextTime = chapters[index + 1]?.timestamp.split(':');
                 const prevSeconds = +prevTime[0] * 60 * 60 + +prevTime[1] * 60 + +prevTime[2];
@@ -703,7 +703,7 @@ const VideoViewer = props => {
             mode: types.TIMELINE_TOOL,
             data: { isPlay: value, timeline: timeLine.currentTime },
         };
-        notifyUpdateNavigation( control_data);
+        notifyUpdateNavigation(control_data);
         applyControl({ isPlay: value, timeline: timeLine.currentTime });
     };
 
@@ -842,9 +842,11 @@ const VideoViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-                formData.append('thumbnailFile', data.file);
-            });
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 

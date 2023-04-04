@@ -2202,6 +2202,14 @@ button.PenSizeFrame:nth-last-child {
 /*END Video Viewer Style*/
 
 /* Video Viewer Chapter Style*/
+.VideoViewerContainer .OnControl {
+    padding-top: 72px;
+}
+
+.VideoViewerContainer .OffControl {
+    padding-top: 0px;
+}
+
 .VideoViewerContainer .ChaptersLayout {
     display: flex;
     width: 320px;

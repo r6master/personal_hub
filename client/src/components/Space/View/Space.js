@@ -672,6 +672,7 @@ const Space = props => {
                         ? 'ContentLeftOptionContainer ContainerOn'
                         : 'ContentLeftOptionContainer ContainerOff'
                 }
+                key={space.info.id}
             >
                 {space.users.controller === currentUser.data.id ? (
                     <div
@@ -702,7 +703,6 @@ const Space = props => {
                                     key={element.id}
                                     content={element}
                                     onClick={handleContentCloseClick}
-                                    handleNotificationOpen={handleNotificationOpen}
                                 />
                             ))}
                     </div>

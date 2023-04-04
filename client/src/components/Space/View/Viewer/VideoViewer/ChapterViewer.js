@@ -182,11 +182,8 @@ const ChapterViewer = props => {
     };
 
     return (
-        <div className={'ChaptersLayout'}>
-            <div
-                className="TopBorder"
-                style={{ marginTop: isControl === true ? '72px' : '' }}
-            ></div>
+        <div className={'ChaptersLayout ' + (isControl === true ? 'OnControl' : 'OffControl')}>
+            <div className="TopBorder"></div>
             <div className="Header">
                 <label className="Body1">Chapter</label>
                 <div
