@@ -11,10 +11,11 @@ import Thread from '../../../Common/Icon/Thread';
 import Trash from '../../../Common/Icon/Trash2';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import MoreOptionDropDown from '../../../Common/ETC/MoreOptionDropDown';
+import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 
 const Notes = props => {
-    const { setIsNote, noteID, setNote, setIsNotes, isControl, setNotificationStatus } = props;
+    const { setIsNote, displayNote, setNote, setIsNotes, isControl, setNotificationStatus } = props;
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [content, setContent] = React.useState(null);
     const [editingNote, setEditingNote] = React.useState(null);
@@ -23,6 +24,7 @@ const Notes = props => {
     const [isImgError, setIsImgError] = React.useState(false);
     const [selectedNote, setSelectedNote] = React.useState(null);
     const currentUser = useSelector(state => state.current_user.data);
+    const [isDetailMode, setIsDetailMode] = React.useState(false);
 
     React.useEffect(() => {
         setContent(contents.find(element => element.isActivated));
@@ -37,6 +39,11 @@ const Notes = props => {
         setIsNotes(false);
     };
 
+    const handleThreadOpen = (note) => {
+        setIsDetailMode(true);
+        setNote(note);
+    }
+
     const renderMoreOption = note => {
         let result = [];
         result.push({
@@ -46,7 +53,7 @@ const Notes = props => {
                     <span className="Body1 OptionText">Thread</span>
                 </div>
             ),
-            onClick: () => console.log(note),
+            onClick: () => {handleThreadOpen(note)},
         });
         if (note.openBy.id === currentUser.id) {
             result.push(
@@ -103,7 +110,7 @@ const Notes = props => {
                             <label className="Caption2 NoteDate">{fullDateTime}</label>
                         </div>
                         <MoreOptionDropDown
-                            onMoreOptionClick={() => setSelectedNote(note)}
+                            onMoreOptionClick={()=>{}}
                             childNodes={renderMoreOption(note)}
                             width={'111px'}
                         />
@@ -114,8 +121,14 @@ const Notes = props => {
                             (isImgError === true || !note.url ? 'ThumbnailNone ' : '')
                         }
                         onClick={() => {
-                            if (note.id === noteID) setNote(null);
-                            else setNote(note);
+                            if (note.id === displayNote?.id) {
+                                setNote(null); 
+                                setSelectedNote(null);
+                            }
+                            else {
+                                setNote(note);
+                                setSelectedNote(note);
+                            }
                         }}
                     >
                         <img
@@ -126,7 +139,7 @@ const Notes = props => {
                                 e.target.style = 'display: none';
                             }}
                         />
-                        {note.id === noteID ? (
+                        {note.id === displayNote?.id ? (
                             <div className="SelectNote">
                                 <div className="CheckIcon">
                                     <CheckCircle />
@@ -134,7 +147,7 @@ const Notes = props => {
                             </div>
                         ) : null}
                     </div>
-                    <label readOnly className="NoteDescription InputText">
+                    <label readOnly className="NoteDescription InputText" onClick={() => handleThreadOpen(note)}>
                         {note.description}
                     </label>
                 </div>
@@ -156,9 +169,56 @@ const Notes = props => {
         }
     };
 
+    const renderNote = note => {
+        const { fullDateTime } = getLocalTime(note.timeCreated);
+        return (
+            <>
+            <div className="Header BorderNone">
+                    <ArrowLeftButton color="#B2B2B2" size={24} onClick={() => {
+                        if (selectedNote) setNote(selectedNote)
+                        else setNote(null); 
+                        setIsDetailMode(false);
+                    }} />
+                </div>
+            <div key={note.id} className="Note">
+                <div className="Title">
+                    <ContentIcon type={note.type} size={24} />
+                    <label className="Caption1">{note.title}</label>
+                </div>
+                <div className="Info">
+                    <div>
+                        <UserAvatar
+                            user={{
+                                first_name: note.openBy.name.split(' ')[0],
+                                last_name: note.openBy.name.split(' ')[1],
+                                profile_url: note.openBy.profileUrl,
+                            }}
+                            size={28}
+                            />
+                    </div>
+                    <div className="InfoText">
+                        <label className="Caption1 NoteName">{note.openBy.name}</label>
+                        <label className="Caption2 NoteDate">{fullDateTime}</label>
+                    </div>
+                    <MoreOptionDropDown
+                        onMoreOptionClick={() => {}}
+                        childNodes={renderMoreOption(note)}
+                        width={'111px'}
+                        />
+                </div>
+                <label readOnly className="NoteDescription InputText">
+                    {note.description}
+                </label>
+            </div>
+                        </>
+        );
+    };
+
     return (
         <div className="Notes">
-            {
+            {isDetailMode && displayNote ? (
+                <>{renderNote(displayNote)}</>
+            ) : (
                 <>
                     {isAddMode &&
                     editingNote?.tempData &&
@@ -194,7 +254,7 @@ const Notes = props => {
                         </>
                     )}
                 </>
-            }
+            )}
         </div>
     );
 };

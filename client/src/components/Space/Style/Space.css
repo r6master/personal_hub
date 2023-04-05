@@ -2914,6 +2914,10 @@ button.PenSizeFrame:nth-last-child {
     border-bottom: 1px solid #E6E6E6;
 }
 
+.Notes .BorderNone {
+    border: none;
+}
+
 .Notes .Header .AddButton {
     display: flex;
     gap: 0.5rem;
@@ -3028,6 +3032,11 @@ button.PenSizeFrame:nth-last-child {
     overflow-y: auto;
     overflow-x: hidden;
     flex-direction: column;
+    -ms-overflow-style: none;
+}
+
+.Notes .NoteContainer::-webkit-scrollbar {
+    display: none;
 }
 
 .Note {
@@ -3160,6 +3169,7 @@ button.PenSizeFrame:nth-last-child {
     white-space: pre;
     word-wrap: break-word;
     color: #000000;
+    cursor: pointer;
 }
 
 /*End Notes Style*/

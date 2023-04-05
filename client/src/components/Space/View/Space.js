@@ -807,7 +807,7 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsNotes}
                         setIsNote={setIsNote}
-                        noteID={note?.id}
+                        displayNote={note}
                         setNote={setNote}
                         isControl={space.users.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
