@@ -3040,13 +3040,6 @@ button.PenSizeFrame:nth-last-child {
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ActiveNote{
-    background-color: #3E7BFA;
-}
-
-.Note .ActiveNoteColor{
-    color: white;
-}
 
 .Note .Header {
     display: flex;
@@ -3055,17 +3048,24 @@ button.PenSizeFrame:nth-last-child {
     align-items: center;
     width: 100%;
     height: 56px;
-    border-bottom: 1px solid #E6E6E6;
+    border-bottom: 1px solid #e6e6e6;
 }
 
 .Note .Title {
+    width: 100%;
     display: flex;
-    width: auto;
-    justify-content: flex-start;
+    flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    color: #7F7F7F;
-    border: none;
+    padding: 8px;
+    gap: 8px;
+    background: #f3f6fb;
+    border-radius: 8px;
+}
+
+.Note .Title label {
+    width: 100%;
+    color: #000000;
+    word-break: break-all;
 }
 
 .Note .Info {
@@ -3075,6 +3075,28 @@ button.PenSizeFrame:nth-last-child {
     gap: 0.5rem;
 }
 
+.NoteOption {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.NoteOptionSeparation {
+    box-sizing: border-box;
+    width: 95px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.NoteOption .OptionText {
+    color: #4c4c4c;
+}
+
+.NoteOption .DeleteText {
+    color: #ff6565;
+}
+
 .Note .InfoText {
     display: flex;
     flex: 1;
@@ -3082,18 +3104,38 @@ button.PenSizeFrame:nth-last-child {
     gap: 2px;
 }
 
-  .NoteName {
+.Note .InfoText .NoteName {
     color: #000000;
 }
 
-  .NoteDate {
-    color: #7F7F7F;
+.Note .InfoText .NoteDate {
+    color: #7f7f7f;
+}
+
+.Note .ThumbnailNone {
+    background-color: #f2f2f2;
+}
+
+.Note .SelectNote {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.5);
+    border: 4px solid #3e7bfa;
+}
+
+.Note .SelectNote .CheckIcon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
 .Note .Thumbnail {
+    box-sizing: content-box;
     position: relative;
     width: 100%;
-    height: 200px;
     padding: 0;
     display: flex;
     justify-content: center;
@@ -3106,12 +3148,12 @@ button.PenSizeFrame:nth-last-child {
     max-width: 386px;
     height: 100%;
     border-radius: 4px;
-    background: #F2F2F2;
+    background: #f2f2f2;
     cursor: pointer;
     aspect-ratio: 16/9;
 }
 
- .NoteDescription {
+.NoteDescription {
     display: flex;
     width: 100%;
     height: auto;

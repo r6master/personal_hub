@@ -5,7 +5,12 @@ import PlusIcon from '../../../Common/Icon/PlusSlim';
 import AddNote from './AddNote';
 import { useSelector } from 'react-redux';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
+import CheckCircle from '../../../Common/Icon/CheckCircle';
+import Edit from '../../../Common/Icon/Edit2';
+import Thread from '../../../Common/Icon/Thread';
+import Trash from '../../../Common/Icon/Trash2';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
+import MoreOptionDropDown from '../../../Common/ETC/MoreOptionDropDown';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 
 const Notes = props => {
@@ -16,6 +21,8 @@ const Notes = props => {
     const notes = useSelector(state => state.space.notes);
     const contents = useSelector(state => state.space.contents);
     const [isImgError, setIsImgError] = React.useState(false);
+    const [selectedNote, setSelectedNote] = React.useState(null);
+    const currentUser = useSelector(state => state.current_user.data);
 
     React.useEffect(() => {
         setContent(contents.find(element => element.isActivated));
@@ -30,19 +37,55 @@ const Notes = props => {
         setIsNotes(false);
     };
 
+    const renderMoreOption = note => {
+        let result = [];
+        result.push({
+            title: (
+                <div className="NoteOption">
+                    <Thread color="#4C4C4C" size={20} />
+                    <span className="Body1 OptionText">Thread</span>
+                </div>
+            ),
+            onClick: () => console.log(note),
+        });
+        if (note.openBy.id === currentUser.id) {
+            result.push(
+                {
+                    title: <div className="NoteOptionSeparation" />,
+                    onClick: null,
+                },
+                {
+                    title: (
+                        <div className="NoteOption">
+                            <Edit color="#4C4C4C" size={20} />
+                            <span className="Body1 OptionText">Edit</span>
+                        </div>
+                    ),
+                    onClick: () => console.log('edit'),
+                },
+                {
+                    title: (
+                        <div className="NoteOption">
+                            <Trash color="#FF6565" size={20} />
+                            <span className="Body1 DeleteText">Delete</span>
+                        </div>
+                    ),
+                    onClick: () => console.log('delete'),
+                },
+            );
+        }
+        return result;
+    };
+
     const renderList = () => {
         let result = [];
         result = notes.map(note => {
             const { fullDateTime } = getLocalTime(note.timeCreated);
             return (
-                <div key={note.id} className={`Note ${note.id === noteID ? 'ActiveNote' : ''}`}>
+                <div key={note.id} className="Note">
                     <div className="Title">
                         <ContentIcon type={note.type} size={24} />
-                        <label
-                            className={`Caption1 ${note.id === noteID ? 'ActiveNoteColor' : ''}`}
-                        >
-                            {note.title}
-                        </label>
+                        <label className="Caption1">{note.title}</label>
                     </div>
                     <div className="Info">
                         <div>
@@ -56,28 +99,24 @@ const Notes = props => {
                             />
                         </div>
                         <div className="InfoText">
-                            <label
-                                className={`Caption1  ${
-                                    note.id === noteID ? 'ActiveNoteColor' : 'NoteName'
-                                }`}
-                            >
-                                {note.openBy.name}
-                            </label>
-                            <label
-                                className={`Caption2  ${
-                                    note.id === noteID ? 'ActiveNoteColor' : 'NoteDate'
-                                }`}
-                            >
-                                {fullDateTime}
-                            </label>
+                            <label className="Caption1 NoteName">{note.openBy.name}</label>
+                            <label className="Caption2 NoteDate">{fullDateTime}</label>
                         </div>
+                        <MoreOptionDropDown
+                            onMoreOptionClick={() => setSelectedNote(note)}
+                            childNodes={renderMoreOption(note)}
+                            width={'111px'}
+                        />
                     </div>
                     <div
-                        className="Thumbnail"
+                        className={
+                            'Thumbnail ' +
+                            (isImgError === true || !note.url ? 'ThumbnailNone ' : '')
+                        }
                         onClick={() => {
-                            setNote(note);
+                            if (note.id === noteID) setNote(null);
+                            else setNote(note);
                         }}
-                        style={{ background: isImgError === true || !note.url ? '#F2F2F2' : '' }}
                     >
                         <img
                             src={note.url}
@@ -86,14 +125,16 @@ const Notes = props => {
                                 setIsImgError(true);
                                 e.target.style = 'display: none';
                             }}
-                        ></img>
+                        />
+                        {note.id === noteID ? (
+                            <div className="SelectNote">
+                                <div className="CheckIcon">
+                                    <CheckCircle />
+                                </div>
+                            </div>
+                        ) : null}
                     </div>
-                    <label
-                        readOnly
-                        className={`NoteDescription InputText ${
-                            note.id === noteID ? 'ActiveNoteColor' : ''
-                        }`}
-                    >
+                    <label readOnly className="NoteDescription InputText">
                         {note.description}
                     </label>
                 </div>
