@@ -4,17 +4,35 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AgoraVideoPlayer, AgoraAudioPlayer, useMicrophoneAndCameraTracks } from 'agora-rtc-react';
 
 const LocalVideo = props => {
-    const { audioTrack, videoTrack } = props;
+    const { tracks, currentUserId, isCam } = props;
     const dispatch = useDispatch();
-    const { currentUserID } = props;
-    const [isCAM, setIsCAM] = useState(false);
+    const [originSize, setOriginSize] = React.useState(null);
     const ref = useRef(null);
+
+    const renderAgoraVideoPlayer = () => {
+        if (!tracks || (!tracks.videoTrack && !tracks.audioTrack)) return;
+        let data = {};
+
+        if (tracks.videoTrack) {
+            data.videoTrack = tracks.videoTrack;
+        }
+        if (tracks.audioTrack) {
+            data.audioTrack = tracks.audioTrack;
+        }
+
+        return (
+            <AgoraVideoPlayer
+                id={'video_' + currentUserId}
+                className={isCam ? 'Video' : 'VideoNone'}
+                {...data}
+            />
+        );
+    };
 
     return (
         <>
-            <div id={'video_' + currentUserID} className={isCAM ? 'Video' : 'VideoNone'}>
-                {audioTrack && <AgoraAudioPlayer audioTrack={audioTrack} />}
-                {videoTrack && <AgoraVideoPlayer videoTrack={videoTrack} />}
+            <div id={'video_' + currentUserId} className={isCam ? 'Video' : 'VideoNone'}>
+                {renderAgoraVideoPlayer()}
             </div>
         </>
     );

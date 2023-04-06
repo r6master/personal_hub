@@ -1054,7 +1054,8 @@ border-bottom: 1px solid #E6E6E6;
 }
 
 .VideoNone {
-    display: none;
+    display: flex;
+
 }
 
 /*End Space WebRTC Style*/

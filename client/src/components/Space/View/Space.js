@@ -1036,6 +1036,7 @@ const Space = props => {
 
                                 {space && space.info.id && (
                                     <WebRTC
+                                    isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
                                         currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}

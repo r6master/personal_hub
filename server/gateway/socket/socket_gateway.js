@@ -25,7 +25,7 @@ const broadcastExcludeRequester = (
 
 /* include requester */
 const broadcastIncludeRequester = (space_id, sender_id, event, data) => {
-  io.to(space_id).emit('zinno_event', { space_id, sender_id, event, data });
+  io.in(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 /* resopnse */
