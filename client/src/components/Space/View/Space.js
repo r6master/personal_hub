@@ -92,7 +92,6 @@ const Space = props => {
     const [isNote, setIsNote] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [note, setNote] = React.useState(null);
-    const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
         isOpen: false,
@@ -104,7 +103,6 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-
     const [isFollow, setIsFollow] = React.useState(true);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -140,7 +138,6 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
-        // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);
 
     const handleChapterFrameOpen = () => {

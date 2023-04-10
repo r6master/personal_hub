@@ -19,7 +19,8 @@ const LocalVideo = props => {
         if (tracks.audioTrack) {
             data.audioTrack = tracks.audioTrack;
         }
-
+        let stream = new MediaStream()
+        stream.addTrack(tracks.videoTrack._originMediaStreamTrack)
         return (
             <AgoraVideoPlayer
                 id={'video_' + currentUserId}
