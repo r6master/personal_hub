@@ -330,15 +330,20 @@ const ToolBar = props => {
 
     return (
         <>
-            <div
-                className="ToolBarContainer"
-                ref={toolBarRef}
-                onClick={e => {
-                    e.stopPropagation();
-                }}
-            >
-                {renderTools()}
-            </div>
+            {content &&
+            content.tempData?.selectedObject &&
+            (content.tempData.selectedObject.selectedNote ||
+                content.tempData.selectedObject.threadNote) ? null : (
+                <div
+                    className="ToolBarContainer"
+                    ref={toolBarRef}
+                    onClick={e => {
+                        e.stopPropagation();
+                    }}
+                >
+                    {renderTools()}
+                </div>
+            )}
         </>
     );
 };
