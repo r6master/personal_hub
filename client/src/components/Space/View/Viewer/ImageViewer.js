@@ -890,6 +890,7 @@ const ImageViewer = props => {
     const handleAddText = event => {
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
+            renderObjectConrol(event.target)
             handleTextTransform(event);
             handleObjectTransform(event);
             return;
