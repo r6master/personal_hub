@@ -25,6 +25,8 @@ import {
     UPDATE_SPACE_NOTE,
     UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_TEMP_NOTE,
+    UPDATE_SPACE_TEMP_SELECT_NOTE,
+    REMOVE_SPACE_TEMP_SELECT_NOTE,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -170,6 +172,10 @@ const INITIAL_STATE = {
                 //contentId,
                 //url,
             },
+            selectedObject: {
+                selectedNote: {}, // object
+                threadNote: {}, // object
+            },
         },
     },
     toolbar: {
@@ -200,9 +206,11 @@ const INITIAL_STATE = {
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
     switch (type) {
         case SET_SPACE:
+            let activated = payload.contents?.find(el => el.isActivated === true);
             return {
                 ...state,
                 ...payload,
+                activatedContent: activated,
             };
 
         case RESET_SPACE:
@@ -801,6 +809,56 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.contentId);
             delete contents[idx]?.tempData.note;
+        }
+
+        case UPDATE_SPACE_TEMP_SELECT_NOTE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.contentId);
+            contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
+            let selectedNote = payload.selectedNote;
+            let threadNote = payload.threadNote;
+            if (selectedNote === undefined) {
+                selectedNote = contents[idx].tempData?.selectedObject?.selectedNote;
+            }
+            if (threadNote === undefined) {
+                threadNote = contents[idx].tempData?.selectedObject?.threadNote;
+            }
+            contents[idx] = {
+                ...contents[idx],
+                tempData: {
+                    ...contents[idx].tempData,
+                    selectedObject: {
+                        selectedNote: selectedNote,
+                        threadNote: threadNote
+                    },
+                },
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.contentId) {
+                activatedContent = {
+                    ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case REMOVE_SPACE_TEMP_SELECT_NOTE: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.contentId);
+            delete contents[idx]?.tempData?.selectedObject;
         }
 
         default:

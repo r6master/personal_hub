@@ -2086,3 +2086,18 @@ export const removeSpaceTempNote = content_id => ({
     type: types.REMOVE_SPACE_TEMP_NOTE,
     payload: content_id,
 });
+
+export const updateSpaceTempSelectNote = data => ({
+    type: types.UPDATE_SPACE_TEMP_SELECT_NOTE,
+    payload: {
+        contentId: data.content_id,
+        selectedNote: data.selected_note,
+        threadNote: data.thread_note,
+    },
+});
+export const removeSpaceTempSelectNote = content_id => ({
+    type: types.REMOVE_SPACE_TEMP_SELECT_NOTE,
+    payload: {
+        contentId: content_id,
+    }
+});
