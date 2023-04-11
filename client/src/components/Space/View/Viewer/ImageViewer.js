@@ -672,8 +672,6 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
-        if (toolbar.mode !== types.TEXT_TOOL) return;
-
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -1061,6 +1059,11 @@ const ImageViewer = props => {
                 canvas.discardActiveObject();
             }
             canvas.add(object);
+        }
+
+        if (toolbar.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            canvas.setActiveObject(object);
         }
 
         object.setCoords();
