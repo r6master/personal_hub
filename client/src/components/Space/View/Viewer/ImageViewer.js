@@ -655,8 +655,6 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
-        if (toolbar.mode !== types.TEXT_TOOL) return;
-
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -890,7 +888,6 @@ const ImageViewer = props => {
     const handleAddText = event => {
         if (event.target && event.target.type !== 'text') return;
         if (event.target !== null) {
-            renderObjectConrol(event.target)
             handleTextTransform(event);
             handleObjectTransform(event);
             return;
@@ -1045,6 +1042,11 @@ const ImageViewer = props => {
                 canvas.discardActiveObject();
             }
             canvas.add(object);
+        }
+
+        if (toolbar.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            canvas.setActiveObject(object);
         }
 
         object.setCoords();
@@ -1370,9 +1372,11 @@ const ImageViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-                formData.append('thumbnailFile', data.file);
-            });
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
