@@ -8,6 +8,7 @@ const UserAvatar = props => {
     const { user, size, color, isAvatarTooltip, isController } = props;
 
     const [iconSize, setIconSize] = React.useState(32);
+    const [fontSizeName, setFontSizeName] = React.useState('NormalAvatarText');
     const [isTooltip, setIsTooltip] = React.useState(true);
 
     React.useEffect(() => {
@@ -16,6 +17,11 @@ const UserAvatar = props => {
             setIsTooltip(false);
         }
     }, []);
+
+    React.useEffect(() => {
+        if (iconSize >= 150) setFontSizeName('ProfileAvatarText');
+        else if (iconSize <= 24) setFontSizeName('MentionAvatarText');
+    }, [iconSize]);
 
     const renderAvatar = user => {
         try {
@@ -34,7 +40,7 @@ const UserAvatar = props => {
                             border: isController === true ? '3px solid #6FCD5F' : '1px solid #E6E6E6'
                         }}
                     >
-                        <span className={iconSize >= 150 ? 'ProfileAvatarText' : 'AvatarText'}>
+                        <span className={`AvatarText ${fontSizeName}`}>
                             {user.first_name[0].toUpperCase()}
                             {user.last_name[0].toUpperCase()}
                         </span>
@@ -50,13 +56,23 @@ const UserAvatar = props => {
                         border: isController === true ? '3px solid #6FCD5F' : 'none'
                     }}>
                         <Avatar
-                            alt={user.first_name[0] + user.last_name[0]}
                             src={user.profile_url}
                             sx={{
                                 width: `${iconSize}px`,
                                 height: `${iconSize}px`,
                             }}
-                        />
+                        >
+                            <div style={{
+                                width: '100%',
+                                height: '100%',
+                                backgroundColor: randomColor(user.first_name + user.last_name),
+                            }}>
+                                <span className={`AvatarText ${fontSizeName}`}>
+                                    {user.first_name[0].toUpperCase()}
+                                    {user.last_name[0].toUpperCase()}
+                                </span>
+                            </div>
+                        </Avatar>
                     </div>
                 );
             }
