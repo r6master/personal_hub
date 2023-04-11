@@ -8,7 +8,6 @@ const logger = require("../../utils/logger")("socket_gateway.js");
 const commonTypes = require("../../common_types");
 const state = require("./space_state");
 const spaceProcessor = require("../../processors/space_processor");
-const spaceContentProcessor = require("../../processors/space_content_processor");
 const { v4: uuidv4 } = require("uuid");
 const userGarbageCollector = require("../../utils/user_garbage_collector")();
 
@@ -46,153 +45,188 @@ io.attach(httpServer, {
 io.on("connection", async (socket) => {
     socket.on("zinno_event", async (transaction) => {
         try {
+            const spaceID = transaction.space_id;
+            const userID = transaction.sender_id;
+
             let data = null;
-            if (transaction.event === commonTypes.SPACE_JOIN) {
-                let result = await spaceProcessor.spaceJoin(
-                    transaction.space_id,
-                    transaction.sender_id
-                );
+            let dbResult = null;
+            let contentID = null;
+            let spaceContentID = null;
 
-                socket.space_id = transaction.space_id;
-                socket.user_id = transaction.sender_id;
+            //1. state management
+            switch (transaction.event) {
+                case commonTypes.SPACE_JOIN:
+                    //mapping user info to socket
+                    socket.space_id = spaceID;
+                    socket.user_id = userID;
+    
+                    //join space room
+                    socket.join(spaceID);
 
-                socket.join(transaction.space_id);
-                state.setUserState(
-                    "ADD",
-                    transaction.space_id,
-                    transaction.sender_id,
-                    "socket_id",
-                    socket.id
-                );
+                    //manage state
+                    state.setUserState('ADD', spaceID, 'socket_id', {userID, value: socket.id});
+                    const userInfo = await spaceProcessor.getSpaceUser(userID);
+                    state.setUserState('ADD', spaceID, 'info', {userID, value: userInfo});
 
-                data = {
-                    controller: result.has_control
-                        ? transaction.sender_id
-                        : undefined,
-                    user: { [transaction.sender_id]: result.user },
-                };
+                    //make return data
+                    const user = state.getUserState(spaceID, userID);
+                    data = user;
+                    break;
+                case commonTypes.SPACE_EXIT:
+                    //manage state
+                    state.setUserState('REMOVE', spaceID, null, {userID});
+                    break;
+                case commonTypes.SPACE_CLOSE:
+                    //manage state
+                    state.setSpaceState('REMOVE', spaceID);
+                    break;
+                case commonTypes.CONTROL_TAKE:
+                    //update DB
+                    dbResult = await spaceProcessor.spaceTakeControl(spaceID, userID);
+
+                    if (dbResult) {
+                        //manage state
+                        state.setSpaceState('ADD', spaceID, 'controller', userID);
+                    }
+                     
+                    data = {target: userID};
+                    break;
+                case commonTypes.CHAT:
+                    const { info } = state.getUserState(spaceID, userID);
+                    data = {
+                        ...transaction.data,
+                        sender: info,
+                    };
+                    break;
+                case commonTypes.CONTENT_OPEN:
+                case commonTypes.CAM_OPEN:
+                case commonTypes.SCREEN_SHARE:
+                    contentID = transaction.data.content_id;
+                    //update DB
+                    dbResult = await spaceProcessor.contentOpen(spaceID, userID, contentID, transaction.data.option);
+
+                    if (dbResult) {
+                        //manage state
+                        state.setContentState('ADD', spaceID, null, {id: dbResult.id, contentID, userID});
+
+                        let { info } = state.getUserState(spaceID, userID);
+                        const { control, markups } = state.getContentState(spaceID, contentID);
+
+                        data = {
+                            content_id: contentID,
+                            ...dbResult,
+                            open_by: { ...info, id: userID},
+                            control,
+                            markups
+                        };
+                    }
+                    break;
+                case commonTypes.CONTENT_CLOSE:
+                    spaceContentID = transaction.data.space_content_id;
+                    contentID = transaction.data.content_id;
+
+                    //update DB
+                    if(await spaceProcessor.contentClose(id)) {
+                        //manage state
+                        state.setContentState('REMOVE', spaceID, null, {space_content_id: spaceContentID, content_id: contentID});
+
+                        data = { space_content_id: spaceContentID, content_id: contentID };
+                    }
+                    break;
+                case commonTypes.CONTENT_ACTIVATE:
+                    spaceContentID = transaction.data.space_content_id;
+                    contentID = transaction.data.content_id;
+
+                    //update DB
+                    if(await spaceProcessor.contentActivate(spaceContentID)) {
+                        //manage state
+                        state.setSpaceState('UPDATE', spaceID, 'active_content', spaceContentID);
+
+                        data = { space_content_id: spaceContentID, content_id: contentID };
+                    }
+                    break;
+                case commonTypes.CONTENT_REQUEST:
+                    contentID = transaction.data.content_id;
+
+                    data = { content_id: contentID };
+                    break;
+                case commonTypes.MARKUP_ADD:
+                    //update DB
+                    if(await spaceProcessor.contentAddMarkup(transaction.data)) {
+                        //manage state
+                        state.setMarkupState('ADD', spaceID, null, transaction.data);
+
+                        data = transaction.data;
+                    }
+                    break;
+                case commonTypes.MARKUP_REMOVE:
+                    //update DB
+                    if(await spaceProcessor.contentRemoveMarkup(transaction.data.id)) {
+                        //manage state
+                        state.setMarkupState('REMOVE', spaceID, null, {id: transaction.data.id});
+
+                        data = transaction.data;
+                    }
+                    break;
+                case commonTypes.MARKUP_REMOVE_ALL:
+                    spaceContentID = transaction.data.space_content_id;
+                    
+                    //update DB
+                    if(await spaceProcessor.contentRemoveAllMarkup(spaceContentID)) {
+                        //manage state
+                        state.setMarkupState('REMOVE_ALL', spaceID, null, {space_content_id: spaceContentID});
+
+                        data = transaction.data;    
+                    }
+                    break;
+                case commonTypes.CONTENT_CONTROL:
+                    //update DB
+                    if(await spaceProcessor.contentAddControl(transaction.data)) {
+                        //manage state
+                        state.setControlState(spaceID, transaction.data);
+
+                        data = transaction.data;
+                    }
+                    break;
+                case commonTypes.NOTE_ADD:
+                    //update DB
+                    dbResult = await spaceProcessor.noteAdd(transaction.data);
+                    if (dbResult) {
+                        //manage state
+                        state.setNoteState('ADD', spaceID, transaction.data);
+
+                        let { info } = state.getUserState(spaceID, userID);
+                        data = {
+                            ...dbResult,
+                            created_by: { ...info, id: userID}
+                        }
+                    }
+                    break;
+                case commonTypes.NOTE_UPDATE:
+                    //TBD
+                    break;
+                case commonTypes.NOTE_REMOVE:
+                    //TBD
+                    break;
+                case commonTypes.NOTE_REMOVE_ALL:
+                    //TBD
+                    break;
+                case commonTypes.NOTE_THREAD_ADD:
+                    //TBD
+                    break;
+                case commonTypes.NOTE_THREAD_UPDATE:
+                    //TBD
+                    break;
+                case commonTypes.NOTE_THREAD_REMOVE:
+                    //TBD
+                    break;
+                default:
+                    break;
             }
-
-            if (transaction.event === commonTypes.SPACE_EXIT) {
-                logger.info(
-                    `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
-                );
-            }
-
-            if (transaction.event === commonTypes.SPACE_CLOSE) {
-                logger.info(
-                    `user (${transaction.sender_id}) exited space : ${transaction.space_id}`
-                );
-            }
-
-            if (transaction.event === commonTypes.CONTROL_TAKE) {
-                const result = await spaceProcessor.spaceTakeControl(
-                    transaction.space_id,
-                    transaction.sender_id
-                );
-                
-                state.setSpaceState( transaction.space_id, 'controller', result.target.user_id);
-                 
-                data = {
-                    target: result.target.user_id,
-                };
-            }
-
-            if (transaction.event === commonTypes.CHAT) {
-                const result = await spaceProcessor.spaceChat(
-                    transaction.sender_id
-                );
-                data = {
-                    ...transaction.data,
-                    sender: result,
-                };
-            }
-
-            if (transaction.event === commonTypes.CONTENT_OPEN) {
-                const result = await spaceContentProcessor.spaceContentOpen(
-                    transaction.space_id,
-                    transaction.sender_id,
-                    transaction.data
-                );
-                data = result;
-            }
-
-            if (transaction.event === commonTypes.CAM_OPEN) {
-                const result = await spaceContentProcessor.spaceCamOpen(
-                    transaction.space_id,
-                    transaction.sender_id,
-                    transaction.data
-                );
-                data = result;
-            }
-
-            if (transaction.event === commonTypes.SCREEN_SHARE) {
-                const result = await spaceContentProcessor.spaceScreenShare(
-                    transaction.space_id,
-                    transaction.sender_id,
-                    transaction.data
-                );
-                data = result;
-            }
-
-            if (transaction.event === commonTypes.CONTENT_CLOSE) {
-                const result = await spaceContentProcessor.spaceContentClose(
-                    transaction.sender_id,
-                    transaction.data
-                );
-                data = result;
-            }
-
-            if (transaction.event === commonTypes.CONTENT_ACTIVATE) {
-                const result = await spaceContentProcessor.spaceContentActivate(
-                    transaction.data
-                );
-
-                data = result;
-            }
-
-            if (transaction.event === commonTypes.CONTENT_REQUEST) {
-                data = transaction.data;
-            }
-
-            if (transaction.event === commonTypes.MARKUP_ADD) {
-                if (transaction.data.mode !== commonTypes.POINTING_TOOL)
-                    await spaceContentProcessor.spaceContentAddMarkup(
-                        transaction.data
-                    );
-                data = transaction.data;
-            }
-
-            if (transaction.event === commonTypes.MARKUP_REMOVE) {
-                await spaceContentProcessor.spaceContentRemove(
-                    transaction.data
-                );
-                data = transaction.data;
-            }
-
-            if (transaction.event === commonTypes.MARKUP_REMOVE_ALL) {
-                await spaceContentProcessor.spaceContentRemoveAllMarkup(
-                    transaction.data
-                );
-                data = transaction.data;
-            }
-
-            if (transaction.event === commonTypes.CONTENT_NAVIGATION) {
-                await spaceContentProcessor.spaceContentAddControl(
-                    transaction.data
-                );
-                data = transaction.data;
-            }
-
-            if (transaction.event === commonTypes.NOTE_ADD) {
-                const result = await spaceContentProcessor.spaceNoteAdd(
-                    transaction.data
-                );
-
-                data = result;
-            }
-
+            //2. propagation
             if (transaction.target_id) {
+                // single user propagation
+                // get target socket id
                 const user = state.getUserState(transaction.space_id, transaction.target_id);
 
                 responseRequester(
@@ -202,24 +236,27 @@ io.on("connection", async (socket) => {
                     transaction.event,
                     data
                 );
-                return;
-            }
-
-            if (transaction.isExceptSender) {
-                broadcastExcludeRequester(
-                    socket,
-                    transaction.space_id,
-                    transaction.sender_id,
-                    transaction.event,
-                    data
-                );
             } else {
-                broadcastIncludeRequester(
-                    transaction.space_id,
-                    transaction.sender_id,
-                    transaction.event,
-                    data
-                );
+                // multi user broadcasting
+                if (transaction.isExceptSender) {
+                    // send except me
+                    broadcastExcludeRequester(
+                        socket,
+                        transaction.space_id,
+                        transaction.sender_id,
+                        transaction.event,
+                        data
+                    );
+                } else {
+                    // send include me
+                    broadcastIncludeRequester(
+                        transaction.space_id,
+                        transaction.sender_id,
+                        transaction.event,
+                        data
+                    );
+                }
+
             }
         } catch (e) {
             if (
@@ -319,7 +356,7 @@ io.on("connection", async (socket) => {
 
         if (socket.user_id) {
             //remove user from state
-            state.setUserState('REMOVE', socket.space_id, socket.user_id);
+            state.setUserState('REMOVE', socket.space_id, null, {userID: socket.user_id});
         }
 
         socket.user_id = null;

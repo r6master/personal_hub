@@ -47,7 +47,7 @@ export const subscribeHubSocket = (
                 socket.disconnect();
                 return;
             }
-            notifyJoinSpace(spaceId);
+            notifyJoinSpace();
         }
     });
 

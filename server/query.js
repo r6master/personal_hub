@@ -3156,6 +3156,42 @@ const query = {
       [space_id]
     );
   },
+
+  get_space_content_by_id: (space_content_id) => {
+    return pool.query(`
+        --general       
+        SELECT
+            SC.id, SC.space_id, SC.resource_id, SC.time_last_use, SC.option::text,
+            SC.type AS type_id, CT.name AS type,
+            RS.title, RS.description, RS.privacy_level,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url,
+            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url
+        FROM space_contents AS SC
+        JOIN resource AS RS
+            ON RS.id = SC.resource_id
+        JOIN content_type AS CT
+            ON CT.id = SC.type
+        WHERE SC.id = $1
+
+        UNION 
+        --bundle
+        SELECT
+            SC.id, SC.space_id, SC.resource_id, SC.time_last_use, SC.option::text,
+            SC.type AS type_id, CT.name AS type,
+            BC.title, BC.description, BC.privacy_level,
+            null AS url,
+            BC.thumbnail_url
+        FROM space_contents AS SC
+        JOIN bundle_content AS BC
+            ON BC.id = SC.resource_id
+        JOIN content_type AS CT
+            ON CT.id = SC.type
+        WHERE SC.id = $1
+        LIMIT 1;
+        `
+        [space_content_id]
+    );
+  },
   get_space_contents: (space_id) => {
     return pool.query(
       `SELECT sc.id,
@@ -3164,6 +3200,8 @@ const query = {
             sc.option,
             u.first_name,
             u.last_name,
+            u.email,
+            u.profile_url,
             sc.resource_id AS resource_id,
             rl.title,
             rl.description,
@@ -3313,51 +3351,13 @@ const query = {
       [space_id]
     ),
 
-  add_space_content: (space_id, user_id, resource_id, option) => {
-    return pool.query(
-      `
-            WITH updated AS (
-                INSERT INTO space_contents
-                (
-                    space_id,
-                    user_id,
-                    resource_id,
-                    type,
-                    time_last_use,
-                    option
-                )
-                SELECT $1 as space_id,
-                        $2 as user_id,
-                        $3 as resource_id,
-                        R.type as type, 
-                        Now() as time_last_use,
-                        $4 as option
-                 FROM resource AS R
-                 WHERE R.id = $3
-                 Returning *
-                )
-                   SELECT updated.id as id, 
-                        updated.space_id,
-                        updated.resource_id,
-                        CT.name as type,
-                        R.title,
-                        R.description,
-                        R.privacy_level,
-                        CONCAT(R.folder, '/', R.id, '/', R.file_name) AS url,
-                        CASE WHEN R.thumbnail_name IS NOT NULL THEN CONCAT(R.folder, '/', R.id, '/', R.thumbnail_name) ELSE NULL END AS thumbnail_url,
-                        U.first_name,
-                        U.last_name,
-                        updated.time_last_use,
-                        updated.option
-                   FROM updated
-                   INNER JOIN resource AS R
-                   ON updated.resource_id = R.id
-                   INNER JOIN users AS U
-                   ON updated.user_id = U.id
-                   INNER JOIN content_type AS CT
-                       ON updated.type = CT.id
-            `,
-      [space_id, user_id, resource_id, option]
+  add_space_content: (space_id, user_id, resource_id, type, option) => {
+    return pool.query(`   
+        INSERT INTO space_contents (space_id, user_id, resource_id, type, option)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING id;
+        `,
+      [space_id, user_id, resource_id, type, option]
     );
   },
 
@@ -4121,8 +4121,10 @@ const query = {
     return pool.query(
       `
         SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.email, u.profile_url,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, 
+            CASE WHEN RS.thumbnail_name IS NOT NULL THEN CONCAT(RS.folder, '/', RS.id, '/', RS.thumbnail_name) ELSE NULL END AS thumbnail_url,
+            CT.name as type
             FROM note_item AS NI
             JOIN resource AS RS
                 ON RS.id = NI.resource_id

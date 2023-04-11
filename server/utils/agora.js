@@ -13,14 +13,13 @@ function issueToken(channelName, userID) {
         const cert = process.env.AGORA_CERT;
     
         const token = RtcTokenBuilder.buildTokenWithUid(appID, cert, channelName, uid, role, privilegeExpiredTs);
-        logger.info('Token with integer number Uid: ' + token);
+        logger.info(`user(${userID}) issued agora token`);
     
         let tokenInfo = 
         {
             agora_channel_name: channelName,
             zinnospace_userid: userID,
             agora_appid: encodeAES(appID),
-            agora_app_certification: encodeAES(cert),
             uid,
             token
         };

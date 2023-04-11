@@ -159,12 +159,13 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result, message } = request.data;
+        const { is_success, message, agora, space_id, ...rest } = request.data;
         if (is_success) {
-            const user = result.users.attendees[currentUser.data.id];
-            for (let id of Object.keys(result.users.attendees)) {
-                result.users.attendees[id] = {
-                    ...result.users.attendees[id],
+            let result = rest.space;
+            const user = result.attendees[currentUser.data.id];
+            for (let id of Object.keys(result.attendees)) {
+                result.attendees[id] = {
+                    ...result.attendees[id],
                     status: {
                         networkStream: null,
                         speaking: null,
