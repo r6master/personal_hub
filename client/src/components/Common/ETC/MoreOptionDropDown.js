@@ -4,12 +4,14 @@ import MoreOption from '../Button/MoreOption';
 import OptionDropDown from './OptionDropDown';
 
 const MoreOptionDropDown = props => {
-    const { onMoreOptionClick, childNodes, width } = props;
+    const { onMoreOptionClick, childNodes, width, margin } = props;
     const [anchorEl, setAnchorEl] = useState(null);
     const [isMoreOptions, setIsMoreOptions] = useState(false);
     let modalWidth = '172px';
+    let modalMargin = '0px 0px 0px 4px';
 
     if (width) modalWidth = width;
+    if (margin) modalMargin = margin;
 
     const handleOptionsClick = e => {
         onMoreOptionClick();
@@ -31,7 +33,7 @@ const MoreOptionDropDown = props => {
                 childNodes={childNodes}
                 anchorEl={anchorEl}
                 width={modalWidth}
-                margin="0px 0px 0px 4px"
+                margin={modalMargin}
                 horizontalBoxPosition="right"
             />
         </div>
