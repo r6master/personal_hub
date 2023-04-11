@@ -98,7 +98,7 @@ const WebRTC = props => {
                         videoTrack: user.videoTrack,
                     };
 
-                    user.videoTrack.play('AgoraViwer_' + user.uid);
+                    user.videoTrack.play('AgoraViwer_' + user.uid, { fit: 'revert' });
                 }
                 // Subscribe and play the remote audio track If the remote user publishes the audio track only.
                 if (mediaType == 'audio') {
@@ -361,7 +361,9 @@ const WebRTC = props => {
                 await getVideo();
                 await agoraEngine.current.publish(localTracks.current.videoTrack);
                 if (localTracks.current.videoTrack) {
-                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID);
+                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
+                        fit: 'revert',
+                    });
                 }
                 notifyOpenCam({
                     width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
@@ -381,7 +383,9 @@ const WebRTC = props => {
                         mediaStreamTrack: videoTracks[0],
                     });
                     await agoraEngine.current.publish(localTracks.current.videoTrack);
-                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID);
+                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
+                        fit: 'revert',
+                    });
 
                     notifyOpenCam({
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
