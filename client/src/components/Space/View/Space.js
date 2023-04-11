@@ -1042,6 +1042,7 @@ const Space = props => {
                                         isQuickCapture={isQuickCapture}
                                         isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
+                                        isSound={isSound}
                                     />
                                 )}
                             </div>

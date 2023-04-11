@@ -260,7 +260,7 @@ module.exports = (app) => {
       // 2. response
       return res.status(200).send({
         is_success: true,
-        agora: tokenInfo,
+        result: tokenInfo,
         message: '',
       });
     } catch (error) {
@@ -280,6 +280,7 @@ module.exports = (app) => {
 
       console.log('socket space join');
 
+      // 1. log user entry
       await query.insert_user_space(
         space_id,
         id,
@@ -289,6 +290,10 @@ module.exports = (app) => {
         module_id
       );
 
+      // 2. make agora token
+      const tokenInfo = agora.issueToken(space_id, id);
+
+      // 3. get sync data
       const space = await query.get_space_by_id(space_id);
       const users = await query.get_space_users(space_id);
 
@@ -450,6 +455,7 @@ module.exports = (app) => {
         });
       }
       result.notes = resultNotes;
+      result.agora = tokenInfo;
 
       return res.status(201).send({
         is_success: true,

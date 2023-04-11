@@ -1,7 +1,5 @@
 import * as React from 'react';
 import '../../Style/Spaces.css';
-import LocalVideo from './LocalVideo';
-import RemoteVideo from './RemoteVideo';
 import { useSelector, useDispatch } from 'react-redux';
 import * as types from '../../type';
 import AgoraRTC from 'agora-rtc-sdk-ng';
@@ -35,6 +33,7 @@ const WebRTC = props => {
         isQuickCapture,
         setIsQuickCapture,
         isNote,
+        isSound
     } = props;
     const space = useSelector(state => state.space);
     const history = createBrowserHistory();
@@ -67,12 +66,12 @@ const WebRTC = props => {
                 await checkTokenExpire(),
             );
 
-            const { agora } = request.data;
+            const { result } = request.data;
 
-            const agora_appid = decrypt(agora.agora_appid);
-            const agora_channel_name = agora.agora_channel_name;
-            const token = agora.token;
-            const zinnospace_userid = agora.zinnospace_userid;
+            const agora_appid = decrypt(result.agora_appid);
+            const agora_channel_name = result.agora_channel_name;
+            const token = result.token;
+            const zinnospace_userid = result.zinnospace_userid;
 
             await getAudio();
             await agoraEngine.current.join(
@@ -105,11 +104,36 @@ const WebRTC = props => {
                     users[user.uid] = {
                         audioTrack: user.audioTrack,
                     };
+
+                    if (space.localDevice.speaker) {
+                        user.audioTrack.setVolume(100);
+                    } else {
+                        user.audioTrack.setVolume(0);
+                    }
                     user.audioTrack.play();
                 }
                 setRemoteUsers(users);
                 // Listen for the "user-unpublished" event.
-                agoraEngine.current.on('user-unpublished', async (user, mediaType) => {});
+                agoraEngine.current.on('user-unpublished', async (user, mediaType) => {
+                    users = remoteUsers;
+                    if (mediaType == 'audio') {
+                        users[user.uid] = {
+                            audioTrack: null,
+                        };
+                    }
+
+                    if (mediaType == 'video') {
+                        users[user.uid] = {
+                            videoTrack: null,
+                        };
+                    }
+
+                    if(!users[user.uid].audioTrack && !users[user.uid].videoTrack){
+                        delete users[user.uid];
+                    }
+
+                    setRemoteUsers(users);
+                });
             });
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -273,12 +297,6 @@ const WebRTC = props => {
             localTracks.current.audioTrack = await AgoraRTC.createMicrophoneAudioTrack({
                 encoderConfig: 'speech_standard',
             });
-            // if (localTracks.current.audioTrack) {
-            //     localTracks.current.audioTrack.play();
-            //     return () => {
-            //         localTracks.current.audioTrack.stop();
-            //     };
-            // }
         }
     };
 
@@ -307,15 +325,18 @@ const WebRTC = props => {
     }, [space.contents]);
 
     React.useEffect(async () => {
+        
         for (let key of Object.keys(remoteUsers)) {
             if (!remoteUsers[key].audioTrack) continue;
-            if (space.localDevice.speaker) {
-                remoteUsers[key].audioTrack.setVolume(100);
+            
+            if (isSound) {
+                remoteUsers[key].audioTrack.play();
+                console.log('sdfsdfsdfsd' + JSON.stringify(remoteUsers[key]))
             } else {
-                remoteUsers[key].audioTrack.setVolume(0);
+                remoteUsers[key].audioTrack.stop();
             }
         }
-    }, [space.localDevice && space.localDevice.speaker]);
+    }, [isSound]);
 
     React.useEffect(() => {
         if (!localTracks || !localTracks.current || !localTracks.current.audioTrack) return;
