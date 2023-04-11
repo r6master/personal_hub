@@ -33,7 +33,7 @@ const WebRTC = props => {
         isQuickCapture,
         setIsQuickCapture,
         isNote,
-        isSound
+        isSound,
     } = props;
     const space = useSelector(state => state.space);
     const history = createBrowserHistory();
@@ -97,6 +97,7 @@ const WebRTC = props => {
                     users[user.uid] = {
                         videoTrack: user.videoTrack,
                     };
+
                     user.videoTrack.play('AgoraViwer_' + user.uid);
                 }
                 // Subscribe and play the remote audio track If the remote user publishes the audio track only.
@@ -106,11 +107,10 @@ const WebRTC = props => {
                     };
 
                     if (space.localDevice.speaker) {
-                        user.audioTrack.setVolume(100);
+                        user.audioTrack.play();
                     } else {
-                        user.audioTrack.setVolume(0);
+                        user.audioTrack.stop();
                     }
-                    user.audioTrack.play();
                 }
                 setRemoteUsers(users);
                 // Listen for the "user-unpublished" event.
@@ -128,7 +128,11 @@ const WebRTC = props => {
                         };
                     }
 
-                    if(!users[user.uid].audioTrack && !users[user.uid].videoTrack){
+                    if (
+                        users[user.uid] &&
+                        !users[user.uid].audioTrack &&
+                        !users[user.uid].videoTrack
+                    ) {
                         delete users[user.uid];
                     }
 
@@ -160,6 +164,7 @@ const WebRTC = props => {
             }
 
             for (let key of Object.keys(remoteUsers)) {
+                if (!remoteUsers[key].audioTrack) return;
                 remoteUsers[key].audioTrack.stop();
             }
             await agoraEngine.current.leave();
@@ -182,91 +187,95 @@ const WebRTC = props => {
     }, [history]);
 
     React.useEffect(() => {
-        let content = space.contents.find(
-            element =>
-                element.isActivated &&
-                (element.info.type === types.SCREEN_SHARE_TOOL ||
-                    element.info.type === types.AR_CAM_TOOL),
-        );
-
-        if (content && content.isActivated && (isQuickCapture || isNote)) {
-            let video = null;
-
-            if (content.openBy.id === currentUserID) {
-                video = document.getElementById('video_' + localTracks.current.videoTrack._ID);
-            } else {
-                video = document.getElementById(
-                    'video_' + remoteUsers[content.openBy.id].videoTrack._ID,
-                );
-            }
+        try {
+            let content = space.contents.find(
+                element =>
+                    element.isActivated &&
+                    (element.info.type === types.SCREEN_SHARE_TOOL ||
+                        element.info.type === types.AR_CAM_TOOL),
+            );
 
             if (content && content.isActivated && (isQuickCapture || isNote)) {
-                const ratio = getRatio(
-                    video.videoWidth,
-                    video.videoHeight,
-                    ref.current.clientWidth,
-                    ref.current.clientHeight,
-                );
-                const canvas = document.createElement('canvas');
-                canvas.width = video.videoWidth * ratio;
-                canvas.height = video.videoHeight * ratio;
-                canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-                canvas.toBlob(async function (blob) {
-                    const date = new Date();
-                    let title = '';
-                    if (content.info.type === types.AR_CAM_TOOL) {
-                        title = `${content.openBy.name}'s Cam`;
-                    } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
-                        title = `${content.openBy.name}'s Screen`;
-                    }
+                let video = null;
 
-                    const result = await handleUploadContent({
-                        title: `qc-${title}-${formatTimeYYMMDDHHmmss(date)}`,
-                        size: blob.size,
-                        blob: blob,
-                    });
-                    if (result.success) {
-                        if (isQuickCapture) {
-                            notifyOpenContent(result.contentId);
-                            setIsQuickCapture(false);
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Capture completed!',
-                                progress: 100,
-                            });
+                if (content.openBy.id === currentUserID) {
+                    video = document.getElementById('video_' + localTracks.current.videoTrack._ID);
+                } else {
+                    video = document.getElementById(
+                        'video_' + remoteUsers[content.openBy.id].videoTrack._ID,
+                    );
+                }
+
+                if (content && content.isActivated && (isQuickCapture || isNote)) {
+                    const ratio = getRatio(
+                        video.videoWidth,
+                        video.videoHeight,
+                        ref.current.clientWidth,
+                        ref.current.clientHeight,
+                    );
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth * ratio;
+                    canvas.height = video.videoHeight * ratio;
+                    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(async function (blob) {
+                        const date = new Date();
+                        let title = '';
+                        if (content.info.type === types.AR_CAM_TOOL) {
+                            title = `${content.openBy.name}'s Cam`;
+                        } else if (content.info.type === types.SCREEN_SHARE_TOOL) {
+                            title = `${content.openBy.name}'s Screen`;
                         }
 
-                        if (isNote) {
-                            dispatch(
-                                updateSpaceTempNote({
-                                    contentId: content.id,
-                                    imageContentId: result.imageContentId,
-                                    url: result.url,
-                                }),
-                            );
-                            setNotificationStatus({
-                                ...notificationStatus,
-                                open: true,
-                                success: true,
-                                successText: 'Uploaded!',
-                                progress: 100,
-                            });
-                        }
-                    } else {
-                        let content = '';
-                        if (isQuickCapture) content = 'Quick Capture';
-                        if (isNote) content = 'Note';
-                        setNotificationStatus({
-                            ...notificationStatus,
-                            open: true,
-                            text: `${content} could not be added`,
-                            success: false,
+                        const result = await handleUploadContent({
+                            title: `qc-${title}-${formatTimeYYMMDDHHmmss(date)}`,
+                            size: blob.size,
+                            blob: blob,
                         });
-                    }
-                });
+                        if (result.success) {
+                            if (isQuickCapture) {
+                                notifyOpenContent(result.contentId);
+                                setIsQuickCapture(false);
+                                setNotificationStatus({
+                                    ...notificationStatus,
+                                    open: true,
+                                    success: true,
+                                    successText: 'Capture completed!',
+                                    progress: 100,
+                                });
+                            }
+
+                            if (isNote) {
+                                dispatch(
+                                    updateSpaceTempNote({
+                                        contentId: content.id,
+                                        imageContentId: result.imageContentId,
+                                        url: result.url,
+                                    }),
+                                );
+                                setNotificationStatus({
+                                    ...notificationStatus,
+                                    open: true,
+                                    success: true,
+                                    successText: 'Uploaded!',
+                                    progress: 100,
+                                });
+                            }
+                        } else {
+                            let content = '';
+                            if (isQuickCapture) content = 'Quick Capture';
+                            if (isNote) content = 'Note';
+                            setNotificationStatus({
+                                ...notificationStatus,
+                                open: true,
+                                text: `${content} could not be added`,
+                                success: false,
+                            });
+                        }
+                    });
+                }
             }
+        } catch (e) {
+            console.log(e.message);
         }
     }, [isQuickCapture, isNote]);
 
@@ -325,13 +334,12 @@ const WebRTC = props => {
     }, [space.contents]);
 
     React.useEffect(async () => {
-        
         for (let key of Object.keys(remoteUsers)) {
             if (!remoteUsers[key].audioTrack) continue;
-            
+
             if (isSound) {
                 remoteUsers[key].audioTrack.play();
-                console.log('sdfsdfsdfsd' + JSON.stringify(remoteUsers[key]))
+                console.log('sdfsdfsdfsd' + JSON.stringify(remoteUsers[key]));
             } else {
                 remoteUsers[key].audioTrack.stop();
             }
