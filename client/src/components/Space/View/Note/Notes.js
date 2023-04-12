@@ -76,6 +76,7 @@ const Notes = props => {
     }
 
     const renderMoreOption = (note, isThread) => {
+        const isEditPossible = currentUser.id === note.openBy.id || currentUser.is_system_admin || currentUser.is_company_admin;
         let result = [];
         if (isThread === true) {
             result.push({
@@ -86,13 +87,17 @@ const Notes = props => {
                     </div>
                 ),
                 onClick: () => handleThreadOpen(note),
-            },
-            {
-                title: <div className="NoteOptionSeparation" />,
-                onClick: null,
             });
+            if (isEditPossible === true) {
+                result.push(
+                    {
+                        title: <div className="NoteOptionSeparation" />,
+                        onClick: null,
+                    }
+                )
+            }
         }
-        if (note.openBy.id === currentUser.id) {
+        if (isEditPossible === true) {
             result.push(
                 {
                     title: (

@@ -3,8 +3,6 @@ import '../../../Style/Space.css';
 import { ActionCreators } from 'redux-undo';
 import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../../type';
-import ToolBar from '../../ToolBar/ToolBar';
-import Bookmark from '../../../../Common/Icon/Bookmark';
 import PreviousIcon from '../../../../Common/Icon/Previous';
 import NextIcon from '../../../../Common/Icon/Next';
 import ChapterViewer from './ChapterViewer';
@@ -30,7 +28,6 @@ import {
     addContentMarkUps,
     resetContentMarkUps,
     removeContentMarkUps,
-    setSpaceToolBar,
     updateSpaceTempNote,
 } from '../../../../../actions';
 import Play from '../../../../Common/Icon/Play';
@@ -51,7 +48,6 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        renderContentsOption,
         isNote,
         notificationStatus,
         setNotificationStatus,
@@ -889,29 +885,26 @@ const VideoViewer = props => {
     };
 
     return (
-        <>
-            <div
-                className="VideoViewer"
-                style={{ paddingLeft: isChapterOpen === true ? '320px' : '' }}
-                onMouseEnter={() => setIsTimeDisplay(true)}
-                onMouseLeave={() => setIsTimeDisplay(false)}
-            >
-                {ref && ref.current && isChapterOpen && (
-                    <ChapterViewer
-                        content={content}
-                        isControl={isControl}
-                        onChangeTime={handleChangeTime}
-                        onClose={onClickChapterButton}
-                        time={ref.current.currentTime.toFixed(5)}
-                        total={timeLine.totalTime}
-                        handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
-                        renderContentsOption={renderContentsOption}
-                        isChapterOpen={isChapterOpen}
-                        setActiveChapter={setActiveChapter}
-                        activeChapter={activeChapter}
-                    />
-                )}
-
+        <div
+            className="VideoViewerContainer"
+            onMouseEnter={() => setIsTimeDisplay(true)}
+            onMouseLeave={() => setIsTimeDisplay(false)}
+        >
+            {ref && ref.current && isChapterOpen && (
+                <ChapterViewer
+                    chapterInfo={content?.subContents}
+                    isControl={isControl}
+                    onChangeTime={handleChangeTime}
+                    onClose={onClickChapterButton}
+                    time={ref.current.currentTime.toFixed(5)}
+                    total={timeLine.totalTime}
+                    handleVideoChapterNotificationOpen={handleVideoChapterNotificationOpen}
+                    isChapterOpen={isChapterOpen}
+                    setActiveChapter={setActiveChapter}
+                    activeChapter={activeChapter}
+                />
+            )}
+            <div className="VideoViewer">
                 <div
                     className="Video"
                     ref={videoViewerRef}
@@ -1026,9 +1019,9 @@ const VideoViewer = props => {
                         </>
                     ) : null}
                 </div>
-                {isLoading && <PageLoading />}
             </div>
-        </>
+            {isLoading && <PageLoading />}
+        </div>
     );
 };
 

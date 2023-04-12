@@ -33,7 +33,6 @@ function ContentDetailDrawer(props) {
         getPrivacyLevelUUID,
         privacyLevelItem,
         fetchContentAccess,
-        isDrawerOpen,
     } = props;
     const dispatch = useDispatch();
 
@@ -89,7 +88,6 @@ function ContentDetailDrawer(props) {
         }
     };
 
-
     React.useEffect(() => {
         setDescriptionData(content.description);
         setIsEditPossible(
@@ -99,11 +97,13 @@ function ContentDetailDrawer(props) {
         if (content.type === 'bundle') {
             tmp = privacyLevelList.find(level => level.id === content.privacy_level);
         }
-        setPrivacyLevel({
-            id: tmp.id,
-            level: tmp.level.toLowerCase(),
-            description: tmp.description,
-        });
+        if (tmp) {
+            setPrivacyLevel({
+                id: tmp.id,
+                level: tmp.level.toLowerCase(),
+                description: tmp.description,
+            });
+        }
     }, [content]);
 
     const initAccessSettingModal = () => {
@@ -504,7 +504,7 @@ function ContentDetailDrawer(props) {
     return (
         <>
             {content && (
-                <div className={'ContentDetail ' + (isDrawerOpen ? 'DetailShow' : 'DetailHide')}>
+                <>
                     <div className="ContentDetailHeader">
                         <div className="ContentDetailIconBox">
                             <ContentIcon type={content.type} size={24} />
@@ -513,9 +513,7 @@ function ContentDetailDrawer(props) {
                         <Cross onClick={onClose} size={24} color="#4C4C4C" />
                     </div>
                     <div className="ContentDetailList">
-                        <div className="ContentThumbnail">
-                            {renderThumbnail()}
-                        </div>
+                        <div className="ContentThumbnail">{renderThumbnail()}</div>
                         <div className="ContentDetailItem ContentUsers">
                             <div className="Body2" style={{ color: '#4C4C4C' }}>
                                 Accessible user
@@ -627,15 +625,16 @@ function ContentDetailDrawer(props) {
                                     disabled={isEditPossible ? false : true}
                                 />
                                 {isEditPossible ? (
-                                    <span className="Caption1 WordCount">{`${descriptionData ? descriptionData.length : 0
-                                        } / 150`}</span>
+                                    <span className="Caption1 WordCount">{`${
+                                        descriptionData ? descriptionData.length : 0
+                                    } / 150`}</span>
                                 ) : (
                                     ''
                                 )}
                             </div>
                         </div>
                     </div>
-                </div>
+                </>
             )}
             <InfoNotification
                 text={notification.text}

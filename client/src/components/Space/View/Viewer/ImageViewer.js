@@ -91,6 +91,23 @@ const ImageViewer = props => {
         };
     }, []);
 
+    // viewer의 크기가 변하면 컨텐츠 위치 재조정
+    React.useEffect(() => {
+        const observer = new ResizeObserver(() => {
+            resizePosition();
+        });
+
+        if (imageRef.current) {
+            observer.observe(imageRef.current);
+        }
+
+        return () => {
+            if (imageRef.current) {
+                observer.unobserve(imageRef.current);
+            }
+        };
+    }, []);
+
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
             return;
@@ -120,7 +137,7 @@ const ImageViewer = props => {
         if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
         if (zoom.current !== content.control.zoom) {
-            changeZoom(fabricObject.current, content.control.zoom);
+            changeZoom(fabricObject.current, content.control.zoom * stdRatio);
         }
 
         if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
@@ -655,8 +672,6 @@ const ImageViewer = props => {
 
     /** text transform control ui mapping */
     const renderObjectConrol = object => {
-        if (toolbar.mode !== types.TEXT_TOOL) return;
-
         object.controls.tr = new fabric.Control({
             x: object.controls.tr.x,
             y: object.controls.tr.y,
@@ -1046,6 +1061,11 @@ const ImageViewer = props => {
             canvas.add(object);
         }
 
+        if (toolbar.mode === types.TEXT_TOOL) {
+            object.set('selectable', true);
+            canvas.setActiveObject(object);
+        }
+
         object.setCoords();
 
         object.set({
@@ -1369,9 +1389,11 @@ const ImageViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-                formData.append('thumbnailFile', data.file);
-            });
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
@@ -1407,6 +1429,47 @@ const ImageViewer = props => {
                 failText: `${e.message}`,
             });
         }
+    };
+
+    const resizePosition = () => {
+        let width = originImage.current?.width * zoom.current * 0.01;
+        let height = originImage.current?.height * zoom.current * 0.01;
+        let transform = '';
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.left = '0px';
+            imageRef.current.style.justifyContent = 'flex-start';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.left = '50%';
+            transform += 'translateX(-50%) ';
+            imageRef.current.style.justifyContent = 'center';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.top = '0px';
+            imageRef.current.style.alignItem = 'flex-start';
+        }
+
+        if (
+            document.getElementsByClassName('ContentsScreen')[0] &&
+            document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
+        ) {
+            document.getElementById(`scroll-${content.id}`).style.top = '50%';
+            transform += 'translateY(-50%)';
+            imageRef.current.style.alignItem = 'center';
+        }
+        if (!document.getElementById(`scroll-${content.id}`)) return;
+        document.getElementById(`scroll-${content.id}`).style.transform = transform;
     };
 
     return (

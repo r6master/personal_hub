@@ -281,33 +281,27 @@
     flex-direction: row;
 }
 
-.ContentsContainer .ContentListContainerOn {
+/* .ContentsContainer .ContentLeftOptionContainer .ContentListContainerOn {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    min-width: 320px;
-    height: 100%;
-    left: 0rem;
-    top: 0rem;
+    flex-grow: 1;
     z-index: 101;
     background-color: #FFFFFF;
-    animation: slideUp 300ms ease-in-out forwards;
     border-left: 1px solid #E6E6E6;
     border-right: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContentListContainerOff {
+.ContentsContainer .ContentLeftOptionContainer .ContentListContainerOff {
     position: relative;
     display: none;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
     width: 320px;
-    height: 100%;
-    left: 0rem;
-    top: 0rem;
+    z-index: 101;
     z-index: 30;
     background-color: #FFFFFF;
     animation: slideUpOUT 300ms ease-in-out forwards;
@@ -338,18 +332,6 @@
     background-color: #FFFFFF;
 }
 
-.ContentsContainer .ContentListContainerOn .ContentListBox {
-    display: flex;
-    overflow: auto;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    width: 100%;
-}
-
 .ContentListContainerOn .Note {
     display: flex;
     width: 100%;
@@ -369,14 +351,7 @@
     line-height: 0.938rem;
     color: #3E7BFA;
     gap: 0.5rem;
-}
-
-/* invisible scrollbar */
-.ContentListBox::-webkit-scrollbar {
-    /* WebKit */
-    width: 0;
-    height: 0;
-}
+} */
 
 @media (max-width : 1728px) {
     .TopBarContainer .RightContainer .AvatarList {
@@ -430,20 +405,59 @@
     }
 }
 
-.ContentsContainer .ContentTopOptionContainer {
-    position: absolute;
-    top: 0;
-    left: 0;
+.ContentsContainer .ContentLeftOptionContainer {
     display: flex;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 0px;
     width: 320px;
+    height: 100%;
     box-sizing: border-box;
     border-bottom: 1px solid #E6E6E6;
 }
 
-.ContentsContainer .ContentTopOptionContainer .OptionButton {
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer {
+    display: flex;
+    z-index:102;
+    width: 100%;
+    border-right: 1px solid #E6E6E6;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E6E6E6;
+}
+
+.ContentsContainer .ContainerOn {
+    position: relative;
+    animation: slideUp 0.7s forwards;
+}
+
+.ContentsContainer .ContainerOff {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.ContentsContainer .ContentLeftOptionContainer .ContentListBox {
+    left: 0;
+    height: 100%;
+    overflow: auto;
+    width: 100%;
+    border-right: 1px solid #e6e6e6
+}
+
+/* invisible scrollbar */
+.ContentListBox::-webkit-scrollbar {
+    /* WebKit */
+    width: 0;
+    height: 0;
+}
+
+.ContentsContainer .ContentLeftOptionContainer .ContentListBox .ContentActivate {
+    background: #3E7BFA;
+    color: #ffffff;
+}
+
+
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton {
     display: flex;
     box-sizing: border-box;
     flex-direction: column;
@@ -457,33 +471,38 @@
     cursor: pointer;
     width: 160px;
     height: 100%;
-    z-index: 100;
 }
 
-.ContentsContainer .ContentTopOptionContainer .TextOn {
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOn {
     padding: 6px 41px;
     height: 72px;
 }
 
-.ContentsContainer .ContentTopOptionContainer .TextOff {
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .TextOff {
     padding: 6px 32px;
     height: 36px;
-    border-right: 1px solid #e6e6e6;
-    border-bottom: 1px solid #e6e6e6;
+    /* border-right: 1px solid #e6e6e6; */
+    /* border-bottom: 1px solid #e6e6e6; */
 }
 
-.ContentsContainer .LongBorder {
-    height: 48px;
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOn {
+    width: 1px;
+    margin: 10px 0px;
+    background-color: #E6E6E6;
+}
+
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .SeparationOff {
+    height: 100%;
     width: 1px;
     margin: 0;
     background-color: #E6E6E6;
 }
 
-.ContentsContainer .ContentTopOptionContainer .OptionButton:hover {
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton:hover {
     background: #F2F2F2;
 }
 
-.ContentsContainer .ContentTopOptionContainer .OptionButton label {
+.ContentsContainer .ContentLeftOptionContainer .ContentTopOptionContainer .OptionButton label {
     text-transform: capitalize;
     white-space: nowrap;
     width: 100%;
@@ -511,11 +530,6 @@
 .ContentListItemBox:hover {
     background: #F2F2F2;
     color: #000000;
-}
-
-.ContentListBox .ContentActivate {
-    background: #3E7BFA;
-    color: #ffffff;
 }
 
 .ContentListItemBox .ContentTitleContainer {
@@ -1949,6 +1963,14 @@ button.PenSizeFrame:nth-last-child {
 /*END Image Viewer Style*/
 
 /*Video Viewer Style*/
+.VideoViewerContainer {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}
+
 .VideoViewer {
     position: relative;
     display: flex;
@@ -1956,12 +1978,6 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     background: #000000;
-}
-
-.VideoViewer .InfoNotification {
-    position: absolute;
-    top: 24px;
-    margin-left: 160px;
 }
 
 .VideoViewer .Video {
@@ -2184,12 +2200,16 @@ button.PenSizeFrame:nth-last-child {
 /*END Video Viewer Style*/
 
 /* Video Viewer Chapter Style*/
-.VideoViewer .ChaptersLayout {
-    position: absolute;
+.VideoViewerContainer .OnControl {
+    padding-top: 72px;
+}
+
+.VideoViewerContainer .OffControl {
+    padding-top: 0px;
+}
+
+.VideoViewerContainer .ChaptersLayout {
     display: flex;
-    left: 0rem;
-    right: 0rem;
-    z-index: 10;
     width: 320px;
     height: 100%;
     flex-direction: column;
@@ -2198,7 +2218,7 @@ button.PenSizeFrame:nth-last-child {
     animation: slideUp 300ms ease-in-out forwards;
 }
 
-.VideoViewer .ChaptersLayoutOff {
+.VideoViewerContainer .ChaptersLayoutOff {
     position: relative;
     display: none;
     flex-direction: column;
@@ -2211,16 +2231,14 @@ button.PenSizeFrame:nth-last-child {
     animation: slideUpOUT 300ms ease-in-out forwards;
 }
 
-.VideoViewer .ChaptersLayout .TopBorder {
-    width: inherit;
+.VideoViewerContainer .ChaptersLayout .TopBorder {
+    width: 100%;
     height: 8px;
     background: #F2F2F2;
-    border-width: 1px 0px;
-    border-style: solid;
-    border-color: #E6E6E6;
+    border: 1px solid #e6e6e6;
 }
 
-.VideoViewer .ChaptersLayout .Header {
+.VideoViewerContainer .ChaptersLayout .Header {
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
@@ -2233,11 +2251,11 @@ button.PenSizeFrame:nth-last-child {
     gap: 68px;
 }
 
-.VideoViewer .ChaptersLayout .Header label {
+.VideoViewerContainer .ChaptersLayout .Header label {
     color: #4C4C4C;
 }
 
-.VideoViewer .ChaptersLayout .ChaptersContainer {
+.VideoViewerContainer .ChaptersLayout .ChaptersContainer {
     background-color: #FFFFFF;
     width: 100%;
     height: 100%;
@@ -2249,7 +2267,7 @@ button.PenSizeFrame:nth-last-child {
     -ms-overflow-style: none;
 }
 
-.VideoViewer .ChaptersLayout .ChaptersContainer::-webkit-scrollbar {
+.VideoViewerContainer .ChaptersLayout .ChaptersContainer::-webkit-scrollbar {
     display: none;
 }
 
@@ -2261,12 +2279,10 @@ button.PenSizeFrame:nth-last-child {
     align-items: flex-start;
     padding: 16px;
     gap: 16px;
-    border-width: 1px 0px;
-    border-style: solid;
-    border-color: #E6E6E6;
+    border-bottom: 1px solid #e6e6e6;
 }
 
-.VideoViewer .ChaptersLayout .Now {
+.VideoViewerContainer .ChaptersLayout .Now {
     background-color: #F2F2F2;
 }
 
@@ -3097,7 +3113,6 @@ button.PenSizeFrame:nth-last-child {
     gap: 11px;
     border-bottom: 1px solid #E6E6E6;
 }
-
 
 .Note .Header {
     display: flex;
