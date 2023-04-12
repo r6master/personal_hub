@@ -3106,11 +3106,12 @@ button.PenSizeFrame:nth-last-child {
 
 .Note {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     padding: 1rem;
-    gap: 11px;
+    gap: 8px;
     border-bottom: 1px solid #E6E6E6;
 }
 
@@ -3129,9 +3130,8 @@ button.PenSizeFrame:nth-last-child {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 8px;
-    gap: 8px;
-    background: #f3f6fb;
+    padding: 0px;
+    gap: 4px;
     border-radius: 8px;
 }
 
@@ -3146,6 +3146,7 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     flex-direction: row;
     gap: 0.5rem;
+    align-items: center;
 }
 
 .NoteOption {
@@ -3242,6 +3243,9 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
+.CursorDefault {
+    cursor: default;
+}
 /*End Notes Style*/
 
 

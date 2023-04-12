@@ -128,10 +128,6 @@ const Notes = props => {
             const { fullDateTime } = getLocalTime(note.timeCreated);
             return (
                 <div key={note.id} className="Note">
-                    <div className="Title">
-                        <ContentIcon type={note.type} size={24} />
-                        <label className="Caption1">{note.title}</label>
-                    </div>
                     <div className="Info">
                         <div>
                             <UserAvatar
@@ -152,6 +148,10 @@ const Notes = props => {
                             childNodes={renderMoreOption(note, true)}
                             margin={'8px 0px 0px 0px'}
                         />
+                    </div>
+                    <div className="Title">
+                        <ContentIcon type={note.type} size={24} />
+                        <label className="Caption1">{note.title}</label>
                     </div>
                     <div
                         className={
@@ -251,7 +251,7 @@ const Notes = props => {
                                 />
                             ))}
                     </div>
-                    <label readOnly className="NoteDescription InputText">
+                    <label readOnly className="NoteDescription InputText CursorDefault">
                         {note.description}
                     </label>
                 </div>
