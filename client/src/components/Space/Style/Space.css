@@ -25,7 +25,7 @@
     left: 0;
     top: 0;
     object-fit: scale-down;
-    background: white;
+    background: #f4f4f4;
 }
 
 #ContentsButton label {
@@ -616,15 +616,15 @@
 }
 
 .SpaceChat .SpaceChatHeader {
-display: flex;
-flex-direction: row;
-justify-content: flex-end;
-align-items: center;
-padding: 16px;
-gap: 10px;
-width: 418px;
-height: 56px;
-border-bottom: 1px solid #E6E6E6;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 16px;
+    gap: 10px;
+    width: 418px;
+    height: 56px;
+    border-bottom: 1px solid #E6E6E6;
 }
 
 .SpaceChat .TitleContainer {
@@ -637,7 +637,6 @@ border-bottom: 1px solid #E6E6E6;
 
 .SpaceChat .TitleContainer label {
     font-family: Noto Sans, Inter, Arial;
-    ;
     font-style: normal;
     font-weight: bold;
     font-size: 1rem;
@@ -647,7 +646,6 @@ border-bottom: 1px solid #E6E6E6;
 
 .SpaceChat .TitleContainer #ParticipantsCount {
     font-family: Noto Sans, Inter, Arial;
-    ;
     font-style: normal;
     font-weight: bold;
     font-size: 1rem;
@@ -2690,7 +2688,7 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
     height: 100%;
     overflow-y: auto;
-    overflow-x: hidden
+    overflow-x: hidden;
 }
 
 .BundleViewer .Viewer .BoxContainer div:first-child {
@@ -2766,7 +2764,7 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox] {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox'] {
     -moz-appearance: none;
     -webkit-appearance: none;
     -o-appearance: none;
@@ -2774,7 +2772,7 @@ button.PenSizeFrame:nth-last-child {
     content: none;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:before {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox']:before {
     content: "✓";
     font-size: 15px;
     color: transparent !important;
@@ -2785,7 +2783,7 @@ button.PenSizeFrame:nth-last-child {
     border-radius: 2px;
 }
 
-.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type=checkbox]:checked:before {
+.BundleViewer .Viewer .BoxContainer .Box .Item .Left input[type='checkbox']:checked:before {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2932,6 +2930,60 @@ button.PenSizeFrame:nth-last-child {
     color: #3E7BFA;
 }
 
+.MentionUserName {
+    color: #3e7bfa;
+}
+
+.MentionInput {
+    position: relative;
+}
+
+.MentionInput textarea {
+    outline: none;
+    border: none;
+}
+
+.MentionInput::placeholder {
+    color: #b2b2b2;
+}
+
+.MentionInput .MentionSuggestions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 8px;
+    gap: 4px;
+    background: #FFFFFF;
+    box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.13);
+    border-radius: 12px;
+    position: absolute;
+    top: 8px;
+    left: 0px;
+    min-width: 172px;
+    width: max-content;
+    color: transparent;
+}
+
+.MentionInput .MentionSuggestions .MentionListBox {
+    width: 100%;
+}
+
+.MentionInput .MentionSuggestions .MentionListItem {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 10px;
+}
+
+.MentionInput .MentionSuggestions .MentionListItem:hover {
+    background: #F2F2F2;
+}
+
+.MentionInput .MentionInput__highlighter strong {
+    /* color: #3E7BFA; */
+}
 .AddNote {
     position: absolute;
     right: 0;
@@ -2970,6 +3022,7 @@ button.PenSizeFrame:nth-last-child {
     position: relative;
     max-width: 386px;
     height: 100%;
+    object-fit: contain;
 }
 
 .AddNote .Thumbnail button {
@@ -2981,7 +3034,7 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
-.AddNote .Description {
+.AddNote .MentionInput {
     display: flex;
     flex: 1;
     margin: 1rem;
@@ -2989,10 +3042,6 @@ button.PenSizeFrame:nth-last-child {
     resize: none;
     color: #000000;
     outline: none;
-}
-
-.AddNote .Description::placeholder {
-    color: #B2B2B2;
 }
 
 .AddNote .Footer {
@@ -3094,7 +3143,7 @@ button.PenSizeFrame:nth-last-child {
 
 .NoteOptionSeparation {
     box-sizing: border-box;
-    width: 95px;
+    width: 156px;
     border-bottom: 1px solid #e6e6e6;
 }
 
@@ -3103,6 +3152,10 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .NoteOption .DeleteText {
+    color: #ff6565;
+}
+
+.NoteDeleteBtnText {
     color: #ff6565;
 }
 
@@ -3123,6 +3176,7 @@ button.PenSizeFrame:nth-last-child {
 
 .Note .ThumbnailNone {
     background-color: #f2f2f2;
+    height: 214px;
 }
 
 .Note .SelectNote {
@@ -3160,6 +3214,7 @@ button.PenSizeFrame:nth-last-child {
     background: #f2f2f2;
     cursor: pointer;
     aspect-ratio: 16/9;
+    object-fit: contain;
 }
 
 .NoteDescription {
