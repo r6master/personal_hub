@@ -25,7 +25,6 @@ import {
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
-import Notification from '../../Common/ETC/Notification';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -72,6 +71,7 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
+    removeSpaceTempSelectNote
 } from '../../../actions';
 
 const Space = props => {
@@ -91,7 +91,6 @@ const Space = props => {
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNote, setIsNote] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
-    const [note, setNote] = React.useState(null);
     const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -519,6 +518,15 @@ const Space = props => {
         }
     };
 
+    const renderNoteScreen = () => {
+        if (activatedContent && activatedContent.tempData?.selectedObject) {
+            const obj = activatedContent.tempData.selectedObject;
+            let note = obj.threadNote ? obj.threadNote : obj.selectedNote;
+            if (note) return <img className="NoteImage" src={note.url} />;
+        }
+        return null;
+    }
+
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
@@ -680,7 +688,7 @@ const Space = props => {
         return (
             <div
                 className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}
-                onClick={() => setNote(null)}
+                onClick={() => dispatch(removeSpaceTempSelectNote(space.activatedContent.id))}
             >
                 {space.users.controller === currentUser.data.id
                     ? renderContentsOption('full')
@@ -807,8 +815,6 @@ const Space = props => {
                     <Notes
                         setIsNotes={setIsNotes}
                         setIsNote={setIsNote}
-                        displayNote={note}
-                        setNote={setNote}
                         isControl={space.users.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
                     />
@@ -1019,7 +1025,7 @@ const Space = props => {
                                         id="EmptyScreen"
                                         src="/icon/EmptySpace.png"
                                     />
-                                    {note ? <img className="NoteImage" src={note.url} /> : null}
+                                    {renderNoteScreen()}
                                 </>
                             )}
                             <div
@@ -1031,7 +1037,7 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {note ? <img className="NoteImage" src={note.url} /> : null}
+                                {renderNoteScreen()}
                                 {renderContents()}
 
                                 {space && space.info.id && (
