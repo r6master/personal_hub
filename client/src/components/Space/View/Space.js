@@ -25,7 +25,6 @@ import {
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
-import Notification from '../../Common/ETC/Notification';
 import InfoNotification from '../../Common/ETC/InfoNotification';
 import UserAvatar from '../../Common/ETC/UserAvatar';
 import ContentListItem from './Contents/ContentListItem';
@@ -44,16 +43,13 @@ import SidebarLeftIcon from '../../Common/Icon/SidebarLeftArrow';
 import ScreenShare from '../../Common/Icon/ScreenShare';
 import Cam from '../../Common/Icon/Cam';
 import PDFViewer from './Viewer/PDFViewer';
-
 import VideoViewer from './Viewer/VideoViewer/VideoViewer';
 import * as types from '../type';
 import ChevronRightIcon from '../../Common/Icon/ChevronRight';
-
 import AttendeesModal from './AttendeesModal';
 import MessageBox from '../../Common/Modal/MessageBox';
 import { v4 as uuid_v4 } from 'uuid';
 import { isMobile } from 'react-device-detect';
-import EditIcon from '../../Common/Icon/Edit';
 import NoteIcon from '../../Common/Icon/NoteIcon';
 import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
@@ -67,6 +63,7 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
+    setSpaceActivatedContent,
 } from '../../../actions';
 import SplitViewer from './Viewer/SplitViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
@@ -144,8 +141,56 @@ const Space = props => {
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
+        const content = space.contents.find(element => element.isActivated === true);
+
+        if (content?.id) {
+            dispatch(setSpaceActivatedContent(content));
+        }
         // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);
+
+    // initialize space
+    React.useEffect(() => {
+        fetchList(props.space_id);
+    }, []);
+
+    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
+    React.useEffect(() => {
+        restAPIPingResult = [];
+
+        if (process.env.REACT_APP_START_TYPE === 'development') {
+            console.log('add unexpected space exit event handling');
+        }
+
+        //1. window event
+        window.addEventListener('beforeunload', e =>
+            handleDisconnect(e, space.id, currentUser.data.id),
+        );
+        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
+        return () => {
+            dispatch(resetSpace());
+            dispatch(resetSpaceActivatedContent());
+            setIsComponentReset(true);
+            window.removeEventListener('beforeunload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+            window.removeEventListener('unload', e =>
+                handleDisconnect(e, space.id, currentUser.data.id),
+            );
+        };
+    }, [space && space.id]);
+
+    //space socket이 끊겼을때 재 연결 조치
+    React.useEffect(() => {
+        try {
+            if (space && space.id && space.isSpaceSocket === false) {
+                if (process.env.REACT_APP_START_TYPE === 'development') {
+                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
+                }
+                fetchList(props.space_id);
+            }
+        } catch (e) {}
+    }, [space && space.isSpaceSocket]);
 
     const handleChapterFrameOpen = () => {
         setIsVideoChapterOpen(!isVideoChapterOpen);
@@ -201,48 +246,6 @@ const Space = props => {
             history.push(`/space/lobby`);
         }
     };
-
-    // initialize space
-    React.useEffect(() => {
-        fetchList(props.space_id);
-    }, []);
-
-    // space가 join되었을때 탭닫기, 창나가기를 할때 space 종료 처리 event 추가
-    React.useEffect(() => {
-        restAPIPingResult = [];
-
-        if (process.env.REACT_APP_START_TYPE === 'development') {
-            console.log('add unexpected space exit event handling');
-        }
-        //1. window event
-        window.addEventListener('beforeunload', e =>
-            handleDisconnect(e, space.id, currentUser.data.id),
-        );
-        window.addEventListener('unload', e => handleDisconnect(e, space.id, currentUser.data.id));
-        return () => {
-            dispatch(resetSpace());
-            dispatch(resetSpaceActivatedContent());
-            setIsComponentReset(true);
-            window.removeEventListener('beforeunload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-            window.removeEventListener('unload', e =>
-                handleDisconnect(e, space.id, currentUser.data.id),
-            );
-        };
-    }, [space && space.id]);
-
-    //space socket이 끊겼을때 재 연결 조치
-    React.useEffect(() => {
-        try {
-            if (space && space.id && space.isSpaceSocket === false) {
-                if (process.env.REACT_APP_START_TYPE === 'development') {
-                    console.log('detect zinnoHUB socket disconnect, trying to reconnect...');
-                }
-                fetchList(props.space_id);
-            }
-        } catch (e) {}
-    }, [space && space.isSpaceSocket]);
 
     const handleNotificationStatusClose = () => {
         setNotificationStatus({
@@ -587,7 +590,6 @@ const Space = props => {
                             isControl={space.users.controller === currentUser.data.id}
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
-                            renderContentsOption={renderContentsOption}
                             isQuickCapture={isQuickCapture}
                             isNote={isNote}
                             setIsQuickCapture={setIsQuickCapture}
@@ -635,80 +637,95 @@ const Space = props => {
         return result;
     };
 
-    const renderContentsOption = status => {
-        let isText = false;
-        if (status === 'textSkip') isText = false;
-        else if (status === 'full') isText = true;
-
-        return (
-            <div
-                className="ContentTopOptionContainer"
-                style={{ borderRight: isText === false ? '1px solid #E6E6E6' : '' }}
+    const renderContentContainer = () => {
+        const contentOpenButton = (
+            <button
+                className={
+                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                }
+                onClick={() => {
+                    handleContentOpen();
+                }}
             >
-                <button
-                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
-                    onClick={() => {
-                        handleContentOpen();
-                    }}
-                >
-                    <CloudIcon size={24} color={'#000000'} />
-                    {isText === true ? <label className="Caption1">Open Content</label> : null}
-                </button>
-                <div className={isText === true ? 'LongBorder' : ''} />
-                <button
-                    className={'OptionButton ' + (isText ? 'TextOn' : 'TextOff')}
-                    onClick={() => {
-                        requestPermissionSafari();
-                        handleOpenShareVideoSteam(true);
-                    }}
-                >
-                    {isMobile ? (
-                        <>
-                            <Cam size={24} color={'#000000'} />
-                            {isText === true ? <label className="Caption1">Camera</label> : null}
-                        </>
-                    ) : (
-                        <>
-                            <ScreenShare size={24} color={'#000000'} />
-                            {isText === true ? (
-                                <label className="Caption1">Screen Share</label>
-                            ) : null}
-                        </>
-                    )}
-                </button>
-            </div>
+                <CloudIcon size={24} color={'#000000'} />
+                {isContentList || isVideoChapterOpen ? (
+                    <label className="Caption1">Open Content</label>
+                ) : null}
+            </button>
         );
-    };
-
-    const renderContentList = () => {
-        return (
-            <div
-                className={isContentList ? 'ContentListContainerOn' : 'ContentListContainerOff'}
-                onClick={() => setNote(null)}
+        const camOpenButton = (
+            <button
+                className={
+                    'OptionButton ' + (isContentList || isVideoChapterOpen ? 'TextOn' : 'TextOff')
+                }
+                onClick={() => {
+                    requestPermissionSafari();
+                    handleOpenShareVideoSteam(true);
+                }}
             >
-                {space.users.controller === currentUser.data.id
-                    ? renderContentsOption('full')
-                    : null}
-                <div
-                    className="ContentListBox"
-                    ref={contentListRef}
-                    style={{
-                        marginTop: space.users.controller === currentUser.data.id ? '72px' : '',
-                    }}
-                >
-                    {space &&
-                        space.contents &&
-                        space.contents.map(element => (
-                            <ContentListItem
-                                key={element.id}
-                                content={element}
-                                onClick={handleContentCloseClick}
-                                isControl={space.users.controller === currentUser.data.id}
-                            />
-                        ))}
-                </div>
-            </div>
+                {isMobile ? (
+                    <>
+                        <Cam size={24} color={'#000000'} />
+                        {isContentList || isVideoChapterOpen ? (
+                            <label className="Caption1">Camera</label>
+                        ) : null}
+                    </>
+                ) : (
+                    <>
+                        <ScreenShare size={24} color={'#000000'} />
+                        {isContentList || isVideoChapterOpen ? (
+                            <label className="Caption1">Screen Share</label>
+                        ) : null}
+                    </>
+                )}
+            </button>
         );
+        let result = [];
+        result.push(
+            <div
+                className={
+                    isContentList
+                        ? 'ContentLeftOptionContainer ContainerOn'
+                        : 'ContentLeftOptionContainer ContainerOff'
+                }
+                key={space.info.id}
+            >
+                {space.users.controller === currentUser.data.id ? (
+                    <div
+                        className={
+                            isContentList
+                                ? 'ContentTopOptionContainer OnList'
+                                : 'ContentTopOptionContainer'
+                        }
+                    >
+                        {contentOpenButton}
+                        <div
+                            className={
+                                isContentList || isVideoChapterOpen
+                                    ? 'SeparationOn'
+                                    : 'SeparationOff'
+                            }
+                        />
+
+                        {camOpenButton}
+                    </div>
+                ) : null}
+                {isContentList && (
+                    <div className="ContentListBox" ref={contentListRef}>
+                        {space &&
+                            space.contents &&
+                            space.contents.map(element => (
+                                <ContentListItem
+                                    key={element.id}
+                                    content={element}
+                                    onClick={handleContentCloseClick}
+                                />
+                            ))}
+                    </div>
+                )}
+            </div>,
+        );
+        return result;
     };
 
     const renderRightSideToolList = () => {
@@ -1007,28 +1024,26 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {space.users.controller === currentUser.data.id &&
+                        {/* {space.users.controller === currentUser.data.id &&
                         !isShareVideoStream &&
                         !isContentList &&
                         !isVideoChapterOpen
                             ? renderContentsOption('textSkip')
                             : null}
 
-                        {renderContentList()}
-
+                        {renderContentList()} */}
+                        {renderContentContainer()}
                         <div ref={ref} className="ContentsScreen">
-                            {space.activatedContent &&
-                                !space.activatedContent.id &&
-                                !isSplitView && (
-                                    <>
-                                        <img
-                                            alt="temp-screen"
-                                            id="EmptyScreen"
-                                            src="/icon/EmptySpace.png"
-                                        />
-                                        {note ? <img className="NoteImage" src={note.url} /> : null}
-                                    </>
-                                )}
+                            {space.activatedContent && !space.activatedContent.id && (
+                                <>
+                                    <img
+                                        alt="temp-screen"
+                                        id="EmptyScreen"
+                                        src="/icon/EmptySpace.png"
+                                    />
+                                    {note ? <img className="NoteImage" src={note.url} /> : null}
+                                </>
+                            )}
                             <div
                                 className="Contents"
                                 style={{

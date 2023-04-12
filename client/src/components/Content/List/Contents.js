@@ -59,7 +59,7 @@ const Contents = props => {
     const [isContentUploadModal, setIsContentUploadModal] = React.useState(false);
     const [estimatedTime, setEstimatedTime] = React.useState(0);
     const [selectedRow, setSelectedRow] = React.useState('');
-    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(false);
+    const [isDetailDrawerOpen, setIsDetailDrawerOpen] = React.useState(null);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -68,12 +68,7 @@ const Contents = props => {
         text: '',
         progress: 0,
     });
-    const [isDrawerAnimation, setIsDrawerAnimation] = React.useState(false);
     // const controller = new AbortController();
-
-    React.useEffect(() => {
-        setIsDrawerAnimation(isDetailDrawerOpen);
-    }, [isDetailDrawerOpen]);
 
     React.useEffect(() => {
         return () => {
@@ -359,12 +354,19 @@ const Contents = props => {
     };
 
     const handleDetailClose = () => {
-        setIsDrawerAnimation(false);
-        setTimeout(() => {
-            setIsDetailDrawerOpen(false);
-            setSelectedRow('');
-            dispatch(resetContent());
-        }, 650);
+        setIsDetailDrawerOpen(false);
+        let x = document.getElementsByClassName('ContentDetail')[0];
+        x.addEventListener(
+            'animationend',
+            e => {
+                if (e.animationName === 'in-out') {
+                    setSelectedRow('');
+                    dispatch(resetContent());
+                    x.style.display = 'none';
+                }
+            },
+            false,
+        );
     };
 
     const handleContentUploadClick = e => {
@@ -401,7 +403,7 @@ const Contents = props => {
             <div
                 className={
                     'ContentsMainLayout ' +
-                    (isDrawerAnimation ? 'DetailDrawerOpen' : 'DetailDrawerClose')
+                    (isDetailDrawerOpen ? 'DetailDrawerOpen' : 'DetailDrawerClose')
                 }
             >
                 <div className="TitleBar">
@@ -476,16 +478,22 @@ const Contents = props => {
                     onUploadBundle={onUploadBundle}
                 />
             </div>
-            {isDetailDrawerOpen && contents.content ? (
-                <ContentDetailDrawer
-                    isOpen={isDetailDrawerOpen}
-                    onClose={handleDetailClose}
-                    onItemClick={handleContentItemClick}
-                    getPrivacyLevelUUID={getPrivacyLevelUUID}
-                    privacyLevelItem={privacyLevel}
-                    fetchContentAccess={fetchContentAccess}
-                    isDrawerOpen={isDrawerAnimation}
-                />
+            {contents.content && isDetailDrawerOpen !== null ? (
+                <div
+                    className={
+                        'ContentDetail ' +
+                        (isDetailDrawerOpen === true ? 'DetailShow' : 'DetailHide')
+                    }
+                >
+                    <ContentDetailDrawer
+                        isOpen={isDetailDrawerOpen}
+                        onClose={handleDetailClose}
+                        onItemClick={handleContentItemClick}
+                        getPrivacyLevelUUID={getPrivacyLevelUUID}
+                        privacyLevelItem={privacyLevel}
+                        fetchContentAccess={fetchContentAccess}
+                    />
+                </div>
             ) : null}
             <InfoNotification
                 isOpen={notificationStatus.open}
