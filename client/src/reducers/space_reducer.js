@@ -318,8 +318,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_ACTIVATED_CONTENT: {
             let contents = state.contents ? state.contents : [];
+
             contents = contents.map(element => {
-                if (element.id !== payload.id) {
+                if (element?.id !== payload?.id) {
                     if (element.isActivated) {
                         element.isActivated = false;
                         return element;

@@ -59,11 +59,6 @@ import QuickCaptureIcon from '../../Common/Icon/QuickCapture';
 import ChatIcon from '../../Common/Icon/Chat';
 import FollowIcon from '../../Common/Icon/Follow';
 import CloudIcon from '../../Common/Icon/Cloud';
-// import EditIcon from '../../Common/Icon/Edit';
-// import NoteIcon from '../../Common/Icon/NoteIcon';
-// import UnFollowIcon from '../../Common/Icon/UnFollow';
-// import SiderbarIcon from '../../Common/Icon/Siderbar';
-// import ChevronDownIcon from '../../Common/Icon/ChevronDown';
 import SideToolButton from './SideToolButton';
 import Bookmark from '../../Common/Icon/Bookmark';
 import {
@@ -73,6 +68,10 @@ import {
     updateSpaceLocalDevice,
     setSpace,
 } from '../../../actions';
+import SplitViewer from './Viewer/SplitViewer';
+import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
+import ContentIcon from '../../Common/ETC/ContentIcon';
+import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
 
 const Space = props => {
     let restAPIPingResult = [];
@@ -80,11 +79,12 @@ const Space = props => {
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
+    const currentUser = useSelector(state => state.current_user);
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
     });
-    const currentUser = useSelector(state => state.current_user);
+
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
@@ -119,6 +119,10 @@ const Space = props => {
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
+    const [isSplitView, setIsSplitView] = React.useState(false);
+
+    const [splitContents, setSplitContents] = React.useState([]);
+    const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -182,7 +186,7 @@ const Space = props => {
                 currentUser.data.id,
                 handleOpenCloseSpaceMessage,
                 true,
-                handleSetChatData
+                handleSetChatData,
             );
         } else {
             setNotificationStatus({
@@ -289,7 +293,7 @@ const Space = props => {
         const content = space.contents.find(element => element.isActivated === true);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent( content.id);
+            notifyActivateContent(content.id);
         }
     };
 
@@ -872,6 +876,10 @@ const Space = props => {
         }
     };
 
+    const handleSplitContents = contents => {
+        setSplitContents(contents);
+    };
+
     return (
         <>
             {space && space !== {} && (
@@ -1008,20 +1016,19 @@ const Space = props => {
 
                         {renderContentList()}
 
-                        <div
-                            ref={ref}
-                            className="ContentsScreen"
-                        >
-                            {space.activatedContent && !space.activatedContent.id && (
-                                <>
-                                    <img
-                                        alt="temp-screen"
-                                        id="EmptyScreen"
-                                        src="/icon/EmptySpace.png"
-                                    />
-                                    {note ? <img className="NoteImage" src={note.url} /> : null}
-                                </>
-                            )}
+                        <div ref={ref} className="ContentsScreen">
+                            {space.activatedContent &&
+                                !space.activatedContent.id &&
+                                !isSplitView && (
+                                    <>
+                                        <img
+                                            alt="temp-screen"
+                                            id="EmptyScreen"
+                                            src="/icon/EmptySpace.png"
+                                        />
+                                        {note ? <img className="NoteImage" src={note.url} /> : null}
+                                    </>
+                                )}
                             <div
                                 className="Contents"
                                 style={{
@@ -1031,8 +1038,54 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
+                                {/* 임시버튼 */}
+                                <button
+                                    onClick={() => setIsSplitView(!isSplitView)}
+                                    style={{ position: 'absolute', top: '40px', zIndex: '500' }}
+                                >
+                                    Split View
+                                </button>
                                 {note ? <img className="NoteImage" src={note.url} /> : null}
-                                {renderContents()}
+                                {/* {renderContents()} */}
+                                {isSplitView ? (
+                                    <SplitViewer
+                                        setIsSplitView={setIsSplitView}
+                                        initContent={space.activatedContent}
+                                        splitContents={splitContents}
+                                        onSetContent={handleSplitContents}
+                                    />
+                                ) : (
+                                    <>
+                                        <div className="ContentTab">
+                                            <div
+                                                className={`ContentTabButton ${
+                                                    isContentTabMenu ? 'ContentTabMenuOn' : null
+                                                }`}
+                                                onClick={() => {
+                                                    setIsContentTabMenu(!isContentTabMenu);
+                                                }}
+                                            >
+                                                <MeatBallsMenu color="#E6E6E6" />
+                                            </div>
+                                            <span className="Body2 ContentTabTitle">
+                                                <ContentIcon
+                                                    type={space.activatedContent.info.type}
+                                                    size={24}
+                                                />
+                                                {space.activatedContent.info.title}
+                                            </span>
+                                            {isContentTabMenu ? (
+                                                <div className="ContentTabMenu">
+                                                    <div className="ContentTabMenuButton">
+                                                        <SplitViewIcon />
+                                                        <span className="Body1">Split view</span>
+                                                    </div>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                        {renderContents()}
+                                    </>
+                                )}
 
                                 {space && space.info.id && (
                                     <WebRTC

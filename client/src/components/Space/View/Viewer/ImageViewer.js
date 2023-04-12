@@ -90,6 +90,9 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
+    React.useEffect(() => {
+        console.log(content);
+    }, []);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -432,6 +435,8 @@ const ImageViewer = props => {
             if (!isControl) return;
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
+
+            // console.log('scroll', document.getElementById(`scroll-${content.id}`));
             document.getElementById(`scroll-${content.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
@@ -1369,9 +1374,11 @@ const ImageViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-                formData.append('thumbnailFile', data.file);
-            });
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 

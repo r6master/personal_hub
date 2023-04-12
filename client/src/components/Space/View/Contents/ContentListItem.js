@@ -1,6 +1,6 @@
 import * as React from 'react';
 import '../../Style/Spaces.css';
-import { useDispatch,useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as types from '../../type';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { notifyActivateContent } from '../../socket';
@@ -29,6 +29,12 @@ const ContentListItem = props => {
         // e.preventDefault();
         setAnchorEl(null);
     };
+
+    React.useEffect(() => {
+        if (content.isActivated) {
+            dispatch(setSpaceActivatedContent(content));
+        }
+    }, []);
 
     React.useEffect(() => {
         let title = '';
