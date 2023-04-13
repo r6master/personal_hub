@@ -1928,9 +1928,9 @@ button.PenSizeFrame:nth-last-child {
     touch-action: pinch-zoom;
 }
 
-.PDFViewer::-webkit-scrollbar{
+/* .PDFViewer::-webkit-scrollbar{
     display: none;
-}
+} */
 
 
 
@@ -1999,9 +1999,9 @@ button.PenSizeFrame:nth-last-child {
     touch-action: pinch-zoom;
 }
 
-.ImageViewer::-webkit-scrollbar{
+/* .ImageViewer::-webkit-scrollbar{
     display: none;
-}
+} */
 
 .ImageViewer .canvas-container {
     display: block;
@@ -3328,14 +3328,16 @@ button.PenSizeFrame:nth-last-child {
     width: 100%;
 }
 .SplitViewer .sash{
-  width: 16px;
+  width: 16px !important;
   background-color: #515151;
 }
 
 .SplitViewer .sash::before{
-    background: white;
+    
     height: 50px;
     top: 50%;
+    background: #87898D;
+border-radius: 20px;
 }
 
 .SplitViewer .activated {
@@ -3350,10 +3352,13 @@ button.PenSizeFrame:nth-last-child {
 
 #SplitScreenLeft {
    height: 100%;
+   transition:all .5s ease-in-out
 }
+
+
 #SplitScreenRight {
    height: 100%;
-  
+   transition:all .5s ease-in-out
 }
 
 

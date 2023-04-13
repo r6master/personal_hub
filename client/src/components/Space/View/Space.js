@@ -121,6 +121,17 @@ const Space = props => {
     const [splitContents, setSplitContents] = React.useState([]);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
 
+    // 임시 Splitview 코드 //
+    React.useEffect(() => {
+        if (isSplitView === false) {
+            setSplitContents([space.activatedContent, null]);
+        }
+    }, [space.activatedContent]);
+    // End 임시 Splitview 코드 //
+    React.useEffect(() => {
+        console.log('space', splitContents);
+    }, [isSplitView]);
+
     const soundButtonStyle = value => ({
         display: 'flex',
         flexDirection: 'row',
@@ -1065,9 +1076,16 @@ const Space = props => {
                                 {isSplitView ? (
                                     <SplitViewer
                                         setIsSplitView={setIsSplitView}
-                                        initContent={space.activatedContent}
+                                        isSplitView={isSplitView}
+                                        // initContent={space.activatedContent}
                                         splitContents={splitContents}
                                         onSetContent={handleSplitContents}
+                                        isFollow={isFollow}
+                                        isQuickCapture={isQuickCapture}
+                                        setIsQuickCapture={setIsQuickCapture}
+                                        isNote={isNote}
+                                        setNotificationStatus={setNotificationStatus}
+                                        notificationStatus={notificationStatus}
                                     />
                                 ) : (
                                     <>
@@ -1091,7 +1109,10 @@ const Space = props => {
                                             </span>
                                             {isContentTabMenu ? (
                                                 <div className="ContentTabMenu">
-                                                    <div className="ContentTabMenuButton">
+                                                    <div
+                                                        className="ContentTabMenuButton"
+                                                        onClick={() => setIsSplitView(!isSplitView)}
+                                                    >
                                                         <SplitViewIcon />
                                                         <span className="Body1">Split view</span>
                                                     </div>

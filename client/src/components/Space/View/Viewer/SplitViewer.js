@@ -12,12 +12,25 @@ import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
 const SplitViewer = props => {
-    const { splitContents, onSetContent, initContent, setIsSplitView } = props;
+    const {
+        splitContents,
+        onSetContent,
+        initContent,
+        setIsSplitView,
+        isSplitView,
+        isFollow,
+        isQuickCapture,
+        setIsQuickCapture,
+        isNote,
+        setNotificationStatus,
+        notificationStatus,
+    } = props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
 
     const splitViewer = React.useRef(null);
+    const resizeRef = React.useRef(null);
     const leftRef = React.useRef(null);
     const rightRef = React.useRef(null);
 
@@ -31,30 +44,40 @@ const SplitViewer = props => {
         if (space.activatedContent?.id) {
             dispatch(resetSpaceActivatedContent());
         }
-        onSetContent([initContent, null]);
+        // onSetContent([initContent, null]);
     }, []);
 
-    // React.useEffect(() => {
-    //     if (space.activatedContent?.id) {
-    //         dispatch(resetSpaceActivatedContent());
-    //     }
-    //     onSetContent([initContent, null]);
-    // }, []);
+    React.useEffect(() => {
+        return () => {
+            // if (space.activatedContent.id === null) {
+            const nonActiveScreen = activeScreen === 0 ? 1 : 0;
+            // dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
+            dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
+            // }
+        };
+    }, [isSplitView]);
 
     React.useEffect(() => {
-        console.log(space.contents);
+        if (splitViewer.current) {
+            resizeRef.current = document.querySelector('.sash-container');
+        }
+    }, [splitViewer.current]);
 
-        checkIfSplitContentIsDeleted();
-    }, [space.contents.length]);
+    React.useEffect(() => {
+        // window의 너비가 split viwer 화면의  22%
+        if (resizeRef.current) {
+            const splitViewerWidth = splitViewer.current?.clientWidth;
 
-    // React.useEffect(() => {
-    //     console.log(splitContents);
-    // }, [splitContents]);
-    // React.useEffect(() => {
-    //     if (splitViewer.current) {
-    //         console.log(splitViewer.current.clientWidth);
-    //     }
-    // }, [splitViewer.current?.clientWidth]);
+            resizeRef.current.addEventListener('click', e => {
+                if (
+                    leftRef.current?.clientWidth < splitViewerWidth * 0.2 ||
+                    rightRef.current?.clientWidth < splitViewerWidth * 0.2
+                ) {
+                    setIsSplitView(false);
+                }
+            });
+        }
+    }, [resizeRef.current]);
 
     // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
     React.useEffect(() => {
@@ -70,21 +93,50 @@ const SplitViewer = props => {
             rightRef.current.className === 'activated' &&
             space.activatedContent?.id !== splitContents[0]?.id
         ) {
-            console.log('right');
             onSetContent([splitContents[0], space.activatedContent]);
         }
     }, [space.activatedContent]);
 
+    //
+    const handleWindowSizeChange = e => {
+        const leftWindowWidth = e[0];
+        const rightWindowWidth = e[1];
+        const splitViewerWidth = splitViewer.current?.clientWidth;
+
+        if (
+            splitViewerWidth * 0.17 <= leftWindowWidth &&
+            leftWindowWidth <= splitViewerWidth * 0.2
+        ) {
+            leftRef.current.style.filter = 'blur(5px)';
+        } else {
+            leftRef.current.style.filter = 'unset';
+        }
+        if (
+            splitViewerWidth * 0.17 <= rightWindowWidth &&
+            rightWindowWidth <= splitViewerWidth * 0.2
+        ) {
+            rightRef.current.style.filter = 'blur(5px)';
+        } else {
+            rightRef.current.style.filter = 'unset';
+        }
+    };
+
     const handleClickContent = e => {
-        if (e.currentTarget?.id === types.SPLIT_SCREEN_LEFT && splitContents[0]) {
-            if (space.activatedContent.id === splitContents[0]?.id) return;
+        if (space.users.controller !== currentUser.data.id) return;
+
+        const targetWindow = e.currentTarget?.id === types.SPLIT_SCREEN_LEFT ? 0 : 1;
+        if (targetWindow !== activeScreen) setIsContentTabMenu(false);
+
+        if (e.currentTarget?.id === types.SPLIT_SCREEN_LEFT && splitContents[0].id) {
             setActiveScreen(LEFT_SCREEN_NUMBER);
+
+            if (space.activatedContent.id === splitContents[0]?.id) return;
             dispatch(setSpaceActivatedContent(splitContents[0]));
         }
-        if (e.currentTarget?.id === types.SPLIT_SCREEN_RIGHT && splitContents[1]?.id !== null) {
+        if (e.currentTarget?.id === types.SPLIT_SCREEN_RIGHT) {
             setActiveScreen(RIGHT_SCREEN_NUMBER);
 
-            if (space.activatedContent.id === splitContents[1]?.id) return;
+            if (space.activatedContent.id === splitContents[1]?.id || !splitContents[1].id) return;
             dispatch(setSpaceActivatedContent(splitContents[1]));
         }
     };
@@ -101,13 +153,10 @@ const SplitViewer = props => {
                         space.users.controller === currentUser.data.id &&
                         content.id === space.activatedContent?.id
                     }
-                    // isFollow={isFollow}
-                    // isQuickCapture={isQuickCapture}
-                    // setIsQuickCapture={setIsQuickCapture}
-                    // isNote={isNote}
+                    isFollow={isFollow}
                     currentUserID={currentUser.data.id}
-                    // setNotificationStatus={setNotificationStatus}
-                    // notificationStatus={notificationStatus}
+                    setNotificationStatus={setNotificationStatus}
+                    notificationStatus={notificationStatus}
                 />
             );
         }
@@ -120,32 +169,12 @@ const SplitViewer = props => {
                         space.users.controller === currentUser.data.id &&
                         content.id === space.activatedContent?.id
                     }
-                    // isFollow={isFollow}
-                    // isQuickCapture={isQuickCapture}
-                    // setIsQuickCapture={setIsQuickCapture}
-                    // isNote={isNote}
+                    isFollow={isFollow}
                     currentUserID={currentUser.data.id}
-                    // setNotificationStatus={setNotificationStatus}
-                    // notificationStatus={notificationStatus}
+                    setNotificationStatus={setNotificationStatus}
+                    notificationStatus={notificationStatus}
                 />
             );
-        }
-    };
-
-    const checkIfSplitContentIsDeleted = () => {
-        if (splitContents[1] === null) return;
-
-        const checkForLeftContent = space.contents.find(content => {
-            console.log(content, splitContents[0]);
-            return content.id === splitContents[0]?.id;
-        });
-        const checkForRightContent = space.contents.find(content => {
-            return content.id === splitContents[1]?.id;
-        });
-        console.log(checkForLeftContent, checkForRightContent);
-        if (!checkForLeftContent || !checkForRightContent) {
-            console.log('done');
-            setIsSplitView(false);
         }
     };
 
@@ -170,68 +199,12 @@ const SplitViewer = props => {
 
     return (
         <div className="SplitViewer" ref={splitViewer}>
-            {/* {
-                <div
-                    onClick={e => handleClickContent(e)}
-                    id={types.SPLIT_SCREEN_LEFT}
-                    key={`${splitContents[0]?.id}-left`}
-                    ref={leftRef}
-                    className={activeScreen === LEFT_SCREEN_NUMBER ? 'activated' : 'deactivated'}
-                >
-                    {splitContents[0]?.id ? (
-                        <ImageViewer
-                            content={splitContents[0]}
-                            isControl={
-                                space.users.controller === currentUser.data.id &&
-                                splitContents[0].id === space.activatedContent?.id
-                            }
-                            // isFollow={isFollow}
-                            // isQuickCapture={isQuickCapture}
-                            // setIsQuickCapture={setIsQuickCapture}
-                            // isNote={isNote}
-                            currentUserID={currentUser.data.id}
-                            // setNotificationStatus={setNotificationStatus}
-                            // notificationStatus={notificationStatus}
-                        />
-                    ) : (
-                        <div>Empty Screen</div>
-                    )}
-                </div>
-            }
-            {
-                <div
-                    onClick={e => handleClickContent(e)}
-                    id={types.SPLIT_SCREEN_RIGHT}
-                    key={`${splitContents[1]?.id}-right`}
-                    ref={rightRef}
-                    className={activeScreen === RIGHT_SCREEN_NUMBER ? 'activated' : 'deactivated'}
-                >
-                    {splitContents[1]?.id ? (
-                        <ImageViewer
-                            content={splitContents[1]}
-                            isControl={
-                                space.users.controller === currentUser.data.id &&
-                                splitContents[1].id === space.activatedContent.id
-                            }
-                            // isFollow={isFollow}
-                            // isQuickCapture={isQuickCapture}
-                            // setIsQuickCapture={setIsQuickCapture}
-                            // isNote={isNote}
-                            currentUserID={currentUser.data.id}
-                            // setNotificationStatus={setNotificationStatus}
-                            // notificationStatus={notificationStatus}
-                        />
-                    ) : (
-                        <div>Empty Screen</div>
-                    )}
-                </div>
-            } */}
-            <Allotment minSize={`${splitViewer.current?.clientWidth * 0.2}`}>
+            <Allotment onChange={handleWindowSizeChange}>
                 {splitContents.map((content, index) => {
                     return (
                         <Allotment.Pane
                             key={`split-${content?.id}`}
-                            minSize={splitViewer.current?.clientWidth * 0.2}
+                            minSize={splitViewer.current?.clientWidth * 0.17}
                         >
                             <div
                                 onClick={e => handleClickContent(e)}
@@ -243,7 +216,6 @@ const SplitViewer = props => {
                                 key={`split-${content?.id}`}
                                 ref={index === LEFT_SCREEN_NUMBER ? leftRef : rightRef}
                                 className={activeScreen === index ? 'activated' : 'deactivated'}
-                                // className={activeScreen === index ? 'activated' : 'deactivated'}
                             >
                                 {content && content.id !== null ? (
                                     <>
@@ -284,20 +256,6 @@ const SplitViewer = props => {
                                         {renderContents(content)}
                                     </>
                                 ) : (
-                                    // <ImageViewer
-                                    //     content={content}
-                                    //     isControl={
-                                    //         space.users.controller === currentUser.data.id &&
-                                    //         content.id === space.activatedContent?.id
-                                    //     }
-                                    //     // isFollow={isFollow}
-                                    //     // isQuickCapture={isQuickCapture}
-                                    //     // setIsQuickCapture={setIsQuickCapture}
-                                    //     // isNote={isNote}
-                                    //     currentUserID={currentUser.data.id}
-                                    //     // setNotificationStatus={setNotificationStatus}
-                                    //     // notificationStatus={notificationStatus}
-                                    // />
                                     <div className="SelectionScreen">
                                         <span className="Title3">
                                             Click this screen, choose the content from contents list

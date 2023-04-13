@@ -91,8 +91,8 @@ const ImageViewer = props => {
         };
     }, []);
     React.useEffect(() => {
-        console.log(content);
-    }, []);
+        console.log(isQuickCapture);
+    }, [isQuickCapture]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
@@ -1437,6 +1437,7 @@ const ImageViewer = props => {
     };
 
     const resizePosition = () => {
+        if (!document.getElementById(`scroll-${content.id}`) || !imageRef.current) return;
         let width = originImage.current?.width * zoom.current * 0.01;
         let height = originImage.current?.height * zoom.current * 0.01;
         let transform = '';

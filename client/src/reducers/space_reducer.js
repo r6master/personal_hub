@@ -804,6 +804,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             delete contents[idx]?.tempData.note;
         }
 
+        // case SET_SPLIT_CONTENT: {
+        //     let contents = state.contents;
+        //     const idx = contents.findIndex(content => content.id === payload.contentId);
+        //     delete contents[idx]?.tempData.note;
+        // }
+
         default:
             return state;
     }
