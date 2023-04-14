@@ -90,9 +90,6 @@ const ImageViewer = props => {
             clearIntervals();
         };
     }, []);
-    React.useEffect(() => {
-        console.log(isQuickCapture);
-    }, [isQuickCapture]);
 
     // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {

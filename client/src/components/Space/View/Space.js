@@ -118,19 +118,28 @@ const Space = props => {
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
 
-    const [splitContents, setSplitContents] = React.useState([]);
+    const [splitContents, setSplitContents] = React.useState([
+        {
+            space_content_id: null,
+            screen_ratio: null,
+        },
+        { space_content_id: null, screen_ratio: null },
+    ]);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
 
     // 임시 Splitview 코드 //
     React.useEffect(() => {
         if (isSplitView === false) {
-            setSplitContents([space.activatedContent, null]);
+            setSplitContents(prevState => {
+                return [
+                    { space_content_id: space.activatedContent.id, screen_ratio: 0.5 },
+                    prevState[1],
+                ];
+            });
         }
     }, [space.activatedContent]);
+
     // End 임시 Splitview 코드 //
-    React.useEffect(() => {
-        console.log('space', splitContents);
-    }, [isSplitView]);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -1102,7 +1111,7 @@ const Space = props => {
                                             </div>
                                             <span className="Body2 ContentTabTitle">
                                                 <ContentIcon
-                                                    type={space.activatedContent.info.type}
+                                                    type={space.activatedContent?.info.type}
                                                     size={24}
                                                 />
                                                 {space.activatedContent.info.title}

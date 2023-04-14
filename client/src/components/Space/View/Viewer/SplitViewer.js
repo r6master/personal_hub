@@ -19,9 +19,6 @@ const SplitViewer = props => {
         setIsSplitView,
         isSplitView,
         isFollow,
-        isQuickCapture,
-        setIsQuickCapture,
-        isNote,
         setNotificationStatus,
         notificationStatus,
     } = props;
@@ -36,6 +33,7 @@ const SplitViewer = props => {
 
     const [activeScreen, setActiveScreen] = React.useState(1);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
+    const [contents, setContents] = React.useState([]);
 
     const LEFT_SCREEN_NUMBER = 0;
     const RIGHT_SCREEN_NUMBER = 1;
@@ -46,6 +44,18 @@ const SplitViewer = props => {
         }
         // onSetContent([initContent, null]);
     }, []);
+
+    React.useEffect(() => {
+        // const leftContent = space.contents.find(content => {
+        //     return content.id === splitContents[0]?.space_content_id;
+        // });
+        // const rightContent = space.contents.find(content => {
+        //     return content.id === splitContents[1]?.space_content_id;
+        // });
+
+        // setContents([leftContent, rightContent]);
+        console.log({ splitContents });
+    }, [splitContents]);
 
     React.useEffect(() => {
         return () => {
@@ -64,7 +74,7 @@ const SplitViewer = props => {
     }, [splitViewer.current]);
 
     React.useEffect(() => {
-        // window의 너비가 split viwer 화면의  22%
+        // window의 너비가 split viewer 화면의  20% 보다 작아지면 화면 분할 종료
         if (resizeRef.current) {
             const splitViewerWidth = splitViewer.current?.clientWidth;
 
@@ -82,62 +92,92 @@ const SplitViewer = props => {
     // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
     React.useEffect(() => {
         if (splitContents.length === 0) return;
+        const activatedContentId = space.activatedContent?.id;
 
         if (
             leftRef.current.className === 'activated' &&
-            space.activatedContent?.id !== splitContents[1]?.id
+            activatedContentId !== splitContents[1]?.space_content_id
         ) {
-            onSetContent([space.activatedContent, splitContents[1]]);
+            onSetContent([
+                {
+                    space_content_id: space.activatedContent.id,
+                    screen_ratio: 0.5,
+                },
+                { space_content_id: splitContents[1]?.space_content_id, screen_ratio: 0.5 },
+            ]);
+            // onSetContent([space.activatedContent, splitContents[1]]);
         }
         if (
             rightRef.current.className === 'activated' &&
-            space.activatedContent?.id !== splitContents[0]?.id
+            activatedContentId !== splitContents[0]?.space_content_id
         ) {
-            onSetContent([splitContents[0], space.activatedContent]);
+            console.log('aaa');
+            onSetContent([
+                { space_content_id: splitContents[0]?.space_content_id, screen_ratio: 0.5 },
+                {
+                    space_content_id: space.activatedContent.id,
+                    screen_ratio: 0.5,
+                },
+            ]);
+            // onSetContent([splitContents[0], space.activatedContent]);
         }
     }, [space.activatedContent]);
 
     //
-    const handleWindowSizeChange = e => {
-        const leftWindowWidth = e[0];
-        const rightWindowWidth = e[1];
-        const splitViewerWidth = splitViewer.current?.clientWidth;
+    // const handleWindowSizeChange = e => {
 
-        if (
-            splitViewerWidth * 0.17 <= leftWindowWidth &&
-            leftWindowWidth <= splitViewerWidth * 0.2
-        ) {
-            leftRef.current.style.filter = 'blur(5px)';
-        } else {
-            leftRef.current.style.filter = 'unset';
-        }
-        if (
-            splitViewerWidth * 0.17 <= rightWindowWidth &&
-            rightWindowWidth <= splitViewerWidth * 0.2
-        ) {
-            rightRef.current.style.filter = 'blur(5px)';
-        } else {
-            rightRef.current.style.filter = 'unset';
-        }
-    };
+    //     const leftWindowWidth = e[0];
+    //     const rightWindowWidth = e[1];
+    //     const splitViewerWidth = splitViewer.current?.clientWidth;
+
+    //     if (
+    //         splitViewerWidth * 0.17 <= leftWindowWidth &&
+    //         leftWindowWidth <= splitViewerWidth * 0.2
+    //     ) {
+    //         leftRef.current.style.filter = 'blur(5px)';
+    //     } else {
+    //         leftRef.current.style.filter = 'unset';
+    //     }
+    //     if (
+    //         splitViewerWidth * 0.17 <= rightWindowWidth &&
+    //         rightWindowWidth <= splitViewerWidth * 0.2
+    //     ) {
+    //         rightRef.current.style.filter = 'blur(5px)';
+    //     } else {
+    //         rightRef.current.style.filter = 'unset';
+    //     }
+    // };
 
     const handleClickContent = e => {
         if (space.users.controller !== currentUser.data.id) return;
-
         const targetWindow = e.currentTarget?.id === types.SPLIT_SCREEN_LEFT ? 0 : 1;
+
         if (targetWindow !== activeScreen) setIsContentTabMenu(false);
 
-        if (e.currentTarget?.id === types.SPLIT_SCREEN_LEFT && splitContents[0].id) {
+        if (e.currentTarget?.id === types.SPLIT_SCREEN_LEFT && splitContents[0].space_content_id) {
             setActiveScreen(LEFT_SCREEN_NUMBER);
 
-            if (space.activatedContent.id === splitContents[0]?.id) return;
-            dispatch(setSpaceActivatedContent(splitContents[0]));
+            if (space.activatedContent.id === splitContents[0]?.space_content_id) return;
+
+            const content = space.contents?.find(content => {
+                return content.id === splitContents[0]?.space_content_id;
+            });
+
+            dispatch(setSpaceActivatedContent(content));
         }
         if (e.currentTarget?.id === types.SPLIT_SCREEN_RIGHT) {
             setActiveScreen(RIGHT_SCREEN_NUMBER);
 
-            if (space.activatedContent.id === splitContents[1]?.id || !splitContents[1].id) return;
-            dispatch(setSpaceActivatedContent(splitContents[1]));
+            if (
+                space.activatedContent.id === splitContents[1]?.id ||
+                !splitContents[1].space_content_id
+            )
+                return;
+
+            const content = space.contents?.find(content => {
+                return content.id === splitContents[1]?.space_content_id;
+            });
+            dispatch(setSpaceActivatedContent(content));
         }
     };
 
@@ -199,8 +239,13 @@ const SplitViewer = props => {
 
     return (
         <div className="SplitViewer" ref={splitViewer}>
-            <Allotment onChange={handleWindowSizeChange}>
-                {splitContents.map((content, index) => {
+            <Allotment
+            //  onChange={handleWindowSizeChange}
+            >
+                {splitContents.map((targetContent, index) => {
+                    const content = space.contents?.find(content => {
+                        return content.id === targetContent?.space_content_id;
+                    });
                     return (
                         <Allotment.Pane
                             key={`split-${content?.id}`}
