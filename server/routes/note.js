@@ -6,11 +6,12 @@ const config = require("../../config/keys");
 
 module.exports = (app) => {
     app.get("/api/note", AUTHENTICATE, async (req, res) => {
+        const user_id = req.user.id;
         let { note_id } = req.query;
 
         try {
             let summary = await query.get_note_summary_by_id(note_id);
-            let items = await query.get_note_items_by_id(note_id);
+            let items = await query.get_note_items_by_id(note_id, user_id);
 
             //get guide list
             logger.info("note data requested");

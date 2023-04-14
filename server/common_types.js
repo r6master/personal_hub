@@ -60,6 +60,7 @@
  const USER_INVITED = 'user_invited';
 
  const NOTE_ADD = 'note_add';
+ const NOTE_THREAD_ADD = 'note_thread_add';
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
 

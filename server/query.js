@@ -4117,12 +4117,13 @@ const query = {
     );
   },
 
-  get_note_items_by_id: (note_id) => {
+  get_note_items_by_id: (note_id, user_id) => {
     return pool.query(
       `
         SELECT 
             NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
-            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+            CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
             JOIN resource AS RS
                 ON RS.id = NI.resource_id
@@ -4132,10 +4133,87 @@ const query = {
                 ON NI.space_content_id = SC.id
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
+            LEFT OUTER JOIN note_read AS NR
+            	ON NR.note_id = NI.note_id AND NR.user_id = $2
             WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,
-      [note_id]
+      [note_id, user_id]
+    );
+  },
+
+  get_note_item_by_id: (id, user_id) => {
+    return pool.query(
+      `
+        SELECT 
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+            CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
+            CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
+            FROM note_item AS NI
+            JOIN resource AS RS
+                ON RS.id = NI.resource_id
+            INNER JOIN users AS u
+                ON NI.creator_id = u.id
+            INNER JOIN space_contents AS SC
+                ON NI.space_content_id = SC.id
+            INNER JOIN content_type AS CT
+                ON SC.type = CT.id
+            LEFT OUTER JOIN note_read AS NR
+            	ON NR.note_id = NI.note_id AND NR.user_id = $2
+            WHERE NI.id = $1
+        `,
+      [id, user_id]
+    );
+  },
+
+  get_note_thread_summary: (note_item_id, user_id) => {
+    return pool.query(
+      `
+      SELECT
+        count(NT.id) AS count,
+        SUM(
+        CASE WHEN (SELECT id FROM note_thread_read WHERE thread_id = NT.id AND user_id = $2)
+            IS NOT NULL THEN 0 ELSE 1 END) AS count_unread,
+        MAX(time_created) AS time_last_thread
+        FROM note_thread AS NT
+        WHERE NT.item_id = $1
+        `,
+      [note_item_id, user_id]
+    );
+  },
+
+  add_note_thread: (item_id, creator_id, reply) => {
+    return pool.query(
+      `
+      WITH inserted AS (
+        INSERT INTO note_thread (item_id, creator_id, reply)
+        VALUES ($1, $2, $3)
+        RETURNING *
+      )
+      SELECT 
+          INS.id, INS.item_id, INS.reply, INS.time_created,
+          US.id AS creator_id, US.first_name, US.last_name, US.email, US.profile_url
+      FROM inserted AS INS
+      JOIN users AS US
+          ON US.id = INS.creator_id
+      `,
+      [item_id, creator_id, reply]
+    );
+  },
+
+  get_note_thread: (item_id) => {
+    return pool.query(
+      `
+        SELECT 
+            NT.id, NT.item_id, NT.time_created,
+            US.id, US.first_name, US.last_name, US.email, US.profile_url
+        FROM note_thread AS NT
+        JOIN users AS US
+            ON US.id = NT.creator_id
+        WHERE NT.item_id = $1
+        ORDER BY NT.time_created DESC;
+      `,
+      [item_id]
     );
   },
 };

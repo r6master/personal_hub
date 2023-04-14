@@ -184,6 +184,14 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
+      if (transaction.event === commonTypes.NOTE_THREAD_ADD) {
+        const result = await spaceContentProcessor.spaceNoteAdd(
+          transaction.data
+        );
+
+        data = result;
+      }
+
       if (transaction.target_id) {
         const user = state.getUserState(
           transaction.space_id,
