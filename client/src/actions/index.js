@@ -2086,3 +2086,13 @@ export const removeSpaceTempNote = content_id => ({
     type: types.REMOVE_SPACE_TEMP_NOTE,
     payload: content_id,
 });
+
+export const updateSpaceAgoraUser = agoraUser => ({
+    type: types.UPDATE_SPACE_AGORA_USER,
+    payload: agoraUser,
+});
+
+export const remoteSpaceAgoraUser = agora_uid => ({
+    type: types.REMOVE_SPACE_AGORA_USER,
+    payload: agora_uid,
+});

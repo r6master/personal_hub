@@ -18,6 +18,7 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    updateSpaceAgoraUser,
 } from '../../actions';
 import * as types from './type';
 
@@ -57,6 +58,26 @@ export const subscribeHubSocket = (
                 dispatch(setSpaceController(transaction.data.controller));
             }
             dispatch(updateSpaceUser(transaction.data.user));
+        }
+
+        if (transaction.event === types.AGORA_JOIN) {
+            let uid = transaction.data.uid;
+            dispatch(
+                updateSpaceAgoraUser({
+                    [uid]: { userId: transaction.sender_id },
+                }),
+            );
+        }
+
+        if (transaction.event === types.AGORA_JOINED) {
+            for (let key of Object.keys(transaction.data)) {
+                let uid = transaction.data[key].uid;
+                dispatch(
+                    updateSpaceAgoraUser({
+                        [uid]: { userId: key },
+                    }),
+                );
+            }
         }
 
         if (transaction.event === types.SPACE_EXIT) {
@@ -249,6 +270,10 @@ export const notifyUpdateNavigation = data => {
 
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
+};
+
+export const notifyAgora = data => {
+    socketSender(true, types.AGORA_JOIN, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {

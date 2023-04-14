@@ -249,29 +249,6 @@ module.exports = (app) => {
     }
   });
 
-  app.put('/api/space_token', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id } = req.user;
-      const { space_id } = req.body;
-
-      // 1. make agora token
-      const tokenInfo = agora.issueToken(space_id, id);
-
-      // 2. response
-      return res.status(200).send({
-        is_success: true,
-        result: tokenInfo,
-        message: '',
-      });
-    } catch (error) {
-      logger.error(error.message);
-      return res.status(200).send({
-        is_success: false,
-        message: error.message,
-      });
-    }
-  });
-
   app.put('/api/space_join', AUTHENTICATE, async (req, res) => {
     let result = {};
     try {
@@ -398,8 +375,8 @@ module.exports = (app) => {
             });
           }
 
-          content.info.title = bundle.title;
-          content.info.description = bundle.description;
+          content.info.title = bundle.rows[0].title;
+          content.info.description = bundle.rows[0].description;
           content.subContents = resources;
         } else if (element.type === 'video') {
           let chapters = [];

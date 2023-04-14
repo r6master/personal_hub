@@ -1043,6 +1043,7 @@ const Space = props => {
                                         isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
                                         isSound={isSound}
+                                        isControl={space.users.controller === currentUser.data.id}
                                     />
                                 )}
                             </div>
