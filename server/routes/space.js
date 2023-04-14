@@ -661,4 +661,49 @@ module.exports = (app) => {
       });
     }
   });
+
+
+  app.put('/api/space_read_note', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { note_id } = req.body;
+      
+      await query.read_note(note_id, id);
+      
+      logger.info(`user(${id}) read note(${note_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_thread', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { thread_id } = req.body;
+      
+      await query.read_note_thread(thread_id, id);
+      
+      logger.info(`user(${id}) read thread(${thread_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
 };

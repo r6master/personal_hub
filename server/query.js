@@ -4216,6 +4216,52 @@ const query = {
       [item_id]
     );
   },
+
+  read_note: (note_id, user_id) => {
+    return pool.query(
+      `
+      INSERT INTO note_read (note_id, user_id)
+      VALUES ($1, $2)
+      ON CONFLICT (note_id, user_id)
+      DO UPDATE
+      SET time_read = now();
+      `,
+      [note_id, user_id]
+    );
+  },
+
+  unread_note_all_user: (note_id) => {
+    return pool.query(
+      `
+      DELETE FROM note_read
+      WHERE note_id = $1
+      `,
+      [note_id]
+    );
+  },
+
+  read_note_thread: (thread_id, user_id) => {
+    return pool.query(
+      `
+      INSERT INTO note_thread_read (thread_id, user_id)
+      VALUES ($1, $2)
+      ON CONFLICT (thread_id, user_id)
+      DO UPDATE
+      SET time_read = now();
+      `,
+      [thread_id, user_id]
+    );
+  },
+
+  unread_note_thread: (thread_id, user_id) => {
+    return pool.query(
+      `
+      DELETE FROM note_thread_read
+      WHERE thread_id = $1 AND user_id = $2
+      `,
+      [thread_id, user_id]
+    );
+  },
 };
 
 module.exports = query;

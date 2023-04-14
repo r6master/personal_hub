@@ -184,8 +184,16 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
-      if (transaction.event === commonTypes.NOTE_THREAD_ADD) {
+      if (transaction.event === commonTypes.NOTE_READ) {
         const result = await spaceContentProcessor.spaceNoteAdd(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_THREAD_ADD) {
+        const result = await spaceContentProcessor.spaceNoteThreadAdd(
           transaction.data
         );
 

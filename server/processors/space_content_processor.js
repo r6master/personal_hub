@@ -286,6 +286,9 @@ const spaceNoteAdd = async (data) => {
       data.description
     );
 
+    //make all read to unread status
+    await query.unread_note_all_user(data.note_id);
+
     let addedNote = await query.get_note_item_by_id(item.rows[0].id, creator_id);
 
     const result = {
@@ -321,7 +324,6 @@ const spaceNoteAdd = async (data) => {
     };
   }
 };
-
 
 const spaceNoteThreadAdd = async (data) => {
     try {
@@ -372,4 +374,5 @@ module.exports = {
   spaceContentClose,
   spaceScreenShare,
   spaceNoteAdd,
+  spaceNoteThreadAdd,
 };

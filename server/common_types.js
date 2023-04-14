@@ -61,6 +61,8 @@
 
  const NOTE_ADD = 'note_add';
  const NOTE_THREAD_ADD = 'note_thread_add';
+ const NOTE_READ = 'note_read';
+ const NOTE_THREAD_READ = 'note_thread_read';
  const SCREEN_SHOT = 'screen_shot'
  const CHAT='chat';
 
@@ -108,6 +110,9 @@
      USER_INVITE,
      USER_INVITED,
      NOTE_ADD,
+     NOTE_READ,
+     NOTE_THREAD_ADD,
+     NOTE_THREAD_READ,
      BROADCAST_SIMPLE,
      SCREEN_SHARE,
      SCREEN_SHARED,
