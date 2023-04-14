@@ -220,45 +220,32 @@ const spaceChat = async (user_id) => {
   }
 };
 
-const updateSpaceSplitScreen = async (user_id) => {
+const updateSpaceSplitScreen = async (space_id, data) => {
   try {
-    const user = await query.get_user_by_value('id', user_id);
+    const option = await query.upsert_space_option(
+      space_id,
+      'split_screen',
+      data
+    );
 
     const result = {
-      first_name: user.rows[0].first_name,
-      last_name: user.rows[0].last_name,
-      profile_url: user.rows[0].profile_url,
+      ...option.rows[0].data,
     };
 
     return result;
   } catch (e) {
-    return {
-      [commonTypes.CONTROL_TAKEN]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
   }
 };
 
-const removeSpaceSplitScreen = async (user_id) => {
+const removeSpaceSplitScreen = async (space_id) => {
   try {
-    const user = await query.get_user_by_value('id', user_id);
+    await query.delete_space_option(space_id, 'split_screen');
 
-    const result = {
-      first_name: user.rows[0].first_name,
-      last_name: user.rows[0].last_name,
-      profile_url: user.rows[0].profile_url,
-    };
-
-    return result;
+    return true;
   } catch (e) {
-    return {
-      [commonTypes.CONTROL_TAKEN]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
+    console.log(e.message);
+    return false;
   }
 };
 
@@ -270,5 +257,5 @@ module.exports = {
   spaceConnectionDisconnect,
   spaceChat,
   updateSpaceSplitScreen,
-  removeSpaceSplitScreen
+  removeSpaceSplitScreen,
 };
