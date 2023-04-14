@@ -220,6 +220,48 @@ const spaceChat = async (user_id) => {
   }
 };
 
+const updateSpaceSplitScreen = async (user_id) => {
+  try {
+    const user = await query.get_user_by_value('id', user_id);
+
+    const result = {
+      first_name: user.rows[0].first_name,
+      last_name: user.rows[0].last_name,
+      profile_url: user.rows[0].profile_url,
+    };
+
+    return result;
+  } catch (e) {
+    return {
+      [commonTypes.CONTROL_TAKEN]: {
+        is_success: false,
+        message: e.message,
+      },
+    };
+  }
+};
+
+const removeSpaceSplitScreen = async (user_id) => {
+  try {
+    const user = await query.get_user_by_value('id', user_id);
+
+    const result = {
+      first_name: user.rows[0].first_name,
+      last_name: user.rows[0].last_name,
+      profile_url: user.rows[0].profile_url,
+    };
+
+    return result;
+  } catch (e) {
+    return {
+      [commonTypes.CONTROL_TAKEN]: {
+        is_success: false,
+        message: e.message,
+      },
+    };
+  }
+};
+
 module.exports = {
   spaceJoin,
   spaceTakeControl,
@@ -227,4 +269,6 @@ module.exports = {
   spaceMemo,
   spaceConnectionDisconnect,
   spaceChat,
+  updateSpaceSplitScreen,
+  removeSpaceSplitScreen
 };
