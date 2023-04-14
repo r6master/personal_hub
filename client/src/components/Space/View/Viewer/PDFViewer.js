@@ -71,6 +71,7 @@ const PDFViewer = props => {
     const originImages = React.useRef({});
     const pdfDoc = React.useRef();
     const zoom = React.useRef(null);
+    const [printZoom, setPrintZoom] = React.useState(0);
     const pan = React.useRef({
         x: 0,
         y: 0,
@@ -136,14 +137,22 @@ const PDFViewer = props => {
         };
     }, []);
 
+    // viewer의 크기가 변하면 컨텐츠 위치 재조정
     React.useEffect(() => {
-        if (document.getElementById(`pdfViewer_${content.id}`).clientWidth !== 0) {
+        const observer = new ResizeObserver(() => {
             resizePosition();
+        });
+
+        if (pdfViewerRef.current) {
+            observer.observe(pdfViewerRef.current);
         }
-    }, [
-        document.getElementById(`pdfViewer_${content.id}`) &&
-            document.getElementById(`pdfViewer_${content.id}`).clientWidth,
-    ]);
+
+        return () => {
+            if (pdfViewerRef.current) {
+                observer.unobserve(pdfViewerRef.current);
+            }
+        };
+    }, []);
 
     //control 동기화
     React.useEffect(() => {
@@ -154,7 +163,6 @@ const PDFViewer = props => {
             changeZoom(content.control.zoom * stdRatio);
         }
     }, [content.control.zoom]);
-    
     React.useEffect(() => {
         if (!isFollow || isControl) return;
 
@@ -181,6 +189,7 @@ const PDFViewer = props => {
 
             //2.zoom, pan값 sync
             zoom.current = content.control.zoom ? content.control.zoom * stdRatio : stdRatio * 100;
+            setPrintZoom(zoom.current);
             pan.current = content.control.pan
                 ? content.control.pan
                 : {
@@ -430,7 +439,7 @@ const PDFViewer = props => {
                             div.style.zIndex = 0;
 
                             zoom.current = ratio * 100;
-
+                            setPrintZoom(zoom.current);
                             setIsSendPan(false);
                             if (content.control.pan) {
                                 applyPan(content.control.pan);
@@ -1118,7 +1127,7 @@ const PDFViewer = props => {
             data: { page: pageInfo.current.currentPage },
         };
 
-        notifyRemoveMarkup( markup_data);
+        notifyRemoveMarkup(markup_data);
     };
 
     const handleAddedObject = e => {
@@ -1952,16 +1961,18 @@ const PDFViewer = props => {
                 let width = originImages.current[page].width * (result * 0.01);
                 let height = originImages.current[page].height * (result * 0.01);
 
-                fabricObjects[page].zoomToPoint(
-                    {
-                        x: 0,
-                        y: 0,
-                    },
-                    result * 0.01,
-                );
-                fabricObjects[page].setWidth(width);
-                fabricObjects[page].setHeight(height);
-                fabricObjects[page].renderAll.bind(fabricObjects[page]);
+                if (fabricObjects[page].lowerCanvasEl) {
+                    fabricObjects[page].zoomToPoint(
+                        {
+                            x: 0,
+                            y: 0,
+                        },
+                        result * 0.01,
+                    );
+                    fabricObjects[page].setWidth(width);
+                    fabricObjects[page].setHeight(height);
+                    fabricObjects[page].renderAll.bind(fabricObjects[page]);
+                }
             });
 
             const currentWidth =
@@ -1995,6 +2006,7 @@ const PDFViewer = props => {
                 nextPagePosition + R2 - pdfViewerRef.current.clientHeight / 2;
 
             zoom.current = result;
+            setPrintZoom(zoom.current);
         } catch (error) {
             console.log(error);
         }
@@ -2074,7 +2086,7 @@ const PDFViewer = props => {
             for (let element of targetArray) {
                 let event = types.MARKUP_LINE;
                 if (element.mode === types.TEXT_TOOL) event = types.MARKUP_TEXT;
-                notifyAddMarkup( element);
+                notifyAddMarkup(element);
                 addObject(fabricObjects[element.data.page], element, element.data.page);
             }
         }
@@ -2143,9 +2155,11 @@ const PDFViewer = props => {
 
             let formData = new FormData();
             formData.append('file', values.blob);
-            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(async data => {
-                formData.append('thumbnailFile', data.file);
-            });
+            await convertResizeThumbnail(values.blob, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT).then(
+                async data => {
+                    formData.append('thumbnailFile', data.file);
+                },
+            );
             formData.append('id', result);
             formData.append('type', types.QUICK_CAPTURE_TOOL);
 
@@ -2196,7 +2210,7 @@ const PDFViewer = props => {
                         <ToolBar
                             toolType={types.PDF_TOOL}
                             content={content}
-                            zoom={zoom.current}
+                            zoom={printZoom}
                             totalPage={pageInfo.current.totalPage}
                             currentPage={pageInfo.current.currentPage}
                             onPage={handleControlPage}

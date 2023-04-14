@@ -34,7 +34,7 @@ async function generateV4ReadSignedUrl(file_name) {
     const options = {
         version: 'v4',
         action: 'read',
-        expires: Date.now() + 15 * 60 * 1000, // 15 minutes
+        expires: Date.now() + 180 * 60 * 1000, // 180 minutes
         virtualHostedStyle: true
     };
 

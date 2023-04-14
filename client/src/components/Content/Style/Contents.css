@@ -18,11 +18,11 @@
 .ContentsPageLayout .DetailDrawerOpen {
     overflow: hidden;
     min-width: 768px;
-    transition: min-width .7s;
+    transition: min-width 2s;
 }
 
 .ContentsPageLayout .DetailDrawerClose {
-    min-width: 100vw;
+    min-width: 100%;
     transition: min-width .7s;
 }
 
