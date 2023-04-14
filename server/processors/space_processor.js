@@ -220,6 +220,35 @@ const spaceChat = async (user_id) => {
   }
 };
 
+const updateSpaceSplitScreen = async (space_id, data) => {
+  try {
+    const option = await query.upsert_space_option(
+      space_id,
+      'split_screen',
+      data
+    );
+
+    const result = {
+      ...option.rows[0].data,
+    };
+
+    return result;
+  } catch (e) {
+    console.log(e.message);
+  }
+};
+
+const removeSpaceSplitScreen = async (space_id) => {
+  try {
+    await query.delete_space_option(space_id, 'split_screen');
+
+    return true;
+  } catch (e) {
+    console.log(e.message);
+    return false;
+  }
+};
+
 module.exports = {
   spaceJoin,
   spaceTakeControl,
@@ -227,4 +256,6 @@ module.exports = {
   spaceMemo,
   spaceConnectionDisconnect,
   spaceChat,
+  updateSpaceSplitScreen,
+  removeSpaceSplitScreen,
 };
