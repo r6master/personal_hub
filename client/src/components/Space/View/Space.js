@@ -197,12 +197,36 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result, message } = request.data;
+
+        const { is_success, message } = request.data;
+        let { result } = request.data;
+
         if (is_success) {
-            const user = result.users.attendees[currentUser.data.id];
+            result = {
+                info: {
+                    ...result.info,
+                    companyId: result.info.company_id,
+                    privacyLevel: result.info.privacy_level,
+                },
+                users: result.users,
+                contents: result.contents,
+                notes: result.notes,
+                agora: {
+                    ...result.agora,
+                    agoraAppid: result.agora.agora_appid,
+                    agoraChannelName: result.agora.agora_channel_name,
+                },
+            };
+
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
                     ...result.users.attendees[id],
+                    info:{
+                        firstName: result.users.attendees[id].info.first_name,
+                        lastName:result.users.attendees[id].info.last_name,
+                        email:result.users.attendees[id].info.email,
+                        profileUrl: result.users.attendees[id].info.profile_url
+                    },
                     status: {
                         networkStream: null,
                         speaking: null,
@@ -213,7 +237,36 @@ const Space = props => {
                 };
             }
 
+            for (let element of result.notes) {
+                element = {
+                    ...element,
+                    info:{
+                        ...element.info,
+                        thumbnailUrl: element.info.thumbnail_url
+                    },
+                    openBy: element.open_by,
+                    isActivated: element.is_activated,
+                    subContents: element.sub_contents
+                }
+                delete element.open_by;
+                delete element.is_activated;
+                delete element.sub_contents;
+            }
+
+            for (let element of result.notes) {
+                element ={
+                    ...element,
+                    timeCreated: element.time_created,
+                    openBy: {
+                        ...element.open_by,
+                        profileUrl: element.open_by.profile_url
+                    }
+                }
+                delete element.open_by;
+            }
+
             dispatch(setSpace(result));
+
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -521,7 +574,8 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type) return;
+            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
+                return;
 
             if (
                 space.contents[i].info.type === types.IMAGE_TOOL ||
@@ -1043,7 +1097,7 @@ const Space = props => {
 
                                 {space && space.info.id && (
                                     <WebRTC
-                                    isMute={isMute}
+                                        isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
                                         currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}

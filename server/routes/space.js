@@ -281,8 +281,8 @@ module.exports = (app) => {
           title: space.rows[0].title,
           description: space.rows[0].description,
           host: space.rows[0].user_id,
-          privacyLevel: space.rows[0].privacy_level,
-          companyId: space.rows[0].company_id,
+          privacy_level: space.rows[0].privacy_level,
+          company_id: space.rows[0].company_id,
         },
       };
 
@@ -294,10 +294,10 @@ module.exports = (app) => {
         }
         attendees[element.user_id] = {
           info: {
-            firstName: element.first_name,
-            lastName: element.last_name,
+            first_name: element.first_name,
+            last_name: element.last_name,
             email: element.email,
-            profileUrl: await storage.convertResourceAddress(
+            profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
           },
@@ -334,11 +334,11 @@ module.exports = (app) => {
             title: element.title,
             description: element.description,
             url: await storage.convertResourceAddress(element.url),
-            thumbnailUrl: await storage.convertResourceAddress(
+            thumbnail_url: await storage.convertResourceAddress(
               element.thumbnail_url
             ),
           },
-          openBy: {
+          open_by: {
             id: element.user_id,
             name: `${element.first_name} ${element.last_name}`,
           },
@@ -353,7 +353,7 @@ module.exports = (app) => {
             zoom: zoom && zoom.data.ratio * 100,
           },
           markups: markups,
-          isActivated: false,
+          is_activated: false,
         };
 
         if (element.type === 'bundle') {
@@ -403,7 +403,7 @@ module.exports = (app) => {
                 thumbnail_url: chapter.rows[i].thumbnail_url,
               },
             });
-            content.subContents = chapters;
+            content.sub_contents = chapters;
           }
         }
         contentsResult.push(content);
@@ -418,14 +418,14 @@ module.exports = (app) => {
         resultNotes.push({
           description: element.description,
           id: element.id,
-          timeCreated: element.time_created,
+          time_created: element.time_created,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
           type: element.type,
-          openBy: {
+          open_by: {
             id: element.creator_id,
             name: `${element.first_name} ${element.last_name}`,
-            profileUrl: await storage.convertResourceAddress(
+            profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
           },

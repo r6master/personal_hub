@@ -54,10 +54,30 @@ export const subscribeHubSocket = (
 
     socket.on('zinno_event', async transaction => {
         if (transaction.event === types.SPACE_JOIN) {
-            if (transaction.data.controller) {
-                dispatch(setSpaceController(transaction.data.controller));
+            const users = transaction.data;
+            for (let id of Object.keys(users.user)) {
+                users.user[id] = {
+                    ...users.user[id],
+                    info:{
+                        firstName: users.user[id].info.first_name,
+                        lastName:users.user[id].info.last_name,
+                        email:users.user[id].info.email,
+                        profileUrl: users.user[id].info.profile_url
+                    },
+                    status: {
+                        networkStream: null,
+                        speaking: null,
+                        mute: false,
+                        videoTrack: null,
+                        audioTrack: null,
+                    },
+                };
             }
-            dispatch(updateSpaceUser(transaction.data.user));
+
+            if (users.controller) {
+                dispatch(setSpaceController(users.controller));
+            }
+            dispatch(updateSpaceUser(users.user));
         }
 
         if (transaction.event === types.AGORA_JOIN) {

@@ -36,11 +36,11 @@ const spaceContentOpen = async (space_id, user_id, data) => {
         title: space_content.rows[0].title,
         description: space_content.rows[0].description,
         url: await storage.convertResourceAddress(space_content.rows[0].url),
-        thumbnailUrl: await storage.convertResourceAddress(
+        thumbnail_url: await storage.convertResourceAddress(
           space_content.rows[0].thumbnail_url
         ),
       },
-      openBy: {
+      open_by: {
         id: space_content.rows[0].user_id,
         name: `${space_content.rows[0].first_name} ${space_content.rows[0].last_name}`,
       },
@@ -102,7 +102,7 @@ const spaceContentOpen = async (space_id, user_id, data) => {
             thumbnail_url: chapter.rows[i].thumbnail_url,
           },
         });
-        content.subContents = chapters;
+        content.sub_contents = chapters;
       }
     }
 
@@ -144,9 +144,9 @@ const spaceCamOpen = async (space_id, user_id, data) => {
         title: content.rows[0].title,
         description: content.rows[0].description,
         url: content.rows[0].url,
-        thumbnailUrl: content.rows[0].thumbnail_url,
+        thumbnail_url: content.rows[0].thumbnail_url,
       },
-      openBy: {
+      open_by: {
         id: content.rows[0].user_id,
         name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
       },
@@ -183,9 +183,9 @@ const spaceScreenShare = async (space_id, user_id, data) => {
         title: content.rows[0].title,
         description: content.rows[0].description,
         url: content.rows[0].url,
-        thumbnailUrl: content.rows[0].thumbnail_url,
+        thumbnail_url: content.rows[0].thumbnail_url,
       },
-      openBy: {
+      open_by: {
         id: content.rows[0].user_id,
         name: `${content.rows[0].first_name} ${content.rows[0].last_name}`,
       },
@@ -201,13 +201,13 @@ const spaceScreenShare = async (space_id, user_id, data) => {
 const spaceContentActivate = async (data) => {
   const { content_id } = data;
   try {
-    const space_content_control = await query.get_space_content_controls(
+    await query.get_space_content_controls(
       content_id
     );
-    const space_content_markups = await query.get_space_content_markups(
+    await query.get_space_content_markups(
       content_id
     );
-    const space_content = await query.get_space_content_by_id(content_id);
+    await query.get_space_content_by_id(content_id);
 
     const result = {
       content_id,
@@ -295,10 +295,10 @@ const spaceNoteAdd = async (data) => {
       title: items.rows[0].title,
       url: await storage.convertResourceAddress(items.rows[0].url),
       type: items.rows[0].type,
-      openBy: {
+      open_by: {
         id: items.rows[0].creator_id,
         name: `${items.rows[0].first_name} ${items.rows[0].last_name}`,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           items.rows[0].profile_url
         ),
       },
