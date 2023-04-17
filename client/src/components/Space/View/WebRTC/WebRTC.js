@@ -103,8 +103,8 @@ const WebRTC = props => {
         try {
             agoraEngine.current = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 
-            const agora_appid = decrypt(space.agora.agora_appid);
-            const agora_channel_name = space.agora.agora_channel_name;
+            const agoraAppid = decrypt(space.agora.agoraAppid);
+            const agoraChannelName = space.agora.agoraChannelName;
             const token = space.agora.token;
             const uid = null;
             const zinnospace_userid = space.agora.zinnospace_userid;
@@ -112,8 +112,8 @@ const WebRTC = props => {
             await getAudio();
 
             const agora = await agoraEngine.current.join(
-                agora_appid,
-                agora_channel_name,
+                agoraAppid,
+                agoraChannelName,
                 token,
                 uid,
             );

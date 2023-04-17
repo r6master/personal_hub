@@ -43,13 +43,13 @@ export const subscribeHubSocket = (
     socket.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket connected');
-            if (!isAccess) {
-                socketSender(types.SPACE_CLOSE);
-                socket.disconnect();
-                return;
-            }
-            notifyJoinSpace(spaceId);
         }
+        if (!isAccess) {
+            socketSender(types.SPACE_CLOSE);
+            socket.disconnect();
+            return;
+        }
+        notifyJoinSpace(spaceId);
     });
 
     socket.on('zinno_event', async transaction => {
@@ -58,11 +58,11 @@ export const subscribeHubSocket = (
             for (let id of Object.keys(users.user)) {
                 users.user[id] = {
                     ...users.user[id],
-                    info:{
+                    info: {
                         firstName: users.user[id].info.first_name,
-                        lastName:users.user[id].info.last_name,
-                        email:users.user[id].info.email,
-                        profileUrl: users.user[id].info.profile_url
+                        lastName: users.user[id].info.last_name,
+                        email: users.user[id].info.email,
+                        profileUrl: users.user[id].info.profile_url,
                     },
                     status: {
                         networkStream: null,
@@ -123,7 +123,21 @@ export const subscribeHubSocket = (
             transaction.event === types.CAM_OPEN ||
             transaction.event === types.SCREEN_SHARE
         ) {
-            dispatch(updateSpaceContent({ ...transaction.data, isActivated: true }));
+            let content = transaction.data;
+            content = {
+                ...content,
+                info: {
+                    ...content.info,
+                    thumbnailUrl: content.info.thumbnail_url,
+                },
+                openBy: {
+                    ...content.open_by,
+                    profileUrl: content.open_by.profile_url,
+                },
+            };
+            delete content.info.thumbnail_url;
+            delete content.open_by;
+            dispatch(updateSpaceContent({ ...content, isActivated: true }));
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
@@ -193,7 +207,11 @@ export const subscribeHubSocket = (
                     title: transaction.data.title,
                     url: transaction.data.url,
                     type: transaction.data.type,
-                    openBy: transaction.data.openBy,
+                    openBy: {
+                        id:transaction.data.open_by.id,
+                        name: transaction.data.open_by.name,
+                        profileUrl: transaction.data.open_by.profile_url
+                    },
                 }),
             );
         }

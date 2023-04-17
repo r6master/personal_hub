@@ -291,7 +291,7 @@ const spaceNoteAdd = async (data) => {
     const result = {
       description: items.rows[0].description,
       id: items.rows[0].id,
-      timeCreated: items.rows[0].time_created,
+      time_created: items.rows[0].time_created,
       title: items.rows[0].title,
       url: await storage.convertResourceAddress(items.rows[0].url),
       type: items.rows[0].type,

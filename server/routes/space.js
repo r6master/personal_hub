@@ -409,7 +409,7 @@ module.exports = (app) => {
         contentsResult.push(content);
       }
       if (contentsResult.length > 0)
-        contentsResult[contentsResult.length - 1].isActivated = true;
+        contentsResult[contentsResult.length - 1].is_activated = true;
       result.contents = contentsResult;
 
       let notes = await query.get_note_items_by_id(space_id);

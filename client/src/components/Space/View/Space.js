@@ -218,6 +218,11 @@ const Space = props => {
                 },
             };
 
+            delete result.info.company_id;
+            delete result.info.privacy_level;
+            delete result.agora.agora_appid;
+            delete result.agora.agora_channel_name;
+
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
                     ...result.users.attendees[id],
@@ -237,32 +242,32 @@ const Space = props => {
                 };
             }
 
-            for (let element of result.notes) {
-                element = {
-                    ...element,
+            for (let key in result.contents) {
+                result.contents[key] = {
+                    ...result.contents[key],
                     info:{
-                        ...element.info,
-                        thumbnailUrl: element.info.thumbnail_url
+                        ...result.contents[key].info,
+                        thumbnailUrl: result.contents[key].info.thumbnail_url
                     },
-                    openBy: element.open_by,
-                    isActivated: element.is_activated,
-                    subContents: element.sub_contents
+                    openBy: result.contents[key].open_by,
+                    isActivated: result.contents[key].is_activated,
+                    subContents: result.contents[key].sub_contents
                 }
-                delete element.open_by;
-                delete element.is_activated;
-                delete element.sub_contents;
+                delete result.contents[key].open_by;
+                delete result.contents[key].is_activated;
+                delete result.contents[key].sub_contents;
             }
 
-            for (let element of result.notes) {
-                element ={
-                    ...element,
-                    timeCreated: element.time_created,
+            for (let key in result.notes) {
+                result.notes[key] ={
+                    ...result.notes[key],
+                    timeCreated: result.notes[key].time_created,
                     openBy: {
-                        ...element.open_by,
-                        profileUrl: element.open_by.profile_url
+                        ...result.notes[key].open_by,
+                        profileUrl: result.notes[key].open_by.profile_url
                     }
                 }
-                delete element.open_by;
+                delete result.notes[key].open_by;
             }
 
             dispatch(setSpace(result));
@@ -762,6 +767,7 @@ const Space = props => {
                                     key={element.id}
                                     content={element}
                                     onClick={handleContentCloseClick}
+                                    isControl={space.users.controller === currentUser.data.id}
                                 />
                             ))}
                     </div>

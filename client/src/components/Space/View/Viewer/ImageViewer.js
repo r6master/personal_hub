@@ -201,7 +201,7 @@ const ImageViewer = props => {
         } else {
             const markups = fabricObject.current
                 .getObjects()
-                .filter(element => element.temporary === true);
+                .filter(element => element.temporary !== false);
 
             for (let markup of markups) {
                 let data = content.markups.find(element => element.id === markup.id);
@@ -1469,7 +1469,11 @@ const ImageViewer = props => {
             imageRef.current.style.alignItem = 'center';
         }
 
-        document.getElementById(`scroll-${content.id}`).style.transform = transform;
+        if (
+            document.getElementById(`scroll-${content.id}`) &&
+            document.getElementById(`scroll-${content.id}`).style
+        )
+            document.getElementById(`scroll-${content.id}`).style.transform = transform;
     };
 
     return (
