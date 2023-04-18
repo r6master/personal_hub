@@ -23,7 +23,7 @@ import {
     setSpaceToolBar,
     updateSpaceTempNote,
     updateSpaceContentMarkup,
-    removeSpaceContentMarkup
+    removeSpaceContentMarkup,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -742,7 +742,7 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         };
-        dispatch(removeSpaceContentMarkup(e.target.id));
+        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
