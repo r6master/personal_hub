@@ -325,6 +325,46 @@ const spaceNoteAdd = async (data) => {
   }
 };
 
+const spaceNoteEdit = async (data) => {
+  try {
+    
+    const note = await query.update_note_edit(data.description, data.id);
+    const result = {
+      ...note.rows[0]
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
+
+const spaceNoteDelete = async (data) => {
+  try {
+    
+    const note = await query.delete_note_edit(data.id);
+    const result = {
+      ...note.rows[0]
+    };
+    return result;
+  } catch (error) {
+    console.log(error.message);
+    return {
+      [commonTypes.NOTE_ADD]: {
+        is_success: false,
+        result: null,
+        message: error.message,
+      },
+    };
+  }
+};
+
 const spaceNoteThreadAdd = async (data) => {
     try {
       //data = {note_item_id, creator_id, reply}
@@ -375,4 +415,6 @@ module.exports = {
   spaceScreenShare,
   spaceNoteAdd,
   spaceNoteThreadAdd,
+  spaceNoteEdit,
+  spaceNoteDelete
 };

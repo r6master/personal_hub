@@ -4088,6 +4088,37 @@ const query = {
     );
   },
 
+  update_note_edit: (description, note_id) => {
+    return pool.query(
+      `UPDATE note_item SET ${
+        description ? `description = $1` : ''
+      } , time_created=now() WHERE id=$2  
+      returning id, time_updated, description;`,
+      [description, note_id]
+    );
+  },
+
+  update_note_read: (note_id, user_id) => {
+    return pool.query(
+      `INSERT INTO note_read SET (note_id, time_read, user_id) VALUES ($1, now(), $2)`,
+      [note_id, user_id]
+    );
+  },
+
+  update_note_thread_read: (thread_id, user_id) => {
+    return pool.query(
+      `INSERT INTO note_thread_read SET (thread_id, time_read, user_id) VALUES ($1, now(), $2)`,
+      [thread_id, user_id]
+    );
+  },
+
+  delete_note_edit: (note_id) => {
+    return pool.query(
+      `delete from note_item where id=$1 returning id`,
+      [note_id]
+    );
+  },
+
   delete_note: (note_id) =>
     pool.query(
       `

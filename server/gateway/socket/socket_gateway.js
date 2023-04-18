@@ -184,8 +184,16 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
-      if (transaction.event === commonTypes.NOTE_READ) {
-        const result = await spaceContentProcessor.spaceNoteAdd(
+      if (transaction.event === commonTypes.NOTE_EDIT) {
+        const result = await spaceContentProcessor.spaceNoteEdit(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_DELETE) {
+        const result = await spaceContentProcessor.spaceNoteDelete(
           transaction.data
         );
 
