@@ -430,9 +430,11 @@ module.exports = (app) => {
         contentsResult[contentsResult.length - 1].isActivated = true;
       result.contents = contentsResult;
 
-      let notes = await query.get_note_items_by_id(space_id);
+      let notes = await query.get_note_items_by_id(space_id, id);
       let resultNotes = [];
       for (let element of notes.rows) {
+        //get note thread summary
+        const threadSummary = await query.get_note_thread_summary(element.id, id);
         resultNotes.push({
           description: element.description,
           id: element.id,
@@ -446,6 +448,11 @@ module.exports = (app) => {
             profileUrl: await storage.convertResourceAddress(
               element.profile_url
             ),
+          },
+          thread: {
+            count: threadSummary.rows[0].count,
+            count_unread: threadSummary.rows[0].count_unread,
+            time_last_read: threadSummary.rows[0].time_last_thread,
           },
         });
       }
@@ -645,6 +652,51 @@ module.exports = (app) => {
         is_success: true,
         space_id: space_id,
         message: '',
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+
+  app.put('/api/space_read_note', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { note_id } = req.body;
+      
+      await query.read_note(note_id, id);
+      
+      logger.info(`user(${id}) read note(${note_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
+      });
+    } catch (error) {
+      logger.error(error.message);
+      return res.status(200).send({
+        is_success: false,
+        message: error.message,
+      });
+    }
+  });
+
+  app.put('/api/space_read_thread', AUTHENTICATE, async (req, res) => {
+    try {
+      const { id } = req.user;
+      const { thread_id } = req.body;
+      
+      await query.read_note_thread(thread_id, id);
+      
+      logger.info(`user(${id}) read thread(${thread_id})`);
+
+      res.status(200).send({
+        is_success: true,
+        message: null,
       });
     } catch (error) {
       logger.error(error.message);
