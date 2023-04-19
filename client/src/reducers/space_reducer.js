@@ -25,6 +25,8 @@ import {
     UPDATE_SPACE_NOTE,
     UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_TEMP_NOTE,
+    UPDATE_SPACE_AGORA_USER,
+    REMOVE_SPACE_AGORA_USER
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -195,6 +197,12 @@ const INITIAL_STATE = {
         //     },
         // }
     ],
+    agora: {
+        // agora_channel_name: text,
+        // agora_appid: text,
+        // uid: 0,
+        // token: text
+    },
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -229,9 +237,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_USER: {
             let users = state.users;
+            let key = Object.keys(payload)[0];
             users.attendees = {
                 ...users.attendees,
-                ...payload,
+                [key]: {
+                    ...users.attendees[key],
+                    ...payload[key],
+                },
             };
 
             return {
@@ -795,6 +807,44 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     contents: contents,
                 };
             }
+        }
+
+        case UPDATE_SPACE_AGORA_USER: {
+            let users = state.agora.users ? state.agora.users : {};
+            let key = Object.keys(payload)[0];
+            for(let key of Object.keys(users)){
+                if(users[key] === payload[key]){
+                    delete users[key]
+                }
+            }
+            users = {
+                ...users,
+                [key]: {
+                    ...users[key],
+                    ...payload[key],
+                },
+            };
+
+            return {
+                ...state,
+                agora: {
+                    ...state.agora,
+                    users: users,
+                },
+            };
+        }
+
+        case REMOVE_SPACE_AGORA_USER: {
+            let users = state.agora.users;
+            delete users[payload];
+
+            return {
+                ...state,
+                agora: {
+                    ...state.agora,
+                    users: users,
+                },
+            };
         }
 
         case REMOVE_SPACE_TEMP_NOTE: {

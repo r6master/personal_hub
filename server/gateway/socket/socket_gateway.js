@@ -25,7 +25,7 @@ const broadcastExcludeRequester = (
 
 /* include requester */
 const broadcastIncludeRequester = (space_id, sender_id, event, data) => {
-  io.to(space_id).emit('zinno_event', { space_id, sender_id, event, data });
+  io.in(space_id).emit('zinno_event', { space_id, sender_id, event, data });
 };
 
 /* resopnse */
@@ -208,6 +208,31 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
+      if (transaction.event === commonTypes.AGORA_JOIN) {
+        state.setUserState(
+          'UPDATE',
+          transaction.space_id,
+          transaction.sender_id,
+          'agora_uid',
+          transaction.data.uid
+        );
+
+        const user = state.getUserState(
+          transaction.space_id,
+          transaction.sender_id
+        );
+
+        responseRequester(
+          user.socket_id,
+          transaction.space_id,
+          transaction.sender_id,
+          commonTypes.AGORA_JOINED,
+          state.getAgoraUserList(transaction.space_id)
+        );
+
+        data = transaction.data;
+      }
+
       if (transaction.target_id) {
         const user = state.getUserState(
           transaction.space_id,
@@ -215,7 +240,7 @@ io.on('connection', async (socket) => {
         );
 
         responseRequester(
-          user.socketID,
+          user.socket_id,
           transaction.space_id,
           transaction.sender_id,
           transaction.event,

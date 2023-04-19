@@ -6,7 +6,7 @@ function issueToken(channelName, userID) {
     try {
         const uid = 0;
         const role = RtcRole.PUBLISHER;
-        const expirationTimeInSeconds = 3600;
+        const expirationTimeInSeconds = 3600 * 24;
         const currentTimestamp = Math.floor(Date.now() / 1000);
         const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds;
         const appID = process.env.AGORA_APP_ID;
@@ -18,11 +18,10 @@ function issueToken(channelName, userID) {
         let tokenInfo = 
         {
             agora_channel_name: channelName,
-            zinnospace_userid: userID,
             agora_appid: encodeAES(appID),
-            agora_app_certification: encodeAES(cert),
             uid,
-            token
+            token,
+            zinnospace_userid: userID,
         };
     
         return tokenInfo;

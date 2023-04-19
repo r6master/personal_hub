@@ -59,6 +59,9 @@
  const USER_INVITE = 'user_invite';
  const USER_INVITED = 'user_invited';
 
+ const AGORA_JOIN = 'agora_join';
+ const AGORA_JOINED = 'agora_joined';
+
  const NOTE_ADD = 'note_add';
  const NOTE_THREAD_ADD = 'note_thread_add';
  const NOTE_EDIT = 'note_edit';
@@ -121,5 +124,6 @@
      CHAT,
      CONTENT_NAVIGATION,
      NOTE_DELETE,
-     NOTE_MENTION
+     NOTE_MENTION,
+     AGORA_JOINED
  };
