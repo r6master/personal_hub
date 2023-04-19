@@ -45,7 +45,6 @@ const ImageViewer = props => {
     const {
         content,
         isControl,
-        isFollow,
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
@@ -136,7 +135,7 @@ const ImageViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        if (!content.isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
         if (zoom.current !== content.control.zoom) {
             changeZoom(fabricObject.current, content.control.zoom * stdRatio);
@@ -1189,7 +1188,7 @@ const ImageViewer = props => {
 
         notifyUpdateNavigation(control_data);
 
-        if (isControl || (!isControl && !isFollow)) {
+        if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
         }
     };
@@ -1497,16 +1496,6 @@ const ImageViewer = props => {
                     </div>
                 )}
             </div>
-            {/* {!isControl && (
-                <button
-                    className="FollowButton"
-                    onClick={() => {
-                        setIsFollow(!isFollow);
-                    }}
-                >
-                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                </button>
-            )} */}
             {isLoading && <PageLoading />}
         </>
     );
