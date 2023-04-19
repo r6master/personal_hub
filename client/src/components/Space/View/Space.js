@@ -268,6 +268,7 @@ const Space = props => {
                         profileUrl: result.notes[key].open_by.profile_url
                     }
                 }
+                delete result.notes[key].time_created;
                 delete result.notes[key].open_by;
             }
 

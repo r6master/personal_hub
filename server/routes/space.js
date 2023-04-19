@@ -421,6 +421,7 @@ module.exports = (app) => {
           description: element.description,
           id: element.id,
           time_created: element.time_created,
+          time_updated: element.time_updated,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
           type: element.type,
