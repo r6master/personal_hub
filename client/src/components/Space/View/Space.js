@@ -22,6 +22,7 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
+    notifySplitContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -129,15 +130,21 @@ const Space = props => {
 
     // 임시 Splitview 코드 //
     React.useEffect(() => {
-        if (isSplitView === false) {
-            setSplitContents(prevState => {
-                return [
-                    { space_content_id: space.activatedContent.id, screen_ratio: 0.5 },
-                    prevState[1],
-                ];
-            });
+        if (space.space_option?.split_screen) {
+            console.log('split');
+            setIsSplitView(true);
         }
-    }, [space.activatedContent]);
+    }, [space.space_option]);
+    // React.useEffect(() => {
+    //     if (isSplitView === false) {
+    //         setSplitContents(prevState => {
+    //             return [
+    //                 { space_content_id: space.activatedContent.id, screen_ratio: 0.5 },
+    //                 prevState[1],
+    //             ];
+    //         });
+    //     }
+    // }, [space.activatedContent]);
 
     // End 임시 Splitview 코드 //
 
@@ -230,6 +237,7 @@ const Space = props => {
         );
         const { is_success, result, message } = request.data;
         if (is_success) {
+            console.log({ result });
             const user = result.users.attendees[currentUser.data.id];
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
@@ -553,7 +561,7 @@ const Space = props => {
 
         for (let i = 0; i < space.contents.length; i++) {
             if (!space.contents[i]) return;
-
+            // console.log('space##', space.contents[i].info.title);
             if (
                 space.contents[i].info.type === types.IMAGE_TOOL ||
                 space.contents[i].info.type === types.QUICK_CAPTURE_TOOL
@@ -917,6 +925,11 @@ const Space = props => {
         setSplitContents(contents);
     };
 
+    const handleSplitView = content => {
+        const split_screen = JSON.stringify([{ ...content, screen_ratio: 0.5 }, null]);
+        notifySplitContent(split_screen);
+    };
+
     return (
         <>
             {space && space !== {} && (
@@ -1075,7 +1088,11 @@ const Space = props => {
                             >
                                 {/* 임시버튼 */}
                                 <button
-                                    onClick={() => setIsSplitView(!isSplitView)}
+                                    // onClick={() => setIsSplitView(!isSplitView)}
+                                    onClick={() => {
+                                        setIsSplitView(!isSplitView);
+                                        handleSplitView(space.activatedContent);
+                                    }}
                                     style={{ position: 'absolute', top: '40px', zIndex: '500' }}
                                 >
                                     Split View
@@ -1088,7 +1105,7 @@ const Space = props => {
                                         isSplitView={isSplitView}
                                         // initContent={space.activatedContent}
                                         splitContents={splitContents}
-                                        onSetContent={handleSplitContents}
+                                        // onSetContent={handleSplitContents}
                                         isFollow={isFollow}
                                         isQuickCapture={isQuickCapture}
                                         setIsQuickCapture={setIsQuickCapture}
@@ -1111,7 +1128,7 @@ const Space = props => {
                                             </div>
                                             <span className="Body2 ContentTabTitle">
                                                 <ContentIcon
-                                                    type={space.activatedContent?.info.type}
+                                                    type={space.activatedContent?.info?.type}
                                                     size={24}
                                                 />
                                                 {space.activatedContent.info.title}

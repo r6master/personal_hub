@@ -25,6 +25,7 @@ import {
     UPDATE_SPACE_NOTE,
     UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_TEMP_NOTE,
+    UPDATE_SPACE_SPLIT_SCREEN,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -195,6 +196,7 @@ const INITIAL_STATE = {
         //     },
         // }
     ],
+    space_option: {},
 };
 
 const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
@@ -804,11 +806,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             delete contents[idx]?.tempData.note;
         }
 
-        // case SET_SPLIT_CONTENT: {
-        //     let contents = state.contents;
-        //     const idx = contents.findIndex(content => content.id === payload.contentId);
-        //     delete contents[idx]?.tempData.note;
-        // }
+        case UPDATE_SPACE_SPLIT_SCREEN: {
+            console.log(payload);
+            // let split_screen = state.space_option?.split_screen;
+            return {
+                ...state,
+                space_option: {
+                    split_screen: payload,
+                },
+            };
+        }
 
         default:
             return state;

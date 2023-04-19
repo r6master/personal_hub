@@ -18,6 +18,7 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    updateSpaceSplitScreen,
 } from '../../actions';
 import * as types from './type';
 
@@ -52,6 +53,7 @@ export const subscribeHubSocket = (
     });
 
     socket.on('zinno_event', async transaction => {
+        console.log('content nav', transaction);
         if (transaction.event === types.SPACE_JOIN) {
             if (transaction.data.controller) {
                 dispatch(setSpaceController(transaction.data.controller));
@@ -156,6 +158,10 @@ export const subscribeHubSocket = (
                 }),
             );
         }
+
+        if (transaction.event === types.UPDATE_SPACE_SPLIT_SCREEN) {
+            dispatch(updateSpaceSplitScreen(transaction.data));
+        }
     });
 
     socket.on('disconnect', () => {
@@ -244,11 +250,18 @@ export const notifyClearMarkups = data => {
 };
 
 export const notifyUpdateNavigation = data => {
+    console.log('emit', data);
     socketSender(true, types.CONTENT_NAVIGATION, { ...data });
 };
 
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
+};
+
+export const notifySplitContent = split_screen => {
+    // console.log('socket', split_screen);
+
+    socketSender(false, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
 };
 
 export const unsubscribeHubSocket = () => {

@@ -99,6 +99,7 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.CHAT) {
+      
         const result = await spaceProcessor.spaceChat(transaction.sender_id);
         data = {
           ...transaction.data,
@@ -172,10 +173,12 @@ io.on('connection', async (socket) => {
       }
 
       if (transaction.event === commonTypes.UPDATE_SPACE_SPLIT_SCREEN) {
+       
         const result = await spaceProcessor.updateSpaceSplitScreen(
           transaction.space_id,
-          transaction.data.split_screen
+          transaction.data
         );
+       
         data = result;
       }
 

@@ -82,6 +82,17 @@ const ImageViewer = props => {
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
 
+    React.useEffect(() => {
+        // console.log(
+        //     'img',
+        //     content.info.title,
+        //     '\n isFollow:',
+        //     isFollow,
+        //     '\n isControl:',
+        //     isControl,
+        // );
+    }, [isFollow, isControl]);
+
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기
@@ -135,8 +146,16 @@ const ImageViewer = props => {
     //control 동기화
     React.useEffect(() => {
         if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
-
+        console.log(
+            'img',
+            content.info.title,
+            '\n isFollow:',
+            isFollow,
+            '\n isControl:',
+            isControl,
+        );
         if (zoom.current !== content.control.zoom) {
+            console.log('@@', content.control.zoom, stdRatio);
             changeZoom(fabricObject.current, content.control.zoom * stdRatio);
         }
 
@@ -149,6 +168,7 @@ const ImageViewer = props => {
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current || !toolbar.mode) return;
+
         if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
@@ -1194,6 +1214,8 @@ const ImageViewer = props => {
     };
 
     const changeZoom = (canvas, result) => {
+        // console.log(canvas, result, '***');
+
         try {
             let width = originImage.current.width * result * 0.01;
             let height = originImage.current.height * result * 0.01;
@@ -1434,6 +1456,7 @@ const ImageViewer = props => {
     };
 
     const resizePosition = () => {
+        console.log('resizez');
         if (!document.getElementById(`scroll-${content.id}`) || !imageRef.current) return;
         let width = originImage.current?.width * zoom.current * 0.01;
         let height = originImage.current?.height * zoom.current * 0.01;

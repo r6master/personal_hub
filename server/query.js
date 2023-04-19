@@ -4147,6 +4147,7 @@ const query = {
   },
 
   upsert_space_option: (space_id, type, data) => {
+ 
     return pool.query(
       `INSERT INTO space_option
           (
@@ -4165,7 +4166,7 @@ const query = {
               set data = $3
           returning 
           space_id,
-              mode,
+              type,
               data`,
       [space_id, type, data]
     );

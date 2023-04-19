@@ -2086,3 +2086,8 @@ export const removeSpaceTempNote = content_id => ({
     type: types.REMOVE_SPACE_TEMP_NOTE,
     payload: content_id,
 });
+
+export const updateSpaceSplitScreen = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    payload: content,
+});

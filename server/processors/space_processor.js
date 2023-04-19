@@ -228,9 +228,9 @@ const updateSpaceSplitScreen = async (space_id, data) => {
       data
     );
 
-    const result = {
+    const result = [
       ...option.rows[0].data,
-    };
+    ];
 
     return result;
   } catch (e) {
