@@ -18,6 +18,7 @@ const AddNote = props => {
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
     const [isImgError, setIsImgError] = React.useState(false);
+    const [mentionList, setMentionList] = React.useState([]);
 
     React.useEffect(() => {
         let title = '';
@@ -44,6 +45,11 @@ const AddNote = props => {
     };
 
     const handleSave = () => {
+        let tmpData = description;
+        for (let mention of mentionList) {
+            let regexAll = new RegExp(mention.value, "g");
+            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+        }
         notifyNote({
             note_id: space.info.id,
             company_id: space.info.companyId,
@@ -52,7 +58,7 @@ const AddNote = props => {
             space_content_id: editingNote.id,
             title: title,
             resource_id: editingNote.tempData.note.contentId,
-            description: description,
+            description: tmpData,
         });
         setIsAddMode(false);
         setisNoteCapture(false);
@@ -61,6 +67,10 @@ const AddNote = props => {
         dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
+
+    const handleSelectMention = (item) => {
+        setMentionList((prev) => [...prev, item]);
+    }
 
     // temp data
     const users = [
@@ -123,6 +133,7 @@ const AddNote = props => {
                 limit={500}
                 classList={{root: 'CustomInputContainer', input: 'NoteMentioninput', display: 'NoteInputDisplay'}}
                 isAutoSize={false}
+                handleSelectMention={handleSelectMention}
             />
             
             <div className="Footer">

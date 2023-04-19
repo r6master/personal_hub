@@ -5,7 +5,7 @@ import Highlighter from 'react-highlight-words';
 import { TextareaAutosize } from '@mui/material';
 
 const TriggerMention = props => {
-    const { users, value, setValue, placeholder, limit, classList, isAutoSize } = props;
+    const { users, value, setValue, placeholder, limit, classList, isAutoSize, handleSelectMention } = props;
 
     const [nameList, setNameList] = React.useState([]);
 
@@ -138,6 +138,7 @@ const TriggerMention = props => {
             if (start.length + end.length + name.length + 1 > limit) return null;
             setValue(`${start}@${name}${end}`);
             setNameList((prev) =>  [...prev, {value : `@${name}`, key: key}]);
+            handleSelectMention({key: key, value: `@${name}`});
         };
 
         const clickItem = e => {

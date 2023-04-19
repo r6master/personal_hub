@@ -125,6 +125,33 @@ const Notes = props => {
         return result;
     };
 
+    // 수정 필요
+    const renderDescription = (note) => {
+        let data = note.description;
+        console.log(data)
+        const reg = new RegExp(/\\\@.*\\\@/, "g");
+        data = data.match(reg)?.join('');
+        console.log(data)
+        // data = data.replaceAll(/\\@.*\\\@/g, '');
+        const search = '\\\@'
+        // let idx = data.indexOf(search);
+        // while (idx !== -1) {
+        //     console.log(idx)
+            
+        // }
+
+        return (
+            <div
+                readOnly
+                className="NoteDescription InputText"
+                onClick={() => handleThreadOpen(note)}
+            >
+                {data}
+            </div>
+        )
+
+    }
+
     const renderList = () => {
         let result = [];
         result = notes.map(note => {
@@ -179,13 +206,7 @@ const Notes = props => {
                             </div>
                         ) : null}
                     </div>
-                    <label
-                        readOnly
-                        className="NoteDescription InputText"
-                        onClick={() => handleThreadOpen(note)}
-                    >
-                        {note.description}
-                    </label>
+                    {renderDescription(note)}
                 </div>
             );
         });
