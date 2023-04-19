@@ -257,6 +257,8 @@ const Space = props => {
                 result.notes[key] ={
                     ...result.notes[key],
                     timeCreated: result.notes[key].time_created,
+                    timeUpdated: result.notes[key].time_updated,
+                    isRead: result.notes[key].is_read,
                     openBy: {
                         ...result.notes[key].open_by,
                         profileUrl: result.notes[key].open_by.profile_url
@@ -264,6 +266,8 @@ const Space = props => {
                 }
                 delete result.notes[key].time_created;
                 delete result.notes[key].open_by;
+                delete result.notes[key].time_updated;
+                delete result.notes[key].is_read;
             }
 
             dispatch(setSpace(result));
