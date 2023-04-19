@@ -431,6 +431,7 @@ module.exports = (app) => {
               element.profile_url
             ),
           },
+          is_read: element.is_read,
           thread: {
             count: threadSummary.rows[0].count,
             count_unread: threadSummary.rows[0].count_unread,
