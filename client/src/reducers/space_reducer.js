@@ -87,6 +87,8 @@ const INITIAL_STATE = {
         //         page,
         //         zoom,
         //         pan,
+        //         isPlay,
+        //         timeline
         //     },
         //     markups: [
         //         {
@@ -113,8 +115,9 @@ const INITIAL_STATE = {
         // },
     ],
     activatedContent: {
-        id: null, //uuid
+        space_content_id: null, //uuid
         info: {
+            id: null, //uuid
             type: null, //text
             title: null, //text
             description: null, //text
@@ -140,6 +143,7 @@ const INITIAL_STATE = {
                 y: 0,
             },
             isPlay: null,
+            timeline: null,
         },
         markups: [
             // {
@@ -265,7 +269,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_CONTENT: {
             let contents = state.contents ? state.contents : [];
             contents = contents.map(element => {
-                if (element.id !== payload.id) {
+                if (element.info.id !== payload.info.id) {
                     if (element.isActivated) {
                         element.isActivated = false;
                         return element;
@@ -274,7 +278,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return element;
             });
 
-            const isNew = contents.findIndex(content => content.id === payload.id);
+            const isNew = contents.findIndex(content => content.info.id === payload.id);
             if (isNew === -1) {
                 contents.push(payload);
                 return {
@@ -297,12 +301,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_SPACE_CONTENT: {
             const activateContent = state.contents.find(
-                element => element.id === payload && element.isActivated === true,
+                element => element.info.id === payload && element.isActivated === true,
             );
 
             let contents =
                 state.contents !== null
-                    ? state.contents.filter(element => element.id !== payload)
+                    ? state.contents.filter(element => element.info.id !== payload)
                     : null;
 
             if (activateContent && contents[contents.length - 1]) {
@@ -310,7 +314,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 contents =
                     contents !== null
                         ? contents.filter(
-                              element => element.id !== contents[contents.length - 1].id,
+                              element => element.info.id !== contents[contents.length - 1].info.id,
                           )
                         : null;
 
@@ -331,7 +335,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case SET_SPACE_ACTIVATED_CONTENT: {
             let contents = state.contents ? state.contents : [];
             contents = contents.map(element => {
-                if (element.id !== payload.id) {
+                if (element.info.id !== payload.id) {
                     if (element.isActivated) {
                         element.isActivated = false;
                         return element;
@@ -340,7 +344,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return element;
             });
 
-            const isNew = contents.findIndex(content => content.id === payload.id);
+            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
             if (isNew === -1) {
                 contents.push(payload);
             } else {
@@ -388,7 +392,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_CONTROL_PAGE: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -398,7 +402,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -424,7 +428,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_CONTROL_PAN: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -434,7 +438,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -460,7 +464,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_CONTROL_ZOOM: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -470,7 +474,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -496,7 +500,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_CONTROL_ISPLAY: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 info: {
@@ -510,7 +514,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     info: {
@@ -540,7 +544,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_CONTENT_CONTROL_TIMELINE: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.id);
+            const idx = contents.findIndex(content => content.info.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
                 control: {
@@ -551,7 +555,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -592,7 +596,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -624,7 +628,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -655,7 +659,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -677,7 +681,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.content_id);
+            const idx = contents.findIndex(content => content.info.id === payload.content_id);
             if (!contents[idx]) return state;
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
@@ -692,7 +696,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -714,7 +718,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case RESET_CONTENT_MARK_UP_LASER: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.content_id);
+            const idx = contents.findIndex(content => content.info.id === payload.content_id);
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
@@ -725,7 +729,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.content_id) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -754,7 +758,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_NOTE: {
             let notes = state.notes ? state.notes : [];
-            const isNew = notes.findIndex(content => content.id === payload.id);
+            const isNew = notes.findIndex(content => content.info.id === payload.id);
             if (isNew === -1) {
                 notes.unshift(payload);
                 return {
@@ -775,7 +779,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_TEMP_NOTE: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.contentId);
+            const idx = contents.findIndex(content => content.info.id === payload.contentId);
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             contents[idx] = {
                 ...contents[idx],
@@ -789,7 +793,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.contentId) {
+            if (state.activatedContent && state.activatedcontent.info.id === payload.contentId) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -849,7 +853,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_SPACE_TEMP_NOTE: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.contentId);
+            const idx = contents.findIndex(content => content.info.id === payload.contentId);
             delete contents[idx]?.tempData.note;
         }
 

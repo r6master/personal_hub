@@ -270,7 +270,7 @@ const ImageViewer = props => {
                         if (isNote) {
                             dispatch(
                                 updateSpaceTempNote({
-                                    contentId: content.id,
+                                    contentId: content.info.id,
                                     imageContentId: result.imageContentId,
                                     url: result.url,
                                 }),
@@ -303,22 +303,22 @@ const ImageViewer = props => {
     const initFabric = async () => {
         if (!imageRef || !imageRef.current) return;
         setIsLoading(true);
-        if (document.getElementById('image-' + content.id)) {
-            document.getElementById('image-' + content.id).remove();
+        if (document.getElementById('image-' + content.info.id)) {
+            document.getElementById('image-' + content.info.id).remove();
         }
 
         let scrollDiv = document.createElement('div');
         scrollDiv.className = `ScrollFrame`;
-        scrollDiv.id = `scroll-${content.id}`;
+        scrollDiv.id = `scroll-${content.info.id}`;
         imageRef.current.appendChild(scrollDiv);
 
         let div = document.createElement('div');
         div.className = `image-canvas`;
-        div.id = 'image-' + content.id;
+        div.id = 'image-' + content.info.id;
         imageRef.current.appendChild(div);
 
         const originCanvas = document.createElement('canvas');
-        originCanvas.id = 'image-' + content.id + '-canvas';
+        originCanvas.id = 'image-' + content.info.id + '-canvas';
         div.appendChild(originCanvas);
 
         const canvas = new fabric.Canvas(originCanvas.id);
@@ -451,7 +451,7 @@ const ImageViewer = props => {
             if (!isControl) return;
             fCanvas.discardActiveObject();
             eventOff(fCanvas);
-            document.getElementById(`scroll-${content.id}`).style.zIndex =
+            document.getElementById(`scroll-${content.info.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             // if (tool.mode !== types.TEXT_TOOL) {
@@ -471,8 +471,8 @@ const ImageViewer = props => {
 
             if (tool.mode === types.HAND_TOOL) {
                 fCanvas.discardActiveObject();
-                document.getElementById(`scroll-${content.id}`).onmousedown = mouseDownHandler;
-                document.getElementById(`scroll-${content.id}`).ontouchstart = mouseDownHandler;
+                document.getElementById(`scroll-${content.info.id}`).onmousedown = mouseDownHandler;
+                document.getElementById(`scroll-${content.info.id}`).ontouchstart = mouseDownHandler;
             }
 
             if (tool.mode === types.PEN_TOOL) {
@@ -654,7 +654,7 @@ const ImageViewer = props => {
         if (!target.text) return;
 
         let markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: target.id,
             mode: toolbar.mode,
             attribute: {
@@ -736,13 +736,13 @@ const ImageViewer = props => {
     const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: e.target.id,
             mode: types.ERASER_TOOL,
             attribute: null,
             data: null,
         };
-        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
+        dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
@@ -751,7 +751,7 @@ const ImageViewer = props => {
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -769,7 +769,7 @@ const ImageViewer = props => {
         }
         if (e.target.type === types.HIGHLIGHT_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -872,7 +872,7 @@ const ImageViewer = props => {
 
         drawLaserStart(x, y);
 
-        startLaserBufferSender(content.id, types.POINTING_TOOL);
+        startLaserBufferSender(content.info.id, types.POINTING_TOOL);
     };
 
     const handleLaser = event => {
@@ -937,7 +937,7 @@ const ImageViewer = props => {
         target.on('editing:exited', () => {
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: target.id,
                     mode: toolbar.mode,
                     attribute: {
@@ -1170,7 +1170,7 @@ const ImageViewer = props => {
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.CLEAN_TOOL,
             attribute: null,
@@ -1182,7 +1182,7 @@ const ImageViewer = props => {
     //zoom option 변경
     const handleZoom = zoom => {
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.ZOOM_TOOL,
             data: { ratio: (zoom * 0.01) / stdRatio },
         };
@@ -1223,14 +1223,14 @@ const ImageViewer = props => {
             );
             canvas.renderAll();
 
-            document.getElementById(`scroll-${content.id}`).style.width = width + 'px';
-            document.getElementById(`scroll-${content.id}`).style.height = height + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.width = width + 'px';
+            document.getElementById(`scroll-${content.info.id}`).style.height = height + 'px';
             let transform = '';
             if (
                 document.getElementsByClassName('ContentsScreen')[0] &&
                 document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
             ) {
-                document.getElementById(`scroll-${content.id}`).style.left = '0px';
+                document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
                 imageRef.current.style.justifyContent = 'flex-start';
             }
 
@@ -1238,7 +1238,7 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0] &&
                 document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
             ) {
-                document.getElementById(`scroll-${content.id}`).style.left = '50%';
+                document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
                 transform += 'translateX(-50%) ';
                 imageRef.current.style.justifyContent = 'center';
             }
@@ -1247,7 +1247,7 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0] &&
                 document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
             ) {
-                document.getElementById(`scroll-${content.id}`).style.top = '0px';
+                document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
                 imageRef.current.style.alignItem = 'flex-start';
             }
 
@@ -1255,12 +1255,12 @@ const ImageViewer = props => {
                 document.getElementsByClassName('ContentsScreen')[0] &&
                 document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
             ) {
-                document.getElementById(`scroll-${content.id}`).style.top = '50%';
+                document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
                 transform += 'translateY(-50%)';
                 imageRef.current.style.alignItem = 'center';
             }
 
-            document.getElementById(`scroll-${content.id}`).style.transform = transform;
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
 
             imageRef.current.scrollLeft =
                 imageRef.current.scrollLeft +
@@ -1280,7 +1280,7 @@ const ImageViewer = props => {
     let pos = React.useRef({ top: 0, left: 0, x: 0, y: 0 });
 
     const mouseDownHandler = function (e) {
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grabbing';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
             pos.current = {
@@ -1330,7 +1330,7 @@ const ImageViewer = props => {
         const rtCenterH = imageRef.current.clientHeight / imageRef.current.scrollHeight / 2;
 
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PAN_TOOL,
             data: {
                 point_ratio: {
@@ -1348,7 +1348,7 @@ const ImageViewer = props => {
         document.removeEventListener('touchmove', mouseMoveHandler);
         document.removeEventListener('touchend', mouseUpHandler);
 
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grab';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grab';
     };
 
     const handleScrollPage = e => {
@@ -1442,7 +1442,8 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
         ) {
-            document.getElementById(`scroll-${content.id}`).style.left = '0px';
+            document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
+            if(!imageRef.current || !imageRef.current.style) return
             imageRef.current.style.justifyContent = 'flex-start';
         }
 
@@ -1450,7 +1451,7 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientWidth > width
         ) {
-            document.getElementById(`scroll-${content.id}`).style.left = '50%';
+            document.getElementById(`scroll-${content.info.id}`).style.left = '50%';
             transform += 'translateX(-50%) ';
             imageRef.current.style.justifyContent = 'center';
         }
@@ -1459,7 +1460,7 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientHeight <= height
         ) {
-            document.getElementById(`scroll-${content.id}`).style.top = '0px';
+            document.getElementById(`scroll-${content.info.id}`).style.top = '0px';
             imageRef.current.style.alignItem = 'flex-start';
         }
 
@@ -1467,16 +1468,16 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientHeight > height
         ) {
-            document.getElementById(`scroll-${content.id}`).style.top = '50%';
+            document.getElementById(`scroll-${content.info.id}`).style.top = '50%';
             transform += 'translateY(-50%)';
             imageRef.current.style.alignItem = 'center';
         }
 
         if (
-            document.getElementById(`scroll-${content.id}`) &&
-            document.getElementById(`scroll-${content.id}`).style
+            document.getElementById(`scroll-${content.info.id}`) &&
+            document.getElementById(`scroll-${content.info.id}`).style
         )
-            document.getElementById(`scroll-${content.id}`).style.transform = transform;
+            document.getElementById(`scroll-${content.info.id}`).style.transform = transform;
     };
 
     return (
@@ -1497,16 +1498,6 @@ const ImageViewer = props => {
                     </div>
                 )}
             </div>
-            {/* {!isControl && (
-                <button
-                    className="FollowButton"
-                    onClick={() => {
-                        setIsFollow(!isFollow);
-                    }}
-                >
-                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                </button>
-            )} */}
             {isLoading && <PageLoading />}
         </>
     );

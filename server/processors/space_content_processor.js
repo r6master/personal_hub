@@ -30,8 +30,10 @@ const spaceContentOpen = async (space_id, user_id, data) => {
     );
 
     let content = {
-      id: space_content.rows[0].id,
+      space_content_id: space_content.rows[0].id,
       info: {
+        id: space_content.rows[0].id,
+        content_id: space_content.rows[0].resource_id,
         type: space_content.rows[0].type,
         title: space_content.rows[0].title,
         description: space_content.rows[0].description,
@@ -51,6 +53,8 @@ const spaceContentOpen = async (space_id, user_id, data) => {
           x: 0,
           y: 0,
         },
+        is_play: false,
+        timeline: 0
       },
     };
 
@@ -138,8 +142,9 @@ const spaceCamOpen = async (space_id, user_id, data) => {
     );
 
     let result = {
-      id: content.rows[0].id,
+      space_content_id: content.rows[0].id,
       info: {
+        id: content.rows[0].id,
         type: content.rows[0].type,
         title: content.rows[0].title,
         description: content.rows[0].description,
@@ -177,8 +182,9 @@ const spaceScreenShare = async (space_id, user_id, data) => {
     );
 
     let result = {
-      id: content.rows[0].id,
+      space_content_id: content.rows[0].id,
       info: {
+        id: content.rows[0].id,
         type: content.rows[0].type,
         title: content.rows[0].title,
         description: content.rows[0].description,

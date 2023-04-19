@@ -42,7 +42,7 @@ const CamImageViewer = props => {
                     data: { path: imageUrl.slice(1) },
                 });
                 notifyClearMarkups({
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: null,
                     mode: types.CLEAN_TOOL,
                     attribute: null,
@@ -139,7 +139,7 @@ const CamImageViewer = props => {
 
     return (
         <>
-            <div className="RemoteViewer" id={'remote-cam-' + content.id} ref={CamImageRef}>
+            <div className="RemoteViewer" id={'remote-cam-' + content.info.id} ref={CamImageRef}>
                 {/* cam 2D mode 제거 확인 후 삭제 */}
                 {/* {isControl &&
                     (!isPlay ? (
@@ -148,7 +148,7 @@ const CamImageViewer = props => {
                             onClick={() => {
                                 if (isControl) {
                                     let control_data = {
-                                        content_id: content.id,
+                                        content_id: content.info.id,
                                         mode: types.PLAY_TOOL,
                                         data: {
                                             isPlay: true,
@@ -167,7 +167,7 @@ const CamImageViewer = props => {
                             onClick={() => {
                                 if (isControl) {
                                     let control_data = {
-                                        content_id: content.id,
+                                        content_id: content.info.id,
                                         mode: types.PLAY_TOOL,
                                         data: {
                                             isPlay: false,
@@ -187,7 +187,7 @@ const CamImageViewer = props => {
                         <ImageViewer
                             isFollow={true}
                             content={{
-                                id: content.id,
+                                id: content.info.id,
                                 info: {
                                     url: data,
                                     type: types.AR_CAM_TOOL,

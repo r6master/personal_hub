@@ -72,7 +72,7 @@ const RemoveCamViewer = props => {
 
     const handle2DModeDone = () => {
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PLAY_TOOL,
             data: {
                 isPlay: true,
@@ -83,7 +83,7 @@ const RemoveCamViewer = props => {
 
     const handle2DModeStart = () => {
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PLAY_TOOL,
             data: {
                 isPlay: false,
@@ -138,7 +138,7 @@ const RemoveCamViewer = props => {
     // markup 동기화 logic
     React.useEffect(() => {
         if (fabricObject === null) return;
-        if (contentMarkup.content_markup.content_id !== content.id) return;
+        if (contentMarkup.content_markup.content_id !== content.info.id) return;
         fabricObject.off('object:added');
         fabricObject.off('object:removed');
 
@@ -179,7 +179,7 @@ const RemoveCamViewer = props => {
 
         if (contentMarkup.content_markup.mode === types.CLEAN_TOOL) {
             cleanObject();
-            dispatch(resetSpaceContentMarkup(content.id));
+            dispatch(resetSpaceContentMarkup(content.info.id));
         }
 
         if (contentMarkup.content_markup.mode === types.ERASER_TOOL) {
@@ -194,7 +194,7 @@ const RemoveCamViewer = props => {
 
     // control 동기화 logic
     React.useEffect(() => {
-        if (contentControl.control.content_id !== content.id) return;
+        if (contentControl.control.content_id !== content.info.id) return;
 
         if (contentControl.control.mode === types.ZOOM_TOOL) {
             const zoom = (Math.round(contentControl.control.data.ratio * 100) / 100) * 100;
@@ -275,8 +275,8 @@ const RemoveCamViewer = props => {
             //     }),
             // );
         } else {
-            if (document.getElementById('remote-cam-' + content.id)) {
-                document.getElementById('remote-cam-' + content.id).remove();
+            if (document.getElementById('remote-cam-' + content.info.id)) {
+                document.getElementById('remote-cam-' + content.info.id).remove();
 
                 if (!isPlay === false) handleReset();
             }
@@ -350,7 +350,7 @@ const RemoveCamViewer = props => {
         } else {
             if (toolBarOption.mode === types.WAND_TOOL) {
                 const data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: null,
                     mode: toolBarOption.mode,
                     attribute: toolBarOption.option,
@@ -358,7 +358,7 @@ const RemoveCamViewer = props => {
                 };
             } else if (toolBarOption.mode === types.TEXT_TOOL) {
                 const data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     mode: toolBarOption.mode,
                     attribute: {
                         align: toolBarOption.option.align,
@@ -373,7 +373,7 @@ const RemoveCamViewer = props => {
                 toolBarOption.mode === types.HIGHLIGHT_TOOL
             ) {
                 const data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: null,
                     mode: toolBarOption.mode,
                     attribute: {
@@ -384,7 +384,7 @@ const RemoveCamViewer = props => {
                 };
             } else if (toolBarOption.mode === types.STAMP_TOOL) {
                 const data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: null,
                     mode: toolBarOption.mode,
                     attribute: toolBarOption.option,
@@ -392,7 +392,7 @@ const RemoveCamViewer = props => {
                 };
             } else if (toolBarOption.mode === types.ERASER_TOOL) {
                 const data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: null,
                     mode: toolBarOption.mode,
                     attribute: toolBarOption.option,
@@ -466,16 +466,16 @@ const RemoveCamViewer = props => {
     const initFabric = () => {
         if (!content.width || !content.height) return;
 
-        if (document.getElementById('remote-cam-' + content.id)) {
-            document.getElementById('remote-cam-' + content.id).remove();
+        if (document.getElementById('remote-cam-' + content.info.id)) {
+            document.getElementById('remote-cam-' + content.info.id).remove();
         }
 
         let div = document.createElement('div');
-        div.className = `remote-cam-canvas remote-cam-canvas-${content.id}`;
-        div.id = 'remote-cam-' + content.id;
+        div.className = `remote-cam-canvas remote-cam-canvas-${content.info.id}`;
+        div.id = 'remote-cam-' + content.info.id;
         touchRef.current.appendChild(div);
         const originCanvas = document.createElement('canvas');
-        originCanvas.id = 'remote-cam-' + content.id + '-canvas';
+        originCanvas.id = 'remote-cam-' + content.info.id + '-canvas';
         div.appendChild(originCanvas);
         div.onclick = e => {
             e.stopPropagation();
@@ -500,7 +500,7 @@ const RemoveCamViewer = props => {
             }
         }
 
-        let markups = contents.find(element => element.id === content.id).markups;
+        let markups = contents.find(element => element.id === content.info.id).markups;
         if (markups && markups.length !== 0) {
             for (let i = 0; i < markups.length; i++) {
                 dispatch(addContentMarkUps(markups[i]));
@@ -624,7 +624,7 @@ const RemoveCamViewer = props => {
     const handleZoom = zoom => {
         let result = Math.round(zoom);
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.ZOOM_TOOL,
             data: { ratio: zoom * 0.01 },
         };
@@ -653,7 +653,7 @@ const RemoveCamViewer = props => {
     const convertArCamEvent = e => {
         let eventType = types.POINTING.find(element => element.type === e.type);
         let data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: 'pointing',
             attribute: null,
@@ -706,7 +706,7 @@ const RemoveCamViewer = props => {
         dispatch(ActionCreators.undo());
         if (isPlay) {
             const data = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: null,
                 mode: types.UNDO_TOOL,
                 attribute: null,
@@ -724,7 +724,7 @@ const RemoveCamViewer = props => {
         dispatch(ActionCreators.redo());
         if (isPlay) {
             const data = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: null,
                 mode: types.REDO_TOOL,
                 attribute: null,
@@ -741,7 +741,7 @@ const RemoveCamViewer = props => {
     const handleClean = () => {
         if (isPlay) {
             const data = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: null,
                 mode: types.CLEAN_TOOL,
                 attribute: null,
@@ -786,7 +786,7 @@ const RemoveCamViewer = props => {
         let result = null;
         if (e.target.type === types.PEN_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
@@ -800,7 +800,7 @@ const RemoveCamViewer = props => {
         }
         if (e.target.type === types.HIGHLIGHT_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
@@ -814,7 +814,7 @@ const RemoveCamViewer = props => {
         }
         if (e.target.type === types.STAMP_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolBarOption.mode,
                 attribute: {
@@ -831,7 +831,7 @@ const RemoveCamViewer = props => {
     const hadleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: e.target.id,
             mode: types.ERASER_TOOL,
             attribute: null,
@@ -891,7 +891,7 @@ const RemoveCamViewer = props => {
 
         let eventType = types.POINTING.find(element => element.type === 'mousedown');
         let data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.POINTING_TOOL,
             attribute: null,
@@ -911,7 +911,7 @@ const RemoveCamViewer = props => {
 
         let eventType = types.POINTING.find(element => element.type === 'mousemove');
         let data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.POINTING_TOOL,
             attribute: null,
@@ -931,7 +931,7 @@ const RemoveCamViewer = props => {
 
         let eventType = types.POINTING.find(element => element.type === 'mouseup');
         let data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.POINTING_TOOL,
             attribute: null,

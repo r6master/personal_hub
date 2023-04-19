@@ -323,13 +323,18 @@ module.exports = (app) => {
         const pan = contents_control.rows.find(
           (element) => element.mode === 'pan'
         );
+        const timeline = contents_control.rows.find(
+          (element) => element.mode === 'timeline'
+        );
         const markups = contents_markup.rows.filter(
           (item) => item.content_id === element.id
         );
 
         content = {
-          id: element.id,
+          space_content_id: element.id,
           info: {
+            id: element.id,
+            content_id: element.resource_id,
             type: element.type,
             title: element.title,
             description: element.description,
@@ -351,6 +356,8 @@ module.exports = (app) => {
                     y: 0,
                   },
             zoom: zoom && zoom.data.ratio * 100,
+            is_play: timeline && timeline.data.isPlay,
+            timeline: timeline && timeline.data.timeline,
           },
           markups: markups,
           is_activated: false,
