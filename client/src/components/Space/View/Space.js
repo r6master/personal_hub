@@ -64,7 +64,8 @@ import {
     updateSpaceLocalDevice,
     setSpace,
     removeSpaceTempSelectNote,
-    setSpaceContentIsFollow
+    setSpaceContentIsFollow,
+    updateSpaceNoteRead,
 } from '../../../actions';
 
 const Space = props => {
@@ -108,6 +109,7 @@ const Space = props => {
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
+    const [newNotes, setNewNotes] = React.useState(false); 
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -122,6 +124,11 @@ const Space = props => {
         border: 'none',
         cursor: 'pointer',
     });
+
+    React.useEffect(() => {
+        const newNoteList = space.notes?.filter(el => el.isRead === false);
+        setNewNotes(newNoteList);
+    }, [space.notes])
 
     React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
@@ -449,11 +456,21 @@ const Space = props => {
         }
     };
 
-    const handleNoteClick = () => {
+    const handleNoteClick = async () => {
         setIsNotes(!isNotes);
         if (!isNotes) {
             setIsChat(false);
         }
+        if (newNotes.length > 0) {
+            const notes = newNotes.map(el => el.id);
+            const request = await axios.put(`/api/note_read`, {notes: notes}, await checkTokenExpire());
+            const {is_success} = request.data;
+            console.log(request.data)
+            if (is_success) {
+                dispatch(updateSpaceNoteRead(notes));
+            }
+        }
+
     };
 
     const handleMicClick = value => {
@@ -815,6 +832,7 @@ const Space = props => {
                                         }
                                     />
                                 }
+                                isNotification={newNotes.length > 0 ? true : false}
                             />
                         }
                         {

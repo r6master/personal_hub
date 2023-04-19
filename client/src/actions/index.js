@@ -2078,6 +2078,16 @@ export const updateSpaceNote = note => ({
     payload: note,
 });
 
+export const removeSpaceNote = id => ({
+    type: types.REMOVE_SPACE_NOTE,
+    payload: id,
+});
+
+export const updateSpaceNoteRead = notes => ({
+    type: types.UPDATE_SPACE_NOTE_READ,
+    payload: notes,
+});
+
 export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
     payload: tempNote,

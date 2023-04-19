@@ -160,6 +160,8 @@ export const USER_INVITED = 'user_invited';
 export const NOTE_ADD='note_add';
 export const NOTE_ADDED='note_added';
 export const USER_NOTE_ADD='user_note_add'
+export const NOTE_EDIT='note_edit';
+export const NOTE_DELETE='note_delete';
 
 export const CHAT='chat';
 export const CONTENT_REQUEST='content_request';

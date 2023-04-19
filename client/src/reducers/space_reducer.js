@@ -29,7 +29,9 @@ import {
     REMOVE_SPACE_TEMP_SELECT_NOTE,
     UPDATE_SPACE_AGORA_USER,
     REMOVE_SPACE_AGORA_USER,
-    SET_SPACE_CONTENT_IS_FOLLOW
+    SET_SPACE_CONTENT_IS_FOLLOW,
+    REMOVE_SPACE_NOTE,
+    UPDATE_SPACE_NOTE_READ,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -796,22 +798,46 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_NOTE: {
             let notes = state.notes ? state.notes : [];
-            const isNew = notes.findIndex(content => content.id === payload.id);
-            if (isNew === -1) {
+            const idx = notes.findIndex(content => content.id === payload.id);
+            if (idx === -1) {
                 notes.unshift(payload);
                 return {
                     ...state,
                     notes: notes,
                 };
             } else {
-                notes[isNew] = {
-                    ...notes[isNew],
+                notes[idx] = {
+                    ...notes[idx],
                     ...payload,
                 };
                 return {
                     ...state,
                     notes: notes,
                 };
+            }
+        }
+
+        case REMOVE_SPACE_NOTE : {
+            let notes = state.notes;
+            notes = notes.filter(el => el.id !== payload.id);
+            return {
+                ...state,
+                notes: notes,
+            }
+        }
+
+        case UPDATE_SPACE_NOTE_READ: {
+            let notes = state.notes;
+            for (let noteId of payload.notes) {
+                const idx = notes.findIndex(el => el.id === noteId);
+                notes[idx] = {
+                    ...notes[idx],
+                    isRead: true,
+                };
+            }
+            return {
+                ...state,
+                notes: notes,
             }
         }
 
@@ -893,6 +919,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.contentId);
             delete contents[idx]?.tempData.note;
+            return {
+                ...state,
+                contents: contents
+            }
         }
 
         case UPDATE_SPACE_TEMP_SELECT_NOTE: {
@@ -943,6 +973,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents;
             const idx = contents.findIndex(content => content.id === payload.contentId);
             delete contents[idx]?.tempData?.selectedObject;
+            return {
+                ...state,
+                contents: contents,
+            }
         }
 
         default:

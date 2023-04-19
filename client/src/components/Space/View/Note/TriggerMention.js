@@ -5,9 +5,7 @@ import Highlighter from 'react-highlight-words';
 import { TextareaAutosize } from '@mui/material';
 
 const TriggerMention = props => {
-    const { users, value, setValue, placeholder, limit, classList, isAutoSize, handleSelectMention } = props;
-
-    const [nameList, setNameList] = React.useState([]);
+    const { users, value, setValue, placeholder, limit, classList, isAutoSize, handleSelectMention, nameList, setNameList } = props;
 
     const inputRef = React.useRef(null);
 
@@ -104,13 +102,13 @@ const TriggerMention = props => {
                     <>
                         <UserAvatar
                             user={{
-                                first_name: entry.firstName,
-                                last_name: entry.lastName,
-                                profile_url: entry.profileUrl,
+                                first_name: entry.first_name,
+                                last_name: entry.last_name,
+                                profile_url: entry.profile_url,
                             }}
                             size={24}
                         />
-                        {entry.firstName} {entry.lastName}
+                        {entry.first_name} {entry.last_name}
                     </>
                 );
                 render(item, entryItem);
@@ -138,7 +136,7 @@ const TriggerMention = props => {
             if (start.length + end.length + name.length + 1 > limit) return null;
             setValue(`${start}@${name}${end}`);
             setNameList((prev) =>  [...prev, {value : `@${name}`, key: key}]);
-            handleSelectMention({key: key, value: `@${name}`});
+            // handleSelectMention({key: key, value: `@${name}`});
         };
 
         const clickItem = e => {
@@ -182,6 +180,7 @@ const TriggerMention = props => {
                     offsetTop + offsetHeight - parseInt(lineHeight, 10),
                 );
                 const mentionBoxPos = input.__CUSTOM_UI.getBoundingClientRect();
+                console.log(mentionBoxPos)
                 if (newTop + mentionBoxPos.height >= offsetHeight + offsetTop + 32) {
                     newTop = newTop - mentionBoxPos.height - 32;
                 }

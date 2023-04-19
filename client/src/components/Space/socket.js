@@ -18,6 +18,7 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    removeSpaceNote,
     updateSpaceAgoraUser,
 } from '../../actions';
 import * as types from './type';
@@ -215,6 +216,24 @@ export const subscribeHubSocket = (
                 }),
             );
         }
+
+        if (transaction.event === types.NOTE_EDIT) {
+            dispatch(
+                updateSpaceNote({
+                    id: transaction.data.id,
+                    timeUpdated: transaction.data.time_updated,
+                    description: transaction.data.description,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_DELETE) {
+            dispatch(
+                removeSpaceNote({
+                    id: transaction.data.id,
+                }),
+            );
+        }
     });
 
     socket.on('disconnect', () => {
@@ -309,6 +328,14 @@ export const notifyUpdateNavigation = data => {
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
+
+export const notifyEditNote = data => {
+    socketSender(false, types.NOTE_EDIT, {...data});
+}
+
+export const notifyDeleteNote = data => {
+    socketSender(false, types.NOTE_DELETE, {...data});
+}
 
 export const notifyAgora = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });
