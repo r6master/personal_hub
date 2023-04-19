@@ -226,11 +226,11 @@ const Space = props => {
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
                     ...result.users.attendees[id],
-                    info:{
+                    info: {
                         firstName: result.users.attendees[id].info.first_name,
-                        lastName:result.users.attendees[id].info.last_name,
-                        email:result.users.attendees[id].info.email,
-                        profileUrl: result.users.attendees[id].info.profile_url
+                        lastName: result.users.attendees[id].info.last_name,
+                        email: result.users.attendees[id].info.email,
+                        profileUrl: result.users.attendees[id].info.profile_url,
                     },
                     status: {
                         networkStream: null,
@@ -245,32 +245,44 @@ const Space = props => {
             for (let key in result.contents) {
                 result.contents[key] = {
                     ...result.contents[key],
-                    info:{
+                    info: {
                         ...result.contents[key].info,
-                        thumbnailUrl: result.contents[key].info.thumbnail_url
+                        thumbnailUrl: result.contents[key].info.thumbnail_url,
+                    },
+                    control: {
+                        ...result.contents[key].control,
+                        isPlay: result.contents[key].control.is_play,
                     },
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents
-                }
+                    subContents: result.contents[key].sub_contents,
+                };
+                delete result.contents[key].control.is_play;
                 delete result.contents[key].open_by;
                 delete result.contents[key].is_activated;
                 delete result.contents[key].sub_contents;
             }
 
             for (let key in result.notes) {
-                result.notes[key] ={
+                result.notes[key] = {
                     ...result.notes[key],
                     timeCreated: result.notes[key].time_created,
                     openBy: {
                         ...result.notes[key].open_by,
-                        profileUrl: result.notes[key].open_by.profile_url
-                    }
-                }
+                        profileUrl: result.notes[key].open_by.profile_url,
+                    },
+                };
                 delete result.notes[key].open_by;
             }
 
             dispatch(setSpace(result));
+
+            if(result.contents.length>0){
+                dispatch(setSpaceActivatedContent({
+                    ...result.contents[result.contents.length-1],
+                    isActivated: true
+                }))
+            }
 
             subscribeHubSocket(
                 dispatch,
@@ -343,7 +355,7 @@ const Space = props => {
         const content = space.contents.find(element => element.isActivated === true);
         nofityTakeControl();
         if (content) {
-            notifyActivateContent(content.id);
+            notifyActivateContent(content.info.id);
         }
     };
 
@@ -764,7 +776,7 @@ const Space = props => {
                             space.contents &&
                             space.contents.map(element => (
                                 <ContentListItem
-                                    key={element.id}
+                                    key={element.info.id}
                                     content={element}
                                     onClick={handleContentCloseClick}
                                     isControl={space.users.controller === currentUser.data.id}
@@ -1079,16 +1091,18 @@ const Space = props => {
                         {renderContentList()} */}
                         {renderContentContainer()}
                         <div ref={ref} className="ContentsScreen">
-                            {space.activatedContent && !space.activatedContent.id && (
-                                <>
-                                    <img
-                                        alt="temp-screen"
-                                        id="EmptyScreen"
-                                        src="/icon/EmptySpace.png"
-                                    />
-                                    {note ? <img className="NoteImage" src={note.url} /> : null}
-                                </>
-                            )}
+                            {space.activatedContent &&
+                                (!space.activatedContent.info ||
+                                !space.activatedContent.info.id) && (
+                                    <>
+                                        <img
+                                            alt="temp-screen"
+                                            id="EmptyScreen"
+                                            src="/icon/EmptySpace.png"
+                                        />
+                                        {note ? <img className="NoteImage" src={note.url} /> : null}
+                                    </>
+                                )}
                             <div
                                 className="Contents"
                                 style={{

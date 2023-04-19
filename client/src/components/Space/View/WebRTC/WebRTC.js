@@ -268,7 +268,7 @@ const WebRTC = props => {
                             if (isNote) {
                                 dispatch(
                                     updateSpaceTempNote({
-                                        contentId: content.id,
+                                        contentId: content.info.id,
                                         imageContentId: result.imageContentId,
                                         url: result.url,
                                     }),
@@ -455,7 +455,7 @@ const WebRTC = props => {
                 if (!isMobile) {
                     if (localTracks.current.videoTrack)
                         localTracks.current.videoTrack.on('track-ended', () => {
-                            notifyCloseContent(content.id);
+                            notifyCloseContent(content.info.id);
                         });
                 }
             }

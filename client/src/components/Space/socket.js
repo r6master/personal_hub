@@ -126,15 +126,28 @@ export const subscribeHubSocket = (
             let content = transaction.data;
             content = {
                 ...content,
+                spaceContentId: content.space_content_id,
                 info: {
                     ...content.info,
+                    id: content.info.id,
+                    contentId: content.info.content_id,
                     thumbnailUrl: content.info.thumbnail_url,
+                },
+                control: {
+                    ...content.control,
+                    isPlay:
+                        content.control && content.control.is_play
+                            ? content.control.is_play
+                            : false,
                 },
                 openBy: {
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
             };
+            delete content.space_content_id;
+            delete content.info.content_id;
+            delete content.control.is_play;
             delete content.info.thumbnail_url;
             delete content.open_by;
             dispatch(updateSpaceContent({ ...content, isActivated: true }));
@@ -147,7 +160,7 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CONTENT_ACTIVATE) {
             const activateContent = store
                 .getState()
-                .space.contents.find(element => element.id === transaction.data.content_id);
+                .space.contents.find(element => element.info.id === transaction.data.content_id);
             dispatch(setSpaceActivatedContent(activateContent));
         }
 
@@ -208,9 +221,9 @@ export const subscribeHubSocket = (
                     url: transaction.data.url,
                     type: transaction.data.type,
                     openBy: {
-                        id:transaction.data.open_by.id,
+                        id: transaction.data.open_by.id,
                         name: transaction.data.open_by.name,
-                        profileUrl: transaction.data.open_by.profile_url
+                        profileUrl: transaction.data.open_by.profile_url,
                     },
                 }),
             );
