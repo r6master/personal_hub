@@ -292,17 +292,17 @@ const spaceNoteAdd = async (data) => {
     let addedNote = await query.get_note_item_by_id(item.rows[0].id, data.creator_id);
 
     const result = {
-      description: items.rows[0].description,
-      id: items.rows[0].id,
-      time_created: items.rows[0].time_created,
-      title: items.rows[0].title,
-      url: await storage.convertResourceAddress(items.rows[0].url),
-      type: items.rows[0].type,
+      description: addedNote.rows[0].description,
+      id: addedNote.rows[0].id,
+      time_created: addedNote.rows[0].time_created,
+      title: addedNote.rows[0].title,
+      url: await storage.convertResourceAddress(addedNote.rows[0].url),
+      type: addedNote.rows[0].type,
       open_by: {
-        id: items.rows[0].creator_id,
-        name: `${items.rows[0].first_name} ${items.rows[0].last_name}`,
+        id: addedNote.rows[0].creator_id,
+        name: `${addedNote.rows[0].first_name} ${addedNote.rows[0].last_name}`,
         profile_url: await storage.convertResourceAddress(
-          items.rows[0].profile_url
+            addedNote.rows[0].profile_url
         ),
       },
       thread: {
