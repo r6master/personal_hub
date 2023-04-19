@@ -4152,7 +4152,7 @@ const query = {
     return pool.query(
       `
         SELECT 
-            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, u.first_name, u.last_name, u.profile_url,
+            NI.id AS id, NI.creator_id, NI.title, NI.description, NI.time_created, NI.time_updated, u.first_name, u.last_name, u.profile_url,
             CONCAT(RS.folder, '/', RS.id, '/', RS.file_name) AS url, CT.name as type,
             CASE WHEN NR.time_read IS NOT NULL THEN true ELSE false END AS is_read
             FROM note_item AS NI
