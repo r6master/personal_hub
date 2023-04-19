@@ -117,22 +117,18 @@ const Space = props => {
     const [isSound, setIsSound] = React.useState(true);
     const [isSplitView, setIsSplitView] = React.useState(false);
 
-    const [splitContents, setSplitContents] = React.useState([
-        {
-            space_content_id: null,
-            screen_ratio: null,
-        },
-        { space_content_id: null, screen_ratio: null },
-    ]);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
 
     // 임시 Splitview 코드 //
     React.useEffect(() => {
         if (space.space_option?.split_screen) {
-            console.log('split');
             setIsSplitView(true);
         }
+        // if (!space.space_option?.split_screen) {
+        //     setIsSplitView(false);
+        // }
     }, [space.space_option]);
+
     // React.useEffect(() => {
     //     if (isSplitView === false) {
     //         setSplitContents(prevState => {
@@ -238,6 +234,7 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
+            console.log(result);
             result = {
                 info: {
                     ...result.info,
@@ -247,6 +244,7 @@ const Space = props => {
                 users: result.users,
                 contents: result.contents,
                 notes: result.notes,
+                space_option: result.space_option,
                 agora: {
                     ...result.agora,
                     agoraAppid: result.agora.agora_appid,
@@ -262,11 +260,11 @@ const Space = props => {
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
                     ...result.users.attendees[id],
-                    info:{
+                    info: {
                         firstName: result.users.attendees[id].info.first_name,
-                        lastName:result.users.attendees[id].info.last_name,
-                        email:result.users.attendees[id].info.email,
-                        profileUrl: result.users.attendees[id].info.profile_url
+                        lastName: result.users.attendees[id].info.last_name,
+                        email: result.users.attendees[id].info.email,
+                        profileUrl: result.users.attendees[id].info.profile_url,
                     },
                     status: {
                         networkStream: null,
@@ -281,28 +279,28 @@ const Space = props => {
             for (let key in result.contents) {
                 result.contents[key] = {
                     ...result.contents[key],
-                    info:{
+                    info: {
                         ...result.contents[key].info,
-                        thumbnailUrl: result.contents[key].info.thumbnail_url
+                        thumbnailUrl: result.contents[key].info.thumbnail_url,
                     },
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents
-                }
+                    subContents: result.contents[key].sub_contents,
+                };
                 delete result.contents[key].open_by;
                 delete result.contents[key].is_activated;
                 delete result.contents[key].sub_contents;
             }
 
             for (let key in result.notes) {
-                result.notes[key] ={
+                result.notes[key] = {
                     ...result.notes[key],
                     timeCreated: result.notes[key].time_created,
                     openBy: {
                         ...result.notes[key].open_by,
-                        profileUrl: result.notes[key].open_by.profile_url
-                    }
-                }
+                        profileUrl: result.notes[key].open_by.profile_url,
+                    },
+                };
                 delete result.notes[key].open_by;
             }
 
@@ -978,12 +976,11 @@ const Space = props => {
         }
     };
 
-    const handleSplitContents = contents => {
-        setSplitContents(contents);
-    };
-
     const handleSplitView = content => {
-        const split_screen = JSON.stringify([{ ...content, screen_ratio: 0.5 }, null]);
+        const split_screen = JSON.stringify([
+            { id: content.id, screen_ratio: 0.5 },
+            { id: null, screen_ratio: 0.5 },
+        ]);
         notifySplitContent(split_screen);
     };
 
@@ -1160,13 +1157,10 @@ const Space = props => {
                                     <SplitViewer
                                         setIsSplitView={setIsSplitView}
                                         isSplitView={isSplitView}
-                                        // initContent={space.activatedContent}
-                                        splitContents={splitContents}
-                                        // onSetContent={handleSplitContents}
                                         isFollow={isFollow}
-                                        isQuickCapture={isQuickCapture}
-                                        setIsQuickCapture={setIsQuickCapture}
-                                        isNote={isNote}
+                                        // isQuickCapture={isQuickCapture}
+                                        // setIsQuickCapture={setIsQuickCapture}
+                                        // isNote={isNote}
                                         setNotificationStatus={setNotificationStatus}
                                         notificationStatus={notificationStatus}
                                     />

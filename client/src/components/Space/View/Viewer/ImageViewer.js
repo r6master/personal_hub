@@ -157,15 +157,17 @@ const ImageViewer = props => {
             isControl,
         );
         if (zoom.current !== content.control.zoom) {
-            console.log('@@', content.control.zoom, stdRatio);
             changeZoom(fabricObject.current, content.control.zoom * stdRatio);
         }
+    }, [content.control.zoom]);
 
+    React.useEffect(() => {
+        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
         if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
             syncPan(content.control.pan, zoom.current * 0.01);
             pan.current = content.control.pan;
         }
-    }, [content.control]);
+    }, [content.control.pan]);
 
     //image가 activate 되었을때
     React.useEffect(() => {
@@ -1459,7 +1461,6 @@ const ImageViewer = props => {
     };
 
     const resizePosition = () => {
-        console.log('resizez');
         if (!document.getElementById(`scroll-${content.id}`) || !imageRef.current) return;
         let width = originImage.current?.width * zoom.current * 0.01;
         let height = originImage.current?.height * zoom.current * 0.01;

@@ -15,51 +15,50 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
 import Switch from '../../../Common/Icon/Switch';
 import EndSplit from '../../../Common/Icon/EndSplit';
-import { notifySplitContent } from '../../socket';
+import { notifyActivateContent, notifyRemoveSplitContent, notifySplitContent } from '../../socket';
 const SplitViewer = props => {
-    const {
-        // splitContents,
-        // onSetContent,
-        // initContent,
-        setIsSplitView,
-        isSplitView,
-        isFollow,
-        setNotificationStatus,
-        notificationStatus,
-    } = props;
+    const { setIsSplitView, isSplitView, isFollow, setNotificationStatus, notificationStatus } =
+        props;
     const dispatch = useDispatch();
     const space = useSelector(state => state.space);
-    const splitContents = useSelector(state => state.space.space_option?.split_screen);
+    const splitContents = useSelector(state => state.space?.space_option?.split_screen);
     // const splitContents = [];
     const currentUser = useSelector(state => state.current_user);
 
     const splitViewer = React.useRef(null);
-    const resizeRef = React.useRef(null);
     const leftRef = React.useRef(null);
     const rightRef = React.useRef(null);
+    const windowRef = React.useRef(null);
+    const resizeRef = React.useRef(null);
 
     const [activeScreen, setActiveScreen] = React.useState(null);
     const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
-    // const [splitContents, setSplitContents] = React.useState([]);
-    // const [contents, setContents] = React.useState([]);
 
     const LEFT_SCREEN_NUMBER = 0;
     const RIGHT_SCREEN_NUMBER = 1;
 
-    // React.useEffect(() => {
-
-    // }, []);
     React.useEffect(() => {
+        // console.log(splitContents);
         // 분할화면 첫 시작시 한 쪽이 빈화면일 때 처리
-        if (splitContents && splitContents[1] === null) {
+        if (splitContents && splitContents[1].id === null) {
             setActiveScreen(1);
             dispatch(resetSpaceActivatedContent());
+        }
+
+        if (
+            (splitContents && windowRef.current) ||
+            space.users.controller !== currentUser.data.id
+        ) {
+            windowRef.current.resize([
+                splitContents[0]?.screen_ratio * splitViewer.current?.clientWidth,
+                splitContents[1]?.screen_ratio * splitViewer.current?.clientWidth,
+            ]);
         }
     }, [splitContents]);
 
     React.useEffect(() => {
         // 분할화면 사용중 새로고침 될때 처리
-        if (splitContents && splitContents[1] !== null && space.activatedContent.id !== null) {
+        if (splitContents && splitContents[1].id !== null && space.activatedContent.id !== null) {
             splitContents.forEach((content, index) => {
                 if (content.id === space.activatedContent.id) {
                     setActiveScreen(index);
@@ -68,103 +67,111 @@ const SplitViewer = props => {
         }
     }, [space.activatedContent, splitContents]);
 
-    /* React.useEffect(() => {
-    if (space.activatedContent?.id) return;
-    if (splitContents.length) console.log(space.activatedContent?.id, splitContents[0]?.id);
-    if (splitContents && space.activatedContent.id === splitContents[0].id) {
-        setActiveScreen(LEFT_SCREEN_NUMBER);
-    } else {
-        setActiveScreen(RIGHT_SCREEN_NUMBER);
-    }
-    }, []); */
-
-    // React.useEffect(() => {
-    //     return () => {
-    //         if (space.activatedContent.id === null) {
-    //             const nonActiveScreen = activeScreen === 0 ? 1 : 0;
-    //             dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
-    //             dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
-    //         }
-    //     };
-    // }, [isSplitView]);
-
-    // React.useEffect(() => {
-    //     if (splitViewer.current) {
-    //         resizeRef.current = document.querySelector('.sash-container');
-    //     }
-    // }, [splitViewer.current]);
-
-    // React.useEffect(() => {
-    //     // window의 너비가 split viewer 화면의  20% 보다 작아지면 화면 분할 종료
-    //     if (resizeRef.current) {
-    //         const splitViewerWidth = splitViewer.current?.clientWidth;
-
-    //         resizeRef.current.addEventListener('click', e => {
-    //             if (
-    //                 leftRef.current?.clientWidth < splitViewerWidth * 0.2 ||
-    //                 rightRef.current?.clientWidth < splitViewerWidth * 0.2
-    //             ) {
-    //                 setIsSplitView(false);
-    //             }
-    //         });
-    //     }
-    // }, [resizeRef.current]);
-
-    // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
     React.useEffect(() => {
+        // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
         if (!splitContents) return;
         const activatedContent = space.activatedContent;
 
         const leftContent = splitContents[0];
         const rightContent = splitContents[1];
+        if (activatedContent.id === leftContent?.id || activatedContent.id === rightContent?.id)
+            return;
 
         if (
             leftRef.current?.className === 'activated' &&
             activatedContent.id !== rightContent?.id
         ) {
             const split_screen = JSON.stringify([
-                { ...activatedContent, screen_ratio: 0.5 },
-                rightContent ? { ...rightContent, isActivated: false } : rightContent,
+                { id: activatedContent.id, screen_ratio: leftContent.screen_ratio },
+                rightContent,
             ]);
 
-            console.log('left active', rightContent);
             notifySplitContent(split_screen);
         }
         if (
             rightRef.current?.className === 'activated' &&
-            activatedContent.id !== splitContents[0]?.id &&
-            activatedContent.id !== null
+            activatedContent.id !== leftContent?.id
+            // &&
+            // activatedContent.id !== null
         ) {
             const split_screen = JSON.stringify([
-                leftContent ? { ...leftContent, isActivated: false } : leftContent,
-
-                { ...activatedContent, screen_ratio: 0.5 },
+                leftContent,
+                { id: activatedContent.id, screen_ratio: rightContent.screen_ratio },
             ]);
-            console.log('left active', leftContent);
+
             notifySplitContent(split_screen);
         }
     }, [space.activatedContent]);
 
+    // React.useEffect(() => {
+    //     return () => {
+    //         if (space.activatedContent.id === null) {
+    //             const nonActiveScreen = activeScreen === 0 ? 1 : 0;
+
+    //             const content = space.contents.find(content => {
+    //                 return content.id === splitContents[nonActiveScreen]?.id;
+    //             });
+
+    //             dispatch(setSpaceActivatedContent(content));
+    //         }
+    //     };
+    // }, [isSplitView]);
+
+    React.useEffect(() => {
+        if (splitViewer.current) {
+            resizeRef.current = document.querySelector('.sash-container');
+        }
+    }, [splitViewer.current]);
+
+    React.useEffect(() => {
+        if (resizeRef.current) {
+            const splitViewerWidth = splitViewer.current?.clientWidth;
+
+            resizeRef.current.addEventListener('click', e => {
+                const leftWindow = leftRef.current?.clientWidth;
+                const rightWindow = rightRef.current?.clientWidth;
+                const leftRatio = leftWindow / splitViewerWidth;
+                const rightRatio = rightWindow / splitViewerWidth;
+
+                const split_screen = JSON.stringify([
+                    { id: splitContents[0]?.id, screen_ratio: leftRatio },
+                    { id: splitContents[1].id, screen_ratio: rightRatio },
+                ]);
+
+                notifySplitContent(split_screen);
+            });
+        }
+    }, [resizeRef.current]);
+
     // 클릭된 콘텐츠 활성화
     const handleClickContent = contentOrder => {
         if (space.users.controller !== currentUser.data.id) return;
-        const leftContent = splitContents[0];
-        const rightContent = splitContents[1];
+        const leftContentID = splitContents[0]?.id;
+        const rightContentID = splitContents[1]?.id;
 
         if (contentOrder === LEFT_SCREEN_NUMBER) {
             setActiveScreen(LEFT_SCREEN_NUMBER);
-            if (space.activatedContent.id === leftContent?.id) return;
+            console.log(space.activatedContent.id, leftContentID);
+            if (space.activatedContent.id === leftContentID) return;
 
-            dispatch(setSpaceActivatedContent(leftContent));
+            const content = space.contents.find(content => {
+                return content.id === splitContents[contentOrder]?.id;
+            });
+            console.log('left', content);
+
+            notifyActivateContent(content.id);
         } else {
             setActiveScreen(RIGHT_SCREEN_NUMBER);
-            if (space.activatedContent.id === rightContent?.id || !rightContent?.id) return;
+            if (space.activatedContent.id === rightContentID || !rightContentID) return;
 
-            dispatch(setSpaceActivatedContent(rightContent));
+            const content = space.contents.find(content => {
+                return content.id === splitContents[contentOrder]?.id;
+            });
+
+            notifyActivateContent(content.id);
         }
     };
 
-    //
     // const handleWindowSizeChange = e => {
 
     //     const leftWindowWidth = e[0];
@@ -194,7 +201,6 @@ const SplitViewer = props => {
             content.info?.type === types.IMAGE_TOOL ||
             content.info?.type === types.QUICK_CAPTURE_TOOL
         ) {
-            console.log('##', content.info.title);
             return (
                 <ImageViewer
                     content={content}
@@ -227,40 +233,56 @@ const SplitViewer = props => {
         }
     };
 
-    // const handleScreenSwitch = e => {
-    //     e.stopPropagation();
-    //     onSetContent([splitContents[1], splitContents[0]]);
-    //     setIsContentTabMenu(false);
-    //     setActiveScreen(prev => {
-    //         return LEFT_SCREEN_NUMBER ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
-    //     });
-    // };
+    const handleScreenSwitch = e => {
+        e.stopPropagation();
 
-    // const handleEndSplit = e => {
-    //     e.stopPropagation();
-    //     if (activeScreen === LEFT_SCREEN_NUMBER) {
-    //         dispatch(setSpaceActivatedContent(splitContents[1]));
-    //         setIsSplitView(false);
-    //     } else {
-    //         dispatch(setSpaceActivatedContent(splitContents[0]));
-    //         setIsSplitView(false);
-    //     }
-    // };
+        const split_screen = JSON.stringify([splitContents[1], splitContents[0]]);
+
+        notifySplitContent(split_screen);
+
+        setIsContentTabMenu(false);
+        setActiveScreen(prev => {
+            return LEFT_SCREEN_NUMBER ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
+        });
+    };
+
+    const handleEndSplit = e => {
+        e.stopPropagation();
+
+        const nonActiveScreen = activeScreen === 0 ? 1 : 0;
+
+        notifyRemoveSplitContent();
+        notifyActivateContent(splitContents[nonActiveScreen].id);
+        // dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
+        setIsSplitView(false);
+    };
 
     return (
         <div className="SplitViewer" ref={splitViewer}>
             <Allotment
-            //  onChange={handleWindowSizeChange}
+                ref={windowRef}
+                defaultSizes={
+                    splitContents && [
+                        splitContents[0]?.screen_ratio,
+                        splitContents[1]?.screen_ratio,
+                    ]
+                }
+                // separator={space.users.controller === currentUser.data.id ? true : false}
+
+                //  onChange={handleWindowSizeChange}
             >
-                {splitContents?.length !== 0 &&
-                    splitContents?.map((content, index) => {
+                {splitContents &&
+                    splitContents?.map((splitContent, index) => {
+                        const content = space.contents.find(content => {
+                            return content.id === splitContent?.id;
+                        });
+
                         return (
                             <Allotment.Pane
                                 key={`split-${content?.id}`}
                                 minSize={splitViewer.current?.clientWidth * 0.17}
                             >
                                 <div
-                                    // onClick={e => handleClickContent(e)}
                                     onClick={e => handleClickContent(index)}
                                     id={
                                         index === LEFT_SCREEN_NUMBER
@@ -295,14 +317,14 @@ const SplitViewer = props => {
                                                     <div className="ContentTabMenu">
                                                         <div
                                                             className="ContentTabMenuButton"
-                                                            // onClick={handleScreenSwitch}
+                                                            onClick={handleScreenSwitch}
                                                         >
                                                             <Switch />
                                                             <span className="Body1">Switch</span>
                                                         </div>
                                                         <div
                                                             className="ContentTabMenuButton"
-                                                            // onClick={handleEndSplit}
+                                                            onClick={handleEndSplit}
                                                         >
                                                             <EndSplit />
                                                             <span className="Body1">End Split</span>

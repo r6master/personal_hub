@@ -20,6 +20,7 @@ import {
     updateSpaceNote,
     updateSpaceSplitScreen,
     updateSpaceAgoraUser,
+    removeSpaceSplitScreen,
 } from '../../actions';
 import * as types from './type';
 
@@ -54,7 +55,7 @@ export const subscribeHubSocket = (
     });
 
     socket.on('zinno_event', async transaction => {
-        console.log('content nav', transaction);
+        console.log('!~!!', transaction);
         if (transaction.event === types.SPACE_JOIN) {
             const users = transaction.data;
             for (let id of Object.keys(users.user)) {
@@ -147,6 +148,7 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
+            console.log({ transaction });
             const activateContent = store
                 .getState()
                 .space.contents.find(element => element.id === transaction.data.content_id);
@@ -210,9 +212,9 @@ export const subscribeHubSocket = (
                     url: transaction.data.url,
                     type: transaction.data.type,
                     openBy: {
-                        id:transaction.data.open_by.id,
+                        id: transaction.data.open_by.id,
                         name: transaction.data.open_by.name,
-                        profileUrl: transaction.data.open_by.profile_url
+                        profileUrl: transaction.data.open_by.profile_url,
                     },
                 }),
             );
@@ -220,6 +222,9 @@ export const subscribeHubSocket = (
 
         if (transaction.event === types.UPDATE_SPACE_SPLIT_SCREEN) {
             dispatch(updateSpaceSplitScreen(transaction.data));
+        }
+        if (transaction.event === types.REMOVE_SPACE_SPLIT_SCREEN) {
+            dispatch(removeSpaceSplitScreen(transaction.data));
         }
     });
 
@@ -241,7 +246,7 @@ export const subscribeHubSocket = (
 
 const socketSender = (isExceptSender, event, data, target_id) => {
     console.log(`send socket request (${Date.now()}) : ${event}`);
-
+    if (!socket) return;
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,
@@ -289,6 +294,7 @@ export const notifyCloseContent = content_id => {
 };
 
 export const notifyActivateContent = content_id => {
+    console.log(content_id, '!@#!$!@$');
     socketSender(true, types.CONTENT_ACTIVATE, { content_id });
 };
 
@@ -309,7 +315,6 @@ export const notifyClearMarkups = data => {
 };
 
 export const notifyUpdateNavigation = data => {
-    console.log('emit', data);
     socketSender(true, types.CONTENT_NAVIGATION, { ...data });
 };
 
@@ -318,10 +323,12 @@ export const notifyNote = data => {
 };
 
 export const notifySplitContent = split_screen => {
-    // console.log('socket', split_screen);
-
     socketSender(false, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
-}
+};
+export const notifyRemoveSplitContent = () => {
+    socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
+};
+
 export const notifyAgora = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });
 };

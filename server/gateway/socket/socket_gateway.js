@@ -172,6 +172,11 @@ io.on('connection', async (socket) => {
         data = transaction.data;
       }
 
+      if (transaction.event === commonTypes.CONTENT_NAVIGATION) {
+        await spaceContentProcessor.spaceContentAddControl(transaction.data);
+        data = transaction.data;
+      }
+
       if (transaction.event === commonTypes.UPDATE_SPACE_SPLIT_SCREEN) {
        
         const result = await spaceProcessor.updateSpaceSplitScreen(

@@ -26,7 +26,9 @@ import {
     UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_TEMP_NOTE,
     UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER
+    REMOVE_SPACE_AGORA_USER,
+    UPDATE_SPACE_SPLIT_SCREEN,
+    REMOVE_SPACE_SPLIT_SCREEN,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -814,9 +816,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_AGORA_USER: {
             let users = state.agora.users ? state.agora.users : {};
             let key = Object.keys(payload)[0];
-            for(let key of Object.keys(users)){
-                if(users[key] === payload[key]){
-                    delete users[key]
+            for (let key of Object.keys(users)) {
+                if (users[key] === payload[key]) {
+                    delete users[key];
                 }
             }
             users = {
@@ -856,7 +858,6 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         }
 
         case UPDATE_SPACE_SPLIT_SCREEN: {
-            console.log(payload);
             // let split_screen = state.space_option?.split_screen;
             return {
                 ...state,
@@ -864,6 +865,10 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     split_screen: payload,
                 },
             };
+        }
+        case REMOVE_SPACE_SPLIT_SCREEN: {
+            let split_option = state.space_option;
+            delete split_option['split_screen'];
         }
 
         default:
