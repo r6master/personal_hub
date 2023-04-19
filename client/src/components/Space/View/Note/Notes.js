@@ -20,7 +20,7 @@ import TriggerMention from './TriggerMention';
 
 const Notes = props => {
     const {
-        setIsNote,
+        setisNoteCapture,
         setIsNotes,
         isControl,
         setNotificationStatus
@@ -195,7 +195,7 @@ const Notes = props => {
     const handleAddNote = () => {
         if (contents.length > 0) {
             setIsAddMode(true);
-            setIsNote(true);
+            setisNoteCapture(true);
         } else {
             setNotificationStatus({
                 success: false,
@@ -304,7 +304,7 @@ const Notes = props => {
                         editingNote?.tempData.note &&
                         editingNote?.tempData.note.url ? (
                             <AddNote
-                                setIsNote={setIsNote}
+                                setisNoteCapture={setisNoteCapture}
                                 setEditingNote={setEditingNote}
                                 setIsAddMode={setIsAddMode}
                                 editingNote={editingNote}

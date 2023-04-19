@@ -48,7 +48,7 @@ const VideoViewer = props => {
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        isNote,
+        isNoteCapture,
         notificationStatus,
         setNotificationStatus,
     } = props;
@@ -205,7 +205,7 @@ const VideoViewer = props => {
     // }, [isControl]);
 
     React.useEffect(() => {
-        if (content.isActivated && (isQuickCapture || isNote)) {
+        if (content.isActivated && (isQuickCapture || isNoteCapture)) {
             handleVideoPlay(false);
             const ratio = getRatio(ref.current.videoWidth, ref.current.videoHeight);
             const canvas = document.createElement('canvas');
@@ -233,7 +233,7 @@ const VideoViewer = props => {
                         });
                     }
 
-                    if (isNote) {
+                    if (isNoteCapture) {
                         dispatch(
                             updateSpaceTempNote({
                                 contentId: content.id,
@@ -252,7 +252,7 @@ const VideoViewer = props => {
                 } else {
                     let content = '';
                     if (isQuickCapture) content = 'Quick Capture';
-                    if (isNote) content = 'Note';
+                    if (isNoteCapture) content = 'Note';
                     setNotificationStatus({
                         ...notificationStatus,
                         open: true,
@@ -262,7 +262,7 @@ const VideoViewer = props => {
                 }
             });
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture, isNoteCapture]);
 
     //toolbar option이 변경되었을때 tool option 설정
     const setToolEventHandler = (tool, fCanvas) => {

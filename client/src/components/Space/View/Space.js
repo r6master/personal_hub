@@ -81,7 +81,7 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
-    const [isNote, setIsNote] = React.useState(false);
+    const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
@@ -600,7 +600,7 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
@@ -621,7 +621,7 @@ const Space = props => {
                             isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
@@ -642,7 +642,7 @@ const Space = props => {
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             isQuickCapture={isQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
@@ -786,7 +786,7 @@ const Space = props => {
                 className={'RightSidebarContainer'}
                 style={{ height: isNotes || isChat ? '100%' : null }}
             >
-                {!isNotes && !isNote && !isChat && (
+                {!isNotes && !isNoteCapture && !isChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
                             onClick={handleChatClick}
@@ -879,7 +879,7 @@ const Space = props => {
                 {isNotes && (
                     <Notes
                         setIsNotes={setIsNotes}
-                        setIsNote={setIsNote}
+                        setisNoteCapture={setisNoteCapture}
                         isControl={space.users.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
                     />
@@ -1111,7 +1111,7 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
                                         isQuickCapture={isQuickCapture}
-                                        isNote={isNote}
+                                        isNoteCapture={isNoteCapture}
                                         setIsQuickCapture={setIsQuickCapture}
                                         isSound={isSound}
                                         isControl={space.users.controller === currentUser.data.id}

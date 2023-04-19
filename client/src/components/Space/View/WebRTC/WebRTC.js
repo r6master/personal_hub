@@ -33,7 +33,7 @@ const WebRTC = props => {
         isComponentReset,
         isQuickCapture,
         setIsQuickCapture,
-        isNote,
+        isNoteCapture,
         isSound,
         isControl,
     } = props;
@@ -217,7 +217,7 @@ const WebRTC = props => {
                         element.info.type === types.AR_CAM_TOOL),
             );
 
-            if (content && content.isActivated && (isQuickCapture || isNote)) {
+            if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
                 let video = null;
 
                 if (content.openBy.id === currentUserID) {
@@ -227,7 +227,7 @@ const WebRTC = props => {
                     video = document.getElementById('video_' + user.videoTrack._ID);
                 }
 
-                if (content && content.isActivated && (isQuickCapture || isNote)) {
+                if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
                     const ratio = getRatio(
                         video.videoWidth,
                         video.videoHeight,
@@ -265,7 +265,7 @@ const WebRTC = props => {
                                 });
                             }
 
-                            if (isNote) {
+                            if (isNoteCapture) {
                                 dispatch(
                                     updateSpaceTempNote({
                                         contentId: content.id,
@@ -284,7 +284,7 @@ const WebRTC = props => {
                         } else {
                             let content = '';
                             if (isQuickCapture) content = 'Quick Capture';
-                            if (isNote) content = 'Note';
+                            if (isNoteCapture) content = 'Note';
                             setNotificationStatus({
                                 ...notificationStatus,
                                 open: true,
@@ -298,7 +298,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e.message);
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture, isNoteCapture]);
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
         // When plugging in a device, switch to a device that is newly plugged in.

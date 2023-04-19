@@ -10,7 +10,7 @@ import { removeSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 
 const AddNote = props => {
-    const { setIsNote, setIsAddMode, setEditingNote, editingNote, setNotificationStatus } =
+    const { setisNoteCapture, setIsAddMode, setEditingNote, editingNote, setNotificationStatus } =
         props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
@@ -39,7 +39,7 @@ const AddNote = props => {
         setIsAddMode(false);
         setEditingNote(null);
         dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
-        setIsNote(false);
+        setisNoteCapture(false);
         // setNote(null);
     };
 
@@ -55,7 +55,7 @@ const AddNote = props => {
             description: description,
         });
         setIsAddMode(false);
-        setIsNote(false);
+        setisNoteCapture(false);
         // setNote(null);
         setEditingNote(null);
         dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
