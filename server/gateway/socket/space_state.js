@@ -14,7 +14,6 @@ spaces = {
         users: {
             user_id: {
                 socket_id: uuid,
-                agora_token:uuid,
                 agora_uid: int,
                 mic,
                 time_joined:epoch
@@ -90,7 +89,6 @@ exports.setUserState = (operation, spaceID, userID, key, data) => {
                     //init user
                     spaces[spaceID].users[userID] = {
                         socket_id: null,
-                        agora_token: null,
                         agora_uid: null,
                         mic : true,
                         time_joined: Date.now()
@@ -224,6 +222,28 @@ exports.getMarkupState = (spaceID, contentID) => {
 exports.getNoteState = (spaceID) => {
     try {
         return spaces[spaceID].notes;
+    } catch (error){
+        logger.error(error.message);
+        return null;
+    }
+}
+
+exports.getAgoraUserList = (spaceID) => {
+    try {
+        let result = {};
+        const users = spaces[spaceID].users;
+
+        for(let key of Object.keys(users)){
+
+            result = {
+                ...result,
+                [key]:{
+                    uid: users[key].agora_uid
+                }
+            }
+        }
+
+        return result;
     } catch (error){
         logger.error(error.message);
         return null;

@@ -19,6 +19,8 @@ import {
     setSpaceToolBar,
     resetContentMarkUps,
     updateSpaceTempNote,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup
 } from '../../../../actions';
 import {
     coordinateToPathRatio,
@@ -1126,7 +1128,7 @@ const PDFViewer = props => {
             attribute: null,
             data: { page: pageInfo.current.currentPage },
         };
-
+        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
@@ -1150,6 +1152,8 @@ const PDFViewer = props => {
         fabricObjects[page].renderAll();
 
         let markup_data = eventConvertData(e);
+        dispatch(updateSpaceContentMarkup(markup_data));
+        if (toolbar.mode === types.TEXT_TOOL) return;
         notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };

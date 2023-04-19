@@ -174,3 +174,6 @@ export const USER_SCREEN_SHARE = 'user_screen_share';
 
 export const SCREEN_SHOT = 'screen_shot';
 
+
+export const AGORA_JOIN = 'agora_join';
+export const AGORA_JOINED = 'agora_joined';

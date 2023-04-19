@@ -83,7 +83,6 @@ const Space = props => {
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
     const [isNote, setIsNote] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
-    const [isMember, setIsMember] = React.useState(false);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
         isOpen: false,
@@ -95,7 +94,6 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-
     const [isFollow, setIsFollow] = React.useState(true);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -193,12 +191,41 @@ const Space = props => {
             },
             await checkTokenExpire(),
         );
-        const { is_success, result, message } = request.data;
+
+        const { is_success, message } = request.data;
+        let { result } = request.data;
+
         if (is_success) {
-            const user = result.users.attendees[currentUser.data.id];
+            result = {
+                info: {
+                    ...result.info,
+                    companyId: result.info.company_id,
+                    privacyLevel: result.info.privacy_level,
+                },
+                users: result.users,
+                contents: result.contents,
+                notes: result.notes,
+                agora: {
+                    ...result.agora,
+                    agoraAppid: result.agora.agora_appid,
+                    agoraChannelName: result.agora.agora_channel_name,
+                },
+            };
+
+            delete result.info.company_id;
+            delete result.info.privacy_level;
+            delete result.agora.agora_appid;
+            delete result.agora.agora_channel_name;
+
             for (let id of Object.keys(result.users.attendees)) {
                 result.users.attendees[id] = {
                     ...result.users.attendees[id],
+                    info:{
+                        firstName: result.users.attendees[id].info.first_name,
+                        lastName:result.users.attendees[id].info.last_name,
+                        email:result.users.attendees[id].info.email,
+                        profileUrl: result.users.attendees[id].info.profile_url
+                    },
                     status: {
                         networkStream: null,
                         speaking: null,
@@ -209,7 +236,36 @@ const Space = props => {
                 };
             }
 
+            for (let key in result.contents) {
+                result.contents[key] = {
+                    ...result.contents[key],
+                    info:{
+                        ...result.contents[key].info,
+                        thumbnailUrl: result.contents[key].info.thumbnail_url
+                    },
+                    openBy: result.contents[key].open_by,
+                    isActivated: result.contents[key].is_activated,
+                    subContents: result.contents[key].sub_contents
+                }
+                delete result.contents[key].open_by;
+                delete result.contents[key].is_activated;
+                delete result.contents[key].sub_contents;
+            }
+
+            for (let key in result.notes) {
+                result.notes[key] ={
+                    ...result.notes[key],
+                    timeCreated: result.notes[key].time_created,
+                    openBy: {
+                        ...result.notes[key].open_by,
+                        profileUrl: result.notes[key].open_by.profile_url
+                    }
+                }
+                delete result.notes[key].open_by;
+            }
+
             dispatch(setSpace(result));
+
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -526,7 +582,8 @@ const Space = props => {
         let result = [];
 
         for (let i = 0; i < space.contents.length; i++) {
-            if (!space.contents[i]) return;
+            if (!space.contents[i] || !space.contents[i].info || !space.contents[i].info.type)
+                return;
 
             if (
                 space.contents[i].info.type === types.IMAGE_TOOL ||
@@ -713,6 +770,7 @@ const Space = props => {
                                     key={element.id}
                                     content={element}
                                     onClick={handleContentCloseClick}
+                                    isControl={space.users.controller === currentUser.data.id}
                                 />
                             ))}
                     </div>
@@ -1046,6 +1104,7 @@ const Space = props => {
 
                                 {space && space.info.id && (
                                     <WebRTC
+                                        isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
                                         currentUserID={currentUser.data.id}
                                         onOpenShareVideoSteam={handleOpenShareVideoSteam}
@@ -1054,6 +1113,8 @@ const Space = props => {
                                         isQuickCapture={isQuickCapture}
                                         isNote={isNote}
                                         setIsQuickCapture={setIsQuickCapture}
+                                        isSound={isSound}
+                                        isControl={space.users.controller === currentUser.data.id}
                                     />
                                 )}
                             </div>
