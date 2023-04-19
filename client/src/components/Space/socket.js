@@ -19,6 +19,7 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     updateSpaceSplitScreen,
+    updateSpaceAgoraUser,
 } from '../../actions';
 import * as types from './type';
 
@@ -43,22 +44,62 @@ export const subscribeHubSocket = (
     socket.on('connect', () => {
         if (process.env.REACT_APP_START_TYPE === 'development') {
             console.log('zinnoHUB socket connected');
-            if (!isAccess) {
-                socketSender(types.SPACE_CLOSE);
-                socket.disconnect();
-                return;
-            }
-            notifyJoinSpace(spaceId);
         }
+        if (!isAccess) {
+            socketSender(types.SPACE_CLOSE);
+            socket.disconnect();
+            return;
+        }
+        notifyJoinSpace(spaceId);
     });
 
     socket.on('zinno_event', async transaction => {
         console.log('content nav', transaction);
         if (transaction.event === types.SPACE_JOIN) {
-            if (transaction.data.controller) {
-                dispatch(setSpaceController(transaction.data.controller));
+            const users = transaction.data;
+            for (let id of Object.keys(users.user)) {
+                users.user[id] = {
+                    ...users.user[id],
+                    info: {
+                        firstName: users.user[id].info.first_name,
+                        lastName: users.user[id].info.last_name,
+                        email: users.user[id].info.email,
+                        profileUrl: users.user[id].info.profile_url,
+                    },
+                    status: {
+                        networkStream: null,
+                        speaking: null,
+                        mute: false,
+                        videoTrack: null,
+                        audioTrack: null,
+                    },
+                };
             }
-            dispatch(updateSpaceUser(transaction.data.user));
+
+            if (users.controller) {
+                dispatch(setSpaceController(users.controller));
+            }
+            dispatch(updateSpaceUser(users.user));
+        }
+
+        if (transaction.event === types.AGORA_JOIN) {
+            let uid = transaction.data.uid;
+            dispatch(
+                updateSpaceAgoraUser({
+                    [uid]: { userId: transaction.sender_id },
+                }),
+            );
+        }
+
+        if (transaction.event === types.AGORA_JOINED) {
+            for (let key of Object.keys(transaction.data)) {
+                let uid = transaction.data[key].uid;
+                dispatch(
+                    updateSpaceAgoraUser({
+                        [uid]: { userId: key },
+                    }),
+                );
+            }
         }
 
         if (transaction.event === types.SPACE_EXIT) {
@@ -84,7 +125,21 @@ export const subscribeHubSocket = (
             transaction.event === types.CAM_OPEN ||
             transaction.event === types.SCREEN_SHARE
         ) {
-            dispatch(updateSpaceContent({ ...transaction.data, isActivated: true }));
+            let content = transaction.data;
+            content = {
+                ...content,
+                info: {
+                    ...content.info,
+                    thumbnailUrl: content.info.thumbnail_url,
+                },
+                openBy: {
+                    ...content.open_by,
+                    profileUrl: content.open_by.profile_url,
+                },
+            };
+            delete content.info.thumbnail_url;
+            delete content.open_by;
+            dispatch(updateSpaceContent({ ...content, isActivated: true }));
         }
 
         if (transaction.event === types.CONTENT_CLOSE) {
@@ -154,7 +209,11 @@ export const subscribeHubSocket = (
                     title: transaction.data.title,
                     url: transaction.data.url,
                     type: transaction.data.type,
-                    openBy: transaction.data.openBy,
+                    openBy: {
+                        id:transaction.data.open_by.id,
+                        name: transaction.data.open_by.name,
+                        profileUrl: transaction.data.open_by.profile_url
+                    },
                 }),
             );
         }
@@ -262,6 +321,9 @@ export const notifySplitContent = split_screen => {
     // console.log('socket', split_screen);
 
     socketSender(false, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
+}
+export const notifyAgora = data => {
+    socketSender(true, types.AGORA_JOIN, { ...data });
 };
 
 export const unsubscribeHubSocket = () => {

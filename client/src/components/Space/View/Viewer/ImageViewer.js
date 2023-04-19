@@ -22,6 +22,8 @@ import {
     resetSpaceContentMarkupLaser,
     setSpaceToolBar,
     updateSpaceTempNote,
+    updateSpaceContentMarkup,
+    removeSpaceContentMarkup,
 } from '../../../../actions';
 import { ActionCreators } from 'redux-undo';
 import {
@@ -221,7 +223,7 @@ const ImageViewer = props => {
         } else {
             const markups = fabricObject.current
                 .getObjects()
-                .filter(element => element.temporary === true);
+                .filter(element => element.temporary !== false);
 
             for (let markup of markups) {
                 let data = content.markups.find(element => element.id === markup.id);
@@ -650,8 +652,6 @@ const ImageViewer = props => {
 
     //object 등록 event
     const handleAddedObject = e => {
-        if (toolbar.mode === types.TEXT_TOOL) return;
-
         e.target.set({
             id: uuid_v4(),
             type: toolbar.mode,
@@ -664,6 +664,8 @@ const ImageViewer = props => {
         fabricObject.current.renderAll();
 
         let markup_data = eventConvertData(e);
+        dispatch(updateSpaceContentMarkup(markup_data));
+        if (toolbar.mode === types.TEXT_TOOL) return;
         notifyAddMarkup(markup_data);
         dispatch(addContentMarkUps(markup_data));
     };
@@ -762,6 +764,7 @@ const ImageViewer = props => {
             attribute: null,
             data: null,
         };
+        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
@@ -1495,7 +1498,11 @@ const ImageViewer = props => {
             imageRef.current.style.alignItem = 'center';
         }
 
-        document.getElementById(`scroll-${content.id}`).style.transform = transform;
+        if (
+            document.getElementById(`scroll-${content.id}`) &&
+            document.getElementById(`scroll-${content.id}`).style
+        )
+            document.getElementById(`scroll-${content.id}`).style.transform = transform;
     };
 
     return (

@@ -1110,24 +1110,15 @@
 }
 
 .Video {
+    display: none;
     position: relative;
     width: 100%;
     height: 100%;
 }
 
-.Video video {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    /* width: 600px;
-    height: 400px; */
-    top: 0;
-    left: 0;
-    z-index: 1;
-}
-
 .VideoNone {
-    display: none;
+    display: flex;
+
 }
 
 /*End Space WebRTC Style*/

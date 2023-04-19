@@ -15,19 +15,19 @@ const spaceJoin = async (space_id, user_id) => {
 
     let user = {
       info: {
-        firstName: space_user.rows[0].first_name,
-        lastName: space_user.rows[0].last_name,
+        first_name: space_user.rows[0].first_name,
+        last_name: space_user.rows[0].last_name,
         email: space_user.rows[0].email,
-        profileUrl: await storage.convertResourceAddress(
+        profile_url: await storage.convertResourceAddress(
           space_user.rows[0].profile_url
         ),
       },
       status: {
-        networkStream: null,
+        network_stream: null,
         speaking: null,
         mute: false,
-        videoTrack: null,
-        audioTrack: null,
+        video_track: null,
+        audio_track: null,
       },
     };
 
@@ -133,61 +133,6 @@ const spaceClose = async (space_id, user_id, isAccess) => {
   }
 };
 
-const spaceMemo = async (data, user_id) => {
-  try {
-    const user = await query.get_user_by_value('id', user_id);
-    const memo_id = uuidv4();
-    const time_created = new Date().toISOString();
-
-    if (!data.space_id) {
-      return res.status(200).send({
-        is_success: false,
-        message: 'space_id is required',
-      });
-    }
-
-    let content = null;
-    if (data.content_id) {
-      content = await query.get_space_content_name(data.content_id);
-      content = content.rows.length > 0 ? content.rows[0].title : null;
-    }
-
-    const memo_data = {
-      space_id: data.space_id,
-      memo_id: memo_id,
-      user_id: user_id,
-      first_name: user.rows[0].first_name,
-      last_name: user.rows[0].last_name,
-      profile_url: user.rows[0].profile_url,
-      data: data.data,
-      content_id: data.content_id,
-      content_name: content,
-      time_created: time_created,
-      closed: false,
-    };
-
-    const result = {
-      [commonTypes.USER_MEMO_ADD]: {
-        type: 'add_markup',
-        memo_data,
-      },
-      [commonTypes.MEMO_ADDED]: {
-        is_success: true,
-        message: `Memo successfully added`,
-      },
-    };
-
-    return result;
-  } catch (e) {
-    return {
-      [commonTypes.MEMO_ADDED]: {
-        is_success: false,
-        message: e.message,
-      },
-    };
-  }
-};
-
 const spaceConnectionDisconnect = async (space_id, user_id) => {
   await query.update_space_user_time_disconnect(space_id, user_id);
 
@@ -253,7 +198,6 @@ module.exports = {
   spaceJoin,
   spaceTakeControl,
   spaceClose,
-  spaceMemo,
   spaceConnectionDisconnect,
   spaceChat,
   updateSpaceSplitScreen,

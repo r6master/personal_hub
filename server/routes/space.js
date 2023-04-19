@@ -249,29 +249,6 @@ module.exports = (app) => {
     }
   });
 
-  app.put('/api/space_token', AUTHENTICATE, async (req, res) => {
-    try {
-      const { id } = req.user;
-      const { space_id } = req.body;
-
-      // 1. make agora token
-      const tokenInfo = agora.issueToken(space_id, id);
-
-      // 2. response
-      return res.status(200).send({
-        is_success: true,
-        agora: tokenInfo,
-        message: '',
-      });
-    } catch (error) {
-      logger.error(error.message);
-      return res.status(200).send({
-        is_success: false,
-        message: error.message,
-      });
-    }
-  });
-
   app.put('/api/space_join', AUTHENTICATE, async (req, res) => {
     let result = {};
     try {
@@ -280,6 +257,7 @@ module.exports = (app) => {
 
       console.log('socket space join');
 
+      // 1. log user entry
       await query.insert_user_space(
         space_id,
         id,
@@ -289,6 +267,10 @@ module.exports = (app) => {
         module_id
       );
 
+      // 2. make agora token
+      const tokenInfo = agora.issueToken(space_id, id);
+
+      // 3. get sync data
       const space = await query.get_space_by_id(space_id);
       const space_option = await query.get_space_option(space_id);
       const users = await query.get_space_users(space_id);
@@ -300,8 +282,8 @@ module.exports = (app) => {
           title: space.rows[0].title,
           description: space.rows[0].description,
           host: space.rows[0].user_id,
-          privacyLevel: space.rows[0].privacy_level,
-          companyId: space.rows[0].company_id,
+          privacy_level: space.rows[0].privacy_level,
+          company_id: space.rows[0].company_id,
         },
         space_option: {},
       };
@@ -321,10 +303,10 @@ module.exports = (app) => {
         }
         attendees[element.user_id] = {
           info: {
-            firstName: element.first_name,
-            lastName: element.last_name,
+            first_name: element.first_name,
+            last_name: element.last_name,
             email: element.email,
-            profileUrl: await storage.convertResourceAddress(
+            profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
           },
@@ -361,13 +343,13 @@ module.exports = (app) => {
             title: element.title,
             description: element.description,
             url: await storage.convertResourceAddress(element.url),
-            thumbnailUrl: await storage.convertResourceAddress(
+            thumbnail_url: await storage.convertResourceAddress(
               element.thumbnail_url
             ),
           },
-          openBy: {
+          open_by: {
             id: element.user_id,
-            name: `${content.first_name} ${element.last_name}`,
+            name: `${element.first_name} ${element.last_name}`,
           },
           control: {
             pan:
@@ -380,7 +362,7 @@ module.exports = (app) => {
             zoom: zoom && zoom.data.ratio * 100,
           },
           markups: markups,
-          isActivated: false,
+          is_activated: false,
         };
 
         if (element.type === 'bundle') {
@@ -402,8 +384,8 @@ module.exports = (app) => {
             });
           }
 
-          content.info.title = bundle.title;
-          content.info.description = bundle.description;
+          content.info.title = bundle.rows[0].title;
+          content.info.description = bundle.rows[0].description;
           content.subContents = resources;
         } else if (element.type === 'video') {
           let chapters = [];
@@ -430,13 +412,13 @@ module.exports = (app) => {
                 thumbnail_url: chapter.rows[i].thumbnail_url,
               },
             });
-            content.subContents = chapters;
+            content.sub_contents = chapters;
           }
         }
         contentsResult.push(content);
       }
       if (contentsResult.length > 0)
-        contentsResult[contentsResult.length - 1].isActivated = true;
+        contentsResult[contentsResult.length - 1].is_activated = true;
       result.contents = contentsResult;
 
       let notes = await query.get_note_items_by_id(space_id);
@@ -445,20 +427,21 @@ module.exports = (app) => {
         resultNotes.push({
           description: element.description,
           id: element.id,
-          timeCreated: element.time_created,
+          time_created: element.time_created,
           title: element.title,
           url: await storage.convertResourceAddress(element.url),
           type: element.type,
-          openBy: {
+          open_by: {
             id: element.creator_id,
             name: `${element.first_name} ${element.last_name}`,
-            profileUrl: await storage.convertResourceAddress(
+            profile_url: await storage.convertResourceAddress(
               element.profile_url
             ),
           },
         });
       }
       result.notes = resultNotes;
+      result.agora = tokenInfo;
 
       return res.status(201).send({
         is_success: true,

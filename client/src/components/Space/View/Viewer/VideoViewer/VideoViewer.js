@@ -634,6 +634,7 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
+        if(!chapters) return
         if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setActiveChapter(chapters[chapters.length - 1]);
         } else {

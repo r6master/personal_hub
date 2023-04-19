@@ -2091,3 +2091,12 @@ export const updateSpaceSplitScreen = content => ({
     type: types.UPDATE_SPACE_SPLIT_SCREEN,
     payload: content,
 });
+export const updateSpaceAgoraUser = agoraUser => ({
+    type: types.UPDATE_SPACE_AGORA_USER,
+    payload: agoraUser,
+});
+
+export const remoteSpaceAgoraUser = agora_uid => ({
+    type: types.REMOVE_SPACE_AGORA_USER,
+    payload: agora_uid,
+});

@@ -180,3 +180,6 @@ export const REMOVE_SPACE_SPLIT_SCREEN = 'remove_space_split_screen';
 
 export const SPLIT_SCREEN_LEFT = 'SplitScreenLeft';
 export const SPLIT_SCREEN_RIGHT = 'SplitScreenRight';
+
+export const AGORA_JOIN = 'agora_join';
+export const AGORA_JOINED = 'agora_joined';
