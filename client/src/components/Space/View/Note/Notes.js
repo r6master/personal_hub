@@ -19,12 +19,7 @@ import { updateSpaceTempSelectNote, removeSpaceTempSelectNote } from '../../../.
 import TriggerMention from './TriggerMention';
 
 const Notes = props => {
-    const {
-        setisNoteCapture,
-        setIsNotes,
-        isControl,
-        setNotificationStatus
-    } = props;
+    const { setisNoteCapture, setIsNotes, isControl, setNotificationStatus } = props;
     const dispatch = useDispatch();
     const [isAddMode, setIsAddMode] = React.useState(false);
     const [content, setContent] = React.useState(null);
@@ -45,41 +40,42 @@ const Notes = props => {
         setEditingNote(contents.find(element => element.tempData?.note));
     }, [content && contents.find(element => element.tempData?.note)]);
 
-        
-    const handleNoteDeleteClick = (note) => {
-        setNoteDeleteStatus({open : true, note : note});
+    const handleNoteDeleteClick = note => {
+        setNoteDeleteStatus({ open: true, note: note });
     };
 
     const handleNoteDeleteModalClose = () => {
-        setNoteDeleteStatus({open : false, note : null});
-    }
-    
+        setNoteDeleteStatus({ open: false, note: null });
+    };
+
     const handleDeleteNote = () => {
         // delete logic
-        console.log(noteDeleteStatus.note)
-        console.log('delete')
-        setNoteDeleteStatus({...noteDeleteStatus, open : false});
-    }
-
+        console.log(noteDeleteStatus.note);
+        console.log('delete');
+        setNoteDeleteStatus({ ...noteDeleteStatus, open: false });
+    };
 
     const handleCloseNotes = () => {
-        dispatch(removeSpaceTempSelectNote({content_id: content.id}));
+        dispatch(removeSpaceTempSelectNote({ content_id: content.id }));
         setIsNotes(false);
     };
 
     const handleThreadOpen = note => {
         setIsThreadMode(true);
-        dispatch(updateSpaceTempSelectNote({content_id: content.id, thread_note: note}));
+        dispatch(updateSpaceTempSelectNote({ content_id: content.id, thread_note: note }));
     };
 
-    const handleThumbnailClick = (note) => {
+    const handleThumbnailClick = note => {
         const tmp = content.tempData?.selectedObject?.selectedNote;
         const data = tmp?.id === note.id ? null : note;
-        dispatch(updateSpaceTempSelectNote({content_id: content.id, selected_note: data}));
-    }
+        dispatch(updateSpaceTempSelectNote({ content_id: content.id, selected_note: data }));
+    };
 
     const renderMoreOption = (note, isThread) => {
-        const isEditPossible = currentUser.id === note.openBy.id || currentUser.is_system_admin || currentUser.is_company_admin;
+        const isEditPossible =
+            currentUser.id === note.openBy.id ||
+            currentUser.is_system_admin ||
+            currentUser.is_company_admin;
         let result = [];
         if (isThread === true) {
             result.push({
@@ -92,12 +88,10 @@ const Notes = props => {
                 onClick: () => handleThreadOpen(note),
             });
             if (isEditPossible === true) {
-                result.push(
-                    {
-                        title: <div className="NoteOptionSeparation" />,
-                        onClick: null,
-                    }
-                )
+                result.push({
+                    title: <div className="NoteOptionSeparation" />,
+                    onClick: null,
+                });
             }
         }
         if (isEditPossible === true) {
@@ -127,30 +121,47 @@ const Notes = props => {
 
     // 수정 필요
     const renderDescription = (note) => {
+        let result = [];
         let data = note.description;
-        console.log(data)
-        const reg = new RegExp(/\\\@.*\\\@/, "g");
-        data = data.match(reg)?.join('');
-        console.log(data)
-        // data = data.replaceAll(/\\@.*\\\@/g, '');
-        const search = '\\\@'
-        // let idx = data.indexOf(search);
-        // while (idx !== -1) {
-        //     console.log(idx)
-            
-        // }
-
+        const reg = new RegExp(/\\\@.*?\\\@/, 'g');
+        const mentionUsers = data.match(reg);
+        if (mentionUsers) {
+            for (let user of mentionUsers) {
+                let tmp = user.substring(2, user.length - 2);
+                if (result.length > 0) {
+                    for (let j = 0; j < result.length; j++) {
+                        let tmpList = [];
+                        if (typeof result[j] === 'string' && result[j].includes(user)) {
+                            const l = result[j].split(user);
+                            for (let k = 0; k < l.length; k++) {
+                                tmpList.push(l[k]);
+                                if (k === l.length-1) continue;
+                                tmpList.push(<span className="NameDisplay">@{tmp}</span>);
+                            };
+                            result.splice(j,1,...tmpList)
+                        }
+                    }
+                } else {
+                    const list = data.split(user);
+                    for (let i = 0; i < list.length; i++) {
+                        result.push(list[i]);
+                        if (i === list.length - 1) continue;
+                        
+                        result.push(<span className="NameDisplay">@{tmp}</span>);
+                    }
+                }
+            }
+        }
         return (
             <div
                 readOnly
                 className="NoteDescription InputText"
                 onClick={() => handleThreadOpen(note)}
             >
-                {data}
+                {result}
             </div>
-        )
-
-    }
+        );
+    };
 
     const renderList = () => {
         let result = [];
@@ -295,15 +306,21 @@ const Notes = props => {
                             />
                         )}
                     </div>
-                    <label readOnly className="NoteDescription InputText CursorDefault ThreadContent">
-                        {note.description}
-                    </label>
+                    {renderDescription(note)}
                 </div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
-                        <TriggerMention users={users} value={reply} setValue={setReply}
-                            placeholder="Add reply..." limit={150}
-                            classList={{root: 'ReplyInputContainer', input: 'ReplyInput', display: 'ReplyInputDisplay'}}
+                        <TriggerMention
+                            users={users}
+                            value={reply}
+                            setValue={setReply}
+                            placeholder="Add reply..."
+                            limit={150}
+                            classList={{
+                                root: 'ReplyInputContainer',
+                                input: 'ReplyInput',
+                                display: 'ReplyInputDisplay',
+                            }}
                             isAutoSize={true}
                         />
                         <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} />

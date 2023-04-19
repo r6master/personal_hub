@@ -46,7 +46,15 @@ const AddNote = props => {
 
     const handleSave = () => {
         let tmpData = description;
-        for (let mention of mentionList) {
+        const li = mentionList.reduce((acc, cur) => {
+            const x = acc.find(item => item.key === cur.key);
+            if (!x) {
+                return acc.concat([cur]);
+            } else {
+                return acc;
+            }
+        }, []);
+        for (let mention of li) {
             let regexAll = new RegExp(mention.value, "g");
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }

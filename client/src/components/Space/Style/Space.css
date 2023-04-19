@@ -3170,7 +3170,7 @@ button.PenSizeFrame:nth-last-child {
 }
 
 .NoteDescription {
-    display: flex;
+    display: inline;
     width: 100%;
     height: auto;
     white-space: pre-wrap;
@@ -3180,8 +3180,20 @@ button.PenSizeFrame:nth-last-child {
     cursor: pointer;
 }
 
+.ThreadContent .NoteDescription {
+    cursor: default;
+    height: 100%;
+    overflow-y: scroll;
+}
+
 .NoteDescription::-webkit-scrollbar {
     display: none;
+}
+
+.NoteDescription .NameDisplay {
+    display: inline;
+    color: #3E7BFA;
+    background-color: transparent;
 }
 
 .CursorDefault {
