@@ -310,6 +310,7 @@ const spaceNoteAdd = async (data) => {
         count_unread: 0,
         time_last_read: null,
       },
+      is_read: false,
     };
     return result;
   } catch (error) {
