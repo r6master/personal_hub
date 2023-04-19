@@ -26,7 +26,7 @@ import {
     UPDATE_SPACE_TEMP_NOTE,
     REMOVE_SPACE_TEMP_NOTE,
     UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER
+    REMOVE_SPACE_AGORA_USER,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -555,11 +555,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (
+                state.activatedContent &&
+                state.activatedContent.info &&
+                state.activatedContent.info.id === payload.id
+            ) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
-                        ...contents[idx].control,
+                        ...contents[idx].control, 
                         isPlay: payload.isPlay,
                         timeline: payload.timeline,
                     },
@@ -816,9 +820,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_AGORA_USER: {
             let users = state.agora.users ? state.agora.users : {};
             let key = Object.keys(payload)[0];
-            for(let key of Object.keys(users)){
-                if(users[key] === payload[key]){
-                    delete users[key]
+            for (let key of Object.keys(users)) {
+                if (users[key] === payload[key]) {
+                    delete users[key];
                 }
             }
             users = {

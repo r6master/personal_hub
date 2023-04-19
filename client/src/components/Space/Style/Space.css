@@ -1984,7 +1984,7 @@ button.PenSizeFrame:nth-last-child {
 .VideoViewer .Video .VideoControlButton {
     background-color: transparent;
     border: none;
-    /* position: absolute; */
+    position: absolute;
     top: 50%;
     left: 50%;
     /* transform: translate(-50%, -50%); */
@@ -2849,9 +2849,6 @@ button.PenSizeFrame:nth-last-child {
 
 /* Space Right Sidebar */
 .RightSidebarContainer {
-    position: absolute;
-    right: 0;
-    top: 0;
     display: flex;
     flex-direction: row;
     z-index: 100;

@@ -277,6 +277,13 @@ const Space = props => {
 
             dispatch(setSpace(result));
 
+            if(result.contents.length>0){
+                dispatch(setSpaceActivatedContent({
+                    ...result.contents[result.contents.length-1],
+                    isActivated: true
+                }))
+            }
+
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
