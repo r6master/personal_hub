@@ -289,7 +289,7 @@ const spaceNoteAdd = async (data) => {
     //make all read to unread status
     await query.unread_note_all_user(data.note_id);
 
-    let addedNote = await query.get_note_item_by_id(item.rows[0].id, creator_id);
+    let addedNote = await query.get_note_item_by_id(item.rows[0].id, data.creator_id);
 
     const result = {
       description: addedNote.rows[0].description,
