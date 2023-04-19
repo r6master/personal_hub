@@ -63,7 +63,8 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
-    removeSpaceTempSelectNote
+    removeSpaceTempSelectNote,
+    setSpaceContentIsFollow
 } from '../../../actions';
 
 const Space = props => {
@@ -94,7 +95,6 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(true);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -245,7 +245,8 @@ const Space = props => {
                     },
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
-                    subContents: result.contents[key].sub_contents
+                    subContents: result.contents[key].sub_contents,
+                    isFollow: true
                 }
                 delete result.contents[key].open_by;
                 delete result.contents[key].is_activated;
@@ -597,7 +598,6 @@ const Space = props => {
                         <ImageViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             isNoteCapture={isNoteCapture}
@@ -618,7 +618,6 @@ const Space = props => {
                         <PDFViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             isNoteCapture={isNoteCapture}
@@ -841,11 +840,11 @@ const Space = props => {
                                 activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
-                                        setIsFollow(!isFollow);
+                                        dispatch(setSpaceContentIsFollow(activatedContent.id, !activatedContent.isFollow))
                                     }}
-                                    isActive={isFollow}
+                                    isActive={activatedContent?.isFollow}
                                     activeColor={'#FF6565'}
-                                    icon={<FollowIcon color={isFollow ? '#ffffff' : null} />}
+                                    icon={<FollowIcon color={activatedContent?.isFollow ? '#ffffff' : null} />}
                                 />
                             )}
                         {activatedContent?.subContents &&
@@ -1070,14 +1069,6 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {/* {space.users.controller === currentUser.data.id &&
-                        !isShareVideoStream &&
-                        !isContentList &&
-                        !isVideoChapterOpen
-                            ? renderContentsOption('textSkip')
-                            : null}
-
-                        {renderContentList()} */}
                         {renderContentContainer()}
                         <div ref={ref} className="ContentsScreen">
                             {space.activatedContent && !space.activatedContent.id && (

@@ -111,12 +111,7 @@ const WebRTC = props => {
 
             await getAudio();
 
-            const agora = await agoraEngine.current.join(
-                agoraAppid,
-                agoraChannelName,
-                token,
-                uid,
-            );
+            const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
 
             notifyAgora({ uid: agora });
 
@@ -183,10 +178,11 @@ const WebRTC = props => {
                 localTracks.current.audioTrack.stop();
             }
 
-            for (let key of Object.keys(agoraUser)) {
-                if (!agoraUser[key].audioTrack) continue;
-                agoraUser[key].audioTrack.stop();
-            }
+            if (agoraUser && Object.keys(agoraUser).length > 0)
+                for (let key of Object.keys(agoraUser)) {
+                    if (!agoraUser[key].audioTrack) continue;
+                    agoraUser[key].audioTrack.stop();
+                }
             await agoraEngine.current.leave();
         }
     }, [isComponentReset]);
@@ -564,7 +560,9 @@ const WebRTC = props => {
         let video = null;
         if (content.isActivated) {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
-            if (video) {video.style.display = 'block';}
+            if (video) {
+                video.style.display = 'block';
+            }
         } else {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
             if (video) video.style.display = 'none';

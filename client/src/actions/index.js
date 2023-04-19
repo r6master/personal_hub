@@ -2110,3 +2110,11 @@ export const remoteSpaceAgoraUser = agora_uid => ({
     type: types.REMOVE_SPACE_AGORA_USER,
     payload: agora_uid,
 });
+
+export const setSpaceContentIsFollow = (id, isFollow) => ({
+    type: types.SET_SPACE_CONTENT_IS_FOLLOW,
+    payload: {
+        id: id,
+        isFollow: isFollow
+    },
+});

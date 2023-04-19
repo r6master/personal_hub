@@ -28,7 +28,8 @@ import {
     UPDATE_SPACE_TEMP_SELECT_NOTE,
     REMOVE_SPACE_TEMP_SELECT_NOTE,
     UPDATE_SPACE_AGORA_USER,
-    REMOVE_SPACE_AGORA_USER
+    REMOVE_SPACE_AGORA_USER,
+    SET_SPACE_CONTENT_IS_FOLLOW
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -112,6 +113,7 @@ const INITIAL_STATE = {
         //             },
         //         },
         //     ],
+        //     isFollow:true
         // },
     ],
     activatedContent: {
@@ -179,6 +181,7 @@ const INITIAL_STATE = {
                 threadNote: {}, // object
             },
         },
+        isFollow: true
     },
     toolbar: {
         mode: null, //text
@@ -313,7 +316,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ? state.contents.filter(element => element.id !== payload)
                     : null;
 
-            if (activateContent && contents[contents.length - 1]) {
+            if (activateContent || contents[contents.length - 1]) {
                 const last_content = { ...contents[contents.length - 1], isActivated: true };
                 contents =
                     contents !== null
@@ -329,6 +332,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     activatedContent: last_content,
                 };
             }
+            
             return {
                 ...state,
                 contents: contents,
@@ -736,6 +740,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             if (state.activatedContent && state.activatedContent.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
+                };
+            }
+
+            if (activatedContent) {
+                return {
+                    ...state,
+                    contents: contents,
+                    activatedContent: activatedContent,
+                };
+            } else {
+                return {
+                    ...state,
+                    contents: contents,
+                };
+            }
+        }
+
+        case SET_SPACE_CONTENT_IS_FOLLOW: {
+            let contents = state.contents;
+            const idx = contents.findIndex(content => content.id === payload.id);
+            contents[idx] = {
+                ...contents[idx],
+                isFollow: payload.isFollow
+            };
+
+            let activatedContent = null;
+            if (state.activatedContent && state.activatedContent.id === payload.id) {
+                activatedContent = {
+                    ...contents[idx],
+                    isFollow: payload.isFollow
                 };
             }
 

@@ -45,7 +45,6 @@ const PDFViewer = props => {
     const {
         content,
         isControl,
-        isFollow,
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
@@ -158,7 +157,7 @@ const PDFViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl) return;
+        if (!content.isFollow || isControl) return;
 
         if (zoom.current !== content.control.zoom) {
             console.log(`zoom changed : ${JSON.stringify(content.control)}`);
@@ -166,7 +165,7 @@ const PDFViewer = props => {
         }
     }, [content.control.zoom]);
     React.useEffect(() => {
-        if (!isFollow || isControl) return;
+        if (!content.isFollow || isControl) return;
 
         const scrollPosition = calculateScrollPosition(content.control.pan);
 
@@ -1887,7 +1886,7 @@ const PDFViewer = props => {
 
             notifyUpdateNavigation(control_data);
 
-            if (isControl || (!isControl && !isFollow)) {
+            if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);
             }
         }
@@ -2231,16 +2230,6 @@ const PDFViewer = props => {
                     </div>
                 )}
             </div>
-            {/* {!isControl && (
-                <button
-                    className="FollowButton"
-                    onClick={() => {
-                        setIsFollow(!isFollow);
-                    }}
-                >
-                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                </button>
-            )} */}
             {isLoading && <PageLoading />}
         </>
     );
