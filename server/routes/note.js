@@ -85,9 +85,7 @@ module.exports = (app) => {
       const { id } = req.user;
       const { notes } = req.body;
 
-      for (let note in notes) {
-        await query.update_note_read(note, id);
-      }
+      await query.update_note_read(notes.join, id);
 
       logger.info(`note created: ${note_id}`);
       return res.status(201).send({
@@ -108,9 +106,7 @@ module.exports = (app) => {
       const { id } = req.user;
       const { threads } = req.body;
 
-      for (let thread in threads) {
-        await query.update_note_thread_read(thread, id);
-      }
+      await query.update_note_thread_read(threads.join, id);
 
       logger.info(`note created: ${note_id}`);
       return res.status(201).send({

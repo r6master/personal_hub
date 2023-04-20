@@ -4098,17 +4098,23 @@ const query = {
     );
   },
 
-  update_note_read: (note_id, user_id) => {
+  update_note_read: (notes, user_id) => {
     return pool.query(
-      `INSERT INTO note_read SET (note_id, time_read, user_id) VALUES ($1, now(), $2)`,
-      [note_id, user_id]
+      `INSERT INTO note_read SET (note_id, time_read, user_id)
+       SELECT id as note_id, now() as time_read, $2 as user_id
+       FROM note_item
+       where id in ($1)`,
+      [notes, user_id]
     );
   },
 
-  update_note_thread_read: (thread_id, user_id) => {
+  update_note_thread_read: (threads, user_id) => {
     return pool.query(
-      `INSERT INTO note_thread_read SET (thread_id, time_read, user_id) VALUES ($1, now(), $2)`,
-      [thread_id, user_id]
+      `INSERT INTO note_thread_read SET (thread_id, time_read, user_id)
+      SELECT id as thread_id, now() as time_read, $2 as user_id
+      FROM note_thread
+      where id in ($1)`,
+      [threads, user_id]
     );
   },
 
