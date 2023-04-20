@@ -84,17 +84,6 @@ const ImageViewer = props => {
     const laser = React.useRef([]);
     const lastPoint = React.useRef([]);
 
-    React.useEffect(() => {
-        // console.log(
-        //     'img',
-        //     content.info.title,
-        //     '\n isFollow:',
-        //     isFollow,
-        //     '\n isControl:',
-        //     isControl,
-        // );
-    }, [isFollow, isControl]);
-
     //image가 열렸을 때 initialize image
     React.useEffect(() => {
         //1.page scroll 생성 및 총 page 정보 가져오기

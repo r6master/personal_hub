@@ -156,7 +156,15 @@
     align-items: center;
     gap: 10px;
     padding: 10px;
+    /* pointer-events: ; */
 }
+
+.Contents .ContentTab .Disabled {
+    background: #F2F2F2;
+    color: gainsboro;
+    pointer-events: none;
+}
+
  .ContentTab .ContentTabMenu .ContentTabMenuButton:hover {
     background: #F2F2F2;
     border-radius: 10px;

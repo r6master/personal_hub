@@ -55,7 +55,6 @@ export const subscribeHubSocket = (
     });
 
     socket.on('zinno_event', async transaction => {
-        console.log('!~!!', transaction);
         if (transaction.event === types.SPACE_JOIN) {
             const users = transaction.data;
             for (let id of Object.keys(users.user)) {
@@ -148,7 +147,6 @@ export const subscribeHubSocket = (
         }
 
         if (transaction.event === types.CONTENT_ACTIVATE) {
-            console.log({ transaction });
             const activateContent = store
                 .getState()
                 .space.contents.find(element => element.id === transaction.data.content_id);
@@ -245,8 +243,8 @@ export const subscribeHubSocket = (
 };
 
 const socketSender = (isExceptSender, event, data, target_id) => {
-    console.log(`send socket request (${Date.now()}) : ${event}`);
     if (!socket) return;
+    console.log(`send socket request (${Date.now()}) : ${event}`);
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,
@@ -294,7 +292,7 @@ export const notifyCloseContent = content_id => {
 };
 
 export const notifyActivateContent = content_id => {
-    console.log(content_id, '!@#!$!@$');
+    // socketSender(false, types.CONTENT_ACTIVATE, { content_id });
     socketSender(true, types.CONTENT_ACTIVATE, { content_id });
 };
 
@@ -323,7 +321,7 @@ export const notifyNote = data => {
 };
 
 export const notifySplitContent = split_screen => {
-    socketSender(false, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
+    socketSender(true, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
 };
 export const notifyRemoveSplitContent = () => {
     socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
