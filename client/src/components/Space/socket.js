@@ -225,7 +225,7 @@ export const subscribeHubSocket = (
                     id: transaction.data.id,
                     timeUpdated: transaction.data.time_updated,
                     description: transaction.data.description,
-                    isRead: transaction.data.is_read,
+                    isRead: transaction.sender_id === sender_id ? true : false,
                 }),
             );
         }

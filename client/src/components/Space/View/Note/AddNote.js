@@ -119,6 +119,7 @@ const AddNote = props => {
                 isAutoSize={false}
                 nameList={mentionList}
                 setNameList={setMentionList}
+                mentions={[]}
             />
             
             <div className="Footer">

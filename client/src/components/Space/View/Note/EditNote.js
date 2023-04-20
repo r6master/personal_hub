@@ -6,9 +6,10 @@ import TriggerMention from './TriggerMention';
 
 const EditNote = props => {
     const { setIsEditMode, note, setNotificationStatus, users } = props;
-    const [description, setDescription] = React.useState(note.description);
+    const [description, setDescription] = React.useState('');
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
+    const [mentions, setMentions] = React.useState([]);
 
     // 멘션된 유저 표시 어떻게 할지 수정 필요
     React.useEffect(() => {
@@ -20,11 +21,12 @@ const EditNote = props => {
                 let tmp = user.substring(2, user.length - 2);
                 const mReg = new RegExp(`\\\\\@${tmp}\\\\\@`, 'g');
                 data = data.replaceAll(mReg, `@${tmp}`);
+                setMentions((prev) => [...prev, { value: `@${tmp}`, key: null }]);
                 // setMentionList((prev) => [...prev, {value: `@${tmp}`, key: null}]);
             }
         }
         setDescription(data)
-    }, [])
+    }, [note])
 
     const handleCancel = async () => {
         setIsEditMode(false);
@@ -32,8 +34,8 @@ const EditNote = props => {
 
     const handleSave = () => {
         let tmpData = description;
-        const li = mentionList.reduce((acc, cur) => {
-            const x = acc.find(item => item.key === cur.key);
+        const li = [...mentionList, ...mentions].reduce((acc, cur) => {
+            const x = acc.find(item => item.value === cur.value);
             if (!x) {
                 return acc.concat([cur]);
             } else {
@@ -84,6 +86,7 @@ const EditNote = props => {
                 isAutoSize={false}
                 nameList={mentionList}
                 setNameList={setMentionList}
+                mentions={mentions}
             />
             
             <div className="Footer">

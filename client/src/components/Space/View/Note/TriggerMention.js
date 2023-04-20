@@ -17,6 +17,7 @@ const TriggerMention = props => {
         isAutoSize,
         nameList,
         setNameList,
+        mentions,
     } = props;
 
     const inputRef = React.useRef(null);
@@ -346,9 +347,9 @@ const TriggerMention = props => {
                 className={'InputText ' + classList.display}
                 highlightClassName="MentionDisplay"
                 // unhighlightClassName={classList.display}
-                searchWords={nameList.map(el => {
-                    return el.value;
-                })}
+                searchWords={[...nameList, ...mentions].map(el => {
+                        return el.value;
+                    })}
                 textToHighlight={value}
             />
         </div>

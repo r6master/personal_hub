@@ -396,6 +396,7 @@ const Notes = props => {
                             isAutoSize={true}
                             nameList={mentionList}
                             setNameList={setMentionList}
+                            mentions={[]}
                         />
                         <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} onClick={() => handleSaveReply(note)} />
                     </div>
