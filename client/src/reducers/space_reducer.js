@@ -29,6 +29,8 @@ import {
     REMOVE_SPACE_TEMP_SELECT_NOTE,
     UPDATE_SPACE_AGORA_USER,
     REMOVE_SPACE_AGORA_USER,
+    UPDATE_SPACE_SPLIT_SCREEN,
+    REMOVE_SPACE_SPLIT_SCREEN,
     SET_SPACE_CONTENT_IS_FOLLOW,
     REMOVE_SPACE_NOTE,
     UPDATE_SPACE_NOTE_READ,
@@ -214,6 +216,7 @@ const INITIAL_STATE = {
         //     },
         // }
     ],
+    space_option: {},
     agora: {
         // agora_channel_name: text,
         // agora_appid: text,
@@ -350,6 +353,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case SET_SPACE_ACTIVATED_CONTENT: {
             let contents = state.contents ? state.contents : [];
+
             contents = contents.map(element => {
                 if (element.info.id !== payload.id) {
                     if (element.isActivated) {
@@ -1023,6 +1027,20 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 contents: contents,
             }
+        }
+
+        case UPDATE_SPACE_SPLIT_SCREEN: {
+            // let split_screen = state.space_option?.split_screen;
+            return {
+                ...state,
+                space_option: {
+                    split_screen: payload,
+                },
+            };
+        }
+        case REMOVE_SPACE_SPLIT_SCREEN: {
+            let split_option = state.space_option;
+            delete split_option['split_screen'];
         }
 
         default:

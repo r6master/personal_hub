@@ -20,7 +20,7 @@ import {
     resetContentMarkUps,
     updateSpaceTempNote,
     updateSpaceContentMarkup,
-    removeSpaceContentMarkup
+    removeSpaceContentMarkup,
 } from '../../../../actions';
 import {
     coordinateToPathRatio,

@@ -22,6 +22,7 @@ import {
     nofityExitSpace,
     nofityCloseSpace,
     notifyActivateContent,
+    notifySplitContent,
 } from '../socket';
 import Chat from './Chat/Chat';
 import Notes from './Note';
@@ -63,23 +64,30 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
+    setSpaceActivatedContent,
+    updateSpaceSplitScreen,
     removeSpaceTempSelectNote,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
     setSpaceActivatedContent
 } from '../../../actions';
+import SplitViewer from './Viewer/SplitViewer';
+import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
+import ContentIcon from '../../Common/ETC/ContentIcon';
+import SplitViewIcon from '../../Common/Icon/SplitViewIcon';
 
 const Space = props => {
     let restAPIPingResult = [];
-
+    const splitContentsRef = React.useRef(null);
     const dispatch = useDispatch();
     const history = useHistory();
     const space = useSelector(state => state.space);
+    const currentUser = useSelector(state => state.current_user);
     const [spaceChat, setSpaceChat] = React.useState({
         isNew: false,
         messages: [],
     });
-    const currentUser = useSelector(state => state.current_user);
+
     const [isExit, setIsExit] = React.useState(false);
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
@@ -110,6 +118,32 @@ const Space = props => {
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
+    const [isSplitView, setIsSplitView] = React.useState(false);
+    const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
+    const [splitContents, setSplitContents] = React.useState(null);
+
+    // 임시 Splitview 코드 //
+    React.useEffect(() => {
+        if (space.space_option?.split_screen) {
+            setIsSplitView(true);
+        }
+        // if (!space.space_option?.split_screen) {
+        //     setIsSplitView(false);
+        // }
+    }, [space.space_option]);
+
+    // React.useEffect(() => {
+    //     if (isSplitView === false) {
+    //         setSplitContents(prevState => {
+    //             return [
+    //                 { space_content_id: space.activatedContent.id, screen_ratio: 0.5 },
+    //                 prevState[1],
+    //             ];
+    //         });
+    //     }
+    // }, [space.activatedContent]);
+
+    // End 임시 Splitview 코드 //
     const [newNotes, setNewNotes] = React.useState(false); 
 
     const soundButtonStyle = value => ({
@@ -204,6 +238,7 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
+            console.log(result);
             result = {
                 info: {
                     ...result.info,
@@ -213,6 +248,7 @@ const Space = props => {
                 users: result.users,
                 contents: result.contents,
                 notes: result.notes,
+                space_option: result.space_option,
                 agora: {
                     ...result.agora,
                     agoraAppid: result.agora.agora_appid,
@@ -1006,6 +1042,19 @@ const Space = props => {
         }
     };
 
+    const handleSplitView = content => {
+        const split_screen = [
+            { id: content.id, screen_ratio: 0.5 },
+            { id: null, screen_ratio: 0.5 },
+        ];
+        splitContentsRef.current = split_screen;
+        setSplitContents(split_screen);
+        notifySplitContent(JSON.stringify(split_screen));
+        if (space.users.controller === currentUser.data.id) {
+            dispatch(updateSpaceSplitScreen(split_screen));
+        }
+    };
+
     return (
         <>
             {space && space !== {} && (
@@ -1156,10 +1205,87 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
+                                {/* 임시버튼
+                                <button
+                                    // onClick={() => setIsSplitView(!isSplitView)}
+                                    onClick={() => {
+                                        setIsSplitView(!isSplitView);
+                                        handleSplitView(space.activatedContent);
+                                    }}
+                                    style={{ position: 'absolute', top: '40px', zIndex: '500' }}
+                                >
+                                    Split View
+                                </button> */}
+                                {note ? <img className="NoteImage" src={note.url} /> : null}
+                                {/* {renderContents()} */}
+                                {isSplitView ? (
+                                    <SplitViewer
+                                        isControl={space.users.controller === currentUser.data.id}
+                                        setSplitContents={setSplitContents}
+                                        splitContents={splitContents}
+                                        setIsSplitView={setIsSplitView}
+                                        isSplitView={isSplitView}
+                                        isFollow={isFollow}
+                                        isChapterOpen={isVideoChapterOpen}
+                                        setIsVideoChapterOpen={setIsVideoChapterOpen}
+                                        setNotificationStatus={setNotificationStatus}
+                                        notificationStatus={notificationStatus}
+                                        isMute={isMute}
+                                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
+                                        isShareVideoStream={isShareVideoStream}
+                                        isComponentReset={isComponentReset}
+                                        isSound={isSound}
+                                        splitContentsRef={splitContentsRef}
+                                    />
+                                ) : (
+                                    <>
+                                        <div className="ContentTab">
+                                            <div
+                                                className={`ContentTabButton ${
+                                                    isContentTabMenu ? 'ContentTabMenuOn' : null
+                                                }`}
+                                                onClick={() => {
+                                                    if (
+                                                        space.users.controller !==
+                                                        currentUser.data.id
+                                                    )
+                                                        return;
+
+                                                    setIsContentTabMenu(!isContentTabMenu);
+                                                }}
+                                            >
+                                                <MeatBallsMenu color="#E6E6E6" />
+                                            </div>
+                                            <span className="Body2 ContentTabTitle">
+                                                <ContentIcon
+                                                    type={space.activatedContent?.info?.type}
+                                                    size={24}
+                                                />
+                                                {space.activatedContent.info.title}
+                                            </span>
+                                            {isContentTabMenu ? (
+                                                <div className="ContentTabMenu">
+                                                    <div
+                                                        className="ContentTabMenuButton"
+                                                        onClick={() => {
+                                                            setIsContentTabMenu(false);
+                                                            setIsSplitView(!isSplitView);
+                                                            handleSplitView(space.activatedContent);
+                                                        }}
+                                                    >
+                                                        <SplitViewIcon />
+                                                        <span className="Body1">Split view</span>
+                                                    </div>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                        {renderContents()}
+                                    </>
+                                )}
                                 {renderNoteScreen()}
                                 {renderContents()}
 
-                                {space && space.info.id && (
+                                {/* {space && space.info.id && (
                                     <WebRTC
                                         isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
@@ -1173,7 +1299,7 @@ const Space = props => {
                                         isSound={isSound}
                                         isControl={space.users.controller === currentUser.data.id}
                                     />
-                                )}
+                                )} */}
                             </div>
                         </div>
                         {renderModal()}

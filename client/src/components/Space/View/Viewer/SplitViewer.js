@@ -1,0 +1,508 @@
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import * as types from '../../type';
+import ImageViewer from './ImageViewer';
+import {
+    resetSpaceActivatedContent,
+    setSpaceActivatedContent,
+    updateSpaceSplitScreen,
+} from '../../../../actions';
+import PDFViewer from './PDFViewer';
+import { Allotment } from 'allotment';
+import 'allotment/dist/style.css';
+import SplitViewIcon from '../../../Common/Icon/SplitViewIcon';
+import ContentIcon from '../../../Common/ETC/ContentIcon';
+import MeatBallsMenu from '../../../Common/Icon/MeatBallsMenu';
+import Switch from '../../../Common/Icon/Switch';
+import EndSplit from '../../../Common/Icon/EndSplit';
+import {
+    notifyActivateContent,
+    notifyRemoveSplitContent,
+    notifySplitContent,
+    isChapterOpen,
+} from '../../socket';
+import VideoViewer from './VideoViewer/VideoViewer';
+import BundleViewer from './BundleViewer';
+import WebRTC from '../WebRTC/WebRTC';
+const SplitViewer = props => {
+    const {
+        // splitContentsRef,
+        setIsSplitView,
+        isSplitView,
+        isFollow,
+        setNotificationStatus,
+        notificationStatus,
+        setIsVideoChapterOpen,
+        isChapterOpen,
+        isMute,
+        onOpenShareVideoSteam,
+        isShareVideoStream,
+        isComponentReset,
+        isSound,
+        setSplitContents,
+        splitContents,
+        isControl,
+    } = props;
+    const dispatch = useDispatch();
+    const space = useSelector(state => state.space);
+    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
+    // const splitContents = [];
+    const currentUser = useSelector(state => state.current_user);
+
+    const splitViewer = React.useRef(null);
+    const leftRef = React.useRef(null);
+    const rightRef = React.useRef(null);
+    const windowRef = React.useRef(null);
+    const resizeRef = React.useRef(null);
+    const splitContentsRef = React.useRef(null);
+
+    const [activeScreen, setActiveScreen] = React.useState(null);
+    const [isContentTabMenu, setIsContentTabMenu] = React.useState(false);
+
+    // const [splitContents, setSplitContents] = React.useState(null);
+
+    const LEFT_SCREEN_NUMBER = 0;
+    const RIGHT_SCREEN_NUMBER = 1;
+
+    React.useEffect(() => {
+        if (split_screen) {
+            splitContentsRef.current =
+                split_screen !== null ? split_screen : splitContentsRef.current;
+            setSplitContents(split_screen);
+        }
+    }, [split_screen]);
+    React.useEffect(() => {
+        return () => {
+            setIsSplitView(false);
+        };
+    }, [split_screen]);
+
+    React.useEffect(() => {
+        // 분할화면 첫 시작시 한 쪽이 빈화면일 때 처리
+
+        if (splitContents && splitContents[1].id === null) {
+            setActiveScreen(1);
+            // dispatch(resetSpaceActivatedContent());
+        }
+    }, [splitContents]);
+
+    React.useEffect(() => {
+        if (windowRef.current && splitContentsRef.current && splitViewer.current) {
+            // if (windowRef.current && splitContentsRef.current & (split_screen !== null)) {
+
+            windowRef.current.resize([
+                splitContentsRef.current[0]?.screen_ratio * splitViewer.current?.clientWidth,
+                splitContentsRef.current[1]?.screen_ratio * splitViewer.current?.clientWidth,
+            ]);
+        }
+    }, [split_screen, windowRef.current]);
+
+    React.useEffect(() => {
+        if (space.activatedContent?.id === null) return;
+        // 분할화면 사용중 새로고침 될때 처리
+        if (split_screen && split_screen[1].id !== null) {
+            split_screen.forEach((content, index) => {
+                if (content.id === space.activatedContent.id) {
+                    setActiveScreen(index);
+
+                    // notifyActivateContent(content.id);
+                }
+            });
+        }
+    }, [space.activatedContent]);
+
+    React.useEffect(() => {
+        // 선택된 콘텐츠를 활성화된 스크린에 띄워주는 로직
+        if (space.activatedContent.id === null) return;
+
+        if (!splitContents) return;
+        const activatedContent = space.activatedContent;
+
+        const leftContent = splitContents[0];
+        const rightContent = splitContents[1];
+        if (activatedContent.id === leftContent?.id || activatedContent.id === rightContent?.id)
+            return;
+
+        if (
+            leftRef.current?.className === 'activated' &&
+            activatedContent.id !== rightContent?.id
+        ) {
+            const split_screen = [
+                { id: activatedContent.id, screen_ratio: leftContent.screen_ratio },
+                rightContent,
+            ];
+
+            notifySplitContent(JSON.stringify(split_screen));
+            splitContentsRef.current = split_screen;
+            setSplitContents(split_screen);
+        }
+        if (
+            rightRef.current?.className === 'activated' &&
+            activatedContent.id !== leftContent?.id
+            // &&
+            // activatedContent.id !== null
+        ) {
+            const split_screen = [
+                leftContent,
+                { id: activatedContent.id, screen_ratio: rightContent.screen_ratio },
+            ];
+
+            notifySplitContent(JSON.stringify(split_screen));
+            splitContentsRef.current = split_screen;
+            setSplitContents(split_screen);
+        }
+    }, [space.activatedContent]);
+
+    React.useEffect(() => {
+        if (splitViewer.current) {
+            resizeRef.current = document.querySelector('.sash-container');
+        }
+    }, [splitViewer.current]);
+
+    React.useEffect(() => {
+        if (resizeRef.current) {
+            if (!isControl && resizeRef.current.children) {
+                resizeRef.current.children[0].style.pointerEvents = 'none';
+                // resizeRef.current.style.pointerEvents = 'none';
+            }
+            resizeRef.current.addEventListener('click', handleResizeWindow);
+        }
+
+        // return () => {
+        //     resizeRef.current.removeEventListener('click', handleResizeWindow, true);
+        // };
+    }, [resizeRef.current]);
+
+    const handleResizeWindow = () => {
+        // if (splitContents[1].id === null) return;
+
+        const splitViewerWidth = splitViewer.current?.clientWidth;
+
+        const leftWindow = leftRef.current?.clientWidth;
+        const rightWindow = rightRef.current?.clientWidth;
+        const leftRatio = leftWindow / splitViewerWidth;
+        const rightRatio = rightWindow / splitViewerWidth;
+        const splitScreen = [
+            { ...splitContentsRef.current[0], screen_ratio: leftRatio },
+            { ...splitContentsRef.current[1], screen_ratio: rightRatio },
+        ];
+
+        notifySplitContent(JSON.stringify(splitScreen));
+        splitContentsRef.current = splitScreen;
+        if (isControl) {
+            dispatch(updateSpaceSplitScreen(splitScreen));
+        }
+        setSplitContents([
+            { ...splitContentsRef.current[0], screen_ratio: leftRatio },
+            { ...splitContentsRef.current[1], screen_ratio: rightRatio },
+        ]);
+    };
+
+    // 클릭된 콘텐츠 활성화
+    const handleClickContent = contentOrder => {
+        if (space.users.controller !== currentUser.data.id) return;
+        const leftContentID = splitContents[0]?.id;
+        const rightContentID = splitContents[1]?.id;
+
+        const content = space.contents.find(content => {
+            return content.id === splitContents[contentOrder]?.id;
+        });
+
+        if (contentOrder === LEFT_SCREEN_NUMBER && content) {
+            setActiveScreen(LEFT_SCREEN_NUMBER);
+
+            if (space.activatedContent.id === leftContentID) return;
+            notifyActivateContent(content.id);
+            if (isControl) {
+                dispatch(setSpaceActivatedContent(content));
+            }
+        } else {
+            setActiveScreen(RIGHT_SCREEN_NUMBER);
+
+            if (space.activatedContent.id === rightContentID || !rightContentID) return;
+
+            notifyActivateContent(content.id);
+            if (isControl) {
+                dispatch(setSpaceActivatedContent(content));
+            }
+        }
+    };
+
+    // const handleWindowSizeChange = e => {
+
+    //     const leftWindowWidth = e[0];
+    //     const rightWindowWidth = e[1];
+    //     const splitViewerWidth = splitViewer.current?.clientWidth;
+
+    //     if (
+    //         splitViewerWidth * 0.17 <= leftWindowWidth &&
+    //         leftWindowWidth <= splitViewerWidth * 0.2
+    //     ) {
+    //         leftRef.current.style.filter = 'blur(5px)';
+    //     } else {
+    //         leftRef.current.style.filter = 'unset';
+    //     }
+    //     if (
+    //         splitViewerWidth * 0.17 <= rightWindowWidth &&
+    //         rightWindowWidth <= splitViewerWidth * 0.2
+    //     ) {
+    //         rightRef.current.style.filter = 'blur(5px)';
+    //     } else {
+    //         rightRef.current.style.filter = 'unset';
+    //     }
+    // };
+
+    const renderContents = content => {
+        if (
+            content.info?.type === types.IMAGE_TOOL ||
+            content.info?.type === types.QUICK_CAPTURE_TOOL
+        ) {
+            return (
+                <ImageViewer
+                    content={content}
+                    isControl={
+                        space.users.controller === currentUser.data.id &&
+                        content.id === space.activatedContent?.id
+                    }
+                    isFollow={isFollow}
+                    currentUserID={currentUser.data.id}
+                    setNotificationStatus={setNotificationStatus}
+                    notificationStatus={notificationStatus}
+                />
+            );
+        }
+
+        if (content.info.type === types.PDF_TOOL) {
+            return (
+                <PDFViewer
+                    content={content}
+                    isControl={
+                        space.users.controller === currentUser.data.id &&
+                        content.id === space.activatedContent?.id
+                    }
+                    isFollow={isFollow}
+                    currentUserID={currentUser.data.id}
+                    setNotificationStatus={setNotificationStatus}
+                    notificationStatus={notificationStatus}
+                />
+            );
+        }
+
+        if (content.info.type === types.VIDEO_TOOL) {
+            return (
+                <VideoViewer
+                    content={content}
+                    isControl={
+                        space.users.controller === currentUser.data.id &&
+                        content.id === space.activatedContent?.id
+                    }
+                    isChapterOpen={isChapterOpen}
+                    onClickChapterButton={() => setIsVideoChapterOpen(false)}
+                    currentUserID={currentUser.data.id}
+                    setNotificationStatus={setNotificationStatus}
+                    notificationStatus={notificationStatus}
+                />
+            );
+        }
+
+        if (content.info.type === types.BUNDLE_TOOL) {
+            return (
+                <BundleViewer
+                    content={content}
+                    isControl={
+                        space.users.controller === currentUser.data.id &&
+                        content.id === space.activatedContent?.id
+                    }
+                    spaceID={space.info.id}
+                />
+            );
+        }
+
+        // {
+        //     if (space && space.info.id) {
+        //         return (
+        //             <WebRTC
+        //                 isMute={isMute}
+        //                 setNotificationStatus={setNotificationStatus}
+        //                 currentUserID={currentUser.data.id}
+        //                 onOpenShareVideoSteam={onOpenShareVideoSteam}
+        //                 isShareVideoStream={isShareVideoStream}
+        //                 isComponentReset={isComponentReset}
+        //                 isSound={isSound}
+        //                 isControl={space.users.controller === currentUser.data.id}
+        //             />
+        //         );
+        //     }
+        // }
+    };
+
+    const handleScreenSwitch = e => {
+        e.stopPropagation();
+
+        const splitScreen = [
+            {
+                ...splitContentsRef.current[1],
+                screen_ratio: splitContentsRef.current[0].screen_ratio,
+            },
+            {
+                ...splitContentsRef.current[0],
+                screen_ratio: splitContentsRef.current[1].screen_ratio,
+            },
+        ];
+
+        if (space.users.controller === currentUser.data.id) {
+            dispatch(updateSpaceSplitScreen(splitScreen));
+        }
+
+        // setSplitContents(splitScreen);
+        splitContentsRef.current = splitScreen;
+        notifySplitContent(JSON.stringify(splitScreen));
+        if (isControl) {
+            dispatch(updateSpaceSplitScreen(splitScreen));
+        }
+        setIsContentTabMenu(false);
+        setActiveScreen(prev => {
+            return LEFT_SCREEN_NUMBER ? RIGHT_SCREEN_NUMBER : LEFT_SCREEN_NUMBER;
+        });
+    };
+
+    const handleEndSplit = e => {
+        e.stopPropagation();
+
+        const nonActiveScreen = activeScreen === 0 ? 1 : 0;
+
+        notifyRemoveSplitContent();
+
+        if (splitContents[nonActiveScreen].id !== null) {
+            notifyActivateContent(splitContents[nonActiveScreen].id);
+            dispatch(setSpaceActivatedContent(splitContents[nonActiveScreen]));
+        } else {
+            resetSpaceActivatedContent();
+        }
+        setIsContentTabMenu(false);
+
+        splitContentsRef.current = null;
+
+        setIsSplitView(false);
+    };
+
+    return (
+        <div className="SplitViewer" ref={splitViewer}>
+            {splitContents && split_screen !== null && splitContentsRef.current !== null ? (
+                <Allotment
+                    ref={windowRef}
+                    separator={!isControl ? false : true}
+                    // defaultSizes={
+                    //     space.users.controller !== currentUser.data.id
+                    //         ? [
+                    //               split_screen[0]?.screen_ratio * splitViewer.current?.clientWidth,
+                    //               split_screen[1]?.screen_ratio * splitViewer.current?.clientWidth,
+                    //           ]
+                    //         : null
+                    // }
+
+                    //  onChange={handleWindowSizeChange}
+                >
+                    {splitContents?.map((splitContent, index) => {
+                        const content = space.contents.find(content => {
+                            return content.id === splitContent?.id;
+                        });
+
+                        // if (!content) return;
+                        return (
+                            <Allotment.Pane
+                                key={`split-${content?.id ? content.id : index}`}
+                                // minSize={'17%'}
+                                preferredSize={
+                                    splitContentsRef.current[index]?.screen_ratio *
+                                    splitViewer.current?.clientWidth
+
+                                    // space.users.controller === currentUser.data.id
+                                    //     ? splitContentsRef.current[index]?.screen_ratio *
+                                    //       splitViewer.current?.clientWidth
+                                    //     : split_screen[index]?.screen_ratio *
+                                    //       splitViewer.current?.clientWidth
+                                }
+                                minSize={splitViewer.current?.clientWidth * 0.17}
+                            >
+                                <div
+                                    onClick={e => handleClickContent(index)}
+                                    id={
+                                        index === LEFT_SCREEN_NUMBER
+                                            ? types.SPLIT_SCREEN_LEFT
+                                            : types.SPLIT_SCREEN_RIGHT
+                                    }
+                                    key={`split-${content?.id}`}
+                                    ref={index === LEFT_SCREEN_NUMBER ? leftRef : rightRef}
+                                    className={activeScreen === index ? 'activated' : 'deactivated'}
+                                >
+                                    {content && content.id !== null ? (
+                                        <>
+                                            <div className="ContentTab">
+                                                <div
+                                                    className={`ContentTabButton ${
+                                                        isContentTabMenu ? 'ContentTabMenuOn' : ''
+                                                    }`}
+                                                    onClick={() => {
+                                                        if (!isControl) return;
+                                                        setIsContentTabMenu(!isContentTabMenu);
+                                                    }}
+                                                >
+                                                    <MeatBallsMenu color="#E6E6E6" />
+                                                </div>
+                                                <span className="Body2 ContentTabTitle">
+                                                    <ContentIcon
+                                                        type={content.info?.type}
+                                                        size={24}
+                                                    />
+                                                    {content.info?.title}
+                                                </span>
+                                                {activeScreen === index && isContentTabMenu ? (
+                                                    <div className="ContentTabMenu">
+                                                        <div
+                                                            className={`ContentTabMenuButton ${
+                                                                splitContents[1]?.id === null
+                                                                    ? 'Disabled'
+                                                                    : ''
+                                                            }`}
+                                                            onClick={handleScreenSwitch}
+                                                        >
+                                                            <Switch />
+                                                            <span className="Body1">Switch</span>
+                                                        </div>
+                                                        <div
+                                                            className="ContentTabMenuButton"
+                                                            onClick={handleEndSplit}
+                                                        >
+                                                            <EndSplit />
+                                                            <span className="Body1">End Split</span>
+                                                        </div>
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                            {renderContents(content)}
+                                        </>
+                                    ) : (
+                                        <div className="SelectionScreen">
+                                            <span className="Title3">
+                                                Click this screen, choose the content from contents
+                                                list or open a new contents.
+                                            </span>
+                                            <img
+                                                alt="temp-screen"
+                                                className="SelectionScreenBackground"
+                                                src="/icon/SelectionBackground.png"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </Allotment.Pane>
+                        );
+                    })}
+                </Allotment>
+            ) : null}
+        </div>
+    );
+};
+
+export default SplitViewer;

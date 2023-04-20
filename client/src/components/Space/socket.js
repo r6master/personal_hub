@@ -18,6 +18,9 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    updateSpaceSplitScreen,
+    updateSpaceAgoraUser,
+    removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,
     updateSpaceNoteThread,
@@ -274,6 +277,13 @@ export const subscribeHubSocket = (
                 }),
             );
         }
+
+        if (transaction.event === types.UPDATE_SPACE_SPLIT_SCREEN) {
+            dispatch(updateSpaceSplitScreen(transaction.data));
+        }
+        if (transaction.event === types.REMOVE_SPACE_SPLIT_SCREEN) {
+            dispatch(removeSpaceSplitScreen(transaction.data));
+        }
     });
 
     socket.on('disconnect', () => {
@@ -293,8 +303,8 @@ export const subscribeHubSocket = (
 };
 
 const socketSender = (isExceptSender, event, data, target_id) => {
+    if (!socket) return;
     console.log(`send socket request (${Date.now()}) : ${event}`);
-
     socket.emit('zinno_event', {
         sender_id: sender_id,
         space_id: space_id,
@@ -342,6 +352,7 @@ export const notifyCloseContent = content_id => {
 };
 
 export const notifyActivateContent = content_id => {
+    // socketSender(false, types.CONTENT_ACTIVATE, { content_id });
     socketSender(true, types.CONTENT_ACTIVATE, { content_id });
 };
 
@@ -369,6 +380,12 @@ export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
 
+export const notifySplitContent = split_screen => {
+    socketSender(true, types.UPDATE_SPACE_SPLIT_SCREEN, split_screen);
+};
+export const notifyRemoveSplitContent = () => {
+    socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
+};
 export const notifyEditNote = data => {
     socketSender(false, types.NOTE_EDIT, {...data});
 }

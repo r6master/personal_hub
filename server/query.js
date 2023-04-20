@@ -4131,10 +4131,9 @@ const query = {
   },
 
   delete_note_edit: (note_id) => {
-    return pool.query(
-      `delete from note_item where id=$1 returning id`,
-      [note_id]
-    );
+    return pool.query(`delete from note_item where id=$1 returning id`, [
+      note_id,
+    ]);
   },
 
   delete_note: (note_id) =>
@@ -4289,6 +4288,45 @@ const query = {
       WHERE note_id = $1
       `,
       [note_id]
+    );
+  },
+
+  get_space_option: (space_id) => {
+    return pool.query(
+      `select space_id, type, data from space_option where space_id=$1`,
+      [space_id]
+    );
+  },
+
+  upsert_space_option: (space_id, type, data) => {
+    return pool.query(
+      `INSERT INTO space_option
+          (
+            space_id,
+              type,
+              data
+          )
+          VALUES
+          (
+              $1,
+              $2,
+              $3
+          )
+          on conflict
+              ON CONSTRAINT space_option_pkey do UPDATE
+              set data = $3
+          returning 
+          space_id,
+              type,
+              data`,
+      [space_id, type, data]
+    );
+  },
+
+  delete_space_option: (space_id, type) => {
+    return pool.query(
+      `delete from space_option where space_id=$1 and type=$2`,
+      [space_id, type]
     );
   },
 

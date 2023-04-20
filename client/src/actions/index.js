@@ -2107,6 +2107,15 @@ export const removeSpaceTempNote = content_id => ({
     payload: content_id,
 });
 
+export const updateSpaceSplitScreen = content => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+    payload: content,
+});
+
+export const removeSpaceSplitScreen = () => ({
+    type: types.UPDATE_SPACE_SPLIT_SCREEN,
+});
+
 export const updateSpaceTempSelectNote = data => ({
     type: types.UPDATE_SPACE_TEMP_SELECT_NOTE,
     payload: {

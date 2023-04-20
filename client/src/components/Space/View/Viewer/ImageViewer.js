@@ -135,21 +135,33 @@ const ImageViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!content.isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        console.log(
+            'img',
+            content.info.title,
+            '\n isFollow:',
+            isFollow,
+            '\n isControl:',
+            isControl,
+        );
 
         if (zoom.current !== content.control.zoom) {
             changeZoom(fabricObject.current, content.control.zoom * stdRatio);
         }
+    }, [content.control.zoom]);
 
+    React.useEffect(() => {
+        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
         if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
             syncPan(content.control.pan, zoom.current * 0.01);
             pan.current = content.control.pan;
         }
-    }, [content.control]);
+    }, [content.control.pan]);
 
     //image가 activate 되었을때
     React.useEffect(() => {
         if (!fabricObject.current || !originImage.current || !toolbar.mode) return;
+
         if (content.isActivated) {
             if (isControl) {
                 //1. default toolbar 설정
@@ -1194,6 +1206,8 @@ const ImageViewer = props => {
     };
 
     const changeZoom = (canvas, result) => {
+        // console.log(canvas, result, '***');
+
         try {
             let width = originImage.current.width * result * 0.01;
             let height = originImage.current.height * result * 0.01;
@@ -1434,6 +1448,7 @@ const ImageViewer = props => {
     };
 
     const resizePosition = () => {
+        if (!document.getElementById(`scroll-${content.id}`) || !imageRef.current) return;
         let width = originImage.current?.width * zoom.current * 0.01;
         let height = originImage.current?.height * zoom.current * 0.01;
         let transform = '';

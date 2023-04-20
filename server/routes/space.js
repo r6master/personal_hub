@@ -272,6 +272,7 @@ module.exports = (app) => {
 
       // 3. get sync data
       const space = await query.get_space_by_id(space_id);
+      const space_option = await query.get_space_option(space_id);
       const users = await query.get_space_users(space_id);
 
       result = {
@@ -284,7 +285,15 @@ module.exports = (app) => {
           privacy_level: space.rows[0].privacy_level,
           company_id: space.rows[0].company_id,
         },
+        space_option: {},
       };
+
+      for (let row of space_option.rows) {
+        result.space_option = {
+          ...result.space_option,
+          [row.type]: row.data,
+        };
+      }
 
       let presenter = null;
       let attendees = {};
