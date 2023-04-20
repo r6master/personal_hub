@@ -113,7 +113,7 @@ module.exports = (app) => {
 
       let noteThreadStr = '';
       for (let key in threads) {
-        noteThreadStr = `'${threads[key]}'`;
+        noteThreadStr += `'${threads[key]}'`;
         if (parseInt(key) !== threads.length - 1) noteThreadStr += ',';
       }
       await query.insert_note_thread_read(noteThreadStr, id);

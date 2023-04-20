@@ -17,7 +17,7 @@ import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 import Send from '../../../Common/Icon/Send';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import MessageBox from '../../../Common/Modal/MessageBox';
-import { updateSpaceTempSelectNote, removeSpaceTempSelectNote, updateSpaceNoteRead } from '../../../../actions';
+import { updateSpaceTempSelectNote, removeSpaceTempSelectNote, updateSpaceNoteRead, updateSpaceNoteThreadRead } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import { notifyDeleteNote, notifyAddNoteThread } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
@@ -38,6 +38,7 @@ const Notes = props => {
     const [noteOptionStatus, setNoteOptionStatus] = React.useState({deleteModalOpen: false, note: null});
     const [reply, setReply] = React.useState('');
     const [mentionList, setMentionList] = React.useState([]);
+    const space = useSelector(state => state.space);
 
     const [searchParam, setSearchParam] = React.useState({
         company_id: null,
@@ -115,9 +116,26 @@ const Notes = props => {
         setIsNotes(false);
     };
 
+    const handleNoteReplyRead = async (data) => {
+            const id = data.id
+            const note = notes.filter(el => el.id === id)[0];
+            const threads = note.thread.data;
+            const newReplyList = threads.filter(thread => thread.isRead === false);
+            if (newReplyList.length > 0) {
+                const reply = newReplyList.map(el => el.id);
+                const request = await axios.put(`/api/note_thread_read`, {threads: reply}, await checkTokenExpire());
+            const {is_success} = request.data;
+            if (is_success) {
+                dispatch(updateSpaceNoteThreadRead(id));
+            }
+            }
+    }
+
     const handleThreadOpen = note => {
         setIsThreadMode(true);
+        handleNoteReplyRead(note);
         dispatch(updateSpaceTempSelectNote({ content_id: content.info.id, thread_note: note }));
+        setNoteOptionStatus({...noteOptionStatus, note: note});
     };
 
     const handleThumbnailClick = note => {
@@ -220,6 +238,50 @@ const Notes = props => {
         );
     };
 
+    const renderReply = (reply) => {
+        let result = [];
+        let data = reply;
+        const reg = new RegExp(/\\\@.*?\\\@/, 'g');
+        const mentionUsers = data.match(reg);
+        if (mentionUsers) {
+            for (let user of mentionUsers) {
+                let tmp = user.substring(2, user.length - 2);
+                if (result.length > 0) {
+                    for (let j = 0; j < result.length; j++) {
+                        let tmpList = [];
+                        if (typeof result[j] === 'string' && result[j].includes(user)) {
+                            const l = result[j].split(user);
+                            for (let k = 0; k < l.length; k++) {
+                                tmpList.push(l[k]);
+                                if (k === l.length-1) continue;
+                                tmpList.push(<span className="NameDisplay">@{tmp}</span>);
+                            };
+                            result.splice(j,1,...tmpList)
+                        }
+                    }
+                } else {
+                    const list = data.split(user);
+                    for (let i = 0; i < list.length; i++) {
+                        result.push(list[i]);
+                        if (i === list.length - 1) continue;
+                        
+                        result.push(<span className="NameDisplay">@{tmp}</span>);
+                    }
+                }
+            }
+        } else {
+            result.push(data);
+        }
+        return (
+            <div
+                readOnly
+                className="NoteDescription InputText CursorDefault"
+            >
+                {result}
+            </div>
+        );
+    };
+
     const renderList = () => {
         let result = [];
         result = notes.map(note => {
@@ -307,7 +369,7 @@ const Notes = props => {
         }
     };
 
-    const handleSaveReply = (note) => {
+    const handleSaveReply = async (note) => {
         let tmpData = reply;
         const li = mentionList.reduce((acc, cur) => {
             const x = acc.find(item => item.key === cur.key);
@@ -321,38 +383,53 @@ const Notes = props => {
             let regexAll = new RegExp(mention.value, "g");
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
-        dispatch(updateSpaceTempSelectNote({ content_id: content.info.id, thread_note: note }));
+        let userList = mentionList.map(el => el.key);
+        await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
 
         notifyAddNoteThread({
             note_item_id: note.id,
             creator_id: currentUser.id,
             reply: tmpData,
         });
+        setReply('');
     }
 
-    const renderThreadReply = (reply) => (
-        <div className="ReplyListItem">
-            <div className="ReplyListItem">
-                <div>
-                    <UserAvatar
-                        user={{
-                            first_name: reply.createBy.firstName,
-                            last_name: reply.createBy.lastName,
-                            profile_url: reply.createBy.profileUrl,
-                        }}
-                        size={38}
-                    />
-                </div>
-                <div className="InfoText">
-                    <label className="Caption1 NoteName">{reply.createBy.firstName} {reply.createBy.lastName}</label>
-                    <label className="Caption2 NoteDate">{getLocalTime(reply.timeCreated).fullDateTime}</label>
-                </div>
-            </div>
-            {reply.reply}
-        </div>
-    )
+    const renderThreadReply = threads => {
+        let result = [];
+        for (let thread of threads) {
+            result.push(
+                <div className="ReplyListItem">
+                    <div className="ReplyListItemInfo">
+                        <div>
+                            <UserAvatar
+                                user={{
+                                    first_name: thread.createBy.firstName,
+                                    last_name: thread.createBy.lastName,
+                                    profile_url: thread.createBy.profileUrl,
+                                }}
+                                size={38}
+                            />
+                        </div>
+                        <div className="InfoText">
+                            <label className="Caption1 NoteName">
+                                {thread.createBy.firstName} {thread.createBy.lastName}
+                            </label>
+                            <label className="Caption2 NoteDate">
+                                {getLocalTime(thread.timeCreated).fullDateTime}
+                            </label>
+                        </div>
+                    </div>
+                    <span className="ReplyContent">
+                    {renderReply(thread.reply)}
+            </span>
+                </div>,
+            );
+        }
+        return result;
+    };
 
-    const renderNoteThread = note => {
+    const renderNoteThread = data => {
+        const note = notes.find(element => element.id === data.id);
         const { fullDateTime } = getLocalTime(note.timeCreated);
         return (
             <>
@@ -372,11 +449,7 @@ const Notes = props => {
                     />
                 </div>
                 <div key={note.id} className="Note ThreadContent">
-                    <div className="Title">
-                        <ContentIcon type={note.type} size={24} />
-                        <label className="Caption1">{note.title}</label>
-                    </div>
-                    <div className="Info">
+                <div className="Info">
                         <div>
                             <UserAvatar
                                 user={{
@@ -401,14 +474,14 @@ const Notes = props => {
                             />
                         )}
                     </div>
+                    <div className="Title">
+                        <ContentIcon type={note.type} size={24} />
+                        <label className="Caption1">{note.title}</label>
+                    </div>
                     {renderDescription(note)}
                 </div>
                 <div className="ReplyListContainer">
-                    {note.thread.data && note.thread.data.map(reply => (
-                        <>
-                        {renderThreadReply(reply)}
-                        </>
-                    ))}
+                {renderThreadReply(note.thread.data)}
                 </div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
@@ -440,7 +513,7 @@ const Notes = props => {
     return (
         <>
             <div className="Notes">
-                {isThreadMode === true && content.tempData?.selectedObject?.threadNote ? (
+                {!isEditMode && (isThreadMode === true && content.tempData?.selectedObject?.threadNote) ? (
                     <>{renderNoteThread(content.tempData.selectedObject.threadNote)}</>
                 ) : (
                     <>

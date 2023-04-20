@@ -51,7 +51,6 @@ const EditNote = props => {
         }
         let userList = mentionList.map(el => el.key);
         const request = await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
-        console.log(request.data);
         notifyEditNote({
             id: note.id,
             description: tmpData,

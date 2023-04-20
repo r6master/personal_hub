@@ -440,7 +440,7 @@ module.exports = (app) => {
               last_name: item.last_name,
               profile_url: await storage.convertResourceAddress(item.profile_url)
             },
-            is_read: element.is_read
+            is_read: item.is_read
           })
         }
 

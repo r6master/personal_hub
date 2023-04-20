@@ -202,11 +202,11 @@ const TriggerMention = props => {
                     offsetTop + offsetHeight - parseInt(lineHeight, 10),
                 );
                 const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
-                if (newTop + mentionBoxPos.height >= offsetHeight + offsetTop + 32) {
-                    newTop = newTop - mentionBoxPos.height - 32;
+                if (newTop + mentionBoxPos?.height >= offsetHeight + offsetTop + 32) {
+                    newTop = newTop - mentionBoxPos?.height - 32;
                 }
 
-                if (newLeft + mentionBoxPos.width >= offsetWidth) {
+                if (newLeft + mentionBoxPos?.width >= offsetWidth) {
                     input.__CUSTOM_UI.setAttribute('style', `right: 32px; top: ${newTop}px`);
                 } else {
                     input.__CUSTOM_UI.setAttribute('style', `left: ${newLeft}px; top: ${newTop}px`);

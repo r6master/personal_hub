@@ -33,6 +33,7 @@ import {
     REMOVE_SPACE_NOTE,
     UPDATE_SPACE_NOTE_READ,
     UPDATE_SPACE_NOTE_THREAD,
+    UPDATE_SPACE_NOTE_THREAD_READ,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -854,6 +855,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 thread: {
                     ...notes[idx].thread,
                     data : [...notes[idx].thread.data, {...payload}],
+                    count: parseInt(notes[idx].thread.count) + 1,
+                    count_unread: parseInt(notes[idx].thread.countUnread) + 1,
                 }
             }
             return {
@@ -861,6 +864,27 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 notes: [...notes],
             }
 
+        }
+
+        case UPDATE_SPACE_NOTE_THREAD_READ : {
+            let notes = state.notes;
+            let idx = notes.findIndex(el => el.id === payload);
+            let threads = notes[idx].thread.data;
+            for (let i in threads) {   
+                notes[idx] = {
+                    ...notes[idx],
+                    thread: {
+                        ...notes[idx].thread,
+                        data: [...threads, {...threads[i], isRead: true}],
+                        count: notes[idx].thread.count,
+                        count_unread: 0,
+                    }
+                }
+            }
+            return {
+                ...state,
+                notes : [...notes],
+            }
         }
 
         case UPDATE_SPACE_TEMP_NOTE: {

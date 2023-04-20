@@ -2093,6 +2093,11 @@ export const updateSpaceNoteThread = replies => ({
     payload: replies,
 })
 
+export const updateSpaceNoteThreadRead = noteItemId => ({
+    type: types.UPDATE_SPACE_NOTE_THREAD_READ,
+    payload: noteItemId
+})
+
 export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
     payload: tempNote,

@@ -859,7 +859,7 @@ const Space = props => {
                                         }
                                     />
                                 }
-                                isNotification={newNotes.length > 0 ? true : false}
+                                isNotification={(newNotes.length > 0) || (space.notes.some(note => parseInt(note.thread.count_unread) > 0)) ? true : false}
                             />
                         }
                         {
