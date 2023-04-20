@@ -849,7 +849,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_NOTE_THREAD: {
             let notes = state.notes;
             const idx = notes.findIndex(el => el.id === payload.noteItemId);
+            notes[idx] = {
+                ...notes[idx],
+                thread: {
+                    ...notes[idx].thread,
+                    data : [...notes[idx].thread.data, {...payload}],
+                }
+            }
             return {
+                ...state,
                 notes: [...notes],
             }
 
@@ -871,7 +879,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.contentId) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.contentId) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -880,13 +888,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             if (activatedContent) {
                 return {
                     ...state,
-                    contents: contents,
+                    contents: [...contents],
                     activatedContent: activatedContent,
                 };
             } else {
                 return {
                     ...state,
-                    contents: contents,
+                    contents: [...contents],
                 };
             }
         }
@@ -941,7 +949,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_TEMP_SELECT_NOTE: {
             let contents = state.contents;
-            const idx = contents.findIndex(content => content.id === payload.contentId);
+            const idx = contents.findIndex(content => content.info.id === payload.contentId);
             contents[idx].tempData = contents[idx].tempData ? contents[idx].tempData : {};
             let selectedNote = payload.selectedNote;
             let threadNote = payload.threadNote;
@@ -963,7 +971,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedContent.id === payload.contentId) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.contentId) {
                 activatedContent = {
                     ...contents[idx],
                 };

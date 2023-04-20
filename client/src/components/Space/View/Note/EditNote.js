@@ -1,8 +1,11 @@
 import React from 'react';
 import '../../Style/Spaces.css';
 import ContentIcon from '../../../Common/ETC/ContentIcon';
+import { useSelector } from 'react-redux';
 import { notifyEditNote } from '../../socket';
 import TriggerMention from './TriggerMention';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
 
 const EditNote = props => {
     const { setIsEditMode, note, setNotificationStatus, users } = props;
@@ -10,8 +13,8 @@ const EditNote = props => {
     const [isImgError, setIsImgError] = React.useState(false);
     const [mentionList, setMentionList] = React.useState([]);
     const [mentions, setMentions] = React.useState([]);
+    const space = useSelector(state => state.space);
 
-    // 멘션된 유저 표시 어떻게 할지 수정 필요
     React.useEffect(() => {
         let data = note.description;
         const reg = new RegExp(/\\\@.*?\\\@/, 'g');
@@ -32,7 +35,7 @@ const EditNote = props => {
         setIsEditMode(false);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         let tmpData = description;
         const li = [...mentionList, ...mentions].reduce((acc, cur) => {
             const x = acc.find(item => item.value === cur.value);
@@ -46,6 +49,9 @@ const EditNote = props => {
             let regexAll = new RegExp(mention.value, "g");
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
+        let userList = mentionList.map(el => el.key);
+        const request = await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
+        console.log(request.data);
         notifyEditNote({
             id: note.id,
             description: tmpData,

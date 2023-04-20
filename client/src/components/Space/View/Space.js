@@ -266,6 +266,23 @@ const Space = props => {
             }
 
             for (let key in result.notes) {
+                let threads = [];
+                for (let thread of result.notes[key].thread.data) {
+                    threads.push({
+                        id: thread.id,
+                        noteItemId: thread.note_item_id,
+                        timeCreated: thread.time_created,
+                        reply: thread.reply,
+                        createBy: {
+                            id: thread.create_by.id,
+                            firstName: thread.create_by.first_name,
+                            lastName: thread.create_by.last_name,
+                            profileUrl: thread.create_by.profile_url,
+                        },
+                        isRead : thread.is_read,
+                    })
+                }
+
                 result.notes[key] = {
                     ...result.notes[key],
                     timeCreated: result.notes[key].time_created,
@@ -274,6 +291,12 @@ const Space = props => {
                     openBy: {
                         ...result.notes[key].open_by,
                         profileUrl: result.notes[key].open_by.profile_url
+                    },
+                    thread : {
+                        ...result.notes[key].thread,
+                        countUnread: result.notes[key].countUnread,
+                        timeLastRead: result.notes[key].timeLastRead,
+                        data : threads
                     }
                 }
                 delete result.notes[key].time_created;
@@ -1107,7 +1130,7 @@ const Space = props => {
                                             id="EmptyScreen"
                                             src="/icon/EmptySpace.png"
                                         />
-                                        {note ? <img className="NoteImage" src={note.url} /> : null}
+                                        {renderNoteScreen()}
                                     </>
                                 )}
                             <div

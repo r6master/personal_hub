@@ -227,6 +227,12 @@ export const subscribeHubSocket = (
                         name: transaction.data.open_by.name,
                         profileUrl: transaction.data.open_by.profile_url,
                     },
+                    thread: {
+                        data : [],
+                        count: transaction.data.thread.count,
+                        countUnread: transaction.data.thread.count_unread,
+                        timeLastRead: transaction.data.time_last_read,
+                    },
                     isRead: transaction.data.is_read,
                 }),
             );
@@ -255,15 +261,16 @@ export const subscribeHubSocket = (
             dispatch(
                 updateSpaceNoteThread({
                     id: transaction.data.id,
-                    noteItemId: transaction.data.item_id,
+                    noteItemId: transaction.data.note_item_id,
                     timeCreated: transaction.data.time_created,
                     reply: transaction.data.reply,
                     createBy: {
-                        id: transaction.data.creator_id,
-                        firstName: transaction.data.first_name,
-                        lastName: transaction.data.last_name,
-                        profileUrl: transaction.data.profile_url,
+                        id: transaction.data.create_by.id,
+                        firstName: transaction.data.create_by.first_name,
+                        lastName: transaction.data.create_by.last_name,
+                        profileUrl: transaction.data.create_by.profile_url,
                     },
+                    isRead : transaction.is_read,
                 }),
             );
         }

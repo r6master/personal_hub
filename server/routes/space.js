@@ -434,10 +434,11 @@ module.exports = (app) => {
             id: item.id,
             time_created: item.time_created,
             reply: item.reply,
-            created_by:{
+            create_by:{
               id: item.user_id,
-              name:`${item.first_name} ${item.last_name}`,
-              profile_url: item.profile_url
+              first_name: item.first_name,
+              last_name: item.last_name,
+              profile_url: await storage.convertResourceAddress(item.profile_url)
             },
             is_read: element.is_read
           })
@@ -460,7 +461,7 @@ module.exports = (app) => {
           },
           is_read: element.is_read,
           thread: {
-            data: resultNotes,
+            data: resultNoteThreads,
             count: threadSummary.rows[0].count,
             count_unread: threadSummary.rows[0].count_unread,
             time_last_read: threadSummary.rows[0].time_last_thread,

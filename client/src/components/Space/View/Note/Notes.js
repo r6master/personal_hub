@@ -111,19 +111,19 @@ const Notes = props => {
     }
 
     const handleCloseNotes = () => {
-        dispatch(removeSpaceTempSelectNote({ content_id: content.id }));
+        dispatch(removeSpaceTempSelectNote({ content_id: content.info.id }));
         setIsNotes(false);
     };
 
     const handleThreadOpen = note => {
         setIsThreadMode(true);
-        dispatch(updateSpaceTempSelectNote({ content_id: content.id, thread_note: note }));
+        dispatch(updateSpaceTempSelectNote({ content_id: content.info.id, thread_note: note }));
     };
 
     const handleThumbnailClick = note => {
         const tmp = content.tempData?.selectedObject?.selectedNote;
         const data = tmp?.id === note.id ? null : note;
-        dispatch(updateSpaceTempSelectNote({ content_id: content.id, selected_note: data }));
+        dispatch(updateSpaceTempSelectNote({ content_id: content.info.id, selected_note: data }));
     };
 
     const renderMoreOption = (note, isThread) => {
@@ -321,13 +321,36 @@ const Notes = props => {
             let regexAll = new RegExp(mention.value, "g");
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
+        dispatch(updateSpaceTempSelectNote({ content_id: content.info.id, thread_note: note }));
 
-        // notifyAddNoteThread({
-        //     note_item_id: note.id,
-        //     creator_id: currentUser.id,
-        //     reply: tmpData,
-        // });
+        notifyAddNoteThread({
+            note_item_id: note.id,
+            creator_id: currentUser.id,
+            reply: tmpData,
+        });
     }
+
+    const renderThreadReply = (reply) => (
+        <div className="ReplyListItem">
+            <div className="ReplyListItem">
+                <div>
+                    <UserAvatar
+                        user={{
+                            first_name: reply.createBy.firstName,
+                            last_name: reply.createBy.lastName,
+                            profile_url: reply.createBy.profileUrl,
+                        }}
+                        size={38}
+                    />
+                </div>
+                <div className="InfoText">
+                    <label className="Caption1 NoteName">{reply.createBy.firstName} {reply.createBy.lastName}</label>
+                    <label className="Caption2 NoteDate">{getLocalTime(reply.timeCreated).fullDateTime}</label>
+                </div>
+            </div>
+            {reply.reply}
+        </div>
+    )
 
     const renderNoteThread = note => {
         const { fullDateTime } = getLocalTime(note.timeCreated);
@@ -341,7 +364,7 @@ const Notes = props => {
                             setIsThreadMode(false);
                             dispatch(
                                 updateSpaceTempSelectNote({
-                                    content_id: content.id,
+                                    content_id: content.info.id,
                                     thread_note: null,
                                 }),
                             );
@@ -380,6 +403,13 @@ const Notes = props => {
                     </div>
                     {renderDescription(note)}
                 </div>
+                <div className="ReplyListContainer">
+                    {note.thread.data && note.thread.data.map(reply => (
+                        <>
+                        {renderThreadReply(reply)}
+                        </>
+                    ))}
+                </div>
                 <div className="NoteReplyContainer">
                     <div className="NoteReplyInputBox" id="replyBox">
                         <TriggerMention
@@ -398,7 +428,9 @@ const Notes = props => {
                             setNameList={setMentionList}
                             mentions={[]}
                         />
-                        <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} onClick={() => handleSaveReply(note)} />
+                        <div className="ReplySendIcon" onClick={() => handleSaveReply(note)}>
+                            <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} />
+                        </div>
                     </div>
                 </div>
             </>

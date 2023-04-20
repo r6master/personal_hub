@@ -139,15 +139,14 @@ module.exports = (app) => {
       let success_count = 0;
       const space = await query.get_space_by_id(space_id);
 
-      for (let user in users) {
+      for (let user of users) {
         await notification
-          .sendSpaceNoteMention(id, user.id, space.rows[0].title)
+          .sendSpaceNoteMention(id, user, space.rows[0].title)
           .then(() => {
             success_count++;
           });
       }
 
-      logger.info(`note created: ${note_id}`);
       return res.status(201).send({
         is_success: true,
         message: `sent mention to ${success_count} user`,
