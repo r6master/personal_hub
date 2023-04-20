@@ -2854,6 +2854,12 @@ button.PenSizeFrame:nth-last-child {
     z-index: 100;
 }
 
+.RightSidebarContainerOpen {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
 .ControlButtonsContainer {
     display: flex;
     gap: 16px;
