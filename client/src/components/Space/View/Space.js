@@ -277,11 +277,13 @@ const Space = props => {
 
             dispatch(setSpace(result));
 
-            if(result.contents.length>0){
-                dispatch(setSpaceActivatedContent({
-                    ...result.contents[result.contents.length-1],
-                    isActivated: true
-                }))
+            if (result.contents.length > 0) {
+                dispatch(
+                    setSpaceActivatedContent({
+                        ...result.contents[result.contents.length - 1],
+                        isActivated: true,
+                    }),
+                );
             }
 
             subscribeHubSocket(
@@ -792,7 +794,11 @@ const Space = props => {
     const renderRightSideToolList = () => {
         return (
             <div
-                className={'RightSidebarContainer'}
+                className={
+                    !isNotes && !isNote && !isChat
+                        ? 'RightSidebarContainer RightSidebarContainerOpen'
+                        : 'RightSidebarContainer'
+                }
                 style={{ height: isNotes || isChat ? '100%' : null }}
             >
                 {!isNotes && !isNote && !isChat && (
@@ -1093,7 +1099,7 @@ const Space = props => {
                         <div ref={ref} className="ContentsScreen">
                             {space.activatedContent &&
                                 (!space.activatedContent.info ||
-                                !space.activatedContent.info.id) && (
+                                    !space.activatedContent.info.id) && (
                                     <>
                                         <img
                                             alt="temp-screen"

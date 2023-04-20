@@ -226,8 +226,8 @@ const ContentTable = props => {
     const renderMoreOption = () => {
         let result = [];
         result.push({
-            title: <span className="Body1">Rename</span>,
-            onClick: () => handleRenameClick(),
+            title: <span className="Body1">Detail</span>,
+            onClick: () => {},
         });
         if (
             currentUser.data.is_system_admin ||
@@ -235,7 +235,7 @@ const ContentTable = props => {
         ) {
             result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
-                onClick: () => handleDeleteClick(),
+                onClick: () => {},
             });
         }
         return result;
@@ -293,11 +293,8 @@ const ContentTable = props => {
                 );
 
             case 'option':
-                return (
-                    <div className="DropBox">
-                        {renderMoreOption()}
-                    </div>
-                );
+                if (!selectedContent) return;
+                return <div className="DropBox">{renderMoreOption()}</div>;
         }
     };
 
