@@ -97,10 +97,10 @@ const PDFViewer = props => {
     const [isSendPan, setIsSendPan] = React.useState(true);
 
     const resizePosition = () => {
-        let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
+        let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.info.id);
         Object.keys(tempDiv).map((key, value) => {
             let pageNum = Number(
-                tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+                tempDiv[value].id.replace('page-' + content.info.id + '-').replace(/[^0-9]/g, ''),
             );
 
             const width = originImages.current[pageNum].width * (zoom.current * 0.01);
@@ -109,16 +109,16 @@ const PDFViewer = props => {
                 (pageNum - 1) * originImages.current[pageNum].height * (zoom.current * 0.01)
             }px)`;
             if (
-                document.getElementById(`pdfViewer_${content.id}`) &&
-                document.getElementById(`pdfViewer_${content.id}`).clientWidth <= width
+                document.getElementById(`pdfViewer_${content.info.id}`) &&
+                document.getElementById(`pdfViewer_${content.info.id}`).clientWidth <= width
             ) {
                 tempDiv[value].style.transform = tempDiv[value].style.transform + ' translateX(0%)';
                 tempDiv[value].style.left = '0px';
             }
 
             if (
-                document.getElementById(`pdfViewer_${content.id}`) &&
-                document.getElementById(`pdfViewer_${content.id}`).clientWidth > width
+                document.getElementById(`pdfViewer_${content.info.id}`) &&
+                document.getElementById(`pdfViewer_${content.info.id}`).clientWidth > width
             ) {
                 tempDiv[value].style.left = '50%';
                 tempDiv[value].style.transform =
@@ -292,7 +292,7 @@ const PDFViewer = props => {
                         if (isNoteCapture) {
                             dispatch(
                                 updateSpaceTempNote({
-                                    contentId: content.id,
+                                    contentId: content.info.id,
                                     imageContentId: result.imageContentId,
                                     url: result.url,
                                 }),
@@ -375,7 +375,7 @@ const PDFViewer = props => {
 
         let div = document.createElement('div');
         div.className = `ScrollFrame`;
-        div.id = `scroll-${content.id}`;
+        div.id = `scroll-${content.info.id}`;
         pdfViewerRef.current.appendChild(div);
 
         const pdfjsLib = getPdfHandler();
@@ -497,9 +497,9 @@ const PDFViewer = props => {
                 });
 
                 //find unnessary DOM
-                const targetDOMID = `pdfViewer_${content.id}`;
+                const targetDOMID = `pdfViewer_${content.info.id}`;
                 const currentDOM = document.getElementById(targetDOMID).children;
-                const desiredDOM = currentWindow.map(page => `page-${content.id}-${page}`);
+                const desiredDOM = currentWindow.map(page => `page-${content.info.id}-${page}`);
 
                 for (let i = 0; i < currentDOM.length; i++) {
                     let domID = currentDOM[i].id;
@@ -625,28 +625,28 @@ const PDFViewer = props => {
                         ratio,
                     );
 
-                    if (document.getElementById('page-' + content.id + '-' + num)) {
-                        document.getElementById('page-' + content.id + '-' + num).style.width =
+                    if (document.getElementById('page-' + content.info.id + '-' + num)) {
+                        document.getElementById('page-' + content.info.id + '-' + num).style.width =
                             image.width * ratio + 'px';
-                        document.getElementById('page-' + content.id + '-' + num).style.height =
+                        document.getElementById('page-' + content.info.id + '-' + num).style.height =
                             image.height * ratio + 'px';
                         document.getElementById(
-                            'page-' + content.id + '-' + num,
+                            'page-' + content.info.id + '-' + num,
                         ).style.transform = `translateY(${
                             (num - 1) * image.height * ratio + num
                         }px)`;
                         if (width < image.width * ratio) {
-                            document.getElementById('page-' + content.id + '-' + num).style.left =
+                            document.getElementById('page-' + content.info.id + '-' + num).style.left =
                                 '0px';
                         }
 
                         if (width >= image.width * ratio) {
-                            document.getElementById('page-' + content.id + '-' + num).style.left =
+                            document.getElementById('page-' + content.info.id + '-' + num).style.left =
                                 '50%';
                             document.getElementById(
-                                'page-' + content.id + '-' + num,
+                                'page-' + content.info.id + '-' + num,
                             ).style.transform =
-                                document.getElementById('page-' + content.id + '-' + num).style
+                                document.getElementById('page-' + content.info.id + '-' + num).style
                                     .transform + ' translateX(-50%)';
                         }
                     }
@@ -658,7 +658,7 @@ const PDFViewer = props => {
                         markups.map(element => {
                             let markup = element;
                             let markup_data = {
-                                content_id: content.id,
+                                content_id: content.info.id,
                                 id: markup.id,
                                 mode: markup.mode,
                                 attribute: markup.attribute,
@@ -816,7 +816,7 @@ const PDFViewer = props => {
             .then(async function (pageObject) {
                 var viewport = pageObject.getViewport({ scale: 2 });
                 const canvas = document.createElement('canvas');
-                canvas.id = 'page-' + content.id + '-' + page + '-canvas';
+                canvas.id = 'page-' + content.info.id + '-' + page + '-canvas';
                 const ctx = canvas.getContext('2d');
                 canvas.height = viewport.height || viewport.viewBox[3]; /* viewport.height is NaN */
                 canvas.width =
@@ -832,8 +832,8 @@ const PDFViewer = props => {
                 // Wait for rendering to finish
                 await renderTask.promise.then(function () {
                     let div = document.createElement('div');
-                    div.className = `pdf-canvas pdf-canvas-${content.id}`;
-                    div.id = 'page-' + content.id + '-' + page;
+                    div.className = `pdf-canvas pdf-canvas-${content.info.id}`;
+                    div.id = 'page-' + content.info.id + '-' + page;
                     div.style.transform = `translateY(${
                         (page - 1) * originImages.current[page].height * ratio
                     }px)`;
@@ -887,7 +887,7 @@ const PDFViewer = props => {
             });
 
         //delete DOM
-        await removeDOM('page-' + content.id + '-' + page)
+        await removeDOM('page-' + content.info.id + '-' + page)
             .then(() => {
                 isRemoved = true;
             })
@@ -989,7 +989,7 @@ const PDFViewer = props => {
 
     const setToolEvent = (tool, fCanvas) => {
         try {
-            document.getElementById(`scroll-${content.id}`).style.zIndex =
+            document.getElementById(`scroll-${content.info.id}`).style.zIndex =
                 toolbar.mode === types.HAND_TOOL ? 2 : 0;
 
             if (isControl) {
@@ -1012,8 +1012,8 @@ const PDFViewer = props => {
 
                 if (tool.mode === types.HAND_TOOL) {
                     fCanvas.discardActiveObject();
-                    document.getElementById(`scroll-${content.id}`).onmousedown = handleMouseDown;
-                    document.getElementById(`scroll-${content.id}`).ontouchstart = handleMouseDown;
+                    document.getElementById(`scroll-${content.info.id}`).onmousedown = handleMouseDown;
+                    document.getElementById(`scroll-${content.info.id}`).ontouchstart = handleMouseDown;
                 }
                 if (tool.mode === types.PEN_TOOL) {
                     fCanvas.isDrawingMode = true;
@@ -1102,9 +1102,9 @@ const PDFViewer = props => {
             updatePageInfo({ currentScrollTop: scrolTop });
             renderPages(parseInt(value));
 
-            if (document.getElementById('page-' + content.id + '-' + value)) {
+            if (document.getElementById('page-' + content.info.id + '-' + value)) {
                 //move to header of page directly
-                window.location.href = '#page-' + content.id + '-' + value;
+                window.location.href = '#page-' + content.info.id + '-' + value;
             } else {
                 //scroll to page
                 pdfViewerRef.current.scrollTop = scrolTop;
@@ -1121,13 +1121,13 @@ const PDFViewer = props => {
     const handleRemoveObject = e => {
         let markup_data = null;
         markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: e.target.id,
             mode: types.ERASER_TOOL,
             attribute: null,
             data: { page: pageInfo.current.currentPage },
         };
-        dispatch(removeSpaceContentMarkup({ content_id: content.id, id: e.target.id }));
+        dispatch(removeSpaceContentMarkup({ content_id: content.info.id, id: e.target.id }));
         notifyRemoveMarkup(markup_data);
     };
 
@@ -1136,7 +1136,7 @@ const PDFViewer = props => {
         let page = Number(
             e.target.canvas
                 .getElement()
-                .id.replace('page-' + content.id + '-')
+                .id.replace('page-' + content.info.id + '-')
                 .replace(/[^0-9]/g, ''),
         );
         e.target.set({
@@ -1161,11 +1161,11 @@ const PDFViewer = props => {
         let result = null;
         let page = e.target.canvas
             .getElement()
-            .id.replace('page-' + content.id + '-')
+            .id.replace('page-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
         if (e.target.type === types.PEN_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -1184,7 +1184,7 @@ const PDFViewer = props => {
         }
         if (e.target.type === types.HIGHLIGHT_TOOL) {
             result = {
-                content_id: content.id,
+                content_id: content.info.id,
                 id: e.target.id,
                 mode: toolbar.mode,
                 attribute: {
@@ -1209,13 +1209,13 @@ const PDFViewer = props => {
         let page = Number(
             e.target.canvas
                 .getElement()
-                .id.replace('page-' + content.id + '-')
+                .id.replace('page-' + content.info.id + '-')
                 .replace(/[^0-9]/g, ''),
         );
         let target = e.target;
         console.log(target);
         let markup_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             id: target.id,
             mode: e.target.type,
             attribute: {
@@ -1293,12 +1293,12 @@ const PDFViewer = props => {
             let page = Number(
                 target.canvas
                     .getElement()
-                    .id.replace('page-' + content.id + '-')
+                    .id.replace('page-' + content.info.id + '-')
                     .replace(/[^0-9]/g, ''),
             );
             if (target.text !== '' && target.text !== null) {
                 let markup_data = {
-                    content_id: content.id,
+                    content_id: content.info.id,
                     id: target.id,
                     mode: toolbar.mode,
                     attribute: {
@@ -1591,7 +1591,7 @@ const PDFViewer = props => {
                 };
 
                 //request to render
-                dispatch(setSpaceContentControlPage(content.id, scrollPage));
+                dispatch(setSpaceContentControlPage(content.info.id, scrollPage));
                 renderPages(scrollPage);
             } else if (pageInfo.current.currentScrollTop != pdfViewerRef.current.scrollTop) {
                 // console.log('SCROLL TOP UPDATED - handleScroll' + pdfViewerRef.current.scrollTop);
@@ -1616,7 +1616,7 @@ const PDFViewer = props => {
         const scrollLeftRatio = pdfViewerRef.current.scrollLeft / maxAdjustedWidth;
 
         let control_data = {
-            content_id: content.id,
+            content_id: content.info.id,
             mode: types.PAN,
             data: {
                 point_ratio: {
@@ -1636,11 +1636,11 @@ const PDFViewer = props => {
         document.removeEventListener('touchmove', handleMouseMove);
         document.removeEventListener('touchend', handleMouseUp);
 
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grab';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grab';
     };
 
     const handleMouseDown = function (e) {
-        document.getElementById(`scroll-${content.id}`).style.cursor = 'grabbing';
+        document.getElementById(`scroll-${content.info.id}`).style.cursor = 'grabbing';
 
         if (e.type === 'touchstart') {
             if (e.targetTouches.length > 1) {
@@ -1830,7 +1830,7 @@ const PDFViewer = props => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         isDrag = true;
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.id + '-')
+            .replace('page-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -1840,14 +1840,14 @@ const PDFViewer = props => {
 
         drawLaserStart(x, y);
 
-        startLaserBufferSender(content.id, page, types.POINTING_TOOL);
+        startLaserBufferSender(content.info.id, page, types.POINTING_TOOL);
     };
 
     const handleLaser = event => {
         if (!event.e.target.offsetParent || !event.e.target.offsetParent.offsetParent) return;
         if (!isDrag) return;
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.id + '-')
+            .replace('page-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -1865,7 +1865,7 @@ const PDFViewer = props => {
         isDrag = false;
 
         const page = event.e.target.offsetParent.offsetParent.id
-            .replace('page-' + content.id + '-')
+            .replace('page-' + content.info.id + '-')
             .replace(/[^0-9]/g, '');
 
         if (!page) return;
@@ -1879,7 +1879,7 @@ const PDFViewer = props => {
     const handleZoom = result => {
         if (result != zoom.current) {
             let control_data = {
-                content_id: content.id,
+                content_id: content.info.id,
                 mode: types.ZOOM_TOOL,
                 data: { ratio: (result * 0.01) / stdRatio },
             };
@@ -1915,14 +1915,14 @@ const PDFViewer = props => {
                 return;
             }
 
-            let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.id);
-            document.getElementById(`scroll-${content.id}`).style.width =
+            let tempDiv = document.getElementsByClassName('pdf-canvas-' + content.info.id);
+            document.getElementById(`scroll-${content.info.id}`).style.width =
                 originImages.current[pageInfo.current.currentPage].width * (result * 0.01) + 'px';
 
             let scrollHeight = 0;
             Object.keys(tempDiv).map((key, value) => {
                 let pageNum = Number(
-                    tempDiv[value].id.replace('page-' + content.id + '-').replace(/[^0-9]/g, ''),
+                    tempDiv[value].id.replace('page-' + content.info.id + '-').replace(/[^0-9]/g, ''),
                 );
 
                 const width = originImages.current[pageNum].width * (result * 0.01);
@@ -1952,7 +1952,7 @@ const PDFViewer = props => {
                 }
             });
 
-            document.getElementById(`scroll-${content.id}`).style.height =
+            document.getElementById(`scroll-${content.info.id}`).style.height =
                 (pageInfo.current.totalPage - 1) *
                     originImages.current[pageInfo.current.totalPage].height *
                     (result * 0.01) +
@@ -2120,7 +2120,7 @@ const PDFViewer = props => {
         dispatch(resetContentMarkUps());
         dispatch(ActionCreators.clearHistory());
         notifyClearMarkups({
-            content_id: content.id,
+            content_id: content.info.id,
             id: null,
             mode: types.CLEAN_TOOL,
             attribute: null,
@@ -2204,7 +2204,7 @@ const PDFViewer = props => {
         <>
             <div
                 className="PDFViewer"
-                id={`pdfViewer_${content.id}`}
+                id={`pdfViewer_${content.info.id}`}
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >

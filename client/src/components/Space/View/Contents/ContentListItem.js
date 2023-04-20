@@ -59,7 +59,7 @@ const ContentListItem = props => {
             setIsActivate(!isActivate);
         }
         if (isControl) {
-            notifyActivateContent(content.id);
+            notifyActivateContent(content.info.id);
         }
         dispatch(setSpaceActivatedContent(content));
     };
@@ -81,7 +81,7 @@ const ContentListItem = props => {
     return (
         <>
             <div
-                key={content.id}
+                key={content.info.id}
                 className={'ContentListItemBox ' + (content.isActivated ? 'ContentActivate' : '')}
                 onClick={handleActivateContent}
                 onContextMenu={e => handleCloseModalOpen(e)}
@@ -131,7 +131,7 @@ const ContentListItem = props => {
                                     className="Body1 CloseButton"
                                     onClick={e => {
                                         e.stopPropagation();
-                                        onClick(content.id);
+                                        onClick(content.info.id);
                                     }}
                                 >
                                     Close
