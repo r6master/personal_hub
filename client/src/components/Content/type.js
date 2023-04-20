@@ -43,4 +43,11 @@ export const COLUMN_LIST = [
         width: '10%',
         align: 'left',
     },
+    {
+        id: 'option',
+        label: '',
+        minWidth: 50,
+        width: '50px',
+        align: 'left',
+    },
 ];

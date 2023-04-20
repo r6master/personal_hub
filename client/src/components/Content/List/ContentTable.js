@@ -291,6 +291,13 @@ const ContentTable = props => {
                         <span className="Body1">{size != '0 B' ? size : '-'}</span>
                     </div>
                 );
+
+            case 'option':
+                return (
+                    <div className="DropBox">
+                        {renderMoreOption()}
+                    </div>
+                );
         }
     };
 
