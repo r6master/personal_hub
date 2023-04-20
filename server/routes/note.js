@@ -85,7 +85,7 @@ module.exports = (app) => {
       const { id } = req.user;
       const { notes } = req.body;
 
-      for (let note in notes) {
+      for (let note of notes) {
         await query.update_note_read(note, id);
       }
 

@@ -3,11 +3,24 @@ import { render } from 'react-dom';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import Highlighter from 'react-highlight-words';
 import { TextareaAutosize } from '@mui/material';
+import axios from 'axios';
+import { checkTokenExpire } from '../../../../utils/auth';
+import { useSelector } from 'react-redux';
 
 const TriggerMention = props => {
-    const { users, value, setValue, placeholder, limit, classList, isAutoSize, handleSelectMention, nameList, setNameList } = props;
+    const {
+        value,
+        setValue,
+        placeholder,
+        limit,
+        classList,
+        isAutoSize,
+        nameList,
+        setNameList,
+    } = props;
 
     const inputRef = React.useRef(null);
+    const currentUser = useSelector(state => state.current_user.data);
 
     React.useEffect(() => {
         inputRef.current.scrollTop = inputRef.current.scrollHeight;
@@ -15,7 +28,7 @@ const TriggerMention = props => {
         if (displayTextarea) {
             displayTextarea.scrollTop = displayTextarea.scrollHeight;
         }
-    }, [value])
+    }, [value]);
 
     const getCursorXY = (input, selectionPoint) => {
         const { offsetLeft: inputX, offsetTop: inputY } = input;
@@ -44,7 +57,7 @@ const TriggerMention = props => {
         };
     };
 
-    const showCustomUI = e => {
+    const showCustomUI = async e => {
         const { currentTarget: input, which, type } = e;
         const {
             offsetHeight,
@@ -81,12 +94,19 @@ const TriggerMention = props => {
 
         // todo 1. @ 가 있는 한, 검색어 일치 항목이 없어서 suggestion 이 닫혔어도 다시 일치하는 검색어를 입력하면 열려야 함. 추가 구현 필요!
         // todo 2. 검색해서 리스트 필터되었을 때 suggestion 위치 약간 조정 필요
-        const filterList = () => {
+        const filterList = async () => {
             const filter = value.slice(input.__EDIT_START + 1, selectionStart).toLowerCase();
-            const filteredSuggestions = users.filter(entry => {
-                let tmp = `${entry.firstName} ${entry.lastName}`;
-                return tmp.toLowerCase().includes(filter);
-            });
+            const request = await axios.get(
+                `/api/company_user?company_id=${
+                    currentUser.company_id
+                }&status=all&keyword=${filter}&sort_key=first_name&sort_order=asc&page=${0}&limit=${5}`,
+                await checkTokenExpire(),
+            );
+            const { is_success, result } = request.data;
+            let filteredSuggestions = [];
+            if (is_success) {
+                filteredSuggestions = result.users;
+            }
             if (!filteredSuggestions.length) {
                 toggleCustomUI();
             }
@@ -107,6 +127,7 @@ const TriggerMention = props => {
                                 profile_url: entry.profile_url,
                             }}
                             size={24}
+                            isAvatarTooltip={false}
                         />
                         {entry.first_name} {entry.last_name}
                     </>
@@ -124,9 +145,9 @@ const TriggerMention = props => {
             }
         };
 
-        const selectItem = (selected, click = false) => {
+        const selectItem = async (selected, click = false) => {
             if (!selected) return;
-            const name = selected.firstChild.getAttribute('aria-label');
+            const name = selected.childNodes[1].wholeText;
             const key = selected.getAttribute('key');
             const start = input.value.slice(0, input.__EDIT_START);
             const end = input.value.slice(
@@ -135,20 +156,20 @@ const TriggerMention = props => {
             );
             if (start.length + end.length + name.length + 1 > limit) return null;
             setValue(`${start}@${name}${end}`);
-            setNameList((prev) =>  [...prev, {value : `@${name}`, key: key}]);
+            setNameList(prev => [...prev, { value: `@${name}`, key: key }]);
             // handleSelectMention({key: key, value: `@${name}`});
         };
 
-        const clickItem = e => {
+        const clickItem = async e => {
             e.preventDefault();
             if (e.target.tagName === 'DIV') {
                 input.focus();
-                toggleCustomUI();
+                await toggleCustomUI();
                 selectItem(e.target, true);
             }
         };
 
-        const toggleCustomUI = () => {
+        const toggleCustomUI = async () => {
             input.__EDIT_START = selectionStart;
             input.__IS_SHOWING_CUSTOM_UI = !input.__IS_SHOWING_CUSTOM_UI;
 
@@ -168,7 +189,7 @@ const TriggerMention = props => {
             }
 
             if (input.__IS_SHOWING_CUSTOM_UI) {
-                filterList();
+                await filterList();
                 const { x, y } = getCursorXY(input, selectionStart);
                 const newLeft = Math.min(
                     x - scrollLeft,
@@ -179,8 +200,7 @@ const TriggerMention = props => {
                     y - scrollTop,
                     offsetTop + offsetHeight - parseInt(lineHeight, 10),
                 );
-                const mentionBoxPos = input.__CUSTOM_UI.getBoundingClientRect();
-                console.log(mentionBoxPos)
+                const mentionBoxPos = input.__CUSTOM_UI?.getBoundingClientRect();
                 if (newTop + mentionBoxPos.height >= offsetHeight + offsetTop + 32) {
                     newTop = newTop - mentionBoxPos.height - 32;
                 }
@@ -207,13 +227,13 @@ const TriggerMention = props => {
                 case 8:
                     if (selectionStart === input.__EDIT_START) {
                         toggleCustomUI();
-                    } else filterList();
+                    } else await filterList();
                     break;
                 // enter key
                 case 13:
                     if (input.__SELECTED_ITEM) {
                         e.preventDefault();
-                        selectItem(input.__CUSTOM_UI.querySelector('.MentionListBox--active'));
+                        await selectItem(input.__CUSTOM_UI.querySelector('.MentionListBox--active'));
                         toggleCustomUI();
                     } else {
                         toggleCustomUI();
@@ -235,7 +255,7 @@ const TriggerMention = props => {
                     if (selectionStart < input.__EDIT_START + 1) toggleCustomUI();
                     break;
                 default:
-                    filterList();
+                    await filterList();
                     break;
             }
         }
@@ -262,7 +282,7 @@ const TriggerMention = props => {
             displayTextarea.style.overflowY = 'scroll';
             showCustomUITextArea.style.overflowY = 'scroll';
         }
-    }
+    };
 
     React.useEffect(() => {
         if (isAutoSize === false) {
@@ -276,8 +296,8 @@ const TriggerMention = props => {
                 if (inputRef.current) {
                     observer.unobserve(inputRef.current);
                 }
-            }
-        } else return
+            };
+        } else return;
     }, []);
 
     const handleChangeInput = e => {
