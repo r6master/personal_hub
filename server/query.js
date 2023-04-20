@@ -4250,19 +4250,22 @@ const query = {
     );
   },
 
-  get_note_thread: (item_id) => {
+  get_note_thread: (item_id, user_id) => {
     return pool.query(
       `
         SELECT 
-            NT.id, NT.item_id, NT.time_created,
-            US.id, US.first_name, US.last_name, US.email, US.profile_url
+            NT.id, NT.time_created, NT.reply,
+            US.id as user_id, US.first_name, US.last_name, US.email, US.profile_url,
+            CASE WHEN NTR.time_read IS NOT NULL THEN true ELSE false END AS is_read
         FROM note_thread AS NT
         JOIN users AS US
             ON US.id = NT.creator_id
+        LEFT OUTER JOIN note_thread_read AS NTR
+            ON NTR.thread_id = NT.id AND NTR.user_id = $2
         WHERE NT.item_id = $1
         ORDER BY NT.time_created DESC;
       `,
-      [item_id]
+      [item_id, user_id]
     );
   },
 

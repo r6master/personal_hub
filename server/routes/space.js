@@ -415,8 +415,27 @@ module.exports = (app) => {
       let notes = await query.get_note_items_by_id(space_id, id);
       let resultNotes = [];
       for (let element of notes.rows) {
+        let resultNoteThreads = [];
         //get note thread summary
-        const threadSummary = await query.get_note_thread_summary(element.id, id);
+        const threadSummary = await query.get_note_thread_summary(
+          element.id,
+          id
+        );
+        const threads = await query.get_note_thread(element.id, id);
+        for (let item of threads.rows) {
+          resultNoteThreads.push({
+            id: item.id,
+            time_created: item.time_created,
+            reply: item.reply,
+            created_by:{
+              id: item.user_id,
+              name:`${item.first_name} ${item.last_name}`,
+              profile_url: item.profile_url
+            },
+            is_read: element.is_read
+          })
+        }
+
         resultNotes.push({
           description: element.description,
           id: element.id,
@@ -434,6 +453,7 @@ module.exports = (app) => {
           },
           is_read: element.is_read,
           thread: {
+            data: resultNotes,
             count: threadSummary.rows[0].count,
             count_unread: threadSummary.rows[0].count_unread,
             time_last_read: threadSummary.rows[0].time_last_thread,
@@ -647,14 +667,13 @@ module.exports = (app) => {
     }
   });
 
-
   app.put('/api/space_read_note', AUTHENTICATE, async (req, res) => {
     try {
       const { id } = req.user;
       const { note_id } = req.body;
-      
+
       await query.read_note(note_id, id);
-      
+
       logger.info(`user(${id}) read note(${note_id})`);
 
       res.status(200).send({
@@ -674,9 +693,9 @@ module.exports = (app) => {
     try {
       const { id } = req.user;
       const { thread_id } = req.body;
-      
+
       await query.read_note_thread(thread_id, id);
-      
+
       logger.info(`user(${id}) read thread(${thread_id})`);
 
       res.status(200).send({

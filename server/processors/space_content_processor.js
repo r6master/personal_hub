@@ -306,6 +306,7 @@ const spaceNoteAdd = async (data) => {
         ),
       },
       thread: {
+        data:[],
         count: 0,
         count_unread: 0,
         time_last_read: null,
@@ -383,6 +384,7 @@ const spaceNoteThreadAdd = async (data) => {
         note_item_id: addedThread.rows[0].item_id,
         time_created: addedThread.rows[0].time_created,
         reply: addedThread.rows[0].reply,
+        is_read: false,
         create_by: {
           id: addedThread.rows[0].creator_id,
           first_name: addedThread.rows[0].first_name,
