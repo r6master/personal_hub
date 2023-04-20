@@ -186,7 +186,8 @@ io.on('connection', async (socket) => {
 
       if (transaction.event === commonTypes.NOTE_EDIT) {
         const result = await spaceContentProcessor.spaceNoteEdit(
-          transaction.data
+          transaction.data,
+          transaction.sender_id
         );
 
         data = result;

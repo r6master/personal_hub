@@ -4092,29 +4092,41 @@ const query = {
     return pool.query(
       `UPDATE note_item SET ${
         description ? `description = $1` : ''
-      } , time_created=now() WHERE id=$2  
+      } , time_updated=now() WHERE id=$2  
       returning id, time_updated, description;`,
       [description, note_id]
     );
   },
 
-  update_note_read: (notes, user_id) => {
+  delete_note_read: (note_id, user_id) => {
     return pool.query(
-      `INSERT INTO note_read SET (note_id, time_read, user_id)
-       SELECT id as note_id, now() as time_read, $2 as user_id
-       FROM note_item
-       where id in ($1)`,
-      [notes, user_id]
+      `DELETE FROM note_read
+      WHERE note_id IN (
+        SELECT id
+        FROM note_item
+        WHERE id = $1 and user_id not in ($2)
+      ) `,
+      [note_id, user_id]
     );
   },
 
-  update_note_thread_read: (threads, user_id) => {
+  insert_note_read: (notes, user_id) => {
     return pool.query(
-      `INSERT INTO note_thread_read SET (thread_id, time_read, user_id)
-      SELECT id as thread_id, now() as time_read, $2 as user_id
+      `INSERT INTO note_read (note_id, time_read, user_id)
+       SELECT id as note_id, now() as time_read, $1 as user_id
+       FROM note_item
+       where id in (${notes})`,
+      [user_id]
+    );
+  },
+
+  insert_note_thread_read: (threads, user_id) => {
+    return pool.query(
+      `INSERT INTO note_thread_read (thread_id, time_read, user_id)
+      SELECT id as thread_id, now() as time_read, $1 as user_id
       FROM note_thread
-      where id in ($1)`,
-      [threads, user_id]
+      where id in (${threads})`,
+      [user_id]
     );
   },
 
@@ -4171,7 +4183,7 @@ const query = {
             INNER JOIN content_type AS CT
                 ON SC.type = CT.id
             LEFT OUTER JOIN note_read AS NR
-            	ON NR.note_id = NI.note_id AND NR.user_id = $2
+            	ON NR.note_id = NI.id AND NR.user_id = $2
             WHERE NI.note_id = $1
         ORDER BY NI.time_created DESC
         `,

@@ -49,7 +49,7 @@ const EditNote = props => {
             description: tmpData,
         })
         setIsEditMode(false);
-        setNotificationStatus({ open: true, success: true, text: 'Edited!' });
+        setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
 
     return (

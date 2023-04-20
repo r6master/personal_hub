@@ -325,12 +325,14 @@ const spaceNoteAdd = async (data) => {
   }
 };
 
-const spaceNoteEdit = async (data) => {
+const spaceNoteEdit = async (data, user_id) => {
   try {
     
     const note = await query.update_note_edit(data.description, data.id);
+    await query.delete_note_read(note.rows[0].id, user_id)
     const result = {
-      ...note.rows[0]
+      ...note.rows[0],
+      is_read: false
     };
     return result;
   } catch (error) {

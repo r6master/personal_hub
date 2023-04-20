@@ -16,7 +16,7 @@ import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
 import Send from '../../../Common/Icon/Send';
 import { getLocalTime } from '../../../../utils/getLocalTime';
 import MessageBox from '../../../Common/Modal/MessageBox';
-import { updateSpaceTempSelectNote, removeSpaceTempSelectNote } from '../../../../actions';
+import { updateSpaceTempSelectNote, removeSpaceTempSelectNote, updateSpaceNoteRead } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 import { notifyDeleteNote } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
@@ -69,6 +69,18 @@ const Notes = props => {
             setUserList(result.users)
         }
     };
+
+    React.useEffect(async () => {
+        const newNoteList = notes?.filter(el => el.isRead === false);
+        if (newNoteList.length > 0) {
+            const notes = newNoteList.map(el => el.id);
+            const request = await axios.put(`/api/note_read`, {notes: notes}, await checkTokenExpire());
+            const {is_success} = request.data;
+            if (is_success) {
+                dispatch(updateSpaceNoteRead(notes));
+            }
+        }
+    }, [notes]);
 
 
     React.useEffect(() => {
@@ -226,7 +238,7 @@ const Notes = props => {
                         </div>
                         <div className="InfoText">
                             <label className="Caption1 NoteName">{note.openBy.name}</label>
-                            <label className="Caption2 NoteDate">{fullDateTime}</label>
+                            <label className="Caption2 NoteDate">{fullDateTime} {note.timeUpdated ? '(Edited)' : null}</label>
                         </div>
                         <MoreOptionDropDown
                             onMoreOptionClick={() => {}}

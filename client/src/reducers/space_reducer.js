@@ -803,7 +803,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 notes.unshift(payload);
                 return {
                     ...state,
-                    notes: notes,
+                    notes: [...notes],
                 };
             } else {
                 notes[idx] = {
@@ -812,7 +812,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 };
                 return {
                     ...state,
-                    notes: notes,
+                    notes: [...notes],
                 };
             }
         }
@@ -828,7 +828,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case UPDATE_SPACE_NOTE_READ: {
             let notes = state.notes;
-            for (let noteId of payload.notes) {
+            for (let noteId of payload) {
                 const idx = notes.findIndex(el => el.id === noteId);
                 notes[idx] = {
                     ...notes[idx],
@@ -837,7 +837,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
             return {
                 ...state,
-                notes: notes,
+                notes: [...notes],
             }
         }
 

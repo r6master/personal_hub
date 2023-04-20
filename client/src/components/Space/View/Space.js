@@ -128,7 +128,7 @@ const Space = props => {
     React.useEffect(() => {
         const newNoteList = space.notes?.filter(el => el.isRead === false);
         setNewNotes(newNoteList);
-    }, [space.notes])
+    }, [space, space?.notes])
 
     React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
@@ -465,7 +465,6 @@ const Space = props => {
             const notes = newNotes.map(el => el.id);
             const request = await axios.put(`/api/note_read`, {notes: notes}, await checkTokenExpire());
             const {is_success} = request.data;
-            console.log(request.data)
             if (is_success) {
                 dispatch(updateSpaceNoteRead(notes));
             }

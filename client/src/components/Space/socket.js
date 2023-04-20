@@ -213,6 +213,7 @@ export const subscribeHubSocket = (
                         name: transaction.data.open_by.name,
                         profileUrl: transaction.data.open_by.profile_url
                     },
+                    isRead: transaction.data.is_read,
                 }),
             );
         }
@@ -223,6 +224,7 @@ export const subscribeHubSocket = (
                     id: transaction.data.id,
                     timeUpdated: transaction.data.time_updated,
                     description: transaction.data.description,
+                    isRead: transaction.data.is_read,
                 }),
             );
         }

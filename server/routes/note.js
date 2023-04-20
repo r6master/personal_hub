@@ -85,9 +85,14 @@ module.exports = (app) => {
       const { id } = req.user;
       const { notes } = req.body;
 
-      await query.update_note_read(notes.join, id);
+      let noteStr = '';
+      for (let key in notes) {
+        noteStr += `'${notes[key]}'`;
+        if (parseInt(key) !== notes.length - 1) noteStr += ',';
+      }
+      await query.insert_note_read(noteStr, id);
 
-      logger.info(`note created: ${note_id}`);
+      logger.info(`note read: ${notes}`);
       return res.status(201).send({
         is_success: true,
         message: 'notes read',
@@ -106,9 +111,14 @@ module.exports = (app) => {
       const { id } = req.user;
       const { threads } = req.body;
 
-      await query.update_note_thread_read(threads.join, id);
+      let noteThreadStr = '';
+      for (let key in threads) {
+        noteThreadStr = `'${threads[key]}'`;
+        if (parseInt(key) !== threads.length - 1) noteThreadStr += ',';
+      }
+      await query.insert_note_thread_read(noteThreadStr, id);
 
-      logger.info(`note created: ${note_id}`);
+      logger.info(`note read: ${threads}`);
       return res.status(201).send({
         is_success: true,
         message: 'threads created',
