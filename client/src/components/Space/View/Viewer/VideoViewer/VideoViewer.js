@@ -594,7 +594,7 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if(!chapters) return
+        if (!chapters) return;
         if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setActiveChapter(chapters[chapters.length - 1]);
         } else {
@@ -620,7 +620,7 @@ const VideoViewer = props => {
 
             if (
                 isControl &&
-                (Math.floor(observedVideoElement.currentTime) % 5 === 0 ||
+                (Math.floor(observedVideoElement.currentTime) % 2 === 0 ||
                     timeLine.totalTime === observedVideoElement.currentTime)
             ) {
                 let control_data = {
@@ -669,15 +669,23 @@ const VideoViewer = props => {
     };
 
     const applyControl = element => {
-        const observedVideoElement = ref && ref.current;
-        if (element.isPlay === true) {
-            observedVideoElement.currentTime = element.timeline;
-            observedVideoElement.play();
-            setIsPlay(true);
-        } else if (element.isPlay === false) {
-            observedVideoElement.currentTime = element.timeline;
-            observedVideoElement.pause();
-            setIsPlay(false);
+        try{
+            const observedVideoElement = ref && ref.current;
+            if (element.isPlay === true) {
+                if (
+                    element.timeline - observedVideoElement.currentTime > 0.5
+                )
+                    observedVideoElement.currentTime = element.timeline;
+                observedVideoElement.play();
+                setIsPlay(true);
+            } else if (element.isPlay === false) {
+                observedVideoElement.currentTime = element.timeline;
+                observedVideoElement.pause();
+                setIsPlay(false);
+            }
+        }
+        catch(e){
+
         }
     };
 
