@@ -212,6 +212,38 @@ async function sendPasswordReset(receiverEmail, token) {
     }
 }
 
+async function sendSpaceNoteMention(senderID, receiverID, title) {
+    const subject = 'zinnoSPACE note mention'
+
+    try {
+        const user = await getSenderReceiverInfo(senderID, receiverID);
+
+        // send email
+        if (config.notification_email) {
+            //requisites : email address
+            if (user) {
+                const emailNoti = {
+                    subject,
+                    from: defaultEmailAddress,
+                    to: user.receiver.email,
+                    html: `
+                    <p>${user.sender.first_name} ${user.sender.last_name} sent an mention.</p>
+                    <p>Press this button to move to that space.</p>		
+                    <p>Space Title: ${title}</p>
+                    <p>Thank you</p>
+                    `
+                }
+
+                await sendEmail(emailNoti);
+            } else {
+                throw new Error('can not find user info');
+            }
+        }
+    } catch (e) {
+        logger.error(e.message);
+    }
+}
+
 
 function composeHubInvitation(sender) {}
 
@@ -223,5 +255,6 @@ module.exports = {
     sendHUBInvitation,
     sendSpaceInvitation,
     sendEmailVerification,
-    sendPasswordReset
+    sendPasswordReset,
+    sendSpaceNoteMention
 }

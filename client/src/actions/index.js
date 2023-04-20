@@ -2078,6 +2078,26 @@ export const updateSpaceNote = note => ({
     payload: note,
 });
 
+export const removeSpaceNote = id => ({
+    type: types.REMOVE_SPACE_NOTE,
+    payload: id,
+});
+
+export const updateSpaceNoteRead = notes => ({
+    type: types.UPDATE_SPACE_NOTE_READ,
+    payload: notes,
+});
+
+export const updateSpaceNoteThread = replies => ({
+    type: types.UPDATE_SPACE_NOTE_THREAD,
+    payload: replies,
+})
+
+export const updateSpaceNoteThreadRead = noteItemId => ({
+    type: types.UPDATE_SPACE_NOTE_THREAD_READ,
+    payload: noteItemId
+})
+
 export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
     payload: tempNote,
@@ -2091,8 +2111,24 @@ export const updateSpaceSplitScreen = content => ({
     type: types.UPDATE_SPACE_SPLIT_SCREEN,
     payload: content,
 });
+
 export const removeSpaceSplitScreen = () => ({
     type: types.UPDATE_SPACE_SPLIT_SCREEN,
+});
+
+export const updateSpaceTempSelectNote = data => ({
+    type: types.UPDATE_SPACE_TEMP_SELECT_NOTE,
+    payload: {
+        contentId: data.content_id,
+        selectedNote: data.selected_note,
+        threadNote: data.thread_note,
+    },
+});
+export const removeSpaceTempSelectNote = content_id => ({
+    type: types.REMOVE_SPACE_TEMP_SELECT_NOTE,
+    payload: {
+        contentId: content_id,
+    }
 });
 export const updateSpaceAgoraUser = agoraUser => ({
     type: types.UPDATE_SPACE_AGORA_USER,
@@ -2102,4 +2138,12 @@ export const updateSpaceAgoraUser = agoraUser => ({
 export const remoteSpaceAgoraUser = agora_uid => ({
     type: types.REMOVE_SPACE_AGORA_USER,
     payload: agora_uid,
+});
+
+export const setSpaceContentIsFollow = (id, isFollow) => ({
+    type: types.SET_SPACE_CONTENT_IS_FOLLOW,
+    payload: {
+        id: id,
+        isFollow: isFollow
+    },
 });

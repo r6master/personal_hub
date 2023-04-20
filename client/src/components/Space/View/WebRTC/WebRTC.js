@@ -33,7 +33,7 @@ const WebRTC = props => {
         isComponentReset,
         isQuickCapture,
         setIsQuickCapture,
-        isNote,
+        isNoteCapture,
         isSound,
         isControl,
     } = props;
@@ -111,12 +111,7 @@ const WebRTC = props => {
 
             await getAudio();
 
-            const agora = await agoraEngine.current.join(
-                agoraAppid,
-                agoraChannelName,
-                token,
-                uid,
-            );
+            const agora = await agoraEngine.current.join(agoraAppid, agoraChannelName, token, uid);
 
             notifyAgora({ uid: agora });
 
@@ -183,10 +178,11 @@ const WebRTC = props => {
                 localTracks.current.audioTrack.stop();
             }
 
-            for (let key of Object.keys(agoraUser)) {
-                if (!agoraUser[key].audioTrack) continue;
-                agoraUser[key].audioTrack.stop();
-            }
+            if (agoraUser && Object.keys(agoraUser).length > 0)
+                for (let key of Object.keys(agoraUser)) {
+                    if (!agoraUser[key].audioTrack) continue;
+                    agoraUser[key].audioTrack.stop();
+                }
             await agoraEngine.current.leave();
         }
     }, [isComponentReset]);
@@ -217,7 +213,7 @@ const WebRTC = props => {
                         element.info.type === types.AR_CAM_TOOL),
             );
 
-            if (content && content.isActivated && (isQuickCapture || isNote)) {
+            if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
                 let video = null;
 
                 if (content.openBy.id === currentUserID) {
@@ -227,7 +223,7 @@ const WebRTC = props => {
                     video = document.getElementById('video_' + user.videoTrack._ID);
                 }
 
-                if (content && content.isActivated && (isQuickCapture || isNote)) {
+                if (content && content.isActivated && (isQuickCapture || isNoteCapture)) {
                     const ratio = getRatio(
                         video.videoWidth,
                         video.videoHeight,
@@ -265,10 +261,10 @@ const WebRTC = props => {
                                 });
                             }
 
-                            if (isNote) {
+                            if (isNoteCapture) {
                                 dispatch(
                                     updateSpaceTempNote({
-                                        contentId: content.id,
+                                        contentId: content.info.id,
                                         imageContentId: result.imageContentId,
                                         url: result.url,
                                     }),
@@ -284,7 +280,7 @@ const WebRTC = props => {
                         } else {
                             let content = '';
                             if (isQuickCapture) content = 'Quick Capture';
-                            if (isNote) content = 'Note';
+                            if (isNoteCapture) content = 'Note';
                             setNotificationStatus({
                                 ...notificationStatus,
                                 open: true,
@@ -298,7 +294,7 @@ const WebRTC = props => {
         } catch (e) {
             console.log(e.message);
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture, isNoteCapture]);
 
     AgoraRTC.onMicrophoneChanged = async changedDevice => {
         // When plugging in a device, switch to a device that is newly plugged in.
@@ -455,7 +451,7 @@ const WebRTC = props => {
                 if (!isMobile) {
                     if (localTracks.current.videoTrack)
                         localTracks.current.videoTrack.on('track-ended', () => {
-                            notifyCloseContent(content.id);
+                            notifyCloseContent(content.info.id);
                         });
                 }
             }
@@ -564,7 +560,9 @@ const WebRTC = props => {
         let video = null;
         if (content.isActivated) {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
-            if (video) {video.style.display = 'block';}
+            if (video) {
+                video.style.display = 'block';
+            }
         } else {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
             if (video) video.style.display = 'none';

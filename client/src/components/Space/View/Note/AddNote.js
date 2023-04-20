@@ -7,9 +7,10 @@ import * as types from '../../type';
 import { fetchToken } from '../../../../utils/auth';
 import axios from 'axios';
 import { removeSpaceTempNote } from '../../../../actions';
+import TriggerMention from './TriggerMention';
 
 const AddNote = props => {
-    const { setIsNote, setIsAddMode, setEditingNote, editingNote, setNotificationStatus, setNote } =
+    const { users, setisNoteCapture, setIsAddMode, setEditingNote, editingNote, setNotificationStatus } =
         props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
@@ -17,6 +18,7 @@ const AddNote = props => {
     const space = useSelector(state => state.space);
     const currentUser = useSelector(state => state.current_user);
     const [isImgError, setIsImgError] = React.useState(false);
+    const [mentionList, setMentionList] = React.useState([]);
 
     React.useEffect(() => {
         let title = '';
@@ -38,36 +40,40 @@ const AddNote = props => {
         setIsAddMode(false);
         setEditingNote(null);
         dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
-        setIsNote(false);
-        setNote(null);
+        setisNoteCapture(false);
+        // setNote(null);
     };
 
     const handleSave = () => {
+        let tmpData = description;
+        const li = mentionList.reduce((acc, cur) => {
+            const x = acc.find(item => item.key === cur.key);
+            if (!x) {
+                return acc.concat([cur]);
+            } else {
+                return acc;
+            }
+        }, []);
+        for (let mention of li) {
+            let regexAll = new RegExp(mention.value, "g");
+            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+        }
         notifyNote({
             note_id: space.info.id,
             company_id: space.info.companyId,
             creator_id: currentUser.data.id,
             privacy_level: space.info.privacyLevel,
-            space_content_id: editingNote.id,
+            space_content_id: editingNote.space_content_id,
             title: title,
             resource_id: editingNote.tempData.note.contentId,
-            description: description,
+            description: tmpData,
         });
         setIsAddMode(false);
-        setIsNote(false);
-        setNote(null);
+        setisNoteCapture(false);
+        // setNote(null);
         setEditingNote(null);
         dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
-    };
-
-    const handleChangeDescription = e => {
-        const { value } = e.target;
-        if (value.length > 500) {
-            return;
-        }
-
-        setDescription(value);
     };
 
     return (
@@ -103,12 +109,19 @@ const AddNote = props => {
                     }}
                 ></img>
             </div>
-            <textarea
-                className="Description InputText"
-                value={description}
-                onChange={handleChangeDescription}
-                placeholder="Add note..."
-            ></textarea>
+            <TriggerMention
+            users={users}
+                value={description} 
+                setValue={setDescription}
+                placeholder={"Add note..."}
+                limit={500}
+                classList={{root: 'CustomInputContainer', input: 'NoteMentioninput', display: 'NoteInputDisplay'}}
+                isAutoSize={false}
+                nameList={mentionList}
+                setNameList={setMentionList}
+                mentions={[]}
+            />
+            
             <div className="Footer">
                 <button className="ButtonText4 CancelButton" onClick={handleCancel}>
                     Cancel

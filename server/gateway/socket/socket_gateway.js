@@ -202,6 +202,31 @@ io.on('connection', async (socket) => {
         data = result;
       }
 
+      if (transaction.event === commonTypes.NOTE_EDIT) {
+        const result = await spaceContentProcessor.spaceNoteEdit(
+          transaction.data,
+          transaction.sender_id
+        );
+
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_DELETE) {
+        const result = await spaceContentProcessor.spaceNoteDelete(
+          transaction.data
+        );
+
+        data = result;
+      }
+
+      if (transaction.event === commonTypes.NOTE_THREAD_ADD) {
+        const result = await spaceContentProcessor.spaceNoteThreadAdd(
+          transaction.data
+        );
+
+        data = result;
+      }
+
       if (transaction.event === commonTypes.AGORA_JOIN) {
         state.setUserState(
           'UPDATE',
@@ -221,9 +246,7 @@ io.on('connection', async (socket) => {
           transaction.space_id,
           transaction.sender_id,
           commonTypes.AGORA_JOINED,
-          state.getAgoraUserList(
-            transaction.space_id
-          )
+          state.getAgoraUserList(transaction.space_id)
         );
 
         data = transaction.data;

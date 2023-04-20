@@ -21,6 +21,9 @@ import {
     updateSpaceSplitScreen,
     updateSpaceAgoraUser,
     removeSpaceSplitScreen,
+    removeSpaceNote,
+    updateSpaceAgoraUser,
+    updateSpaceNoteThread,
 } from '../../actions';
 import * as types from './type';
 
@@ -128,15 +131,28 @@ export const subscribeHubSocket = (
             let content = transaction.data;
             content = {
                 ...content,
+                spaceContentId: content.space_content_id,
                 info: {
                     ...content.info,
+                    id: content.info.id,
+                    contentId: content.info.content_id,
                     thumbnailUrl: content.info.thumbnail_url,
+                },
+                control: {
+                    ...content.control,
+                    isPlay:
+                        content.control && content.control.is_play
+                            ? content.control.is_play
+                            : false,
                 },
                 openBy: {
                     ...content.open_by,
                     profileUrl: content.open_by.profile_url,
                 },
             };
+            delete content.space_content_id;
+            delete content.info.content_id;
+            delete content.control.is_play;
             delete content.info.thumbnail_url;
             delete content.open_by;
             dispatch(updateSpaceContent({ ...content, isActivated: true }));
@@ -149,7 +165,7 @@ export const subscribeHubSocket = (
         if (transaction.event === types.CONTENT_ACTIVATE) {
             const activateContent = store
                 .getState()
-                .space.contents.find(element => element.id === transaction.data.content_id);
+                .space.contents.find(element => element.info.id === transaction.data.content_id);
             dispatch(setSpaceActivatedContent(activateContent));
         }
 
@@ -214,6 +230,50 @@ export const subscribeHubSocket = (
                         name: transaction.data.open_by.name,
                         profileUrl: transaction.data.open_by.profile_url,
                     },
+                    thread: {
+                        data : [],
+                        count: transaction.data.thread.count,
+                        countUnread: transaction.data.thread.count_unread,
+                        timeLastRead: transaction.data.time_last_read,
+                    },
+                    isRead: transaction.data.is_read,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_EDIT) {
+            dispatch(
+                updateSpaceNote({
+                    id: transaction.data.id,
+                    timeUpdated: transaction.data.time_updated,
+                    description: transaction.data.description,
+                    isRead: transaction.sender_id === sender_id ? true : false,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_DELETE) {
+            dispatch(
+                removeSpaceNote({
+                    id: transaction.data.id,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_THREAD_ADD) {
+            dispatch(
+                updateSpaceNoteThread({
+                    id: transaction.data.id,
+                    noteItemId: transaction.data.note_item_id,
+                    timeCreated: transaction.data.time_created,
+                    reply: transaction.data.reply,
+                    createBy: {
+                        id: transaction.data.create_by.id,
+                        firstName: transaction.data.create_by.first_name,
+                        lastName: transaction.data.create_by.last_name,
+                        profileUrl: transaction.data.create_by.profile_url,
+                    },
+                    isRead : transaction.is_read,
                 }),
             );
         }
@@ -326,6 +386,17 @@ export const notifySplitContent = split_screen => {
 export const notifyRemoveSplitContent = () => {
     socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
 };
+export const notifyEditNote = data => {
+    socketSender(false, types.NOTE_EDIT, {...data});
+}
+
+export const notifyDeleteNote = data => {
+    socketSender(false, types.NOTE_DELETE, {...data});
+}
+
+export const notifyAddNoteThread = data => {
+    socketSender(false, types.NOTE_THREAD_ADD, {...data});
+}
 
 export const notifyAgora = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });
