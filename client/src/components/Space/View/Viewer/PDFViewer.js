@@ -45,11 +45,10 @@ const PDFViewer = props => {
     const {
         content,
         isControl,
-        isFollow,
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        isNote,
+        isNoteCapture,
         notificationStatus,
         setNotificationStatus,
     } = props;
@@ -158,7 +157,7 @@ const PDFViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl) return;
+        if (!content.isFollow || isControl) return;
 
         if (zoom.current !== content.control.zoom) {
             console.log(`zoom changed : ${JSON.stringify(content.control)}`);
@@ -166,7 +165,7 @@ const PDFViewer = props => {
         }
     }, [content.control.zoom]);
     React.useEffect(() => {
-        if (!isFollow || isControl) return;
+        if (!content.isFollow || isControl) return;
 
         const scrollPosition = calculateScrollPosition(content.control.pan);
 
@@ -267,7 +266,7 @@ const PDFViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && (isQuickCapture || isNote)) {
+        if (content.isActivated && (isQuickCapture || isNoteCapture)) {
             html2canvas(pdfViewerRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const date = new Date();
@@ -290,7 +289,7 @@ const PDFViewer = props => {
                             });
                         }
 
-                        if (isNote) {
+                        if (isNoteCapture) {
                             dispatch(
                                 updateSpaceTempNote({
                                     contentId: content.info.id,
@@ -309,7 +308,7 @@ const PDFViewer = props => {
                     } else {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
-                        if (isNote) content = 'Note';
+                        if (isNoteCapture) content = 'Note';
                         setNotificationStatus({
                             ...notificationStatus,
                             open: true,
@@ -320,7 +319,7 @@ const PDFViewer = props => {
                 });
             });
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture, isNoteCapture]);
 
     React.useEffect(() => {
         if (textSubToolOption === null || textSubToolOption.object === null || activeFabricObject)
@@ -1887,7 +1886,7 @@ const PDFViewer = props => {
 
             notifyUpdateNavigation(control_data);
 
-            if (isControl || (!isControl && !isFollow)) {
+            if (isControl || (!isControl && !content.isFollow)) {
                 changeZoom(result);
             }
         }
@@ -2209,7 +2208,7 @@ const PDFViewer = props => {
                 ref={pdfViewerRef}
                 onScroll={handleScroll}
             >
-                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNoteCapture && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={types.PDF_TOOL}
@@ -2231,16 +2230,6 @@ const PDFViewer = props => {
                     </div>
                 )}
             </div>
-            {/* {!isControl && (
-                <button
-                    className="FollowButton"
-                    onClick={() => {
-                        setIsFollow(!isFollow);
-                    }}
-                >
-                    {isFollow ? <UnFollowIcon /> : <FollowIcon />}
-                </button>
-            )} */}
             {isLoading && <PageLoading />}
         </>
     );

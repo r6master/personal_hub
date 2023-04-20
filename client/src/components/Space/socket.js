@@ -18,7 +18,9 @@ import {
     setSpaceContentControlIsPlay,
     setSpaceContentControlTimeline,
     updateSpaceNote,
+    removeSpaceNote,
     updateSpaceAgoraUser,
+    updateSpaceNoteThread,
 } from '../../actions';
 import * as types from './type';
 
@@ -225,6 +227,50 @@ export const subscribeHubSocket = (
                         name: transaction.data.open_by.name,
                         profileUrl: transaction.data.open_by.profile_url,
                     },
+                    thread: {
+                        data : [],
+                        count: transaction.data.thread.count,
+                        countUnread: transaction.data.thread.count_unread,
+                        timeLastRead: transaction.data.time_last_read,
+                    },
+                    isRead: transaction.data.is_read,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_EDIT) {
+            dispatch(
+                updateSpaceNote({
+                    id: transaction.data.id,
+                    timeUpdated: transaction.data.time_updated,
+                    description: transaction.data.description,
+                    isRead: transaction.sender_id === sender_id ? true : false,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_DELETE) {
+            dispatch(
+                removeSpaceNote({
+                    id: transaction.data.id,
+                }),
+            );
+        }
+
+        if (transaction.event === types.NOTE_THREAD_ADD) {
+            dispatch(
+                updateSpaceNoteThread({
+                    id: transaction.data.id,
+                    noteItemId: transaction.data.note_item_id,
+                    timeCreated: transaction.data.time_created,
+                    reply: transaction.data.reply,
+                    createBy: {
+                        id: transaction.data.create_by.id,
+                        firstName: transaction.data.create_by.first_name,
+                        lastName: transaction.data.create_by.last_name,
+                        profileUrl: transaction.data.create_by.profile_url,
+                    },
+                    isRead : transaction.is_read,
                 }),
             );
         }
@@ -322,6 +368,18 @@ export const notifyUpdateNavigation = data => {
 export const notifyNote = data => {
     socketSender(false, types.NOTE_ADD, { ...data });
 };
+
+export const notifyEditNote = data => {
+    socketSender(false, types.NOTE_EDIT, {...data});
+}
+
+export const notifyDeleteNote = data => {
+    socketSender(false, types.NOTE_DELETE, {...data});
+}
+
+export const notifyAddNoteThread = data => {
+    socketSender(false, types.NOTE_THREAD_ADD, {...data});
+}
 
 export const notifyAgora = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });

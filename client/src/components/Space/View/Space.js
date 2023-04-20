@@ -63,7 +63,9 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
-    setSpaceActivatedContent,
+    removeSpaceTempSelectNote,
+    setSpaceContentIsFollow,
+    updateSpaceNoteRead,
 } from '../../../actions';
 
 const Space = props => {
@@ -81,9 +83,8 @@ const Space = props => {
     const [isComponentReset, setIsComponentReset] = React.useState(false);
     const [isChat, setIsChat] = React.useState(false);
     const [isQuickCapture, setIsQuickCapture] = React.useState(false);
-    const [isNote, setIsNote] = React.useState(false);
+    const [isNoteCapture, setisNoteCapture] = React.useState(false);
     const [isNotes, setIsNotes] = React.useState(false);
-    const [note, setNote] = React.useState(null);
     const [isEndSpace, setIsEndSpace] = React.useState(false);
     const [spaceAccessErrorModal, setSpaceAccessErrorModal] = React.useState({
         isOpen: false,
@@ -95,7 +96,6 @@ const Space = props => {
     const [isOpenContentSearch, setIsOpenContentSearch] = React.useState(false);
     const [isContentList, setIsContentList] = React.useState(false);
     const [isVideoChapterOpen, setIsVideoChapterOpen] = React.useState(false);
-    const [isFollow, setIsFollow] = React.useState(true);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
         success: undefined,
@@ -109,6 +109,7 @@ const Space = props => {
     const activatedContent = space?.activatedContent;
     const [isMute, setIsMute] = React.useState(false);
     const [isSound, setIsSound] = React.useState(true);
+    const [newNotes, setNewNotes] = React.useState(false); 
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -125,16 +126,16 @@ const Space = props => {
     });
 
     React.useEffect(() => {
+        const newNoteList = space.notes?.filter(el => el.isRead === false);
+        setNewNotes(newNoteList);
+    }, [space, space?.notes])
+
+    React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
     }, [currentUser]);
 
     React.useEffect(() => {
         dispatch(updateSpaceLocalDevice(true));
-        const content = space.contents.find(element => element.isActivated === true);
-
-        if (content?.id) {
-            dispatch(setSpaceActivatedContent(content));
-        }
         // setIsSound(space.localDevice.speaker);
     }, [space.info?.id]);
 
@@ -256,6 +257,7 @@ const Space = props => {
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
                     subContents: result.contents[key].sub_contents,
+                    isFollow: true
                 };
                 delete result.contents[key].control.is_play;
                 delete result.contents[key].open_by;
@@ -264,15 +266,43 @@ const Space = props => {
             }
 
             for (let key in result.notes) {
+                let threads = [];
+                for (let thread of result.notes[key].thread.data) {
+                    threads.push({
+                        id: thread.id,
+                        noteItemId: thread.note_item_id,
+                        timeCreated: thread.time_created,
+                        reply: thread.reply,
+                        createBy: {
+                            id: thread.create_by.id,
+                            firstName: thread.create_by.first_name,
+                            lastName: thread.create_by.last_name,
+                            profileUrl: thread.create_by.profile_url,
+                        },
+                        isRead : thread.is_read,
+                    })
+                }
+
                 result.notes[key] = {
                     ...result.notes[key],
                     timeCreated: result.notes[key].time_created,
+                    timeUpdated: result.notes[key].time_updated,
+                    isRead: result.notes[key].is_read,
                     openBy: {
                         ...result.notes[key].open_by,
-                        profileUrl: result.notes[key].open_by.profile_url,
+                        profileUrl: result.notes[key].open_by.profile_url
                     },
-                };
+                    thread : {
+                        ...result.notes[key].thread,
+                        countUnread: result.notes[key].countUnread,
+                        timeLastRead: result.notes[key].timeLastRead,
+                        data : threads
+                    }
+                }
+                delete result.notes[key].time_created;
                 delete result.notes[key].open_by;
+                delete result.notes[key].time_updated;
+                delete result.notes[key].is_read;
             }
 
             dispatch(setSpace(result));
@@ -463,11 +493,20 @@ const Space = props => {
         }
     };
 
-    const handleNoteClick = () => {
+    const handleNoteClick = async () => {
         setIsNotes(!isNotes);
         if (!isNotes) {
             setIsChat(false);
         }
+        if (newNotes.length > 0) {
+            const notes = newNotes.map(el => el.id);
+            const request = await axios.put(`/api/note_read`, {notes: notes}, await checkTokenExpire());
+            const {is_success} = request.data;
+            if (is_success) {
+                dispatch(updateSpaceNoteRead(notes));
+            }
+        }
+
     };
 
     const handleMicClick = value => {
@@ -587,6 +626,15 @@ const Space = props => {
         }
     };
 
+    const renderNoteScreen = () => {
+        if (activatedContent && activatedContent.tempData?.selectedObject) {
+            const obj = activatedContent.tempData.selectedObject;
+            let note = obj.threadNote ? obj.threadNote : obj.selectedNote;
+            if (note) return <img className="NoteImage" src={note.url} />;
+        }
+        return null;
+    }
+
     const renderContents = () => {
         if (!space) return;
         if (!space.contents) return;
@@ -608,10 +656,9 @@ const Space = props => {
                         <ImageViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
@@ -629,10 +676,9 @@ const Space = props => {
                         <PDFViewer
                             content={space.contents[i]}
                             isControl={space.users.controller === currentUser.data.id}
-                            isFollow={isFollow}
                             isQuickCapture={isQuickCapture}
                             setIsQuickCapture={setIsQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
                             notificationStatus={notificationStatus}
@@ -653,7 +699,7 @@ const Space = props => {
                             isChapterOpen={isVideoChapterOpen}
                             onClickChapterButton={() => setIsVideoChapterOpen(false)}
                             isQuickCapture={isQuickCapture}
-                            isNote={isNote}
+                            isNoteCapture={isNoteCapture}
                             setIsQuickCapture={setIsQuickCapture}
                             currentUserID={currentUser.data.id}
                             setNotificationStatus={setNotificationStatus}
@@ -773,7 +819,7 @@ const Space = props => {
                     </div>
                 ) : null}
                 {isContentList && (
-                    <div className="ContentListBox" ref={contentListRef}>
+                    <div className="ContentListBox" ref={contentListRef} onClick={() => dispatch(removeSpaceTempSelectNote(space.activatedContent.id))}>
                         {space &&
                             space.contents &&
                             space.contents.map(element => (
@@ -801,7 +847,7 @@ const Space = props => {
                 }
                 style={{ height: isNotes || isChat ? '100%' : null }}
             >
-                {!isNotes && !isNote && !isChat && (
+                {!isNotes && !isNoteCapture && !isChat && (
                     <div className="ControlButtonsContainer">
                         <SideToolButton
                             onClick={handleChatClick}
@@ -826,6 +872,7 @@ const Space = props => {
                                         }
                                     />
                                 }
+                                isNotification={(newNotes.length > 0) || (space.notes.some(note => parseInt(note.thread.count_unread) > 0)) ? true : false}
                             />
                         }
                         {
@@ -856,11 +903,11 @@ const Space = props => {
                                 activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
-                                        setIsFollow(!isFollow);
+                                        dispatch(setSpaceContentIsFollow(activatedContent.id, !activatedContent.isFollow))
                                     }}
-                                    isActive={isFollow}
+                                    isActive={activatedContent?.isFollow}
                                     activeColor={'#FF6565'}
-                                    icon={<FollowIcon color={isFollow ? '#ffffff' : null} />}
+                                    icon={<FollowIcon color={activatedContent?.isFollow ? '#ffffff' : null} />}
                                 />
                             )}
                         {activatedContent?.subContents &&
@@ -894,9 +941,7 @@ const Space = props => {
                 {isNotes && (
                     <Notes
                         setIsNotes={setIsNotes}
-                        setIsNote={setIsNote}
-                        noteID={note?.id}
-                        setNote={setNote}
+                        setisNoteCapture={setisNoteCapture}
                         isControl={space.users.controller === currentUser.data.id}
                         setNotificationStatus={setNotificationStatus}
                     />
@@ -1087,26 +1132,18 @@ const Space = props => {
                     </div>
 
                     <div className="ContentsContainer">
-                        {/* {space.users.controller === currentUser.data.id &&
-                        !isShareVideoStream &&
-                        !isContentList &&
-                        !isVideoChapterOpen
-                            ? renderContentsOption('textSkip')
-                            : null}
-
-                        {renderContentList()} */}
                         {renderContentContainer()}
                         <div ref={ref} className="ContentsScreen">
                             {space.activatedContent &&
                                 (!space.activatedContent.info ||
-                                    !space.activatedContent.info.id) && (
+                                !space.activatedContent.info.id) && (
                                     <>
                                         <img
                                             alt="temp-screen"
                                             id="EmptyScreen"
                                             src="/icon/EmptySpace.png"
                                         />
-                                        {note ? <img className="NoteImage" src={note.url} /> : null}
+                                        {renderNoteScreen()}
                                     </>
                                 )}
                             <div
@@ -1118,7 +1155,7 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {note ? <img className="NoteImage" src={note.url} /> : null}
+                                {renderNoteScreen()}
                                 {renderContents()}
 
                                 {space && space.info.id && (
@@ -1130,7 +1167,7 @@ const Space = props => {
                                         isShareVideoStream={isShareVideoStream}
                                         isComponentReset={isComponentReset}
                                         isQuickCapture={isQuickCapture}
-                                        isNote={isNote}
+                                        isNoteCapture={isNoteCapture}
                                         setIsQuickCapture={setIsQuickCapture}
                                         isSound={isSound}
                                         isControl={space.users.controller === currentUser.data.id}

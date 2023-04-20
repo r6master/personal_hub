@@ -45,11 +45,10 @@ const ImageViewer = props => {
     const {
         content,
         isControl,
-        isFollow,
         isQuickCapture,
         setIsQuickCapture,
         currentUserID,
-        isNote,
+        isNoteCapture,
         setNotificationStatus,
         notificationStatus,
     } = props;
@@ -136,7 +135,7 @@ const ImageViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        if (!content.isFollow || isControl || !fabricObject.current || !originImage.current) return;
 
         if (zoom.current !== content.control.zoom) {
             changeZoom(fabricObject.current, content.control.zoom * stdRatio);
@@ -244,7 +243,7 @@ const ImageViewer = props => {
     }, [content.tempData && content.tempData.laser]);
 
     React.useEffect(() => {
-        if (content.isActivated && (isQuickCapture || isNote)) {
+        if (content.isActivated && (isQuickCapture || isNoteCapture)) {
             html2canvas(imageRef.current).then(function (canvas) {
                 canvas.toBlob(async function (blob) {
                     const date = new Date();
@@ -267,7 +266,7 @@ const ImageViewer = props => {
                             });
                         }
 
-                        if (isNote) {
+                        if (isNoteCapture) {
                             dispatch(
                                 updateSpaceTempNote({
                                     contentId: content.info.id,
@@ -286,7 +285,7 @@ const ImageViewer = props => {
                     } else {
                         let content = '';
                         if (isQuickCapture) content = 'Quick Capture';
-                        if (isNote) content = 'Note';
+                        if (isNoteCapture) content = 'Note';
                         setNotificationStatus({
                             ...notificationStatus,
                             open: true,
@@ -297,7 +296,7 @@ const ImageViewer = props => {
                 });
             });
         }
-    }, [isQuickCapture, isNote]);
+    }, [isQuickCapture, isNoteCapture]);
 
     // fabric canvas render
     const initFabric = async () => {
@@ -1189,7 +1188,7 @@ const ImageViewer = props => {
 
         notifyUpdateNavigation(control_data);
 
-        if (isControl || (!isControl && !isFollow)) {
+        if (isControl || (!isControl && !content.isFollow)) {
             changeZoom(fabricObject.current, zoom);
         }
     };
@@ -1442,8 +1441,8 @@ const ImageViewer = props => {
             document.getElementsByClassName('ContentsScreen')[0] &&
             document.getElementsByClassName('ContentsScreen')[0].clientWidth <= width
         ) {
-            document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
             if(!imageRef.current || !imageRef.current.style) return
+            document.getElementById(`scroll-${content.info.id}`).style.left = '0px';
             imageRef.current.style.justifyContent = 'flex-start';
         }
 
@@ -1483,7 +1482,7 @@ const ImageViewer = props => {
     return (
         <>
             <div className="ImageViewer" ref={imageRef} onScroll={handleScrollPage}>
-                {Object.keys(toolbar).length !== 0 && !isNote && !isQuickCapture && isControl && (
+                {Object.keys(toolbar).length !== 0 && !isNoteCapture && !isQuickCapture && isControl && (
                     <div className="BottomFrame">
                         <ToolBar
                             toolType={content.info.type}
