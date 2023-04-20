@@ -20,6 +20,7 @@ import {
     updateSpaceNote,
     removeSpaceNote,
     updateSpaceAgoraUser,
+    updateSpaceNoteThread,
 } from '../../actions';
 import * as types from './type';
 
@@ -236,6 +237,23 @@ export const subscribeHubSocket = (
                 }),
             );
         }
+
+        if (transaction.event === types.NOTE_THREAD_ADD) {
+            dispatch(
+                updateSpaceNoteThread({
+                    id: transaction.data.id,
+                    noteItemId: transaction.data.item_id,
+                    timeCreated: transaction.data.time_created,
+                    reply: transaction.data.reply,
+                    createBy: {
+                        id: transaction.data.creator_id,
+                        firstName: transaction.data.first_name,
+                        lastName: transaction.data.last_name,
+                        profileUrl: transaction.data.profile_url,
+                    },
+                }),
+            );
+        }
     });
 
     socket.on('disconnect', () => {
@@ -337,6 +355,10 @@ export const notifyEditNote = data => {
 
 export const notifyDeleteNote = data => {
     socketSender(false, types.NOTE_DELETE, {...data});
+}
+
+export const notifyAddNoteThread = data => {
+    socketSender(false, types.NOTE_THREAD_ADD, {...data});
 }
 
 export const notifyAgora = data => {

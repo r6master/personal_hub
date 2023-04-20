@@ -10,6 +10,7 @@ import CheckCircle from '../../../Common/Icon/CheckCircle';
 import Edit from '../../../Common/Icon/Edit2';
 import Thread from '../../../Common/Icon/Thread';
 import Trash from '../../../Common/Icon/Trash2';
+import Reply from '../../../Common/Icon/Reply';
 import UserAvatar from '../../../Common/ETC/UserAvatar';
 import MoreOptionDropDown from '../../../Common/ETC/MoreOptionDropDown';
 import ArrowLeftButton from '../../../Common/Button/ArrowLeft';
@@ -18,7 +19,7 @@ import { getLocalTime } from '../../../../utils/getLocalTime';
 import MessageBox from '../../../Common/Modal/MessageBox';
 import { updateSpaceTempSelectNote, removeSpaceTempSelectNote, updateSpaceNoteRead } from '../../../../actions';
 import TriggerMention from './TriggerMention';
-import { notifyDeleteNote } from '../../socket';
+import { notifyDeleteNote, notifyAddNoteThread } from '../../socket';
 import { checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 
@@ -238,7 +239,9 @@ const Notes = props => {
                         </div>
                         <div className="InfoText">
                             <label className="Caption1 NoteName">{note.openBy.name}</label>
-                            <label className="Caption2 NoteDate">{fullDateTime} {note.timeUpdated ? '(Edited)' : null}</label>
+                            <label className="Caption2 NoteDate">
+                                {fullDateTime} {note.timeUpdated ? '(Edited)' : null}
+                            </label>
                         </div>
                         <MoreOptionDropDown
                             onMoreOptionClick={() => {}}
@@ -274,6 +277,17 @@ const Notes = props => {
                         ) : null}
                     </div>
                     {renderDescription(note)}
+                        {note.thread && note.thread.count > 0 ? (
+                        <div className="ThreadReplyContainer" onClick={() => handleThreadOpen(note)}>
+                            {note.thread.count_unread > 0 ? (
+                                <Reply color={'#3E7BFA'} size={20} unReadColor={'#3E7BFA'} />
+                            ) : (
+                                <Reply color={'#4C4C4C'} size={20} />
+                            )}
+                            <span className="ReplyCount Body1">{note.thread.count} reply</span>
+                            <span className="ReplyLastTime Body2">{getLocalTime(note.thread.time_last_read).daysAgo}</span>
+                        </div>
+                        ): null}
                 </div>
             );
         });
@@ -292,6 +306,28 @@ const Notes = props => {
             });
         }
     };
+
+    const handleSaveReply = (note) => {
+        let tmpData = reply;
+        const li = mentionList.reduce((acc, cur) => {
+            const x = acc.find(item => item.key === cur.key);
+            if (!x) {
+                return acc.concat([cur]);
+            } else {
+                return acc;
+            }
+        }, []);
+        for (let mention of li) {
+            let regexAll = new RegExp(mention.value, "g");
+            tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
+        }
+
+        // notifyAddNoteThread({
+        //     note_item_id: note.id,
+        //     creator_id: currentUser.id,
+        //     reply: tmpData,
+        // });
+    }
 
     const renderNoteThread = note => {
         const { fullDateTime } = getLocalTime(note.timeCreated);
@@ -361,7 +397,7 @@ const Notes = props => {
                             nameList={mentionList}
                             setNameList={setMentionList}
                         />
-                        <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} />
+                        <Send size={24} color={reply.length > 0 ? '#3E7BFA' : '#B2B2B2'} onClick={() => handleSaveReply(note)} />
                     </div>
                 </div>
             </>

@@ -3200,6 +3200,25 @@ button.PenSizeFrame:nth-last-child {
     cursor: default;
 }
 
+.Note .ThreadReplyContainer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px;
+    gap: 8px;
+    width: 100%;
+    cursor: pointer;
+}
+
+.Note .ThreadReplyContainer .ReplyCount {
+    color: #4C4C4C;
+}
+
+.Note .ThreadReplyContainer .ReplyLastTime {
+    color: #7f7f7f;
+}
+
+
 /* Note Reply Textarea */
 
 .Notes .NoteReplyContainer {

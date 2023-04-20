@@ -32,6 +32,7 @@ import {
     SET_SPACE_CONTENT_IS_FOLLOW,
     REMOVE_SPACE_NOTE,
     UPDATE_SPACE_NOTE_READ,
+    UPDATE_SPACE_NOTE_THREAD,
 } from '../actions/types';
 
 const INITIAL_STATE = {
@@ -839,6 +840,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...state,
                 notes: [...notes],
             }
+        }
+
+        case UPDATE_SPACE_NOTE_THREAD: {
+            let notes = state.notes;
+            const idx = notes.findIndex(el => el.id === payload.noteItemId);
+            return {
+                notes: [...notes],
+            }
+
         }
 
         case UPDATE_SPACE_TEMP_NOTE: {
