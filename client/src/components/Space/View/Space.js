@@ -66,6 +66,7 @@ import {
     removeSpaceTempSelectNote,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
+    setSpaceActivatedContent
 } from '../../../actions';
 
 const Space = props => {
@@ -841,7 +842,7 @@ const Space = props => {
         return (
             <div
                 className={
-                    !isNotes && !isNote && !isChat
+                    !isNotes && !isChat
                         ? 'RightSidebarContainer RightSidebarContainerOpen'
                         : 'RightSidebarContainer'
                 }
