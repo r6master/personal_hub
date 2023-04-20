@@ -307,6 +307,15 @@ const Space = props => {
 
             dispatch(setSpace(result));
 
+            if (result.contents.length > 0) {
+                dispatch(
+                    setSpaceActivatedContent({
+                        ...result.contents[result.contents.length - 1],
+                        isActivated: true,
+                    }),
+                );
+            }
+
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -831,7 +840,11 @@ const Space = props => {
     const renderRightSideToolList = () => {
         return (
             <div
-                className={'RightSidebarContainer'}
+                className={
+                    !isNotes && !isNote && !isChat
+                        ? 'RightSidebarContainer RightSidebarContainerOpen'
+                        : 'RightSidebarContainer'
+                }
                 style={{ height: isNotes || isChat ? '100%' : null }}
             >
                 {!isNotes && !isNoteCapture && !isChat && (

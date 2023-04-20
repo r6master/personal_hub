@@ -414,8 +414,8 @@ const TopMenu = props => {
                             className="Logo"
                             onClick={() =>
                                 handleMenuClick(
-                                    commonTypes.MAIN_MENU_SPACE.type,
-                                    '/',
+                                    activateMenu ,
+                                    activateMenu.url
                                 )
                             }
                         >

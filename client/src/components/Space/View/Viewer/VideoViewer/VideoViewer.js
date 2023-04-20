@@ -96,28 +96,6 @@ const VideoViewer = props => {
         });
     };
 
-    React.useEffect(() => {
-        // initFabric();
-    }, [screen]);
-
-    React.useEffect(() => {
-        // setIsLoading(true);
-        // const observedVideoElement = ref && ref.current;
-        // if (observedVideoElement && observedVideoElement.duration) {
-        //     setIsLoading(false);
-        // } else {
-        //     setTimeout(() => {
-        //         setIsLoading(false);
-        //     }, 5000);
-        // }
-    }, [content]);
-
-    //toolbar 변경이 일어났을때
-    // React.useEffect(() => {
-    //     if (!fabricObject.current) return;
-    //     setToolEventHandler(toolbar, fabricObject.current);
-    // }, [toolbar]);
-
     // initialize
     React.useEffect(() => {
         if (!content.isActivated) {
@@ -185,24 +163,6 @@ const VideoViewer = props => {
             }
         }
     }, [isPlay]);
-
-    // React.useEffect(() => {
-    //     if (!fabricObject.current) return;
-    //     if (isControl) {
-    //         setToolEventHandler(
-    //             {
-    //                 mode: types.PEN_TOOL,
-    //                 option: {
-    //                     weight: types.SIZE_MIDDLE,
-    //                     color: types.MARK_UP_COLOR_GREEN,
-    //                 },
-    //             },
-    //             fabricObject.current,
-    //         );
-    //     } else {
-    //         eventOff();
-    //     }
-    // }, [isControl]);
 
     React.useEffect(() => {
         if (content.isActivated && (isQuickCapture || isNoteCapture)) {
@@ -634,7 +594,7 @@ const VideoViewer = props => {
     /** End undo, redo, clean */
 
     const checkActiveChapter = (currentTime, chapters) => {
-        if(!chapters) return
+        if (!chapters) return;
         if (Math.floor(timeLine.totalTime) <= Math.floor(currentTime)) {
             setActiveChapter(chapters[chapters.length - 1]);
         } else {
@@ -660,7 +620,7 @@ const VideoViewer = props => {
 
             if (
                 isControl &&
-                (Math.floor(observedVideoElement.currentTime) % 5 === 0 ||
+                (Math.floor(observedVideoElement.currentTime) % 2 === 0 ||
                     timeLine.totalTime === observedVideoElement.currentTime)
             ) {
                 let control_data = {
@@ -709,15 +669,23 @@ const VideoViewer = props => {
     };
 
     const applyControl = element => {
-        const observedVideoElement = ref && ref.current;
-        if (element.isPlay === true) {
-            observedVideoElement.currentTime = element.timeline;
-            observedVideoElement.play();
-            setIsPlay(true);
-        } else if (element.isPlay === false) {
-            observedVideoElement.currentTime = element.timeline;
-            observedVideoElement.pause();
-            setIsPlay(false);
+        try{
+            const observedVideoElement = ref && ref.current;
+            if (element.isPlay === true) {
+                if (
+                    element.timeline - observedVideoElement.currentTime > 0.5
+                )
+                    observedVideoElement.currentTime = element.timeline;
+                observedVideoElement.play();
+                setIsPlay(true);
+            } else if (element.isPlay === false) {
+                observedVideoElement.currentTime = element.timeline;
+                observedVideoElement.pause();
+                setIsPlay(false);
+            }
+        }
+        catch(e){
+
         }
     };
 

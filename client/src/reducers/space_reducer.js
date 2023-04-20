@@ -575,7 +575,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 activatedContent = {
                     ...contents[idx],
                     control: {
-                        ...contents[idx].control,
+                        ...contents[idx].control, 
                         isPlay: payload.isPlay,
                         timeline: payload.timeline,
                     },
@@ -926,9 +926,9 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_AGORA_USER: {
             let users = state.agora.users ? state.agora.users : {};
             let key = Object.keys(payload)[0];
-            for(let key of Object.keys(users)){
-                if(users[key] === payload[key]){
-                    delete users[key]
+            for (let key of Object.keys(users)) {
+                if (users[key] === payload[key]) {
+                    delete users[key];
                 }
             }
             users = {
