@@ -64,7 +64,6 @@ import {
     resetSpaceActivatedContent,
     updateSpaceLocalDevice,
     setSpace,
-    setSpaceActivatedContent,
     updateSpaceSplitScreen,
     removeSpaceTempSelectNote,
     setSpaceContentIsFollow,
@@ -1205,19 +1204,6 @@ const Space = props => {
                                             : 'none',
                                 }}
                             >
-                                {/* 임시버튼
-                                <button
-                                    // onClick={() => setIsSplitView(!isSplitView)}
-                                    onClick={() => {
-                                        setIsSplitView(!isSplitView);
-                                        handleSplitView(space.activatedContent);
-                                    }}
-                                    style={{ position: 'absolute', top: '40px', zIndex: '500' }}
-                                >
-                                    Split View
-                                </button> */}
-                                {note ? <img className="NoteImage" src={note.url} /> : null}
-                                {/* {renderContents()} */}
                                 {isSplitView ? (
                                     <SplitViewer
                                         isControl={space.users.controller === currentUser.data.id}
@@ -1225,7 +1211,7 @@ const Space = props => {
                                         splitContents={splitContents}
                                         setIsSplitView={setIsSplitView}
                                         isSplitView={isSplitView}
-                                        isFollow={isFollow}
+                                        isFollow={activatedContent.isFollow}
                                         isChapterOpen={isVideoChapterOpen}
                                         setIsVideoChapterOpen={setIsVideoChapterOpen}
                                         setNotificationStatus={setNotificationStatus}

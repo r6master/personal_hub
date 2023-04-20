@@ -19,7 +19,6 @@ import {
     setSpaceContentControlTimeline,
     updateSpaceNote,
     updateSpaceSplitScreen,
-    updateSpaceAgoraUser,
     removeSpaceSplitScreen,
     removeSpaceNote,
     updateSpaceAgoraUser,

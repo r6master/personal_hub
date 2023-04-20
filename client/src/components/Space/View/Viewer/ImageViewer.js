@@ -135,12 +135,12 @@ const ImageViewer = props => {
 
     //control 동기화
     React.useEffect(() => {
-        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        if (!content.isFollow || isControl || !fabricObject.current || !originImage.current) return;
         console.log(
             'img',
             content.info.title,
             '\n isFollow:',
-            isFollow,
+            content.isFollow,
             '\n isControl:',
             isControl,
         );
@@ -151,7 +151,7 @@ const ImageViewer = props => {
     }, [content.control.zoom]);
 
     React.useEffect(() => {
-        if (!isFollow || isControl || !fabricObject.current || !originImage.current) return;
+        if (!content.isFollow || isControl || !fabricObject.current || !originImage.current) return;
         if (pan.current.x !== content.control.pan.x || pan.current.y !== content.control.pan.y) {
             syncPan(content.control.pan, zoom.current * 0.01);
             pan.current = content.control.pan;
