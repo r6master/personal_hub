@@ -8,27 +8,24 @@ import UserAvatar from '../../Common/ETC/UserAvatar';
 import PrivateIcon from '../../Common/Icon/Lock';
 import PublicIcon from '../../Common/Icon/Public';
 import { getLocalTime } from '../../../utils/getLocalTime';
-import { getBase64Async } from '../../../utils/getBase64Async';
 import numberFormatter from '../../../utils/numberFormatter';
 import ContentIcon from '../../Common/ETC/ContentIcon';
 import TableLayout from '../../Common/ETC/TableLayout';
-import OptionDropDown from '../../Common/ETC/OptionDropDown';
 import ConfirmMessage from '../../Common/Modal/ConfirmMessageV2';
 import ModalFrame from './ModalFrame';
 import InfoNotification from '../../Common/ETC/InfoNotification';
-
+import MoreOptionDropDown from '../../Common/ETC/MoreOptionDropDown';
 import axios from 'axios';
 
 const ContentTable = props => {
     const dispatch = useDispatch();
-    const { onRowClick, onRowDoubleClick, selectedRow, onSearchContents, getPrivacyLevelUUID } =
+    const { onRowClick, selectedRow, onSearchContents, getPrivacyLevelUUID } =
         props;
     const contents = useSelector(state => state.contents.contents);
     const targetContent = useSelector(state => state.contents.content);
     const page = useSelector(state => state.contents.page);
     const currentUser = useSelector(state => state.current_user);
     const columnList = commonTypes.COLUMN_LIST;
-    const [isRightOptionOpen, setIsRightOptionOpen] = React.useState(false);
     const [anchor, setAnchor] = React.useState(null);
     const [selectedContent, setSelectedContent] = React.useState({});
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
@@ -60,46 +57,8 @@ const ContentTable = props => {
         onRowClick(content);
     };
 
-    const onIsSelected = id => {};
-
     const handleChangePage = value => {
         dispatch(setContentsPage(value));
-    };
-
-    const handleFetchBundle = async id => {
-        const { headers } = await checkTokenExpire();
-        const request = await axios.get('/api/bundle_resource', { params: { id: id }, headers });
-        const { is_success, result } = request.data;
-        if (is_success) {
-            setSelectedContent({ ...result, type: 'bundle' });
-            setNewTitle(result.title);
-        }
-    };
-
-    const handleRightClick = (e, content) => {
-        e.preventDefault();
-        if (currentUser.data.is_system_admin || currentUser.data.id === content.creator_id) {
-            if (content.type === 'bundle') {
-                handleFetchBundle(content.id);
-            } else {
-                setSelectedContent(content);
-                setNewTitle(content.title);
-            }
-            setIsRightOptionOpen(true);
-            setAnchor({
-                top: e.clientY,
-                left: e.clientX,
-            });
-        }
-    };
-
-    const handleOptionClose = () => {
-        setIsRightOptionOpen(false);
-        setAnchor(null);
-    };
-
-    const handleRenameClick = () => {
-        setIsRenameModalOpen(true);
     };
 
     const handleRenameClose = () => {
@@ -223,19 +182,28 @@ const ContentTable = props => {
         handleDeleteModalClose();
     };
 
-    const renderMoreOption = () => {
+    const handleDetailClick = content => {
+        setSelectedContent(content);
+    };
+
+    const renderMoreOption = content => {
         let result = [];
         result.push({
             title: <span className="Body1">Detail</span>,
-            onClick: () => {},
+            onClick: () => onRowClick(content),
         });
         if (
-            currentUser.data.is_system_admin ||
-            currentUser.data.id === selectedContent.creator_id
+            content &&
+            (currentUser.data.is_system_admin ||
+                currentUser.data.is_company_admin ||
+                content.creator_id === currentUser.data.id)
         ) {
             result.push({
                 title: <span className="Body1 DeleteBtn">Delete</span>,
-                onClick: () => {},
+                onClick: () => {
+                    setSelectedContent(content);
+                    handleDeleteClick(content);
+                },
             });
         }
         return result;
@@ -292,9 +260,13 @@ const ContentTable = props => {
                     </div>
                 );
 
-            case 'option':
-                if (!selectedContent) return;
-                return <div className="DropBox">{renderMoreOption()}</div>;
+            case 'more_option':
+                return (
+                    <MoreOptionDropDown
+                        onMoreOptionClick={() => {}}
+                        childNodes={renderMoreOption(content)}
+                    />
+                );
         }
     };
 
@@ -308,15 +280,6 @@ const ContentTable = props => {
                 dataSet={contents}
                 renderContent={renderContentTable}
                 onRowClick={handleContentClick}
-                onRightClick={handleRightClick}
-            />
-            <OptionDropDown
-                childNodes={renderMoreOption()}
-                anchorMouse={anchor}
-                isMoreOptions={isRightOptionOpen}
-                closeMoreOptions={handleOptionClose}
-                horizontalBoxPosition="left"
-                width={'172px'}
             />
             <ConfirmMessage
                 isOpen={isDeleteModalOpen}

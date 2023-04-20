@@ -44,10 +44,10 @@ export const COLUMN_LIST = [
         align: 'left',
     },
     {
-        id: 'option',
+        id: 'more_option',
         label: '',
-        minWidth: 50,
-        width: '50px',
-        align: 'left',
+        minWidth: 32,
+        width: '5%',
+        align: 'center',
     },
 ];
