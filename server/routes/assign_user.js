@@ -63,6 +63,10 @@ module.exports = app => {
       const total_count = await query.get_company_user_count(company_id, status, keyword);
       const users = await query.get_company_user(company_id, sort_key, sort_order, page, limit, status, keyword);
 
+      for (let key in users.rows) {
+        users[key].profile_url = await storage.convertResourceAddress(element.profile_url)
+      }
+
       return res.status(200).send({
         is_success: true,
         result: {
