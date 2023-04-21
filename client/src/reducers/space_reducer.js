@@ -232,7 +232,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 ...payload,
-                activatedContent: activated,
+                activatedContent: activated ? activated : {},
             };
 
         case RESET_SPACE:
@@ -874,15 +874,16 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let notes = state.notes;
             let idx = notes.findIndex(el => el.id === payload);
             let threads = notes[idx].thread.data;
-            for (let i in threads) {   
-                notes[idx] = {
-                    ...notes[idx],
-                    thread: {
-                        ...notes[idx].thread,
-                        data: [...threads, {...threads[i], isRead: true}],
-                        count: notes[idx].thread.count,
-                        count_unread: 0,
-                    }
+            for (let i in threads) {
+                threads[i] = {...threads[i], isRead : true};
+            }
+            notes[idx] = {
+                ...notes[idx],
+                thread: {
+                    ...notes[idx].thread,
+                    data: [...threads],
+                    count: notes[idx].thread.count,
+                    count_unread: 0,
                 }
             }
             return {

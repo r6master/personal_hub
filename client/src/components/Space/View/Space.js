@@ -1286,7 +1286,7 @@ const Space = props => {
                                                         }
                                                         size={24}
                                                     />
-                                                    {space.activatedContent.info.title}
+                                                    {space.activatedContent?.info?.title}
                                                 </span>
                                             ) : null}
                                             {isContentTabMenu ? (

@@ -4,7 +4,7 @@ import ContentIcon from '../../../Common/ETC/ContentIcon';
 import { useDispatch, useSelector } from 'react-redux';
 import { notifyNote } from '../../socket';
 import * as types from '../../type';
-import { fetchToken } from '../../../../utils/auth';
+import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
 import { removeSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
@@ -44,7 +44,7 @@ const AddNote = props => {
         // setNote(null);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         let tmpData = description;
         const li = mentionList.reduce((acc, cur) => {
             const x = acc.find(item => item.key === cur.key);
@@ -58,6 +58,8 @@ const AddNote = props => {
             let regexAll = new RegExp(mention.value, "g");
             tmpData = tmpData.replaceAll(regexAll, `\\${mention.value}\\@`);
         }
+        let userList = mentionList.map(el => el.key);
+        await axios.post('/api/note_mention', {space_id: space.info.id, users: userList}, await checkTokenExpire(),);
         notifyNote({
             note_id: space.info.id,
             company_id: space.info.companyId,
