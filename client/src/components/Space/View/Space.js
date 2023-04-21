@@ -68,7 +68,7 @@ import {
     removeSpaceTempSelectNote,
     setSpaceContentIsFollow,
     updateSpaceNoteRead,
-    setSpaceActivatedContent
+    setSpaceActivatedContent,
 } from '../../../actions';
 import SplitViewer from './Viewer/SplitViewer';
 import MeatBallsMenu from '../../Common/Icon/MeatBallsMenu';
@@ -131,6 +131,10 @@ const Space = props => {
         // }
     }, [space.space_option]);
 
+    React.useEffect(() => {
+        console.log('!!!!!!', space.activatedContent);
+    }, [space?.activatedContent]);
+
     // React.useEffect(() => {
     //     if (isSplitView === false) {
     //         setSplitContents(prevState => {
@@ -143,7 +147,7 @@ const Space = props => {
     // }, [space.activatedContent]);
 
     // End 임시 Splitview 코드 //
-    const [newNotes, setNewNotes] = React.useState(false); 
+    const [newNotes, setNewNotes] = React.useState(false);
 
     const soundButtonStyle = value => ({
         display: 'flex',
@@ -162,7 +166,7 @@ const Space = props => {
     React.useEffect(() => {
         const newNoteList = space.notes?.filter(el => el.isRead === false);
         setNewNotes(newNoteList);
-    }, [space, space?.notes])
+    }, [space, space?.notes]);
 
     React.useEffect(() => {
         setIsMute(space.users.attendees[currentUser.id]?.status.mute);
@@ -237,7 +241,13 @@ const Space = props => {
         let { result } = request.data;
 
         if (is_success) {
-            console.log(result);
+            // console.log(result.contents);
+            const contents = result.contents?.map(content => {
+                const { space_content_id, ...spaceContent } = content;
+                spaceContent['spaceContentId'] = space_content_id;
+                return spaceContent;
+            });
+            console.log('============', contents);
             result = {
                 info: {
                     ...result.info,
@@ -245,7 +255,7 @@ const Space = props => {
                     privacyLevel: result.info.privacy_level,
                 },
                 users: result.users,
-                contents: result.contents,
+                contents: contents,
                 notes: result.notes,
                 space_option: result.space_option,
                 agora: {
@@ -293,7 +303,7 @@ const Space = props => {
                     openBy: result.contents[key].open_by,
                     isActivated: result.contents[key].is_activated,
                     subContents: result.contents[key].sub_contents,
-                    isFollow: true
+                    isFollow: true,
                 };
                 delete result.contents[key].control.is_play;
                 delete result.contents[key].open_by;
@@ -315,8 +325,8 @@ const Space = props => {
                             lastName: thread.create_by.last_name,
                             profileUrl: thread.create_by.profile_url,
                         },
-                        isRead : thread.is_read,
-                    })
+                        isRead: thread.is_read,
+                    });
                 }
 
                 result.notes[key] = {
@@ -326,15 +336,15 @@ const Space = props => {
                     isRead: result.notes[key].is_read,
                     openBy: {
                         ...result.notes[key].open_by,
-                        profileUrl: result.notes[key].open_by.profile_url
+                        profileUrl: result.notes[key].open_by.profile_url,
                     },
-                    thread : {
+                    thread: {
                         ...result.notes[key].thread,
                         countUnread: result.notes[key].countUnread,
                         timeLastRead: result.notes[key].timeLastRead,
-                        data : threads
-                    }
-                }
+                        data: threads,
+                    },
+                };
                 delete result.notes[key].time_created;
                 delete result.notes[key].open_by;
                 delete result.notes[key].time_updated;
@@ -342,7 +352,9 @@ const Space = props => {
             }
 
             dispatch(setSpace(result));
-
+            if (space.contents.length === 0) {
+                dispatch(resetSpaceActivatedContent());
+            }
             if (result.contents.length > 0) {
                 dispatch(
                     setSpaceActivatedContent({
@@ -352,6 +364,7 @@ const Space = props => {
                 );
             }
 
+            // dispatch(resetSpaceActivatedContent());
             subscribeHubSocket(
                 dispatch,
                 result.info.id,
@@ -536,13 +549,16 @@ const Space = props => {
         }
         if (newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
-            const request = await axios.put(`/api/note_read`, {notes: notes}, await checkTokenExpire());
-            const {is_success} = request.data;
+            const request = await axios.put(
+                `/api/note_read`,
+                { notes: notes },
+                await checkTokenExpire(),
+            );
+            const { is_success } = request.data;
             if (is_success) {
                 dispatch(updateSpaceNoteRead(notes));
             }
         }
-
     };
 
     const handleMicClick = value => {
@@ -669,7 +685,7 @@ const Space = props => {
             if (note) return <img className="NoteImage" src={note.url} />;
         }
         return null;
-    }
+    };
 
     const renderContents = () => {
         if (!space) return;
@@ -855,7 +871,13 @@ const Space = props => {
                     </div>
                 ) : null}
                 {isContentList && (
-                    <div className="ContentListBox" ref={contentListRef} onClick={() => dispatch(removeSpaceTempSelectNote(space.activatedContent.id))}>
+                    <div
+                        className="ContentListBox"
+                        ref={contentListRef}
+                        onClick={() =>
+                            dispatch(removeSpaceTempSelectNote(space.activatedContent.id))
+                        }
+                    >
                         {space &&
                             space.contents &&
                             space.contents.map(element => (
@@ -908,7 +930,12 @@ const Space = props => {
                                         }
                                     />
                                 }
-                                isNotification={(newNotes.length > 0) || (space.notes.some(note => parseInt(note.thread.count_unread) > 0)) ? true : false}
+                                isNotification={
+                                    newNotes.length > 0 ||
+                                    space.notes.some(note => parseInt(note.thread.count_unread) > 0)
+                                        ? true
+                                        : false
+                                }
                             />
                         }
                         {
@@ -939,11 +966,20 @@ const Space = props => {
                                 activatedContent.info.type === types.PDF_TOOL) && (
                                 <SideToolButton
                                     onClick={() => {
-                                        dispatch(setSpaceContentIsFollow(activatedContent.id, !activatedContent.isFollow))
+                                        dispatch(
+                                            setSpaceContentIsFollow(
+                                                activatedContent.id,
+                                                !activatedContent.isFollow,
+                                            ),
+                                        );
                                     }}
                                     isActive={activatedContent?.isFollow}
                                     activeColor={'#FF6565'}
-                                    icon={<FollowIcon color={activatedContent?.isFollow ? '#ffffff' : null} />}
+                                    icon={
+                                        <FollowIcon
+                                            color={activatedContent?.isFollow ? '#ffffff' : null}
+                                        />
+                                    }
                                 />
                             )}
                         {activatedContent?.subContents &&
@@ -1043,7 +1079,7 @@ const Space = props => {
 
     const handleSplitView = content => {
         const split_screen = [
-            { id: content.id, screen_ratio: 0.5 },
+            { id: content.info.id, screen_ratio: 0.5 },
             { id: null, screen_ratio: 0.5 },
         ];
         splitContentsRef.current = split_screen;
@@ -1185,7 +1221,7 @@ const Space = props => {
                         <div ref={ref} className="ContentsScreen">
                             {space.activatedContent &&
                                 (!space.activatedContent.info ||
-                                !space.activatedContent.info.id) && (
+                                    !space.activatedContent.info.id) && (
                                     <>
                                         <img
                                             alt="temp-screen"
@@ -1242,13 +1278,17 @@ const Space = props => {
                                             >
                                                 <MeatBallsMenu color="#E6E6E6" />
                                             </div>
-                                            <span className="Body2 ContentTabTitle">
-                                                <ContentIcon
-                                                    type={space.activatedContent?.info?.type}
-                                                    size={24}
-                                                />
-                                                {space.activatedContent.info.title}
-                                            </span>
+                                            {space.contents.length !== 0 ? (
+                                                <span className="Body2 ContentTabTitle">
+                                                    <ContentIcon
+                                                        type={
+                                                            space.activatedContent?.spaceContentId
+                                                        }
+                                                        size={24}
+                                                    />
+                                                    {space.activatedContent.info.title}
+                                                </span>
+                                            ) : null}
                                             {isContentTabMenu ? (
                                                 <div className="ContentTabMenu">
                                                     <div
@@ -1269,7 +1309,7 @@ const Space = props => {
                                     </>
                                 )}
                                 {renderNoteScreen()}
-                                {renderContents()}
+                                {/* {renderContents()} */}
 
                                 {/* {space && space.info.id && (
                                     <WebRTC
