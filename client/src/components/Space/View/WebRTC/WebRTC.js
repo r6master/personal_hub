@@ -115,8 +115,6 @@ const WebRTC = props => {
 
             notifyAgora({ uid: agora });
 
-            await agoraEngine.current.publish(localTracks.current.audioTrack);
-
             setInterval(() => {
                 console.log(agoraEngine.current.remoteUsers);
             }, [1000 * 5]);
@@ -165,6 +163,8 @@ const WebRTC = props => {
                     await agoraEngine.current.unsubscribe(user, mediaType);
                 });
             });
+            
+            await agoraEngine.current.publish(localTracks.current.audioTrack);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
                 console.log(e.message);

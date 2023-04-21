@@ -65,7 +65,7 @@ const AddNote = props => {
             company_id: space.info.companyId,
             creator_id: currentUser.data.id,
             privacy_level: space.info.privacyLevel,
-            space_content_id: editingNote.space_content_id,
+            space_content_id: editingNote.spaceContentId,
             title: title,
             resource_id: editingNote.tempData.note.contentId,
             description: tmpData,

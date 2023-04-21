@@ -131,10 +131,6 @@ const Space = props => {
         // }
     }, [space.space_option]);
 
-    React.useEffect(() => {
-        console.log('!!!!!!', space.activatedContent);
-    }, [space?.activatedContent]);
-
     // React.useEffect(() => {
     //     if (isSplitView === false) {
     //         setSplitContents(prevState => {

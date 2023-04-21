@@ -328,7 +328,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     : null;
 
             if (activateContent || contents[contents.length - 1]) {
-                const last_content = { ...contents[contents.length - 1], isActivated: true };
+                let last_content = {}
+                if(!contents[contents.length - 1]){
+                    last_content = {}
+                }
+                else{
+                    last_content = { ...contents[contents.length - 1], isActivated: true };
+                }
+                
                 contents =
                     contents !== null
                         ? contents.filter(
@@ -336,7 +343,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                           )
                         : null;
 
-                contents = [...contents, last_content];
+                contents = last_content === {} ? [...contents, last_content] : [];
                 return {
                     ...state,
                     contents: contents,
@@ -860,7 +867,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...notes[idx].thread,
                     data : [...notes[idx].thread.data, {...payload}],
                     count: parseInt(notes[idx].thread.count) + 1,
-                    count_unread: parseInt(notes[idx].thread.countUnread) + 1,
+                    count_unread: parseInt(notes[idx].thread.count_unread) + 1,
                 }
             }
             return {

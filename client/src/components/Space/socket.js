@@ -130,7 +130,7 @@ export const subscribeHubSocket = (
             let content = transaction.data;
             content = {
                 ...content,
-                spaceContentId: content.space_content_id,
+                spaceContentId: content.space_content_id && content.space_content_id,
                 info: {
                     ...content.info,
                     id: content.info.id,

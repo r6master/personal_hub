@@ -384,6 +384,8 @@ const spaceNoteThreadAdd = async (data) => {
         data.creator_id,
         data.reply
       );
+
+      await query.unread_note_thread_all_user(addedThread.rows[0].id)
   
       const result = {
         id: addedThread.rows[0].id,
