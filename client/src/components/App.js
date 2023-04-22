@@ -46,6 +46,7 @@ const Contents = React.lazy(() => import('./Content'));
 
 const App = () => {
     const dispatch = useDispatch();
+    const [isRefresh, setIsRefresh] = React.useState(false);
     const current_user = useSelector(state => state.current_user);
     const level1Menus = useSelector(state => state.current_user.data.menu?.level_1_menus);
     const level2Menus = useSelector(state => state.current_user.data.menu?.level_2_menus);
@@ -63,16 +64,18 @@ const App = () => {
             //FIXME: 프론트엔드쪽에서 is_display_read 옵션 구현해야함
             dispatch(fetchNotificationsFromFirebase(true));
             dispatch(fetchPrivacyLevelData());
-        } 
+        }
         return () => {
             dispatch(resetPrivacyLevel());
-        }
+        };
     }, []);
 
     return (
         <BrowserRouter>
             <main className="AppLayout">
-                {current_user.data && current_user.data.is_email_auth && <TopMenu />}
+                {current_user.data && current_user.data.is_email_auth && (
+                    <TopMenu setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                )}
                 <div className="ContentLayout">
                     <React.Suspense fallback={null}>
                         <Switch>
@@ -102,10 +105,12 @@ const App = () => {
                                 }}
                             />
 
-                            <PrivateRouteWithModule
+                            <Route
                                 path="/space/lobby"
-                                component={Lobby}
-                                featureID={9100}
+                                render={props => (
+                                    <Lobby setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                )}
+                                //featureID={9100}
                             />
                             <PrivateRouteWithModule
                                 path="/3da/list"
@@ -218,10 +223,12 @@ const App = () => {
                                 component={UserFavorite}
                                 featureID={8400}
                             />
-                            <PrivateRouteWithModule
+                            <Route
                                 path="/resource/list"
-                                component={Contents}
-                                featureID={2100}
+                                render={props => (
+                                    <Contents setIsRefresh={setIsRefresh} isRefresh={isRefresh} />
+                                )}
+                                //featureID={2100}
                             />
                             <PrivateRouteWithModule
                                 path="/resource/view/id=:id&type=:type"

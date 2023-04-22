@@ -2102,9 +2102,19 @@ export const updateSpaceTempNote = tempNote => ({
     type: types.UPDATE_SPACE_TEMP_NOTE,
     payload: tempNote,
 });
-export const removeSpaceTempNote = content_id => ({
-    type: types.REMOVE_SPACE_TEMP_NOTE,
-    payload: content_id,
+
+export const resetSpaceTempNote = contentId => ({
+    type: types.RESET_SPACE_TEMP_NOTE,
+    payload: contentId,
+});
+
+export const setSpaceSelectedNote = contentId => ({
+    type: types.SET_SPACE_SELECTED_NOTE,
+    payload: contentId,
+});
+
+export const resetSpaceSelectedNote = () => ({
+    type: types.RESET_SPACE_SELECTED_NOTE,
 });
 
 export const updateSpaceSplitScreen = content => ({
@@ -2116,20 +2126,6 @@ export const removeSpaceSplitScreen = () => ({
     type: types.UPDATE_SPACE_SPLIT_SCREEN,
 });
 
-export const updateSpaceTempSelectNote = data => ({
-    type: types.UPDATE_SPACE_TEMP_SELECT_NOTE,
-    payload: {
-        contentId: data.content_id,
-        selectedNote: data.selected_note,
-        threadNote: data.thread_note,
-    },
-});
-export const removeSpaceTempSelectNote = content_id => ({
-    type: types.REMOVE_SPACE_TEMP_SELECT_NOTE,
-    payload: {
-        contentId: content_id,
-    }
-});
 export const updateSpaceAgoraUser = agoraUser => ({
     type: types.UPDATE_SPACE_AGORA_USER,
     payload: agoraUser,

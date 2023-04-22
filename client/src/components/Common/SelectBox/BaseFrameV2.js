@@ -15,6 +15,7 @@ const BaseFrame = props => {
         arrowColor,
         arrowClickColor,
         clear,
+        isRefresh
     } = props;
 
     const [isContentOption, setIsContentOption] = React.useState(false);
@@ -33,6 +34,10 @@ const BaseFrame = props => {
             setSelectionItem({});
         };
     }, []);
+
+    React.useEffect(() => {
+        setSelectionItem({});
+    }, [isRefresh]);
 
     React.useEffect(() => {
         setIsClear(clear);

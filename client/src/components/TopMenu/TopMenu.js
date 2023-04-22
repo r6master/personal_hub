@@ -13,7 +13,13 @@ import { useHistory } from 'react-router-dom';
 import { Menu } from '@mui/material';
 import Setting from '../Common/Button/Setting';
 import NotificationIcon from './NotificationIcon';
-import { extractMenuByNames, extractMenuByID, setToken, setRefreshToken, checkTokenExpire } from '../../utils/auth';
+import {
+    extractMenuByNames,
+    extractMenuByID,
+    setToken,
+    setRefreshToken,
+    checkTokenExpire,
+} from '../../utils/auth';
 import OptionDropDown from '../Common/ETC/OptionDropDown';
 import { StyledToolTip } from '../Common/Style/CommonComponentStyle';
 import NotificationList from './NotificationList';
@@ -35,9 +41,10 @@ const myMenuStyling = {
     borderRadius: '12px',
     backgroundColor: '#ffffff',
     marginTop: '8px',
-}
+};
 
 const TopMenu = props => {
+    const { setIsRefresh, isRefresh } = props;
     const history = useHistory();
     const dispatch = useDispatch();
     const location = useLocation();
@@ -47,7 +54,7 @@ const TopMenu = props => {
     const [openTooltip, setOpenTooltip] = React.useState({
         notification: false,
         setting: false,
-        profile: false
+        profile: false,
     });
     const current_user = useSelector(state => state.current_user.data);
     const companyLogo = useSelector(state => state.company.data.logo_url);
@@ -87,18 +94,18 @@ const TopMenu = props => {
     React.useEffect(() => {
         const unread = notifications.filter(notification => notification.time_read === null);
         if (unread.length > 0) {
-            setIsRemain(true)
+            setIsRemain(true);
         } else {
-            setIsRemain(false)
+            setIsRemain(false);
         }
-    }, [notifications])
+    }, [notifications]);
 
     React.useEffect(() => {
         if (current_user) {
             fetchQR(current_user.id);
         }
         return () => setQr(null);
-    }, [current_user])
+    }, [current_user]);
 
     const fetchQR = async id => {
         const request = await axios.get(`/api/qr?id=${id}`, await checkTokenExpire());
@@ -111,9 +118,9 @@ const TopMenu = props => {
 
     const handleQRClose = () => {
         setIsQROpen(false);
-    }
+    };
 
-    const handleClickOutside = (event) => {
+    const handleClickOutside = event => {
         if (qrRef.current && !qrRef.current.contains(event.target)) {
             handleQRClose();
         }
@@ -133,7 +140,7 @@ const TopMenu = props => {
 
     const handleClick = (event, feature_name) => {
         setAnchorEl(event.currentTarget);
-        handleTooltipStatus(false, feature_name)
+        handleTooltipStatus(false, feature_name);
         switch (feature_name) {
             case 'Setting':
                 return setOpenMenu({ ...openMenu, isSettingMenu: true });
@@ -153,7 +160,7 @@ const TopMenu = props => {
             case 'My':
                 return setOpenTooltip({ ...openTooltip, profile: value });
         }
-    }
+    };
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -166,7 +173,9 @@ const TopMenu = props => {
 
     const renderLogo = () => {
         if (company.id && company.logo_url) {
-            return <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />;
+            return (
+                <img src={companyLogo} alt="company logo" onError={() => setIsLoadLogo(false)} />
+            );
         } else {
             return <ZinnoSpaceLobby width={40} height={40} />;
         }
@@ -175,20 +184,21 @@ const TopMenu = props => {
     const renderIcon = (active, name) => {
         switch (name) {
             case 'Space':
-                if (active) return <SpaceActive size={16} color={'#2D3E60'} />
-                else return <SpaceInactive size={16} color={'#2D3E60'} />
+                if (active) return <SpaceActive size={16} color={'#2D3E60'} />;
+                else return <SpaceInactive size={16} color={'#2D3E60'} />;
 
             case 'Content':
-                if (active) return <ContentActive size={16} color={'#2D3E60'} />
-                else return <ContentInactive size={16} color={'#2D3E60'} />
+                if (active) return <ContentActive size={16} color={'#2D3E60'} />;
+                else return <ContentInactive size={16} color={'#2D3E60'} />;
         }
-    }
-
+    };
 
     const renderNotificationMenu = (feature_id, feature_name) => {
         return (
-            <React.Fragment key={feature_id} >
-                <StyledToolTip title="Notification" open={openTooltip.notification}
+            <React.Fragment key={feature_id}>
+                <StyledToolTip
+                    title="Notification"
+                    open={openTooltip.notification}
                     onOpen={() => handleTooltipStatus(true, feature_name)}
                     onClose={() => handleTooltipStatus(false, feature_name)}
                     onMouseEnter={() => handleTooltipStatus(true, feature_name)}
@@ -216,7 +226,7 @@ const TopMenu = props => {
                         disablePadding: true,
                     }}
                     PaperProps={{
-                        sx: notificationMenuStyling
+                        sx: notificationMenuStyling,
                     }}
                     anchorEl={anchorEl}
                     open={openMenu.isNotificationMenu}
@@ -231,12 +241,12 @@ const TopMenu = props => {
     const handleProfileClick = () => {
         handleClose();
         history.push('/profile/info');
-    }
+    };
 
     const handleQRMenuClick = () => {
         handleClose();
         setIsQROpen(true);
-    }
+    };
 
     const handleLogoutClick = async () => {
         await axios.get('/api/logout');
@@ -244,12 +254,14 @@ const TopMenu = props => {
         setRefreshToken('');
 
         window.location.href = '/';
-    }
+    };
 
     const renderMyMenu = (feature_id, feature_name) => {
         return (
             <React.Fragment key={feature_id}>
-                <StyledToolTip title="Profile" open={openTooltip.profile}
+                <StyledToolTip
+                    title="Profile"
+                    open={openTooltip.profile}
                     onOpen={() => handleTooltipStatus(true, feature_name)}
                     onClose={() => handleTooltipStatus(false, feature_name)}
                     onMouseEnter={() => handleTooltipStatus(true, feature_name)}
@@ -274,7 +286,9 @@ const TopMenu = props => {
                                 />
                             </div>
                         )}
-                        <span style={{ marginBottom: '1px', color: '#4C4C4C' }}>{`${current_user.first_name} ${current_user.last_name}`}</span>
+                        <span
+                            style={{ marginBottom: '1px', color: '#4C4C4C' }}
+                        >{`${current_user.first_name} ${current_user.last_name}`}</span>
                     </div>
                 </StyledToolTip>
                 <Menu
@@ -290,31 +304,29 @@ const TopMenu = props => {
                         disablePadding: true,
                     }}
                     PaperProps={{
-                        sx: myMenuStyling
+                        sx: myMenuStyling,
                     }}
                     anchorEl={anchorEl}
                     open={openMenu.isMyMenu}
                     onClose={handleClose}
                 >
-                    <div className='MyMenuList'>
+                    <div className="MyMenuList">
                         <div className="UserInfo">
-                            <div className='ButtonText3' style={{ color: '#4C4C4C' }}>
+                            <div className="ButtonText3" style={{ color: '#4C4C4C' }}>
                                 {current_user.first_name} {current_user.last_name}
                             </div>
                             <div className="Caption2" style={{ color: '#7F7F7F' }}>
                                 {current_user.email}
                             </div>
                         </div>
-                        <div className='MyMenuListItem Body1' onClick={handleProfileClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleProfileClick}>
                             Profile
                         </div>
-                        <div className='MyMenuListItem Body1' onClick={handleQRMenuClick}>
+                        <div className="MyMenuListItem Body1" onClick={handleQRMenuClick}>
                             QR Code
                         </div>
-                        <div className='MyMenuListItem Body1' onClick={handleLogoutClick}>
-                            <div style={{ color: '#FF6565' }}>
-                                Log Out
-                            </div>
+                        <div className="MyMenuListItem Body1" onClick={handleLogoutClick}>
+                            <div style={{ color: '#FF6565' }}>Log Out</div>
                         </div>
                     </div>
                 </Menu>
@@ -322,35 +334,35 @@ const TopMenu = props => {
         );
     };
 
-    const renderSubMenu = (feature_id) => {
+    const renderSubMenu = feature_id => {
         const subMenuTitles = extractMenuByID(level2Menus, feature_id);
         const subMenuTitleNames = subMenuTitles.map(menu => menu.feature_name);
         let subMenuContents = [];
         for (let i = 0; i < subMenuTitles.length; i++) {
             let tmp = extractMenuByID(level3Menus, subMenuTitles[i].feature_id);
             subMenuContents.push(tmp);
-        };
+        }
         let subMenuContentNodes = [];
         for (let i = 0; i < subMenuContents.length; i++) {
             let result = [];
-            subMenuContents[i].map((node) => {
-                result.push(
-                    {
-                        title: <span className="Body1">{node.feature_name}</span>,
-                        onClick: () => history.push(`${node.url}`)
-                    }
-                )
-            })
+            subMenuContents[i].map(node => {
+                result.push({
+                    title: <span className="Body1">{node.feature_name}</span>,
+                    onClick: () => history.push(`${node.url}`),
+                });
+            });
             subMenuContentNodes.push(result);
         }
-        return [subMenuTitleNames, subMenuContentNodes]
-    }
+        return [subMenuTitleNames, subMenuContentNodes];
+    };
 
     const renderSetting = (feature_id, feature_name) => {
         const [subMenuNames, subMenuContents] = renderSubMenu(feature_id);
         return (
             <React.Fragment key={feature_id}>
-                <StyledToolTip title="Setting" open={openTooltip.setting}
+                <StyledToolTip
+                    title="Setting"
+                    open={openTooltip.setting}
                     onOpen={() => handleTooltipStatus(true, feature_name)}
                     onClose={() => handleTooltipStatus(false, feature_name)}
                     onMouseEnter={() => handleTooltipStatus(true, feature_name)}
@@ -366,30 +378,34 @@ const TopMenu = props => {
                         <Setting size={'32'} isDisableRipple={true} />
                     </div>
                 </StyledToolTip>
-                <OptionDropDown anchorEl={anchorEl}
+                <OptionDropDown
+                    anchorEl={anchorEl}
                     isMoreOptions={openMenu.isSettingMenu}
                     closeMoreOptions={handleClose}
                     subTitles={subMenuNames}
-                    childNodes={subMenuContents} margin="16px 0px 0px 0px" />
+                    childNodes={subMenuContents}
+                    margin="16px 0px 0px 0px"
+                />
             </React.Fragment>
-        )
-    }
+        );
+    };
 
     const renderQRModal = (
-        <Modal open={isQROpen} onClose={handleQRClose}
+        <Modal
+            open={isQROpen}
+            onClose={handleQRClose}
             BackdropProps={{ style: { backgroundColor: 'rgba(0, 0, 0, 0.2)' } }}
-            ref={qrRef}>
+            ref={qrRef}
+        >
             <div className="QRModal">
                 <div className="QRHeader">
-                    <div className="ButtonText1 Title">
-                        QR Code
-                    </div>
+                    <div className="ButtonText1 Title">QR Code</div>
                     <div className="QRClose">
                         <CrossButton onClick={() => setIsQROpen(false)} size={24} />
                     </div>
                 </div>
                 <div className="QRLayout">
-                    <div className="QRContainer" >
+                    <div className="QRContainer">
                         {qr && <QRCode value={JSON.stringify(qr)} size={240} />}
                     </div>
                     <div className="QRDescription">
@@ -403,43 +419,37 @@ const TopMenu = props => {
                 </div>
             </div>
         </Modal>
-    )
+    );
 
     return (
         <>
             {!location.pathname.includes('/space/view') && (
                 <div className="TopMenu">
                     <div className="LeftContent">
-                        <button
-                            className="Logo"
-                            onClick={() =>
-                                handleMenuClick(
-                                    activateMenu ,
-                                    activateMenu.url
-                                )
-                            }
-                        >
-                            {isLoadLogo === true ? renderLogo() : <ZinnoSpaceLobby width={40} height={40} />}
+                        <button className="Logo" onClick={() => setIsRefresh(!isRefresh)}>
+                            {isLoadLogo === true ? (
+                                renderLogo()
+                            ) : (
+                                <ZinnoSpaceLobby width={40} height={40} />
+                            )}
                         </button>
                         <div className="MenuContainer">
                             {commonTypes.menu.map(element => {
-                                let active = activateMenu === element.type
+                                let active = activateMenu === element.type;
                                 return (
                                     <button
                                         key={element.name}
-                                        className={'Menu ' + (
-                                            active
-                                                ? 'ButtonText1 Active'
-                                                : 'ButtonText2'
-                                        )
+                                        className={
+                                            'Menu ' +
+                                            (active ? 'ButtonText1 Active' : 'ButtonText2')
                                         }
                                         onClick={() => handleMenuClick(element.type, element.url)}
                                     >
-                                        {renderIcon(active, element.name)}{element.name}
+                                        {renderIcon(active, element.name)}
+                                        {element.name}
                                     </button>
-                                )
-                            }
-                            )}
+                                );
+                            })}
                         </div>
                     </div>
                     <div className="RightContent">
@@ -450,7 +460,10 @@ const TopMenu = props => {
                                 case 'My':
                                     return renderMyMenu(feature_id, feature_name);
                                 case 'Setting':
-                                    if (current_user.is_system_admin || current_user.is_company_admin) {
+                                    if (
+                                        current_user.is_system_admin ||
+                                        current_user.is_company_admin
+                                    ) {
                                         return renderSetting(feature_id, feature_name);
                                     } else return null;
                                 default:

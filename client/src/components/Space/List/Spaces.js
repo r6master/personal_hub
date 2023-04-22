@@ -51,6 +51,7 @@ const spaceCreateBtnStyle = {
 };
 
 const Spaces = props => {
+    const { setIsRefresh, isRefresh } = props;
     const dispatch = useDispatch();
     const [spaces, setSpaces] = useState([]);
     const [space, setSpace] = useState(null);
@@ -86,6 +87,12 @@ const Spaces = props => {
             setKeyword('');
         };
     }, []);
+
+    useEffect(() => {
+        handleSearchSpaceList(initParam.searchParam, initParam.pageParam);
+        setIsRefresh(false);
+        setKeyword('');
+    }, [isRefresh]);
 
     const fetchList = async (searchParam, page) => {
         const request = await axios.get(
@@ -242,6 +249,7 @@ const Spaces = props => {
                             { type: 'b51529fa-4f5c-4e3f-96a7-347c3bdff769', name: 'company' },
                             { type: '1f2e980f-c997-47f8-b018-435ab980e5d8', name: 'public' },
                         ]}
+                        isRefresh={isRefresh}
                         onChange={handleChangePrivacyOption}
                     />
                     <SearchBox

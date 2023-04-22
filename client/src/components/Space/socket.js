@@ -230,7 +230,7 @@ export const subscribeHubSocket = (
                         profileUrl: transaction.data.open_by.profile_url,
                     },
                     thread: {
-                        data : [],
+                        data: [],
                         count: transaction.data.thread.count,
                         countUnread: transaction.data.thread.count_unread,
                         timeLastRead: transaction.data.time_last_read,
@@ -272,7 +272,7 @@ export const subscribeHubSocket = (
                         lastName: transaction.data.create_by.last_name,
                         profileUrl: transaction.data.create_by.profileUrl,
                     },
-                    isRead : transaction.is_read,
+                    isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
             );
         }
@@ -386,16 +386,16 @@ export const notifyRemoveSplitContent = () => {
     socketSender(false, types.REMOVE_SPACE_SPLIT_SCREEN, { space_id });
 };
 export const notifyEditNote = data => {
-    socketSender(false, types.NOTE_EDIT, {...data});
-}
+    socketSender(false, types.NOTE_EDIT, { ...data });
+};
 
 export const notifyDeleteNote = data => {
-    socketSender(false, types.NOTE_DELETE, {...data});
-}
+    socketSender(false, types.NOTE_DELETE, { ...data });
+};
 
 export const notifyAddNoteThread = data => {
-    socketSender(false, types.NOTE_THREAD_ADD, {...data});
-}
+    socketSender(false, types.NOTE_THREAD_ADD, { ...data });
+};
 
 export const notifyAgora = data => {
     socketSender(true, types.AGORA_JOIN, { ...data });

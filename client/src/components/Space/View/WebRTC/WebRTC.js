@@ -115,10 +115,6 @@ const WebRTC = props => {
 
             notifyAgora({ uid: agora });
 
-            setInterval(() => {
-                console.log(agoraEngine.current.remoteUsers);
-            }, [1000 * 5]);
-
             agoraEngine.current.on('user-published', async (user, mediaType) => {
                 // Subscribe to the remote user when the SDK triggers the "user-published" event.
                 await agoraEngine.current.subscribe(user, mediaType);
