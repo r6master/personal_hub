@@ -6,11 +6,11 @@ import { notifyNote } from '../../socket';
 import * as types from '../../type';
 import { fetchToken, checkTokenExpire } from '../../../../utils/auth';
 import axios from 'axios';
-import { removeSpaceTempNote } from '../../../../actions';
+import { resetSpaceTempNote } from '../../../../actions';
 import TriggerMention from './TriggerMention';
 
 const AddNote = props => {
-    const { users, setisNoteCapture, setIsAddMode, setEditingNote, editingNote, setNotificationStatus } =
+    const { users, setisNoteCapture, setIsAddMode, editingNote, setNotificationStatus } =
         props;
     const [description, setDescription] = React.useState('');
     const [title, setTitle] = React.useState('');
@@ -35,13 +35,11 @@ const AddNote = props => {
     const handleCancel = async () => {
         await axios.delete('/api/resource', {
             headers: { Authorization: `Bearer ${fetchToken()}` },
-            data: { id: editingNote.tempData.note.contentId },
+            data: { id: editingNote.spaceContentId },
         });
         setIsAddMode(false);
-        setEditingNote(null);
-        dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
         setisNoteCapture(false);
-        // setNote(null);
+        dispatch(resetSpaceTempNote(editingNote.spaceContentId))
     };
 
     const handleSave = async () => {
@@ -67,14 +65,12 @@ const AddNote = props => {
             privacy_level: space.info.privacyLevel,
             space_content_id: editingNote.spaceContentId,
             title: title,
-            resource_id: editingNote.tempData.note.contentId,
+            resource_id: editingNote.contentId,
             description: tmpData,
         });
         setIsAddMode(false);
         setisNoteCapture(false);
-        // setNote(null);
-        setEditingNote(null);
-        dispatch(removeSpaceTempNote({ contentId: editingNote.id }));
+        dispatch(resetSpaceTempNote(editingNote.spaceContentId));
         setNotificationStatus({ open: true, success: true, text: 'Saved!' });
     };
 
@@ -89,20 +85,16 @@ const AddNote = props => {
                 style={{
                     display:
                         editingNote &&
-                        editingNote.tempData &&
-                        editingNote.tempData.note &&
-                        !editingNote.tempData.note.url &&
+                        !editingNote.url &&
                         'none',
                     background:
-                        isImgError === true || !editingNote?.tempData?.note?.url ? '#F2F2F2' : '',
+                        isImgError === true || !editingNote?.url ? '#F2F2F2' : '',
                 }}
             >
                 <img
                     src={
                         editingNote &&
-                        editingNote.tempData &&
-                        editingNote.tempData.note &&
-                        editingNote.tempData.note.url
+                        editingNote.url
                     }
                     onError={e => {
                         e.onError = null;
