@@ -328,8 +328,8 @@ const Space = props => {
                     },
                     thread: {
                         ...result.notes[key].thread,
-                        countUnread: result.notes[key].countUnread,
-                        timeLastRead: result.notes[key].timeLastRead,
+                        count_unread: result.notes[key].thread.count_unread,
+                        timeLastRead: result.notes[key].thread.time_last_read,
                         data: threads,
                     },
                 };

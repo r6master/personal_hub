@@ -450,8 +450,12 @@ const Notes = props => {
                         size={24}
                         onClick={() => {
                             setIsThreadMode(false);
-                            if (beforeHistoryNote.current && beforeHistoryNote.current.id)
+                            if (beforeHistoryNote.current && beforeHistoryNote.current.id){
                                 dispatch(setSpaceSelectedNote(beforeHistoryNote.current.id));
+                            }
+                            else{
+                                dispatch(resetSpaceSelectedNote())
+                            }
                             beforeHistoryNote.current = {};
                         }}
                     />

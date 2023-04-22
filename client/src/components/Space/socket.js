@@ -270,7 +270,7 @@ export const subscribeHubSocket = (
                         id: transaction.data.create_by.id,
                         firstName: transaction.data.create_by.first_name,
                         lastName: transaction.data.create_by.last_name,
-                        profileUrl: transaction.data.create_by.profileUrl,
+                        profileUrl: transaction.data.create_by.profile_url,
                     },
                     isRead: transaction.sender_id === sender_id ? true : transaction.data.is_read,
                 }),
