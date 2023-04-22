@@ -159,7 +159,7 @@ const WebRTC = props => {
                     await agoraEngine.current.unsubscribe(user, mediaType);
                 });
             });
-            
+
             await agoraEngine.current.publish(localTracks.current.audioTrack);
         } catch (e) {
             if (process.env.REACT_APP_START_TYPE === 'development') {
@@ -169,35 +169,43 @@ const WebRTC = props => {
     }, []);
 
     React.useEffect(async () => {
-        if (isComponentReset) {
-            if (localTracks.current.audioTrack) {
-                localTracks.current.audioTrack.stop();
-            }
-
-            if (agoraUser && Object.keys(agoraUser).length > 0)
-                for (let key of Object.keys(agoraUser)) {
-                    if (!agoraUser[key].audioTrack) continue;
-                    agoraUser[key].audioTrack.stop();
+        try {
+            if (isComponentReset) {
+                if (localTracks.current.audioTrack) {
+                    localTracks.current.audioTrack.stop();
                 }
-            await agoraEngine.current.leave();
+
+                if (agoraUser && Object.keys(agoraUser).length > 0)
+                    for (let key of Object.keys(agoraUser)) {
+                        if (!agoraUser[key].audioTrack) continue;
+                        agoraUser[key].audioTrack.stop();
+                    }
+                await agoraEngine.current.leave();
+            }
+        } catch (e) {
+            console.log(e);
         }
     }, [isComponentReset]);
 
     React.useEffect(async () => {
-        return history.listen(async location => {
-            if (history.action === 'PUSH' || history.action === 'POP') {
-                if (localTracks.current.audioTrack) {
-                    localTracks.current.audioTrack.stop();
-                }
-                if (agoraUser) {
-                    for (let key of Object.keys(agoraUser)) {
-                        if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
+        try {
+            return history.listen(async location => {
+                if (history.action === 'PUSH' || history.action === 'POP') {
+                    if (localTracks.current.audioTrack) {
+                        localTracks.current.audioTrack.stop();
                     }
-                }
+                    if (agoraUser) {
+                        for (let key of Object.keys(agoraUser)) {
+                            if (agoraUser[key].audioTrack) agoraUser[key].audioTrack.stop();
+                        }
+                    }
 
-                await agoraEngine.current.leave();
-            }
-        });
+                    await agoraEngine.current.leave();
+                }
+            });
+        } catch (e) {
+            console.log(e);
+        }
     }, [history]);
 
     React.useEffect(() => {
@@ -323,12 +331,16 @@ const WebRTC = props => {
     };
 
     const getVideo = async () => {
-        if (!localTracks.current.videoTrack) {
-            localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
-                encoderConfig: '1080p',
-                facingMode: 'environment',
-            });
-            await agoraEngine.current.publish(localTracks.current.audioTrack);
+        try {
+            if (!localTracks.current.videoTrack) {
+                localTracks.current.videoTrack = await AgoraRTC.createCameraVideoTrack({
+                    encoderConfig: '1080p',
+                    facingMode: 'environment',
+                });
+                await agoraEngine.current.publish(localTracks.current.audioTrack);
+            }
+        } catch (e) {
+            console.log(e);
         }
     };
 
@@ -369,37 +381,16 @@ const WebRTC = props => {
     }, [isMute]);
 
     React.useEffect(async () => {
-        if (isShareVideoStream) {
-            if (isMobile) {
-                await getVideo();
-                await agoraEngine.current.publish(localTracks.current.videoTrack);
-                if (localTracks.current.videoTrack) {
-                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
-                        fit: 'revert',
-                    });
-                }
-                notifyOpenCam({
-                    width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .width,
-                    height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
-                        .height,
-                });
-            } else {
-                const stream = await openScreen();
-
-                if (stream) {
-                    if (localTracks.current.videoTrack) {
-                        localTracks.current.videoTrack.stop();
-                    }
-                    var videoTracks = stream.getVideoTracks();
-                    localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
-                        mediaStreamTrack: videoTracks[0],
-                    });
+        try {
+            if (isShareVideoStream) {
+                if (isMobile) {
+                    await getVideo();
                     await agoraEngine.current.publish(localTracks.current.videoTrack);
-                    localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
-                        fit: 'revert',
-                    });
-
+                    if (localTracks.current.videoTrack) {
+                        localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
+                            fit: 'revert',
+                        });
+                    }
                     notifyOpenCam({
                         width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
                             .width,
@@ -407,50 +398,79 @@ const WebRTC = props => {
                             .height,
                     });
                 } else {
-                    onOpenShareVideoSteam(false);
+                    const stream = await openScreen();
+
+                    if (stream) {
+                        if (localTracks.current.videoTrack) {
+                            localTracks.current.videoTrack.stop();
+                        }
+                        var videoTracks = stream.getVideoTracks();
+                        localTracks.current.videoTrack = AgoraRTC.createCustomVideoTrack({
+                            mediaStreamTrack: videoTracks[0],
+                        });
+                        await agoraEngine.current.publish(localTracks.current.videoTrack);
+                        localTracks.current.videoTrack.play('AgoraViwer_' + currentUserID, {
+                            fit: 'revert',
+                        });
+
+                        notifyOpenCam({
+                            width: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                                .width,
+                            height: localTracks.current.videoTrack._originMediaStreamTrack.getSettings()
+                                .height,
+                        });
+                    } else {
+                        onOpenShareVideoSteam(false);
+                    }
                 }
             }
+        } catch (e) {
+            console.log(e);
         }
     }, [isShareVideoStream]);
 
     React.useEffect(async () => {
-        const contents = space.contents.filter(
-            element =>
-                element.info.type === types.SCREEN_SHARE_TOOL ||
-                element.info.type === types.AR_CAM_TOOL,
-        );
-        const localContent = contents.find(element => element.openBy.id === currentUserID);
-        if (!localContent) {
-            onOpenShareVideoSteam(false);
-            if (localTracks.current.videoTrack) {
-                await agoraEngine.current.unpublish(localTracks.current.videoTrack);
-                localTracks.current.videoTrack.close();
-                updateVideoTag({
-                    isActivated: false,
-                    openBy: {
-                        id: currentUserID,
-                    },
-                });
-            }
-        }
-
-        if (contents.filter(element => element.openBy.id !== currentUserID).length <= 0) {
-            if (!agoraUser) return;
-            for (let key of Object.keys(agoraUser)) {
-                if (agoraUser[key].videoTrack) agoraUser[key].videoTrack.stop();
-            }
-        }
-
-        for (let content of contents) {
-            updateVideoTag(content);
-            if (content.openBy.id === currentUserID) {
-                if (!isMobile) {
-                    if (localTracks.current.videoTrack)
-                        localTracks.current.videoTrack.on('track-ended', () => {
-                            notifyCloseContent(content.info.id);
-                        });
+        try {
+            const contents = space.contents.filter(
+                element =>
+                    element.info.type === types.SCREEN_SHARE_TOOL ||
+                    element.info.type === types.AR_CAM_TOOL,
+            );
+            const localContent = contents.find(element => element.openBy.id === currentUserID);
+            if (!localContent) {
+                onOpenShareVideoSteam(false);
+                if (localTracks.current.videoTrack) {
+                    await agoraEngine.current.unpublish(localTracks.current.videoTrack);
+                    localTracks.current.videoTrack.close();
+                    updateVideoTag({
+                        isActivated: false,
+                        openBy: {
+                            id: currentUserID,
+                        },
+                    });
                 }
             }
+
+            if (contents.filter(element => element.openBy.id !== currentUserID).length <= 0) {
+                if (!agoraUser) return;
+                for (let key of Object.keys(agoraUser)) {
+                    if (agoraUser[key].videoTrack) agoraUser[key].videoTrack.stop();
+                }
+            }
+
+            for (let content of contents) {
+                updateVideoTag(content);
+                if (content.openBy.id === currentUserID) {
+                    if (!isMobile) {
+                        if (localTracks.current.videoTrack)
+                            localTracks.current.videoTrack.on('track-ended', () => {
+                                notifyCloseContent(content.info.id);
+                            });
+                    }
+                }
+            }
+        } catch (e) {
+            console.log(e);
         }
     }, [space && space.contents]);
 
