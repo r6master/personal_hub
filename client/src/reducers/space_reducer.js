@@ -343,7 +343,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                           )
                         : null;
 
-                contents = last_content === {} ? [...contents, last_content] : [];
+                contents = last_content !== {} ? [...contents, last_content] : [];
                 return {
                     ...state,
                     contents: contents,
@@ -429,7 +429,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -465,7 +465,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -501,7 +501,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -541,7 +541,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     info: {
@@ -582,7 +582,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -610,7 +610,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case UPDATE_SPACE_CONTENT_MARKUP: {
             if (!payload || !payload.content_id) return;
             let contents = state.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.info.id === payload.content_id);
             let content = contents[idx];
 
             let markups = content.markups
@@ -623,7 +623,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -645,7 +645,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
 
         case REMOVE_SPACE_CONTENT_MARKUP: {
             let contents = state.contents;
-            const idx = contents.findIndex(element => element.id === payload.content_id);
+            const idx = contents.findIndex(element => element.info.id === payload.content_id);
             let content = contents[idx];
             let markups = content.markups.filter(element => element.id !== payload.id);
             content = {
@@ -655,7 +655,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -686,7 +686,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -723,7 +723,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -756,7 +756,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };

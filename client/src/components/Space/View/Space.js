@@ -1305,9 +1305,7 @@ const Space = props => {
                                     </>
                                 )}
                                 {renderNoteScreen()}
-                                {/* {renderContents()} */}
-
-                                {/* {space && space.info.id && (
+                                {space && space.info.id && (
                                     <WebRTC
                                         isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
@@ -1321,7 +1319,7 @@ const Space = props => {
                                         isSound={isSound}
                                         isControl={space.users.controller === currentUser.data.id}
                                     />
-                                )} */}
+                                )}
                             </div>
                         </div>
                         {renderModal()}
