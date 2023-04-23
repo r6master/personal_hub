@@ -233,13 +233,12 @@ export const subscribeHubSocket = (
                         data: [],
                         count: transaction.data.thread.count,
                         countUnread: transaction.data.thread.count_unread,
-                        timeLastRead: transaction.data.time_last_read,
+                        time_last_thread: transaction.data.time_last_thread,
                     },
                     isRead: transaction.data.is_read,
                 }),
             );
         }
-
         if (transaction.event === types.NOTE_EDIT) {
             dispatch(
                 updateSpaceNote({
@@ -266,6 +265,7 @@ export const subscribeHubSocket = (
                     noteItemId: transaction.data.note_item_id,
                     timeCreated: transaction.data.time_created,
                     reply: transaction.data.reply,
+                    time_last_thread: transaction.data.time_last_thread,
                     createBy: {
                         id: transaction.data.create_by.id,
                         firstName: transaction.data.create_by.first_name,

@@ -299,7 +299,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...state,
                     contents: contents,
                     activatedContent: payload,
-                    isFollow: true
+                    isFollow: true,
                 };
             } else {
                 contents[isNew] = {
@@ -850,9 +850,15 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...notes[idx],
                     ...payload,
                 };
+                let selectedNote = state.notes.selectedNote;
+
+                if (selectedNote && selectedNote.id === payload.id) {
+                    selectedNote = notes[idx];
+                }
+
                 return {
                     ...state,
-                    notes: { ...state.notes, data: [...notes] },
+                    notes: { ...state.notes, data: [...notes], selectedNote: selectedNote },
                 };
             }
         }
@@ -860,9 +866,19 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
         case REMOVE_SPACE_NOTE: {
             let notes = state.notes.data;
             notes = notes.filter(el => el.id !== payload.id);
+
+            let selectedNote = state.notes.selectedNote;
+            if (selectedNote && selectedNote.id === payload.id) {
+                selectedNote = null;
+            }
+
             return {
                 ...state,
-                notes: notes,
+                notes: {
+                    ...state.notes,
+                    data: notes,
+                    selectedNote: selectedNote,
+                },
             };
         }
 
@@ -888,7 +904,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...notes[idx],
                 thread: {
                     ...notes[idx].thread,
-                    data: [...notes[idx].thread.data, { ...payload }],
+                    time_last_thread: payload.time_last_thread,
+                    data: [{ ...payload }, ...notes[idx].thread.data],
                     count: parseInt(notes[idx].thread.count) + 1,
                     count_unread: payload.isRead
                         ? parseInt(notes[idx].thread.count_unread)
@@ -897,7 +914,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let selectedNote = state.notes.selectedNote;
-            if (selectedNote.id === payload.noteItemId) {
+            if (selectedNote && selectedNote.id === payload.noteItemId) {
                 selectedNote = {
                     ...selectedNote,
                     thread: notes[idx].thread,

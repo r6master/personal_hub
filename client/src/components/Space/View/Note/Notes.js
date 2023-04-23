@@ -93,6 +93,11 @@ const Notes = props => {
                 dispatch(updateSpaceNoteRead(notes));
             }
         }
+
+        if(isThreadMode){
+            handleNoteReplyRead(notes.selectedNote)
+        }
+
     }, [notes?.data]);
 
     const handleNoteDeleteClick = note => {
@@ -109,6 +114,8 @@ const Notes = props => {
     };
 
     const handleNoteEditClick = note => {
+        if (notes.selectedNote) beforeHistoryNote.current = notes.selectedNote;
+        dispatch(setSpaceSelectedNote(note.id));
         setNoteOptionStatus({ ...noteOptionStatus, note: note });
         setIsEditMode(true);
     };
@@ -356,7 +363,7 @@ const Notes = props => {
                             )}
                             <span className="ReplyCount Body1">{note.thread.count} reply</span>
                             <span className="ReplyLastTime Body2">
-                                {getLocalTime(note.thread.time_last_read).daysAgo}
+                                {getLocalTime(note.thread.time_last_thread).daysAgo}
                             </span>
                         </div>
                     ) : null}
@@ -450,11 +457,10 @@ const Notes = props => {
                         size={24}
                         onClick={() => {
                             setIsThreadMode(false);
-                            if (beforeHistoryNote.current && beforeHistoryNote.current.id){
+                            if (beforeHistoryNote.current && beforeHistoryNote.current.id) {
                                 dispatch(setSpaceSelectedNote(beforeHistoryNote.current.id));
-                            }
-                            else{
-                                dispatch(resetSpaceSelectedNote())
+                            } else {
+                                dispatch(resetSpaceSelectedNote());
                             }
                             beforeHistoryNote.current = {};
                         }}
@@ -543,6 +549,10 @@ const Notes = props => {
                                         setIsEditMode={setIsEditMode}
                                         note={notes.selectedNote}
                                         setNotificationStatus={setNotificationStatus}
+                                        beforeHistoryNote={beforeHistoryNote.current}
+                                        resetBeforeHistoryNote={() => {
+                                            beforeHistoryNote.current = null;
+                                        }}
                                     />
                                 ) : (
                                     <>

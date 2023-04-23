@@ -473,7 +473,7 @@ module.exports = (app) => {
             data: resultNoteThreads,
             count: threadSummary.rows[0].count,
             count_unread: threadSummary.rows[0].count_unread,
-            time_last_read: threadSummary.rows[0].time_last_thread,
+            time_last_thread: threadSummary.rows[0].time_last_thread,
           },
         });
       }

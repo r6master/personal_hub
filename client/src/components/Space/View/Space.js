@@ -329,7 +329,7 @@ const Space = props => {
                     thread: {
                         ...result.notes[key].thread,
                         count_unread: result.notes[key].thread.count_unread,
-                        timeLastRead: result.notes[key].thread.time_last_read,
+                        time_last_thread: result.notes[key].thread.time_last_thread,
                         data: threads,
                     },
                 };
@@ -541,7 +541,7 @@ const Space = props => {
             setIsChat(false);
         }
         const newNotes = space.notes.data?.filter(element => element.isRead === false);
-        if (newNotes.length > 0) {
+        if (newNotes && newNotes.length > 0) {
             const notes = newNotes.map(el => el.id);
             const request = await axios.put(
                 `/api/note_read`,
