@@ -931,6 +931,12 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let notes = state.notes.data;
             let idx = notes.findIndex(el => el.id === payload);
             let threads = notes[idx].thread.data;
+
+            let isReadNote = false;
+            if (state.notes.selectedNote && state.notes.selectedNote.id === payload) {
+                isReadNote = true;
+            }
+
             for (let i in threads) {
                 threads[i] = { ...threads[i], isRead: true };
             }
@@ -940,7 +946,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...notes[idx].thread,
                     data: [...threads],
                     count: notes[idx].thread.count,
-                    count_unread: 0,
+                    count_unread: isReadNote ? 0 : notes[idx].thread.count_unread,
                 },
             };
 
