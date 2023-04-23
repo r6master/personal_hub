@@ -248,6 +248,11 @@
     padding: 12px;
 }
 
+.TopBarContainer .LeftContainer .SideButton:disabled{
+    background-color: #e4e4e4;
+    cursor: unset;
+}
+
 .TopBarContainer .LeftContainer .SideButtonOn {
     background: #F2F2F2;
     border-radius: 20px;
@@ -3708,6 +3713,8 @@ gap: 10px;
 .SplitViewer{
     display: flex;
     width: 100%;
+    position: relative;
+    z-index: 1;
 }
 .SplitViewer .sash{
   width: 16px !important;
@@ -3722,11 +3729,11 @@ gap: 10px;
 border-radius: 20px;
 }
 
-.SplitViewer .activated {
+.SplitViewer .activatedSplitPane {
     /* border: 1px solid blue */
 }
 
-.SplitViewer .deactivated .ContentTab{
+.SplitViewer .deactivatedSplitPane .ContentTab{
     opacity: 0.7;
     ;
 }

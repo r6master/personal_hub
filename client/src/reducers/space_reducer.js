@@ -361,7 +361,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents ? state.contents : [];
 
             contents = contents.map(element => {
-                if (element.info.id !== payload.id) {
+                if (element.info.id !== payload?.spaceContentId) {
                     if (element.isActivated) {
                         element.isActivated = false;
                         return element;
@@ -370,7 +370,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return element;
             });
 
-            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
+            const isNew = contents.findIndex(content => content.info.id === payload?.info.id);
             if (isNew === -1) {
                 contents.push(payload);
             } else {
