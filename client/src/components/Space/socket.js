@@ -232,7 +232,7 @@ export const subscribeHubSocket = (
                     thread: {
                         data: [],
                         count: transaction.data.thread.count,
-                        countUnread: transaction.data.thread.count_unread,
+                        count_unread: transaction.data.thread.count_unread,
                         time_last_thread: transaction.data.time_last_thread,
                     },
                     isRead: transaction.data.is_read,
