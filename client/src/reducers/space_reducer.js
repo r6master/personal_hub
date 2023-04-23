@@ -191,7 +191,7 @@ const INITIAL_STATE = {
                 threadNote: {}, // object
             },
         },
-        isFollow: true
+        isFollow: true,
     },
     toolbar: {
         mode: null, //text
@@ -343,7 +343,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     activatedContent: last_content,
                 };
             }
-            
+
             return {
                 ...state,
                 contents: contents,
@@ -355,7 +355,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             let contents = state.contents ? state.contents : [];
 
             contents = contents.map(element => {
-                if (element.info.id !== payload.id) {
+                if (element.info.id !== payload?.spaceContentId) {
                     if (element.isActivated) {
                         element.isActivated = false;
                         return element;
@@ -364,7 +364,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 return element;
             });
 
-            const isNew = contents.findIndex(content => content.info.id === payload.info.id);
+            const isNew = contents.findIndex(content => content.info.id === payload?.info.id);
             if (isNew === -1) {
                 contents.push(payload);
             } else {
@@ -422,7 +422,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -458,7 +458,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.spaceContentId === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -494,7 +494,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
@@ -534,7 +534,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     info: {
@@ -575,11 +575,11 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
                     control: {
-                        ...contents[idx].control, 
+                        ...contents[idx].control,
                         isPlay: payload.isPlay,
                         timeline: payload.timeline,
                     },
@@ -616,7 +616,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -648,7 +648,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -679,7 +679,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             contents[idx] = content;
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...content,
                 };
@@ -716,7 +716,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -749,7 +749,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             };
 
             let activatedContent = null;
-            if (state.activatedContent && state.activatedcontent.info.id === payload.content_id) {
+            if (state.activatedContent && state.activatedContent.info.id === payload.content_id) {
                 activatedContent = {
                     ...contents[idx],
                 };
@@ -774,14 +774,14 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             const idx = contents.findIndex(content => content.id === payload.id);
             contents[idx] = {
                 ...contents[idx],
-                isFollow: payload.isFollow
+                isFollow: payload.isFollow,
             };
 
             let activatedContent = null;
             if (state.activatedContent && state.activatedContent.id === payload.id) {
                 activatedContent = {
                     ...contents[idx],
-                    isFollow: payload.isFollow
+                    isFollow: payload.isFollow,
                 };
             }
 
@@ -827,13 +827,13 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             }
         }
 
-        case REMOVE_SPACE_NOTE : {
+        case REMOVE_SPACE_NOTE: {
             let notes = state.notes;
             notes = notes.filter(el => el.id !== payload.id);
             return {
                 ...state,
                 notes: notes,
-            }
+            };
         }
 
         case UPDATE_SPACE_NOTE_READ: {
@@ -848,7 +848,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 notes: [...notes],
-            }
+            };
         }
 
         case UPDATE_SPACE_NOTE_THREAD: {
@@ -858,37 +858,36 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                 ...notes[idx],
                 thread: {
                     ...notes[idx].thread,
-                    data : [...notes[idx].thread.data, {...payload}],
+                    data: [...notes[idx].thread.data, { ...payload }],
                     count: parseInt(notes[idx].thread.count) + 1,
                     count_unread: parseInt(notes[idx].thread.countUnread) + 1,
-                }
-            }
+                },
+            };
             return {
                 ...state,
                 notes: [...notes],
-            }
-
+            };
         }
 
-        case UPDATE_SPACE_NOTE_THREAD_READ : {
+        case UPDATE_SPACE_NOTE_THREAD_READ: {
             let notes = state.notes;
             let idx = notes.findIndex(el => el.id === payload);
             let threads = notes[idx].thread.data;
-            for (let i in threads) {   
+            for (let i in threads) {
                 notes[idx] = {
                     ...notes[idx],
                     thread: {
                         ...notes[idx].thread,
-                        data: [...threads, {...threads[i], isRead: true}],
+                        data: [...threads, { ...threads[i], isRead: true }],
                         count: notes[idx].thread.count,
                         count_unread: 0,
-                    }
-                }
+                    },
+                };
             }
             return {
                 ...state,
-                notes : [...notes],
-            }
+                notes: [...notes],
+            };
         }
 
         case UPDATE_SPACE_TEMP_NOTE: {
@@ -971,8 +970,8 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             delete contents[idx]?.tempData.note;
             return {
                 ...state,
-                contents: contents
-            }
+                contents: contents,
+            };
         }
 
         case UPDATE_SPACE_TEMP_SELECT_NOTE: {
@@ -993,7 +992,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
                     ...contents[idx].tempData,
                     selectedObject: {
                         selectedNote: selectedNote,
-                        threadNote: threadNote
+                        threadNote: threadNote,
                     },
                 },
             };
@@ -1026,7 +1025,7 @@ const spaceReducer = (state = INITIAL_STATE, { type, payload }) => {
             return {
                 ...state,
                 contents: contents,
-            }
+            };
         }
 
         case UPDATE_SPACE_SPLIT_SCREEN: {

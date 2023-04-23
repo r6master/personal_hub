@@ -126,27 +126,8 @@ const Space = props => {
         if (space.space_option?.split_screen) {
             setIsSplitView(true);
         }
-        // if (!space.space_option?.split_screen) {
-        //     setIsSplitView(false);
-        // }
     }, [space.space_option]);
 
-    React.useEffect(() => {
-        console.log('!!!!!!', space.activatedContent);
-    }, [space?.activatedContent]);
-
-    // React.useEffect(() => {
-    //     if (isSplitView === false) {
-    //         setSplitContents(prevState => {
-    //             return [
-    //                 { space_content_id: space.activatedContent.id, screen_ratio: 0.5 },
-    //                 prevState[1],
-    //             ];
-    //         });
-    //     }
-    // }, [space.activatedContent]);
-
-    // End 임시 Splitview 코드 //
     const [newNotes, setNewNotes] = React.useState(false);
 
     const soundButtonStyle = value => ({
@@ -760,6 +741,23 @@ const Space = props => {
                     </div>,
                 );
             }
+            // if (space.contents[i].info.type === types.AR_CAM_TOOL) {
+            //     result.push(
+            //         <WebRTC
+            //             isMute={isMute}
+            //             setNotificationStatus={setNotificationStatus}
+            //             currentUserID={currentUser.data.id}
+            //             onOpenShareVideoSteam={handleOpenShareVideoSteam}
+            //             isShareVideoStream={isShareVideoStream}
+            //             isComponentReset={isComponentReset}
+            //             isQuickCapture={isQuickCapture}
+            //             isNoteCapture={isNoteCapture}
+            //             setIsQuickCapture={setIsQuickCapture}
+            //             isSound={isSound}
+            //             isControl={space.users.controller === currentUser.data.id}
+            //         />,
+            //     );
+            // }
 
             if (space.contents[i].info.type === types.BUNDLE_TOOL) {
                 result.push(
@@ -1079,8 +1077,8 @@ const Space = props => {
 
     const handleSplitView = content => {
         const split_screen = [
-            { id: content.info.id, screen_ratio: 0.5 },
-            { id: null, screen_ratio: 0.5 },
+            { id: content.info.id, screen_ratio: 0.5, type: content.info.type },
+            { id: null, screen_ratio: 0.5, type: null },
         ];
         splitContentsRef.current = split_screen;
         setSplitContents(split_screen);
@@ -1099,6 +1097,9 @@ const Space = props => {
                             <button
                                 className={'SideButton ' + (isContentList ? 'SideButtonOn' : '')}
                                 onClick={handleContentListOpen}
+                                disabled={
+                                    isSplitView && space.users.controller !== currentUser.data.id
+                                }
                             >
                                 {isContentList ? (
                                     <SidebarLeftIcon size={32} color={'#2D3E60'} />
@@ -1252,12 +1253,6 @@ const Space = props => {
                                         setIsVideoChapterOpen={setIsVideoChapterOpen}
                                         setNotificationStatus={setNotificationStatus}
                                         notificationStatus={notificationStatus}
-                                        isMute={isMute}
-                                        onOpenShareVideoSteam={handleOpenShareVideoSteam}
-                                        isShareVideoStream={isShareVideoStream}
-                                        isComponentReset={isComponentReset}
-                                        isSound={isSound}
-                                        splitContentsRef={splitContentsRef}
                                     />
                                 ) : (
                                     <>
@@ -1281,9 +1276,7 @@ const Space = props => {
                                             {space.contents.length !== 0 ? (
                                                 <span className="Body2 ContentTabTitle">
                                                     <ContentIcon
-                                                        type={
-                                                            space.activatedContent?.spaceContentId
-                                                        }
+                                                        type={space.activatedContent?.info.type}
                                                         size={24}
                                                     />
                                                     {space.activatedContent.info.title}
@@ -1311,7 +1304,7 @@ const Space = props => {
                                 {renderNoteScreen()}
                                 {/* {renderContents()} */}
 
-                                {/* {space && space.info.id && (
+                                {space && space.info.id && (
                                     <WebRTC
                                         isMute={isMute}
                                         setNotificationStatus={setNotificationStatus}
@@ -1324,8 +1317,9 @@ const Space = props => {
                                         setIsQuickCapture={setIsQuickCapture}
                                         isSound={isSound}
                                         isControl={space.users.controller === currentUser.data.id}
+                                        isSplitView={isSplitView}
                                     />
-                                )} */}
+                                )}
                             </div>
                         </div>
                         {renderModal()}

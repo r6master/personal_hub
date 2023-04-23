@@ -36,12 +36,14 @@ const WebRTC = props => {
         isNoteCapture,
         isSound,
         isControl,
+        isSplitView,
     } = props;
     const space = useSelector(state => state.space);
     const history = createBrowserHistory();
     const dispatch = useDispatch();
     const attendees = useSelector(state => state.space.users.attendees);
     const agoraUser = useSelector(state => state.space.agora.users);
+    const split_screen = useSelector(state => state.space?.space_option?.split_screen);
     const [isCAM, setIsCAM] = React.useState(false);
     const [notificationStatus, setNotificationStatus] = React.useState({
         open: false,
@@ -57,6 +59,7 @@ const WebRTC = props => {
     });
     const agoraEngine = React.useRef();
     const ref = React.useRef();
+    const camSplitWindow = React.useRef();
 
     const leaveAgoraService = async () => {
         await agoraEngine.current.leave();
@@ -343,7 +346,7 @@ const WebRTC = props => {
                 (element.info.type === types.SCREEN_SHARE_TOOL ||
                     element.info.type === types.AR_CAM_TOOL),
         );
-        if (contents && contents.length > 0) {
+        if ((contents && contents.length > 0) || isSplitView) {
             setIsCAM(true);
         } else {
             setIsCAM(false);
@@ -429,6 +432,7 @@ const WebRTC = props => {
             if (localTracks.current.videoTrack) {
                 await agoraEngine.current.unpublish(localTracks.current.videoTrack);
                 localTracks.current.videoTrack.close();
+
                 updateVideoTag({
                     isActivated: false,
                     openBy: {
@@ -565,6 +569,7 @@ const WebRTC = props => {
             }
         } else {
             video = document.getElementById('AgoraViwer_' + content.openBy.id);
+            if (isSplitView) return;
             if (video) video.style.display = 'none';
         }
     };
